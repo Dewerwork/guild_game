@@ -3,6 +3,8 @@ extends Control
 ## thump on whatever was just stamped. It sits outside any container so its
 ## tilt and scale are kept.
 
+const UiKit := preload("res://ui/ui_kit.gd")
+
 const INK_RED := Color(0.72, 0.12, 0.10, 0.92)
 
 var _box: PanelContainer
@@ -27,6 +29,7 @@ func _init(word: String, font_size: int = 36) -> void:
 	label.text = word
 	label.add_theme_color_override("font_color", INK_RED)
 	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_override("font", UiKit.HEADING_FONT)
 	_box.add_child(label)
 	add_child(_box)
 

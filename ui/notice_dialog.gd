@@ -18,24 +18,21 @@ func show_notice(notice: Dictionary) -> void:
 			_month(notice["summary"])
 		"back_from_dead":
 			_back_from_dead(notice)
-	var buttons := UiKit.hbox(10)
-	buttons.add_child(UiKit.spacer())
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:
 		close()
 		closed.emit())
-	buttons.add_child(next)
-	body.add_child(buttons)
+	add_buttons([next])
 	open()
 
 
 func _week(week: Dictionary) -> void:
-	body.add_child(UiKit.heading("Week %d summary" % week["week"]))
+	add_heading("Week %d summary" % week["week"])
 	var met: bool = week["quota_met"]
 	body.add_child(UiKit.label("Quests completed: %d of %d. %s" % [
 		week["completed"], week["quota"], "Quota met." if met else "Quota missed."],
-		UiKit.TEXT if met else UiKit.WARN, UiKit.TITLE_SIZE))
+		UiKit.INK if met else UiKit.INK_WARN, UiKit.TITLE_SIZE))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 40)
@@ -49,16 +46,16 @@ func _week(week: Dictionary) -> void:
 		["Desk earnings", "%d copper" % week["desk_earnings"]],
 		["Desk spending", "%d copper" % week["desk_spending"]],
 	]:
-		grid.add_child(UiKit.label(str(row[0]), UiKit.TEXT_FAINT))
+		grid.add_child(UiKit.label(str(row[0]), UiKit.INK_FAINT))
 		grid.add_child(UiKit.label(str(row[1])))
 	body.add_child(grid)
 
 
 func _month(month: Dictionary) -> void:
-	body.add_child(UiKit.heading("Month summary"))
+	add_heading("Month summary")
 	var weeks: Array = month["weeks"]
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], weeks.size()],
-		UiKit.TEXT, UiKit.TITLE_SIZE))
+		UiKit.INK, UiKit.TITLE_SIZE))
 
 	var headers := ["", "Completed", "Failed", "Expired", "Injuries", "Deaths", "Complaints", "Earned", "Spent"]
 	var keys := ["completed", "failed", "expired", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending"]
@@ -67,18 +64,18 @@ func _month(month: Dictionary) -> void:
 	table.add_theme_constant_override("h_separation", 18)
 	table.add_theme_constant_override("v_separation", 4)
 	for header: String in headers:
-		table.add_child(UiKit.label(header, UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
+		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for week: Dictionary in weeks:
 		var label := "Week %d" % week["week"]
-		table.add_child(UiKit.label(label, UiKit.TEXT if week["quota_met"] else UiKit.WARN))
+		table.add_child(UiKit.label(label, UiKit.INK if week["quota_met"] else UiKit.INK_WARN))
 		for key: String in keys:
 			table.add_child(UiKit.label(str(week[key])))
 	var totals: Dictionary = month["totals"]
-	table.add_child(UiKit.label("Total", UiKit.TEXT, UiKit.TITLE_SIZE))
+	table.add_child(UiKit.title("Total"))
 	for key: String in keys:
-		table.add_child(UiKit.label(str(totals[key]), UiKit.TEXT, UiKit.TITLE_SIZE))
+		table.add_child(UiKit.title(str(totals[key])))
 	body.add_child(table)
-	body.add_child(UiKit.label("Weeks in amber missed the quota.", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
+	body.add_child(UiKit.label("Weeks in amber missed the quota.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 
 	var accuracy: Dictionary = month["rating_accuracy"]
 	if int(accuracy["rated"]) == 0:
@@ -88,12 +85,12 @@ func _month(month: Dictionary) -> void:
 			"Rating accuracy: of %d debriefed quests, you rated %d exactly right (%d%%) and %d within one rank." % [
 				accuracy["rated"], accuracy["exact"], accuracy["percent_exact"], accuracy["within_one"]]))
 	body.add_child(UiKit.label("At month end the desk budget is %d copper and your purse holds %d copper." % [
-		month["desk_budget"], month["purse"]], UiKit.TEXT_FAINT))
+		month["desk_budget"], month["purse"]], UiKit.INK_FAINT))
 
 
 func _back_from_dead(notice: Dictionary) -> void:
-	body.add_child(UiKit.heading("Back from the dead"))
-	var paper := UiKit.paper(12)
+	add_heading("Back from the dead")
+	var paper := MarginContainer.new()
 	var names := PackedStringArray(notice["names"])
 	var who := names[0] if names.size() == 1 else "%s and %s" % [
 		", ".join(names.slice(0, names.size() - 1)), names[names.size() - 1]]

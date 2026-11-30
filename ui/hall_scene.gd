@@ -1,0 +1,434 @@
+extends Control
+## The guild hall, seen from behind the front desk.
+##
+## Everyone in town is somewhere in the hall: at a table, or standing by the
+## walls. Click someone to open their file. A party back from a quest waits up
+## close at the counter, with a bubble holding its Debrief button. Townsfolk
+## walk in with each morning's slips. Parties sent out walk to the door.
+##
+## The quest board hangs on the partition at the left; the main screen puts the
+## board's notes into board_slot. Like every panel, this only reads sim.view().
+
+signal debrief_requested(party_id: int)
+signal file_requested(adventurer_id: String)
+
+const HallArt := preload("res://ui/art/hall_art.gd")
+const Figures := preload("res://ui/art/figures.gd")
+const Pixel := preload("res://ui/art/pixel.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
+const UiArt := preload("res://ui/art/ui_art.gd")
+const Person := preload("res://ui/hall_person.gd")
+
+const S := Pixel.SCALE
+## The visible height: down to the counter's edge.
+const HEIGHT := (HallArt.COUNTER_TOP + 1) * S
+
+## Places in the hall, best first, by where the feet go (art pixels). People at
+## tables are hidden from the chest down by the table in front of them.
+const SPOTS := [
+	Vector2(199, 94), Vector2(339, 94), Vector2(232, 67), Vector2(224, 94),
+	Vector2(360, 67), Vector2(313, 94), Vector2(194, 67), Vector2(299, 67),
+	Vector2(372, 68), Vector2(211, 94), Vector2(326, 94), Vector2(183, 69),
+]
+const DOOR := Vector2(397, 62)
+## Feet of someone at the counter, up close: hidden below the waist.
+const COUNTER_FEET_Y := 117.0
+const COUNTER_LEFT := 560.0
+const COUNTER_RIGHT := 1250.0
+## Where townsfolk stand to hand over a slip, screen pixels.
+const VISITOR_SPOTS := [1160.0, 1060.0, 960.0]
+const BUBBLE_WIDTH := 230.0
+## Words kept in front of a first name on a name tag.
+const TITLES := ["Sister", "Brother", "Father", "Mother", "Sir", "Dame", "Lady", "Lord", "Master", "Old"]
+
+## The quest board's notes go in here, over the cork.
+var board_slot: Control
+
+var _fire: TextureRect
+var _fire_frames: Array[Texture2D] = []
+var _glow: TextureRect
+var _cat: TextureRect
+var _cat_frames: Array[Texture2D] = []
+var _back: Control
+var _front: Control
+var _bubbles: Control
+var _night: ColorRect
+
+## Adventurer id -> their figure in the hall.
+var _people: Dictionary = {}
+## Adventurer id -> index into SPOTS (or a number past the end for overflow).
+var _spot_of: Dictionary = {}
+## Party id -> its bubble at the counter, for stamping.
+var _waiting_cards: Dictionary = {}
+var _seen_slips: Dictionary = {}
+var _day: int = -1
+var _clock: float = 0.0
+var _visitor_count: int = 0
+
+
+func _init() -> void:
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(HallArt.WIDTH * S, HEIGHT)
+
+	add_child(_layer(HallArt.backdrop()))
+	_glow = _layer(HallArt.hearth_glow(), Vector2(HallArt.FIREBOX.get_center().x - 55, HallArt.FLOOR_TOP))
+	add_child(_glow)
+	for frame: Image in HallArt.fire_frames():
+		_fire_frames.append(Pixel.texture(frame))
+	_fire = _layer(HallArt.fire_frames()[0], Vector2(HallArt.FIREBOX.position))
+	add_child(_fire)
+	for frame: Image in HallArt.cat_frames():
+		_cat_frames.append(Pixel.texture(frame))
+	_cat = _layer(HallArt.cat_frames()[0], Vector2(281, 59))
+	add_child(_cat)
+
+	_back = _plain_layer("Hall")
+	add_child(_back)
+	add_child(_layer(HallArt.tables()))
+	_front = _plain_layer("Counter")
+	add_child(_front)
+	add_child(_layer(HallArt.counter()))
+
+	board_slot = Control.new()
+	board_slot.name = "BoardSlot"
+	board_slot.position = Vector2(HallArt.CORK.position.x * S, HallArt.PLAQUE.position.y * S)
+	board_slot.size = Vector2(HallArt.CORK.size.x * S, (HallArt.CORK.end.y - HallArt.PLAQUE.position.y) * S)
+	board_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(board_slot)
+
+	_bubbles = _plain_layer("Bubbles")
+	add_child(_bubbles)
+
+	_night = ColorRect.new()
+	_night.color = Color(0.06, 0.07, 0.2, 0.0)
+	_night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_night.size = custom_minimum_size
+	add_child(_night)
+
+
+func _layer(image: Image, at: Vector2 = Vector2.ZERO) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = Pixel.texture(image)
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.size = Vector2(image.get_size()) * S
+	rect.position = at * S
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _plain_layer(layer_name: String) -> Control:
+	var layer := Control.new()
+	layer.name = layer_name
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.size = custom_minimum_size
+	return layer
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_fire.texture = _fire_frames[int(_clock * 8.0) % _fire_frames.size()]
+	_glow.modulate.a = 0.85 + 0.15 * sin(_clock * 7.3) * sin(_clock * 3.1)
+	# The cat flicks its tail every few seconds.
+	_cat.texture = _cat_frames[1 if fmod(_clock, 4.3) < 0.35 else 0]
+
+
+# --- Showing the view --------------------------------------------------------------
+
+
+func show_view(view: Dictionary) -> void:
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var first := _day < 0
+	var new_day := not first and int(view["day"]) != _day
+	_day = int(view["day"])
+	if new_day:
+		_nightfall()
+
+	# Who stands where: returned parties at the counter, everyone else in the hall.
+	var waiting: Array = view["waiting_debrief"]
+	var at_counter := _counter_places(waiting)
+	var in_town := {}
+	for adventurer: Dictionary in view["hall"]:
+		in_town[str(adventurer["id"])] = adventurer
+
+	# Anyone gone from town walks out of the door.
+	for id: String in _people.keys():
+		if not in_town.has(id):
+			_send_out(_people[id])
+			_people.erase(id)
+			_spot_of.erase(id)
+
+	for id: String in in_town:
+		var adventurer: Dictionary = in_town[id]
+		var person: Person = _people.get(id)
+		var arriving := person == null
+		if arriving:
+			person = _make_person(adventurer)
+			_people[id] = person
+		person.set_condition(str(adventurer["condition"]))
+		person.tooltip_text = _tooltip(adventurer)
+		person.show_tag = true
+
+		var close := at_counter.has(id)
+		var target: Vector2
+		var target_scale := Person.FAR
+		if close:
+			target = Vector2(at_counter[id], COUNTER_FEET_Y * S)
+			target_scale = Person.NEAR
+		else:
+			target = _hall_feet(id)
+		var layer := _front if close else _back
+
+		if arriving and first:
+			# Already here when the hall first shows.
+			person.place_at(target, target_scale)
+			layer.add_child(person)
+		elif arriving:
+			_walk_in(person, target, target_scale, layer)
+		elif not person.is_bound_for(target, target_scale):
+			_walk(person, target, target_scale, layer)
+	_sort_back()
+
+	_show_bubbles(waiting, at_counter, can_stamp)
+	_welcome_visitors(view["intake"], first)
+
+
+## A returned party's bubble, for stamping, or null if it is not shown.
+func waiting_card_for(party_id: int) -> Control:
+	return _waiting_cards.get(party_id)
+
+
+## The figure of an adventurer in the hall, or null.
+func person_for(adventurer_id: String) -> Control:
+	return _people.get(adventurer_id)
+
+
+func _make_person(adventurer: Dictionary) -> Person:
+	var id := str(adventurer["id"])
+	var person := Person.new()
+	person.name = "File_%s" % id
+	person.setup(id, str(adventurer["class"]), Figures.look_for(id), short_name(str(adventurer["name"])))
+	person.condition = str(adventurer["condition"])
+	person.pressed.connect(func() -> void: file_requested.emit(id))
+	return person
+
+
+## The name on someone's tag: their first name, or a title and name.
+static func short_name(full: String) -> String:
+	var words := full.split(" ", false)
+	if words.is_empty():
+		return full
+	if words.size() >= 2 and TITLES.has(words[0]):
+		return "%s %s" % [words[0], words[1]]
+	return words[0]
+
+
+func _tooltip(adventurer: Dictionary) -> String:
+	var lines := PackedStringArray([str(adventurer["name"]),
+		"%s  ·  %s" % [adventurer["class"], UiKit.rank_text(adventurer)],
+		str(adventurer["condition"])])
+	if adventurer["waiting_debrief"]:
+		lines.append("Waiting for a debrief")
+	lines.append("Click to open their file")
+	return "\n".join(lines)
+
+
+## Where this adventurer sits or stands in the hall, keeping the same place
+## for as long as they are in town.
+func _hall_feet(id: String) -> Vector2:
+	if not _spot_of.has(id):
+		var taken := {}
+		for other: String in _spot_of:
+			taken[_spot_of[other]] = true
+		var spot := 0
+		while taken.has(spot):
+			spot += 1
+		_spot_of[id] = spot
+	var index: int = _spot_of[id]
+	if index < SPOTS.size():
+		return SPOTS[index] * S
+	# More people than places: line them up along the back wall.
+	var extra := index - SPOTS.size()
+	return Vector2(186 + (extra * 23) % 180, 66 + floori(extra / 8.0) % 2) * S
+
+
+## Screen x of each adventurer at the counter, grouped by party.
+func _counter_places(waiting: Array) -> Dictionary:
+	var out := {}
+	if waiting.is_empty():
+		return out
+	var member_gap := 84.0
+	var party_gap := 60.0
+	var figure_width := Figures.WIDTH * Person.NEAR
+	var total := 0.0
+	for party: Dictionary in waiting:
+		total += member_gap * ((party["member_ids"] as Array).size() - 1) + figure_width
+	total += party_gap * (waiting.size() - 1)
+	var room := COUNTER_RIGHT - COUNTER_LEFT
+	if total > room:
+		var squeeze := room / total
+		member_gap *= squeeze
+		party_gap *= squeeze
+		figure_width *= squeeze
+	var x := COUNTER_LEFT
+	for party: Dictionary in waiting:
+		var ids: Array = party["member_ids"]
+		for i: int in range(ids.size()):
+			out[str(ids[i])] = roundf(x + figure_width / 2.0 + i * member_gap)
+		x += member_gap * (ids.size() - 1) + figure_width + party_gap
+	return out
+
+
+func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Control) -> void:
+	person.place_at(DOOR * S, Person.FAR)
+	person.modulate.a = 0.0
+	_front.add_child(person)
+	var fade := person.create_tween()
+	fade.tween_property(person, "modulate:a", 1.0, 0.3)
+	var walk := person.walk_to(target, target_scale, 0.2)
+	walk.tween_callback(func() -> void: _settle(person, layer))
+
+
+func _walk(person: Person, target: Vector2, target_scale: float, layer: Control) -> void:
+	if person.get_parent() != _front:
+		person.reparent(_front)
+	var walk := person.walk_to(target, target_scale)
+	walk.tween_callback(func() -> void: _settle(person, layer))
+
+
+## Puts someone who has arrived in the layer they belong to.
+func _settle(person: Person, layer: Control) -> void:
+	if not is_instance_valid(person) or person.is_queued_for_deletion():
+		return
+	if person.get_parent() != layer:
+		person.reparent(layer)
+	_sort_back()
+
+
+## Draws people further back first, so nearer people stand in front.
+func _sort_back() -> void:
+	var people := _back.get_children()
+	people.sort_custom(func(a: Node, b: Node) -> bool:
+		return (a as Control).position.y + (a as Control).size.y < (b as Control).position.y + (b as Control).size.y)
+	for i: int in range(people.size()):
+		_back.move_child(people[i], i)
+
+
+func _send_out(person: Person) -> void:
+	# Free the name straight away, so someone new can take it.
+	person.name = "Leaving_%s_%d" % [person.person_id, person.get_instance_id()]
+	person.disabled = true
+	person.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	person.show_tag = false
+	if person.get_parent() != _front:
+		person.reparent(_front)
+	var walk := person.walk_to(DOOR * S, Person.FAR)
+	walk.tween_callback(func() -> void: person.fade_out())
+
+
+# --- The counter -----------------------------------------------------------------
+
+
+func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> void:
+	UiKit.clear(_bubbles)
+	_waiting_cards.clear()
+	var previous_right := -INF
+	var row := 0
+	for party: Dictionary in waiting:
+		var ids: Array = party["member_ids"]
+		var centre := COUNTER_LEFT
+		if not ids.is_empty():
+			centre = 0.0
+			for id: Variant in ids:
+				centre += float(at_counter.get(str(id), COUNTER_LEFT))
+			centre /= ids.size()
+		var left := clampf(centre - BUBBLE_WIDTH / 2.0, 516.0, size.x - BUBBLE_WIDTH - 8.0)
+		# Raise a bubble that would overlap its neighbour.
+		row = (row + 1) % 2 if left < previous_right + 8.0 else 0
+		previous_right = left + BUBBLE_WIDTH
+		var bottom := 186.0 - row * 34.0
+		# The bubble sits at the bottom of a column, so it grows upwards to fit its words.
+		var holder := VBoxContainer.new()
+		holder.alignment = BoxContainer.ALIGNMENT_END
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.position = Vector2(left, 44.0)
+		holder.size = Vector2(BUBBLE_WIDTH, bottom - 44.0)
+		_bubbles.add_child(holder)
+		var bubble := _bubble(party, can_stamp)
+		holder.add_child(bubble)
+		var tail := UiKit.picture(UiArt.bubble_tail())
+		tail.position = Vector2(clampf(centre, left + 16, left + BUBBLE_WIDTH - 36) - 10.0, bottom - 3.0)
+		_bubbles.add_child(tail)
+		_waiting_cards[int(party["id"])] = bubble
+
+
+func _bubble(party: Dictionary, can_stamp: bool) -> Control:
+	var bubble := PanelContainer.new()
+	bubble.name = "Bubble_%d" % party["id"]
+	var box := UiKit.paper_style(8, Color("efe4c9"))
+	box.border_color = Color("1e140e")
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(8)
+	bubble.add_theme_stylebox_override("panel", box)
+	var column := UiKit.vbox(3)
+	bubble.add_child(column)
+	column.add_child(UiKit.title("Back from \"%s\"" % party["quest_title"], UiKit.INK, 14))
+	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var debrief := UiKit.stamp_button("Debrief", "Debrief_%d" % party["id"])
+	debrief.disabled = not can_stamp
+	debrief.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var party_id := int(party["id"])
+	debrief.pressed.connect(func() -> void: debrief_requested.emit(party_id))
+	column.add_child(debrief)
+	return bubble
+
+
+# --- Townsfolk and the passing of days ----------------------------------------------
+
+
+## Each slip that has just arrived is brought in by someone from town, who
+## walks up to the counter, waits a moment, and leaves.
+func _welcome_visitors(intake: Array, first: bool) -> void:
+	var fresh: Array[String] = []
+	for slip: Dictionary in intake:
+		var id := str(slip["id"])
+		if not _seen_slips.has(id):
+			_seen_slips[id] = true
+			fresh.append(id)
+	for i: int in range(fresh.size()):
+		_visitor(fresh[i], i, 0.9 if not first else 0.3)
+
+
+func _visitor(slip_id: String, index: int, start_delay: float) -> void:
+	var look := Figures.look_for(slip_id)
+	var person := Person.new()
+	person.name = "Visitor_%d" % _visitor_count
+	_visitor_count += 1
+	person.setup("", Figures.TOWNSFOLK[look % Figures.TOWNSFOLK.size()], look, "")
+	person.disabled = true
+	person.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	person.show_tag = false
+	person.place_at(DOOR * S, Person.FAR)
+	person.modulate.a = 0.0
+	_front.add_child(person)
+	_front.move_child(person, 0)
+	var delay := start_delay + index * 1.1
+	var spot := Vector2(VISITOR_SPOTS[index % VISITOR_SPOTS.size()], COUNTER_FEET_Y * S)
+	var fade := person.create_tween()
+	fade.tween_interval(delay)
+	fade.tween_property(person, "modulate:a", 1.0, 0.3)
+	var walk := person.walk_to(spot, Person.NEAR, delay)
+	walk.tween_interval(1.6)
+	walk.tween_callback(func() -> void:
+		var back := person.walk_to(DOOR * S, Person.FAR)
+		back.tween_callback(func() -> void: person.fade_out()))
+
+
+## A quick dusk and dawn over the hall when the day changes.
+func _nightfall() -> void:
+	var tween := _night.create_tween()
+	tween.tween_property(_night, "color:a", 0.55, 0.35)
+	tween.tween_interval(0.15)
+	tween.tween_property(_night, "color:a", 0.0, 0.5)
