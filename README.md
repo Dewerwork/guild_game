@@ -27,8 +27,11 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
+| 11. Rooms stage 1: named conditions, fatigue, hidden injuries, and Sister Thole's infirmary | **Done** (stage 1 of 8 in `docs/design/rooms-build-plan.md`) |
 
-The whole prototype is built. 316 tests pass headless.
+386 tests pass headless. The rooms plan's stages 2 to 8 (exams, the room
+views, attribute tests, training, drills, the Magic Room, and the staff as
+characters) come next.
 
 ## What you need
 
@@ -101,9 +104,9 @@ is the desk itself, with your paperwork on it.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **End Day** |
+| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **Infirmary**, **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
 | Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
@@ -159,7 +162,9 @@ black ink are free.
    people work well together and some do not, and each person's talents and
    temperament play their part. Someone in low spirits, facing a job they
    dread, or sent far above their rank without the nerve for it may refuse,
-   which costs nothing but the time it took to ask.
+   which costs nothing but the time it took to ask. Someone Sister Thole is
+   keeping back is marked "not cleared"; ticking them asks whether to sign
+   them fit over her advice (see the infirmary, below).
    - Some mornings someone from the hall comes to the desk asking for work,
      sometimes for a particular quest. **Answer** opens their file with the
      request. Say yes and the dispatch form opens with them on it; say no with
@@ -167,7 +172,10 @@ black ink are free.
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
    bubble to hear what happened, what the quest's true rank was, any hidden
-   hazard, and what the kit it carried did. Survivors split the client's
+   hazard, and what the kit it carried did. Injuries are told by name and
+   place, such as cracked ribs (torso), but only what each of them owns up
+   to: the brave and the ambitious keep a wound quiet if it does not hurt too
+   much, and nobody mentions nightmares at a debrief. Survivors split the client's
    payment, less the guild's fee, and anyone with something to say says it.
    If they brought something back, they offer it to the guild for half what
    it is worth. **Buy it** is free, but the offer lasts only the day.
@@ -178,7 +186,10 @@ black ink are free.
    day. People grow with experience, so a test can go stale: the file says
    when it was taken, and a new test can be paid for on a later day. The file
    also lets you re-file someone in another class or re-rate them, for free,
-   and lists the kit they carry. How
+   and lists the kit they carry. Their health shows what is on file: each
+   condition you know of, a word for how tired they look (Rested, Tired, Worn
+   out, Exhausted), whether Sister Thole is keeping them back, and her
+   reports. **Assess** and **Sign fit** work from here too. How
    they say they are keeping shows their spirits, unless they are the sort
    who hides them. Anyone sending pay home can ask the guild to carry it, once
    a month, for 5 copper from the desk. Some carry kit that holds them back;
@@ -208,20 +219,53 @@ black ink are free.
    them. A bill that sells something pays your commission. **Armoury** in the
    top bar lists everything the guild owns and where it is.
 9. Posting, signing up, dispatching, debriefing, rank tests, signing a bill,
-   sending someone after a party, and marking missing or dead are stamped.
+   sending someone after a party, marking missing or dead, and an
+   assessment, a treatment or a signature in the infirmary are stamped.
    Each lands a stamp on its paper and uses one of your eight time slots.
    When the slots run out, those buttons switch off until you click **End Day**.
 10. After the last day of each week a summary of the week appears, and after
    the last day of each month, the month's. The campaign lasts six months
    (`calendar.months_in_campaign`); after its last day the campaign summary
    follows, and the **Month summary** button in the top bar brings it back.
+11. **Infirmary** in the top bar opens Sister Thole's room: four beds, who is
+   in them, who she is keeping back at home, and anyone else with something
+   on file.
+   - **Assess** someone (5 copper, stamped) and she examines them: her report
+     says what is wrong, and catches what they kept quiet, except from a
+     practised liar who is not in pain, whom she catches on a second look.
+     She will not name a hurt of the mind: she writes "low spirits; rest and
+     broth" unless you ask her to look for hurts of the mind. Magical
+     conditions she notes only as "cold to the touch, not mine".
+   - Once she has found something that has to heal, she keeps them back and
+     signs them fit two days after it heals (three after anything serious).
+     **Sign fit** (stamped) sends them out sooner, over her advice. It goes
+     on record. If the quest fails, they and their party take it hard, the
+     injury gets worse, and she loses faith in you.
+   - Each condition lists what treats it, in red: bed rest, nursing care
+     (10 copper), temple healing (by severity) and surgery (80 copper), and
+     a bed is 2 copper a night. With no bed free, rest happens at home at half
+     the speed. The desk pays for what a guild quest did; they pay for the
+     rest from their own coin, and may refuse. **Send home** frees a bed.
+   - **Sit with them** is free, once a day: it eases a hurt of the mind a
+     step. A fitted hand, hook or leg from the blacksmith gives back half of
+     what a lost hand, foot or leg took.
+   - Left alone, some injuries get worse, and a grave one can kill. People in
+     pain sometimes come in on their own; the restless walk out of their
+     beds, and she tells you who. Friends visit, which lifts spirits.
+   - Everyone tires on the road and recovers in town, faster in a bed.
+     Worn out, they are likelier to be the one hurt; exhausted, their spirits
+     sink each day and they refuse work sooner.
 
 The F3 overlay lists every adventurer's true rank, best class, skills,
 loyalty, morale and pay, each applicant's patience, each party's fit score
 (with what kit from the armoury added), roll, outcome, real return day and
 armoury kit, what each search will find, every tradesperson's standing, the
 true rank, party size, and hazards of every quest, and each waiting client's
-patience, purse, and beliefs. While it is showing, the dispatch form also
+patience, purse, and beliefs. It also lists every condition each person
+carries, known or not (hidden, unfelt, or not yet admitted), their fatigue
+and own coin, who Sister Thole is keeping back, her own spirits and trust in
+you, and what the infirmary has seen: bed-nights, deaths in town, and
+conditions kept quiet at debriefs. While it is showing, the dispatch form also
 shows the fit of the party and armoury kit you have ticked.
 
 ## 4. Run the tests
@@ -274,7 +318,9 @@ godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=3
 ```
 
 Change the seed for a different campaign. The same seed always gives exactly
-the same campaign.
+the same campaign. At the end it reports the infirmary: bed-nights and beds
+taken a night, deaths in town, and how many conditions were kept quiet at
+debriefs.
 
 ### Take screenshots
 
@@ -283,7 +329,9 @@ their places, and saves a picture of the screen. With `--dialogs` it also
 saves an interview, the dispatch form, an adventurer file, a debrief, and the
 armoury; if anyone is waiting to sign up, the sign-up form and the new
 recruit's file (`--days=0` catches Tamsin on day 1); and, when that day has
-them, a bill of sale, a request at the counter, and a search order. It needs
+them, a bill of sale, a request at the counter, and a search order; and the
+infirmary with a bed taken and her report, that person's file, and the
+dispatch form asking to sign them fit. It needs
 a display, so not `--headless`:
 
 ```bash
@@ -310,9 +358,14 @@ script again. No code needs changing.
 | `roll` | The range of the outcome roll |
 | `tiers` | Each outcome tier: its lowest margin, work and pay multipliers, harm, and lateness. Listed best first; the last tier catches everything below. |
 | `duration` | Fewest work days, and the extra day for coming back hurt |
-| `injury` | Days in town to heal from Hurt and Badly hurt |
+| `injury` | Days in town to heal from the general Hurt and Badly hurt |
+| `conditions` | Whether fates give named conditions (`named`) and whether people hide them (`hiding`, `hide_at`, `hide_pain_weight`), the chances of a loss, grave-cold and a hurt of the mind, and of dying of a grave condition left untreated |
+| `fatigue` | How much a day away tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
+| `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
+| `requests` | How likely someone is to do as you ask when you send them to a room, by loyalty and discipline |
+| `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
-| `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost, and what the infirmary charges |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
@@ -359,7 +412,9 @@ The other data files hold content:
 
 ```
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
-data/            JSON content and tuning numbers
+data/            JSON content and tuning numbers, including conditions.json and
+                 treatments.json, staff/ (one record per member of staff) and
+                 reports/ (report templates, by kind and by who writes them)
 sim/             The simulation: plain GDScript, no nodes or UI, testable headless
   simulation.gd    The whole game state and every player action. The screen reads only view()
                    and conversation_view().
@@ -379,8 +434,13 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   calendar.gd      Months, weeks, days, and time slots
   quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer or applicant: the truth (best class, skills, loyalty,
-                   morale), the file (class and rank on file, notes), condition, pay
-  party.gd         A group sent on a quest, with its hidden outcome
+                   morale), the file (class and rank on file, notes), conditions,
+                   fatigue, their own coin, pay
+  conditions.gd    Named conditions: what a fate brings, hiding, effects, and the checks
+                   on data/conditions.json
+  staff.gd         One member of the guild's staff, such as Sister Thole, and how they stand
+  bias.gd          Every staff bias rule, by id, as code
+  requests.gd      Whether someone does as you ask when you send them to a room
   party.gd         A group sent on a quest or after another party, with its hidden outcome
   market.gd        Tradespeople: standing, how they greet you, and their prices
   loot.gd          Loot from a quest, and what kit adds to the fit and soaks of the harm
@@ -411,6 +471,7 @@ ui/              The screen, all built in code. Panels only read sim.view().
                    and departure notices
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
                    The bill of sale, the armoury ledger, and the search order
+  infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, fonts, the theme, and small builders
@@ -471,6 +532,84 @@ behaviour. Each choice is listed here.
   and a lighter injury never replaces a worse one.
 - The extra day for coming back hurt applies to anyone hurt when the party
   returns, including someone who was already Hurt when sent out.
+- Since rooms stage 1, each named condition heals on its own count, and
+  someone's healing time is that of the slowest. Lasting harm and losses never
+  heal. A hardy Constitution and a medic in the party each take a day off
+  every condition gained on the trip, as before.
+
+**Conditions and the infirmary (rooms stage 1)**
+
+The rooms plan (`docs/design/rooms-build-plan.md`) decides most of these, by
+the numbers in its section 15. The rest are this build's.
+
+- Conditions replace Hurt and Badly hurt (D1). `condition` and
+  `heal_days_left` are worked out from them, and `injure()` adds a general
+  Hurt or Badly hurt, so older code keeps working. Only wounds, sickness and
+  fatigue count toward Hurt and Badly hurt, or slow a party home: lasting
+  harm, losses, hurts of the mind and magical conditions work through their
+  effects alone, so Hob's knees never mark him Hurt.
+- Each condition keeps apart whether its holder knows of it, hides it, and
+  whether it is on file. Only what is on file reaches the screen (D27).
+  Someone hides a new condition if their courage and ambition, less 15 for
+  each point of pain, come to 0 or more above the middle; a hurt of the mind
+  is hidden by those who mask their spirits. Nobody hides what they do not
+  feel, what stops them going out, or a visible condition of severity 3 or
+  more (D28). Nobody mentions a hurt of the mind at a debrief.
+- The dispatch form offers people by what is on file. Someone sent out with a
+  condition you did not know of that stops them going says so at the desk;
+  it costs no slot, and it goes on file.
+- Sister Thole keeps someone back only once she has assessed or treated
+  them. Someone who came back hurt and was never assessed can be sent out as
+  before, at a cost to the fit. She signs them fit her clearing days after
+  every condition she knows of that heals has healed; nothing unknown moves
+  the date.
+- There is one way to overrule her: **Sign fit** (stamped), from her room,
+  the file, or the dispatch form. It lasts until they next leave town and goes
+  in the inquiry record (D33). A quest counts as going well only if it was
+  completed on time.
+- An assessment's report comes back at once: she examines them while you
+  wait. Later reports, from tests run during the day, arrive the next morning.
+- Low spirits: she lists a hurt of the mind only if you ask her to look for
+  hurts of the mind, or name that one. A patient telling her outright, at
+  trust 70 or more in her, waits for the conversation system.
+- A magical condition she finds but cannot name shows on file as something
+  cold to the touch, with no treatment offered, until the Magic Room can name it.
+- Loyalty stands in for trust in the clerk (D3): someone sent to be assessed
+  or treated goes with a chance of 80, plus half of every point of loyalty
+  above 50, plus a quarter of every point of discipline above 50, at least 10
+  in 100. Their regard for the staff joins in when staff become characters.
+- Adventurers have their own coin (D2), from the Coin in their inventory or
+  20 copper, plus their share of each completed quest less what they send
+  home. The desk pays for assessments you order and for treating anything a
+  guild quest did; they pay for the rest, and may refuse for the cost.
+- A bed is paid for each night by whoever pays for the treatment. They go
+  home when nothing being treated is left; temple healing cures the next
+  morning, surgery after its bed days. With no bed free, bed rest happens at
+  home and saves half the days, rounded down.
+- Fatigue rises by `fatigue.per_quest_day` for each day away, and falls each
+  morning in town. Worn out, a member counts a tenth more when the tier picks
+  who is hurt; exhausted, their spirits sink by a point a day instead of
+  drifting back, and they refuse work at morale up to 15 above the usual line.
+- After a death or a partner badly hurt, a survivor may come home with a hurt
+  of the mind: grief if they were fond of the dead, battle shock if their
+  courage is under 40, otherwise nightmares; shaken after a partner badly hurt.
+  Grave-cold comes only to those hurt on an undead quest.
+- Someone in pain may walk in on their own; they are assessed free and put to
+  bed for rest if one is free. Anyone ambitious and undisciplined (ambition 60
+  or more, discipline under 50) may walk out of a bed, and she reports it by
+  name. The first friend in town who is fond of someone in a bed visits each
+  day.
+- Sitting with someone (D4) eases their worst hurt of the mind a step, free,
+  once a day. A fitted limb gives back half of what its loss took. Limbs are
+  for the infirmary and cannot be sent out as kit.
+- Every new roll (fates into conditions, hurts of the mind, worsening,
+  walk-ins, walk-outs, whether someone does as asked) uses a generator of its
+  own, so the main rolls of an old campaign do not move.
+- The events the conversation system will read (the rooms plan's section 14)
+  wait for its event log.
+- In the tests' fixture, named conditions, hiding, fatigue's costs, walk-ins,
+  walk-outs and the new chances are all off, so the older tests play as they
+  did. The tests for this stage turn them on.
 
 **Deaths and the tracking book**
 
@@ -894,6 +1033,8 @@ Ferrow's is the model. The JSON holds:
 | `field_skills` | All ten, rated 0 to 3; an expert's relieve hidden hazards (see `sim/field_skills.gd`) |
 | `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}` |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
+| `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
+| `last_words` | Optional: what they say if they die in a bed in the infirmary |
 | `relationships`, `preferences`, `dream` | For writing |
 | `arc` | Their story beats (see below) |
 
@@ -956,3 +1097,45 @@ flags mean something to the game: `solo_only` (they refuse to go out with
 anyone else) and `kit_willing` (they agree to have their kit seen to).
 
 `test_data.gd` and the game's start-up check every beat.
+
+## Writing a staff sheet
+
+Each member of the guild's staff is one file in `data/staff/`, named by their
+id. Sister Thole's (`margery_thole.json`) is the model; her full design sheet
+is her tab in the Guild Staff doc. Stage 1 of the rooms plan needs only the
+fields her room uses; later stages add the rest.
+
+| Field | What it is |
+| --- | --- |
+| `id`, `name`, `short_name`, `people`, `age`, `post` | Who they are. `short_name` is how the screen names them, such as "Sister Thole" |
+| `room` | `infirmary`, `testing`, `yard`, `magic` or `away` |
+| `start` | Their `loyalty`, `morale`, `trust` (in you) and `liking`, 0 to 100 |
+| `proctor_skills` | What they assess or treat, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking` |
+| `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |
+| `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`. `{blanks}` such as `{full}` are filled in |
+| `moves` | Event -> `{"loyalty", "morale", "trust", "liking"}`: what moves them, such as `overrule_failed` |
+
+Report templates live in `data/reports/<kind>.json`, keyed by who writes them,
+with `{blanks}` such as `{condition}`, `{place}`, `{severity}` and `{note}`.
+The game checks every staff record and report when it starts.
+
+## Writing a condition
+
+Each condition is one entry in `data/conditions.json`. Cracked ribs is a good
+model.
+
+| Field | What it is |
+| --- | --- |
+| `id`, `name`, `note` | What it is called, and a line about it for her report |
+| `kind` | `fatigue`, `wound`, `sickness`, `lasting`, `loss`, `magical` or `mind` |
+| `severity` | 1 minor, 2 moderate, 3 serious, 4 grave. 1 or 2 counts as Hurt, 3 or 4 as Badly hurt |
+| `places` | Where it can be: `body`, `head`, `torso`, `arm`, `hand`, `leg`, `foot`, `eye`, `mind` |
+| `visible`, `look` | Whether it shows, and how it is drawn in the hall: `bandaged_arm`, `head_bandage`, `sling`, `crutch`, `eyepatch`, `pinned_sleeve` or `plaster` |
+| `heal_days` | Days in town to heal, or `null` for never (lasting harm and losses) |
+| `effects` | `{"fit", "attributes": {...}, "skills": {...}}`: what it takes off |
+| `bars_dispatch` | True if nobody can be sent out with it. Only at severity 3 or more, and such a condition can never be hidden |
+| `pain`, `felt` | 0 to 3, and false if the holder would not notice it (grave-cold, curses). Pain makes it harder to hide and likelier to bring them in on their own |
+| `treatments` | Treatment id -> `{"days_saved"}`, `{"cures": true}` (with `"bed_days"` for surgery), `{"eases": true}` for talking, or `{"restores_percent"}` for a fitted limb |
+| `untreated` | Optional: `{"after_days", "chance_percent", "becomes"}`. A grave condition left untreated can also kill |
+| `from` | Optional: `{"tags", "fates"}`. A hurt or badly hurt fate on a quest with one of the tags can bring it |
+| `eases_to` | For a hurt of the mind: what sitting with them eases it to, or `""` for gone |

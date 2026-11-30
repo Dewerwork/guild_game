@@ -453,3 +453,46 @@ func test_the_infirmary_view_shows_her_beds_and_who_she_is_keeping_back() -> voi
 	assert_eq(room["held"].size(), 1)
 	assert_eq(room["held"][0]["id"], "a2")
 	assert_eq(room["greeting"], "Clerk. Four beds, one full, and one of them lying to me.")
+
+
+## The rooms plan's stage 1 "done when", with Hal Dray's own sheet: he comes
+## back from a hard quest and says nothing; the debrief lists nothing; an
+## assessment finds it; Sister Thole will clear him two days after it heals;
+## you sign him fit early and send him out; the quest fails, he and his party
+## take it hard, the injury gets worse, and her trust drops.
+func test_hal_says_it_was_a_scratch() -> void:
+	var hal: Dictionary = GameData.read_json("res://data/cast/hal_dray.json")
+	hal["arrives_day"] = 0
+	var data := H.custom_data([H.quest("q1", {"visible_tags": ["heavy_combat"]}), H.quest("q2", {"party_size": 2})],
+		[hal, H.adventurer("a2", "Cleric", "D")],
+		{"conditions.named": 1, "conditions.hiding": 1, "requests.follow_base": 200,
+		"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2, "trade.visit_chance_percent": 0,
+		"work_requests.chance_percent": 0})
+	var sim := H.with_reactions(Simulation.new(data, 3))
+	H.post(sim, "q1", "D")
+	H.post(sim, "q2", "D", 2)
+	H.force_margin(sim, "q1", ["hal_dray"], 5)
+	var first := int(sim.dispatch("q1", ["hal_dray"])["party_id"])
+	H.end_days_until(sim, sim.find_party(first).return_day)
+	var report: Dictionary = sim.debrief(first)["report"]
+	var hurt: Dictionary = sim.find_adventurer("hal_dray").conditions[0]
+	assert_true(hurt["hidden"], "he says it was a scratch")
+	assert_eq(report["injuries"], [], "the debrief lists nothing")
+	sim.assess("hal_dray")
+	assert_true(hurt["known"], "the assessment finds it")
+	var file: Dictionary = sim.adventurer_view(sim.find_adventurer("hal_dray"))
+	assert_true(file["held"])
+	assert_eq(file["clear_day"], sim.calendar.day + int(hurt["heal_left"]) + 2, "two days after it heals")
+	var nurse := _thole(sim)
+	var trust := nurse.trust
+	assert_true(sim.sign_fit("hal_dray")["ok"])
+	H.force_margin(sim, "q2", ["hal_dray", "a2"], -10)
+	var second := int(sim.dispatch("q2", ["hal_dray", "a2"])["party_id"])
+	H.end_days_until(sim, sim.find_party(second).return_day)
+	var hal_morale := sim.find_adventurer("hal_dray").morale
+	var was := str(hurt["id"])
+	var heal_left := int(hurt["heal_left"])
+	sim.debrief(second)
+	assert_lt(sim.find_adventurer("hal_dray").morale, hal_morale, "Hal takes it hard")
+	assert_true(str(hurt["id"]) != was or int(hurt["heal_left"]) > heal_left, "the injury is worse")
+	assert_eq(nurse.trust, trust - 10, "and her trust drops")
