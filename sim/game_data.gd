@@ -5,6 +5,7 @@ extends RefCounted
 const DATA_DIR := "res://data"
 ## Each conversation graph the game runs, by name, and the file it lives in.
 const DIALOG_FILES := {
+	"quest_intake": "res://data/dialog/quest_intake.json",
 	"adventurer_talk": "res://data/dialog/adventurer_talk.json",
 }
 
@@ -16,6 +17,8 @@ var tags: Array[String] = []
 var tag_labels: Dictionary = {}
 ## Tag id -> the line a debriefing party uses when that tag was a hidden hazard.
 var hazard_lines: Dictionary = {}
+## Tag id -> Array of rumours a client may pass on about it, when the quest has none of its own.
+var rumour_lines: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
 var quests: Array[Dictionary] = []
@@ -63,6 +66,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		var info: Dictionary = tag_doc[tag]
 		data.tag_labels[tag] = str(info.get("label", tag))
 		data.hazard_lines[tag] = str(info.get("hazard_line", ""))
+		var rumours: Variant = info.get("rumours", [])
+		data.rumour_lines[tag] = rumours if rumours is Array else []
 	var class_doc: Dictionary = classes_doc.get("classes", {})
 	for cls: String in class_doc:
 		var covered: Array[String] = []
@@ -88,6 +93,8 @@ static func load_dialogs() -> Dictionary:
 ## The SPEC of the context that runs each graph, for validation.
 static func dialog_spec(graph_name: String) -> Dictionary:
 	match graph_name:
+		"quest_intake":
+			return Interview.SPEC
 		"adventurer_talk":
 			return AdventurerChat.SPEC
 	return {}
@@ -172,6 +179,22 @@ func validate() -> Array[String]:
 		for tag: Variant in quest.get("hidden_hazards", []):
 			if (quest.get("visible_tags", []) as Array).has(tag):
 				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
+		var client: Variant = quest.get("client")
+		if not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
+				or str((client as Dictionary).get("about", "")).is_empty():
+			problems.append("Quest %s needs a client with a name and an about." % label)
+		var rumours: Variant = quest.get("rumours", {})
+		if not rumours is Dictionary:
+			problems.append("Quest %s: rumours must be an object of tag -> line." % label)
+		else:
+			for tag: Variant in rumours:
+				if not tags.has(str(tag)):
+					problems.append("Quest %s has a rumour about unknown tag %s." % [label, tag])
+				elif (quest.get("visible_tags", []) as Array).has(tag):
+					problems.append("Quest %s has a rumour about %s, which the slip already shows." % [label, tag])
+	for tag: String in tags:
+		if (rumour_lines.get(tag, []) as Array).is_empty():
+			problems.append("classes.json has no rumours for %s." % tag)
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)

@@ -40,6 +40,8 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	form_column.add_child(UiKit.wrapped("%s  ·  rated %s" % [slip["title"], slip["rating"]], UiKit.INK, UiKit.TITLE_SIZE))
 	for line: String in UiKit.slip_facts(slip, int(view["day"])):
 		form_column.add_child(UiKit.wrapped(line, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	for line: String in UiKit.note_lines(slip["notes"]):
+		form_column.add_child(UiKit.wrapped(line, UiKit.INK, UiKit.SMALL_SIZE))
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		form_column.add_child(UiKit.wrapped(truth, UiKit.INK_WARN, UiKit.SMALL_SIZE))

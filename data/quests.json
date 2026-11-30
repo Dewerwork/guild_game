@@ -3,6 +3,7 @@
     {
       "id": "q001",
       "title": "Goats on the Chapel Roof",
+      "client": {"name": "Hob Fenner", "about": "goatherd from Upper Hennet"},
       "client_text": "Three of my goats got onto the chapel roof and will not come down. The priest says it is a sign. I say it is goats.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -17,6 +18,7 @@
     {
       "id": "q002",
       "title": "The Toll Bridge Squabble",
+      "client": {"name": "Marta Clew", "about": "carter from Hennet"},
       "client_text": "Two families both claim the toll on the Hennet bridge, and now neither lets anyone cross. Somebody sensible needs to talk them round before market day.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -31,6 +33,7 @@
     {
       "id": "q003",
       "title": "Foxes in the Hen House",
+      "client": {"name": "Ada Wick", "about": "smallholder on the Brindle road"},
       "client_text": "Something has had six of my hens this week. Foxes, I reckon, by the tracks. Bring a sack and a stick.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -45,6 +48,7 @@
     {
       "id": "q004",
       "title": "The Lockbox Nobody Can Open",
+      "client": {"name": "Piers Lomond", "about": "nephew and sole heir"},
       "client_text": "My late uncle's lockbox is stuck shut and I want what is in it. The locksmith touched the clasp and his hand went numb for a day, but he was always soft.",
       "claimed_rank": "F",
       "true_rank": "E",
@@ -54,11 +58,13 @@
       "distance_days": 1,
       "work_days": 1,
       "reward": 110,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {"arcane": "My uncle used to talk to that box of an evening. I always thought it was the drink."}
     },
     {
       "id": "q005",
       "title": "Greyleaf from Mossback Hollow",
+      "client": {"name": "Mother Ilse", "about": "herb-woman of Hollin"},
       "client_text": "I need a basket of greyleaf from Mossback Hollow before the frost takes it. It is a long walk, but nothing in the hollow bites. The charcoal burners stopped going there last month, mind.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -68,11 +74,13 @@
       "distance_days": 2,
       "work_days": 1,
       "reward": 100,
-      "deadline_days": 9
+      "deadline_days": 9,
+      "rumours": {"beasts": "There's a smell in the hollow now, like a wet dog. A very big wet dog."}
     },
     {
       "id": "q006",
       "title": "Rats in the Brewery",
+      "client": {"name": "Dunstan Hale", "about": "brewer at the Barley Mow"},
       "client_text": "The rats in my cellar are getting fat on my barley. Big ones. The cat went down there on Tuesday and has not come back up.",
       "claimed_rank": "F",
       "true_rank": "E",
@@ -87,6 +95,7 @@
     {
       "id": "q007",
       "title": "The Ghost in the Privy",
+      "client": {"name": "Tilly Brook", "about": "of Mill Lane, on her grandmother's behalf"},
       "client_text": "My grandmother insists a ghost lives in the privy. It is probably the draught under the door, but she will not go in, and it is getting urgent.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -101,6 +110,7 @@
     {
       "id": "q008",
       "title": "Escort the Cheese Cart",
+      "client": {"name": "Osric Pym", "about": "cheesemaker"},
       "client_text": "My cheeses need to reach Brindle Fair whole and unbothered. The road is quiet, but the cart is slow and I am a nervous man.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -115,6 +125,7 @@
     {
       "id": "q009",
       "title": "Wasps in the Bell Tower",
+      "client": {"name": "Brother Anselm", "about": "curate of St Bride's"},
       "client_text": "There is a wasps' nest in the bell tower the size of a barrel. The sexton went up with a smoking pot and came down the outside of the tower.",
       "claimed_rank": "F",
       "true_rank": "E",
@@ -129,6 +140,7 @@
     {
       "id": "q010",
       "title": "The Scarecrow That Moves",
+      "client": {"name": "Nell Harrow", "about": "farmer at Westcombe"},
       "client_text": "Our scarecrow is never where we left it come morning. The children say it waves at them. Probably the Pell boys playing tricks, though they swear on their mother it is not.",
       "claimed_rank": "F",
       "true_rank": "E",
@@ -138,11 +150,13 @@
       "distance_days": 1,
       "work_days": 2,
       "reward": 100,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {"undead": "That's old Pell's coat on the scarecrow. I could have sworn he was buried in it."}
     },
     {
       "id": "q011",
       "title": "Beavers at the Mill Weir",
+      "client": {"name": "Amos Weir", "about": "miller at Tallow Mill"},
       "client_text": "Beavers have dammed the weir and the mill wheel has stopped turning. Shift the dam and persuade the beavers to live somewhere else.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -157,6 +171,7 @@
     {
       "id": "q012",
       "title": "A Gentle Word with the Cooper",
+      "client": {"name": "Cedric Vane", "about": "wine merchant"},
       "client_text": "The cooper owes me forty silver and pretends not to see me in the street. Remind him, politely. His three sons work the yard with him, and they are very large boys.",
       "claimed_rank": "F",
       "true_rank": "F",
@@ -166,11 +181,13 @@
       "distance_days": 1,
       "work_days": 1,
       "reward": 90,
-      "deadline_days": 6
+      "deadline_days": 6,
+      "rumours": {"heavy_combat": "His sons broke a man's arm last spring over a barrel. A small barrel."}
     },
     {
       "id": "q013",
       "title": "The Bandit Who Writes Letters",
+      "client": {"name": "Ellis Marr", "about": "steward to Lady Ambry"},
       "client_text": "A bandit on the north road leaves polite notes asking for tolls. So far he has only taken hats. Make him stop before he takes something that matters.",
       "claimed_rank": "E",
       "true_rank": "E",
@@ -185,6 +202,7 @@
     {
       "id": "q014",
       "title": "Something in the Mill Cellar",
+      "client": {"name": "Ruth Callow", "about": "the miller's daughter"},
       "client_text": "The miller says rats, but rats do not rattle chains. He calls it a simple job.",
       "claimed_rank": "E",
       "true_rank": "D",
@@ -194,11 +212,13 @@
       "distance_days": 1,
       "work_days": 2,
       "reward": 200,
-      "deadline_days": 10
+      "deadline_days": 10,
+      "rumours": {"undead": "The miller's first wife drowned in the millrace. My mother says she hears her in the cellar."}
     },
     {
       "id": "q015",
       "title": "Spiders in the Weaving Shed",
+      "client": {"name": "Agnes Loom", "about": "master weaver"},
       "client_text": "Spiders the size of a fist have strung the weaving shed so thick the looms are stuck. They wait in the rafters and drop on you.",
       "claimed_rank": "E",
       "true_rank": "E",
@@ -213,6 +233,7 @@
     {
       "id": "q016",
       "title": "Lights on Wardens' Cairn",
+      "client": {"name": "Bess Arden", "about": "farmer's wife from Wardens' End"},
       "client_text": "Lights on the old cairn every night this month. My husband swears the dead are walking. Mind, the lights only come out when the Tavish lad is out courting.",
       "claimed_rank": "E",
       "true_rank": "F",
@@ -227,6 +248,7 @@
     {
       "id": "q017",
       "title": "The Collapsed Hill Shrine",
+      "client": {"name": "Father Colm", "about": "priest of the hill parishes"},
       "client_text": "The roof of the hill shrine came down after the storm. The offerings are still inside, and so is the old warding mechanism, which may still work.",
       "claimed_rank": "E",
       "true_rank": "E",
@@ -241,6 +263,7 @@
     {
       "id": "q018",
       "title": "The Boar of Ashen Wood",
+      "client": {"name": "Walt Ashby", "about": "farmer by Ashen Wood"},
       "client_text": "A boar with tusks like sickles has ripped up three fields. The hunters went after it twice. They have stopped going.",
       "claimed_rank": "E",
       "true_rank": "D",
@@ -255,6 +278,7 @@
     {
       "id": "q019",
       "title": "The Bishop's Letter",
+      "client": {"name": "Brother Tomas", "about": "secretary to the bishop"},
       "client_text": "Carry a letter to the abbey at Corrow and wait for the reply. The road runs along the gull cliffs, and the last courier came back without his satchel or his nerve.",
       "claimed_rank": "E",
       "true_rank": "D",
@@ -264,11 +288,13 @@
       "distance_days": 3,
       "work_days": 1,
       "reward": 220,
-      "deadline_days": 12
+      "deadline_days": 12,
+      "rumours": {"flying": "The last courier said the gulls were the size of men. He'd been drinking, mind."}
     },
     {
       "id": "q020",
       "title": "Wisps on the Marsh Path",
+      "client": {"name": "Mags Reedy", "about": "ferrywoman at Marsh End"},
       "client_text": "Wisps have been leading travellers off the marsh path. Everyone who follows them ends up at the same hollow, oddly enough, where someone has been brewing something strong.",
       "claimed_rank": "E",
       "true_rank": "F",
@@ -283,6 +309,7 @@
     {
       "id": "q021",
       "title": "The Peddler's Stolen Mule",
+      "client": {"name": "Fenwick Tull", "about": "travelling peddler"},
       "client_text": "Thieves took my mule and every pot I own. I heard them laughing in the woods, three at least. I am fairly sure one of them was the cobbler's boy.",
       "claimed_rank": "E",
       "true_rank": "F",
@@ -297,6 +324,7 @@
     {
       "id": "q022",
       "title": "The Graves at Pellow",
+      "client": {"name": "Deacon Hollis", "about": "of the parish of Pellow"},
       "client_text": "The new graves at Pellow keep being dug up from the inside. The sexton has quit. There have been lights in the old tithe barn too, but nobody has gone to look.",
       "claimed_rank": "E",
       "true_rank": "E",
@@ -306,11 +334,13 @@
       "distance_days": 1,
       "work_days": 2,
       "reward": 220,
-      "deadline_days": 9
+      "deadline_days": 9,
+      "rumours": {"arcane": "The sexton says the soil up there is warm. Warm, in the middle of winter."}
     },
     {
       "id": "q023",
       "title": "Lord Fennick's Tomb",
+      "client": {"name": "Rowan Fennick", "about": "a distant cousin of the late lord"},
       "client_text": "Lord Fennick's tomb is full of silly old traps and, they say, some silver. My family holds the deed and wants it opened. Nobody has been inside since the plague year.",
       "claimed_rank": "E",
       "true_rank": "D",
@@ -320,11 +350,13 @@
       "distance_days": 2,
       "work_days": 2,
       "reward": 200,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {"undead": "They buried his lordship's whole household in there with him, in the plague. In a hurry, I'm told."}
     },
     {
       "id": "q024",
       "title": "Feathers from Calder Crag",
+      "client": {"name": "Kit Sorrel", "about": "agent for a city fletcher"},
       "client_text": "A fletcher in the city pays well for griffin feathers. The old nest on Calder Crag has been empty for years, mostly.",
       "claimed_rank": "E",
       "true_rank": "E",
@@ -339,6 +371,7 @@
     {
       "id": "q025",
       "title": "The Smugglers' Cove",
+      "client": {"name": "Jory Penhale", "about": "harbourmaster at Gull Cove"},
       "client_text": "Smugglers use the old cove and have strung it with tripwires. Run them off, and the reeve will look the other way about anything you find. The reeve's cousin may be among them, so do not hurt that one.",
       "claimed_rank": "E",
       "true_rank": "D",
@@ -348,11 +381,15 @@
       "distance_days": 2,
       "work_days": 2,
       "reward": 230,
-      "deadline_days": 14
+      "deadline_days": 14,
+      "rumours": {
+        "negotiation": "Half the village drinks what comes in through that cove. They won't thank anyone for spoiling it."
+      }
     },
     {
       "id": "q026",
       "title": "The Ogre at Fallow Ford",
+      "client": {"name": "Tam Shearling", "about": "shepherd at Fallow Ford"},
       "client_text": "An ogre has set up at Fallow Ford and charges a toll in sheep. He is reasonable, for an ogre, but the flock is running out.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -367,6 +404,7 @@
     {
       "id": "q027",
       "title": "Ghouls in the Low Crypt",
+      "client": {"name": "Abbot Wyn", "about": "of St Aldo's"},
       "client_text": "Ghouls have got into the low crypt beneath St Aldo's. The old monks set traps against grave robbers, and those still work too, which does not help.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -381,6 +419,7 @@
     {
       "id": "q028",
       "title": "Escort to the Glass Monastery",
+      "client": {"name": "Gideon Halloran", "about": "glass merchant"},
       "client_text": "Escort my daughter to the Glass Monastery. The pass is said to be hunted by harpies, though the last caravan saw nothing worse than crows.",
       "claimed_rank": "D",
       "true_rank": "E",
@@ -395,6 +434,7 @@
     {
       "id": "q029",
       "title": "The Wyvern Calf",
+      "client": {"name": "Eda Rook", "about": "landowner of the high pasture"},
       "client_text": "A young wyvern has been taking sheep from the high pasture. It is small, the shepherd says, no bigger than a pony. He did not say where its mother is.",
       "claimed_rank": "D",
       "true_rank": "C",
@@ -404,11 +444,13 @@
       "distance_days": 2,
       "work_days": 2,
       "reward": 400,
-      "deadline_days": 10
+      "deadline_days": 10,
+      "rumours": {"heavy_combat": "The shepherd found a tooth up there as long as my forearm. That's not the calf's."}
     },
     {
       "id": "q030",
       "title": "The Witch of Sallow Fen",
+      "client": {"name": "Sela Brann", "about": "alewife at Sallow"},
       "client_text": "The witch of Sallow Fen has cursed our well, or so says the headman. She says we still owe her for the last cure. Settle it one way or another.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -423,6 +465,7 @@
     {
       "id": "q031",
       "title": "Raiders at Highmoor",
+      "client": {"name": "Gareth Moor", "about": "farmer at Highmoor"},
       "client_text": "Raiders out of the moor have burned two farms at Highmoor. They come fast and at night, and the farmers say they heard howling before each attack.",
       "claimed_rank": "D",
       "true_rank": "C",
@@ -432,11 +475,13 @@
       "distance_days": 2,
       "work_days": 2,
       "reward": 420,
-      "deadline_days": 10
+      "deadline_days": 10,
+      "rumours": {"beasts": "Some say the raiders keep wolves. Others say the wolves keep them."}
     },
     {
       "id": "q032",
       "title": "The Sealed Library",
+      "client": {"name": "Magister Quell", "about": "of the college"},
       "client_text": "The college wants its old library unsealed. The wards were set by a master who died in a temper. We have tried twice, and the second team are still recovering.",
       "claimed_rank": "D",
       "true_rank": "C",
@@ -451,6 +496,7 @@
     {
       "id": "q033",
       "title": "The Barrow on Gallows Hill",
+      "client": {"name": "Ned Gallow", "about": "shepherd under Gallows Hill"},
       "client_text": "Something lives in the barrow on Gallows Hill, and it has started coming out at night. The sheep will not graze within a mile of it.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -465,6 +511,7 @@
     {
       "id": "q034",
       "title": "The Trolls' Bridge Dispute",
+      "client": {"name": "Mistress Varga", "about": "caravan master"},
       "client_text": "Two troll clans both claim the toll on the Black Bridge, and the caravans are paying twice. Somebody has to get them to agree or, failing that, to leave.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -479,6 +526,7 @@
     {
       "id": "q035",
       "title": "Something in the Orchard",
+      "client": {"name": "Hester Pike", "about": "keeper of the Pike orchard"},
       "client_text": "An owlbear is in my orchard. My son saw it. Well, he saw feathers, and something ate every apple on the low branches.",
       "claimed_rank": "D",
       "true_rank": "E",
@@ -493,6 +541,7 @@
     {
       "id": "q036",
       "title": "The Drowned Chapel",
+      "client": {"name": "Brother Aldous", "about": "of the lake priory"},
       "client_text": "When the lake drops in autumn, the roof of the old chapel shows above the water. Something rings the bell down there at night. The brothers want their relics back.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -502,11 +551,13 @@
       "distance_days": 2,
       "work_days": 2,
       "reward": 410,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {"traps": "The brothers sealed the chapel against looters before the water came. They were clever brothers."}
     },
     {
       "id": "q037",
       "title": "The Basilisk Trail",
+      "client": {"name": "Salter Bramwell", "about": "salt merchant"},
       "client_text": "A basilisk has been seen on the old salt road. There are stone sheep all along the verge. Follow the trail to its den and end it.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -521,6 +572,7 @@
     {
       "id": "q038",
       "title": "The Masquerade Letters",
+      "client": {"name": "Mister Crane", "about": "valet to Lord Ashcombe"},
       "client_text": "Guard my master at the masquerade and keep your eyes open. Someone has sent him three letters in a hand nobody knows. The ink seems to move when you are not looking at it.",
       "claimed_rank": "D",
       "true_rank": "D",
@@ -530,11 +582,13 @@
       "distance_days": 1,
       "work_days": 2,
       "reward": 400,
-      "deadline_days": 6
+      "deadline_days": 6,
+      "rumours": {"arcane": "My master's mirror cracked the night the first letter came. Nobody touched it."}
     },
     {
       "id": "q039",
       "title": "The Hill Giant's Toll",
+      "client": {"name": "Mayor Dorrit", "about": "of Kell"},
       "client_text": "A hill giant has rolled a boulder across the Kell road and wants a cartload of beef to move it. The beef is running out, and the giant is not.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -549,6 +603,7 @@
     {
       "id": "q040",
       "title": "The Necromancer's Tower",
+      "client": {"name": "Captain Ysolde Barr", "about": "of the border watch"},
       "client_text": "A necromancer has taken the old signal tower, and the dead from three villages have gone missing. Burn him out. The crows around that tower are bigger than they ought to be.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -558,11 +613,13 @@
       "distance_days": 3,
       "work_days": 3,
       "reward": 820,
-      "deadline_days": 15
+      "deadline_days": 15,
+      "rumours": {"flying": "Something roosts on that tower at dusk. It isn't a crow, whatever the drovers say."}
     },
     {
       "id": "q041",
       "title": "Manticore over the Pass",
+      "client": {"name": "Ned Larch", "about": "master of the drovers' guild"},
       "client_text": "A manticore has closed the high pass. The drover who saw it was drunk, but he swears it had a man's face and a tail full of spikes.",
       "claimed_rank": "C",
       "true_rank": "D",
@@ -577,6 +634,7 @@
     {
       "id": "q042",
       "title": "The Vault beneath the Exchange",
+      "client": {"name": "Aurelian Gold", "about": "banker of the Exchange"},
       "client_text": "There is a vault beneath the Exchange that nobody has opened in a century. The bank owns it now and wants it opened, with whatever wards and traps are left inside disarmed.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -591,6 +649,7 @@
     {
       "id": "q043",
       "title": "Holloway House",
+      "client": {"name": "Lucan Holloway", "about": "the lady's nephew"},
       "client_text": "The lady of Holloway House has not been seen by daylight in a year, and the servants keep leaving. Her family would like it handled quietly, and with respect for the name.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -605,6 +664,7 @@
     {
       "id": "q044",
       "title": "The Wyrmling's Lair",
+      "client": {"name": "Mistress Kestrel", "about": "owner of the Kestrel mine"},
       "client_text": "A young dragon has nested in the Kestrel mine. It is not much bigger than a horse yet, and we would like it gone before it grows. The miners left in a hurry and did not say what they rigged on the way out.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -614,11 +674,13 @@
       "distance_days": 3,
       "work_days": 2,
       "reward": 850,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {"traps": "The old foreman bragged he'd left a surprise for anyone going after the silver seam."}
     },
     {
       "id": "q045",
       "title": "The Thornwood Treaty",
+      "client": {"name": "Marshal Teague", "about": "of the border office"},
       "client_text": "Ride to the elves of Thornwood and renew the border treaty. They have shot at our last two envoys, but only near the boots.",
       "claimed_rank": "C",
       "true_rank": "D",
@@ -633,6 +695,7 @@
     {
       "id": "q046",
       "title": "The Siege Golem",
+      "client": {"name": "Constable Ferris", "about": "of the town watch"},
       "client_text": "Someone has woken the old siege golem in the castle yard, and it is walking towards the town. Slowly, but it is walking.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -647,6 +710,7 @@
     {
       "id": "q047",
       "title": "Smoke over Coldwater",
+      "client": {"name": "Agatha Penn", "about": "sheep farmer at Coldwater"},
       "client_text": "Something with wings has been seen over the Coldwater hills, and there has been smoke for a week. It has not burned anything yet. That worries me more than if it had.",
       "claimed_rank": "C",
       "true_rank": "C",
@@ -656,11 +720,15 @@
       "distance_days": 3,
       "work_days": 2,
       "reward": 830,
-      "deadline_days": null
+      "deadline_days": null,
+      "rumours": {
+        "negotiation": "It left a heap of dead sheep at Penn's gate last week, all in a row. Like it was paying for something."
+      }
     },
     {
       "id": "q048",
       "title": "The Pale Mother's Choir",
+      "client": {"name": "Abbot Simeon", "about": "of the ruined abbey"},
       "client_text": "A choir has started singing in the ruined abbey every night, and people walk out to listen and do not come home. The singers have no faces, they say. The abbot would like his abbey back.",
       "claimed_rank": "C",
       "true_rank": "C",

@@ -2,9 +2,9 @@ class_name Quest
 extends RefCounted
 ## One quest, from the morning its slip lands in the intake tray.
 
-enum Status { IN_TRAY, POSTED, AWAY, COMPLETED, FAILED, EXPIRED, REJECTED }
+enum Status { IN_TRAY, POSTED, AWAY, COMPLETED, FAILED, EXPIRED, REJECTED, WALKED_OUT }
 
-const STATUS_NAMES: Array[String] = ["In tray", "Posted", "Away", "Completed", "Failed", "Expired", "Rejected"]
+const STATUS_NAMES: Array[String] = ["At the desk", "Posted", "Away", "Completed", "Failed", "Expired", "Turned away", "Walked out"]
 
 var id: String = ""
 var title: String = ""
@@ -13,9 +13,11 @@ var claimed_rank: int = 0
 var true_rank: int = 0
 var visible_tags: Array[String] = []
 var hidden_hazards: Array[String] = []
+## The party the job really needs. Hidden until a debrief; the client only hints.
 var party_size: int = 0
 var distance_days: int = 0
 var work_days: int = 0
+## What the client means to pay at their own estimate of the rank: their opening offer.
 var reward: int = 0
 ## Days from arrival to the deadline, or -1 for no deadline.
 var deadline_days: int = -1
@@ -26,6 +28,44 @@ var player_rating: int = 0
 ## True once a debrief has revealed the true rank and hidden hazards.
 var debriefed: bool = false
 var attempts: int = 0
+
+# --- The client ---------------------------------------------------------------
+var client_name: String = ""
+## Their trade or place, such as "goatherd, Upper Hennet".
+var client_about: String = ""
+## Tag -> what this client says if they know about that tag. From the quest file.
+var rumour_lines: Dictionary = {}
+
+# --- The posting form ----------------------------------------------------------
+## True once the client has given their pitch and the basics are on the form.
+var form_open: bool = false
+var recommended_party_size: int = 0
+## The fee shaken on, in copper, or 0 before. The client pays this, times the tier.
+var agreed_reward: int = 0
+## What the clerk wrote down from the client's own words.
+var notes: Array[String] = []
+var fee_open: bool = false
+## The client's current offer, as a percent of their opening at the rated rank.
+var offer_percent: int = 100
+## The copper the clerk last asked for.
+var last_ask: int = 0
+## How the client took the last push: "deal", "counter", "refused" or "final".
+var haggle_result: String = ""
+## The most rank steps above the client's estimate already argued over.
+var argued_steps: int = 0
+
+# --- Hidden: the client's purse, temper and beliefs ------------------------------
+## The most they will pay, as a percent of their opening at the rated rank.
+var ceiling_percent: int = 100
+var client_patience: int = 0
+## The rumour they will pass on, in their words, or "" if they know of none.
+var belief_rumour: String = ""
+## The tag the rumour is about, true or false, for the F3 overlay.
+var belief_rumour_tag: String = ""
+## What they think of the job's difficulty: "harder", "easier", "same" or "unsure".
+var belief_difficulty: String = ""
+## The party size they think it needs.
+var belief_party: int = 0
 
 
 static func from_def(def: Dictionary, data: GameData, day: int) -> Quest:
@@ -44,6 +84,15 @@ static func from_def(def: Dictionary, data: GameData, day: int) -> Quest:
 	var deadline: Variant = def.get("deadline_days")
 	quest.deadline_days = -1 if deadline == null else int(deadline)
 	quest.arrived_day = day
+	var client: Variant = def.get("client", {})
+	if client is Dictionary:
+		quest.client_name = str((client as Dictionary).get("name", ""))
+		quest.client_about = str((client as Dictionary).get("about", ""))
+	if quest.client_name.is_empty():
+		quest.client_name = "A client"
+	var rumours: Variant = def.get("rumours", {})
+	if rumours is Dictionary:
+		quest.rumour_lines = rumours
 	return quest
 
 
@@ -72,4 +121,18 @@ func snapshot() -> Dictionary:
 		"player_rating": player_rating,
 		"debriefed": debriefed,
 		"attempts": attempts,
+		"form_open": form_open,
+		"recommended_party_size": recommended_party_size,
+		"agreed_reward": agreed_reward,
+		"notes": notes.duplicate(),
+		"fee_open": fee_open,
+		"offer_percent": offer_percent,
+		"last_ask": last_ask,
+		"haggle_result": haggle_result,
+		"argued_steps": argued_steps,
+		"ceiling_percent": ceiling_percent,
+		"client_patience": client_patience,
+		"belief_rumour": belief_rumour,
+		"belief_difficulty": belief_difficulty,
+		"belief_party": belief_party,
 	}

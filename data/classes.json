@@ -3,35 +3,75 @@
   "tags": {
     "heavy_combat": {
       "label": "Heavy combat",
-      "hazard_line": "Nobody told us it would come down to a stand-up fight."
+      "hazard_line": "Nobody told us it would come down to a stand-up fight.",
+      "rumours": [
+        "My cousin says there's a gang of them up there now, with proper weapons.",
+        "Someone's built a palisade out that way. You don't build a palisade for nothing.",
+        "The carter won't go past any more. Says he saw men in mail."
+      ]
     },
     "wilderness": {
       "label": "Wilderness",
-      "hazard_line": "Nobody mentioned it was days of trackless country."
+      "hazard_line": "Nobody mentioned it was days of trackless country.",
+      "rumours": [
+        "The old road's gone to bramble. You'll be finding your own way most of it.",
+        "Nobody's walked that path in years. The only map is older than I am.",
+        "It's easy enough to find, if you know the hills. Which I don't, really."
+      ]
     },
     "negotiation": {
       "label": "Negotiation",
-      "hazard_line": "Nobody said we would have to talk our way past anyone."
+      "hazard_line": "Nobody said we would have to talk our way past anyone.",
+      "rumours": [
+        "The family out there doesn't care for strangers. Somebody will have to talk them round.",
+        "There's a headman who'll want his say before anyone lifts a finger.",
+        "Half the village is on the other side of this, mind. There'll be words."
+      ]
     },
     "arcane": {
       "label": "Arcane",
-      "hazard_line": "Nobody warned us there was magic in it."
+      "hazard_line": "Nobody warned us there was magic in it.",
+      "rumours": [
+        "The lamps burn blue out there at night. Nobody can say why.",
+        "An old woman lived there who knew things. She's gone, but her things aren't.",
+        "My dog won't go near it. Stands at the gate and whines at nothing."
+      ]
     },
     "undead": {
       "label": "Undead",
-      "hazard_line": "Nobody warned us the dead were walking."
+      "hazard_line": "Nobody warned us the dead were walking.",
+      "rumours": [
+        "They buried the last lot in a hurry, during the fever. Folk say not deep enough.",
+        "Someone's been seen walking in the churchyard after dark. Nobody we know.",
+        "The graves up there have been disturbed. From the inside, the sexton says."
+      ]
     },
     "beasts": {
       "label": "Beasts",
-      "hazard_line": "Nobody mentioned the beasts."
+      "hazard_line": "Nobody mentioned the beasts.",
+      "rumours": [
+        "The charcoal burners won't go up there now. Something's been at their camp.",
+        "We've found tracks. Big ones. Bigger than any dog.",
+        "The sheep keep going missing. Not the sort of missing that comes back."
+      ]
     },
     "traps": {
       "label": "Traps",
-      "hazard_line": "Nobody warned us the place was trapped."
+      "hazard_line": "Nobody warned us the place was trapped.",
+      "rumours": [
+        "The last owner was a suspicious man. He didn't trust locks to do the job alone.",
+        "Old Garn lost two fingers in there and won't say how.",
+        "It's full of the old miners' tricks, they say. Trip-wires and worse."
+      ]
     },
     "flying": {
       "label": "Flying",
-      "hazard_line": "Nobody said anything about things coming at us from the air."
+      "hazard_line": "Nobody said anything about things coming at us from the air.",
+      "rumours": [
+        "Something's been taking hens. From above, my wife says.",
+        "There's a nest up on the crag. Nobody's been close enough to see what's in it.",
+        "We hear wings at night. Big ones."
+      ]
     }
   },
   "classes": {

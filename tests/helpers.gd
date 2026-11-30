@@ -84,9 +84,21 @@ static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, o
 	return Simulation.new(data, 1)
 
 
+## Sees the client, rates the quest, sets the party size, takes the client's
+## first offer and posts it: the shortest way through the front desk.
+static func post(sim: Simulation, quest_id: String, rating: String, party_size: int = 1) -> Dictionary:
+	var key := Simulation.intake_key(quest_id)
+	sim.see_client(quest_id)
+	sim.set_form(quest_id, "rating", rating)
+	sim.set_form(quest_id, "party_size", party_size)
+	sim.choose(key, "talk_fee")
+	sim.choose(key, "accept_fee")
+	return sim.post_quest(quest_id)
+
+
 ## Posts q1, forces the margin, and dispatches the party. Returns the party id.
 static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int) -> int:
-	sim.post_quest("q1", "D")
+	post(sim, "q1", "D")
 	force_margin(sim, "q1", member_ids, margin)
 	return int(sim.dispatch("q1", member_ids)["party_id"])
 

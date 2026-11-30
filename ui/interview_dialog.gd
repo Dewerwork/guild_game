@@ -1,0 +1,289 @@
+extends "res://ui/modal.gd"
+## Seeing a client at the front desk. The conversation runs down the left;
+## the posting form on the right fills itself in as they talk. The clerk's
+## own judgement, the rank and the party size, goes on the form directly, and
+## the client reacts to the rank. The fee is settled by talking. Post is
+## stamped and needs a rank, a party size and a fee shaken on.
+##
+## Reads only conversation_view() and view().
+
+signal choice_requested(key: String, choice_id: String)
+signal rating_requested(quest_id: String, rating: String)
+signal party_requested(quest_id: String, count: int)
+signal post_requested(quest_id: String)
+signal closed
+
+const ConversationView := preload("res://ui/conversation_view.gd")
+
+var quest_id: String = ""
+var conversation: ConversationView
+## The posting form's paper, where the POSTED stamp lands.
+var form_panel: PanelContainer
+## How long a newly filled line on the form glows. Tests may set 0.
+var flash_seconds: float = 0.6
+
+var _name: Label
+var _about: Label
+var _mood: Label
+var _form: VBoxContainer
+var _error: Label
+var _buttons: HBoxContainer
+var _last_form: Dictionary = {}
+var _stamping: bool = false
+
+
+func _init() -> void:
+	super(1180.0)
+	# A fixed height that fits the 720-pixel screen: the transcript takes
+	# whatever the choices leave.
+	panel.custom_minimum_size = Vector2(1180.0, 680.0)
+	var header := UiKit.hbox(10)
+	body.add_child(header)
+	var who := UiKit.vbox(0)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(who)
+	_name = UiKit.heading("")
+	who.add_child(_name)
+	_about = UiKit.label("", UiKit.TEXT_FAINT)
+	who.add_child(_about)
+	_mood = UiKit.label("", UiKit.TEXT_FAINT, UiKit.TITLE_SIZE)
+	_mood.name = "Mood"
+	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_mood)
+
+	var columns := UiKit.hbox(14)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(columns)
+	conversation = ConversationView.new(180.0)
+	conversation.name = "Conversation"
+	conversation.size_flags_stretch_ratio = 1.35
+	conversation.choice_pressed.connect(func(choice_id: String) -> void:
+		choice_requested.emit(Simulation.intake_key(quest_id), choice_id))
+	columns.add_child(conversation)
+
+	form_panel = UiKit.paper(12)
+	form_panel.name = "PostingForm"
+	form_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(form_panel)
+	_form = UiKit.vbox(5)
+	form_panel.add_child(_form)
+
+	_error = UiKit.wrapped("", UiKit.DANGER)
+	body.add_child(_error)
+	_buttons = UiKit.hbox(10)
+	body.add_child(_buttons)
+
+
+## Opens on a client. The dialog keeps its parts between clients; only what
+## they show changes.
+func open_for(talk: Dictionary, view: Dictionary) -> void:
+	var form: Dictionary = talk["form"]
+	quest_id = str(form["id"])
+	_last_form = {}
+	_error.text = ""
+	_stamping = false
+	show_view(talk, view)
+	visible = true
+
+
+func show_view(talk: Dictionary, view: Dictionary) -> void:
+	var form: Dictionary = talk["form"]
+	_name.text = str(form["client_name"])
+	_about.text = str(form["client_about"])
+	var mood := str(talk.get("mood", ""))
+	_mood.text = mood
+	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood) if mood != "Patient" else UiKit.TEXT_FAINT)
+	conversation.show_conversation(talk)
+	conversation.set_choices_enabled(not _stamping)
+	_show_form(form, talk, view)
+	_show_buttons(form, talk, view)
+	_last_form = form.duplicate(true)
+
+
+func show_error(text: String) -> void:
+	_error.text = text
+
+
+## Holds every control still while the POSTED stamp shows.
+func set_stamping(on: bool) -> void:
+	_stamping = on
+	conversation.set_choices_enabled(not on)
+	for node: Node in find_children("*", "BaseButton", true, false):
+		(node as BaseButton).disabled = on or (node as BaseButton).disabled
+
+
+## Closes the dialog. Use close_dialog() to also tell the main screen.
+func close() -> void:
+	visible = false
+	quest_id = ""
+
+
+func close_dialog() -> void:
+	close()
+	closed.emit()
+
+
+# --- The form ------------------------------------------------------------------
+
+
+func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
+	UiKit.clear(_form)
+	_form.add_child(UiKit.label("Posting form", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	if not form["open"]:
+		_form.add_child(UiKit.wrapped("Hear the client out first.", UiKit.INK_FAINT))
+		return
+	_line(UiKit.wrapped(str(form["title"]), UiKit.INK, UiKit.TITLE_SIZE), "title", form)
+	_form.add_child(UiKit.wrapped("Client: %s, %s" % [form["client_name"], form["client_about"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	_form.add_child(UiKit.wrapped("%s each way  ·  %s of work  ·  back in about %s" % [
+		UiKit.days(int(form["distance_days"])), UiKit.days(int(form["work_days"])), UiKit.days(int(form["trip_days"]))],
+		UiKit.INK, UiKit.SMALL_SIZE))
+	_form.add_child(UiKit.wrapped(UiKit.deadline_text(form, int(view["day"])), UiKit.INK, UiKit.SMALL_SIZE))
+	_form.add_child(UiKit.wrapped("Tags: %s" % ", ".join(PackedStringArray(form["visible_tags"])), UiKit.INK, UiKit.SMALL_SIZE))
+	_form.add_child(UiKit.wrapped("Client's estimate: %s-rank" % form["claimed_rank"], UiKit.INK, UiKit.SMALL_SIZE))
+
+	_form.add_child(UiKit.label("Notes", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var notes: Array = form["notes"]
+	if notes.is_empty():
+		_form.add_child(UiKit.wrapped("Nothing noted yet.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var old_notes: Array = _last_form.get("notes", [])
+	for i: int in range(notes.size()):
+		var note := UiKit.wrapped("\"%s\"" % notes[i], UiKit.INK, UiKit.SMALL_SIZE)
+		_form.add_child(note)
+		if not _last_form.is_empty() and i >= old_notes.size():
+			_flash(note)
+
+	_form.add_child(HSeparator.new())
+	var can_edit: bool = not talk["ended"] and not view["month_over"]
+	_form.add_child(_rank_row(form, view, can_edit))
+	_form.add_child(_party_row(form, view, can_edit))
+	var fee_text := "Fee: not yet discussed"
+	var fee_color := UiKit.INK_FAINT
+	if int(form["agreed_reward"]) > 0:
+		fee_text = "Fee: %d copper, agreed" % form["agreed_reward"]
+		fee_color = UiKit.INK
+	elif form.has("offer"):
+		fee_text = "Fee: they offer %d copper" % form["offer"]
+		fee_color = UiKit.INK_WARN
+	var fee := UiKit.label(fee_text, fee_color, UiKit.TITLE_SIZE)
+	fee.name = "Fee"
+	_line(fee, "fee", form)
+
+
+func _rank_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
+	var row := UiKit.hbox(4)
+	var label := UiKit.label("Rank", UiKit.INK)
+	label.custom_minimum_size = Vector2(56, 0)
+	row.add_child(label)
+	var locked: bool = form["rating_locked"]
+	for letter: String in view["ranks"]:
+		var button := _toggle(letter, "FormRank_%s" % letter, form["rating"] == letter)
+		button.disabled = not can_edit or locked
+		button.pressed.connect(func() -> void: rating_requested.emit(quest_id, letter))
+		row.add_child(button)
+	if locked:
+		row.add_child(UiKit.label("settled with the fee", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	if _changed(form, "rating"):
+		_flash(row)
+	return row
+
+
+func _party_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
+	var row := UiKit.hbox(4)
+	var label := UiKit.label("Party", UiKit.INK)
+	label.custom_minimum_size = Vector2(56, 0)
+	row.add_child(label)
+	for count: int in range(int(view["party_min"]), int(view["party_max"]) + 1):
+		var button := _toggle(str(count), "FormParty_%d" % count, int(form["party_size"]) == count)
+		button.disabled = not can_edit
+		button.pressed.connect(func() -> void: party_requested.emit(quest_id, count))
+		row.add_child(button)
+	row.add_child(UiKit.label("recommended", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	return row
+
+
+## A button that shows whether it is the one chosen. It never toggles itself:
+## the form is redrawn from the simulation after every click.
+func _toggle(text: String, node_name: String, chosen: bool) -> Button:
+	var button := UiKit.button(text, node_name)
+	button.custom_minimum_size = Vector2(30, 0)
+	button.focus_mode = Control.FOCUS_NONE
+	if chosen:
+		var chosen_style := UiKit.style(UiKit.INK, UiKit.WARN, 4)
+		chosen_style.set_border_width_all(2)
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			button.add_theme_stylebox_override(state, chosen_style)
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+			button.add_theme_color_override(state, UiKit.WARN)
+	return button
+
+
+func _line(control: Control, key: String, form: Dictionary) -> void:
+	_form.add_child(control)
+	if _changed(form, key):
+		_flash(control)
+
+
+## True if a field has just been filled or changed since the form was last shown.
+func _changed(form: Dictionary, key: String) -> bool:
+	if _last_form.is_empty() or not _last_form.get("open", false):
+		return false
+	match key:
+		"fee":
+			return form.get("offer", 0) != _last_form.get("offer", 0) or form["agreed_reward"] != _last_form["agreed_reward"]
+		"title":
+			return false
+	return form.get(key) != _last_form.get(key)
+
+
+## A brief amber glow on a line of the form that has just changed.
+func _flash(control: Control) -> void:
+	if flash_seconds <= 0.0:
+		return
+	control.modulate = Color(1.0, 0.75, 0.35)
+	var glow := func() -> void:
+		control.create_tween().tween_property(control, "modulate", Color.WHITE, flash_seconds)
+	if control.is_inside_tree():
+		glow.call()
+	else:
+		control.ready.connect(glow)
+
+
+# --- The buttons ---------------------------------------------------------------
+
+
+func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
+	UiKit.clear(_buttons)
+	if talk["ended"]:
+		_buttons.add_child(UiKit.spacer())
+		var done := UiKit.button("Close", "CloseInterview")
+		done.custom_minimum_size = Vector2(110, 0)
+		done.pressed.connect(close_dialog)
+		_buttons.add_child(done)
+		return
+	var missing: Array[String] = []
+	if str(form["rating"]).is_empty():
+		missing.append("a rank")
+	if int(form["party_size"]) == 0:
+		missing.append("a party size")
+	if int(form["agreed_reward"]) == 0:
+		missing.append("an agreed fee")
+	var hint := "Ready to post." if missing.is_empty() else "The form needs %s." % _list(missing)
+	if missing.is_empty() and int(view["slots_left"]) <= 0:
+		hint = "No time slots left today to post it."
+	_buttons.add_child(UiKit.label(hint, UiKit.TEXT_FAINT))
+	_buttons.add_child(UiKit.spacer())
+	var away := UiKit.button("Step away", "StepAway")
+	away.tooltip_text = "Come back to them later. They will wait, for a while."
+	away.pressed.connect(close_dialog)
+	_buttons.add_child(away)
+	var post := UiKit.button("Post", "PostForm")
+	post.custom_minimum_size = Vector2(110, 0)
+	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["month_over"] or _stamping
+	post.pressed.connect(func() -> void: post_requested.emit(quest_id))
+	_buttons.add_child(post)
+
+
+static func _list(items: Array[String]) -> String:
+	if items.size() == 1:
+		return items[0]
+	return "%s and %s" % [", ".join(PackedStringArray(items.slice(0, items.size() - 1))), items[items.size() - 1]]

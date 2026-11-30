@@ -29,7 +29,7 @@ func show_view(view: Dictionary) -> void:
 	for slip: Dictionary in posted:
 		_list.add_child(_board_card(slip, view, can_stamp))
 	if posted.is_empty():
-		_list.add_child(UiKit.wrapped("Nothing is posted. Rate a slip in the tray and post it.", UiKit.TEXT_FAINT))
+		_list.add_child(UiKit.wrapped("Nothing is posted. See a client at the front desk and post their quest.", UiKit.TEXT_FAINT))
 
 
 func _board_card(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control:
@@ -45,6 +45,8 @@ func _board_card(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control
 
 	for line: String in UiKit.slip_facts(slip, int(view["day"])):
 		column.add_child(UiKit.wrapped(line, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	for line: String in UiKit.note_lines(slip["notes"]):
+		column.add_child(UiKit.wrapped(line, UiKit.INK, UiKit.SMALL_SIZE))
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		column.add_child(UiKit.wrapped(truth, UiKit.INK_WARN, UiKit.SMALL_SIZE))

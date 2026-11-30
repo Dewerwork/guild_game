@@ -43,6 +43,7 @@ func _week(week: Dictionary) -> void:
 	for row: Array in [
 		["Failed", week["failed"]],
 		["Expired", week["expired"]],
+		["Walked out", week["walked_out"]],
 		["Injuries", week["injuries"]],
 		["Deaths", week["deaths"]],
 		["Complaints", week["complaints"]],
@@ -60,8 +61,8 @@ func _month(month: Dictionary) -> void:
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], weeks.size()],
 		UiKit.TEXT, UiKit.TITLE_SIZE))
 
-	var headers := ["", "Completed", "Failed", "Expired", "Injuries", "Deaths", "Complaints", "Earned", "Spent"]
-	var keys := ["completed", "failed", "expired", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending"]
+	var headers := ["", "Completed", "Failed", "Expired", "Walked out", "Injuries", "Deaths", "Complaints", "Earned", "Spent"]
+	var keys := ["completed", "failed", "expired", "walked_out", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending"]
 	var table := GridContainer.new()
 	table.columns = headers.size()
 	table.add_theme_constant_override("h_separation", 18)

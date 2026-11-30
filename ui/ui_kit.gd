@@ -131,14 +131,32 @@ static func condition_color(condition: String, on_paper: bool = false) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-## The facts printed on a quest slip, one line each.
+## A client's mood word in a colour that shows how close they are to leaving.
+static func mood_color(mood: String, on_paper: bool = false) -> Color:
+	match mood:
+		"Restless":
+			return INK_WARN if on_paper else WARN
+		"Losing patience":
+			return INK_DANGER if on_paper else DANGER
+	return INK_FAINT if on_paper else TEXT_FAINT
+
+
+## The facts printed on a posted quest slip, one line each.
 static func slip_facts(slip: Dictionary, today: int) -> Array[String]:
 	var lines: Array[String] = []
-	lines.append("Claimed rank %s  ·  Party of %d  ·  %s each way  ·  %s of work" % [
-		slip["claimed_rank"], slip["party_size"], days(int(slip["distance_days"])), days(int(slip["work_days"]))])
-	lines.append("Tags: %s" % ", ".join(PackedStringArray(slip["visible_tags"])))
-	lines.append("Reward %d copper  ·  %s  ·  Back in about %s" % [
+	lines.append("For %s  ·  Party of %d recommended  ·  %s each way  ·  %s of work" % [
+		slip["client_name"], slip["recommended_party_size"], days(int(slip["distance_days"])), days(int(slip["work_days"]))])
+	lines.append("Client's estimate %s  ·  Tags: %s" % [slip["claimed_rank"], ", ".join(PackedStringArray(slip["visible_tags"]))])
+	lines.append("Fee %d copper  ·  %s  ·  Back in about %s" % [
 		slip["reward"], deadline_text(slip, today), days(int(slip["trip_days"]))])
+	return lines
+
+
+## What the clerk wrote down from the client's own words, one line each.
+static func note_lines(notes: Array) -> Array[String]:
+	var lines: Array[String] = []
+	for note: Variant in notes:
+		lines.append("Noted: \"%s\"" % note)
 	return lines
 
 
@@ -160,4 +178,4 @@ static func known_truth(slip: Dictionary) -> String:
 	var hazard_text := "no hidden hazard"
 	if not hazards.is_empty():
 		hazard_text = "hidden hazard: %s" % ", ".join(PackedStringArray(hazards))
-	return "From the debrief: really %s-rank, %s." % [slip["true_rank"], hazard_text]
+	return "From the debrief: really %s-rank, %s, a job for %d." % [slip["true_rank"], hazard_text, slip["true_party_size"]]

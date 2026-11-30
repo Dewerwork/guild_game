@@ -39,7 +39,7 @@ func test_a_badly_hurt_adventurer_is_unavailable_for_seven_days_in_town() -> voi
 
 func test_a_hurt_adventurer_can_be_sent_out_but_costs_five_fit() -> void:
 	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")])
-	sim.post_quest("q1", "D")
+	H.post(sim, "q1", "D")
 	var healthy := int(sim.debug_fit_preview("q1", ["a1"])["fit"])
 	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, sim.tuning)
 	assert_true(sim.find_adventurer("a1").is_available())
@@ -49,7 +49,7 @@ func test_a_hurt_adventurer_can_be_sent_out_but_costs_five_fit() -> void:
 
 func test_a_badly_hurt_adventurer_cannot_be_sent_out() -> void:
 	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")])
-	sim.post_quest("q1", "D")
+	H.post(sim, "q1", "D")
 	sim.find_adventurer("a1").injure(Adventurer.Condition.BADLY_HURT, sim.tuning)
 	assert_false(sim.dispatch("q1", ["a1"])["ok"])
 	assert_eq(sim.calendar.slots_left, 7, "a refused dispatch uses no slot")
@@ -59,8 +59,8 @@ func test_a_returned_party_waits_for_its_debrief_before_going_out_again() -> voi
 	var data := H.custom_data([H.quest("q1"), H.quest("q2")], [H.adventurer("a1", "Cleric", "D")],
 		{"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2})
 	var sim := Simulation.new(data, 1)
-	sim.post_quest("q1", "D")
-	sim.post_quest("q2", "D")
+	H.post(sim, "q1", "D")
+	H.post(sim, "q2", "D")
 	H.force_margin(sim, "q1", ["a1"], 20)
 	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)

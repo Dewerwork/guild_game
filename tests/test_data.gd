@@ -149,3 +149,32 @@ func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
 		if i > 0:
 			assert_lt(int(tiers[i]["min_margin"]), int(tiers[i - 1]["min_margin"]), "tier %d" % i)
 	assert_eq(tiers[tiers.size() - 1]["min_margin"], null)
+
+
+func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
+	for quest: Dictionary in data.quests:
+		var client: Dictionary = quest["client"]
+		assert_ne(str(client["name"]), "", "%s has a client" % quest["id"])
+		for tag: Variant in quest.get("rumours", {}):
+			assert_has(quest["hidden_hazards"], tag, "%s's own rumour is about its hidden hazard" % quest["id"])
+	for tag: String in data.tags:
+		assert_eq((data.rumour_lines[tag] as Array).size(), 3, "%s has three rumours" % tag)
+
+
+func test_every_name_a_conversation_may_use_has_its_method() -> void:
+	var contexts := {
+		"quest_intake": Interview.new(data, Quest.new(), null),
+		"adventurer_talk": AdventurerChat.new(Adventurer.new(), data, null),
+	}
+	for graph_name: String in contexts:
+		var ctx: Object = contexts[graph_name]
+		var spec := GameData.dialog_spec(graph_name)
+		assert_eq(ctx.call("spec"), spec)
+		for item: Variant in (spec["public"] as Array) + (spec["private"] as Array):
+			assert_true(ctx.has_method("pred_%s" % item), "%s: pred_%s" % [graph_name, item])
+		for item: Variant in spec["effects"]:
+			assert_true(ctx.has_method("eff_%s" % item), "%s: eff_%s" % [graph_name, item])
+		for item: Variant in spec["lookups"]:
+			assert_true(ctx.has_method("lookup_%s" % item), "%s: lookup_%s" % [graph_name, item])
+		for item: Variant in spec["public_lookups"]:
+			assert_has(spec["lookups"], item, "%s: public lookup %s is a lookup" % [graph_name, item])

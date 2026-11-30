@@ -150,5 +150,34 @@
     "guild_fee_percent": 10,
     "commission_per_quest": 5,
     "rank_test_cost": 20
+  },
+  "interview": {
+    "patience_min": 5,
+    "patience_max": 8,
+    "patience_cost": {
+      "question": 1,
+      "haggle_small": 1,
+      "haggle_big": 2,
+      "over_ceiling": 1
+    },
+    "patience_per_rank_above": 1,
+    "overnight_patience_loss": 1,
+    "rank_price_percent": 40,
+    "max_rank_steps_above_claim": 2,
+    "rumour_true_percent": 60,
+    "false_rumour_percent": 15,
+    "difficulty_true_percent": 60,
+    "difficulty_false_percent": 15,
+    "party_hint_true_percent": 75,
+    "mood_restless_percent": 60,
+    "mood_losing_percent": 30
+  },
+  "haggle": {
+    "ceiling_percent_min": 10,
+    "ceiling_percent_max": 40,
+    "small_step_percent": 10,
+    "big_step_percent": 25,
+    "concede_percent": 50,
+    "round_to": 5
   }
 }
