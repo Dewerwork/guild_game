@@ -156,10 +156,15 @@ His Deception rating is the only part of his sign-up that understates anything.
 
 | Event | Change |
 | --- | --- |
-| You rate him above his claim | +5 |
-| You explain a rating honestly | +2 |
 | Someone in his party is badly hurt on a quest you gave him | −4 |
 | A quest pays less than the slip promised | −6 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
+| You rate him above his claim | +5 |
+| You explain a rating honestly | +2 |
 | A refusal with no reason | −6 |
 
 ## Morale modifiers

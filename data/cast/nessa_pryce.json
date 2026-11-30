@@ -56,10 +56,10 @@
     "Call me for the dead ones. Nobody else will want them.",
     "Goodnight. Lock the churchyard gate, if you pass it."
   ],
-  "hints": [
-    "The fever dead at Cray's Fen rose on the third night. I put down eleven of them before dawn. My eyes were brown before that.",
-    "There's a barrow on Hollin Moor that whispers if you sleep near it. I sat up three nights and talked it quiet. It's still quiet, as far as I know.",
-    "A chandler once paid me to lay his wife's ghost. She only wanted him to stop selling short weight. I told him so. He paid me anyway."
+  "facts": [
+    {"id": "nessa.crays_fen", "kind": "formative", "privacy": "open", "people": [], "places": ["Cray's Fen"], "brief": "put down eleven fever dead at Cray's Fen in one night; her eyes were brown before that", "tell": ["The fever dead at Cray's Fen rose on the third night. I put down eleven of them before dawn. My eyes were brown before that."], "draft": true},
+    {"id": "nessa.whispering_barrow", "kind": "trade", "privacy": "open", "people": [], "places": ["Hollin Moor"], "brief": "sat up three nights by a whispering barrow on Hollin Moor and talked it quiet", "tell": ["There's a barrow on Hollin Moor that whispers if you sleep near it. I sat up three nights and talked it quiet. It's still quiet, as far as I know."], "draft": true},
+    {"id": "nessa.chandler_ghost", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "laid a chandler's wife's ghost by telling him to stop selling short weight", "tell": ["A chandler once paid me to lay his wife's ghost. She only wanted him to stop selling short weight. I told him so. He paid me anyway."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well enough. Thank you for asking. People don't, much.", "Fine. Quiet, which suits me."],
@@ -96,9 +96,9 @@
   },
   "reactions": {
     "signed": {"loyalty": 8},
-    "rating_explained": {"loyalty": 5},
-    "refused_with_reason": {"loyalty": 4},
-    "refused_no_reason": {"loyalty": -8, "morale": -6},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 4},
+    "refused_no_reason": {"trust": -8, "morale": -6},
     "party_member_badly_hurt": {"loyalty": -5},
     "first_completed_quest": {"morale": 12, "once": true},
     "paid": {"morale": 3},
@@ -107,6 +107,8 @@
     "rated_below_claim": {"morale": -6}
   },
   "dreads": [],
+  "seeks": ["undead"],
+  "avoids": ["negotiation"],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

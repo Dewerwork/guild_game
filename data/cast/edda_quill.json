@@ -57,10 +57,10 @@
     "Thank you. Mind the ink on your cuff.",
     "Good day. I'll write it all up tonight."
   ],
-  "hints": [
-    "There were three of them in the old ossuary under the temple. I read the rites over them from a book I'd catalogued myself. They lay down. My hands shook for a week.",
-    "Two families in Hollin fought over a grave plot for forty years. I found the original deed in the archive, and that was the end of it. Paper wins more fights than swords.",
-    "I spent one winter cataloguing the guild's early losses. Half the names were spelled wrong. I put them right."
+  "facts": [
+    {"id": "edda.ossuary", "kind": "formative", "privacy": "open", "people": [], "places": [], "brief": "read the rites over three risen dead in the ossuary under the temple, and shook for a week after", "tell": ["There were three of them in the old ossuary under the temple. I read the rites over them from a book I'd catalogued myself. They lay down. My hands shook for a week."], "draft": true},
+    {"id": "edda.grave_deed", "kind": "trade", "privacy": "open", "people": [], "places": ["Hollin"], "brief": "ended a forty-year quarrel over a grave plot in Hollin by finding the deed", "tell": ["Two families in Hollin fought over a grave plot for forty years. I found the original deed in the archive, and that was the end of it. Paper wins more fights than swords."], "draft": true},
+    {"id": "edda.guild_losses", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "spent a winter cataloguing the guild's early losses and putting the names right", "tell": ["I spent one winter cataloguing the guild's early losses. Half the names were spelled wrong. I put them right."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well, thank you. I've been reading.", "Busy. Tired. Content, mostly."],
@@ -96,9 +96,9 @@
     "turned_away": ["I see. I'll make a note of it."]
   },
   "reactions": {
-    "rating_explained": {"loyalty": 5},
-    "refused_with_reason": {"loyalty": 4},
-    "refused_no_reason": {"loyalty": -6},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 4},
+    "refused_no_reason": {"trust": -6},
     "paid_less_than_slip": {"loyalty": -5},
     "party_member_badly_hurt": {"loyalty": -5},
     "first_completed_quest": {"morale": 8, "once": true},
@@ -109,6 +109,8 @@
     "party_member_hurt": {"morale": -6}
   },
   "dreads": ["beasts"],
+  "seeks": ["undead"],
+  "avoids": ["wilderness"],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

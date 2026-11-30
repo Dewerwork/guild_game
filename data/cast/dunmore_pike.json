@@ -54,10 +54,10 @@
     "Understood. I'll be at the back wall.",
     "Send for me. I'll come."
   ],
-  "hints": [
-    "Two sieges at Brack Ford. The second time they came at night with ladders. We held the gate till dawn. Lost four. I still know their names.",
-    "I cleared pit traps for the sappers for three summers. You learn to look at the ground before you look at anything else.",
-    "Corporal Hay was on the north wall beside me when the gryphon came. It took him. I went off the wall. I don't talk about the rest."
+  "facts": [
+    {"id": "dunmore.brack_ford", "kind": "formative", "privacy": "open", "people": [], "places": ["Brack Ford"], "brief": "held the gate at Brack Ford through two sieges, and still knows the names of the four they lost", "tell": ["Two sieges at Brack Ford. The second time they came at night with ladders. We held the gate till dawn. Lost four. I still know their names."], "draft": true},
+    {"id": "dunmore.pit_traps", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "cleared pit traps for the sappers for three summers", "tell": ["I cleared pit traps for the sappers for three summers. You learn to look at the ground before you look at anything else."], "draft": true},
+    {"id": "dunmore.corporal_hay", "kind": "loss", "privacy": "open", "people": ["Corporal Hay"], "places": [], "brief": "saw a gryphon take Corporal Hay from the north wall, and went off the wall himself", "tell": ["Corporal Hay was on the north wall beside me when the gryphon came. It took him. I went off the wall. I don't talk about the rest."], "draft": true}
   ],
   "voice": {
     "keeping": ["Fit for duty.", "Well, thank you. Ready when you are."],
@@ -94,8 +94,8 @@
   },
   "reactions": {
     "signed": {"loyalty": 5},
-    "rating_explained": {"loyalty": 4},
-    "refused_with_reason": {"loyalty": 3},
+    "rating_explained": {"trust": 4},
+    "refused_with_reason": {"trust": 3},
     "paid_less_than_slip": {"loyalty": -5},
     "party_member_badly_hurt": {"loyalty": -4},
     "first_completed_quest": {"morale": 8, "once": true},
@@ -106,6 +106,8 @@
     "found_dread": {"morale": -12}
   },
   "dreads": ["flying"],
+  "seeks": ["heavy_combat"],
+  "avoids": ["negotiation"],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

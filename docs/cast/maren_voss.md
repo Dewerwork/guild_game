@@ -159,9 +159,14 @@ Her Lore is all graves and barrows. She knows the dead better than most people k
 
 | Event | Change |
 | --- | --- |
+| Someone in her party is badly hurt on a quest you gave her | −8 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You explain a rating or a refusal honestly | +5 |
 | A refusal with no reason | −8 |
-| Someone in her party is badly hurt on a quest you gave her | −8 |
 | You rate her below the B she claims | −10 |
 
 ## Morale modifiers

@@ -58,10 +58,10 @@
     "Thank you. Ivo! We're going.",
     "Good. I'll draw up a plan tonight."
   ],
-  "hints": [
-    "Master Hale left a trapped chest in his cellar for a year because nobody would touch it. I opened it in an afternoon, with a hairpin and a counter-ward.",
-    "I kept a ward on the Saltmarch customs house for a whole winter. Nobody broke in. Nobody tried, which is the point of a good ward.",
-    "I passed the Collegium's examination with the third-best mark of the year. They told me the places went to people with patrons. That was the end of the conversation."
+  "facts": [
+    {"id": "linna.hale_chest", "kind": "trade", "privacy": "open", "people": ["Master Hale"], "places": [], "brief": "opened Master Hale's trapped chest in an afternoon with a hairpin and a counter-ward", "tell": ["Master Hale left a trapped chest in his cellar for a year because nobody would touch it. I opened it in an afternoon, with a hairpin and a counter-ward."], "draft": true},
+    {"id": "linna.customs_ward", "kind": "trade", "privacy": "open", "people": [], "places": ["Saltmarch"], "brief": "kept a ward on the Saltmarch customs house all winter", "tell": ["I kept a ward on the Saltmarch customs house for a whole winter. Nobody broke in. Nobody tried, which is the point of a good ward."], "draft": true},
+    {"id": "linna.collegium_exam", "kind": "formative", "privacy": "open", "people": [], "places": ["the Collegium"], "brief": "passed the Collegium examination third best of her year, and was refused a place for want of a patron", "tell": ["I passed the Collegium's examination with the third-best mark of the year. They told me the places went to people with patrons. That was the end of the conversation."], "draft": true}
   ],
   "voice": {
     "keeping": ["Busy. I'm working out a better way to file the hazards.", "Well. Ivo hasn't broken anything this week."],
@@ -97,10 +97,10 @@
     "turned_away": ["Then the guild is poorer for it. Come on, Ivo."]
   },
   "reactions": {
-    "rating_explained": {"loyalty": 5},
-    "refused_with_reason": {"loyalty": 3},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 3},
     "paired_with:ivo_kesh": {"loyalty": 2},
-    "refused_no_reason": {"loyalty": -6},
+    "refused_no_reason": {"trust": -6},
     "party_member_badly_hurt": {"loyalty": -8},
     "first_completed_quest": {"morale": 6, "once": true},
     "rated_above_claim": {"morale": 4},
@@ -110,6 +110,8 @@
     "rated_below_claim": {"morale": -8}
   },
   "dreads": [],
+  "seeks": ["arcane", "traps"],
+  "avoids": [],
   "masks_morale": false,
   "never_refuses": false,
   "leaves_with": "ivo_kesh",

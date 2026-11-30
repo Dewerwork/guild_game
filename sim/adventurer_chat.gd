@@ -1,8 +1,8 @@
 class_name AdventurerChat
 extends RefCounted
 ## The context for chatting with an adventurer in the hall: their greeting,
-## how they are keeping, the stories of their past work (each told once a
-## month), and their goodbye. Runs data/dialog/adventurer_talk.json.
+## how they are keeping, the stories of their past (their open backstory
+## facts, each told once), and their goodbye. Runs data/dialog/adventurer_talk.json.
 ##
 ## How they say they are keeping shows their spirits, unless their sheet says
 ## they hide them (masks_morale): then low spirits never show.
@@ -64,7 +64,7 @@ func pred_condition(arg: Variant) -> bool:
 
 
 func pred_has_unheard_stories(arg: Variant) -> bool:
-	return (adventurer.heard_hints.size() < adventurer.hints.size()) == bool(arg)
+	return (not _untold_open_facts().is_empty()) == bool(arg)
 
 
 ## True if they send their pay toward something at home, have earned some,
@@ -99,18 +99,24 @@ func pred_morale_band(arg: Variant) -> bool:
 # --- Effects -------------------------------------------------------------------
 
 
-## Picks a story they have not told yet this month, and remembers it is told.
+## Picks an open fact they have not told yet, and remembers it is told.
 func eff_pick_story(_arg: Variant) -> void:
-	var unheard: Array[int] = []
-	for i: int in range(adventurer.hints.size()):
-		if not adventurer.heard_hints.has(i):
-			unheard.append(i)
-	if unheard.is_empty():
+	var untold := _untold_open_facts()
+	if untold.is_empty():
 		_story = ""
 		return
-	var index := unheard[conversation.rng.randi_range(0, unheard.size() - 1)]
-	adventurer.heard_hints.append(index)
-	_story = adventurer.hints[index]
+	var fact := untold[conversation.rng.randi_range(0, untold.size() - 1)]
+	adventurer.told_facts.append(str(fact["id"]))
+	var tells: Array = fact["tell"]
+	_story = str(tells[conversation.rng.randi_range(0, tells.size() - 1)])
+
+
+func _untold_open_facts() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fact: Dictionary in adventurer.facts:
+		if str(fact.get("privacy", "")) == "open" and not adventurer.told_facts.has(str(fact.get("id", ""))):
+			out.append(fact)
+	return out
 
 
 ## The guild will carry their pay home this month. The Simulation charges the
@@ -134,6 +140,7 @@ func eff_see_to_kit(_arg: Variant) -> void:
 		return
 	item["fixed"] = true
 	adventurer.kit_cost_pending += int(fix.get("cost", 0))
+	adventurer.kit_seen_to_pending = str(fix.get("called", item.get("item", "")))
 	_kit_fixed = true
 
 

@@ -57,10 +57,10 @@
     "Don't give the good ones away without me.",
     "Off to compose something. About myself, mostly."
   ],
-  "hints": [
-    "I talked two baronies out of a border war once. Well, two villages. Over a goat. But it was a very important goat.",
-    "When the guide lost his nerve in the Gloamwood, I led the whole party out. I may have had a map. I may also have been following the river.",
-    "I once sang a troll to sleep. It had been drinking. So had I. Neither of us remembers much, but I'm still here."
+  "facts": [
+    {"id": "corvin.goat_war", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "talked two villages out of a quarrel over a goat, and calls it a border war", "tell": ["I talked two baronies out of a border war once. Well, two villages. Over a goat. But it was a very important goat."], "draft": true},
+    {"id": "corvin.gloamwood", "kind": "formative", "privacy": "open", "people": [], "places": ["Gloamwood"], "brief": "led a party out of the Gloamwood when the guide lost his nerve, perhaps by following the river", "tell": ["When the guide lost his nerve in the Gloamwood, I led the whole party out. I may have had a map. I may also have been following the river."], "draft": true},
+    {"id": "corvin.sleeping_troll", "kind": "formative", "privacy": "open", "people": [], "places": [], "brief": "sang a drunk troll to sleep, and was drunk himself", "tell": ["I once sang a troll to sleep. It had been drinking. So had I. Neither of us remembers much, but I'm still here."], "draft": true}
   ],
   "voice": {
     "keeping": ["Never better. Ask me again tomorrow and I'll be even better.", "In excellent voice, thank you."],
@@ -97,10 +97,10 @@
   },
   "reactions": {
     "sent_money_home_safely": {"loyalty": 8},
-    "rated_above_claim": {"loyalty": 6},
-    "rating_explained": {"loyalty": 2},
+    "rated_above_claim": {"trust": 6},
+    "rating_explained": {"trust": 2},
     "paid_less_than_slip": {"loyalty": -6},
-    "rated_below_claim": {"loyalty": -6},
+    "rated_below_claim": {"trust": -6},
     "paired_with:tamsin_ferrow": {"morale": 5},
     "paid": {"morale": 4},
     "refused_no_reason": {"morale": -5},
@@ -109,6 +109,8 @@
     "hurt": {"morale": -10}
   },
   "dreads": ["heavy_combat"],
+  "seeks": ["negotiation"],
+  "avoids": ["wilderness"],
   "masks_morale": false,
   "never_refuses": false,
   "sends_home_percent": 50,

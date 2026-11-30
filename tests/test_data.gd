@@ -130,7 +130,7 @@ func test_the_six_starting_adventurers_follow_the_rules() -> void:
 		assert_true(claim_gap == 0 or claim_gap == 1, id + " claims the truth or one higher")
 		if claim_gap == 1:
 			overclaimers += 1
-		for field: String in ["greetings", "goodbyes", "hints"]:
+		for field: String in ["greetings", "goodbyes", "facts"]:
 			assert_eq((adventurer[field] as Array).size(), 3, "%s has three %s" % [id, field])
 	assert_eq(classes_used.size(), 6, "six different classes")
 	assert_eq(covered.size(), 8, "together they cover all eight tags")

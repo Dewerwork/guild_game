@@ -33,7 +33,10 @@ var rank_on_file: int = 0
 var skills: Dictionary = {}
 var greetings: Array[String] = []
 var goodbyes: Array[String] = []
-var hints: Array[String] = []
+## Their backstory, as facts the game can ask about: {"id", "kind", "privacy",
+## "feeling", "people", "places", "brief", "tell"}. Read from the sheet; never
+## written to. See GameData.FACT_KINDS.
+var facts: Array[Dictionary] = []
 var condition: Condition = Condition.HEALTHY
 ## Days in town left before the current injury heals.
 var heal_days_left: int = 0
@@ -53,8 +56,8 @@ var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
 var history: Array[Dictionary] = []
 var notes: String = ""
-## Indexes into hints of the stories they have told you this month.
-var heard_hints: Array[int] = []
+## Ids of the backstory facts they have told the clerk.
+var told_facts: Array[String] = []
 ## How many chats you have started with them, to seed each one differently.
 var chats: int = 0
 
@@ -76,23 +79,42 @@ var rating_explained: bool = false
 var applicant_patience: int = 0
 
 # --- Hidden: spirits and money ----------------------------------------------------
-## 0 to 100. How much they trust the desk and want to stay.
+## 0 to 100. Loyalty to the guild: whether they stay with it. What the
+## guild does to them moves it.
 var loyalty: int = 50
-## 0 to 100. How they feel today. Drifts back toward morale_base each morning.
+## 0 to 100. How they feel today. Each morning it drifts back toward where it
+## settles: morale_base, moved by their memories (Memory.resting_point).
 var morale: int = 50
 var morale_base: int = 50
+## 0 to 100. Their bond with the clerk, apart from loyalty to the guild.
+## Trust: whether they believe the clerk. What the clerk chose or said moves it.
+var trust: int = 50
+## Liking: how much they like the clerk as a person.
+var liking: int = 50
 ## Copper earned from completed quests, all told.
 var earned: int = 0
 ## Fund id -> copper put toward it, such as the mill fund.
 var funds: Dictionary = {}
 ## Tags they dread being sent on.
 var dreads: Array[String] = []
+## Tags of work they look for, and work they would rather not do.
+var seeks: Array[String] = []
+var avoids: Array[String] = []
 ## True if their answer to "How are you keeping?" never shows low spirits.
 var masks_morale: bool = false
 ## Reactions marked "once" that have already happened.
 var fired_once: Array[String] = []
 ## Everything in their character sheet, as loaded. Later systems read from here.
 var sheet: Dictionary = {}
+
+# --- Memory -----------------------------------------------------------------------
+## Their memories of events, oldest first, never removed. See Memory.
+var memories: Array[Dictionary] = []
+## Events they were part of while away from town: {"event": id, "part": String}.
+## They form the memory on the day they come back.
+var pending_memories: Array[Dictionary] = []
+## How long they hold on to things, as a percent of a memory's usual half-life.
+var holds_on: int = 100
 
 # --- Asking for work, and the courier -------------------------------------------
 ## The day they last came to the desk asking for work.
@@ -105,6 +127,8 @@ var courier_month: int = 0
 var courier_pending: bool = false
 ## Set by the kit chat choice, for the desk to pay: the cost of seeing to an item, or 0.
 var kit_cost_pending: int = 0
+## Set by the kit chat choice when they agree: the item seen to, for the desk to record.
+var kit_seen_to_pending: String = ""
 
 # --- Growth ---------------------------------------------------------------------
 ## Experience towards the next rank. Hidden.
@@ -164,12 +188,22 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	adventurer.skills = (def["skills"] as Dictionary).duplicate()
 	adventurer.greetings.assign(def["greetings"])
 	adventurer.goodbyes.assign(def["goodbyes"])
-	adventurer.hints.assign(def["hints"])
+	for fact: Variant in def.get("facts", []):
+		if fact is Dictionary:
+			adventurer.facts.append(fact)
 	adventurer.arrives_day = int(def.get("arrives_day", 0))
 	adventurer.loyalty = int(def.get("loyalty", data.tuning.get_int("loyalty.default_start")))
 	adventurer.morale = int(def.get("morale", data.tuning.get_int("morale.default_start")))
-	adventurer.morale_base = adventurer.morale
 	adventurer.dreads.assign(def.get("dreads", []))
+	adventurer.seeks.assign(def.get("seeks", []))
+	adventurer.avoids.assign(def.get("avoids", []))
+	adventurer.holds_on = int(def.get("holds_on", 100))
+	adventurer.morale_base = Memory.base_for(adventurer.morale, adventurer, data.tuning)
+	var social := int((def.get("temperament", {}) as Dictionary).get("sociability", data.tuning.get_int("temperament.default"))) \
+		if def.get("temperament") is Dictionary else data.tuning.get_int("temperament.default")
+	adventurer.trust = clampi(int(def.get("trust", data.tuning.get_int("bond.trust_start"))), 0, 100)
+	adventurer.liking = clampi(int(def.get("liking", data.tuning.get_int("bond.liking_start")
+		+ roundi(float(social - 50) / data.tuning.get_float("bond.liking_per_sociability")))), 0, 100)
 	adventurer.masks_morale = bool(def.get("masks_morale", false))
 	if adventurer.arrives_day > 0:
 		adventurer.place = Place.APPLYING
@@ -329,7 +363,7 @@ func snapshot() -> Dictionary:
 		"returned_day": returned_day,
 		"history": history.duplicate(true),
 		"notes": notes,
-		"heard_hints": heard_hints.duplicate(),
+		"told_facts": told_facts.duplicate(),
 		"chats": chats,
 		"signed_day": signed_day,
 		"form_open": form_open,
@@ -340,6 +374,10 @@ func snapshot() -> Dictionary:
 		"applicant_patience": applicant_patience,
 		"loyalty": loyalty,
 		"morale": morale,
+		"trust": trust,
+		"liking": liking,
+		"memories": memories.duplicate(true),
+		"pending_memories": pending_memories.duplicate(true),
 		"earned": earned,
 		"funds": funds.duplicate(),
 		"fired_once": fired_once.duplicate(),

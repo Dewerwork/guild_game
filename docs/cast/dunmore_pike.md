@@ -156,10 +156,15 @@ None. His potential is D, the rank he already holds. He will not rank up.
 | Event | Change |
 | --- | --- |
 | You sign him on | +5 |
-| You explain a rating honestly | +4 |
-| You refuse him work and say why | +3 |
 | A quest pays less than the slip promised | −5 |
 | Someone in his party is badly hurt | −4 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
+| You explain a rating honestly | +4 |
+| You refuse him work and say why | +3 |
 
 ## Morale modifiers
 

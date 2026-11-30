@@ -55,10 +55,10 @@
     "Good day. Do try to file things correctly.",
     "Send for me when there is something worth my time."
   ],
-  "hints": [
-    "I cleared a wyvern from Lady Orrin's bell tower with a single working. I wrote up the theory afterwards. It runs to forty pages.",
-    "The cellars at Orrin House held a binding older than the house. I unpicked it in a night. The Collegium would have needed a committee and a year.",
-    "I set the Collegium practice hall alight in my fourth year. Not on purpose. The Masters were very interested in how I did it. I was not able to tell them."
+  "facts": [
+    {"id": "isaura.bell_tower", "kind": "trade", "privacy": "open", "people": ["Lady Orrin"], "places": [], "brief": "cleared a wyvern from Lady Orrin's bell tower with a single working, and wrote forty pages on it", "tell": ["I cleared a wyvern from Lady Orrin's bell tower with a single working. I wrote up the theory afterwards. It runs to forty pages."], "draft": true},
+    {"id": "isaura.orrin_binding", "kind": "trade", "privacy": "open", "people": [], "places": ["Orrin House"], "brief": "unpicked an old binding in the Orrin House cellars in one night", "tell": ["The cellars at Orrin House held a binding older than the house. I unpicked it in a night. The Collegium would have needed a committee and a year."], "draft": true},
+    {"id": "isaura.practice_hall", "kind": "formative", "privacy": "open", "people": [], "places": ["the Collegium"], "brief": "set the Collegium practice hall alight in her fourth year, and could not say how", "tell": ["I set the Collegium practice hall alight in my fourth year. Not on purpose. The Masters were very interested in how I did it. I was not able to tell them."], "draft": true}
   ],
   "voice": {
     "keeping": ["Adequately, thank you.", "Well. Bored. The hall's library is a shelf of almanacs."],
@@ -94,17 +94,19 @@
     "turned_away": ["The Collegium said much the same. They were wrong, too."]
   },
   "reactions": {
-    "rated_above_claim": {"loyalty": 6, "morale": 5},
-    "rating_explained": {"loyalty": 3},
-    "filed_other_class": {"loyalty": -10, "morale": -8},
-    "rated_below_claim": {"loyalty": -6, "morale": -6},
-    "refused_no_reason": {"loyalty": -5},
+    "rated_above_claim": {"trust": 6, "morale": 5},
+    "rating_explained": {"trust": 3},
+    "filed_other_class": {"trust": -10, "morale": -8},
+    "rated_below_claim": {"trust": -6, "morale": -6},
+    "refused_no_reason": {"trust": -5},
     "paid_less_than_slip": {"loyalty": -4},
     "first_completed_quest": {"morale": 6, "once": true},
     "paid": {"morale": 2},
     "refused_with_reason": {"morale": -2}
   },
   "dreads": [],
+  "seeks": ["arcane"],
+  "avoids": ["beasts"],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

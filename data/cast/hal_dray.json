@@ -56,10 +56,10 @@
     "Off for a run.",
     "Don't give the hard ones to anyone slow."
   ],
-  "hints": [
-    "Won the dockside prize three Saturdays running. Third one, the bloke had a cudgel. Didn't help him.",
-    "Ran a sealed box from the Lower Quay to the bishop's house in the time it takes to boil an egg. Two men tried to stop me. They're still on the quay, I expect.",
-    "Old Brother Teague taught us dock boys to breathe before a fight. I thought it was rubbish. Still do it, though."
+  "facts": [
+    {"id": "hal.dockside_prize", "kind": "formative", "privacy": "open", "people": [], "places": [], "brief": "won the dockside prize three Saturdays running", "tell": ["Won the dockside prize three Saturdays running. Third one, the bloke had a cudgel. Didn't help him."], "draft": true},
+    {"id": "hal.sealed_box", "kind": "trade", "privacy": "open", "people": [], "places": ["Lower Quay"], "brief": "ran a sealed box from the Lower Quay to the bishop's house past two men who tried to stop him", "tell": ["Ran a sealed box from the Lower Quay to the bishop's house in the time it takes to boil an egg. Two men tried to stop me. They're still on the quay, I expect."], "draft": true},
+    {"id": "hal.brother_teague", "kind": "habit", "privacy": "open", "people": ["Brother Teague"], "places": [], "brief": "learned from Brother Teague to breathe before a fight, and still does it", "tell": ["Old Brother Teague taught us dock boys to breathe before a fight. I thought it was rubbish. Still do it, though."], "draft": true}
   ],
   "voice": {
     "keeping": ["Fine. Bored. When's the next job?", "Good. Fast. Ready."],
@@ -95,18 +95,20 @@
     "turned_away": ["Your loss. I'll find work on my own."]
   },
   "reactions": {
-    "rated_above_claim": {"loyalty": 6},
-    "rating_explained": {"loyalty": 4},
-    "refused_with_reason": {"loyalty": 2, "morale": -2},
-    "refused_no_reason": {"loyalty": -6, "morale": -6},
+    "rated_above_claim": {"trust": 6},
+    "rating_explained": {"trust": 4},
+    "refused_with_reason": {"trust": 2, "morale": -2},
+    "refused_no_reason": {"trust": -6, "morale": -6},
     "paid_less_than_slip": {"loyalty": -4},
-    "rated_below_claim": {"loyalty": -8},
+    "rated_below_claim": {"trust": -8},
     "first_completed_quest": {"morale": 10, "once": true},
     "paid": {"morale": 3},
     "hurt": {"morale": -4},
     "filed_other_class": {"morale": -5}
   },
   "dreads": [],
+  "seeks": ["heavy_combat"],
+  "avoids": [],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

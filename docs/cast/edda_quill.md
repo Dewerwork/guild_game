@@ -157,10 +157,15 @@ Her Locks and devices rating comes from eighteen years of stiff archive cabinets
 
 | Event | Change |
 | --- | --- |
-| You explain a rating honestly | +5 |
-| A refusal with a reason | +4 |
 | A quest pays less than the slip promised | −5 |
 | Someone in her party is badly hurt on a quest you gave her | −5 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
+| You explain a rating honestly | +5 |
+| A refusal with a reason | +4 |
 | A refusal with no reason | −6 |
 
 ## Morale modifiers

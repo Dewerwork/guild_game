@@ -56,10 +56,10 @@
     "Send for me when it's something real.",
     "Count them out and count them back. Remember that."
   ],
-  "hints": [
-    "The barrow-dead at Gull Point came up on the spring tide. We held the causeway till dawn. The song says five of us walked off it. Three did.",
-    "There was a lich's tower at Fennick. Everyone thinks the hard part is the lich. It's the stairs. Two hundred of them, and something waiting on every landing.",
-    "In my first year I lost my nerve in a crypt and ran. A cleric twice my age stood her ground and got us all out. I have not run since."
+  "facts": [
+    {"id": "maren.gull_point", "kind": "loss", "privacy": "open", "people": [], "places": ["Gull Point"], "brief": "held the causeway at Gull Point against the barrow-dead; three walked off it, not the five the song says", "tell": ["The barrow-dead at Gull Point came up on the spring tide. We held the causeway till dawn. The song says five of us walked off it. Three did."], "draft": true},
+    {"id": "maren.fennick_tower", "kind": "trade", "privacy": "open", "people": [], "places": ["Fennick"], "brief": "climbed the lich's tower at Fennick, and says the stairs were the hard part", "tell": ["There was a lich's tower at Fennick. Everyone thinks the hard part is the lich. It's the stairs. Two hundred of them, and something waiting on every landing."], "draft": true},
+    {"id": "maren.first_crypt", "kind": "formative", "privacy": "open", "people": [], "places": [], "brief": "ran from a crypt in her first year, and has not run since", "tell": ["In my first year I lost my nerve in a crypt and ran. A cleric twice my age stood her ground and got us all out. I have not run since."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well enough. Bored of waiting.", "Fit. The arm's fine. Why do you ask?"],
@@ -95,10 +95,10 @@
     "turned_away": ["Then Thornwick is the poorer for it. Good day."]
   },
   "reactions": {
-    "rated_below_claim": {"loyalty": -10, "morale": -5},
-    "rating_explained": {"loyalty": 5},
-    "refused_with_reason": {"loyalty": 5},
-    "refused_no_reason": {"loyalty": -8},
+    "rated_below_claim": {"trust": -10, "morale": -5},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 5},
+    "refused_no_reason": {"trust": -8},
     "party_member_badly_hurt": {"loyalty": -8},
     "filed_other_class": {"morale": -10},
     "paired_with:tamsin_ferrow": {"morale": 3},
@@ -107,6 +107,8 @@
     "paid_less_than_slip": {"morale": -5}
   },
   "dreads": [],
+  "seeks": ["undead", "heavy_combat"],
+  "avoids": [],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

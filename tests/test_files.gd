@@ -53,16 +53,19 @@ func test_asking_how_they_are_brings_an_injury_line_when_hurt() -> void:
 	assert_true((sim.data.injury_lines["badly_hurt"] as Array).has(badly_line), "a Badly hurt line: %s" % badly_line)
 
 
-func test_each_story_is_told_once_a_month() -> void:
+func test_each_story_is_told_once() -> void:
 	var sim := _sim()
 	var adventurer := sim.find_adventurer("a03")
+	var tells: Array[String] = []
+	for fact: Dictionary in adventurer.facts:
+		tells.append(str(fact["tell"][0]))
 	sim.talk("a03")
 	var told: Array[String] = []
-	for i: int in range(adventurer.hints.size()):
+	for i: int in range(adventurer.facts.size()):
 		var view: Dictionary = sim.choose("adventurer:a03", "past_work")["conversation"]
 		told.append(_texts(view)[-1])
 	for line: String in told:
-		assert_true(adventurer.hints.has(line), "a story from their hints: %s" % line)
+		assert_true(tells.has(line), "a story from their facts: %s" % line)
 		assert_eq(told.count(line), 1, "told once: %s" % line)
 	var after: Dictionary = sim.conversation_view("adventurer:a03")
 	assert_false(_choice_ids(after).has("past_work"), "no more stories to ask for")

@@ -54,10 +54,10 @@
     "Off for some tea.",
     "Mind the step on your way out. It's loose."
   ],
-  "hints": [
-    "We held the north gate at Harrow Fort one night in a snowstorm. My corporal took a spear in the leg and still wouldn't sit down. I carried him to the surgeon myself.",
-    "I tracked a wyvern for six days along the march once. Never shot it. Followed it far enough to know it wasn't coming back, and that was the job.",
-    "Gamekeeping is quiet work. Poachers, mostly. Once a bear that had learned how to open gates."
+  "facts": [
+    {"id": "hob.harrow_fort", "kind": "formative", "privacy": "open", "people": [], "places": ["Harrow Fort"], "brief": "carried his wounded corporal to the surgeon the night they held the north gate at Harrow Fort", "tell": ["We held the north gate at Harrow Fort one night in a snowstorm. My corporal took a spear in the leg and still wouldn't sit down. I carried him to the surgeon myself."], "draft": true},
+    {"id": "hob.wyvern_march", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "tracked a wyvern along the march for six days until it was gone for good", "tell": ["I tracked a wyvern for six days along the march once. Never shot it. Followed it far enough to know it wasn't coming back, and that was the job."], "draft": true},
+    {"id": "hob.gamekeeping", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "kept game for years: poachers mostly, and once a bear that could open gates", "tell": ["Gamekeeping is quiet work. Poachers, mostly. Once a bear that had learned how to open gates."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well enough. Knees are grumbling, but they always are.", "Fine. Weather's turning."],
@@ -93,10 +93,10 @@
     "turned_away": ["Fair enough. Too old, I expect. Good day."]
   },
   "reactions": {
-    "rated_above_claim": {"loyalty": 4},
+    "rated_above_claim": {"trust": 4},
     "paired_with:tamsin_ferrow": {"loyalty": 3},
-    "rating_explained": {"loyalty": 3},
-    "refused_with_reason": {"loyalty": 3},
+    "rating_explained": {"trust": 3},
+    "refused_with_reason": {"trust": 3},
     "party_member_badly_hurt": {"loyalty": -6},
     "first_completed_quest": {"morale": 5, "once": true},
     "paid": {"morale": 2},
@@ -105,6 +105,8 @@
     "party_member_hurt": {"morale": -6}
   },
   "dreads": [],
+  "seeks": ["wilderness", "beasts"],
+  "avoids": [],
   "masks_morale": false,
   "never_refuses": false,
   "trip_penalty": {"from_distance": 3, "extra_days": 1, "comes_back": "hurt"},

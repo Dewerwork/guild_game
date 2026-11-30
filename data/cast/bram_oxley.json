@@ -57,10 +57,10 @@
     "Thank you. I'll go and see to the horses.",
     "Right. Mind the sparrow on your way out."
   ],
-  "hints": [
-    "A wolf came at the fold one winter. I stood in front of it and talked to it until it went home. I don't know what I said.",
-    "I carried a ewe with a broken leg four miles down the Brindle in the snow. She lived. So did I.",
-    "I found the Hennet boy when he was lost on the tops. The crows showed me where. People don't believe that bit."
+  "facts": [
+    {"id": "bram.wolf_winter", "kind": "formative", "privacy": "open", "people": [], "places": ["Brindle"], "brief": "turned a wolf from the fold one winter by talking to it", "tell": ["A wolf came at the fold one winter. I stood in front of it and talked to it until it went home. I don't know what I said."], "draft": true},
+    {"id": "bram.broken_ewe", "kind": "formative", "privacy": "open", "people": [], "places": ["Brindle"], "brief": "carried a ewe with a broken leg four miles down the Brindle in the snow", "tell": ["I carried a ewe with a broken leg four miles down the Brindle in the snow. She lived. So did I."], "draft": true},
+    {"id": "bram.hennet_boy", "kind": "formative", "privacy": "open", "people": [], "places": ["Brindle"], "brief": "found the lost Hennet boy on the tops, and says the crows showed him where", "tell": ["I found the Hennet boy when he was lost on the tops. The crows showed me where. People don't believe that bit."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well. Thank you for asking.", "Fine. The horses in the yard like me."],
@@ -96,10 +96,10 @@
     "turned_away": ["All right. I'll not trouble you again."]
   },
   "reactions": {
-    "filed_other_class": {"loyalty": 10, "morale": 5},
-    "rating_explained": {"loyalty": 4},
+    "filed_other_class": {"trust": 10, "morale": 5},
+    "rating_explained": {"trust": 4},
     "party_member_badly_hurt": {"loyalty": -6},
-    "refused_no_reason": {"loyalty": -4},
+    "refused_no_reason": {"trust": -4},
     "first_completed_quest": {"morale": 8, "once": true},
     "paid": {"morale": 3},
     "paired_with:tamsin_ferrow": {"morale": 2},
@@ -108,6 +108,11 @@
     "party_member_hurt": {"morale": -10}
   },
   "dreads": ["heavy_combat"],
+  "seeks": ["beasts", "wilderness"],
+  "avoids": [],
+  "appraisal": {
+    "filed": {"filed": {"away": {"valence": 50, "strength": 60}, "back": {"valence": -30, "strength": 45}}}
+  },
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

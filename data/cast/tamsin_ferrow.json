@@ -59,10 +59,10 @@
     "Right. I'll be out of your way.",
     "Thank you. Shout if anything heavy comes in."
   ],
-  "hints": [
-    "I held the sluice gate at the mill for two hours the night of the flood. The wheel went anyway. All of it did.",
-    "My grandad Aldric served in the border militia. He told me about the road every night until he died. I can picture all of it, even the parts I've never seen.",
-    "I can dress a millstone. It's no use against wolves, but it's hard work, and I'm good at hard work."
+  "facts": [
+    {"id": "tamsin.sluice_gate", "kind": "loss", "privacy": "open", "people": [], "places": ["the mill"], "brief": "held the mill's sluice gate for two hours the night of the flood, and lost the wheel anyway", "tell": ["I held the sluice gate at the mill for two hours the night of the flood. The wheel went anyway. All of it did."], "draft": true},
+    {"id": "tamsin.grandad_aldric", "kind": "family", "privacy": "open", "people": ["Aldric"], "places": [], "brief": "grew up on her grandad Aldric's stories of the road from his militia days", "tell": ["My grandad Aldric served in the border militia. He told me about the road every night until he died. I can picture all of it, even the parts I've never seen."], "draft": true},
+    {"id": "tamsin.millstone", "kind": "trade", "privacy": "open", "people": [], "places": ["the mill"], "brief": "can dress a millstone", "tell": ["I can dress a millstone. It's no use against wolves, but it's hard work, and I'm good at hard work."], "draft": true}
   ],
   "voice": {
     "keeping": ["Fine! Honestly. Is there anything that needs doing?", "Never better. I've sent my pay home already."],
@@ -99,8 +99,8 @@
   "reactions": {
     "sent_money_home_safely": {"loyalty": 8},
     "paired_with:maren_voss": {"loyalty": 5},
-    "rating_explained": {"loyalty": 5},
-    "refused_with_reason": {"loyalty": 5, "morale": 3},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 5, "morale": 3},
     "refused_no_reason": {"morale": -8},
     "paid_less_than_slip": {"loyalty": -8},
     "party_member_badly_hurt": {"loyalty": -10},
@@ -111,6 +111,8 @@
     "found_dread": {"morale": -5}
   },
   "dreads": ["undead"],
+  "seeks": ["beasts"],
+  "avoids": [],
   "masks_morale": true,
   "never_refuses": true,
   "sends_home_percent": 100,

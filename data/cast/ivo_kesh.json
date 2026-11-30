@@ -57,10 +57,10 @@
     "Back soon. Probably.",
     "Keep the good one for me. You know the one."
   ],
-  "hints": [
-    "The alderman's wine cellar. Three locks and a dog. I was in and out before the dog woke up. Linna says it was one lock and the dog was asleep the whole time. Details.",
-    "I talked a watchman into arresting his own sergeant once. Long story. Mostly true.",
-    "I can open any lock in Thornwick. I've done about half of them. I'm saving the rest."
+  "facts": [
+    {"id": "ivo.alderman_cellar", "kind": "trade", "privacy": "open", "people": ["linna_kesh"], "places": [], "brief": "broke into the alderman's wine cellar; Linna tells it with fewer locks and a sleeping dog", "tell": ["The alderman's wine cellar. Three locks and a dog. I was in and out before the dog woke up. Linna says it was one lock and the dog was asleep the whole time. Details."], "draft": true},
+    {"id": "ivo.watchman", "kind": "formative", "privacy": "open", "people": [], "places": [], "brief": "talked a watchman into arresting his own sergeant", "tell": ["I talked a watchman into arresting his own sergeant once. Long story. Mostly true."], "draft": true},
+    {"id": "ivo.thornwick_locks", "kind": "habit", "privacy": "open", "people": [], "places": ["Thornwick"], "brief": "says he can open any lock in Thornwick, and has opened half of them", "tell": ["I can open any lock in Thornwick. I've done about half of them. I'm saving the rest."], "draft": true}
   ],
   "voice": {
     "keeping": ["Never better. Have you seen my hair today?", "Bored. Give me something with a lock on it."],
@@ -96,10 +96,10 @@
     "turned_away": ["Your loss. Seriously."]
   },
   "reactions": {
-    "rated_above_claim": {"loyalty": 5, "morale": 5},
-    "rating_explained": {"loyalty": 2},
+    "rated_above_claim": {"trust": 5, "morale": 5},
+    "rating_explained": {"trust": 2},
     "paid_less_than_slip": {"loyalty": -6},
-    "refused_no_reason": {"loyalty": -6},
+    "refused_no_reason": {"trust": -6},
     "party_member_badly_hurt": {"loyalty": -4, "morale": -8},
     "first_completed_quest": {"morale": 10, "once": true},
     "paid": {"morale": 5},
@@ -108,6 +108,8 @@
     "rated_below_claim": {"morale": -10}
   },
   "dreads": [],
+  "seeks": ["traps"],
+  "avoids": [],
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

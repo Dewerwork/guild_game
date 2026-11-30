@@ -158,11 +158,16 @@ Her Locks and devices rating comes from years of undoing Ivo's work.
 
 | Event | Change |
 | --- | --- |
+| You send her out with Ivo | +2 |
+| Someone in her party is badly hurt on a quest you gave her | −8 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You explain a rating honestly | +5 |
 | A refusal with a reason | +3 |
-| You send her out with Ivo | +2 |
 | A refusal with no reason | −6 |
-| Someone in her party is badly hurt on a quest you gave her | −8 |
 
 ## Morale modifiers
 
