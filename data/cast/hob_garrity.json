@@ -35,6 +35,7 @@
     "perception": 3, "persuasion": 1, "stealth": 2, "lore": 2, "deception": 0
   },
   "milestones": {},
+  "milestone_effects": {},
   "inventory": [
     {"item": "Militia longbow", "type": "Weapon, good", "effect": "None", "value": 40},
     {"item": "Quiver of his own arrows", "type": "Ammunition", "effect": "None", "value": 8},
@@ -106,6 +107,7 @@
   "dreads": [],
   "masks_morale": false,
   "never_refuses": false,
+  "trip_penalty": {"from_distance": 3, "extra_days": 1, "comes_back": "hurt"},
   "chemistry": {
     "tamsin_ferrow": 10, "maren_voss": 4, "corvin_ashby": -2, "hal_dray": 0, "bram_oxley": 6, "edda_quill": 3,
     "linna_kesh": 2, "ivo_kesh": 2, "nessa_pryce": 0, "dunmore_pike": 7, "isaura_vell": -3

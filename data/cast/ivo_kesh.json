@@ -38,6 +38,7 @@
     "E": "Traps rises to 2. He stops claiming locks he has not opened.",
     "D": "Negotiation rises to 2. Gains the talent Inside Man: once per quest he finds a way in that is not on the map, and one hidden traps hazard costs the party nothing."
   },
+  "milestone_effects": {"E": {"skills": {"traps": 2}, "temperament": {"honesty": 55}}, "D": {"skills": {"negotiation": 2}, "talents": ["inside_man"]}},
   "inventory": [
     {"item": "Long knife", "type": "Weapon, basic", "effect": "None", "value": 8},
     {"item": "Kesh leather jerkin", "type": "Armour, basic", "effect": "None", "value": 20},

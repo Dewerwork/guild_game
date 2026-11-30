@@ -53,9 +53,23 @@ func play_day(sim: Simulation) -> void:
 		if not hall.is_empty():
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
 			sim.talk(adventurer_id)
-			for choice_id: String in ["how_are_you", "past_work", "carry_pay", "goodbye"]:
+			for choice_id: String in ["how_are_you", "past_work", "see_to_kit", "carry_pay", "goodbye"]:
 				if rng.randf() < 0.6:
 					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
+
+	# Now and then, update someone's file: a re-rating near their claim, or
+	# filing them in the class their tested work suggests.
+	if rng.randf() < 0.1:
+		var hall_now: Array = sim.view()["hall"]
+		if not hall_now.is_empty():
+			var picked: Dictionary = hall_now[rng.randi_range(0, hall_now.size() - 1)]
+			if rng.randf() < 0.8:
+				var claimed := sim.data.rank_value(str(picked["claimed_rank"]))
+				var rating := clampi(claimed + rng.randi_range(-1, 1), 1, sim.data.ranks.size())
+				sim.set_file(str(picked["id"]), "rank", sim.data.rank_letter(rating))
+			else:
+				var classes: Array = sim.view()["classes"]
+				sim.set_file(str(picked["id"]), "class", str(classes[rng.randi_range(0, classes.size() - 1)]))
 
 	if _slots(sim) > 0 and rng.randf() < 0.15:
 		var untested: Array[String] = []

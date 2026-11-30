@@ -13,7 +13,8 @@ extends RefCounted
 ##   days_away_less: int           days sooner home (best)
 ##   takes_one_hurt: String        id of a member who takes a "one hurt" injury, or ""
 ##   prevents_one_death: String    id of a member who saves one life, or ""
-##   prevents_one_injury: String   id of a member who spares one injury, or ""
+##   injury_guards: [{"id", "tags"}]   members who each spare one ally an injury,
+##                                  on any quest, or only one showing or hiding a listed tag
 ##   fit_by_work_days: [{"max_work_days", "fit"}]   fit added on short jobs
 ##   warm_up: {id: float}          how fast each member's pairs warm up
 ##   cohesion_by_trait: {id: [{"trait", "at_least", "above", "below"}]}
@@ -29,8 +30,8 @@ const EFFECTS: Array[String] = [
 ## The effects of one adventurer's talents, each as {effect name: value}.
 static func effects_of(adventurer: Adventurer, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for talent_id: Variant in adventurer.sheet.get("talents", []):
-		var talent: Variant = data.talents.get(str(talent_id))
+	for talent_id: String in adventurer.talent_ids():
+		var talent: Variant = data.talents.get(talent_id)
 		if talent is Dictionary and (talent as Dictionary).get("effects") is Dictionary:
 			out.append(talent["effects"])
 	return out
@@ -47,7 +48,7 @@ static func empty() -> Dictionary:
 		"days_away_less": 0,
 		"takes_one_hurt": "",
 		"prevents_one_death": "",
-		"prevents_one_injury": "",
+		"injury_guards": [],
 		"fit_by_work_days": [],
 		"warm_up": {},
 		"cohesion_by_trait": {},
@@ -80,9 +81,13 @@ static func combine(members: Array[Adventurer], data: GameData) -> Dictionary:
 							out["work_multiplier_cap"] = cap
 					"days_away_less":
 						out["days_away_less"] = maxi(int(out["days_away_less"]), int(value))
-					"takes_one_hurt", "prevents_one_death", "prevents_one_injury":
+					"takes_one_hurt", "prevents_one_death":
 						if bool(value) and str(out[effect]).is_empty():
 							out[effect] = adventurer.id
+					"prevents_one_injury":
+						var tags: Array = (value as Dictionary).get("tags", []) if value is Dictionary else []
+						if value is Dictionary or bool(value):
+							(out["injury_guards"] as Array).append({"id": adventurer.id, "tags": tags.duplicate()})
 					"fit_by_work_days":
 						(out["fit_by_work_days"] as Array).append(value)
 					"warm_up_multiplier":

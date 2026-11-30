@@ -8,6 +8,7 @@ extends "res://ui/modal.gd"
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
 signal rank_test_requested(adventurer_id: String)
+signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
 
 const ConversationView := preload("res://ui/conversation_view.gd")
@@ -58,9 +59,16 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		rank_text = "Rank on file: %s (claimed %s)" % [adventurer["rank_on_file"], adventurer["claimed_rank"]]
 	sheet_column.add_child(UiKit.label(rank_text, UiKit.INK))
 	if adventurer.has("tested_rank"):
+		var tested_row := UiKit.hbox(8)
 		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
 		tested.add_theme_font_override("font", UiKit.bold_font())
-		sheet_column.add_child(tested)
+		tested_row.add_child(tested)
+		# A test shows the rank on the day it was taken; people grow.
+		var when := UiKit.label("on day %d" % adventurer["tested_day"], UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+		when.name = "TestedDay"
+		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tested_row.add_child(when)
+		sheet_column.add_child(tested_row)
 	else:
 		sheet_column.add_child(UiKit.label("Tested rank: not tested", UiKit.INK_FAINT))
 	var condition := str(adventurer["condition"])
@@ -103,7 +111,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
 	right.add_child(_caption("Talk"))
-	chat = ConversationView.new(240.0)
+	chat = ConversationView.new(200.0)
 	chat.name = "Chat"
 	chat_key = Simulation.chat_key(adventurer_id)
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
@@ -116,12 +124,33 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
+	right.add_child(_caption("On file"))
+	var on_file := UiKit.hbox(8)
+	on_file.add_child(UiKit.label("Class", UiKit.INK))
+	on_file.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
+	on_file.add_child(UiKit.label("Rank", UiKit.INK))
+	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
+	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
+	right.add_child(on_file)
+
+	# What they carry, on one line: anything seen to says so.
+	var kit_words := PackedStringArray()
+	for item: Dictionary in adventurer["kit"]:
+		var word := str(item["item"])
+		if not str(item["state"]).is_empty():
+			word += " (%s)" % item["state"]
+		kit_words.append(word)
+	var kit_line := UiKit.wrapped("Kit: %s" % (", ".join(kit_words) if not kit_words.is_empty() else "nothing of note"),
+		UiKit.INK, UiKit.SMALL_SIZE)
+	kit_line.name = "Kit"
+	right.add_child(kit_line)
+
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
 	var cost := int(view["rank_test_cost"])
 	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
-	test.disabled = adventurer.has("tested_rank") or int(view["slots_left"]) <= 0 \
+	test.disabled = int(adventurer.get("tested_day", 0)) == int(view["day"]) or int(view["slots_left"]) <= 0 \
 		or int(view["desk_budget"]) < cost or view["campaign_over"]
 	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
 	var done := UiKit.button("Close", "CloseFile")
@@ -131,6 +160,22 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	row.add_child(test)
 	row.move_child(test, 0)
 	open()
+
+
+## A drop-down for changing what is on file. Picking another entry asks the
+## main screen to change it; the file is redrawn from the simulation after.
+func _picker(node_name: String, options: Array, chosen: String, field: String) -> OptionButton:
+	var picker := OptionButton.new()
+	picker.name = node_name
+	picker.focus_mode = Control.FOCUS_NONE
+	for option: Variant in options:
+		picker.add_item(str(option))
+		if str(option) == chosen:
+			picker.select(picker.item_count - 1)
+	picker.disabled = _campaign_over
+	picker.item_selected.connect(func(index: int) -> void:
+		file_update_requested.emit(adventurer_id, field, picker.get_item_text(index)))
+	return picker
 
 
 ## Their likeness, drawn large in a little frame, as if clipped to the file.

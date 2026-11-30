@@ -38,6 +38,7 @@
     "C": "Undead rises to 3. She starts taking her hood down in the hall.",
     "B": "Arcane rises to 3. Gains the talent Lantern Eyes: her party sees in the dark, and night work costs it nothing."
   },
+  "milestone_effects": {"C": {"skills": {"undead": 3}}, "B": {"skills": {"arcane": 3}, "talents": ["lantern_eyes"]}},
   "inventory": [
     {"item": "Grey hooded cloak", "type": "Clothing", "effect": "She keeps the hood up indoors", "value": 12},
     {"item": "Bone-handled knife", "type": "Weapon, basic", "effect": "None", "value": 8},

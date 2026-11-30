@@ -21,12 +21,12 @@ paperwork on the desk below.
 | 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
 | 6. The cast and the sign-up desk: a campaign of months, twelve character sheets, sign-ups, skills, pay, loyalty and morale | **Done** (phase 1 of 4) |
 | 7. Who works with whom: chemistry, temperament, talents, requests for work, refusals, leaving the guild | **Done** (phase 2 of 4) |
+| 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 
-The whole prototype is built. 228 tests pass headless.
+The whole prototype is built. 258 tests pass headless.
 
-Two phases of the cast's systems remain: growth, rank-ups, attributes, field
-skills and kit (phase 3), and each character's story beats and endings
-(phase 4). Every character sheet already holds what those phases will read.
+One phase of the cast's systems remains: each character's story beats and
+endings (phase 4). Every character sheet already holds what it will read.
 
 ## What you need
 
@@ -167,10 +167,16 @@ black ink are free.
 5. Click anyone in the hall to open their file: their likeness, past quests,
    and your own notes. **Talk** costs nothing: ask how they are keeping, or
    about their past work, which may tell you something. A **Rank test** costs
-   20 copper from the desk budget and shows their true rank for good. How
+   20 copper from the desk budget and shows their true rank as it is that
+   day. People grow with experience, so a test can go stale: the file says
+   when it was taken, and a new test can be paid for on a later day. The file
+   also lets you re-file someone in another class or re-rate them, for free,
+   and lists the kit they carry. How
    they say they are keeping shows their spirits, unless they are the sort
    who hides them. Anyone sending pay home can ask the guild to carry it, once
-   a month, for 5 copper from the desk.
+   a month, for 5 copper from the desk. Some carry kit that holds them back;
+   say so in a chat, and if they are willing the guild sees to it, sometimes
+   at a cost to the desk.
 6. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
@@ -219,9 +225,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              25
-Tests               228
-Passing Tests       228
+Scripts              28
+Tests               258
+Passing Tests       258
 ...
 ---- All tests passed! ----
 ```
@@ -286,6 +292,9 @@ script again. No code needs changing.
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job |
+| `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
+| `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
+| `field_skills` | The rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
 
 **The tests do not read `data/tuning.json`.** They use their own copy of the
 brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
@@ -324,6 +333,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
   work_request.gd  Someone asking for work at the desk
+  growth.gd        Experience, rank-ups, attribute gains and milestones
+  attributes.gd    What the six attributes do
+  field_skills.gd  What an expert's field skills do
   calendar.gd      Months, weeks, days, and time slots
   quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer or applicant: the truth (best class, skills, loyalty,
@@ -631,6 +643,39 @@ behaviour. Each choice is listed here.
 - The courier costs `money.courier_cost` from the desk, once a month for
   each person with a fund who has earned something.
 
+**Growth and kit**
+
+- Each survivor of a debrief gains `growth.xp_completed` or `growth.xp_failed`
+  experience, times 1 plus `growth.per_rank_above` for each rank the quest
+  stood above them (within `least_factor` and `most_factor`), times their
+  growth speed. Quick study adds half again for themselves; a Mentor adds a
+  quarter for everyone else in the party.
+- At `growth.xp_to_next` for their rank, their true rank rises by one, up to
+  their potential; the surplus carries over. Someone whose sheet gives no
+  potential stays as they are, so the six starting adventurers never grow.
+- A rank-up raises each attribute by 1 with its sheet's growth chance, drawn
+  with a generator of its own, and applies the sheet's `milestone_effects` for
+  the new rank. Nothing writes to the shared sheet; changes live on the
+  adventurer.
+- A debrief in which someone grows has them say so in their own words,
+  without naming a rank. The rank on file never changes by itself.
+- A rank test shows the rank on the day it is taken. Another can be taken on
+  any later day.
+- Attributes count above `attributes.baseline`; a sheet without them scores
+  the baseline. See the tuning table for what each does. Dexterity and
+  Intelligence count on a quest whose tags show or hide traps or arcane.
+- For each hidden hazard, the party's relief is the best of a talent and an
+  expert's field skill for its tag, plus Wisdom's, up to 100%. An expert in
+  Medicine, and a hardy Constitution, each heal an injury a day sooner, but
+  never below one day.
+- A flawed item's `fit` counts against every party its owner joins until it is
+  seen to. Asking in a chat is free; they agree if its `willing` rule holds,
+  and the desk pays its `cost`.
+- Re-filing reacts (`filed_other_class`) only when it moves someone away from
+  the class they claim; re-rating reacts only when it crosses their claim.
+- Hob's knees: on a quest `from_distance` days out or more, his party is
+  `extra_days` later, and he comes back hurt if nothing worse happened.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -689,7 +734,6 @@ Ferrow's is the model. The JSON holds:
 | `id`, `name`, `people`, `age` | Who they are |
 | `class_claimed`, `claimed_rank` | What they say they are |
 | `class_best`, `true_rank`, `skills` | The truth. Skills rate each tag 0 to 3; a missing tag is 0 |
-| `potential`, `growth` | How far and how fast they can rise (phase 3) |
 | `loyalty`, `morale` | Where they start |
 | `arrives_day` | The morning they walk in to sign up |
 | `about` | Tagline, description (shown in their file), history, motivation, personality |
@@ -703,7 +747,11 @@ Ferrow's is the model. The JSON holds:
 | `fund`, `sends_home_percent` | Optional: what their pay goes toward, such as `{"id": "mill_fund", "label": "The mill fund", "target": 3000}` |
 | `chemistry` | Other id -> how well they work together |
 | `talents` | Ids from `data/talents.json` |
-| `attributes`, `field_skills`, `milestones`, `inventory` | Phase 3 |
+| `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance |
+| `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
+| `field_skills` | All ten, rated 0 to 3; an expert's relieve hidden hazards (see `sim/field_skills.gd`) |
+| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}` |
+| `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `relationships`, `preferences`, `dream`, `arc` | For writing, and for phase 4's story beats |
 
 Lines are said exactly as written: no `{placeholders}`. The pitch must say the
@@ -727,8 +775,8 @@ Each talent in `data/talents.json` is a label, a line of text, and effects:
 | `days_away_less` | Days sooner home, never sooner than the trip plus one day's work |
 | `takes_one_hurt` | On a "one hurt" result, they take the injury |
 | `prevents_one_death` | One fewer death, if the party comes home; that one comes back badly hurt |
-| `prevents_one_injury` | One ally avoids an injury |
+| `prevents_one_injury` | One ally avoids an injury; `{"tags": [...]}` limits it to quests showing or hiding those tags |
 | `fit_by_work_days` | `{"max_work_days", "fit"}`: fit added on a short job |
 | `cohesion_by_trait` | `{"trait", "at_least", "above", "below"}`: their chemistry with each partner, by that partner's trait |
 | `warm_up_multiplier` | Their pairs warm up this many times as fast, and as far |
-| `growth` | Kept for phase 3 |
+| `growth` | `{"xp_percent"}` for themselves, `{"partner_xp_percent"}` for the rest of the party |

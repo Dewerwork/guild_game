@@ -39,6 +39,7 @@
     "C": "Traps rises to 2. Gains the talent Counter-ward: once per quest, a hidden arcane or traps hazard costs her party nothing.",
     "B": "Her Ambition rises to 85. The Collegium writes to her at last, and she has to decide whether to answer."
   },
+  "milestone_effects": {"D": {"skills": {"arcane": 3}}, "C": {"skills": {"traps": 2}, "talents": ["counter_ward"]}, "B": {"temperament": {"ambition": 85}}},
   "inventory": [
     {"item": "Ash staff", "type": "Focus, basic", "effect": "None", "value": 10},
     {"item": "Tannery leather coat", "type": "Armour, basic", "effect": "None", "value": 25},

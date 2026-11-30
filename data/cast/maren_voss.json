@@ -37,6 +37,7 @@
   "milestones": {
     "A": "Heavy combat rises to 3. Other halls start writing to ask for her, and Saltmarch asks her back."
   },
+  "milestone_effects": {"A": {"skills": {"heavy_combat": 3}}},
   "inventory": [
     {"item": "Mail hauberk, well kept", "type": "Armour, good", "effect": "None", "value": 120},
     {"item": "Scarred kite shield", "type": "Shield", "effect": "Two names are cut into the inside of the strap", "value": 40},

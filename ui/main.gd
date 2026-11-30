@@ -189,6 +189,7 @@ func _build() -> void:
 	file_dialog.talk_requested.connect(_on_talk)
 	file_dialog.choice_requested.connect(_on_choose)
 	file_dialog.rank_test_requested.connect(_on_rank_test)
+	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
 	add_child(file_dialog)
 
@@ -500,6 +501,16 @@ func _on_choose(key: String, choice_id: String) -> void:
 		_after_sign_up(key, result)
 	else:
 		_after_interview(key, result)
+
+
+## Re-files or re-rates someone from their file, then shows the file again.
+func _on_file_update(adventurer_id: String, field: String, value: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.set_file(adventurer_id, field, value)
+	refresh()
+	_on_open_file(adventurer_id)
+	if not result["ok"]:
+		file_dialog.show_error(str(result["error"]))
 
 
 func _on_file_closed(adventurer_id: String, notes: String) -> void:

@@ -527,3 +527,38 @@ func test_someone_leaving_the_guild_brings_a_notice() -> void:
 		headings.append_array(_press_end_day())
 	assert_has(headings, "Left the guild")
 	assert_null(main.hall.person_for("a05"), "Wren has gone from the hall")
+
+
+func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	main.refresh()
+	_press("File_tamsin_ferrow")
+	var file := main.file_dialog
+	var texts: Array[String] = []
+	for label: Node in file.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	assert_true(texts.any(func(t: String) -> bool: return t.contains("Aldric's militia sword")), "her sword is in the kit")
+	var picker := file.find_child("FileRank", true, false) as OptionButton
+	assert_eq(picker.get_item_text(picker.selected), "F")
+	var index := -1
+	for i: int in range(picker.item_count):
+		if picker.get_item_text(i) == "E":
+			index = i
+	picker.item_selected.emit(index)
+	assert_eq(main.sim.data.rank_letter(main.sim.find_adventurer("tamsin_ferrow").rank_on_file), "E")
+	assert_true(file.visible, "the file stays open")
+	var redrawn := file.find_child("FileRank", true, false) as OptionButton
+	assert_eq(redrawn.get_item_text(redrawn.selected), "E")
+	_press("Talk", file)
+	assert_not_null(_find("Choice_see_to_kit", file), "the sword can be raised in a chat")
+
+
+func test_a_rank_test_can_be_taken_again_on_a_later_day() -> void:
+	_press("File_a01")
+	_press("RankTest", main.file_dialog)
+	assert_false(_enabled(_find("RankTest", main.file_dialog)), "not twice in a day")
+	assert_not_null(main.file_dialog.find_child("TestedDay", true, false), "the file says when")
+	_press("CloseFile", main.file_dialog)
+	_press_end_day()
+	_press("File_a01")
+	assert_true(_enabled(_find("RankTest", main.file_dialog)), "again the next day")

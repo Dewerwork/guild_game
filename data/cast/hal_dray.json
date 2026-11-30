@@ -37,12 +37,13 @@
   "milestones": {
     "C": "Heavy combat rises to 3 and Traps rises to 2. If he is filed as a Monk, his Discipline rises to 60."
   },
+  "milestone_effects": {"C": {"skills": {"heavy_combat": 3, "traps": 2}, "when_filed": {"class": "Monk", "temperament": {"discipline": 60}}}},
   "inventory": [
     {"item": "Black ash staff", "type": "Weapon, good", "effect": "None", "value": 12},
     {"item": "Courier's leather vest, badge torn off", "type": "Armour, basic", "effect": "None", "value": 8},
     {"item": "Hand wraps", "type": "Clothing", "effect": "None", "value": 1},
     {"item": "Running shoes", "type": "Clothing", "effect": "None", "value": 6},
-    {"item": "A borrowed sword", "type": "Weapon, poor", "effect": "Takes 3 off his fit while he carries it. He has never learned to use it.", "value": 10, "fit": -3},
+    {"item": "A borrowed sword", "type": "Weapon, poor", "effect": "Takes 3 off his fit while he carries it. He has never learned to use it.", "value": 10, "fit": -3, "fix": {"called": "borrowed sword", "how": "left at home", "cost": 0, "willing": {"loyalty_at_least": 40}, "accept": ["Leave it? Fine. I never liked the weight of it anyway."], "refuse": ["A fighter carries a sword. That's what fighter means."]}},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 9}
   ],
   "greetings": [
