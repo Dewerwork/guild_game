@@ -249,8 +249,20 @@ func _trade(sim: Simulation, trader: Dictionary) -> void:
 		if rng.randf() < 0.3 and int(good["price"]) <= budget:
 			buys.append(int(good["uid"]))
 			budget -= int(good["price"])
-	if not buys.is_empty() or not sells.is_empty():
-		sim.trade(str(trader["id"]), buys, sells)
+	if buys.is_empty() and sells.is_empty():
+		return
+	# Now and then, haggle over the bill first.
+	if rng.randf() < 0.4 and sim.set_bill(str(trader["id"]), buys, sells)["ok"]:
+		var key := Simulation.trade_key(str(trader["id"]))
+		if _choice_ids(sim, key).has("talk_price"):
+			sim.choose(key, "talk_price")
+			_bargain(sim, key)
+			var offered := _choice_ids(sim, key)
+			if offered.has("accept_price") and rng.randf() < 0.7:
+				sim.choose(key, "accept_price")
+			elif offered.has("decline_price"):
+				sim.choose(key, "decline_price")
+	sim.trade(str(trader["id"]), buys, sells)
 
 
 ## Sends a runner for news, or a small rescue, after a party in the tracking book.

@@ -13,6 +13,7 @@ const DIALOG_FILES := {
 	"work_request": "res://data/dialog/work_request.json",
 	"story": "res://data/dialog/story.json",
 	"debrief": "res://data/dialog/debrief.json",
+	"trade_talk": "res://data/dialog/trade_talk.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -223,6 +224,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return Story.SPEC
 		"debrief":
 			return DebriefTalk.SPEC
+		"trade_talk":
+			return TradeTalk.SPEC
 	return {}
 
 

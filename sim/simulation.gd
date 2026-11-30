@@ -19,7 +19,7 @@ const ACTIONS: Array[String] = [
 	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
-	"pick_loot", "haggle_strike", "end_debrief",
+	"pick_loot", "haggle_strike", "end_debrief", "set_bill",
 ]
 
 var data: GameData
@@ -862,7 +862,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_chat((ctx as AdventurerChat).adventurer)
 	elif ctx is Story:
 		_settle_story((ctx as Story).adventurer)
-	elif ctx is DebriefTalk:
+	elif ctx is DebriefTalk or ctx is TradeTalk:
 		_settle_bargain(key)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
@@ -893,38 +893,35 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 		return _refuse("That tradesperson is not at the desk.")
 	if buys.is_empty() and sells.is_empty():
 		return _refuse("Tick something to buy or sell first.")
-	var def := data.trader_def(trader_id)
-	var spent := 0
-	var bought_items: Array[String] = []
-	for uid: int in buys:
-		var index := _stock_index(trader, uid)
-		if index < 0:
-			return _refuse("They have no such thing to sell.")
-		var item_id := str(trader.stock[index]["item"])
-		spent += Market.charge(data.item_def(item_id), trader.standing, tuning)
-		bought_items.append(item_id)
-	var earned := 0
-	var sold_items: Array[String] = []
-	for uid: int in sells:
-		var entry := find_stored(uid)
-		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
-			return _refuse("That is not in the armoury to sell.")
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
-		if offer <= 0:
-			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
-		earned += offer
-		sold_items.append(str(entry["item"]))
+	var priced := _price_bill(trader, buys, sells)
+	if not priced["ok"]:
+		return priced
+	# Terms talked over hold only for the bill they were talked over.
+	var terms := 0
+	var bargain := trader.bargain
+	if bargain != null and (bargain.is_open() or bargain.phase == Bargain.ACCEPTED):
+		if not _same_uids(buys, trader.bill_buys) or not _same_uids(sells, trader.bill_sells):
+			return _refuse("That isn't the bill you shook on.")
+		terms = bargain.terms
+	var spent := TradeTalk.spend_at(int(priced["spend"]), terms)
+	var earned := TradeTalk.earn_at(int(priced["earn"]), terms)
 	if money.desk_budget + earned < spent:
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("trade"):
 		return _refuse(NO_SLOTS)
 
+	var bought_items: Array[String] = []
 	for uid: int in buys:
-		trader.stock.remove_at(_stock_index(trader, uid))
+		var index := _stock_index(trader, uid)
+		bought_items.append(str(trader.stock[index]["item"]))
+		trader.stock.remove_at(index)
 	for item_id: String in bought_items:
 		_store(item_id)
+	var sold_items: Array[String] = []
 	for uid: int in sells:
-		armoury.remove_at(_stored_index(uid))
+		var index := _stored_index(uid)
+		sold_items.append(str(armoury[index]["item"]))
+		armoury.remove_at(index)
 	money.earn(earned)
 	money.spend(spent)
 	var week := _current_week()
@@ -936,8 +933,15 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 	if not sold_items.is_empty():
 		commission = tuning.get_int("trade.commission_per_sale")
 		money.pay_commission(commission)
-	trader.standing = clampi(trader.standing + Market.standing_for_bill(earned + spent, tuning), 0, 100)
+	var lift := Market.standing_for_bill(earned + spent, tuning)
+	if terms >= tuning.get_int("bargain.hard_bargain_percent"):
+		lift += tuning.get_int("trade_bargain.standing_hard_bargain")
+	trader.standing = clampi(trader.standing + lift, 0, 100)
 	trader.bills += 1
+	# The haggle is spent on this bill; they haggle once a visit.
+	trader.bargain = null
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
 	var parts: Array[String] = []
 	if not bought_items.is_empty():
 		parts.append("bought %s for %d copper" % [_item_list(bought_items), spent])
@@ -945,6 +949,65 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 		parts.append("sold %s for %d copper" % [_item_list(sold_items), earned])
 	_log("Signed a bill with %s: %s." % [trader.name, " and ".join(PackedStringArray(parts))])
 	return _done({"spent": spent, "earned": earned, "commission": commission})
+
+
+## Ticks the bill under discussion with a visiting tradesperson, before
+## asking them for better terms on it. Free. It cannot change while they are
+## haggling over it, or once terms are agreed and not yet signed.
+func set_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
+	var buys := _unique_uids(buy_uids)
+	var sells := _unique_uids(sell_uids)
+	_record("set_bill", [trader_id, buys.duplicate(), sells.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var trader := find_trader(trader_id)
+	if trader == null or not trader.visiting:
+		return _refuse("That tradesperson is not at the desk.")
+	if _bill_locked(trader):
+		return _refuse("The bill is already being haggled over.")
+	var priced := _price_bill(trader, buys, sells)
+	if not priced["ok"]:
+		return priced
+	trader.bill_buys = buys
+	trader.bill_sells = sells
+	return _done({"conversation": conversation_view(trade_key(trader.id))})
+
+
+## True while a tradesperson's bill is being haggled over, or agreed and not yet signed.
+func _bill_locked(trader: Market.Trader) -> bool:
+	var bargain := trader.bargain
+	return bargain != null and (bargain.is_open() or bargain.phase == Bargain.ACCEPTED) \
+		and (not trader.bill_buys.is_empty() or not trader.bill_sells.is_empty())
+
+
+## What a bill comes to at a tradesperson's prices: {"ok", "spend", "earn"}, or
+## a refusal if something on it cannot be bought or sold.
+func _price_bill(trader: Market.Trader, buys: Array[int], sells: Array[int]) -> Dictionary:
+	var def := data.trader_def(trader.id)
+	var spend := 0
+	for uid: int in buys:
+		var index := _stock_index(trader, uid)
+		if index < 0:
+			return _refuse("They have no such thing to sell.")
+		spend += Market.charge(data.item_def(str(trader.stock[index]["item"])), trader.standing, tuning)
+	var earn := 0
+	for uid: int in sells:
+		var entry := find_stored(uid)
+		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
+			return _refuse("That is not in the armoury to sell.")
+		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if offer <= 0:
+			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
+		earn += offer
+	return {"ok": true, "spend": spend, "earn": earn}
+
+
+static func _same_uids(a: Array[int], b: Array[int]) -> bool:
+	var left := a.duplicate()
+	var right := b.duplicate()
+	left.sort()
+	right.sort()
+	return left == right
 
 
 ## Sends a visiting tradesperson away without a deal. Free, but they notice.
@@ -1147,6 +1210,10 @@ static func sign_up_key(adventurer_id: String) -> String:
 
 static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
+
+
+static func trade_key(trader_id: String) -> String:
+	return "trade:%s" % trader_id
 
 
 static func debrief_key(party_id: int) -> String:
@@ -1441,6 +1508,36 @@ func conversation_view(key: String) -> Dictionary:
 		if party != null:
 			out["sheet"] = debrief_view(party)
 			out["mood"] = party.bargain.mood(tuning) if party.bargain != null else ""
+	elif key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader != null:
+			out["bill"] = bill_view(trader)
+			out["mood"] = trader.bargain.mood(tuning) if trader.bargain != null else ""
+	return out
+
+
+## The bill under discussion with a tradesperson, at their prices and at the
+## terms talked over. Never their limit or their temper.
+func bill_view(trader: Market.Trader) -> Dictionary:
+	var priced := _price_bill(trader, trader.bill_buys, trader.bill_sells)
+	var spend := int(priced.get("spend", 0))
+	var earn := int(priced.get("earn", 0))
+	var terms := trader.bargain.terms if trader.bargain != null and trader.bargain.phase != Bargain.DECLINED else 0
+	var out := {
+		"buys": trader.bill_buys.duplicate(),
+		"sells": trader.bill_sells.duplicate(),
+		"list_spend": spend,
+		"list_earn": earn,
+		"spend": TradeTalk.spend_at(spend, terms),
+		"earn": TradeTalk.earn_at(earn, terms),
+		"terms": terms,
+		"locked": _bill_locked(trader),
+		"agreed": trader.bargain != null and trader.bargain.phase == Bargain.ACCEPTED,
+		"haggled": trader.haggled,
+		"bargain": {},
+	}
+	if trader.bargain != null:
+		out["bargain"] = trader.bargain.public_view(tuning)
 	return out
 
 
@@ -1909,6 +2006,15 @@ func _trader_visit() -> void:
 			trader.stock.append({"uid": _new_uid(), "item": str(entry["item"])})
 	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, tuning), [])
 	trader.greeting = _pick_line(draw, greetings)
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
+	trader.bargain = null
+	trader.haggled = false
+	trader.walk_noted = false
+	var key := trade_key(trader.id)
+	var terms_talk := Conversation.new(data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [rng_seed, trader.id, calendar.day])
+	conversations[key] = terms_talk
+	terms_talk.start(_trade_context(trader, terms_talk))
 	_log("%s, the %s, came in to trade." % [trader.name, trader.trade])
 
 ## At the end of the day, tradespeople pack up. One left waiting all day
@@ -2596,6 +2702,11 @@ func _context_for(key: String) -> Object:
 		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
 			return null
 		return _debrief_context(party, conversation)
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader == null or not trader.visiting:
+			return null
+		return _trade_context(trader, conversation)
 	if key.begins_with("story:"):
 		var teller := find_adventurer(key.trim_prefix("story:"))
 		if teller == null or teller.story_beat.is_empty():
@@ -2619,11 +2730,23 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 	})
 
 
+func _trade_context(trader: Market.Trader, conversation: Conversation) -> TradeTalk:
+	var priced := _price_bill(trader, trader.bill_buys, trader.bill_sells)
+	return TradeTalk.new(data, trader, conversation, {
+		"list_spend": int(priced.get("spend", 0)),
+		"list_earn": int(priced.get("earn", 0)),
+		"bargain_seed": "%d|bargain:%s:%d" % [rng_seed, trade_key(trader.id), trader.visit_day],
+	})
+
+
 ## The haggle a conversation is about, or null.
 func _bargain_for(key: String) -> Bargain:
 	if key.begins_with("debrief:"):
 		var party := find_party(int(key.trim_prefix("debrief:")))
 		return party.bargain if party != null else null
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		return trader.bargain if trader != null else null
 	return null
 
 
@@ -2637,6 +2760,13 @@ func _after_strike(key: String) -> void:
 ## After anything said or done in a haggle: an agreed price is paid, and a
 ## sale turned down, or left hanging when the talk ends, is noticed.
 func _settle_bargain(key: String) -> void:
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader != null and trader.bargain != null and trader.bargain.walked and not trader.walk_noted:
+			trader.walk_noted = true
+			trader.standing = clampi(trader.standing + tuning.get_int("trade_bargain.standing_walked_off"), 0, 100)
+			_log("%s lost patience with your haggling." % trader.name)
+		return
 	if not key.begins_with("debrief:"):
 		return
 	var party := find_party(int(key.trim_prefix("debrief:")))
@@ -3153,9 +3283,15 @@ func _stock_index(trader: Market.Trader, uid: int) -> int:
 
 
 func _close_visit(trader: Market.Trader) -> void:
+	var terms_talk: Conversation = conversations.get(trade_key(trader.id))
+	if terms_talk != null and terms_talk.is_open():
+		terms_talk.finish("left")
 	trader.visiting = false
 	trader.stock.clear()
 	trader.greeting = ""
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
+	trader.bargain = null
 
 
 ## "a silvered blade and two healing draughts", in plain words.
