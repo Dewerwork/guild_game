@@ -27,9 +27,9 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
-| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Part 1 of 5 done: the event record, memories, and the bond with the clerk |
+| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Parts 1 and 2 of 5 done: the event record, memories, the bond with the clerk, and talking by topic and approach |
 
-353 tests pass headless.
+382 tests pass headless.
 
 ## What you need
 
@@ -173,8 +173,13 @@ black ink are free.
    If they brought something back, they offer it to the guild for half what
    it is worth. **Buy it** is free, but the offer lasts only the day.
 5. Click anyone in the hall to open their file: their likeness, past quests,
-   and your own notes. **Talk** costs nothing: ask how they are keeping, or
-   about their past work, which may tell you something. A **Rank test** costs
+   and your own notes. **Talk** costs nothing. Pick a topic: how they are
+   keeping, their past, what work suits them, a quest you sent them on, or
+   someone you have seen them work with or heard them name. Each is asked in
+   the approach chosen in the file (warm by default), and how they take it
+   depends on who they are. Someone with something on their mind opens with
+   it. Each person has only so much patience for talk in a day; when it runs
+   out they excuse themselves, at no cost. A **Rank test** costs
    20 copper from the desk budget and shows their true rank as it is that
    day. People grow with experience, so a test can go stale: the file says
    when it was taken, and a new test can be paid for on a later day. The file
@@ -254,9 +259,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              35
-Tests               353
-Passing Tests       353
+Scripts              38
+Tests               382
+Passing Tests       382
 ...
 ---- All tests passed! ----
 ```
@@ -332,6 +337,7 @@ script again. No code needs changing.
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories, who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
+| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact or a dread needs, and what pressing takes off; how many quests and people show before "Others..." |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -353,7 +359,9 @@ The other data files hold content:
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
 | `data/dialog/work_request.json` | Someone from the hall asking for work |
-| `data/dialog/adventurer_talk.json` | The chat in an adventurer's file |
+| `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
+| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
+| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
@@ -372,7 +380,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   conversation.gd  One conversation as it happens: the transcript, choices, and patience
   interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
-  adventurer_chat.gd  Chatting with an adventurer in the hall
+  hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
+  line_bank.gd     Every line someone may say in a chat, and how one is chosen
+  clerk_knowledge.gd  Everything the clerk has seen, been told, or written down
   reactions.gd     How loyalty, morale, trust and liking move when things happen to someone
   event_log.gd     Everything that has happened, written once as it really happened
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
@@ -567,9 +577,10 @@ behaviour. Each choice is listed here.
   generator of their own, seeded from the month's seed and the conversation.
   A replayed month says the same things, and talking never changes the rolls
   that decide outcomes.
-- A chat in the hall opens with a greeting and ends with a goodbye. Each
-  story of their past (an open backstory fact) is told once; once told, it
-  stays told.
+- A chat in the hall opens with what is on their mind, or a greeting, and
+  ends with a goodbye, or an excuse when their patience runs out. Each story
+  of their past (an open backstory fact) is told once; once told, it stays
+  told, and asking again brings a reminder that they have told you.
 - Each summary, and each back-from-the-dead notice, shows once in its own
   dialog. The month summary can be opened again from the top bar.
 
@@ -895,6 +906,48 @@ The conversation system's requirements and its stage 1 brief are in
   fell from 60.5 to 53.9. The random clerk gets people badly hurt often, and
   each bad injury's floor keeps pulling.
 
+**Talking in the hall (conversation system, stage 1)**
+
+- Patience for talk is refilled each morning from that morning's spirits,
+  liking and sociability, so looking at the F3 overlay never changes it.
+  `talk.patience_low_at` (2) or less left counts as low, for their lines and
+  asides.
+- A topic's cost is moved by the approach, never below 1. Greetings,
+  goodbyes and Business cost nothing.
+- The approach a topic is asked in is recorded with it (`ask`), and the
+  screen keeps the chosen approach between topics and between chats.
+- An answer is one or two lines: How are you keeping is their condition and
+  spirits, then anything strong on their mind not yet told. Work is what they
+  look for, then a dread (with trust of `talk.dread_trust_at` or more) or else
+  what they avoid. A quest is how it sits with them, then the strongest
+  thing that happened on the road they have not yet told. A person is how
+  they feel about them, then the strongest memory they share.
+- Tell me about yourself tells open facts in sheet order, then guarded ones,
+  then reminds them they have told it all. Someone with nothing to tell says so.
+- Pressing that lowers their liking writes a `pressed_hard` event; the other
+  approaches never do. Trust or liking talk raises, confiding included, is
+  capped per day.
+- Quests on offer are the ones the clerk sent them on. People on offer are
+  those on the roster the clerk sent out with them, or heard them name. The
+  five most recent of each show; the rest wait behind "Others...".
+- A line said in a chat is written into the clerk's knowledge once, with
+  everything it referred to, not once per thing. Lines that refer to nothing
+  (greetings, work, the weather) are not written down.
+- Recall on a line lists what the clerk knows that shares an event or a fact
+  with it, or a person heard about in a chat, newest first, leaving out the
+  line itself.
+- A mood aside (patience low, low spirits, an injury) is added to an answer
+  only when none of its lines has an aside of its own, and only from lines
+  with a condition.
+- The hall marks someone who would open with a memory, until they have told it.
+- Placeholders with nothing to fill them say something neutral ("someone",
+  "that job"), and a line always starts with a capital.
+- Beyond the brief's lists: each part of an answer has a topic of its own
+  (`quest.incident`, `person.shared`, `work.seek`, `work.avoid`, `work.dread`,
+  `work.open`, `yourself.reminder`, `yourself.nothing`; the memory in How are
+  you keeping is an `opener`), there is one more kind of line, `not_today`,
+  and two more placeholders, `{tag}` and `{item}`.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -932,7 +985,7 @@ also be `end:<reason>`.
   or `{"spend_patience": "question"}`. Every graph has `asked`, `not_asked`,
   `flag`, `not_flag`, and the effects `flag` and `spend_patience`. The rest
   belong to the code that runs the conversation, and are listed in its
-  `SPEC`: `sim/interview.gd` for the front desk, `sim/adventurer_chat.gd` for
+  `SPEC`: `sim/interview.gd` for the front desk, `sim/hall_talk.gd` for
   the hall.
 - A choice's `requires` and its text may use only the public names in the
   `SPEC`. What the other person says may also use private ones, such as what
@@ -941,6 +994,50 @@ also be `end:<reason>`.
 The game checks every graph when it starts, and `test_data.gd` fails on any
 problem: a missing node, an unknown name, a private condition on a choice, or
 a line that tries to carry an effect.
+
+## Writing lines
+
+Lines for chats in the hall live in `data/lines/generic.json` (anyone may say
+them) and in each sheet's `lines` (theirs alone):
+
+```json
+{"id": "bram.quest.dread.sore", "kind": "answer", "topic": "quest",
+ "approach": ["warm", "businesslike"],
+ "when": [{"tag": "heavy_combat"}, {"valence_at_most": -20}],
+ "text": ["I did what was needed. I'd sooner not do it again, if there's other work."],
+ "aside": "({name} turns his crook over in his hands.)"}
+```
+
+- `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
+  `excuse`, `goodbye`, `not_today`, or `aside`.
+- `topic`, for answers and declines: `keeping`, `yourself`,
+  `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
+  `work.dread`, `work.open`, `quest`, `quest.incident`, `person`, `person.shared`.
+- `approach` limits a line to some approaches; leave it out for all.
+- `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
+  `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
+  part), `event_type`, `incident`, `days_since_at_most`,
+  `clerk_posted_below_true`. About someone: `person`, `feeling_at_least`,
+  `feeling_at_most`. About themselves: `morale_band`, `condition`,
+  `trust_at_least`, `liking_at_least`, `patience_band`. About a fact:
+  `fact_kind`, `told_before`.
+- Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
+  `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`.
+- `aside` is shown in brackets after the line. Never italics: those are kept
+  for caught lies.
+- `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
+
+The most specific line that fits wins: one point per condition, two for
+being their own, one for naming the approach. Nobody says the same line
+(or variant) to the clerk twice within `talk.repeat_days`. The voice fields
+already on a sheet are lines too: `greetings`, `goodbyes`, `voice.keeping`
+(healthy, steady or high), `keeping_low`, `hurt`, `badly_hurt`, and
+`ask_work` (as `work.seek`).
+
+The game checks every line on start, and `test_lines.gd` fails on an unknown
+kind, topic, approach, condition or placeholder, conditions that contradict,
+italics, or a gap in the fallbacks: `generic.json` must have a line for every
+topic and valence band, and an opener for every event someone can remember.
 
 ## Writing a character sheet
 
@@ -965,6 +1062,7 @@ Ferrow's is the model. The JSON holds:
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |
 | `seeks`, `avoids` | Tags of work they look for, and would rather not do |
 | `trust`, `liking` | Optional: where their bond with the clerk starts (otherwise `bond.trust_start`, and `bond.liking_start` nudged by sociability) |
+| `lines` | Their own lines for chats in the hall (see "Writing lines") |
 | `appraisal` | Optional: how they feel about an event their own way, as in `data/memory/appraisal.json`'s `base`: `{"filed": {"filed": {"away": {"valence": 50, "strength": 60}}}}` |
 | `holds_on` | Optional: how long they hold on to things, as a percent of a memory's usual half-life (default 100) |
 | `leaves_with` | Optional: the id of someone they would leave the guild with |

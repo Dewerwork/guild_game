@@ -347,5 +347,24 @@
     "welcome_reason_at": 80,
     "welcome_reason_morale": 2,
     "confided_trust": 2
+  },
+  "talk": {
+    "patience_base": 6,
+    "patience_min": 2,
+    "patience_max": 12,
+    "patience_per_sociability": 10,
+    "patience_per_liking": 15,
+    "patience_by_morale": {
+      "low": -2,
+      "steady": 0,
+      "high": 1
+    },
+    "patience_low_at": 2,
+    "repeat_days": 7,
+    "bond_cap_per_day": 2,
+    "guarded_trust_at": 60,
+    "pressing_trust_discount": 15,
+    "dread_trust_at": 50,
+    "recent_topics_shown": 5
   }
 }

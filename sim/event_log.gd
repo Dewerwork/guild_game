@@ -48,6 +48,8 @@ const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_test", "heard", "pressed_them",
 ]
+## What happened on the road, told when someone is asked about a quest.
+const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]
 ## Parts nobody lives to remember.
 const UNREMEMBERED_PARTS: Array[String] = ["died"]
 ## Parts for someone who saw it happen to someone else, rather than lived it.

@@ -7,8 +7,9 @@ extends RefCounted
 ## All randomness comes from one seeded generator, so the same seed and the
 ## same actions always give the same campaign.
 ##
-## The screen must read only view() and adventurer_view(), which never hold a
-## hidden value. debug_view() holds everything, for the F3 overlay and tests.
+## The screen must read only view(), adventurer_view(), conversation_view()
+## and recall(), which never hold a hidden value. debug_view() holds
+## everything, for the F3 overlay and tests.
 
 const NO_SLOTS := "No time slots left today."
 const CAMPAIGN_OVER := "The campaign is over."
@@ -16,7 +17,7 @@ const CAMPAIGN_OVER := "The campaign is over."
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
-	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
+	"mark_missing", "mark_dead", "end_day", "talk", "choose", "ask", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
 ]
@@ -70,6 +71,13 @@ var traders: Array[Market.Trader] = []
 var quests_together: Dictionary = {}
 ## Everything that has happened, as it really happened. See EventLog.
 var events := EventLog.new()
+## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
+var knowledge := ClerkKnowledge.new()
+## Every line anyone may say in a chat. See LineBank.
+var line_bank: LineBank
+## Conversation key -> the last lines chosen in it, with why, for the F3
+## overlay. Not part of the game's state.
+var talk_traces: Dictionary = {}
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
 
@@ -86,6 +94,7 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	rng.seed = new_seed
 	calendar = Calendar.new(tuning)
 	money = Money.new(tuning)
+	line_bank = LineBank.new(data)
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
 	_refill_quest_pool()
@@ -768,7 +777,9 @@ func rank_test(adventurer_id: String) -> Dictionary:
 
 
 ## Starts a chat with an adventurer in the hall, ending any chat already
-## open with them. Free. Returns the conversation's view.
+## open with them. Free. They open with what is on their mind, or a greeting;
+## someone with no patience left today says so, and the chat ends. Returns
+## the conversation's view.
 func talk(adventurer_id: String) -> Dictionary:
 	_record("talk", [adventurer_id])
 	if campaign_over:
@@ -780,8 +791,54 @@ func talk(adventurer_id: String) -> Dictionary:
 	var key := chat_key(adventurer_id)
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
 	conversations[key] = chat
-	chat.start(_chat_context(adventurer, chat))
+	talk_traces.erase(key)
+	chat.start(HallTalk.new(self, adventurer, chat), "not_today" if patience_left(adventurer) <= 0 else "")
+	_learn_from_lines(key, 0)
 	return _done({"conversation": conversation_view(key)})
+
+
+## Raises a topic in a chat in the hall, in an approach: "warm",
+## "businesslike" or "pressing". Free. It spends their patience; the approach
+## moves how they feel toward the clerk. Topic ids are as conversation_view()
+## lists them: "keeping", "yourself", "work", "quest:<id>", "person:<id>".
+func ask(key: String, topic_id: String, approach: String) -> Dictionary:
+	_record("ask", [key, topic_id, approach])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null or not conversation.is_open() or not key.begins_with("adventurer:"):
+		return _refuse("That conversation is over.")
+	if approach_def(approach).is_empty():
+		return _refuse("Ask warmly, in a businesslike way, or pressingly.")
+	var ctx := _context_for(key) as HallTalk
+	if ctx == null:
+		return _refuse("Nobody is there to talk to.")
+	var before := conversation.transcript.size()
+	if not conversation.ask(topic_id, approach, ctx):
+		return _refuse("That is not something you can ask about now.")
+	_learn_from_lines(key, before)
+	return _done({"conversation": conversation_view(key)})
+
+
+## What the clerk knows that bears on a line said in a conversation: earlier
+## conversations, the debrief, what is on file, newest first. A read, like
+## view(): nothing changes and it is not recorded. Never anything the clerk
+## does not hold. Returns {"ok", "entries": [{"day", "how", "from", "words"}]}.
+func recall(key: String, line_index: int) -> Dictionary:
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null or line_index < 0 or line_index >= conversation.transcript.size():
+		return _refuse("There is no such line.")
+	var refs: Dictionary = conversation.transcript[line_index].get("refs", {})
+	var names := _name_map()
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in knowledge.bearing_on(refs, key, line_index):
+		out.append({
+			"day": int(entry["day"]),
+			"how": str(entry["how"]),
+			"from": str(names.get(str(entry["from"]), "")),
+			"words": str(entry["words"]),
+		})
+	return _done({"entries": out})
 
 
 ## Says one of the choices on offer in a conversation. Free.
@@ -797,8 +854,11 @@ func choose(key: String, choice_id: String) -> Dictionary:
 	var ctx := _context_for(key)
 	if ctx == null:
 		return _refuse("Nobody is there to talk to.")
+	var before := conversation.transcript.size()
 	if not conversation.choose(choice_id, ctx):
 		return _refuse("That is not something you can say now.")
+	if ctx is HallTalk:
+		_learn_from_lines(key, before)
 	var extra := {}
 	if ctx is Interview:
 		_settle_interview((ctx as Interview).quest)
@@ -808,8 +868,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		var granted := _settle_request((ctx as WorkRequest).adventurer)
 		if not granted.is_empty():
 			extra["dispatch_quest"] = granted
-	elif ctx is AdventurerChat:
-		_settle_chat((ctx as AdventurerChat).adventurer)
+	elif ctx is HallTalk:
+		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
 		_settle_story((ctx as Story).adventurer)
 	extra["conversation"] = conversation_view(key)
@@ -1131,7 +1191,10 @@ func view() -> Dictionary:
 	var hall: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
 		if adventurer.is_in_town():
-			hall.append(adventurer_view(adventurer))
+			var row := adventurer_view(adventurer)
+			# Something on their mind shows in the hall, as behaviour, until they have told it.
+			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
+			hall.append(row)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
 		desk.append(client_view(quests[quest_id]))
@@ -1380,15 +1443,29 @@ func conversation_view(key: String) -> Dictionary:
 	var choices: Array[Dictionary] = []
 	if ctx != null:
 		choices = conversation.choices(ctx)
+	var transcript: Array[Dictionary] = []
+	for i: int in range(conversation.transcript.size()):
+		var line: Dictionary = conversation.transcript[i]
+		var shown := {"speaker": line["speaker"], "name": line["name"], "text": line["text"], "index": i}
+		if not str(line.get("aside", "")).is_empty():
+			shown["aside"] = str(line["aside"])
+		if line.has("refs"):
+			shown["can_recall"] = true
+		transcript.append(shown)
 	var out := {
 		"key": key,
 		"player": conversation.graph.player,
-		"transcript": conversation.transcript.duplicate(true),
+		"transcript": transcript,
 		"choices": choices,
 		"ended": conversation.ended or ctx == null,
 		"end_reason": conversation.end_reason,
 		"mood": _mood(conversation),
 	}
+	if ctx != null and conversation.has_topics():
+		var approaches: Array[Dictionary] = []
+		for approach: Variant in data.talk_approaches.get("order", []):
+			approaches.append({"id": str(approach), "label": str(approach_def(str(approach)).get("label", approach))})
+		out["approaches"] = approaches
 	if key.begins_with("intake:"):
 		out["form"] = form_view(quests[key.trim_prefix("intake:")])
 	elif key.begins_with("sign_up:"):
@@ -1614,6 +1691,8 @@ func debug_view() -> Dictionary:
 			"liking": adventurer.liking,
 			"resting_point": Memory.resting_point(adventurer, calendar.day, tuning),
 			"memories": _memory_rows(adventurer),
+			"patience_left": adventurer.patience_left,
+			"patience_allowance": patience_allowance(adventurer),
 		})
 	var party_rows: Array[Dictionary] = []
 	for party: Party in parties:
@@ -1657,7 +1736,7 @@ func debug_view() -> Dictionary:
 	for trader: Market.Trader in traders:
 		trader_rows.append({"name": trader.name, "standing": trader.standing, "visiting": trader.visiting})
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
-		"traders": trader_rows}
+		"traders": trader_rows, "talk_trace": talk_traces.duplicate(true), "draft_lines": line_bank.draft_count()}
 
 
 ## Each of their memories as it sits with them today, newest first.
@@ -1745,6 +1824,7 @@ func snapshot() -> Dictionary:
 		"last_trader": _last_trader_id,
 		"quests_together": quests_together.duplicate(),
 		"events": events.snapshot(),
+		"knowledge": knowledge.snapshot(),
 	}
 
 
@@ -1771,6 +1851,7 @@ func _run_morning() -> void:
 	_receive_requests()
 	_check_stories()
 	_trader_visit()
+	_refill_patience()
 
 
 ## Each morning one tradesperson may come in, never the same one two days
@@ -2485,6 +2566,186 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 		_leave_guild(adventurer, "story", str(effects["leave"]))
 
 
+# --- Talk --------------------------------------------------------------------
+
+
+## Each morning, everyone's patience for talking is refilled.
+func _refill_patience() -> void:
+	for adventurer: Adventurer in adventurers:
+		adventurer.patience_left = patience_allowance(adventurer)
+
+
+## How much talking they will put up with in a day: talk.patience_base, more
+## for the sociable and for those who like the clerk, less in low spirits.
+func patience_allowance(adventurer: Adventurer) -> int:
+	var total := tuning.get_int("talk.patience_base")
+	total += roundi(float(adventurer.temperament("sociability", tuning) - 50) / tuning.get_float("talk.patience_per_sociability"))
+	total += roundi(float(adventurer.liking - 50) / tuning.get_float("talk.patience_per_liking"))
+	total += tuning.get_int("talk.patience_by_morale." + Reactions.morale_band(adventurer.morale, tuning))
+	return clampi(total, tuning.get_int("talk.patience_min"), tuning.get_int("talk.patience_max"))
+
+
+func patience_left(adventurer: Adventurer) -> int:
+	return adventurer.patience_left
+
+
+## "low" with talk.patience_low_at or less left, "high" with more than
+## talk.patience_base, otherwise "steady". For their lines and asides only.
+func patience_band(adventurer: Adventurer) -> String:
+	if adventurer.patience_left <= tuning.get_int("talk.patience_low_at"):
+		return "low"
+	if adventurer.patience_left > tuning.get_int("talk.patience_base"):
+		return "high"
+	return "steady"
+
+
+## An approach from data/talk/approaches.json, or {}.
+func approach_def(approach: String) -> Dictionary:
+	var found: Variant = (data.talk_approaches.get("approaches", {}) as Dictionary).get(approach, {})
+	return found if found is Dictionary else {}
+
+
+## A topic raised in an approach: it costs patience (the topic's cost, moved
+## by the approach, never below 1), and the approach moves liking and trust
+## as their temperament takes it. Pressing that lowers liking is remembered.
+func take_approach(adventurer: Adventurer, topic_id: String, approach: String) -> void:
+	var def := approach_def(approach)
+	var topic_def: Dictionary = (data.talk_topics.get("topics", {}) as Dictionary).get(topic_id.get_slice(":", 0), {})
+	var base_cost := int(topic_def.get("cost", 1))
+	var cost := base_cost + int(def.get("patience", 0))
+	var liking := int(def.get("liking", 0))
+	var trust := int(def.get("trust", 0))
+	for rule: Variant in def.get("rules", []):
+		var score := adventurer.temperament(str(rule["trait"]), tuning)
+		if rule.has("at_least") and score < int(rule["at_least"]):
+			continue
+		if rule.has("below") and score >= int(rule["below"]):
+			continue
+		cost += int(rule.get("patience", 0))
+		liking += int(rule.get("liking", 0))
+		trust += int(rule.get("trust", 0))
+	cost = maxi(1, cost) if base_cost > 0 else 0
+	adventurer.patience_left = maxi(0, adventurer.patience_left - cost)
+	var liked := _talk_bond(adventurer, "liking", liking)
+	_talk_bond(adventurer, "trust", trust)
+	if liked < 0 and bool(def.get("pressed_event", false)):
+		_write_event("pressed_hard", 1, {adventurer.id: "pressed", EventLog.CLERK: "pressed_them"})
+
+
+## They tell the clerk a guarded fact: remembered, and it deepens their trust.
+func confide(adventurer: Adventurer, fact: Dictionary) -> void:
+	_write_event("confided", 2, {adventurer.id: "confided", EventLog.CLERK: "heard"},
+		{"fact": str(fact["id"]), "kind": str(fact.get("kind", ""))})
+	_talk_bond(adventurer, "trust", tuning.get_int("bond.confided_trust"))
+
+
+## Moves trust or liking by what talk did. Gains are capped at
+## talk.bond_cap_per_day each, per person per day; losses are not.
+## Returns the change applied.
+func _talk_bond(adventurer: Adventurer, field: String, change: int) -> int:
+	if adventurer.talk_day != calendar.day:
+		adventurer.talk_day = calendar.day
+		adventurer.talk_trust_gained = 0
+		adventurer.talk_liking_gained = 0
+	var gained := adventurer.talk_trust_gained if field == "trust" else adventurer.talk_liking_gained
+	if change > 0:
+		change = mini(change, maxi(0, tuning.get_int("talk.bond_cap_per_day") - gained))
+	var before: int = adventurer.get(field)
+	adventurer.set(field, clampi(before + change, 0, 100))
+	var applied: int = int(adventurer.get(field)) - before
+	if applied > 0:
+		if field == "trust":
+			adventurer.talk_trust_gained += applied
+		else:
+			adventurer.talk_liking_gained += applied
+	return applied
+
+
+## After lines are said in a chat: whatever they referred to, the clerk now
+## knows, and each memory told is marked told.
+func _learn_from_lines(key: String, from_index: int) -> void:
+	var conversation: Conversation = conversations.get(key)
+	var speaker := find_adventurer(key.get_slice(":", 1))
+	if conversation == null or speaker == null:
+		return
+	for i: int in range(from_index, conversation.transcript.size()):
+		var line: Dictionary = conversation.transcript[i]
+		if line["speaker"] != "adventurer" or not line.has("refs"):
+			continue
+		var refs: Dictionary = line["refs"]
+		var told: Array = refs.get("events", [])
+		if told.is_empty() and (refs.get("facts", []) as Array).is_empty() and (refs.get("people", []) as Array).is_empty():
+			continue
+		knowledge.add_heard(calendar.day, speaker.id, key, i, str(line["text"]), refs)
+		for memory: Dictionary in speaker.memories:
+			if told.has(int(memory["event"])):
+				memory["told_clerk"] = true
+
+
+## The quests the clerk knows this person went on, most recent first: the
+## clerk sent them. Built from the clerk's knowledge only.
+func known_quests_of(adventurer_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for i: int in range(knowledge.entries.size() - 1, -1, -1):
+		var entry: Dictionary = knowledge.entries[i]
+		if entry["how"] == "heard":
+			continue
+		for event_id: Variant in entry["events"]:
+			var event := events.find(int(event_id))
+			if event["type"] == "sent_out" and (event["people"] as Dictionary).get(adventurer_id, "") == "member" \
+					and not out.has(str(event["quest"])) and quests.has(str(event["quest"])):
+				out.append(str(event["quest"]))
+	return out
+
+
+## The people on the roster the clerk has seen this person work with, or
+## heard them name, most recent first. Built from the clerk's knowledge only.
+func known_people_of(adventurer_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for i: int in range(knowledge.entries.size() - 1, -1, -1):
+		var entry: Dictionary = knowledge.entries[i]
+		var found: Array = []
+		if entry["how"] == "heard" and entry["from"] == adventurer_id:
+			found = entry["about"]
+		elif entry["how"] != "heard":
+			for event_id: Variant in entry["events"]:
+				var event := events.find(int(event_id))
+				var people: Dictionary = event["people"]
+				if event["type"] == "sent_out" and people.get(adventurer_id, "") == "member":
+					found = people.keys()
+		for other_id: Variant in found:
+			var other := find_adventurer(str(other_id))
+			if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
+				out.append(other.id)
+	return out
+
+
+## A quest's title as the clerk knows it, or "".
+func quest_title(quest_id: String) -> String:
+	var quest: Quest = quests.get(quest_id)
+	return quest.title if quest != null else ""
+
+
+func _quest_titles() -> Dictionary:
+	var out := {}
+	for quest_id: Variant in quests:
+		out[quest_id] = (quests[quest_id] as Quest).title
+	return out
+
+
+## Keeps the last lines chosen in a conversation, with why, for the F3 overlay.
+func trace_line(key: String, trace: Dictionary, values: Dictionary) -> void:
+	if trace.is_empty():
+		return
+	if not talk_traces.has(key):
+		talk_traces[key] = []
+	var entry := trace.duplicate(true)
+	entry["values"] = values.duplicate()
+	(talk_traces[key] as Array).append(entry)
+	while (talk_traces[key] as Array).size() > 20:
+		(talk_traces[key] as Array).pop_front()
+
+
 # --- The record --------------------------------------------------------------
 
 
@@ -2495,6 +2756,8 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
 	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id, clerk_knows)
 	var event := events.find(event_id)
+	if clerk_knows:
+		knowledge.add_event(calendar.day, event, ClerkKnowledge.describe(event, data.lines_generic, _name_map(), _quest_titles(), data))
 	for person_id: String in EventLog.rememberers(event):
 		var adventurer := find_adventurer(person_id)
 		if adventurer == null or not adventurer.alive:
@@ -2535,6 +2798,10 @@ func _closeness(adventurer: Adventurer, event: Dictionary) -> Variant:
 
 
 ## How a feels about b: their chemistry, warmed by quests finished together.
+func feeling_toward(a: Adventurer, b: Adventurer) -> float:
+	return _feeling_toward(a, b)
+
+
 func _feeling_toward(a: Adventurer, b: Adventurer) -> float:
 	var count := int(quests_together.get(Chemistry.pair_key(a.id, b.id), 0))
 	var warmth := minf(tuning.get_float("chemistry.per_quest_together") * float(count), tuning.get_float("chemistry.max_from_quests"))
@@ -2677,7 +2944,7 @@ func _context_for(key: String) -> Object:
 		var adventurer := find_adventurer(key.trim_prefix("adventurer:"))
 		if adventurer == null or not adventurer.is_in_town():
 			return null
-		return _chat_context(adventurer, conversation)
+		return HallTalk.new(self, adventurer, conversation)
 	if key.begins_with("intake:"):
 		var quest: Quest = quests.get(key.trim_prefix("intake:"))
 		if quest == null:
@@ -2791,12 +3058,8 @@ func _client_debug(quest: Quest) -> Dictionary:
 
 
 
-func _chat_context(adventurer: Adventurer, chat: Conversation) -> AdventurerChat:
-	return AdventurerChat.new(adventurer, data, chat, calendar.month(), _quested_with(adventurer.id))
-
-
 ## Ids of everyone this adventurer has completed a quest with.
-func _quested_with(adventurer_id: String) -> Array:
+func quested_with(adventurer_id: String) -> Array:
 	var out: Array = []
 	for key: Variant in quests_together:
 		var pair := str(key).split("|")

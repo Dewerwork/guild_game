@@ -116,6 +116,17 @@ var pending_memories: Array[Dictionary] = []
 ## How long they hold on to things, as a percent of a memory's usual half-life.
 var holds_on: int = 100
 
+# --- Talk ---------------------------------------------------------------------------
+## "<line id>#<variant>" -> the day the clerk last heard them say it.
+var heard_lines: Dictionary = {}
+## Patience left for talking today, refilled each morning.
+var patience_left: int = 0
+## The day trust and liking last moved from talk, and how much each has
+## risen that day, against talk.bond_cap_per_day.
+var talk_day: int = 0
+var talk_trust_gained: int = 0
+var talk_liking_gained: int = 0
+
 # --- Asking for work, and the courier -------------------------------------------
 ## The day they last came to the desk asking for work.
 var last_request_day: int = -1000
@@ -378,6 +389,11 @@ func snapshot() -> Dictionary:
 		"liking": liking,
 		"memories": memories.duplicate(true),
 		"pending_memories": pending_memories.duplicate(true),
+		"heard_lines": heard_lines.duplicate(),
+		"patience_left": patience_left,
+		"talk_day": talk_day,
+		"talk_trust_gained": talk_trust_gained,
+		"talk_liking_gained": talk_liking_gained,
 		"earned": earned,
 		"funds": funds.duplicate(),
 		"fired_once": fired_once.duplicate(),

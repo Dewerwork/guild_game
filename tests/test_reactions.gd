@@ -128,11 +128,11 @@ func test_low_spirits_show_when_you_ask_unless_they_hide_them() -> void:
 	var adventurer := sim.find_adventurer("a01")
 	adventurer.morale = 10
 	sim.talk("a01")
-	var line := str((sim.choose("adventurer:a01", "how_are_you")["conversation"]["transcript"] as Array)[-1]["text"])
+	var line := str((sim.ask("adventurer:a01", "keeping", "warm")["conversation"]["transcript"] as Array)[-1]["text"])
 	assert_has(data.default_voice["keeping_low"], line, "Bryn admits to it")
 	adventurer.masks_morale = true
 	sim.talk("a01")
-	line = str((sim.choose("adventurer:a01", "how_are_you")["conversation"]["transcript"] as Array)[-1]["text"])
+	line = str((sim.ask("adventurer:a01", "keeping", "warm")["conversation"]["transcript"] as Array)[-1]["text"])
 	assert_has(data.default_voice["keeping"], line, "someone who hides it says they are fine")
 
 

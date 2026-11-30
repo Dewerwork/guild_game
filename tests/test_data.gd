@@ -168,7 +168,7 @@ func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
 func test_every_name_a_conversation_may_use_has_its_method() -> void:
 	var contexts := {
 		"quest_intake": Interview.new(data, Quest.new(), null),
-		"adventurer_talk": AdventurerChat.new(Adventurer.new(), data, null),
+		"adventurer_talk": HallTalk.new(Simulation.new(data, 1), Adventurer.new(), null),
 		"sign_up": SignUp.new(data, Adventurer.new(), null),
 		"work_request": WorkRequest.new(data, Adventurer.new(), null),
 		"story": Story.new(data, Adventurer.new(), {}, null),

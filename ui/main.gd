@@ -574,9 +574,14 @@ func _on_talk(adventurer_id: String) -> void:
 		file_dialog.show_error(str(result["error"]))
 
 
-## The player says something in a conversation.
+## The player says something in a conversation. A topic in a chat in the
+## hall is raised in the approach chosen in the file.
 func _on_choose(key: String, choice_id: String) -> void:
-	var result := sim.choose(key, choice_id)
+	var result := {}
+	if _is_topic(key, choice_id):
+		result = sim.ask(key, choice_id, file_dialog.approach)
+	else:
+		result = sim.choose(key, choice_id)
 	var shown := sim.conversation_view(key)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
 		file_dialog.show_chat(shown)
@@ -592,6 +597,13 @@ func _on_choose(key: String, choice_id: String) -> void:
 		_after_sign_up(key, result)
 	else:
 		_after_interview(key, result)
+
+
+func _is_topic(key: String, choice_id: String) -> bool:
+	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
+		if choice["id"] == choice_id:
+			return bool(choice.get("topic", false))
+	return false
 
 
 ## Re-files or re-rates someone from their file, then shows the file again.

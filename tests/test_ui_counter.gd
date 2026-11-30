@@ -178,13 +178,14 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 func test_spirits_show_only_in_what_they_say() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")]))
 	main.sim.data.default_voice = GameData.read_json("res://data/adventurers.json")["default_voice"]
+	main.sim.line_bank = LineBank.new(main.sim.data)
 	main.sim.find_adventurer("a1").morale = 20
 	main.refresh()
 	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
 	_press("File_a1")
 	assert_false(_texts(main.file_dialog).contains("Spirits"), "nor does the file")
 	_press("Talk", main.file_dialog)
-	_press("Choice_how_are_you", main.file_dialog)
+	_press("Choice_keeping", main.file_dialog)
 	var low: Array = main.sim.data.default_voice["keeping_low"]
 	var said: Array = main.sim.conversation_view(Simulation.chat_key("a1"))["transcript"]
 	assert_true(low.has(said[said.size() - 1]["text"]), "asking how they are keeping is how you find out")

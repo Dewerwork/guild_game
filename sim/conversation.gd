@@ -13,6 +13,13 @@ extends RefCounted
 ##   patience_cost(name: String) -> int        only if the graph spends patience
 ##   note(text: String) -> void                only if the graph writes notes
 ##   speaker_name(role: String) -> String      the name shown beside a line
+##   bank_line(kind: String) -> Dictionary     only if the graph draws lines from a bank:
+##                                             {"text", "line_id", "aside", "refs"}, or {}
+## A context whose hub offers topics also provides:
+##   topic_choices() -> Array                  [{"id", "text", "heading", ...}], public state only
+##   clerk_line(topic_id, approach) -> String  what the clerk says to raise it
+##   answer(topic_id, approach) -> Array       the lines said in reply, like bank_line's
+##   talked_out() -> bool                      true once they have no patience left
 ##
 ## Each conversation has its own random number generator, seeded from its
 ## key, so talking never moves the simulation's main rolls.
@@ -25,7 +32,8 @@ var graph: DialogScript
 var started: bool = false
 ## The node whose choices are showing.
 var node_id: String = ""
-## Every line said, in order: {"speaker": role, "name": shown name, "text": words}.
+## Every line said, in order: {"speaker": role, "name": shown name, "text": words},
+## and, for a line from a line bank, "line_id", "aside" and "refs".
 var transcript: Array[Dictionary] = []
 ## Ids of the choices the player has picked, in order, without repeats.
 var asked: Array[String] = []
@@ -46,12 +54,13 @@ func _init(dialog: DialogScript, conversation_key: String, seed_text: String, st
 	patience_start = starting_patience
 
 
-## Says the opening lines and stops at the first choices.
-func start(ctx: Object) -> void:
+## Says the opening lines and stops at the first choices. start_at begins at
+## another node than the graph's start.
+func start(ctx: Object, start_at: String = "") -> void:
 	if started:
 		return
 	started = true
-	_run(graph.start, ctx, graph.hub)
+	_run(graph.start if start_at.is_empty() else start_at, ctx, graph.hub)
 
 
 func is_open() -> bool:
@@ -69,8 +78,44 @@ func choices(ctx: Object) -> Array[Dictionary]:
 			continue
 		if not _check(choice.get("requires", []), ctx, true):
 			continue
-		out.append({"id": choice_id, "text": _fill(str(choice["text"]), ctx, true)})
+		var shown := {"id": choice_id, "text": _fill(str(choice["text"]), ctx, true)}
+		if choice.has("heading"):
+			shown["heading"] = str(choice["heading"])
+		out.append(shown)
+	if has_topics():
+		var topics: Array = ctx.call("topic_choices")
+		var graph_choices := out.duplicate()
+		out.clear()
+		for topic: Variant in topics:
+			out.append(topic)
+		out.append_array(graph_choices)
 	return out
+
+
+## True if the choices showing now include the context's topics.
+func has_topics() -> bool:
+	return is_open() and bool(graph.node(node_id).get("topics", false))
+
+
+## The player raises a topic with an approach: the clerk says it, and the
+## context answers. Returns false if the topic is not on offer. If that left
+## them with no patience, they excuse themselves (the graph's on_out_of_patience).
+func ask(topic_id: String, approach: String, ctx: Object) -> bool:
+	if not has_topics():
+		return false
+	var offered := false
+	for topic: Variant in ctx.call("topic_choices"):
+		if str((topic as Dictionary)["id"]) == topic_id:
+			offered = true
+	if not offered:
+		return false
+	say(graph.player, str(ctx.call("clerk_line", topic_id, approach)), ctx)
+	for line: Variant in ctx.call("answer", topic_id, approach):
+		var said: Dictionary = line
+		say(str(said.get("speaker", "")), str(said["text"]), ctx, said)
+	if bool(ctx.call("talked_out")) and not graph.on_out_of_patience.is_empty():
+		_run(graph.on_out_of_patience, ctx, node_id)
+	return true
 
 
 func has_choice(choice_id: String, ctx: Object) -> bool:
@@ -80,7 +125,8 @@ func has_choice(choice_id: String, ctx: Object) -> bool:
 	return false
 
 
-## The player says one of the choices on offer. Returns false if it is not on offer.
+## The player says one of the choices on offer. Returns false if it is not on
+## offer. Topics are raised through ask(), never here.
 func choose(choice_id: String, ctx: Object) -> bool:
 	if not has_choice(choice_id, ctx):
 		return false
@@ -89,6 +135,8 @@ func choose(choice_id: String, ctx: Object) -> bool:
 		if str(choice["id"]) == choice_id:
 			picked = choice
 			break
+	if picked.is_empty():
+		return false
 	if not asked.has(choice_id):
 		asked.append(choice_id)
 	say(graph.player, _fill(str(picked["text"]), ctx, true), ctx)
@@ -112,8 +160,12 @@ func finish(reason: String) -> void:
 	end_reason = reason
 
 
-func say(speaker: String, text: String, ctx: Object) -> void:
-	transcript.append({"speaker": speaker, "name": str(ctx.call("speaker_name", speaker)), "text": text})
+func say(speaker: String, text: String, ctx: Object, extra: Dictionary = {}) -> void:
+	var entry := {"speaker": speaker, "name": str(ctx.call("speaker_name", speaker)), "text": text}
+	for key: String in ["line_id", "aside", "refs"]:
+		if extra.has(key):
+			entry[key] = extra[key].duplicate(true) if extra[key] is Dictionary else extra[key]
+	transcript.append(entry)
 
 
 func has_patience() -> bool:
@@ -200,6 +252,11 @@ func _say(lines: Variant, ctx: Object) -> void:
 	for line: Variant in lines:
 		var line_dict: Dictionary = line
 		var speaker := str(line_dict.get("speaker", ""))
+		if line_dict.has("bank"):
+			var drawn: Dictionary = ctx.call("bank_line", str(line_dict["bank"]))
+			if not drawn.is_empty() and not str(drawn.get("text", "")).is_empty():
+				say(speaker, str(drawn["text"]), ctx, drawn)
+			continue
 		var note := bool(line_dict.get("note", false))
 		var text_value: Variant = line_dict.get("text", "")
 		if line_dict.has("one_of"):

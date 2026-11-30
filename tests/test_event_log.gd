@@ -234,11 +234,11 @@ func test_a_story_beat_is_written_as_a_scene() -> void:
 func test_events_are_never_changed_after_they_are_written() -> void:
 	var sim := Simulation.new(H.content_data(), 5)
 	var player := RandomPlayer.new(5)
-	for i: int in range(20):
+	for i: int in range(14):
 		player.play_day(sim)
 	var early := sim.events.snapshot()
 	assert_gt(early.size(), 20, "plenty happened")
-	for i: int in range(30):
+	while not sim.campaign_over:
 		player.play_day(sim)
 	assert_gt(sim.events.events.size(), early.size())
 	assert_eq_deep(sim.events.snapshot().slice(0, early.size()), early)

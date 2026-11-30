@@ -19,6 +19,8 @@ var adventurer_id: String = ""
 var chat: ConversationView
 ## The conversation the chat is showing: their chat, or their request for work.
 var chat_key: String = ""
+## How the clerk raises topics in a chat: "warm", "businesslike" or "pressing".
+var approach: String = "warm"
 var _talk: Button
 var _notes: TextEdit
 var _error: Label

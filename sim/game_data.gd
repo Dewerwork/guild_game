@@ -67,6 +67,11 @@ var loot_tables: Dictionary = {}
 var starting_armoury: Array[String] = []
 ## How people feel about what happens to them, from data/memory/appraisal.json. See Memory.
 var appraisal: Dictionary = {}
+## The hall chat's topics and approaches, from data/talk/.
+var talk_topics: Dictionary = {}
+var talk_approaches: Dictionary = {}
+## The lines anyone may say, and the clerk's file wording, from data/lines/generic.json. See LineBank.
+var lines_generic: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 
@@ -164,6 +169,10 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data._load_items(extras.get("items", read_json(DATA_DIR.path_join("items.json"))))
 	var appraisal_doc: Variant = extras.get("appraisal", read_json(DATA_DIR.path_join("memory/appraisal.json")))
 	data.appraisal = appraisal_doc if appraisal_doc is Dictionary else {}
+	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
+			["lines_generic", "lines/generic.json"]]:
+		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
+		data.set(pair[0], doc if doc is Dictionary else {})
 	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
@@ -218,7 +227,7 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 		"quest_intake":
 			return Interview.SPEC
 		"adventurer_talk":
-			return AdventurerChat.SPEC
+			return HallTalk.SPEC
 		"sign_up":
 			return SignUp.SPEC
 		"work_request":
@@ -279,6 +288,42 @@ func _validate_traders() -> Array[String]:
 		for attitude: String in Market.ATTITUDES:
 			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
 				problems.append("Trader %s has no %s greetings." % [label, attitude])
+	return problems
+
+
+## The hall chat's topics and approaches.
+func _validate_talk() -> Array[String]:
+	var problems: Array[String] = []
+	var topics: Dictionary = talk_topics.get("topics", {})
+	var headings: Array = talk_topics.get("headings", [])
+	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person"]:
+		if not topics.has(topic_id):
+			problems.append("data/talk/topics.json has no topic %s." % topic_id)
+	var approach_ids: Array = (talk_approaches.get("approaches", {}) as Dictionary).keys()
+	for topic_id: Variant in topics:
+		var def: Dictionary = topics[topic_id]
+		if not headings.has(str(def.get("heading", ""))):
+			problems.append("Topic %s has an unknown heading." % topic_id)
+		if int(def.get("cost", -1)) < 0:
+			problems.append("Topic %s needs a patience cost of 0 or more." % topic_id)
+		for approach: Variant in approach_ids:
+			if not (def.get("ask", {}) as Dictionary).get(approach) is Array:
+				problems.append("Topic %s has nothing for the clerk to say %s." % [topic_id, approach])
+	for approach: Variant in approach_ids:
+		var def: Dictionary = talk_approaches["approaches"][approach]
+		if str(def.get("label", "")).is_empty():
+			problems.append("Approach %s has no label." % approach)
+		for key: Variant in def:
+			if not ["label", "patience", "trust", "liking", "guarded_discount", "pressed_event", "rules"].has(str(key)):
+				problems.append("Approach %s has unknown key %s." % [approach, key])
+		for rule: Variant in def.get("rules", []):
+			if not TEMPERAMENT.has(str((rule as Dictionary).get("trait", ""))):
+				problems.append("Approach %s has a rule with an unknown trait." % approach)
+			for key: Variant in rule:
+				if not ["trait", "at_least", "below", "patience", "liking", "trust"].has(str(key)):
+					problems.append("Approach %s has a rule with unknown key %s." % [approach, key])
+	if not (talk_approaches.get("order", []) as Array).all(func(id: Variant) -> bool: return approach_ids.has(id)):
+		problems.append("data/talk/approaches.json orders an unknown approach.")
 	return problems
 
 
@@ -461,6 +506,8 @@ func validate() -> Array[String]:
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
 		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
+	problems.append_array(_validate_talk())
+	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
 	problems.append_array(_validate_items())
