@@ -6,10 +6,11 @@ static func fit_line(fit: Dictionary) -> String:
 	if fit.is_empty():
 		return ""
 	# Adding 0.0 turns -0.0 (from 0 times a negative adjustment) into a plain 0.
-	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f)" % [
+	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f, cohesion %+.1f, talents %+.0f, discipline %+.0f)" % [
 		fit["fit"], float(fit["raw"]) + 0.0, float(fit["rank_gap"]) + 0.0, float(fit["coverage"]) + 0.0,
 		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0,
-		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0]
+		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0, float(fit.get("cohesion", 0.0)) + 0.0,
+		float(fit.get("talents", 0.0)) + 0.0, float(fit.get("discipline", 0.0)) + 0.0]
 
 
 ## A waiting client's hidden temper, purse and beliefs.

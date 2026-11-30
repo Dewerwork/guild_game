@@ -21,6 +21,21 @@
       "I've been better. Don't ask me to smile about it.",
       "Tired. Just tired. Of a lot of things.",
       "Honestly? Some days I wonder why I stay."
+    ],
+    "ask_work": [
+      "Anything on the board for me?",
+      "I could do with some work, if there's any going.",
+      "Put me down for something, would you?"
+    ],
+    "refused": [
+      "Right. Another day, then.",
+      "Fair enough.",
+      "Suit yourself."
+    ],
+    "wont_go": [
+      "Not that one. Send someone else.",
+      "I'm not going out on that. Not today.",
+      "No. Ask me again when I've slept on it."
     ]
   },
   "default_reactions": {
@@ -71,6 +86,9 @@
     },
     "sent_money_home_safely": {
       "loyalty": 5
+    },
+    "request_granted": {
+      "morale": 3
     }
   },
   "adventurers": [

@@ -18,6 +18,8 @@ func show_notice(notice: Dictionary) -> void:
 			_month(notice["summary"])
 		"campaign_summary":
 			_campaign(notice["summary"])
+		"departure":
+			_departure(notice)
 		"back_from_dead":
 			_back_from_dead(notice)
 	var next := UiKit.button("Close", "NoticeNext")
@@ -116,6 +118,16 @@ func _campaign(campaign: Dictionary) -> void:
 	body.add_child(table)
 	body.add_child(UiKit.label("At the end the desk budget is %d copper and your purse holds %d copper." % [
 		campaign["desk_budget"], campaign["purse"]], UiKit.INK_FAINT))
+
+
+func _departure(notice: Dictionary) -> void:
+	add_heading("Left the guild")
+	var why := "%s has packed up and left the guild." % notice["name"]
+	if notice["reason"] == "follows":
+		why = "%s has left the guild. With %s gone, there was nothing to keep them here." % [notice["name"], notice["follows"]]
+	body.add_child(UiKit.wrapped(why, UiKit.INK))
+	if not str(notice["line"]).is_empty():
+		body.add_child(UiKit.wrapped("“%s”" % notice["line"], UiKit.INK_FAINT))
 
 
 func _back_from_dead(notice: Dictionary) -> void:

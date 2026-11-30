@@ -469,3 +469,61 @@ func test_an_applicant_can_be_turned_away_from_the_desk() -> void:
 	_press("TurnAway_tamsin_ferrow")
 	assert_true(main.sim.view()["applicants"].is_empty())
 	assert_null(_find("SeeApplicant_tamsin_ferrow"), "her card has gone")
+
+
+## Posts the first client's quest through the form. Returns its id, or "" if they walked out.
+func _post_first_client() -> String:
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	if not _fill_form(quest_id, 1):
+		return ""
+	_press("PostForm", main.interview_dialog)
+	return quest_id
+
+
+func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it() -> void:
+	var quest_id := _post_first_client()
+	assert_ne(quest_id, "", "a quest is posted")
+	var bryn := main.sim.find_adventurer("a01")
+	main.sim._open_request(bryn)
+	main.sim.request_quests["a01"] = quest_id
+	main.refresh()
+	_press("AnswerRequest_a01")
+	assert_true(main.file_dialog.visible, "their file opens with the request")
+	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a01"))
+	_press("Choice_grant", main.file_dialog)
+	assert_false(main.file_dialog.visible, "the file closes")
+	assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
+	var tick := main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox
+	assert_true(tick.button_pressed, "with them already ticked")
+
+
+func test_a_curt_no_sends_them_back_to_their_seat() -> void:
+	main.sim._open_request(main.sim.find_adventurer("a02"))
+	main.refresh()
+	_press("AnswerRequest_a02")
+	_press("Choice_refuse_curt", main.file_dialog)
+	assert_true(main.sim.view()["requests"].is_empty())
+	assert_null(_find("AnswerRequest_a02"), "the card has gone")
+
+
+func test_a_refusal_shows_on_the_dispatch_form() -> void:
+	var quest_id := _post_first_client()
+	main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 20})
+	main.sim.find_adventurer("a01").morale = 5
+	main._on_dispatch_requested(quest_id)
+	(main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox).button_pressed = true
+	_press("Stamp", main.dispatch_dialog)
+	assert_true(main.dispatch_dialog.visible, "the form stays open")
+	var shown := main.dispatch_dialog.find_children("*", "Label", true, false).any(
+		func(label: Label) -> bool: return label.text.contains("won't go"))
+	assert_true(shown, "with their refusal on it")
+
+
+func test_someone_leaving_the_guild_brings_a_notice() -> void:
+	main.sim.tuning = main.sim.tuning.with_overrides({"loyalty.leave_at": 15})
+	main.sim.find_adventurer("a05").loyalty = 0
+	var headings: Array[String] = []
+	for day: int in range(7):
+		headings.append_array(_press_end_day())
+	assert_has(headings, "Left the guild")
+	assert_null(main.hall.person_for("a05"), "Wren has gone from the hall")

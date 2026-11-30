@@ -26,7 +26,9 @@ func _init() -> void:
 	super(660.0)
 
 
-func open_for(slip: Dictionary, view: Dictionary) -> void:
+## Opens the form for a slip. Anyone in preselect starts ticked, such as
+## someone just told they could go on it.
+func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void:
 	UiKit.clear(body)
 	_quest_id = str(slip["id"])
 	_party_min = int(view["party_min"])
@@ -72,6 +74,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 		tick.text = "%s\n%s  ·  %s  ·  %s" % [adventurer["name"], adventurer["class"], UiKit.rank_text(adventurer),
 			adventurer["condition"]]
 		tick.add_theme_font_size_override("font_size", 14)
+		tick.button_pressed = preselect.has(id)
 		tick.toggled.connect(func(_on: bool) -> void: _update())
 		roster.add_child(tick)
 		_ticks[id] = tick

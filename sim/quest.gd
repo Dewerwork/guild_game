@@ -32,6 +32,9 @@ var player_rating: int = 0
 var debriefed: bool = false
 ## The day of the last debrief, or 0.
 var debriefed_day: int = 0
+## True once a debrief has owned up to the hidden hazards. A party with
+## nobody honest in it may leave them out.
+var hazards_reported: bool = false
 var attempts: int = 0
 
 # --- The client ---------------------------------------------------------------
@@ -133,6 +136,7 @@ func snapshot() -> Dictionary:
 		"player_rating": player_rating,
 		"debriefed": debriefed,
 		"debriefed_day": debriefed_day,
+		"hazards_reported": hazards_reported,
 		"attempts": attempts,
 		"form_open": form_open,
 		"recommended_party_size": recommended_party_size,

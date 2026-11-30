@@ -20,14 +20,13 @@ paperwork on the desk below.
 | 4. The look: the hall from the desk, pixel-art adventurers and townsfolk, paper and ink, fonts | **Done** |
 | 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
 | 6. The cast and the sign-up desk: a campaign of months, twelve character sheets, sign-ups, skills, pay, loyalty and morale | **Done** (phase 1 of 4) |
+| 7. Who works with whom: chemistry, temperament, talents, requests for work, refusals, leaving the guild | **Done** (phase 2 of 4) |
 
-The whole prototype is built. 179 tests pass headless.
+The whole prototype is built. 228 tests pass headless.
 
-Milestone 6 is the first of four phases. The later ones add party chemistry,
-temperament, talents, work requests and refusals (phase 2); growth, rank-ups,
-attributes, field skills and kit (phase 3); and each character's story beats
-and endings (phase 4). Every character sheet already holds what those phases
-will read.
+Two phases of the cast's systems remain: growth, rank-ups, attributes, field
+skills and kit (phase 3), and each character's story beats and endings
+(phase 4). Every character sheet already holds what those phases will read.
 
 ## What you need
 
@@ -103,7 +102,7 @@ is the desk itself, with your paperwork on it.
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them. |
-| Front desk | A card for each client waiting to be seen, and for each applicant who wants to sign up, with their mood once you have spoken | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, or **Turn away** |
+| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, and anyone from the hall asking for work | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing | **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
@@ -151,7 +150,16 @@ black ink are free.
      **Step away** leaves them waiting; **Turn away** sends them off for free.
    - Number keys 1 to 9 pick the numbered lines, here and in a file's chat.
 3. On the board, click **Dispatch**, tick one to four adventurers, and click
-   **Stamp**. The form gives no advice.
+   **Stamp**. The form gives no advice. Who you send together matters: some
+   people work well together and some do not, and each person's talents and
+   temperament play their part. Someone in low spirits, facing a job they
+   dread, or sent far above their rank without the nerve for it may refuse,
+   which costs nothing but the time it took to ask.
+   - Some mornings someone from the hall comes to the desk asking for work,
+     sometimes for a particular quest. **Answer** opens their file with the
+     request. Say yes and the dispatch form opens with them on it; say no with
+     a reason, or without one. Most people take a reason better, and nobody
+     likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
    bubble to hear what happened, what the quest's true rank was, and any
    hidden hazard. Survivors split the client's payment, less the guild's fee,
@@ -161,7 +169,8 @@ black ink are free.
    about their past work, which may tell you something. A **Rank test** costs
    20 copper from the desk budget and shows their true rank for good. How
    they say they are keeping shows their spirits, unless they are the sort
-   who hides them.
+   who hides them. Anyone sending pay home can ask the guild to carry it, once
+   a month, for 5 copper from the desk.
 6. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
@@ -210,9 +219,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              20
-Tests               179
-Passing Tests       179
+Scripts              25
+Tests               228
+Passing Tests       228
 ...
 ---- All tests passed! ----
 ```
@@ -270,9 +279,13 @@ script again. No code needs changing.
 | `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
-| `loyalty` | Starting loyalty for anyone whose sheet does not give one |
+| `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `morale` | Starting morale for anyone whose sheet does not give one, the high and low thresholds, and how far it drifts back each morning |
 | `sign_up` | Applicants' patience at the desk (unless their sheet sets it), what each question costs, and the overnight loss |
+| `chemistry` | How strangers get on (from sociability), and how far and fast a pair warms up from quests finished together |
+| `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
+| `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
+| `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job |
 
 **The tests do not read `data/tuning.json`.** They use their own copy of the
 brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
@@ -287,8 +300,10 @@ The other data files hold content:
 | `data/quests.json` | 48 quests, ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and stories of past work. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
+| `data/talents.json` | What each talent does, as effects the game knows (see below) |
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
+| `data/dialog/work_request.json` | Someone from the hall asking for work |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 
@@ -306,6 +321,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   adventurer_chat.gd  Chatting with an adventurer in the hall
   reactions.gd     How loyalty and morale move when things happen to someone
+  chemistry.gd     How well a pair, and a party, work together
+  talents.gd       What a party's talents add up to
+  work_request.gd  Someone asking for work at the desk
   calendar.gd      Months, weeks, days, and time slots
   quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer or applicant: the truth (best class, skills, loyalty,
@@ -559,6 +577,60 @@ behaviour. Each choice is listed here.
 - Asked how they are keeping, someone in low spirits says so, unless their
   sheet says they hide it (`masks_morale`).
 
+**Who works with whom**
+
+- A pair's chemistry is the average of how each feels about the other, from
+  their sheets. Someone a sheet does not mention is judged by both people's
+  sociability. Talents such as Patter and Lecturer adjust it by the partner's
+  temperament, and every pair warms up by `chemistry.per_quest_together` for
+  each quest they complete together, up to `chemistry.max_from_quests`.
+  Nessa's Stared at doubles both.
+- A party's cohesion is the average over its pairs; the fit adds
+  `fit.per_cohesion_point` for each point, within `fit.cohesion_limit`.
+- A trait a sheet leaves out counts as `temperament.default`, so the six
+  starting adventurers play as before.
+- Courage: when the roll comes out a Retreat, the party presses on with a
+  chance of `(bravest courage - 50) * temperament.press_on_percent_per_point`
+  percent, drawn with a generator of the party's own. It becomes a Costly
+  success, and the one injury is Badly hurt.
+- Discipline: each member at or below `temperament.undisciplined_at` costs
+  `fit.per_undisciplined_member_long_job` on a job of `temperament.long_job_days`
+  or more.
+- Empathy: a friend's injury, as `default_reactions` has it, hits
+  `empathy / temperament.empathy_norm` times as hard. A sheet's own numbers are
+  used as written.
+- Honesty: if nobody who came back has `temperament.honest_at` honesty, the
+  debrief says nothing about hidden hazards, and the slip does not show them.
+  The true rank still comes out, and rating accuracy is unaffected.
+- Talents act where the table in "Writing a character sheet" says. A talent
+  that changes who is hurt or killed does so after the harm is drawn, and
+  never draws again.
+
+**Asking for work, refusing, and leaving**
+
+- Each morning, each available adventurer who has not asked in
+  `work_requests.cooldown_days` asks for work with a chance of
+  `work_requests.chance_percent` plus half their ambition above 50, drawn with
+  a generator of the day's own; at most `work_requests.max_per_day` a day.
+- Someone with `work_requests.ambitious_at` ambition asks for the
+  highest-rated quest on the board that uses their skills, even above their
+  rank on file. Anyone else asks for the lowest-rated quest within it, or for
+  nothing in particular.
+- Answering is free. Yes fires `request_granted`; no fires
+  `refused_with_reason` or `refused_no_reason`. A request still open at the
+  end of the day counts as a no without a reason.
+- A dispatch is refused, for free, if anyone in the party has morale at or
+  below `refusal.morale_at`; or a dreaded tag on the slip and morale at or
+  below `refusal.dread_morale_at`; or a quest rated `refusal.rank_gap` or more
+  above their rank on file and courage below `refusal.brave_at`. Someone whose
+  sheet says `never_refuses` always goes. There is no randomness in it.
+- At the end of each week, anyone in town with loyalty at or below
+  `loyalty.leave_at` leaves the guild, as does anyone whose `leaves_with`
+  names someone gone (Linna, if Ivo goes). Someone away on a quest stays
+  until they are back.
+- The courier costs `money.courier_cost` from the desk, once a month for
+  each person with a fund who has earned something.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -621,15 +693,17 @@ Ferrow's is the model. The JSON holds:
 | `loyalty`, `morale` | Where they start |
 | `arrives_day` | The morning they walk in to sign up |
 | `about` | Tagline, description (shown in their file), history, motivation, personality |
-| `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 (phase 2) |
+| `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes`, `hints` | Their lines in the hall, and their stories of past work |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, and for phase 2 `ask_work` and `refused` |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job) |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone |
-| `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse work (phase 2) |
+| `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |
+| `leaves_with` | Optional: the id of someone they would leave the guild with |
 | `fund`, `sends_home_percent` | Optional: what their pay goes toward, such as `{"id": "mill_fund", "label": "The mill fund", "target": 3000}` |
-| `chemistry` | Other id -> how well they work together (phase 2) |
-| `talents`, `attributes`, `field_skills`, `milestones`, `inventory` | Phase 2 and 3 |
+| `chemistry` | Other id -> how well they work together |
+| `talents` | Ids from `data/talents.json` |
+| `attributes`, `field_skills`, `milestones`, `inventory` | Phase 3 |
 | `relationships`, `preferences`, `dream`, `arc` | For writing, and for phase 4's story beats |
 
 Lines are said exactly as written: no `{placeholders}`. The pitch must say the
@@ -637,3 +711,24 @@ class and rank in `class_claimed` and `claimed_rank`, because the form fills
 them in from there. The game checks every sheet when it starts, and
 `test_cast_data.gd` fails on any problem, or if a design document's "At a
 glance" table disagrees with its JSON.
+
+### Talents
+
+Each talent in `data/talents.json` is a label, a line of text, and effects:
+
+| Effect | What it does |
+| --- | --- |
+| `loot_percent` | Survivors' shares grow by this percent. Party members' add up |
+| `tag_fit` | `{tag: points}`: fit added when the quest shows the tag |
+| `hazard_relief` | `{"tags": [...], "percent": n}`: a hidden hazard on those tags costs this much less |
+| `costly_pays_full` | A Costly success is paid in full |
+| `party_morale_cushion` | Percent off every morale loss at the debrief, for the whole party |
+| `work_multiplier_cap` | The work never runs past this multiple of the slip's days |
+| `days_away_less` | Days sooner home, never sooner than the trip plus one day's work |
+| `takes_one_hurt` | On a "one hurt" result, they take the injury |
+| `prevents_one_death` | One fewer death, if the party comes home; that one comes back badly hurt |
+| `prevents_one_injury` | One ally avoids an injury |
+| `fit_by_work_days` | `{"max_work_days", "fit"}`: fit added on a short job |
+| `cohesion_by_trait` | `{"trait", "at_least", "above", "below"}`: their chemistry with each partner, by that partner's trait |
+| `warm_up_multiplier` | Their pairs warm up this many times as fast, and as far |
+| `growth` | Kept for phase 3 |

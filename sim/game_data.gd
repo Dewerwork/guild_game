@@ -10,6 +10,7 @@ const DIALOG_FILES := {
 	"quest_intake": "res://data/dialog/quest_intake.json",
 	"adventurer_talk": "res://data/dialog/adventurer_talk.json",
 	"sign_up": "res://data/dialog/sign_up.json",
+	"work_request": "res://data/dialog/work_request.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -45,6 +46,8 @@ var default_voice: Dictionary = {}
 ## Event -> {"loyalty", "morale", "once"}: how anyone whose sheet says nothing
 ## takes what happens to them. See Reactions.
 var default_reactions: Dictionary = {}
+## Talent id -> {"label", "text", "effects"}, from talents.json. See Talents.
+var talents: Dictionary = {}
 var tuning: Tuning = Tuning.new()
 ## Graph name -> DialogScript, one for each entry in DIALOG_FILES.
 var dialogs: Dictionary = {}
@@ -79,7 +82,19 @@ static func load_files(classes_path: String, quests_path: String, adventurers_pa
 		data.injury_lines = doc.get("injury_lines", {})
 		data.default_voice = doc.get("default_voice", {})
 		data.default_reactions = doc.get("default_reactions", {})
+	data.talents = read_talents(classes_path.get_base_dir().path_join("talents.json"))
 	return data
+
+
+## The talents in a talents.json file, or {} if there is none.
+static func read_talents(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var doc: Variant = read_json(path)
+	if doc is Dictionary and (doc as Dictionary).get("talents") is Dictionary:
+		return doc["talents"]
+	push_error("%s should hold an object with a \"talents\" object." % path)
+	return {}
 
 
 ## Every character sheet in a folder, in file-name order.
@@ -166,6 +181,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return AdventurerChat.SPEC
 		"sign_up":
 			return SignUp.SPEC
+		"work_request":
+			return WorkRequest.SPEC
 	return {}
 
 
@@ -282,13 +299,14 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	for key: String in ["keeping", "keeping_low"]:
+	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)
 	for event: Variant in default_reactions:
 		if not Reactions.is_known(str(event)) or str(event).contains(":"):
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
 	problems.append_array(_validate_adventurers())
+	problems.append_array(Talents.validate(talents))
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)
@@ -342,6 +360,12 @@ func _validate_adventurers() -> Array[String]:
 					problems.append("Adventurer %s reacts to unknown event %s." % [label, event])
 				elif str(event).contains(":") and not ids.has(str(event).get_slice(":", 1)):
 					problems.append("Adventurer %s reacts to %s, who is not in the game." % [label, event])
+		for talent_id: Variant in adventurer.get("talents", []):
+			if not talents.has(str(talent_id)):
+				problems.append("Adventurer %s has unknown talent %s." % [label, talent_id])
+		var follows := str(adventurer.get("leaves_with", ""))
+		if not follows.is_empty() and (not ids.has(follows) or follows == label):
+			problems.append("Adventurer %s leaves with unknown adventurer %s." % [label, follows])
 		var chemistry: Variant = adventurer.get("chemistry", {})
 		if chemistry is Dictionary:
 			for other: Variant in chemistry:

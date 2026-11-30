@@ -27,10 +27,12 @@ static func content_data(overrides: Dictionary = {}) -> GameData:
 	return data
 
 
-## The real classes with quests and adventurers made for one test.
+## The real classes and talents with quests and adventurers made for one test.
 static func custom_data(quest_list: Array, adventurer_list: Array, overrides: Dictionary = {}) -> GameData:
 	var classes_doc: Dictionary = GameData.read_json(CLASSES)
-	return GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides))
+	var data := GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides))
+	data.talents = GameData.read_talents("res://data/talents.json")
+	return data
 
 
 static func quest(id: String, fields: Dictionary = {}) -> Dictionary:

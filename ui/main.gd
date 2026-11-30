@@ -143,6 +143,7 @@ func _build() -> void:
 	intake.reject_requested.connect(_on_reject)
 	intake.see_applicant_requested.connect(_on_see_applicant)
 	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
+	intake.answer_request_requested.connect(_on_answer_request)
 	papers.add_child(intake)
 
 	tracking = TrackingPanel.new()
@@ -441,10 +442,14 @@ func _after_interview(key: String, result: Dictionary) -> void:
 
 
 func _on_dispatch_requested(quest_id: String) -> void:
+	_open_dispatch(quest_id, [])
+
+
+func _open_dispatch(quest_id: String, preselect: Array) -> void:
 	var view := sim.view()
 	for slip: Dictionary in view["board"]:
 		if slip["id"] == quest_id:
-			dispatch_dialog.open_for(slip, view)
+			dispatch_dialog.open_for(slip, view, preselect)
 			return
 
 
@@ -453,11 +458,20 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
-			# Pick up a chat that was left open.
+			# A request for work comes first; otherwise pick up a chat left open.
+			var request := sim.conversation_view(Simulation.request_key(adventurer_id))
+			if not request.is_empty() and not request["ended"]:
+				file_dialog.show_chat(request)
+				return
 			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
 			if not chat.is_empty() and not chat["ended"]:
 				file_dialog.show_chat(chat)
 			return
+
+
+## Opens the file of someone asking for work, with their request in the chat.
+func _on_answer_request(adventurer_id: String) -> void:
+	_on_open_file(adventurer_id)
 
 
 func _on_talk(adventurer_id: String) -> void:
@@ -472,10 +486,16 @@ func _on_talk(adventurer_id: String) -> void:
 func _on_choose(key: String, choice_id: String) -> void:
 	var result := sim.choose(key, choice_id)
 	var shown := sim.conversation_view(key)
-	if key.begins_with("adventurer:"):
+	if key.begins_with("adventurer:") or key.begins_with("request:"):
 		file_dialog.show_chat(shown)
 		if not result["ok"]:
 			file_dialog.show_error(str(result["error"]))
+		refresh()
+		if result.get("dispatch_quest", "") != "":
+			# A yes: the dispatch form opens with them already on it.
+			var adventurer_id := key.trim_prefix("request:")
+			file_dialog.close_file()
+			_open_dispatch(str(result["dispatch_quest"]), [adventurer_id])
 	elif key.begins_with("sign_up:"):
 		_after_sign_up(key, result)
 	else:

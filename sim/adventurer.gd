@@ -90,6 +90,16 @@ var fired_once: Array[String] = []
 ## Everything in their character sheet, as loaded. Later systems read from here.
 var sheet: Dictionary = {}
 
+# --- Asking for work, and the courier -------------------------------------------
+## The day they last came to the desk asking for work.
+var last_request_day: int = -1000
+## How the clerk answered their request today: one of WorkRequest.ANSWERS, or "".
+var request_answer: String = ""
+## The month the guild last carried their pay home, or 0.
+var courier_month: int = 0
+## True between asking the guild to carry their pay and the desk paying for it.
+var courier_pending: bool = false
+
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	var adventurer := Adventurer.new()
@@ -136,12 +146,27 @@ func is_applying() -> bool:
 	return place == Place.APPLYING
 
 
+## Gone from the guild for good, as far as the desk knows: left, turned away,
+## or taken off the roster after being signed.
+func is_gone() -> bool:
+	return place == Place.LEFT or (not on_roster and place != Place.APPLYING)
+
+
 func condition_name() -> String:
 	return CONDITION_NAMES[condition]
 
 
 func skill(tag: String) -> int:
 	return int(skills.get(tag, 0))
+
+
+## A temperament score from their sheet, 0 to 100, or temperament.default
+## for anyone whose sheet does not give one.
+func temperament(trait_name: String, tuning: Tuning) -> int:
+	var scores: Variant = sheet.get("temperament", {})
+	if scores is Dictionary and (scores as Dictionary).has(trait_name):
+		return int(scores[trait_name])
+	return tuning.get_int("temperament.default")
 
 
 ## Filed in a class that does not suit them.
@@ -220,4 +245,6 @@ func snapshot() -> Dictionary:
 		"earned": earned,
 		"funds": funds.duplicate(),
 		"fired_once": fired_once.duplicate(),
+		"last_request_day": last_request_day,
+		"courier_month": courier_month,
 	}

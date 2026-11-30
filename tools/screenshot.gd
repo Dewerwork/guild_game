@@ -8,7 +8,7 @@ extends SceneTree
 ##        --dialogs also saves an interview at the desk, a sign-up at the desk
 ##        and the new recruit's file (if anyone is waiting to sign up: use
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
-##        and an adventurer file.
+##        an adventurer file, someone asking for work, and a refused dispatch.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -105,6 +105,30 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("file.png"))
 			main.file_dialog.close_file()
+		view = main.sim.view()
+		var free: Array = view["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+		if not free.is_empty():
+			# Someone asking for work, naming a quest if there is one on the board.
+			var asker := main.sim.find_adventurer(str(free[0]["id"]))
+			main.sim._open_request(asker)
+			if not view["board"].is_empty():
+				main.sim.request_quests[asker.id] = str(view["board"][0]["id"])
+			main.refresh()
+			await _settle()
+			_save(out_dir.path_join("request_desk.png"))
+			main._on_answer_request(asker.id)
+			await _settle()
+			_save(out_dir.path_join("request.png"))
+			main.file_dialog.close_file()
+			if not view["board"].is_empty():
+				# The same person, too low in spirits to go.
+				main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 100})
+				main._on_dispatch_requested(str(view["board"][0]["id"]))
+				(main.dispatch_dialog.find_child("Tick_%s" % asker.id, true, false) as CheckBox).button_pressed = true
+				main._on_stamp_dispatch(str(view["board"][0]["id"]), [asker.id])
+				await _settle()
+				_save(out_dir.path_join("refused.png"))
+				main.dispatch_dialog.close()
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
 			var result: Dictionary = main.sim.debrief(int(waiting[0]["id"]))
