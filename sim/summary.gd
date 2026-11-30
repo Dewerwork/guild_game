@@ -3,7 +3,7 @@ extends RefCounted
 ## Plain-text versions of the weekly and monthly summaries.
 
 const TOTAL_KEYS: Array[String] = [
-	"completed", "failed", "expired", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending",
+	"completed", "failed", "expired", "walked_out", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending",
 ]
 
 
@@ -12,7 +12,7 @@ static func week_lines(week: Dictionary) -> Array[String]:
 	lines.append("Week %d" % week["week"])
 	lines.append("Completed: %d of %d (%s)" % [
 		week["completed"], week["quota"], "quota met" if week["quota_met"] else "quota missed"])
-	lines.append("Failed: %d   Expired: %d" % [week["failed"], week["expired"]])
+	lines.append("Failed: %d   Expired: %d   Walked out: %d" % [week["failed"], week["expired"], week["walked_out"]])
 	lines.append("Injuries: %d   Deaths: %d   Complaints: %d" % [week["injuries"], week["deaths"], week["complaints"]])
 	lines.append("Desk earnings: %d copper   Desk spending: %d copper" % [week["desk_earnings"], week["desk_spending"]])
 	return lines
@@ -24,7 +24,8 @@ static func month_lines(month: Dictionary) -> Array[String]:
 	var lines: Array[String] = []
 	lines.append("Month summary")
 	lines.append("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], month["weeks"].size()])
-	lines.append("Completed: %d   Failed: %d   Expired: %d" % [totals["completed"], totals["failed"], totals["expired"]])
+	lines.append("Completed: %d   Failed: %d   Expired: %d   Walked out: %d" % [
+		totals["completed"], totals["failed"], totals["expired"], totals["walked_out"]])
 	lines.append("Injuries: %d   Deaths: %d   Complaints: %d" % [totals["injuries"], totals["deaths"], totals["complaints"]])
 	lines.append("Desk earnings: %d copper   Desk spending: %d copper" % [totals["desk_earnings"], totals["desk_spending"]])
 	lines.append("Desk budget: %d copper   Purse: %d copper" % [month["desk_budget"], month["purse"]])

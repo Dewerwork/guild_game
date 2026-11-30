@@ -1,7 +1,8 @@
 extends GutTest
 ## The hall seen from the desk: everyone in town is drawn there and can be
 ## clicked, a returned party waits up close at the counter with its Debrief
-## bubble, and anyone sent out leaves. Also checks the pixel art paints.
+## bubble, clients wait at the counter to be seen, and anyone sent out leaves.
+## Also checks the pixel art paints.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -89,11 +90,40 @@ func test_people_sent_out_walk_out_and_free_their_name() -> void:
 	assert_not_null(main.hall.person_for("a2"))
 
 
-func test_slips_arriving_bring_townsfolk_who_cannot_be_clicked() -> void:
-	var visitors := main.hall.find_children("Visitor_*", "", true, false)
-	assert_eq(visitors.size(), main.sim.view()["intake"].size(), "one visitor per new slip")
-	for visitor: Node in visitors:
-		assert_true((visitor as Button).disabled)
+func test_clients_wait_at_the_counter_and_clicking_one_sees_them() -> void:
+	var desk: Array = main.sim.view()["desk"]
+	assert_gt(desk.size(), 0, "someone came in this morning")
+	assert_eq(main.hall.find_children("Client_*", "", true, false).size(), desk.size(), "one figure per waiting client")
+	for client: Dictionary in desk:
+		var figure := main.hall.client_for(str(client["id"])) as Person
+		assert_not_null(figure, "%s is at the counter" % client["client_name"])
+		assert_false(figure.disabled, "and can be clicked")
+		assert_eq(figure.figure, Figures.townsfolk_for(str(client["id"])), "drawn as the same townsperson as on their card")
+		assert_eq(figure.goal_scale, Person.NEAR, "up close, at the counter")
+	var quest_id := str(desk[0]["id"])
+	(main.hall.client_for(quest_id) as Person).pressed.emit()
+	assert_true(main.interview_dialog.visible, "clicking a client sees them")
+	assert_eq(main.interview_dialog.quest_id, quest_id)
+	main.interview_dialog.close_dialog()
+	main._on_reject(quest_id)
+	assert_null(main.hall.client_for(quest_id), "a client turned away leaves the counter")
+	assert_null(main.hall.find_child("Client_%s" % quest_id, true, false), "and gives up their name")
+
+
+func test_clients_and_returned_parties_share_the_counter() -> void:
+	var waiting := [{"id": 1, "member_ids": ["a1", "a2"]}]
+	var clients := [{"id": "q1"}, {"id": "q2"}]
+	var places: Dictionary = main.hall._counter_places(waiting, clients)
+	var client_one := float(places[HallScene.client_key("q1")])
+	var client_two := float(places[HallScene.client_key("q2")])
+	assert_gt(client_one, client_two, "the first to arrive stands nearest the door, on the right")
+	assert_gt(client_two, float(places["a2"]), "clients stand to the right of returned parties")
+	var crowd: Array = []
+	for i: int in range(12):
+		crowd.append({"id": "q%d" % i})
+	var squeezed: Dictionary = main.hall._counter_places(waiting, crowd)
+	for key: Variant in squeezed:
+		assert_between(float(squeezed[key]), HallScene.COUNTER_LEFT, HallScene.COUNTER_RIGHT, "%s fits on the counter" % key)
 
 
 func test_short_names_keep_titles() -> void:

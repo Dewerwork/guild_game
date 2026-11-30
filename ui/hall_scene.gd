@@ -3,14 +3,16 @@ extends Control
 ##
 ## Everyone in town is somewhere in the hall: at a table, or standing by the
 ## walls. Click someone to open their file. A party back from a quest waits up
-## close at the counter, with a bubble holding its Debrief button. Townsfolk
-## walk in with each morning's slips. Parties sent out walk to the door.
+## close at the counter, with a bubble holding its Debrief button. Clients walk
+## in each morning and wait at the counter too, by the door; click one to see
+## them. Parties sent out, and clients dealt with, walk to the door.
 ##
 ## The quest board hangs on the partition at the left; the main screen puts the
 ## board's notes into board_slot. Like every panel, this only reads sim.view().
 
 signal debrief_requested(party_id: int)
 signal file_requested(adventurer_id: String)
+signal client_requested(quest_id: String)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -35,8 +37,6 @@ const DOOR := Vector2(397, 62)
 const COUNTER_FEET_Y := 117.0
 const COUNTER_LEFT := 560.0
 const COUNTER_RIGHT := 1250.0
-## Where townsfolk stand to hand over a slip, screen pixels.
-const VISITOR_SPOTS := [1160.0, 1060.0, 960.0]
 const BUBBLE_WIDTH := 230.0
 ## Words kept in front of a first name on a name tag.
 const TITLES := ["Sister", "Brother", "Father", "Mother", "Sir", "Dame", "Lady", "Lord", "Master", "Old"]
@@ -60,10 +60,10 @@ var _people: Dictionary = {}
 var _spot_of: Dictionary = {}
 ## Party id -> its bubble at the counter, for stamping.
 var _waiting_cards: Dictionary = {}
-var _seen_slips: Dictionary = {}
+## Quest id -> the figure of its client, waiting at the counter.
+var _clients: Dictionary = {}
 var _day: int = -1
 var _clock: float = 0.0
-var _visitor_count: int = 0
 
 
 func _init() -> void:
@@ -146,9 +146,11 @@ func show_view(view: Dictionary) -> void:
 	if new_day:
 		_nightfall()
 
-	# Who stands where: returned parties at the counter, everyone else in the hall.
+	# Who stands where: returned parties and waiting clients at the counter,
+	# everyone else in the hall.
 	var waiting: Array = view["waiting_debrief"]
-	var at_counter := _counter_places(waiting)
+	var desk: Array = view["desk"]
+	var at_counter := _counter_places(waiting, desk)
 	var in_town := {}
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer
@@ -191,8 +193,8 @@ func show_view(view: Dictionary) -> void:
 			_walk(person, target, target_scale, layer)
 	_sort_back()
 
+	_show_clients(desk, at_counter, first, view["month_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
-	_welcome_visitors(view["intake"], first)
 
 
 ## A returned party's bubble, for stamping, or null if it is not shown.
@@ -203,6 +205,15 @@ func waiting_card_for(party_id: int) -> Control:
 ## The figure of an adventurer in the hall, or null.
 func person_for(adventurer_id: String) -> Control:
 	return _people.get(adventurer_id)
+
+
+## The figure of a client waiting at the counter, or null.
+func client_for(quest_id: String) -> Control:
+	return _clients.get(quest_id)
+
+
+static func client_key(quest_id: String) -> String:
+	return "client_" + quest_id
 
 
 func _make_person(adventurer: Dictionary) -> Person:
@@ -254,23 +265,32 @@ func _hall_feet(id: String) -> Vector2:
 	return Vector2(186 + (extra * 23) % 180, 66 + floori(extra / 8.0) % 2) * S
 
 
-## Screen x of each adventurer at the counter, grouped by party.
-func _counter_places(waiting: Array) -> Dictionary:
+## Screen x of everyone at the counter. Returned parties stand together from
+## the left; waiting clients line up from the right, by the door, the first to
+## arrive nearest it. Clients are keyed by client_key(). When they cannot all
+## fit, everyone stands closer together.
+func _counter_places(waiting: Array, clients: Array = []) -> Dictionary:
 	var out := {}
-	if waiting.is_empty():
+	if waiting.is_empty() and clients.is_empty():
 		return out
 	var member_gap := 84.0
 	var party_gap := 60.0
+	var client_gap := 100.0
 	var figure_width := Figures.WIDTH * Person.NEAR
 	var total := 0.0
 	for party: Dictionary in waiting:
 		total += member_gap * ((party["member_ids"] as Array).size() - 1) + figure_width
-	total += party_gap * (waiting.size() - 1)
+	total += party_gap * maxi(0, waiting.size() - 1)
+	if not clients.is_empty():
+		total += figure_width + client_gap * (clients.size() - 1)
+		if not waiting.is_empty():
+			total += party_gap
 	var room := COUNTER_RIGHT - COUNTER_LEFT
 	if total > room:
 		var squeeze := room / total
 		member_gap *= squeeze
 		party_gap *= squeeze
+		client_gap *= squeeze
 		figure_width *= squeeze
 	var x := COUNTER_LEFT
 	for party: Dictionary in waiting:
@@ -278,6 +298,8 @@ func _counter_places(waiting: Array) -> Dictionary:
 		for i: int in range(ids.size()):
 			out[str(ids[i])] = roundf(x + figure_width / 2.0 + i * member_gap)
 		x += member_gap * (ids.size() - 1) + figure_width + party_gap
+	for i: int in range(clients.size()):
+		out[client_key(str(clients[i]["id"]))] = roundf(COUNTER_RIGHT - figure_width / 2.0 - i * client_gap)
 	return out
 
 
@@ -385,45 +407,57 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	return bubble
 
 
-# --- Townsfolk and the passing of days ----------------------------------------------
+# --- Clients and the passing of days ----------------------------------------------
 
 
-## Each slip that has just arrived is brought in by someone from town, who
-## walks up to the counter, waits a moment, and leaves.
-func _welcome_visitors(intake: Array, first: bool) -> void:
-	var fresh: Array[String] = []
-	for slip: Dictionary in intake:
-		var id := str(slip["id"])
-		if not _seen_slips.has(id):
-			_seen_slips[id] = true
-			fresh.append(id)
-	for i: int in range(fresh.size()):
-		_visitor(fresh[i], i, 0.9 if not first else 0.3)
+## Each client waiting at the front desk stands at the counter as one of the
+## townsfolk. New ones walk in from the door; ones whose quest is posted, or
+## who are turned away or give up, walk back out.
+func _show_clients(desk: Array, at_counter: Dictionary, first: bool, month_over: bool) -> void:
+	var here := {}
+	for client: Dictionary in desk:
+		here[str(client["id"])] = client
+	for id: String in _clients.keys():
+		if not here.has(id):
+			_send_out(_clients[id])
+			_clients.erase(id)
+	for id: String in here:
+		var client: Dictionary = here[id]
+		var person: Person = _clients.get(id)
+		var arriving := person == null
+		if arriving:
+			person = _make_client(id)
+			_clients[id] = person
+		person.tooltip_text = _client_tooltip(client)
+		person.disabled = month_over
+		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
+		if arriving and first:
+			person.place_at(target, Person.NEAR)
+			_front.add_child(person)
+		elif arriving:
+			_walk_in(person, target, Person.NEAR, _front)
+		elif not person.is_bound_for(target, Person.NEAR):
+			_walk(person, target, Person.NEAR, _front)
 
 
-func _visitor(slip_id: String, index: int, start_delay: float) -> void:
-	var look := Figures.look_for(slip_id)
+func _make_client(quest_id: String) -> Person:
 	var person := Person.new()
-	person.name = "Visitor_%d" % _visitor_count
-	_visitor_count += 1
-	person.setup("", Figures.TOWNSFOLK[look % Figures.TOWNSFOLK.size()], look, "")
-	person.disabled = true
-	person.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	person.name = "Client_%s" % quest_id
+	person.setup(client_key(quest_id), Figures.townsfolk_for(quest_id), Figures.look_for(quest_id), "")
 	person.show_tag = false
-	person.place_at(DOOR * S, Person.FAR)
-	person.modulate.a = 0.0
-	_front.add_child(person)
-	_front.move_child(person, 0)
-	var delay := start_delay + index * 1.1
-	var spot := Vector2(VISITOR_SPOTS[index % VISITOR_SPOTS.size()], COUNTER_FEET_Y * S)
-	var fade := person.create_tween()
-	fade.tween_interval(delay)
-	fade.tween_property(person, "modulate:a", 1.0, 0.3)
-	var walk := person.walk_to(spot, Person.NEAR, delay)
-	walk.tween_interval(1.6)
-	walk.tween_callback(func() -> void:
-		var back := person.walk_to(DOOR * S, Person.FAR)
-		back.tween_callback(func() -> void: person.fade_out()))
+	person.pressed.connect(func() -> void: client_requested.emit(quest_id))
+	return person
+
+
+func _client_tooltip(client: Dictionary) -> String:
+	var lines := PackedStringArray([str(client["client_name"]), str(client["client_about"])])
+	if client["seen"]:
+		lines.append("“%s”  ·  %s" % [client["title"], client["mood"]])
+		lines.append("Click to carry on")
+	else:
+		lines.append("Waiting to be seen")
+		lines.append("Click to see them")
+	return "\n".join(lines)
 
 
 ## A quick dusk and dawn over the hall when the day changes.

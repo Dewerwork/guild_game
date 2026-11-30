@@ -19,6 +19,7 @@ const BoardPanel := preload("res://ui/board_panel.gd")
 const TrackingPanel := preload("res://ui/tracking_panel.gd")
 const DayLogPanel := preload("res://ui/day_log_panel.gd")
 const DispatchDialog := preload("res://ui/dispatch_dialog.gd")
+const InterviewDialog := preload("res://ui/interview_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
 const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
@@ -38,6 +39,7 @@ var intake: IntakePanel
 var board: BoardPanel
 var tracking: TrackingPanel
 var day_log: DayLogPanel
+var interview_dialog: InterviewDialog
 var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
@@ -108,6 +110,7 @@ func _build() -> void:
 	hall.size = Vector2(screen.x, desk_top)
 	hall.debrief_requested.connect(_on_debrief)
 	hall.file_requested.connect(_on_open_file)
+	hall.client_requested.connect(_on_see_client)
 	add_child(hall)
 
 	board = BoardPanel.new()
@@ -130,7 +133,7 @@ func _build() -> void:
 	intake = IntakePanel.new()
 	intake.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	intake.size_flags_stretch_ratio = 1.08
-	intake.post_requested.connect(_on_post)
+	intake.see_requested.connect(_on_see_client)
 	intake.reject_requested.connect(_on_reject)
 	papers.add_child(intake)
 
@@ -149,6 +152,14 @@ func _build() -> void:
 	debug_overlay = DebugOverlay.new()
 	add_child(debug_overlay)
 
+	interview_dialog = InterviewDialog.new()
+	interview_dialog.choice_requested.connect(_on_choose)
+	interview_dialog.rating_requested.connect(_on_form_rating)
+	interview_dialog.party_requested.connect(_on_form_party)
+	interview_dialog.post_requested.connect(_on_post)
+	interview_dialog.closed.connect(refresh)
+	add_child(interview_dialog)
+
 	dispatch_dialog = DispatchDialog.new()
 	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
 	add_child(dispatch_dialog)
@@ -158,6 +169,7 @@ func _build() -> void:
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.talk_requested.connect(_on_talk)
+	file_dialog.choice_requested.connect(_on_choose)
 	file_dialog.rank_test_requested.connect(_on_rank_test)
 	file_dialog.file_closed.connect(_on_file_closed)
 	add_child(file_dialog)
@@ -203,13 +215,19 @@ func _input(event: InputEvent) -> void:
 # --- Stamped actions ---------------------------------------------------------
 
 
-func _on_post(quest_id: String, rating: String) -> void:
-	var target := intake.card_for(quest_id)
-	var result := sim.post_quest(quest_id, rating)
+## Posts the client's form. The client says goodbye and the stamp lands on
+## the form before the dialog closes.
+func _on_post(quest_id: String) -> void:
+	var result := sim.post_quest(quest_id)
 	if not result["ok"]:
+		interview_dialog.show_error(str(result["error"]))
 		_report(result)
 		return
-	_stamp_then(target, "POSTED", func() -> void: _report(result))
+	interview_dialog.show_view(result["conversation"], sim.view())
+	interview_dialog.set_stamping(true)
+	_stamp_then(interview_dialog.form_panel, "POSTED", func() -> void:
+		interview_dialog.close()
+		_report(result))
 
 
 func _on_stamp_dispatch(quest_id: String, member_ids: Array) -> void:
@@ -314,6 +332,33 @@ func _on_reject(quest_id: String) -> void:
 	_report(sim.reject_quest(quest_id))
 
 
+## Calls a client up to the desk, or goes back to one already seen.
+func _on_see_client(quest_id: String) -> void:
+	var result := sim.see_client(quest_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	interview_dialog.open_for(result["conversation"], sim.view())
+	refresh()
+
+
+func _on_form_rating(quest_id: String, rating: String) -> void:
+	_after_interview(Simulation.intake_key(quest_id), sim.set_form(quest_id, "rating", rating))
+
+
+func _on_form_party(quest_id: String, count: int) -> void:
+	_after_interview(Simulation.intake_key(quest_id), sim.set_form(quest_id, "party_size", count))
+
+
+## Shows the interview as it now stands, and the screen behind it.
+func _after_interview(key: String, result: Dictionary) -> void:
+	var shown := sim.conversation_view(key)
+	if interview_dialog.visible and not shown.is_empty():
+		interview_dialog.show_view(shown, sim.view())
+		interview_dialog.show_error("" if result["ok"] else str(result["error"]))
+	refresh()
+
+
 func _on_dispatch_requested(quest_id: String) -> void:
 	var view := sim.view()
 	for slip: Dictionary in view["board"]:
@@ -327,15 +372,31 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
+			# Pick up a chat that was left open.
+			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
+			if not chat.is_empty() and not chat["ended"]:
+				file_dialog.show_chat(chat)
 			return
 
 
 func _on_talk(adventurer_id: String) -> void:
 	var result := sim.talk(adventurer_id)
 	if result["ok"]:
-		file_dialog.show_speech(str(result["line"]), str(result["injury_line"]))
+		file_dialog.show_chat(result["conversation"])
 	else:
 		file_dialog.show_error(str(result["error"]))
+
+
+## The player says something in a conversation.
+func _on_choose(key: String, choice_id: String) -> void:
+	var result := sim.choose(key, choice_id)
+	var shown := sim.conversation_view(key)
+	if key.begins_with("adventurer:"):
+		file_dialog.show_chat(shown)
+		if not result["ok"]:
+			file_dialog.show_error(str(result["error"]))
+	else:
+		_after_interview(key, result)
 
 
 func _on_file_closed(adventurer_id: String, notes: String) -> void:

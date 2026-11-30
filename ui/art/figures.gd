@@ -531,6 +531,12 @@ static func look_for(id: String) -> int:
 	return total
 
 
+## The townsperson a client is drawn as, the same wherever they appear: at
+## the counter, on the desk's card, and in the interview.
+static func townsfolk_for(id: String) -> String:
+	return TOWNSFOLK[look_for(id) % TOWNSFOLK.size()]
+
+
 ## The figure as a small image, outline included. `pose` is "stand", "blink",
 ## "step_a", or "step_b". Classes the art does not know get the Fighter.
 static func image(figure: String, look: int, condition: String = "Healthy", pose: String = "stand") -> Image:

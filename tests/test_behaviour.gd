@@ -8,6 +8,8 @@ const RandomPlayer := preload("res://tools/random_player.gd")
 const NEVER_VISIBLE: Array[String] = [
 	"true_rank_value", "fit", "raw", "roll", "margin", "tier", "fates", "return_day", "returns", "alive",
 	"heal_days_left", "rank_gap", "coverage", "surprise",
+	"patience", "patience_start", "client_patience", "ceiling_percent", "offer_percent", "haggle_result",
+	"belief_rumour", "belief_rumour_tag", "belief_difficulty", "belief_party", "rumour_tag", "difficulty",
 ]
 
 
@@ -41,9 +43,9 @@ func test_a_ninth_stamped_action_in_one_day_is_refused() -> void:
 		{"intake.min_slips_per_day": 10, "intake.max_slips_per_day": 10})
 	var sim := Simulation.new(data, 1)
 	for i: int in range(8):
-		assert_true(sim.post_quest("q%d" % i, "D")["ok"], "stamp %d" % (i + 1))
+		assert_true(H.post(sim, "q%d" % i, "D")["ok"], "stamp %d" % (i + 1))
 	assert_eq(sim.calendar.slots_left, 0)
-	var ninth := sim.post_quest("q8", "D")
+	var ninth := H.post(sim, "q8", "D")
 	assert_false(ninth["ok"], "ninth stamp")
 	assert_eq(ninth["error"], Simulation.NO_SLOTS)
 	assert_false(sim.rank_test("a1")["ok"], "a rank test is refused too")
@@ -140,10 +142,20 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 		assert_false(adventurer.has("true_rank"), "%s: no true rank in the hall" % adventurer["name"])
 		var tested := sim.find_adventurer(str(adventurer["id"])).tested
 		assert_eq(adventurer.has("tested_rank"), tested, "%s: rank shown only once tested" % adventurer["name"])
-	for slip: Dictionary in screen["intake"] + screen["board"]:
+	for slip: Dictionary in screen["board"]:
 		var debriefed := (sim.quests[slip["id"]] as Quest).debriefed
 		assert_eq(slip.has("true_rank"), debriefed, "%s: true rank only after a debrief" % slip["title"])
 		assert_eq(slip.has("hidden_hazards"), debriefed, "%s: hazards only after a debrief" % slip["title"])
+		assert_eq(slip.has("true_party_size"), debriefed, "%s: party size only after a debrief" % slip["title"])
+	for client: Dictionary in screen["desk"]:
+		assert_eq(PackedStringArray(client.keys()).has("title"), bool(client["seen"]), "the job shows once they are seen")
+		var talk := sim.conversation_view(Simulation.intake_key(str(client["id"])))
+		_check_no_hidden_keys(talk, "conversation")
+		var form: Dictionary = talk["form"]
+		for key: String in ["true_rank", "hidden_hazards", "true_party_size"]:
+			assert_false(form.has(key), "%s: no %s on the form" % [client["client_name"], key])
+	for adventurer: Dictionary in screen["hall"]:
+		_check_no_hidden_keys(sim.conversation_view(Simulation.chat_key(str(adventurer["id"]))), "chat")
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
 			["id", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status"]))

@@ -18,8 +18,9 @@ paperwork on the desk below.
 | 2. Playable loop: the main screen, dispatch form, debrief, F3 overlay | **Done.** All 28 days can be played. |
 | 3. Files and feedback: adventurer files, missing and dead, summaries, stamp mark | **Done** |
 | 4. The look: the hall from the desk, pixel-art adventurers and townsfolk, paper and ink, fonts | **Done** |
+| 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
 
-The whole prototype is built. 91 tests pass headless.
+The whole prototype is built. 132 tests pass headless.
 
 ## What you need
 
@@ -93,32 +94,46 @@ is the desk itself, with your paperwork on it.
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **End Day** |
-| Quest board | A note for each posted quest: its tags, reward, deadline, and your rating stamped in red. Hover over a note for the whole slip. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. | Click someone to open their **File**. Click **Debrief** in a party's bubble. |
-| Intake tray | New quest slips | Pick a rating from **F** to **S**, then **Post** it. Or **Reject** it. |
+| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them. |
+| Front desk | A card for each client waiting to be seen, and their mood once you have spoken | **See client** to interview them and fill in their posting form, or **Turn away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing | **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
 The hall is alive but never tells you anything the paperwork does not.
 People breathe and blink, the fire burns, and the cat sleeps by the hearth.
-Townsfolk walk in with each morning's slips. A party you send out walks to
-the door; one coming back walks in to the counter. Ending the day brings a
-quick dusk over the hall.
+Clients walk in each morning and wait at the counter until you have dealt
+with them. A party you send out walks to the door; one coming back walks in
+to the counter. Ending the day brings a quick dusk over the hall.
 
 Buttons in red ink are stamped actions that use a time slot. Buttons in
 black ink are free.
 
-1. Each morning one or two slips arrive in the tray. Read the client's words,
-   rate the quest, and post it, or reject it for free.
+1. Each morning one or two clients come in and wait at the counter. Click one,
+   or **See client** on their card at the front desk. They tell you what they
+   want, and the basics (distance, work, deadline, what it involves, and their
+   own guess at the rank) go straight onto the posting form on the right.
+   - Ask questions if you like: how many hands it will take, whether anyone
+     has tried it, and whether there is anything else you ought to know. What
+     they say goes into the form's notes in their own words. They can be wrong.
+   - Put a **Rank** and a recommended **Party** size on the form. Rate it above
+     their estimate and they will pay more, but they argue; rate it below and
+     the price drops.
+   - Say "Let's talk about the fee." They name a figure. Push for more, or agree.
+   - Every question and every push tries their patience, shown as a mood word
+     (Patient, Restless, Losing patience). Run it out and they walk out.
+   - When the form has a rank, a party size and an agreed fee, click **Post**.
+     **Step away** leaves them waiting; **Turn away** sends them off for free.
+   - Number keys 1 to 9 pick the numbered lines, here and in a file's chat.
 2. On the board, click **Dispatch**, tick one to four adventurers, and click
    **Stamp**. The form gives no advice.
 3. When a party comes back it waits at the counter. Click **Debrief** in its
    bubble to hear what happened, what the quest's true rank was, and any
    hidden hazard.
 4. Click anyone in the hall to open their file: their likeness, past quests,
-   and your own notes. **Talk** costs nothing and may tell you something. A
-   **Rank test** costs 20 copper from the desk budget and shows their true
-   rank for good.
+   and your own notes. **Talk** costs nothing: ask how they are keeping, or
+   about their past work, which may tell you something. A **Rank test** costs
+   20 copper from the desk budget and shows their true rank for good.
 5. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
@@ -132,8 +147,8 @@ black ink are free.
    brings it back.
 
 The F3 overlay lists every adventurer's true rank, each party's fit score,
-roll, outcome, and real return day, and the true rank and hazards of every
-slip. While it is showing, the dispatch form also shows the fit of the party
+roll, outcome, and real return day, the true rank, party size, and hazards of
+every quest, and each waiting client's patience, purse, and beliefs. While it is showing, the dispatch form also shows the fit of the party
 you have ticked.
 
 ## 4. Run the tests
@@ -165,9 +180,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              14
-Tests                91
-Passing Tests        91
+Scripts              16
+Tests               132
+Passing Tests       132
 ...
 ---- All tests passed! ----
 ```
@@ -211,7 +226,7 @@ script again. No code needs changing.
 | --- | --- |
 | `calendar` | Days in the month, days per week, time slots per day |
 | `slot_costs` | Slots used by each stamped action |
-| `intake` | How many new slips arrive each morning (fewest and most) |
+| `intake` | How many new clients arrive each morning (fewest and most) |
 | `quota` | Quests to complete each week |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment, and the 5 to 95 limits |
@@ -221,6 +236,8 @@ script again. No code needs changing.
 | `injury` | Days in town to heal from Hurt and Badly hurt |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost |
+| `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
+| `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 
 **The tests do not read `data/tuning.json`.** They use their own copy of the
 brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
@@ -231,9 +248,11 @@ The other data files hold content:
 
 | File | Holds |
 | --- | --- |
-| `data/classes.json` | The ranks, the eight tags (with their on-screen label and the debrief line used when a tag was a hidden hazard), and the 12 classes |
-| `data/quests.json` | 48 quest slips, ranked F to C |
-| `data/adventurers.json` | The six placeholder adventurers and their lines, plus the lines anyone hurt may add when you talk to them |
+| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, and three rumours a client may pass on), and the 12 classes |
+| `data/quests.json` | 48 quests, ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard |
+| `data/adventurers.json` | The six placeholder adventurers: greetings, goodbyes, and stories of past work, plus the lines anyone hurt says when asked how they are |
+| `data/dialog/quest_intake.json` | The conversation at the front desk |
+| `data/dialog/adventurer_talk.json` | The chat in an adventurer's file |
 
 ## Project layout
 
@@ -241,9 +260,14 @@ The other data files hold content:
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
 data/            JSON content and tuning numbers
 sim/             The simulation: plain GDScript, no nodes or UI, testable headless
-  simulation.gd    The whole game state and every player action. The screen reads only view().
+  simulation.gd    The whole game state and every player action. The screen reads only view()
+                   and conversation_view().
+  dialog_script.gd A conversation graph from data/dialog/, and its validator
+  conversation.gd  One conversation as it happens: the transcript, choices, and patience
+  interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
+  adventurer_chat.gd  Chatting with an adventurer in the hall
   calendar.gd      Days, weeks, and time slots
-  quest.gd         One quest slip and its status
+  quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer: condition, healing, rank test, past quests
   party.gd         A group sent on a quest, with its hidden outcome
   fit.gd           The fit score
@@ -258,13 +282,15 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
 ui/              The screen, all built in code. Panels only read sim.view().
   main.tscn        The one scene: a bare Control with main.gd attached
   main.gd          Builds the screen, sends clicks to the simulation, redraws
-  hall_scene.gd    The hall seen from the desk: people, the counter, bubbles, townsfolk
+  hall_scene.gd    The hall seen from the desk: people, the counter, bubbles, clients
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
-  top_bar.gd, board_panel.gd, intake_panel.gd,
+  top_bar.gd, board_panel.gd, intake_panel.gd (the front desk),
   tracking_panel.gd, day_log_panel.gd     The other areas of the screen
   modal.gd         Base for dialogs that open over the screen
+  conversation_view.gd  A conversation on screen: lines, numbered choices, keys 1 to 9
+  interview_dialog.gd   Seeing a client: the conversation beside the posting form
   dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
-  notice_dialog.gd The dispatch form, debrief, adventurer file, and
+  notice_dialog.gd The dispatch form, debrief, adventurer file (with its chat), and
                    summaries and back-from-the-dead notices
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
@@ -279,7 +305,8 @@ ui/              The screen, all built in code. Panels only read sim.view().
                    SIL Open Font License files
 tests/           GUT tests for everything in sim/, a test that plays a month
                  through the screen's buttons, tests for the hall and its art,
-                 and tests/fixtures/tuning_brief.json
+                 and tests/fixtures/ (the brief's tuning, and a small
+                 conversation graph for the engine's tests)
 tools/           play_month.gd and the random player it uses, and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
@@ -340,32 +367,78 @@ behaviour. Each choice is listed here.
 
 **Quests and ratings**
 
-- Each morning's slips are drawn at random from the quests not seen yet, so
+- Each morning's clients are drawn at random from the quests not seen yet, so
   each quest arrives at most once a month.
 - The hidden hazard penalty applies even when a member's class happens to cover that tag.
 - Rating accuracy counts each debriefed quest once, comparing your rating with
   its true rank. It reports exact matches and ratings within one rank.
 
+**Clients at the front desk**
+
+- Talking at the desk uses no time slots. Posting uses one, as before.
+- A client's patience is drawn when they arrive, between `patience_min` and
+  `patience_max`. Each question costs `patience_cost.question`, a small push
+  for more money `haggle_small`, a big one `haggle_big`, and pushing past
+  what they can pay costs `over_ceiling` on top. Arguing a rank above their
+  own estimate costs `patience_per_rank_above` for each rank step not argued
+  before, so changing your mind back and forth is free.
+- Patience is shown only as a word: Patient from 60% of their starting
+  patience, Restless from 30%, then Losing patience. At none, they say so
+  and walk out, and the quest is lost. It counts as walked out in the summaries.
+- Each night, everyone still waiting loses `overnight_patience_loss`. Someone
+  with none left goes home overnight, which also counts as walked out. This
+  keeps a client with no deadline from waiting all month.
+- Seeing a client again picks up the same conversation.
+- What a client says about trouble, about how hard the job is, and about how
+  many hands it needs comes from what they believe, drawn once when they
+  arrive. A client knows of a real hidden hazard `rumour_true_percent` of the
+  time, and otherwise sometimes (`false_rumour_percent`) frets about trouble
+  that is not there. A client is right about the job being harder or easier
+  than they claimed `difficulty_true_percent` of the time; a client who does
+  not know sounds just like one whose estimate is right. They guess the party
+  size right `party_hint_true_percent` of the time, and are otherwise one off.
+- The choices on offer never depend on the hidden truth, only on what has
+  been said and what is on the form. Only the client's words can.
+- The client opens at the quest's `reward`, which is what they would pay at
+  their own estimate of the rank. Each rank you rate it above that multiplies
+  the price by 1.4 (`rank_price_percent`), for at most two ranks
+  (`max_rank_steps_above_claim`); each rank below divides it. Prices are
+  rounded to 5 copper.
+- A push asks for 10% (small) or 25% (big) more than their current offer. Up
+  to their hidden ceiling (10% to 40% above their opening), they meet you
+  halfway, and agree outright if halfway is within 5 copper of what you
+  asked. Past it they refuse, but edge a third of the way toward their
+  limit. At their limit, they say it is their last word. The push lines stay
+  on offer until the fee is agreed, so they never give the ceiling away.
+- Agreeing the fee settles the rank. The client pays the agreed fee, times
+  the outcome's pay multiplier.
+- The recommended party size is shown on the board and the dispatch form.
+  With the brief's tuning it has no effect on the outcome (the fit's size
+  adjustments are 0). The debrief says how many the job really needed.
+- Turning a client away is free, from the desk or in the conversation.
+
 **The screen**
 
-- Slips, the dispatch form, and a board note's hover text show "Back in about
-  N days", the trip the slip itself describes (there, the work, and back). This
-  is the same date the tracking book shows as Expected.
-- Buttons for stamped actions switch off when no time slots are left. Reject
-  and End Day stay on.
+- The posting form, the dispatch form, and a board note's hover text show
+  "Back in about N days", the trip the client described (there, the work, and
+  back). This is the same date the tracking book shows as Expected.
+- Buttons for stamped actions switch off when no time slots are left. Talking,
+  Turn away, and End Day stay on.
 - A debriefed quest that returns to the board shows what the debrief revealed:
   its true rank and any hidden hazard.
-- Every stamped action lands a stamp mark on its paper: POSTED on the slip,
+- Every stamped action lands a stamp mark on its paper: POSTED on the posting form,
   DISPATCHED on the form, DEBRIEFED on the returned party's bubble, TESTED on
   the file, and MISSING or DEAD on the tracking book row. The mark shows for
   0.7 seconds, with clicks held, before the screen moves on.
 - A file can be opened for anyone in the hall, including those waiting for a
   debrief. Someone away cannot be looked up until they are back.
 - Notes are saved when the file is closed, and before a rank test.
-- Talk draws its line from the game's seeded random number generator, like
-  everything else, so a replayed month says the same things.
-- Talk picks from greetings and hints. The goodbye lines in
-  `adventurers.json` are written but not used anywhere yet.
+- Every conversation, and each client's beliefs, draw from a random number
+  generator of their own, seeded from the month's seed and the conversation.
+  A replayed month says the same things, and talking never changes the rolls
+  that decide outcomes.
+- A chat in the hall opens with a greeting and ends with a goodbye. Each
+  story of past work is told once a month.
 - Each summary, and each back-from-the-dead notice, shows once in its own
   dialog. The month summary can be opened again from the top bar.
 
@@ -382,8 +455,12 @@ behaviour. Each choice is listed here.
   stands along the back wall.
 - A party at the counter can hide people at the tables behind it until it is
   debriefed. Its bubble lists everyone in it.
-- The townsfolk who bring in slips are only for show: one per new slip. They
-  cannot be clicked and do not touch the simulation.
+- Each client waiting at the front desk stands at the counter as one of the
+  townsfolk, to the right of any returned parties, until their quest is
+  posted or they leave. Clicking them is the same as See client. A client's
+  face comes from their quest's id, so their figure, their card on the desk,
+  and the interview all show the same person. When the counter is crowded,
+  everyone there stands closer together.
 - The art, people's breathing and blinking, and where they stand use none of
   the simulation's random numbers, so a seeded month plays out the same.
 
@@ -393,4 +470,43 @@ behaviour. Each choice is listed here.
   when it was a hidden hazard.
 - The opening line of each debrief, one per outcome tier, is in `sim/debrief.gd`.
 - `adventurers.json` has `injury_lines`: three lines for Hurt and three for
-  Badly hurt, one of which Talk adds when the adventurer is injured.
+  Badly hurt, one of which an injured adventurer says when asked how they are.
+- Each quest has a `client` with a `name` and an `about`, and may have
+  `rumours`, its client's own words about a hidden hazard.
+
+## Writing conversations
+
+Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
+its lines (`say`), applies its effects (`effects`), then follows `next` or
+waits at its `choices`. A node with neither goes back to the hub. `next` can
+also be `end:<reason>`.
+
+```json
+"hands": {
+  "say": [{"speaker": "client", "one_of": [
+    {"when": [{"party_hint": 1}], "note": true, "text": ["One good pair of hands ought to do it."]},
+    {"note": true, "text": ["Send a whole band. Four, if you've got them."]}
+  ]}]
+}
+```
+
+- A line's `text` is a string, or a list of variants to pick from. `@name` is
+  a list the game looks up (an adventurer's greetings, say), and `{name}` is
+  a value filled in (`{offer}`, `{client_name}`).
+- `one_of` says the first entry whose `when` conditions all hold.
+- `note: true` writes the line on the posting form.
+- A choice is the clerk's line: `{"id", "text", "once", "requires", "effects", "next"}`.
+  `once` hides it after it is picked.
+- Conditions and effects are one-key objects, such as `{"asked": "ask_hands"}`
+  or `{"spend_patience": "question"}`. Every graph has `asked`, `not_asked`,
+  `flag`, `not_flag`, and the effects `flag` and `spend_patience`. The rest
+  belong to the code that runs the conversation, and are listed in its
+  `SPEC`: `sim/interview.gd` for the front desk, `sim/adventurer_chat.gd` for
+  the hall.
+- A choice's `requires` and its text may use only the public names in the
+  `SPEC`. What the other person says may also use private ones, such as what
+  the client believes. This keeps hidden facts out of the choices you see.
+
+The game checks every graph when it starts, and `test_data.gd` fails on any
+problem: a missing node, an unknown name, a private condition on a choice, or
+a line that tries to carry an effect.

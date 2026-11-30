@@ -1,0 +1,32 @@
+{
+  "start": "hello",
+  "hub": "hub",
+  "on_out_of_patience": "leave",
+  "player": "you",
+  "moods": ["Calm", "Edgy", "Fed up"],
+  "nodes": {
+    "hello": {
+      "say": [{"speaker": "them", "text": ["Hi, {name}.", "Hello, {name}.", "Morning, {name}."]}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "weather", "text": "Nice weather?", "once": true, "effects": [{"spend_patience": "question"}], "next": "weather"},
+        {"id": "secret", "text": "Any secrets?", "once": true, "requires": [{"asked": "weather"}], "effects": [{"spend_patience": "question"}], "next": "secret"},
+        {"id": "count", "text": "The count is {count}.", "effects": [{"bump": 1}], "next": "counted"},
+        {"id": "bye", "text": "Bye.", "next": "bye"}
+      ]
+    },
+    "weather": {"say": [{"speaker": "them", "text": "Lovely.", "note": true}]},
+    "secret": {
+      "say": [{"speaker": "them", "one_of": [
+        {"when": [{"knows": true}], "text": "@secrets", "note": true},
+        {"text": "Nothing."}
+      ]}]
+    },
+    "counted": {"say": [{"speaker": "them", "text": "Now it is {count}."}], "effects": [{"flag": "counted"}]},
+    "aside": {"say": [{"speaker": "them", "text": "By the way."}]},
+    "bye": {"say": [{"speaker": "them", "text": "Bye, then."}], "next": "end:goodbye"},
+    "leave": {"say": [{"speaker": "them", "text": "I'm off."}], "next": "end:walked_out"}
+  }
+}

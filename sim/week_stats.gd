@@ -9,6 +9,8 @@ var expired: int = 0
 var injuries: int = 0
 var deaths: int = 0
 var complaints: int = 0
+## Clients who left the desk before their quest was posted: out of patience, or tired of waiting.
+var walked_out: int = 0
 var earnings: int = 0
 var spending: int = 0
 
@@ -28,6 +30,7 @@ func to_dict(quota: int) -> Dictionary:
 		"injuries": injuries,
 		"deaths": deaths,
 		"complaints": complaints,
+		"walked_out": walked_out,
 		"desk_earnings": earnings,
 		"desk_spending": spending,
 	}

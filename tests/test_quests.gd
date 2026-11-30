@@ -18,35 +18,37 @@ func test_one_or_two_slips_arrive_each_morning() -> void:
 func test_posting_costs_a_slot_and_rejecting_is_free() -> void:
 	var data := H.custom_data([H.quest("q1"), H.quest("q2")], [], {"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2})
 	var sim := Simulation.new(data, 1)
-	assert_true(sim.post_quest("q1", "E")["ok"])
+	assert_true(H.post(sim, "q1", "E")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
 	assert_eq(sim.view()["board"][0]["rating"], "E", "the board shows the player's own rating")
 	assert_true(sim.reject_quest("q2")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
 	assert_eq((sim.quests["q2"] as Quest).status, Quest.Status.REJECTED)
-	assert_eq(sim.view()["intake"].size(), 0)
+	assert_eq(sim.view()["desk"].size(), 0)
 
 
 func test_a_rating_must_be_a_rank_letter() -> void:
 	var sim := H.single_quest_sim({}, [])
-	assert_false(sim.post_quest("q1", "Z")["ok"])
+	sim.see_client("q1")
+	assert_false(sim.set_form("q1", "rating", "Z")["ok"])
+	assert_false(sim.post_quest("q1")["ok"], "the form has no rank")
 	assert_eq(sim.calendar.slots_left, 8)
 
 
 func test_a_slip_left_in_the_tray_expires_on_its_deadline() -> void:
 	var sim := H.single_quest_sim({"deadline_days": 2}, [])
-	assert_eq(sim.view()["intake"][0]["deadline_day"], 3)
+	assert_eq((sim.quests["q1"] as Quest).deadline_day(), 3)
 	H.end_days_until(sim, 3)
-	assert_eq(sim.view()["intake"].size(), 1, "still there on its deadline day")
+	assert_eq(sim.view()["desk"].size(), 1, "still there on its deadline day")
 	sim.end_day()
-	assert_eq(sim.view()["intake"].size(), 0, "gone the morning after")
+	assert_eq(sim.view()["desk"].size(), 0, "gone the morning after")
 	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)
 	assert_eq(sim.week_summary(1)["expired"], 1)
 
 
 func test_a_posted_quest_expires_on_its_deadline() -> void:
 	var sim := H.single_quest_sim({"deadline_days": 2}, [])
-	sim.post_quest("q1", "D")
+	H.post(sim, "q1", "D")
 	H.end_days_until(sim, 4)
 	assert_eq(sim.view()["board"].size(), 0)
 	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)

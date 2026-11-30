@@ -57,7 +57,7 @@ func _init() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 7)
 	column.add_child(_grid)
-	_empty = UiKit.wrapped("Nothing is posted.\nRate a slip in the tray and post it.", UiKit.INK)
+	_empty = UiKit.wrapped("Nothing is posted.\nSee a client at the front desk and post their quest.", UiKit.INK)
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var card := UiKit.paper(10)
 	card.add_child(_empty)
@@ -94,6 +94,7 @@ func _note(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control:
 	var facts := UiKit.slip_facts(slip, int(view["day"]))
 	var tip := PackedStringArray([str(slip["title"]), "Your rating: %s" % slip["rating"]])
 	tip.append_array(PackedStringArray(facts))
+	tip.append_array(PackedStringArray(UiKit.note_lines(slip["notes"])))
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		tip.append(truth)

@@ -360,14 +360,58 @@ static func rank_text(adventurer: Dictionary) -> String:
 	return out
 
 
-## The facts printed on a quest slip, one line each.
+## A client's mood word in a colour that shows how close they are to leaving:
+## faint ink when patient, amber when restless, red when about to go.
+static func mood_color(mood: String, on_paper: bool = true) -> Color:
+	match mood:
+		"Restless":
+			return INK_WARN if on_paper else WARN
+		"Losing patience":
+			return INK_DANGER if on_paper else DANGER
+	return INK_FAINT if on_paper else TEXT_FAINT
+
+
+## One small square button in thin ink, for picking a rank or a number on a
+## form. The chosen one is dark ink with an amber letter. It never toggles
+## itself: forms are redrawn from the simulation after every click.
+static func rank_box(target: Button, chosen: bool) -> void:
+	target.custom_minimum_size = Vector2(26, 0)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := style(Color(1, 1, 1, 0.3), Color(INK, 0.6), 0)
+		if chosen:
+			box = style(INK, WARN, 0)
+			box.set_border_width_all(2)
+		elif state == "hover" or state == "hover_pressed" or state == "pressed":
+			box.bg_color = Color(INK, 0.12)
+		elif state == "disabled":
+			box.border_color = Color(INK, 0.25)
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		box.content_margin_top = 1
+		box.content_margin_bottom = 2
+		target.add_theme_stylebox_override(state, box)
+	var ink := WARN if chosen else INK
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		target.add_theme_color_override(state, ink)
+	target.add_theme_color_override("font_disabled_color", WARN if chosen else Color(INK, 0.35))
+
+
+## The facts printed on a posted quest slip, one line each.
 static func slip_facts(slip: Dictionary, today: int) -> Array[String]:
 	var lines: Array[String] = []
-	lines.append("Claimed rank %s  ·  Party of %d  ·  %s each way  ·  %s of work" % [
-		slip["claimed_rank"], slip["party_size"], days(int(slip["distance_days"])), days(int(slip["work_days"]))])
-	lines.append("Tags: %s" % ", ".join(PackedStringArray(slip["visible_tags"])))
-	lines.append("Reward %d copper  ·  %s  ·  Back in about %s" % [
+	lines.append("For %s  ·  Party of %d recommended  ·  %s each way  ·  %s of work" % [
+		slip["client_name"], slip["recommended_party_size"], days(int(slip["distance_days"])), days(int(slip["work_days"]))])
+	lines.append("Client's estimate %s  ·  Tags: %s" % [slip["claimed_rank"], ", ".join(PackedStringArray(slip["visible_tags"]))])
+	lines.append("Fee %d copper  ·  %s  ·  Back in about %s" % [
 		slip["reward"], deadline_text(slip, today), days(int(slip["trip_days"]))])
+	return lines
+
+
+## What the clerk wrote down from the client's own words, one line each.
+static func note_lines(notes: Array) -> Array[String]:
+	var lines: Array[String] = []
+	for note: Variant in notes:
+		lines.append("Noted: “%s”" % note)
 	return lines
 
 
@@ -389,4 +433,4 @@ static func known_truth(slip: Dictionary) -> String:
 	var hazard_text := "no hidden hazard"
 	if not hazards.is_empty():
 		hazard_text = "hidden hazard: %s" % ", ".join(PackedStringArray(hazards))
-	return "From the debrief: really %s-rank, %s." % [slip["true_rank"], hazard_text]
+	return "From the debrief: really %s-rank, %s, a job for %d." % [slip["true_rank"], hazard_text, slip["true_party_size"]]

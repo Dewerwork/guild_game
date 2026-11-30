@@ -29,6 +29,10 @@ var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
 var history: Array[Dictionary] = []
 var notes: String = ""
+## Indexes into hints of the stories they have told you this month.
+var heard_hints: Array[int] = []
+## How many chats you have started with them, to seed each one differently.
+var chats: int = 0
 
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
@@ -91,4 +95,6 @@ func snapshot() -> Dictionary:
 		"returned_day": returned_day,
 		"history": history.duplicate(true),
 		"notes": notes,
+		"heard_hints": heard_hints.duplicate(),
+		"chats": chats,
 	}

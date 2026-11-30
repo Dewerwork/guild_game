@@ -15,8 +15,8 @@ const MONTH_OVER := "The month is over."
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
-	"post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
-	"mark_missing", "mark_dead", "end_day", "talk", "set_notes",
+	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
+	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 ]
 
 var data: GameData
@@ -40,6 +40,9 @@ var day_log: Array[String] = []
 ## and back-from-the-dead notices. Read them with take_notices().
 var notices: Array[Dictionary] = []
 var month_over: bool = false
+## Conversation key -> Conversation: "intake:<quest id>" for each client at the
+## front desk, "adventurer:<id>" for chats in the hall.
+var conversations: Dictionary = {}
 ## Every action called, in order, for replaying.
 var action_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
@@ -68,37 +71,95 @@ func _init(game_data: GameData, new_seed: int) -> void:
 # --- Player actions -------------------------------------------------------
 
 
-## Rates a slip in the intake tray and posts it to the board. Stamped.
-func post_quest(quest_id: String, rating: String) -> Dictionary:
-	_record("post_quest", [quest_id, rating])
+## Calls a waiting client up to the desk and hears their pitch, which puts
+## the basics on the posting form. Free. Seeing them again picks up where
+## the conversation left off.
+func see_client(quest_id: String) -> Dictionary:
+	_record("see_client", [quest_id])
 	if month_over:
 		return _refuse(MONTH_OVER)
 	if not intake.has(quest_id):
-		return _refuse("That slip is not in the intake tray.")
-	if not data.ranks.has(rating):
-		return _refuse("Rate the quest from %s to %s." % [data.ranks[0], data.ranks[data.ranks.size() - 1]])
+		return _refuse("That client is not waiting at the desk.")
+	var key := intake_key(quest_id)
+	var conversation: Conversation = conversations[key]
+	conversation.start(_context_for(key))
+	return _done({"conversation": conversation_view(key)})
+
+
+## Writes the clerk's own judgement on the posting form. Free.
+## field "rating" takes a rank letter; the client reacts, and arguing a rank
+## above their own estimate tries their patience. It is fixed once the fee is
+## agreed. field "party_size" takes the recommended number of adventurers.
+func set_form(quest_id: String, field: String, value: Variant) -> Dictionary:
+	_record("set_form", [quest_id, field, value])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var key := intake_key(quest_id)
+	if not intake.has(quest_id) or not (conversations[key] as Conversation).is_open():
+		return _refuse("See the client before filling in their form.")
+	var quest: Quest = quests[quest_id]
+	match field:
+		"rating":
+			var letter := str(value)
+			if not data.ranks.has(letter):
+				return _refuse("Rate the quest from %s to %s." % [data.ranks[0], data.ranks[data.ranks.size() - 1]])
+			if quest.agreed_reward > 0:
+				return _refuse("The fee is agreed, so the rank is settled.")
+			if data.rank_value(letter) != quest.player_rating:
+				(_context_for(key) as Interview).set_rating(data.rank_value(letter))
+				_settle_interview(quest)
+		"party_size":
+			var count := int(value)
+			var min_size := tuning.get_int("party.min_size")
+			var max_size := tuning.get_int("party.max_size")
+			if count < min_size or count > max_size:
+				return _refuse("A party needs %d to %d adventurers." % [min_size, max_size])
+			quest.recommended_party_size = count
+		_:
+			return _refuse("The form has no %s." % field)
+	return _done({"conversation": conversation_view(key)})
+
+
+## Posts a client's quest to the board with the form as it stands. Stamped.
+## The form needs a rank, a recommended party size, and a fee shaken on.
+func post_quest(quest_id: String) -> Dictionary:
+	_record("post_quest", [quest_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	if not intake.has(quest_id):
+		return _refuse("That client is not waiting at the desk.")
+	var quest: Quest = quests[quest_id]
+	var missing: Array[String] = []
+	if quest.player_rating == 0:
+		missing.append("a rank")
+	if quest.recommended_party_size == 0:
+		missing.append("a party size")
+	if quest.agreed_reward == 0:
+		missing.append("an agreed fee")
+	if not missing.is_empty():
+		return _refuse("The form still needs %s." % _join_names(missing))
 	if not _stamp("post_quest"):
 		return _refuse(NO_SLOTS)
-	var quest: Quest = quests[quest_id]
-	quest.player_rating = data.rank_value(rating)
 	quest.status = Quest.Status.POSTED
 	intake.erase(quest_id)
 	board.append(quest_id)
-	_log("Posted \"%s\" to the board, rated %s." % [quest.title, rating])
-	return _done()
+	var key := intake_key(quest_id)
+	(conversations[key] as Conversation).interject("posted", _context_for(key))
+	_log("Posted \"%s\" to the board, rated %s, for a fee of %d copper." % [
+		quest.title, data.rank_letter(quest.player_rating), quest.agreed_reward])
+	return _done({"conversation": conversation_view(key)})
 
 
-## Throws a slip away. Free.
+## Turns a waiting client away without hearing any more. Free. Saying so in
+## the conversation does the same.
 func reject_quest(quest_id: String) -> Dictionary:
 	_record("reject_quest", [quest_id])
 	if month_over:
 		return _refuse(MONTH_OVER)
 	if not intake.has(quest_id):
-		return _refuse("That slip is not in the intake tray.")
-	var quest: Quest = quests[quest_id]
-	quest.status = Quest.Status.REJECTED
-	intake.erase(quest_id)
-	_log("Rejected the slip for \"%s\"." % quest.title)
+		return _refuse("That client is not waiting at the desk.")
+	(conversations[intake_key(quest_id)] as Conversation).finish("turned_away")
+	_settle_interview(quests[quest_id])
 	return _done()
 
 
@@ -163,7 +224,7 @@ func debrief(party_id: int) -> Dictionary:
 	if party.quest_settled:
 		outcome["result"] = "written_off"
 	elif completed and not late:
-		var payment := Money.client_payment(quest.reward, party.tier)
+		var payment := Money.client_payment(quest.agreed_reward, party.tier)
 		var fee := Money.guild_fee(payment, tuning)
 		var commission := tuning.get_int("money.commission_per_quest")
 		money.earn(fee)
@@ -241,8 +302,8 @@ func rank_test(adventurer_id: String) -> Dictionary:
 	return _done({"rank": letter})
 
 
-## Chats with an adventurer in the hall. Free. Returns a random greeting or
-## hint line, plus a line about their injury if they are hurt.
+## Starts a chat with an adventurer in the hall, ending any chat already
+## open with them. Free. Returns the conversation's view.
 func talk(adventurer_id: String) -> Dictionary:
 	_record("talk", [adventurer_id])
 	if month_over:
@@ -250,22 +311,31 @@ func talk(adventurer_id: String) -> Dictionary:
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in the hall can talk.")
-	var lines: Array[String] = []
-	lines.append_array(adventurer.greetings)
-	lines.append_array(adventurer.hints)
-	var line := ""
-	if not lines.is_empty():
-		line = lines[rng.randi_range(0, lines.size() - 1)]
-	var injury_line := ""
-	var injury_key := ""
-	if adventurer.condition == Adventurer.Condition.HURT:
-		injury_key = "hurt"
-	elif adventurer.condition == Adventurer.Condition.BADLY_HURT:
-		injury_key = "badly_hurt"
-	var injury_pool: Array = data.injury_lines.get(injury_key, [])
-	if not injury_pool.is_empty():
-		injury_line = str(injury_pool[rng.randi_range(0, injury_pool.size() - 1)])
-	return _done({"line": line, "injury_line": injury_line})
+	adventurer.chats += 1
+	var key := chat_key(adventurer_id)
+	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
+	conversations[key] = chat
+	chat.start(_chat_context(adventurer, chat))
+	return _done({"conversation": conversation_view(key)})
+
+
+## Says one of the choices on offer in a conversation. Free.
+## key is "adventurer:<id>" or "intake:<quest id>".
+func choose(key: String, choice_id: String) -> Dictionary:
+	_record("choose", [key, choice_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null or not conversation.is_open():
+		return _refuse("That conversation is over.")
+	var ctx := _context_for(key)
+	if ctx == null:
+		return _refuse("Nobody is there to talk to.")
+	if not conversation.choose(choice_id, ctx):
+		return _refuse("That is not something you can say now.")
+	if ctx is Interview:
+		_settle_interview((ctx as Interview).quest)
+	return _done({"conversation": conversation_view(key)})
 
 
 ## Saves the player's notes in an adventurer's file. Free. Notes last for the session.
@@ -355,10 +425,12 @@ func end_day() -> Dictionary:
 ## Replays one entry from action_log.
 func apply_action(action: Dictionary) -> Dictionary:
 	var action_name := str(action.get("action", ""))
+	var args: Array = action.get("args", [])
 	if not ACTIONS.has(action_name):
-		push_error("Unknown action: %s" % action_name)
-		return _refuse("Unknown action.")
-	return callv(action_name, action.get("args", []))
+		return _refuse("Unknown action: %s." % action_name)
+	if get_method_argument_count(action_name) != args.size():
+		return _refuse("%s takes %d arguments, not %d." % [action_name, get_method_argument_count(action_name), args.size()])
+	return callv(action_name, args)
 
 
 ## Returns and clears the notices the screen has not shown yet.
@@ -376,6 +448,14 @@ func find_adventurer(adventurer_id: String) -> Adventurer:
 		if adventurer.id == adventurer_id:
 			return adventurer
 	return null
+
+
+static func chat_key(adventurer_id: String) -> String:
+	return "adventurer:" + adventurer_id
+
+
+static func intake_key(quest_id: String) -> String:
+	return "intake:" + quest_id
 
 
 func find_party(party_id: int) -> Party:
@@ -396,9 +476,9 @@ func view() -> Dictionary:
 	for adventurer: Adventurer in adventurers:
 		if adventurer.is_in_town():
 			hall.append(adventurer_view(adventurer))
-	var intake_view: Array[Dictionary] = []
+	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
-		intake_view.append(quest_view(quests[quest_id]))
+		desk.append(client_view(quests[quest_id]))
 	var board_view: Array[Dictionary] = []
 	for quest_id: String in board:
 		board_view.append(quest_view(quests[quest_id]))
@@ -440,7 +520,7 @@ func view() -> Dictionary:
 		"party_min": tuning.get_int("party.min_size"),
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
-		"intake": intake_view,
+		"desk": desk,
 		"board": board_view,
 		"tracking": tracking,
 		"waiting_debrief": waiting,
@@ -466,6 +546,85 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	return out
 
 
+## What a conversation shows: who said what, and what the player may say
+## next. Holds no patience number. Empty if there is no such conversation.
+func conversation_view(key: String) -> Dictionary:
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null:
+		return {}
+	var ctx := _context_for(key)
+	var choices: Array[Dictionary] = []
+	if ctx != null:
+		choices = conversation.choices(ctx)
+	var out := {
+		"key": key,
+		"player": conversation.graph.player,
+		"transcript": conversation.transcript.duplicate(true),
+		"choices": choices,
+		"ended": conversation.ended or ctx == null,
+		"end_reason": conversation.end_reason,
+		"mood": _mood(conversation),
+	}
+	if key.begins_with("intake:"):
+		out["form"] = form_view(quests[key.trim_prefix("intake:")])
+	return out
+
+
+## A client waiting at the front desk. Until they have been seen, only who they are.
+func client_view(quest: Quest) -> Dictionary:
+	var conversation: Conversation = conversations[intake_key(quest.id)]
+	var out := {
+		"id": quest.id,
+		"client_name": quest.client_name,
+		"client_about": quest.client_about,
+		"seen": conversation.started,
+	}
+	if conversation.started:
+		out["title"] = quest.title
+		out["mood"] = _mood(conversation)
+	return out
+
+
+## The posting form as the clerk has filled it in. Once the client has given
+## their pitch it shows the basics they gave. The offer shows once the fee is
+## being talked about.
+func form_view(quest: Quest) -> Dictionary:
+	var out := {
+		"id": quest.id,
+		"client_name": quest.client_name,
+		"client_about": quest.client_about,
+		"open": quest.form_open,
+		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
+		"party_size": quest.recommended_party_size,
+		"fee_open": quest.fee_open,
+		"agreed_reward": quest.agreed_reward,
+		"rating_locked": quest.agreed_reward > 0,
+		"notes": quest.notes.duplicate(),
+		"complete": quest.player_rating > 0 and quest.recommended_party_size > 0 and quest.agreed_reward > 0,
+	}
+	if quest.form_open:
+		var deadline: Variant = null
+		if quest.has_deadline():
+			deadline = quest.deadline_day()
+		var tag_labels: Array[String] = []
+		for tag: String in quest.visible_tags:
+			tag_labels.append(data.tag_label(tag))
+		out.merge({
+			"title": quest.title,
+			"client_text": quest.client_text,
+			"claimed_rank": data.rank_letter(quest.claimed_rank),
+			"visible_tags": tag_labels,
+			"distance_days": quest.distance_days,
+			"work_days": quest.work_days,
+			"deadline_day": deadline,
+			"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
+		})
+	if quest.fee_open and quest.agreed_reward == 0:
+		out["offer"] = Interview.new(data, quest, conversations[intake_key(quest.id)]).offer()
+	return out
+
+
+
 ## What a slip shows. The true rank and hidden hazards appear only after a debrief.
 func quest_view(quest: Quest) -> Dictionary:
 	var deadline: Variant = null
@@ -480,10 +639,12 @@ func quest_view(quest: Quest) -> Dictionary:
 		"client_text": quest.client_text,
 		"claimed_rank": data.rank_letter(quest.claimed_rank),
 		"visible_tags": tag_labels,
-		"party_size": quest.party_size,
+		"client_name": quest.client_name,
+		"recommended_party_size": quest.recommended_party_size,
 		"distance_days": quest.distance_days,
 		"work_days": quest.work_days,
-		"reward": quest.reward,
+		"reward": quest.agreed_reward,
+		"notes": quest.notes.duplicate(),
 		"deadline_day": deadline,
 		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
 		"attempts": quest.attempts,
@@ -492,6 +653,7 @@ func quest_view(quest: Quest) -> Dictionary:
 	}
 	if quest.debriefed:
 		out["true_rank"] = data.rank_letter(quest.true_rank)
+		out["true_party_size"] = quest.party_size
 		var hazard_labels: Array[String] = []
 		for hazard: String in quest.hidden_hazards:
 			hazard_labels.append(data.tag_label(hazard))
@@ -592,6 +754,8 @@ func debug_view() -> Dictionary:
 			"true_rank": data.rank_letter(quest.true_rank),
 			"hidden_hazards": hazard_labels,
 			"in_tray": intake.has(quest_id),
+			"party_size": quest.party_size,
+			"client": _client_debug(quest),
 		})
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows}
 
@@ -638,6 +802,7 @@ func snapshot() -> Dictionary:
 		"weeks": week_rows,
 		"log": day_log.duplicate(),
 		"notices": notices.duplicate(true),
+		"conversations": _conversation_snapshots(),
 	}
 
 
@@ -647,6 +812,7 @@ func snapshot() -> Dictionary:
 func _run_morning() -> void:
 	_arrive_parties()
 	_heal_injuries()
+	_tire_clients()
 	_receive_slips()
 	_expire_quests()
 
@@ -706,9 +872,12 @@ func _receive_slips() -> void:
 		var quest_id := quest_pool[index]
 		quest_pool.remove_at(index)
 		var quest := Quest.from_def(data.quest_def(quest_id), data, calendar.day)
+		var key := intake_key(quest_id)
+		Interview.draw_client(quest, data, "%d|quest:%s" % [rng_seed, quest_id])
 		quests[quest_id] = quest
+		conversations[key] = Conversation.new(data.dialogs["quest_intake"], key, "%d|%s" % [rng_seed, key], quest.client_patience)
 		intake.append(quest_id)
-		_log("A new slip arrived: \"%s\"." % quest.title)
+		_log("%s, %s, came in and is waiting at the desk." % [quest.client_name, quest.client_about])
 
 
 func _expire_quests() -> void:
@@ -716,11 +885,31 @@ func _expire_quests() -> void:
 		var quest: Quest = quests[quest_id]
 		if not quest.is_past_deadline(calendar.day):
 			continue
+		if intake.has(quest_id):
+			(conversations[intake_key(quest_id)] as Conversation).finish("expired")
 		intake.erase(quest_id)
 		board.erase(quest_id)
 		quest.status = Quest.Status.EXPIRED
 		_current_week().expired += 1
 		_log("\"%s\" passed its deadline and expired." % quest.title)
+
+
+## Each night, everyone still waiting at the desk grows a little less patient.
+## Anyone with none left goes home and does not come back.
+func _tire_clients() -> void:
+	var loss := tuning.get_int("interview.overnight_patience_loss")
+	for quest_id: String in intake.duplicate():
+		var conversation: Conversation = conversations[intake_key(quest_id)]
+		conversation.spend_patience(loss)
+		if conversation.patience > 0:
+			continue
+		var quest: Quest = quests[quest_id]
+		conversation.finish("walked_out")
+		quest.status = Quest.Status.WALKED_OUT
+		intake.erase(quest_id)
+		_current_week().walked_out += 1
+		_log("%s got tired of waiting and went home. \"%s\" will not be posted." % [quest.client_name, quest.title])
+
 
 
 ## At the end of each day, every party more than the allowed days overdue and
@@ -738,6 +927,73 @@ func _count_complaints() -> void:
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+## The context that runs a conversation, or null if its subject has gone.
+func _context_for(key: String) -> Object:
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null:
+		return null
+	if key.begins_with("adventurer:"):
+		var adventurer := find_adventurer(key.trim_prefix("adventurer:"))
+		if adventurer == null or not adventurer.is_in_town():
+			return null
+		return _chat_context(adventurer, conversation)
+	if key.begins_with("intake:"):
+		var quest: Quest = quests.get(key.trim_prefix("intake:"))
+		if quest == null:
+			return null
+		return Interview.new(data, quest, conversation)
+	return null
+
+
+## After anything said at the desk: if the client has walked out or been
+## turned away, their quest leaves the desk for good.
+func _settle_interview(quest: Quest) -> void:
+	var conversation: Conversation = conversations[intake_key(quest.id)]
+	if not conversation.ended or not intake.has(quest.id):
+		return
+	match conversation.end_reason:
+		"walked_out":
+			quest.status = Quest.Status.WALKED_OUT
+			intake.erase(quest.id)
+			_current_week().walked_out += 1
+			_log("%s lost patience and walked out. \"%s\" will not be posted." % [quest.client_name, quest.title])
+		"turned_away":
+			quest.status = Quest.Status.REJECTED
+			intake.erase(quest.id)
+			_log("Turned away %s and their \"%s\"." % [quest.client_name, quest.title])
+
+
+func _mood(conversation: Conversation) -> String:
+	return conversation.mood(tuning.get_int("interview.mood_restless_percent"), tuning.get_int("interview.mood_losing_percent"))
+
+
+func _client_debug(quest: Quest) -> Dictionary:
+	var conversation: Conversation = conversations.get(intake_key(quest.id))
+	return {
+		"patience": conversation.patience if conversation != null else 0,
+		"patience_start": quest.client_patience,
+		"ceiling_percent": quest.ceiling_percent,
+		"offer_percent": quest.offer_percent,
+		"rumour_tag": quest.belief_rumour_tag,
+		"difficulty": quest.belief_difficulty,
+		"party": quest.belief_party,
+	}
+
+
+
+func _chat_context(adventurer: Adventurer, chat: Conversation) -> AdventurerChat:
+	return AdventurerChat.new(adventurer, data, chat)
+
+
+func _conversation_snapshots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var keys := conversations.keys()
+	keys.sort()
+	for key: Variant in keys:
+		out.append((conversations[key] as Conversation).snapshot())
+	return out
 
 
 func _resolve_party(quest: Quest, members: Array[Adventurer]) -> Party:

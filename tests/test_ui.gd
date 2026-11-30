@@ -53,10 +53,32 @@ func _press_end_day() -> Array[String]:
 	return _dismiss_notices()
 
 
+func _interview_over(quest_id: String) -> bool:
+	return bool(main.sim.conversation_view(Simulation.intake_key(quest_id))["ended"])
+
+
+## Sees a client and fills in their form through the dialog's buttons: rated
+## at their own estimate, a party of one, their first offer taken. Returns
+## false if they walked out on the way.
+func _fill_form(quest_id: String, party_size: int = 1) -> bool:
+	var dialog := main.interview_dialog
+	_press("SeeClient_%s" % quest_id)
+	assert_true(dialog.visible, "the interview opens")
+	var form: Dictionary = main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]
+	_press("FormRank_%s" % form["claimed_rank"], dialog)
+	_press("FormParty_%d" % party_size, dialog)
+	if _find("Choice_talk_fee", dialog) != null:
+		_press("Choice_talk_fee", dialog)
+	if not _interview_over(quest_id) and _find("Choice_accept_fee", dialog) != null:
+		_press("Choice_accept_fee", dialog)
+	return not _interview_over(quest_id)
+
+
 func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var counts := {"posts": 0, "rejects": 0, "dispatches": 0, "debriefs": 0, "files": 0, "tests": 0, "marks": 0}
+	var counts := {"posts": 0, "rejects": 0, "questions": 0, "walk_outs": 0, "dispatches": 0, "debriefs": 0,
+		"files": 0, "tests": 0, "marks": 0}
 	var notices: Array[String] = []
 	var days := 0
 	while not main.sim.month_over and days < 40:
@@ -78,6 +100,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("File_%s" % adventurer_id)
 			assert_true(main.file_dialog.visible, "the file opens")
 			_press("Talk", main.file_dialog)
+			_press("Choice_how_are_you", main.file_dialog)
+			_press("Choice_goodbye", main.file_dialog)
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
 			if rng.randf() < 0.3 and _enabled(_find("RankTest", main.file_dialog)):
 				_press("RankTest", main.file_dialog)
@@ -85,19 +109,34 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("CloseFile", main.file_dialog)
 			counts["files"] += 1
 
-		# Rate and post each slip, or reject it.
-		for slip: Dictionary in main.sim.view()["intake"]:
-			var quest_id := str(slip["id"])
+		# See each client, ask a question now and then, fill in the form and
+		# post it. Or turn them away.
+		for client: Dictionary in main.sim.view()["desk"]:
+			var quest_id := str(client["id"])
 			if rng.randf() < 0.2:
 				_press("Reject_%s" % quest_id)
 				counts["rejects"] += 1
 				continue
-			assert_true(_find("Post_%s" % quest_id).disabled, "Post waits for a rating")
-			var rating: String = ["F", "E", "D", "C"][rng.randi_range(0, 3)]
-			_find("Rate_%s_%s" % [quest_id, rating]).button_pressed = true
-			if not _enabled(_find("Post_%s" % quest_id)):
+			_press("SeeClient_%s" % quest_id)
+			var dialog := main.interview_dialog
+			assert_true(_find("PostForm", dialog).disabled, "Post waits for the form")
+			for question: String in ["ask_hands", "ask_tried", "ask_else"]:
+				if rng.randf() < 0.3 and _find("Choice_" + question, dialog) != null and not _interview_over(quest_id):
+					_press("Choice_" + question, dialog)
+					counts["questions"] += 1
+			if _interview_over(quest_id):
+				_press("CloseInterview", dialog)
+				counts["walk_outs"] += 1
+				continue
+			if not _fill_form(quest_id, rng.randi_range(1, 3)):
+				_press("CloseInterview", dialog)
+				counts["walk_outs"] += 1
+				continue
+			if not _enabled(_find("PostForm", dialog)):
+				_press("StepAway", dialog)
 				break
-			_press("Post_%s" % quest_id)
+			_press("PostForm", dialog)
+			assert_false(dialog.visible, "the dialog closes once posted")
 			counts["posts"] += 1
 
 		# Mark long-overdue parties missing, then dead.
@@ -142,7 +181,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	_press("MonthSummary")
 	assert_true(main.notice_dialog.visible, "the month summary can be opened again")
 	_dismiss_notices()
-	for key: String in ["posts", "dispatches", "debriefs", "files"]:
+	for key: String in ["posts", "dispatches", "debriefs", "files", "questions"]:
 		assert_gt(int(counts[key]), 3, key)
 	assert_gt(int(counts["rejects"]), 0, "rejects")
 	assert_gt(int(counts["tests"]), 0, "rank tests")
@@ -153,10 +192,13 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 	_press("File_a03")
 	var file := main.file_dialog
 	assert_true(file.visible)
-	assert_false((file.find_child("Speech", true, false) as Label).is_visible_in_tree(), "no speech before talking")
+	assert_false(file.chat.is_visible_in_tree(), "no chat before talking")
 	_press("Talk", file)
-	var speech := (file.find_child("Speech", true, false) as Label).text
-	assert_ne(speech, "", "Talk shows a line")
+	assert_true(file.chat.is_visible_in_tree(), "Talk opens the chat")
+	assert_eq(file.chat.line_texts().size(), 1, "a greeting")
+	assert_false(_find("Talk", file).is_visible_in_tree(), "Talk waits while the chat is open")
+	_press("Choice_past_work", file)
+	assert_eq(file.chat.line_texts().size(), 3, "the question and a story")
 	assert_eq(main.sim.calendar.slots_left, 8, "talking is free")
 
 	(file.find_child("Notes", true, false) as TextEdit).text = "Brags about griffins."
@@ -175,6 +217,81 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 		sheet_text.append((label as Label).text)
 	assert_has(sheet_text, "Tested rank: F", "the file now shows the tested rank")
 	assert_eq((file.find_child("Notes", true, false) as TextEdit).text, "Brags about griffins.", "notes survive the test")
+
+
+func test_number_keys_pick_choices_in_a_chat() -> void:
+	_press("File_a01")
+	var file := main.file_dialog
+	_press("Talk", file)
+	var choices: Array = main.sim.conversation_view("adventurer:a01")["choices"]
+	assert_eq(str(choices[choices.size() - 1]["id"]), "goodbye", "goodbye is last")
+	var key := InputEventKey.new()
+	key.keycode = (KEY_1 + choices.size() - 1) as Key
+	key.pressed = true
+	get_viewport().push_input(key)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release)
+	assert_true(main.sim.conversation_view("adventurer:a01")["ended"], "the last number said goodbye")
+	assert_true(_find("Talk", file).is_visible_in_tree(), "Talk is back for another chat")
+	_press("CloseFile", file)
+
+
+func test_the_form_fills_in_as_the_client_talks() -> void:
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	var dialog := main.interview_dialog
+	_press("SeeClient_%s" % quest_id)
+	assert_eq(dialog.conversation.line_texts().size(), 3, "the opener, the pitch and the logistics")
+	var form_text := _texts(dialog.form_panel)
+	var title := str(main.sim.quests[quest_id].title)
+	assert_has(form_text, title, "the title is on the form")
+	assert_has(form_text, "Fee: not yet discussed")
+	_press("Choice_talk_fee", dialog)
+	var offer := int(main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["offer"])
+	assert_has(_texts(dialog.form_panel), "Fee: they offer %d copper" % offer)
+	assert_string_contains(dialog.conversation.line_texts()[-1], str(offer), "the client names the figure")
+	_press("StepAway", dialog)
+	assert_false(dialog.visible)
+	assert_eq(_find("SeeClient_%s" % quest_id).text, "Carry on", "the desk remembers the conversation")
+	_press("SeeClient_%s" % quest_id)
+	assert_eq(dialog.conversation.line_texts().size(), 5, "it picks up where it left off")
+
+
+func test_a_number_key_says_a_line_at_the_desk() -> void:
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	_press("SeeClient_%s" % quest_id)
+	var choices: Array = main.sim.conversation_view(Simulation.intake_key(quest_id))["choices"]
+	var index := -1
+	for i: int in range(choices.size()):
+		if choices[i]["id"] == "talk_fee":
+			index = i
+	var key := InputEventKey.new()
+	key.keycode = (KEY_1 + index) as Key
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_true(main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["fee_open"], "key %d talked about the fee" % (index + 1))
+	_press("StepAway", main.interview_dialog)
+
+
+func test_a_client_who_walks_out_leaves_only_close() -> void:
+	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")],
+		{"interview.patience_min": 1, "interview.patience_max": 1})
+	main.use_simulation(sim)
+	_press("SeeClient_q1")
+	_press("Choice_ask_hands", main.interview_dialog)
+	assert_eq(main.interview_dialog.conversation.line_texts()[-1], "A client walks out.")
+	assert_null(_find("PostForm", main.interview_dialog), "nothing left to post")
+	assert_null(_find("Choice_ask_tried", main.interview_dialog), "nothing left to say")
+	_press("CloseInterview", main.interview_dialog)
+	assert_false(main.interview_dialog.visible)
+	assert_null(_find("SeeClient_q1"), "gone from the desk")
+
+
+func _texts(root: Node) -> Array[String]:
+	var out: Array[String] = []
+	for label: Node in root.find_children("*", "Label", true, false):
+		out.append((label as Label).text)
+	return out
 
 
 func test_overdue_parties_can_be_marked_missing_then_dead_from_the_tracking_book() -> void:
@@ -208,15 +325,23 @@ func test_a_party_marked_dead_that_walks_back_in_brings_a_notice() -> void:
 
 func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 	main.stamp_seconds = 0.25
-	var slip_id := str(main.sim.view()["intake"][0]["id"])
-	_find("Rate_%s_D" % slip_id).button_pressed = true
-	_press("Post_%s" % slip_id)
+	var slip_id := str(main.sim.view()["desk"][0]["id"])
+	assert_true(_fill_form(slip_id))
+	_press("PostForm", main.interview_dialog)
 	assert_eq(main.effects.mouse_filter, Control.MOUSE_FILTER_STOP, "clicks are held from the moment of stamping")
+	assert_true(_find("Choice_ask_hands", main.interview_dialog) == null or _find("Choice_ask_hands", main.interview_dialog).disabled,
+		"and the conversation's choices too")
 	await wait_process_frames(6)
-	assert_not_null(main.effects.find_child("StampMark", true, false), "the slip is stamped")
+	var posted := main.effects.find_child("StampMark", true, false) as Control
+	assert_not_null(posted, "the form is stamped")
+	if posted != null:
+		assert_true(main.interview_dialog.form_panel.get_global_rect().has_point(posted.get_global_rect().get_center()),
+			"the mark lands on the posting form")
 	assert_eq(main.sim.view()["board"].size(), 1, "the post itself has happened")
+	assert_true(main.interview_dialog.visible, "the dialog stays open while the stamp shows")
 	await wait_seconds(0.4)
 	assert_null(main.effects.find_child("StampMark", true, false), "the mark lifts")
+	assert_false(main.interview_dialog.visible, "then it closes")
 
 	_press("Dispatch_%s" % slip_id)
 	(main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)[0] as CheckBox).button_pressed = true
@@ -236,10 +361,11 @@ func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 	main.sim.calendar.slots_left = 0
 	main.refresh()
-	for slip: Dictionary in main.sim.view()["intake"]:
-		_find("Rate_%s_D" % slip["id"]).button_pressed = true
-		assert_true(_find("Post_%s" % slip["id"]).disabled, "Post")
-		assert_false(_find("Reject_%s" % slip["id"]).disabled, "Reject is free")
+	for client: Dictionary in main.sim.view()["desk"]:
+		assert_false(_find("Reject_%s" % client["id"]).disabled, "turning away is free")
+		assert_true(_fill_form(str(client["id"])), "talking is free")
+		assert_true(_find("PostForm", main.interview_dialog).disabled, "Post")
+		_press("StepAway", main.interview_dialog)
 	_press("File_a01")
 	assert_true(_find("RankTest", main.file_dialog).disabled, "Rank test")
 	assert_false(_find("Talk", main.file_dialog).disabled, "Talk is free")
@@ -266,6 +392,11 @@ func test_no_debug_text_is_on_screen_without_f3() -> void:
 	for i: int in range(6):
 		player.play_day(main.sim)
 	main.refresh()
+	var desk: Array = main.sim.view()["desk"]
+	if not desk.is_empty():
+		main._on_see_client(str(desk[0]["id"]))
+		for question: String in ["ask_hands", "ask_tried", "ask_else", "talk_fee"]:
+			main._on_choose(Simulation.intake_key(str(desk[0]["id"])), question)
 	var board: Array = main.sim.view()["board"]
 	if not board.is_empty():
 		main._on_dispatch_requested(str(board[0]["id"]))

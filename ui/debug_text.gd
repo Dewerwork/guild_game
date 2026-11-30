@@ -11,6 +11,14 @@ static func fit_line(fit: Dictionary) -> String:
 		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0]
 
 
+## A waiting client's hidden temper, purse and beliefs.
+static func client_line(client: Dictionary) -> String:
+	var rumour := str(client["rumour_tag"])
+	return "patience %d of %d, will pay up to %d%% (offering %d%%), rumour %s, difficulty %s, party %d" % [
+		client["patience"], client["patience_start"], client["ceiling_percent"], client["offer_percent"],
+		rumour if not rumour.is_empty() else "none", client["difficulty"], client["party"]]
+
+
 static func overlay_text(debug: Dictionary) -> String:
 	var names := {}
 	var lines: Array[String] = []
@@ -49,13 +57,15 @@ static func overlay_text(debug: Dictionary) -> String:
 		lines.append("    " + ", ".join(PackedStringArray(fates)))
 
 	lines.append("")
-	lines.append("TRAY AND BOARD")
+	lines.append("DESK AND BOARD")
 	if (debug["quests"] as Array).is_empty():
 		lines.append("empty")
 	for quest: Dictionary in debug["quests"]:
 		var hazards: Array = quest["hidden_hazards"]
-		lines.append("%s\"%s\": true %s, claims %s%s" % [
-			"(tray) " if quest["in_tray"] else "",
-			quest["title"], quest["true_rank"], quest["claimed_rank"],
+		lines.append("%s\"%s\": true %s, claims %s, needs %d%s" % [
+			"(desk) " if quest["in_tray"] else "",
+			quest["title"], quest["true_rank"], quest["claimed_rank"], quest["party_size"],
 			", hazard " + ", ".join(PackedStringArray(hazards)) if not hazards.is_empty() else ""])
+		if quest["in_tray"]:
+			lines.append("    " + client_line(quest["client"]))
 	return "\n".join(PackedStringArray(lines))

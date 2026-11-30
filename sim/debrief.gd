@@ -38,6 +38,11 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 	else:
 		lines.append("The slip said %s-rank. It was only ever %s." % [claimed_letter, true_job])
 
+	if quest.recommended_party_size == quest.party_size:
+		lines.append("A party of %d was the right call." % quest.party_size)
+	elif quest.recommended_party_size > 0:
+		lines.append("It was a job for %d of us. You had it down for %d." % [quest.party_size, quest.recommended_party_size])
+
 	var hazard_labels: Array[String] = []
 	for hazard: String in quest.hidden_hazards:
 		hazard_labels.append(data.tag_label(hazard))
@@ -63,6 +68,7 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"true_rank": true_letter,
 		"claimed_rank": claimed_letter,
 		"hidden_hazards": hazard_labels,
+		"party_size": quest.party_size,
 		"injuries": (outcome["injuries"] as Array).duplicate(true),
 		"deaths": deaths.duplicate(),
 		"result": result,

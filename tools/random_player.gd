@@ -23,12 +23,12 @@ func play_day(sim: Simulation) -> void:
 		if _slots(sim) > 0 and rng.randf() < 0.9:
 			sim.debrief(int(party["id"]))
 
-	for slip: Dictionary in sim.view()["intake"]:
+	for client: Dictionary in sim.view()["desk"]:
 		var roll := rng.randf()
-		if roll < 0.2:
-			sim.reject_quest(str(slip["id"]))
+		if roll < 0.15:
+			sim.reject_quest(str(client["id"]))
 		elif roll < 0.9 and _slots(sim) > 0:
-			sim.post_quest(str(slip["id"]), sim.data.ranks[rng.randi_range(0, sim.data.ranks.size() - 1)])
+			_interview(sim, str(client["id"]))
 
 	for party: Dictionary in sim.view()["tracking"]:
 		if _slots(sim) == 0:
@@ -41,7 +41,11 @@ func play_day(sim: Simulation) -> void:
 	if rng.randf() < 0.3:
 		var hall: Array = sim.view()["hall"]
 		if not hall.is_empty():
-			sim.talk(str(hall[rng.randi_range(0, hall.size() - 1)]["id"]))
+			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
+			sim.talk(adventurer_id)
+			for choice_id: String in ["how_are_you", "past_work", "goodbye"]:
+				if rng.randf() < 0.6:
+					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
 
 	if _slots(sim) > 0 and rng.randf() < 0.15:
 		var untested: Array[String] = []
@@ -68,6 +72,38 @@ func play_day(sim: Simulation) -> void:
 		sim.dispatch(str(quest["id"]), available.slice(0, size))
 
 	sim.end_day()
+
+
+## Sees a client, asks a few questions, rates the job near their own estimate,
+## haggles a little, shakes on the fee and posts. The client may walk out first.
+func _interview(sim: Simulation, quest_id: String) -> void:
+	var key := Simulation.intake_key(quest_id)
+	sim.see_client(quest_id)
+	for choice_id: String in ["ask_hands", "ask_tried", "ask_else"]:
+		if rng.randf() < 0.4:
+			sim.choose(key, choice_id)
+	if not _open(sim, key):
+		return
+	var form: Dictionary = sim.conversation_view(key)["form"]
+	var claimed := sim.data.rank_value(str(form["claimed_rank"]))
+	var rating := clampi(claimed + rng.randi_range(-1, 1), 1, sim.data.ranks.size())
+	sim.set_form(quest_id, "rating", sim.data.rank_letter(rating))
+	sim.set_form(quest_id, "party_size", rng.randi_range(sim.tuning.get_int("party.min_size"), sim.tuning.get_int("party.max_size")))
+	if not _open(sim, key):
+		return
+	sim.choose(key, "talk_fee")
+	for i: int in range(rng.randi_range(0, 3)):
+		if _open(sim, key) and int(sim.conversation_view(key)["form"]["agreed_reward"]) == 0:
+			sim.choose(key, "haggle_big" if rng.randf() < 0.3 else "haggle_small")
+	if _open(sim, key) and int(sim.conversation_view(key)["form"]["agreed_reward"]) == 0:
+		sim.choose(key, "accept_fee")
+	if _open(sim, key) and _slots(sim) > 0:
+		sim.post_quest(quest_id)
+
+
+func _open(sim: Simulation, key: String) -> bool:
+	var talk := sim.conversation_view(key)
+	return not talk.is_empty() and not talk["ended"]
 
 
 func _slots(sim: Simulation) -> int:
