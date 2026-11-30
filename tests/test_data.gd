@@ -186,3 +186,24 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 			assert_true(ctx.has_method("lookup_%s" % item), "%s: lookup_%s" % [graph_name, item])
 		for item: Variant in spec["public_lookups"]:
 			assert_has(spec["lookups"], item, "%s: public lookup %s is a lookup" % [graph_name, item])
+
+
+func test_drafted_fields_are_warnings_not_problems() -> void:
+	var warnings := data.warnings()
+	for line: String in warnings:
+		gut.p(line)
+	assert_true(warnings.has("Draft: hob_garrity starts with old_knees."))
+	assert_true(warnings.has("Draft: maren_voss starts with old_shield_arm."))
+	assert_true(warnings.has("Draft: dunmore_pike starts with old_leg_wound."))
+	assert_eq(data.validate().size(), 0, "a draft is not a problem")
+
+
+func test_the_conditions_cover_every_kind_and_the_staff_load() -> void:
+	var kinds := {}
+	for id: String in data.condition_order:
+		kinds[str(data.conditions[id]["kind"])] = true
+	for kind: String in Conditions.KINDS:
+		assert_true(kinds.has(kind), kind)
+	assert_gte(data.conditions.size(), 40)
+	assert_false(data.staff_def("margery_thole").is_empty())
+	assert_false(data.report_lines("assessment", "margery_thole").is_empty())

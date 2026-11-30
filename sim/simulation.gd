@@ -14,6 +14,13 @@ const NO_SLOTS := "No time slots left today."
 ## The word the file shows for each fatigue band.
 const FATIGUE_WORDS: Array[String] = ["Rested", "Tired", "Worn out", "Exhausted"]
 const NUMBER_WORDS: Array[String] = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+## What anyone says when neither their sheet nor the default voice has a line.
+const PLAIN_LINES := {
+	"barred": "I can't go like this.",
+	"refuses_room": "Not today.",
+	"cannot_pay": "I can't pay for that.",
+	"last_words": "Tell them I tried.",
+}
 const CAMPAIGN_OVER := "The campaign is over."
 
 ## The actions apply_action() will replay.
@@ -1814,8 +1821,8 @@ func _run_morning() -> void:
 	_update_resting()
 	_arrive_parties()
 	_heal_injuries()
-	_run_infirmary()
 	_settle_spirits()
+	_run_infirmary()
 	_tire_clients()
 	_tire_applicants()
 	_receive_slips()
@@ -1921,16 +1928,13 @@ func _arrive_parties() -> void:
 			_log("%s came back from \"%s\" and wait in the hall for a debrief." % [names, _quest_title(party)])
 
 
-## Each morning in town, except the day they come back: conditions heal,
-## fatigue falls, and anyone exhausted feels it. Only a known recovery goes
-## in the day log.
+## Each morning in town, except the day they come back: conditions heal and
+## fatigue falls. Only a known recovery goes in the day log.
 func _heal_injuries() -> void:
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.returned_day == calendar.day:
 			continue
 		var recover := tuning.get_int("fatigue.recover_in_bed" if adventurer.in_bed else "fatigue.recover_per_day")
-		if adventurer.fatigue_band(tuning) == 3:
-			adventurer.morale = clampi(adventurer.morale + tuning.get_int("fatigue.exhausted_morale"), 0, 100)
 		adventurer.fatigue = maxi(0, adventurer.fatigue - recover)
 		var was := adventurer.known_condition()
 		adventurer.heal_one_day()
@@ -1994,10 +1998,17 @@ func _tire_applicants() -> void:
 
 
 ## Each morning, everyone's spirits settle a little toward where they usually sit.
+## Each morning, spirits drift back toward where they usually sit, except
+## for anyone still exhausted after the night: their spirits sink instead.
 func _settle_spirits() -> void:
 	var step := tuning.get_int("morale.daily_drift")
+	var sinking := tuning.get_int("fatigue.exhausted_morale")
 	for adventurer: Adventurer in adventurers:
-		if adventurer.on_roster and adventurer.alive:
+		if not adventurer.on_roster or not adventurer.alive:
+			continue
+		if sinking != 0 and adventurer.fatigue_band(tuning) == 3 and adventurer.is_in_town():
+			adventurer.morale = clampi(adventurer.morale + sinking, 0, 100)
+		else:
 			Reactions.drift(adventurer, step)
 
 
@@ -3285,13 +3296,14 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary) -> void:
 			_react(other, "friend_died_in_town")
 
 
-## A line in their own voice for this key, or the default voice's.
+## A line in their own voice for this key, the default voice's, or a plain
+## one, so that a refusal is never silent.
 func _voice_line(adventurer: Adventurer, key: String) -> String:
 	var lines := adventurer.voice_lines(key)
 	if lines.is_empty():
 		lines = data.default_voice.get(key, [])
 	if lines.is_empty():
-		return ""
+		return str(PLAIN_LINES.get(key, "No."))
 	return str(lines[(calendar.day + adventurer.id.length()) % lines.size()])
 
 
