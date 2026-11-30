@@ -1,0 +1,51 @@
+{
+  "ranks": ["F", "E", "D", "C", "B", "A", "S"],
+  "tags": {
+    "heavy_combat": {
+      "label": "Heavy combat",
+      "hazard_line": "Nobody told us it would come down to a stand-up fight."
+    },
+    "wilderness": {
+      "label": "Wilderness",
+      "hazard_line": "Nobody mentioned it was days of trackless country."
+    },
+    "negotiation": {
+      "label": "Negotiation",
+      "hazard_line": "Nobody said we would have to talk our way past anyone."
+    },
+    "arcane": {
+      "label": "Arcane",
+      "hazard_line": "Nobody warned us there was magic in it."
+    },
+    "undead": {
+      "label": "Undead",
+      "hazard_line": "Nobody warned us the dead were walking."
+    },
+    "beasts": {
+      "label": "Beasts",
+      "hazard_line": "Nobody mentioned the beasts."
+    },
+    "traps": {
+      "label": "Traps",
+      "hazard_line": "Nobody warned us the place was trapped."
+    },
+    "flying": {
+      "label": "Flying",
+      "hazard_line": "Nobody said anything about things coming at us from the air."
+    }
+  },
+  "classes": {
+    "Barbarian": ["heavy_combat", "wilderness"],
+    "Bard": ["negotiation", "arcane"],
+    "Cleric": ["undead", "negotiation"],
+    "Druid": ["beasts", "wilderness"],
+    "Fighter": ["heavy_combat", "beasts"],
+    "Monk": ["heavy_combat", "traps"],
+    "Paladin": ["undead", "heavy_combat"],
+    "Ranger": ["wilderness", "flying"],
+    "Rogue": ["traps", "negotiation"],
+    "Sorcerer": ["arcane", "flying"],
+    "Warlock": ["arcane", "undead"],
+    "Wizard": ["arcane", "traps"]
+  }
+}

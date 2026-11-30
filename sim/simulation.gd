@@ -1,0 +1,841 @@
+class_name Simulation
+extends RefCounted
+## The prototype's whole state and rules. Plain GDScript: no nodes, scenes, or UI.
+##
+## Every player action is a method here and returns a Dictionary: {"ok": true}
+## plus any results, or {"ok": false, "error": String} if it was refused.
+## All randomness comes from one seeded generator, so the same seed and the
+## same actions always give the same month.
+##
+## The screen must read only view() and adventurer_view(), which never hold a
+## hidden value. debug_view() holds everything, for the F3 overlay and tests.
+
+const NO_SLOTS := "No time slots left today."
+const MONTH_OVER := "The month is over."
+
+## The actions apply_action() will replay.
+const ACTIONS: Array[String] = [
+	"post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
+	"mark_missing", "mark_dead", "end_day", "talk", "set_notes",
+]
+
+var data: GameData
+var tuning: Tuning
+var rng := RandomNumberGenerator.new()
+var rng_seed: int = 0
+var calendar: Calendar
+var money: Money
+var adventurers: Array[Adventurer] = []
+## Quest id -> Quest, for every quest whose slip has arrived.
+var quests: Dictionary = {}
+## Ids of quests whose slips have not arrived yet.
+var quest_pool: Array[String] = []
+var intake: Array[String] = []
+var board: Array[String] = []
+var parties: Array[Party] = []
+var weeks: Array[WeekStats] = []
+## What happened today, in plain words.
+var day_log: Array[String] = []
+## Things the screen should show the player once: week and month summaries,
+## and back-from-the-dead notices. Read them with take_notices().
+var notices: Array[Dictionary] = []
+var month_over: bool = false
+## Every action called, in order, for replaying.
+var action_log: Array[Dictionary] = []
+## Test hook: rolls queued here are used, in order, before the generator.
+var forced_rolls: Array[int] = []
+
+var _next_party_id: int = 1
+var _carried_log: Array[String] = []
+
+
+func _init(game_data: GameData, new_seed: int) -> void:
+	data = game_data
+	tuning = game_data.tuning
+	rng_seed = new_seed
+	rng.seed = new_seed
+	calendar = Calendar.new(tuning)
+	money = Money.new(tuning)
+	for def: Dictionary in data.adventurers:
+		adventurers.append(Adventurer.from_def(def, data))
+	for def: Dictionary in data.quests:
+		quest_pool.append(str(def["id"]))
+	for i: int in range(calendar.weeks_in_month()):
+		weeks.append(WeekStats.new(i + 1))
+	_run_morning()
+
+
+# --- Player actions -------------------------------------------------------
+
+
+## Rates a slip in the intake tray and posts it to the board. Stamped.
+func post_quest(quest_id: String, rating: String) -> Dictionary:
+	_record("post_quest", [quest_id, rating])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	if not intake.has(quest_id):
+		return _refuse("That slip is not in the intake tray.")
+	if not data.ranks.has(rating):
+		return _refuse("Rate the quest from %s to %s." % [data.ranks[0], data.ranks[data.ranks.size() - 1]])
+	if not _stamp("post_quest"):
+		return _refuse(NO_SLOTS)
+	var quest: Quest = quests[quest_id]
+	quest.player_rating = data.rank_value(rating)
+	quest.status = Quest.Status.POSTED
+	intake.erase(quest_id)
+	board.append(quest_id)
+	_log("Posted \"%s\" to the board, rated %s." % [quest.title, rating])
+	return _done()
+
+
+## Throws a slip away. Free.
+func reject_quest(quest_id: String) -> Dictionary:
+	_record("reject_quest", [quest_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	if not intake.has(quest_id):
+		return _refuse("That slip is not in the intake tray.")
+	var quest: Quest = quests[quest_id]
+	quest.status = Quest.Status.REJECTED
+	intake.erase(quest_id)
+	_log("Rejected the slip for \"%s\"." % quest.title)
+	return _done()
+
+
+## Sends available adventurers on a posted quest. Stamped. The outcome is
+## decided now and stays hidden until the debrief.
+func dispatch(quest_id: String, member_ids: Array) -> Dictionary:
+	var ids: Array[String] = []
+	for member_id: Variant in member_ids:
+		if not ids.has(str(member_id)):
+			ids.append(str(member_id))
+	_record("dispatch", [quest_id, ids.duplicate()])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	if not board.has(quest_id):
+		return _refuse("That quest is not on the board.")
+	var min_size := tuning.get_int("party.min_size")
+	var max_size := tuning.get_int("party.max_size")
+	if ids.size() < min_size or ids.size() > max_size:
+		return _refuse("A party needs %d to %d adventurers." % [min_size, max_size])
+	var members: Array[Adventurer] = []
+	for member_id: String in ids:
+		var adventurer := find_adventurer(member_id)
+		if adventurer == null or not adventurer.is_available():
+			return _refuse("%s is not available." % (adventurer.name if adventurer != null else member_id))
+		members.append(adventurer)
+	if not _stamp("dispatch"):
+		return _refuse(NO_SLOTS)
+
+	var quest: Quest = quests[quest_id]
+	var party := _resolve_party(quest, members)
+	parties.append(party)
+	for adventurer: Adventurer in members:
+		adventurer.place = Adventurer.Place.AWAY
+		if party.fates[adventurer.id] == Outcome.FATE_DEAD:
+			adventurer.alive = false
+	quest.status = Quest.Status.AWAY
+	quest.attempts += 1
+	board.erase(quest_id)
+	_log("Sent %s to \"%s\". Expected back on day %d." % [
+		_join_names(_names_of(ids)), quest.title, party.expected_return_day])
+	return _done({"party_id": party.id})
+
+
+## Hears a returned party's report. Stamped. Reveals the quest's true rank
+## and hidden hazards, and settles pay, injuries, and deaths.
+func debrief(party_id: int) -> Dictionary:
+	_record("debrief", [party_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var party := find_party(party_id)
+	if party == null or party.state != Party.State.WAITING_DEBRIEF:
+		return _refuse("That party is not waiting for a debrief.")
+	if not _stamp("debrief"):
+		return _refuse(NO_SLOTS)
+
+	var quest: Quest = quests[party.quest_id]
+	var week := _current_week()
+	var completed := bool(party.tier["completed"])
+	var late := completed and quest.has_deadline() and party.return_day > quest.deadline_day()
+	var outcome := {"result": "", "payment": 0, "guild_fee": 0, "commission": 0, "injuries": [], "deaths": []}
+
+	if party.quest_settled:
+		outcome["result"] = "written_off"
+	elif completed and not late:
+		var payment := Money.client_payment(quest.reward, party.tier)
+		var fee := Money.guild_fee(payment, tuning)
+		var commission := tuning.get_int("money.commission_per_quest")
+		money.earn(fee)
+		money.pay_commission(commission)
+		week.earnings += fee
+		week.completed += 1
+		quest.status = Quest.Status.COMPLETED
+		outcome["result"] = "completed"
+		outcome["payment"] = payment
+		outcome["guild_fee"] = fee
+		outcome["commission"] = commission
+	elif completed:
+		quest.status = Quest.Status.EXPIRED
+		week.expired += 1
+		outcome["result"] = "late"
+	else:
+		week.failed += 1
+		if quest.is_past_deadline(calendar.day):
+			quest.status = Quest.Status.FAILED
+			outcome["result"] = "failed"
+		else:
+			quest.status = Quest.Status.POSTED
+			board.append(quest.id)
+			outcome["result"] = "back_on_board"
+	quest.debriefed = true
+
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		var fate: String = party.fates[member_id]
+		if fate == Outcome.FATE_DEAD:
+			(outcome["deaths"] as Array).append(adventurer.name)
+			if adventurer.on_roster:
+				adventurer.on_roster = false
+				week.deaths += 1
+			continue
+		adventurer.place = Adventurer.Place.IN_TOWN
+		var fate_words := "unhurt"
+		if fate == Outcome.FATE_HURT or fate == Outcome.FATE_BADLY_HURT:
+			fate_words = adventurer.condition_name().to_lower()
+			(outcome["injuries"] as Array).append({"name": adventurer.name, "condition": adventurer.condition_name()})
+			week.injuries += 1
+		adventurer.history.append({
+			"day": calendar.day,
+			"quest": quest.title,
+			"outcome": str(party.tier["name"]),
+			"condition": fate_words,
+		})
+
+	party.state = Party.State.DEBRIEFED
+	party.report = Debrief.build(quest, party, outcome, data)
+	_log("Debriefed the party back from \"%s\": %s." % [quest.title, str(party.tier["name"]).to_lower()])
+	return _done({"report": party.report.duplicate(true)})
+
+
+## Pays for a test that reveals an adventurer's true rank for good. Stamped.
+func rank_test(adventurer_id: String) -> Dictionary:
+	_record("rank_test", [adventurer_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only an adventurer in town can sit a rank test.")
+	if adventurer.tested:
+		return _refuse("%s has already been tested." % adventurer.name)
+	var cost := tuning.get_int("money.rank_test_cost")
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover a rank test.")
+	if not _stamp("rank_test"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	adventurer.tested = true
+	var letter := data.rank_letter(adventurer.true_rank)
+	_log("%s sat a rank test and tested at rank %s." % [adventurer.name, letter])
+	return _done({"rank": letter})
+
+
+## Chats with an adventurer in the hall. Free. Returns a random greeting or
+## hint line, plus a line about their injury if they are hurt.
+func talk(adventurer_id: String) -> Dictionary:
+	_record("talk", [adventurer_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in the hall can talk.")
+	var lines: Array[String] = []
+	lines.append_array(adventurer.greetings)
+	lines.append_array(adventurer.hints)
+	var line := ""
+	if not lines.is_empty():
+		line = lines[rng.randi_range(0, lines.size() - 1)]
+	var injury_line := ""
+	var injury_key := ""
+	if adventurer.condition == Adventurer.Condition.HURT:
+		injury_key = "hurt"
+	elif adventurer.condition == Adventurer.Condition.BADLY_HURT:
+		injury_key = "badly_hurt"
+	var injury_pool: Array = data.injury_lines.get(injury_key, [])
+	if not injury_pool.is_empty():
+		injury_line = str(injury_pool[rng.randi_range(0, injury_pool.size() - 1)])
+	return _done({"line": line, "injury_line": injury_line})
+
+
+## Saves the player's notes in an adventurer's file. Free. Notes last for the session.
+func set_notes(adventurer_id: String, text: String) -> Dictionary:
+	_record("set_notes", [adventurer_id, text])
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null:
+		return _refuse("No such adventurer.")
+	adventurer.notes = text
+	return _done()
+
+
+## Marks an overdue party missing, which stops complaints. Stamped.
+func mark_missing(party_id: int) -> Dictionary:
+	_record("mark_missing", [party_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var party := find_party(party_id)
+	if party == null or not party.in_tracking_book():
+		return _refuse("That party is not in the tracking book.")
+	if party.marked_missing:
+		return _refuse("That party is already marked missing.")
+	if not party.is_overdue(calendar.day):
+		return _refuse("A party can only be marked missing once it is overdue.")
+	if not _stamp("mark_missing"):
+		return _refuse(NO_SLOTS)
+	party.marked_missing = true
+	_log("Marked the party sent to \"%s\" as missing." % _quest_title(party))
+	return _done()
+
+
+## Marks a missing party dead: its members come off the roster and its quest
+## is settled as failed. Stamped.
+func mark_dead(party_id: int) -> Dictionary:
+	_record("mark_dead", [party_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var party := find_party(party_id)
+	if party == null or not party.in_tracking_book():
+		return _refuse("That party is not in the tracking book.")
+	if not party.marked_missing:
+		return _refuse("Mark the party missing before marking it dead.")
+	if not _stamp("mark_dead"):
+		return _refuse(NO_SLOTS)
+	party.marked_dead = true
+	party.quest_settled = true
+	var week := _current_week()
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		if adventurer.on_roster:
+			adventurer.on_roster = false
+			week.deaths += 1
+	var quest: Quest = quests[party.quest_id]
+	week.failed += 1
+	if quest.is_past_deadline(calendar.day):
+		quest.status = Quest.Status.FAILED
+	else:
+		quest.status = Quest.Status.POSTED
+		board.append(quest.id)
+	_log("Marked the party sent to \"%s\" as dead. %s came off the roster." % [
+		quest.title, _join_names(_names_of(party.member_ids))])
+	return _done()
+
+
+## Ends the day. After the last day of each week this queues the week's
+## summary, and after the last day of the month the month's.
+func end_day() -> Dictionary:
+	_record("end_day", [])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	_count_complaints()
+	if calendar.is_week_end() or calendar.is_last_day():
+		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
+	if calendar.is_last_day():
+		month_over = true
+		notices.append({"type": "month_summary", "summary": month_summary()})
+		_log("The month is over.")
+		return _done()
+	calendar.advance()
+	day_log.clear()
+	day_log.append_array(_carried_log)
+	_carried_log.clear()
+	_run_morning()
+	return _done()
+
+
+## Replays one entry from action_log.
+func apply_action(action: Dictionary) -> Dictionary:
+	var action_name := str(action.get("action", ""))
+	if not ACTIONS.has(action_name):
+		push_error("Unknown action: %s" % action_name)
+		return _refuse("Unknown action.")
+	return callv(action_name, action.get("args", []))
+
+
+## Returns and clears the notices the screen has not shown yet.
+func take_notices() -> Array[Dictionary]:
+	var out := notices.duplicate(true)
+	notices.clear()
+	return out
+
+
+# --- Lookups ---------------------------------------------------------------
+
+
+func find_adventurer(adventurer_id: String) -> Adventurer:
+	for adventurer: Adventurer in adventurers:
+		if adventurer.id == adventurer_id:
+			return adventurer
+	return null
+
+
+func find_party(party_id: int) -> Party:
+	for party: Party in parties:
+		if party.id == party_id:
+			return party
+	return null
+
+
+# --- What the screen may see ----------------------------------------------
+
+
+## Everything the player is allowed to know. Holds no true rank for an
+## untested adventurer, no fit, no roll, no margin, no outcome before a
+## debrief, and no hidden hazard before a debrief.
+func view() -> Dictionary:
+	var hall: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if adventurer.is_in_town():
+			hall.append(adventurer_view(adventurer))
+	var intake_view: Array[Dictionary] = []
+	for quest_id: String in intake:
+		intake_view.append(quest_view(quests[quest_id]))
+	var board_view: Array[Dictionary] = []
+	for quest_id: String in board:
+		board_view.append(quest_view(quests[quest_id]))
+	var tracking: Array[Dictionary] = []
+	var waiting: Array[Dictionary] = []
+	for party: Party in parties:
+		if party.in_tracking_book():
+			tracking.append({
+				"id": party.id,
+				"quest_id": party.quest_id,
+				"quest_title": _quest_title(party),
+				"members": _names_of(party.member_ids),
+				"left_day": party.depart_day,
+				"expected_return_day": party.expected_return_day,
+				"status": party.status_name(calendar.day),
+			})
+		elif party.state == Party.State.WAITING_DEBRIEF:
+			waiting.append({
+				"id": party.id,
+				"quest_id": party.quest_id,
+				"quest_title": _quest_title(party),
+				"members": _names_of(party.survivor_ids()),
+			})
+	return {
+		"day": calendar.day,
+		"week": calendar.week(),
+		"day_of_week": calendar.day_of_week(),
+		"days_in_month": calendar.days_in_month,
+		"slots_left": calendar.slots_left,
+		"slots_per_day": calendar.slots_per_day,
+		"desk_budget": money.desk_budget,
+		"purse": money.purse,
+		"completed_this_week": _current_week().completed,
+		"quota": tuning.get_int("quota.completed_per_week"),
+		"month_over": month_over,
+		"ranks": data.ranks.duplicate(),
+		"rank_test_cost": tuning.get_int("money.rank_test_cost"),
+		"party_min": tuning.get_int("party.min_size"),
+		"party_max": tuning.get_int("party.max_size"),
+		"hall": hall,
+		"intake": intake_view,
+		"board": board_view,
+		"tracking": tracking,
+		"waiting_debrief": waiting,
+		"log": day_log.duplicate(),
+	}
+
+
+## What the adventurer's file shows. The true rank appears only once tested.
+func adventurer_view(adventurer: Adventurer) -> Dictionary:
+	var out := {
+		"id": adventurer.id,
+		"name": adventurer.name,
+		"class": adventurer.adventurer_class,
+		"claimed_rank": data.rank_letter(adventurer.claimed_rank),
+		"condition": adventurer.condition_name(),
+		"available": adventurer.is_available(),
+		"waiting_debrief": adventurer.place == Adventurer.Place.WAITING_DEBRIEF,
+		"history": adventurer.history.duplicate(true),
+		"notes": adventurer.notes,
+	}
+	if adventurer.tested:
+		out["tested_rank"] = data.rank_letter(adventurer.true_rank)
+	return out
+
+
+## What a slip shows. The true rank and hidden hazards appear only after a debrief.
+func quest_view(quest: Quest) -> Dictionary:
+	var deadline: Variant = null
+	if quest.has_deadline():
+		deadline = quest.deadline_day()
+	var tag_labels: Array[String] = []
+	for tag: String in quest.visible_tags:
+		tag_labels.append(data.tag_label(tag))
+	var out := {
+		"id": quest.id,
+		"title": quest.title,
+		"client_text": quest.client_text,
+		"claimed_rank": data.rank_letter(quest.claimed_rank),
+		"visible_tags": tag_labels,
+		"party_size": quest.party_size,
+		"distance_days": quest.distance_days,
+		"work_days": quest.work_days,
+		"reward": quest.reward,
+		"deadline_day": deadline,
+		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
+		"attempts": quest.attempts,
+		# The trip the slip describes: there, the work, and back.
+		"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
+	}
+	if quest.debriefed:
+		out["true_rank"] = data.rank_letter(quest.true_rank)
+		var hazard_labels: Array[String] = []
+		for hazard: String in quest.hidden_hazards:
+			hazard_labels.append(data.tag_label(hazard))
+		out["hidden_hazards"] = hazard_labels
+	return out
+
+
+func week_summary(week_number: int) -> Dictionary:
+	return weeks[clampi(week_number, 1, weeks.size()) - 1].to_dict(tuning.get_int("quota.completed_per_week"))
+
+
+func month_summary() -> Dictionary:
+	var quota := tuning.get_int("quota.completed_per_week")
+	var week_dicts: Array[Dictionary] = []
+	var weeks_met := 0
+	var totals := {}
+	for key: String in Summary.TOTAL_KEYS:
+		totals[key] = 0
+	for week: WeekStats in weeks:
+		var summary := week.to_dict(quota)
+		week_dicts.append(summary)
+		if summary["quota_met"]:
+			weeks_met += 1
+		for key: String in Summary.TOTAL_KEYS:
+			totals[key] += int(summary[key])
+	var rated := 0
+	var exact := 0
+	var within_one := 0
+	for quest: Quest in quests.values():
+		if not quest.debriefed or quest.player_rating == 0:
+			continue
+		rated += 1
+		var difference := absi(quest.player_rating - quest.true_rank)
+		if difference == 0:
+			exact += 1
+		if difference <= 1:
+			within_one += 1
+	return {
+		"weeks": week_dicts,
+		"weeks_quota_met": weeks_met,
+		"totals": totals,
+		"desk_budget": money.desk_budget,
+		"purse": money.purse,
+		"rating_accuracy": {
+			"rated": rated,
+			"exact": exact,
+			"within_one": within_one,
+			"percent_exact": SimMath.round_half_up(100.0 * exact / rated) if rated > 0 else 0,
+		},
+	}
+
+
+# --- Hidden values, for the F3 overlay and tests ---------------------------
+
+
+func debug_view() -> Dictionary:
+	var adventurer_rows: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		adventurer_rows.append({
+			"id": adventurer.id,
+			"name": adventurer.name,
+			"true_rank": data.rank_letter(adventurer.true_rank),
+			"claimed_rank": data.rank_letter(adventurer.claimed_rank),
+			"alive": adventurer.alive,
+			"on_roster": adventurer.on_roster,
+			"condition": adventurer.condition_name(),
+			"heal_days_left": adventurer.heal_days_left,
+			"place": ["in town", "away", "waiting for debrief"][adventurer.place],
+		})
+	var party_rows: Array[Dictionary] = []
+	for party: Party in parties:
+		if party.state == Party.State.DEBRIEFED:
+			continue
+		party_rows.append({
+			"id": party.id,
+			"quest_title": _quest_title(party),
+			"fit": party.fit.duplicate(true),
+			"roll": party.roll,
+			"margin": party.margin,
+			"tier": str(party.tier["name"]),
+			"returns": party.returns,
+			"return_day": party.return_day,
+			"expected_return_day": party.expected_return_day,
+			"waiting_debrief": party.state == Party.State.WAITING_DEBRIEF,
+			"marked_dead": party.marked_dead,
+			"fates": party.fates.duplicate(true),
+		})
+	var quest_rows: Array[Dictionary] = []
+	for quest_id: String in intake + board:
+		var quest: Quest = quests[quest_id]
+		var hazard_labels: Array[String] = []
+		for hazard: String in quest.hidden_hazards:
+			hazard_labels.append(data.tag_label(hazard))
+		quest_rows.append({
+			"id": quest.id,
+			"title": quest.title,
+			"claimed_rank": data.rank_letter(quest.claimed_rank),
+			"true_rank": data.rank_letter(quest.true_rank),
+			"hidden_hazards": hazard_labels,
+			"in_tray": intake.has(quest_id),
+		})
+	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows}
+
+
+## The fit a party would have on a quest, without dispatching it.
+func debug_fit_preview(quest_id: String, member_ids: Array) -> Dictionary:
+	if not quests.has(quest_id):
+		return {}
+	var members: Array[Adventurer] = []
+	for member_id: Variant in member_ids:
+		var adventurer := find_adventurer(str(member_id))
+		if adventurer != null:
+			members.append(adventurer)
+	return Fit.breakdown(_fit_members(members), _fit_quest(quests[quest_id]), data)
+
+
+## The complete state, as plain data, for checking that two runs match.
+func snapshot() -> Dictionary:
+	var adventurer_rows: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		adventurer_rows.append(adventurer.snapshot())
+	var quest_rows: Array[Dictionary] = []
+	for quest: Quest in quests.values():
+		quest_rows.append(quest.snapshot())
+	var party_rows: Array[Dictionary] = []
+	for party: Party in parties:
+		party_rows.append(party.snapshot())
+	var week_rows: Array[Dictionary] = []
+	for week: WeekStats in weeks:
+		week_rows.append(week.to_dict(tuning.get_int("quota.completed_per_week")))
+	return {
+		"day": calendar.day,
+		"slots_left": calendar.slots_left,
+		"desk_budget": money.desk_budget,
+		"purse": money.purse,
+		"month_over": month_over,
+		"rng_state": str(rng.state),
+		"adventurers": adventurer_rows,
+		"quests": quest_rows,
+		"quest_pool": quest_pool.duplicate(),
+		"intake": intake.duplicate(),
+		"board": board.duplicate(),
+		"parties": party_rows,
+		"weeks": week_rows,
+		"log": day_log.duplicate(),
+		"notices": notices.duplicate(true),
+	}
+
+
+# --- The morning -----------------------------------------------------------
+
+
+func _run_morning() -> void:
+	_arrive_parties()
+	_heal_injuries()
+	_receive_slips()
+	_expire_quests()
+
+
+func _arrive_parties() -> void:
+	for party: Party in parties:
+		if party.state != Party.State.AWAY or not party.returns or party.return_day > calendar.day:
+			continue
+		party.state = Party.State.WAITING_DEBRIEF
+		var survivors := party.survivor_ids()
+		for member_id: String in survivors:
+			var adventurer := find_adventurer(member_id)
+			adventurer.place = Adventurer.Place.WAITING_DEBRIEF
+			adventurer.returned_day = calendar.day
+			var fate: String = party.fates[member_id]
+			if fate == Outcome.FATE_HURT:
+				adventurer.injure(Adventurer.Condition.HURT, tuning)
+			elif fate == Outcome.FATE_BADLY_HURT:
+				adventurer.injure(Adventurer.Condition.BADLY_HURT, tuning)
+		var names := _join_names(_names_of(survivors))
+		if party.marked_dead:
+			var back_pay := tuning.get_int("overdue.back_pay")
+			money.spend(back_pay)
+			_current_week().spending += back_pay
+			for member_id: String in survivors:
+				find_adventurer(member_id).on_roster = true
+			notices.append({
+				"type": "back_from_dead",
+				"party_id": party.id,
+				"quest_title": _quest_title(party),
+				"names": _names_of(survivors),
+				"back_pay": back_pay,
+			})
+			_log("%s walked into the hall, back from \"%s\". They had been marked dead. The desk paid %d copper in back pay." % [
+				names, _quest_title(party), back_pay])
+		else:
+			_log("%s came back from \"%s\" and wait in the hall for a debrief." % [names, _quest_title(party)])
+
+
+func _heal_injuries() -> void:
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.is_in_town() or adventurer.returned_day == calendar.day:
+			continue
+		if adventurer.condition == Adventurer.Condition.HEALTHY:
+			continue
+		adventurer.heal_one_day()
+		if adventurer.condition == Adventurer.Condition.HEALTHY:
+			_log("%s has recovered." % adventurer.name)
+
+
+func _receive_slips() -> void:
+	var count := rng.randi_range(tuning.get_int("intake.min_slips_per_day"), tuning.get_int("intake.max_slips_per_day"))
+	for i: int in range(count):
+		if quest_pool.is_empty():
+			return
+		var index := rng.randi_range(0, quest_pool.size() - 1)
+		var quest_id := quest_pool[index]
+		quest_pool.remove_at(index)
+		var quest := Quest.from_def(data.quest_def(quest_id), data, calendar.day)
+		quests[quest_id] = quest
+		intake.append(quest_id)
+		_log("A new slip arrived: \"%s\"." % quest.title)
+
+
+func _expire_quests() -> void:
+	for quest_id: String in intake + board:
+		var quest: Quest = quests[quest_id]
+		if not quest.is_past_deadline(calendar.day):
+			continue
+		intake.erase(quest_id)
+		board.erase(quest_id)
+		quest.status = Quest.Status.EXPIRED
+		_current_week().expired += 1
+		_log("\"%s\" passed its deadline and expired." % quest.title)
+
+
+## At the end of each day, every party more than the allowed days overdue and
+## not marked missing draws a complaint.
+func _count_complaints() -> void:
+	var limit := tuning.get_int("overdue.complaint_after_days")
+	for party: Party in parties:
+		if not party.in_tracking_book() or party.marked_missing:
+			continue
+		var overdue := party.days_overdue(calendar.day)
+		if overdue > limit:
+			_current_week().complaints += 1
+			_carried_log.append("Overnight, a family complained that the party sent to \"%s\" is %d days overdue." % [
+				_quest_title(party), overdue])
+
+
+# --- Helpers -----------------------------------------------------------------
+
+
+func _resolve_party(quest: Quest, members: Array[Adventurer]) -> Party:
+	var party := Party.new()
+	party.id = _next_party_id
+	_next_party_id += 1
+	party.quest_id = quest.id
+	for adventurer: Adventurer in members:
+		party.member_ids.append(adventurer.id)
+	party.depart_day = calendar.day
+	party.fit = Fit.breakdown(_fit_members(members), _fit_quest(quest), data)
+	party.roll = _next_roll()
+	party.margin = Outcome.margin(int(party.fit["fit"]), party.roll)
+	party.tier = Outcome.tier_for_margin(party.margin, tuning)
+	party.work_days = Outcome.work_days(quest.work_days, party.tier, tuning)
+	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng)
+
+	# Anyone who comes home hurt, newly or from before, slows the return.
+	var anyone_injured := false
+	for adventurer: Adventurer in members:
+		var fate: String = party.fates[adventurer.id]
+		if fate == Outcome.FATE_DEAD:
+			continue
+		if fate != Outcome.FATE_NONE or adventurer.condition != Adventurer.Condition.HEALTHY:
+			anyone_injured = true
+	party.returns = bool(party.tier["returns"]) and not party.survivor_ids().is_empty()
+	party.return_day = calendar.day + Outcome.days_away(
+		quest.distance_days, party.work_days, anyone_injured, party.tier, tuning)
+	party.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, quest.work_days)
+	return party
+
+
+func _fit_members(members: Array[Adventurer]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for adventurer: Adventurer in members:
+		out.append({
+			"class": adventurer.adventurer_class,
+			"rank": adventurer.true_rank,
+			"hurt": adventurer.condition == Adventurer.Condition.HURT,
+		})
+	return out
+
+
+func _fit_quest(quest: Quest) -> Dictionary:
+	return {
+		"true_rank": quest.true_rank,
+		"party_size": quest.party_size,
+		"visible_tags": quest.visible_tags,
+		"hidden_hazards": quest.hidden_hazards,
+	}
+
+
+func _next_roll() -> int:
+	if not forced_rolls.is_empty():
+		return forced_rolls.pop_front()
+	return rng.randi_range(tuning.get_int("roll.min"), tuning.get_int("roll.max"))
+
+
+func _stamp(action_name: String) -> bool:
+	return calendar.spend(tuning.get_int("slot_costs." + action_name))
+
+
+func _current_week() -> WeekStats:
+	return weeks[clampi(calendar.week(), 1, weeks.size()) - 1]
+
+
+func _quest_title(party: Party) -> String:
+	return (quests[party.quest_id] as Quest).title
+
+
+func _names_of(ids: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for member_id: String in ids:
+		var adventurer := find_adventurer(member_id)
+		out.append(adventurer.name if adventurer != null else member_id)
+	return out
+
+
+func _join_names(names: Array[String]) -> String:
+	if names.is_empty():
+		return "Nobody"
+	if names.size() == 1:
+		return names[0]
+	return "%s and %s" % [", ".join(PackedStringArray(names.slice(0, names.size() - 1))), names[names.size() - 1]]
+
+
+func _log(text: String) -> void:
+	day_log.append(text)
+
+
+func _record(action_name: String, args: Array) -> void:
+	action_log.append({"action": action_name, "args": args.duplicate(true)})
+
+
+func _refuse(message: String) -> Dictionary:
+	return {"ok": false, "error": message}
+
+
+func _done(extra: Dictionary = {}) -> Dictionary:
+	var out := {"ok": true}
+	out.merge(extra)
+	return out

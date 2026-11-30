@@ -1,0 +1,97 @@
+extends GutTest
+## The quest lifecycle: slips arriving, posting, rejecting, deadlines, and expiry.
+
+const H := preload("res://tests/helpers.gd")
+
+
+func test_one_or_two_slips_arrive_each_morning() -> void:
+	var sim := Simulation.new(H.content_data(), 5)
+	var arrived := sim.quests.size()
+	assert_between(arrived, 1, 2, "day 1")
+	for day: int in range(2, 15):
+		sim.end_day()
+		var new_arrivals := sim.quests.size() - arrived
+		arrived = sim.quests.size()
+		assert_between(new_arrivals, 1, 2, "day %d" % day)
+
+
+func test_posting_costs_a_slot_and_rejecting_is_free() -> void:
+	var data := H.custom_data([H.quest("q1"), H.quest("q2")], [], {"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2})
+	var sim := Simulation.new(data, 1)
+	assert_true(sim.post_quest("q1", "E")["ok"])
+	assert_eq(sim.calendar.slots_left, 7)
+	assert_eq(sim.view()["board"][0]["rating"], "E", "the board shows the player's own rating")
+	assert_true(sim.reject_quest("q2")["ok"])
+	assert_eq(sim.calendar.slots_left, 7)
+	assert_eq((sim.quests["q2"] as Quest).status, Quest.Status.REJECTED)
+	assert_eq(sim.view()["intake"].size(), 0)
+
+
+func test_a_rating_must_be_a_rank_letter() -> void:
+	var sim := H.single_quest_sim({}, [])
+	assert_false(sim.post_quest("q1", "Z")["ok"])
+	assert_eq(sim.calendar.slots_left, 8)
+
+
+func test_a_slip_left_in_the_tray_expires_on_its_deadline() -> void:
+	var sim := H.single_quest_sim({"deadline_days": 2}, [])
+	assert_eq(sim.view()["intake"][0]["deadline_day"], 3)
+	H.end_days_until(sim, 3)
+	assert_eq(sim.view()["intake"].size(), 1, "still there on its deadline day")
+	sim.end_day()
+	assert_eq(sim.view()["intake"].size(), 0, "gone the morning after")
+	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)
+	assert_eq(sim.week_summary(1)["expired"], 1)
+
+
+func test_a_posted_quest_expires_on_its_deadline() -> void:
+	var sim := H.single_quest_sim({"deadline_days": 2}, [])
+	sim.post_quest("q1", "D")
+	H.end_days_until(sim, 4)
+	assert_eq(sim.view()["board"].size(), 0)
+	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)
+
+
+func test_a_success_arriving_on_its_deadline_day_still_pays() -> void:
+	var sim := H.single_quest_sim({"deadline_days": 3}, [H.adventurer("a1", "Cleric", "D")])
+	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
+	assert_eq(sim.find_party(party_id).return_day, 4)
+	H.end_days_until(sim, 4)
+	assert_eq(sim.debrief(party_id)["report"]["result"], "completed")
+
+
+func test_a_failed_quest_returns_to_the_board_if_its_deadline_has_not_passed() -> void:
+	var sim := H.single_quest_sim({"deadline_days": 20}, [H.adventurer("a1", "Cleric", "D")])
+	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
+	H.end_days_until(sim, sim.find_party(party_id).return_day)
+	assert_eq(sim.view()["board"].size(), 0, "not back before the debrief")
+	sim.debrief(party_id)
+	assert_eq(sim.view()["board"].size(), 1, "back on the board after the debrief")
+	assert_eq(sim.view()["board"][0]["rating"], "D", "keeps the player's rating")
+	assert_eq(sim.week_summary(1)["failed"], 1)
+
+
+func test_a_failed_quest_past_its_deadline_does_not_return() -> void:
+	var sim := H.single_quest_sim({"deadline_days": 3}, [H.adventurer("a1", "Cleric", "D")])
+	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
+	H.end_days_until(sim, sim.find_party(party_id).return_day)
+	assert_true(sim.calendar.day > 4, "returns after the deadline day")
+	assert_eq(sim.debrief(party_id)["report"]["result"], "failed")
+	assert_eq(sim.view()["board"].size(), 0)
+	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.FAILED)
+
+
+func test_a_debrief_reveals_the_true_rank_and_hidden_hazard() -> void:
+	var sim := H.single_quest_sim(
+		{"claimed_rank": "E", "true_rank": "D", "visible_tags": ["beasts"], "hidden_hazards": ["undead"], "deadline_days": 20},
+		[H.adventurer("a1", "Fighter", "D")])
+	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
+	H.end_days_until(sim, sim.find_party(party_id).return_day)
+	var report: Dictionary = sim.debrief(party_id)["report"]
+	assert_eq(report["true_rank"], "D")
+	assert_eq(PackedStringArray(report["hidden_hazards"]), PackedStringArray(["Undead"]))
+	assert_string_contains(report["text"], "D-rank")
+	assert_string_contains(report["text"], "the dead were walking")
+	var slip: Dictionary = sim.view()["board"][0]
+	assert_eq(slip["true_rank"], "D", "the board now knows")
+	assert_eq(PackedStringArray(slip["hidden_hazards"]), PackedStringArray(["Undead"]))
