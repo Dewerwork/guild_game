@@ -299,7 +299,7 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go"]:
+	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "grown"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)
 	for event: Variant in default_reactions:
@@ -398,6 +398,32 @@ func _validate_adventurers() -> Array[String]:
 		for key: String in SIGN_UP_LINES:
 			if not lines is Dictionary or not (lines as Dictionary).get(key) is Array or (lines[key] as Array).is_empty():
 				problems.append("Cast member %s has no sign-up %s lines." % [label, key])
+		problems.append_array(Growth.validate(label, adventurer, self))
+		for item: Variant in adventurer.get("inventory", []):
+			if not item is Dictionary or not (item as Dictionary).has("fix"):
+				continue
+			var fix: Variant = item["fix"]
+			var what := str((item as Dictionary).get("item", "?"))
+			if not fix is Dictionary:
+				problems.append("Cast member %s's %s has a fix that is not an object." % [label, what])
+				continue
+			if str((fix as Dictionary).get("how", "")).is_empty() or str(fix.get("called", "")).is_empty() \
+					or int(fix.get("cost", -1)) < 0:
+				problems.append("Cast member %s's %s fix needs how, called, and a cost of 0 or more." % [label, what])
+			for key: String in ["accept", "refuse"]:
+				if not fix.get(key) is Array or (fix[key] as Array).is_empty():
+					problems.append("Cast member %s's %s fix has no %s lines." % [label, what, key])
+			var rule: Variant = fix.get("willing", {})
+			if rule is Dictionary:
+				for key: Variant in rule:
+					if not ["loyalty_at_least", "or_quested_with"].has(str(key)):
+						problems.append("Cast member %s's %s fix has unknown rule %s." % [label, what, key])
+				if (rule as Dictionary).has("or_quested_with") and not ids.has(str(rule["or_quested_with"])):
+					problems.append("Cast member %s's %s fix names unknown adventurer %s." % [label, what, rule["or_quested_with"]])
+		var penalty: Variant = adventurer.get("trip_penalty")
+		if penalty != null and (not penalty is Dictionary or not (penalty as Dictionary).has("from_distance")
+				or not ["", "hurt"].has(str((penalty as Dictionary).get("comes_back", "")))):
+			problems.append("Cast member %s has a trip_penalty without from_distance, or an unknown comes_back." % label)
 		for beat: Variant in adventurer.get("arc", []):
 			if not beat is Dictionary or str((beat as Dictionary).get("id", "")).is_empty():
 				problems.append("Cast member %s has a story beat with no id." % label)

@@ -35,6 +35,7 @@
     "perception": 2, "persuasion": 0, "stealth": 0, "lore": 1, "deception": 0
   },
   "milestones": {},
+  "milestone_effects": {},
   "inventory": [
     {"item": "Garrison short sword", "type": "Weapon, good", "effect": "None", "value": 40},
     {"item": "Dented round shield", "type": "Armour, basic", "effect": "None", "value": 25},

@@ -14,10 +14,12 @@ extends RefCounted
 ## and "work_days": int if the discipline term should count.
 ## extras: what the party brings as a whole, all optional: {"cohesion": float
 ## (Chemistry.party_cohesion), "talent_fit": float (Talents.fit_bonus),
-## "hazard_relief": {tag: percent}}.
+## "attribute_fit": float (Attributes.fit_bonus), "kit": float (what members'
+## flawed kit costs), "hazard_relief": {tag: percent}}.
 ## Returns {"fit": int, "raw": float, "rank_gap": float, "coverage": float,
 ## "size": float, "condition": float, "surprise": float, "misfiled": float,
-## "morale": float, "cohesion": float, "talents": float, "discipline": float}.
+## "morale": float, "cohesion": float, "talents": float, "discipline": float,
+## "attributes": float, "kit": float}.
 static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameData, extras: Dictionary = {}) -> Dictionary:
 	var tuning := data.tuning
 	var count := members.size()
@@ -76,12 +78,14 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 	var limit := tuning.get_float("fit.cohesion_limit")
 	var cohesion := clampf(float(extras.get("cohesion", 0.0)) * tuning.get_float("fit.per_cohesion_point"), -limit, limit)
 	var talents := float(extras.get("talent_fit", 0.0))
+	var attributes := float(extras.get("attribute_fit", 0.0))
+	var kit := float(extras.get("kit", 0.0))
 	var discipline := 0.0
 	if int(quest.get("work_days", 0)) >= tuning.get_int("temperament.long_job_days"):
 		discipline = float(undisciplined) * tuning.get_float("fit.per_undisciplined_member_long_job")
 
 	var raw := tuning.get_float("fit.base") + rank_gap + coverage + size + condition + surprise + misfiled + morale \
-		+ cohesion + talents + discipline
+		+ cohesion + talents + discipline + attributes + kit
 	var fit := clampi(SimMath.round_half_up(raw), tuning.get_int("fit.min"), tuning.get_int("fit.max"))
 	return {
 		"fit": fit,
@@ -96,6 +100,8 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 		"cohesion": cohesion,
 		"talents": talents,
 		"discipline": discipline,
+		"attributes": attributes,
+		"kit": kit,
 	}
 
 

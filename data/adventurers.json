@@ -36,6 +36,11 @@
       "Not that one. Send someone else.",
       "I'm not going out on that. Not today.",
       "No. Ask me again when I've slept on it."
+    ],
+    "grown": [
+      "I'm getting the hang of this.",
+      "That felt easier than it should have.",
+      "I think I've learned a thing or two out there."
     ]
   },
   "default_reactions": {

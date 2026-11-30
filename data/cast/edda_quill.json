@@ -38,6 +38,7 @@
     "D": "Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on.",
     "C": "Negotiation rises to 2. Gains the talent Last Rites: once per quest on an undead quest, one ally avoids an injury."
   },
+  "milestone_effects": {"D": {"skills": {"undead": 3}}, "C": {"skills": {"negotiation": 2}, "talents": ["last_rites"]}},
   "inventory": [
     {"item": "Temple mace", "type": "Weapon, basic", "effect": "None", "value": 20},
     {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25},

@@ -232,5 +232,39 @@
     "dread_morale_at": -1,
     "rank_gap": 99,
     "brave_at": 0
+  },
+  "growth": {
+    "xp_completed": 0,
+    "xp_failed": 0,
+    "per_rank_above": 0.5,
+    "least_factor": 0.25,
+    "most_factor": 2.5,
+    "speed": {
+      "slow": 0.5,
+      "steady": 1,
+      "fast": 1.5
+    },
+    "xp_to_next": [
+      100,
+      150,
+      220,
+      320,
+      450,
+      600
+    ]
+  },
+  "attributes": {
+    "baseline": 12,
+    "loot_percent_per_strength": 0,
+    "fit_per_point": 0,
+    "max_fit": 5,
+    "hardy_at": 99,
+    "hazard_relief_per_wisdom": 0,
+    "max_wisdom_relief": 50,
+    "charisma_per_point": 0
+  },
+  "field_skills": {
+    "expert_at": 99,
+    "relief_percent": 50
   }
 }

@@ -43,7 +43,11 @@ var alive: bool = true
 ## False once the desk takes them off the roster: reported dead, or marked
 ## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
+## True once they have sat a rank test. The result can go stale as they grow.
 var tested: bool = false
+## The rank they tested at, and the day of the test, or 0.
+var tested_rank: int = 0
+var tested_day: int = 0
 ## The day they last came back to town. Healing starts the morning after.
 var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
@@ -99,6 +103,25 @@ var request_answer: String = ""
 var courier_month: int = 0
 ## True between asking the guild to carry their pay and the desk paying for it.
 var courier_pending: bool = false
+## Set by the kit chat choice, for the desk to pay: the cost of seeing to an item, or 0.
+var kit_cost_pending: int = 0
+
+# --- Growth ---------------------------------------------------------------------
+## Experience towards the next rank. Hidden.
+var xp: int = 0
+## The highest rank they can reach, as a number. Hidden.
+var potential: int = 0
+## "slow", "steady" or "fast".
+var growth_speed: String = "steady"
+## Attribute name -> score, such as "strength": 15. Grows with each rank.
+var attributes: Dictionary = {}
+## What milestones have changed. These win over the sheet, which is shared
+## and never written to.
+var temperament_overrides: Dictionary = {}
+var extra_talents: Array[String] = []
+var voice_overrides: Dictionary = {}
+## Their own copy of their inventory: each item's sheet entry plus "fixed": bool.
+var kit: Array[Dictionary] = []
 
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
@@ -128,6 +151,19 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		adventurer.on_roster = false
 	else:
 		adventurer.rank_on_file = adventurer.claimed_rank
+	# Without a potential on their sheet, they stay at the rank they are.
+	adventurer.potential = data.rank_value(str(def["potential"])) if def.has("potential") else adventurer.true_rank
+	adventurer.growth_speed = str(def.get("growth", "steady"))
+	var scores: Variant = def.get("attributes", {})
+	if scores is Dictionary:
+		for attribute_name: Variant in scores:
+			var entry: Variant = scores[attribute_name]
+			adventurer.attributes[str(attribute_name)] = int((entry as Dictionary).get("score", 0)) if entry is Dictionary else int(entry)
+	for item: Variant in def.get("inventory", []):
+		if item is Dictionary:
+			var copy: Dictionary = (item as Dictionary).duplicate(true)
+			copy["fixed"] = false
+			adventurer.kit.append(copy)
 	return adventurer
 
 
@@ -160,13 +196,40 @@ func skill(tag: String) -> int:
 	return int(skills.get(tag, 0))
 
 
-## A temperament score from their sheet, 0 to 100, or temperament.default
-## for anyone whose sheet does not give one.
+## A temperament score, 0 to 100: as a milestone changed it, from their
+## sheet, or temperament.default for anyone whose sheet does not give one.
 func temperament(trait_name: String, tuning: Tuning) -> int:
+	if temperament_overrides.has(trait_name):
+		return int(temperament_overrides[trait_name])
 	var scores: Variant = sheet.get("temperament", {})
 	if scores is Dictionary and (scores as Dictionary).has(trait_name):
 		return int(scores[trait_name])
 	return tuning.get_int("temperament.default")
+
+
+## Every talent they have: those on their sheet, and any gained since.
+func talent_ids() -> Array[String]:
+	var out: Array[String] = []
+	for talent_id: Variant in sheet.get("talents", []):
+		out.append(str(talent_id))
+	for talent_id: String in extra_talents:
+		if not out.has(talent_id):
+			out.append(talent_id)
+	return out
+
+
+## An attribute score, or attributes.baseline for anyone whose sheet has none.
+func attribute(name_of: String, tuning: Tuning) -> int:
+	return int(attributes.get(name_of, tuning.get_int("attributes.baseline")))
+
+
+## How much their unfixed kit costs the fit, as a negative number or 0.
+func kit_fit() -> int:
+	var total := 0
+	for item: Dictionary in kit:
+		if not item.get("fixed", false):
+			total += int(item.get("fit", 0))
+	return total
 
 
 ## Filed in a class that does not suit them.
@@ -174,8 +237,11 @@ func is_misfiled() -> bool:
 	return adventurer_class != class_best
 
 
-## Lines from their own sheet's voice, such as "success", or [] if it has none.
+## Lines in their own voice, such as "success": as a milestone changed them,
+## from their sheet, or [] if they have none.
 func voice_lines(key: String) -> Array:
+	if voice_overrides.get(key) is Array:
+		return voice_overrides[key]
 	var voice: Variant = sheet.get("voice", {})
 	if voice is Dictionary and (voice as Dictionary).get(key) is Array:
 		return voice[key]
@@ -247,4 +313,15 @@ func snapshot() -> Dictionary:
 		"fired_once": fired_once.duplicate(),
 		"last_request_day": last_request_day,
 		"courier_month": courier_month,
+		"tested_rank": tested_rank,
+		"tested_day": tested_day,
+		"true_rank_value": true_rank,
+		"xp": xp,
+		"attributes": attributes.duplicate(),
+		"temperament_overrides": temperament_overrides.duplicate(),
+		"extra_talents": extra_talents.duplicate(),
+		"voice_overrides": voice_overrides.duplicate(true),
+		"skills": skills.duplicate(),
+		"dreads": dreads.duplicate(),
+		"kit": kit.duplicate(true),
 	}

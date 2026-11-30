@@ -37,6 +37,7 @@
   "milestones": {
     "B": "Flying rises to 2. She admits, once and to one person, that she has never needed her books."
   },
+  "milestone_effects": {"B": {"skills": {"flying": 2}}},
   "inventory": [
     {"item": "Three bound grimoires", "type": "Books", "effect": "She carries them everywhere and never opens them in company", "value": 60},
     {"item": "Ash wand", "type": "Focus", "effect": "None", "value": 25},

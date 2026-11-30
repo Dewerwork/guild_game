@@ -3,122 +3,278 @@
     "pack_mule": {
       "label": "Pack mule",
       "text": "She carries more than anyone, so her party brings back 10% more loot.",
-      "effects": {"loot_percent": 10}
+      "effects": {
+        "loot_percent": 10
+      }
     },
     "broad_back": {
       "label": "Broad back",
       "text": "He carries more than anyone but Tamsin, so his party brings back 5% more loot.",
-      "effects": {"loot_percent": 5}
+      "effects": {
+        "loot_percent": 5
+      }
     },
     "beast_speaker": {
       "label": "Beast speaker",
       "text": "Animals calm around him. Beasts quests go better with him than his rank suggests.",
-      "effects": {"tag_fit": {"beasts": 5}}
+      "effects": {
+        "tag_fit": {
+          "beasts": 5
+        }
+      }
     },
     "quick_fingers": {
       "label": "Quick fingers",
       "text": "He is good with locks for an F. On a traps quest, he finds the obvious ones first.",
-      "effects": {"tag_fit": {"traps": 3}}
+      "effects": {
+        "tag_fit": {
+          "traps": 3
+        }
+      }
     },
     "quick_hands": {
       "label": "Quick hands",
       "text": "He fights bare-handed or with a staff, faster than anyone with a sword.",
-      "effects": {"tag_fit": {"heavy_combat": 3}}
+      "effects": {
+        "tag_fit": {
+          "heavy_combat": 3
+        }
+      }
     },
     "sappers_eye": {
       "label": "Sapper's eye",
       "text": "Three summers on the siege lines: a hidden traps hazard costs his party half as much.",
-      "effects": {"hazard_relief": {"tags": ["traps"], "percent": 50}}
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "traps"
+          ],
+          "percent": 50
+        }
+      }
     },
     "archivist": {
       "label": "Archivist",
       "text": "She has read about most things. On an undead or arcane quest, a hidden hazard costs her party less.",
-      "effects": {"hazard_relief": {"tags": ["undead", "arcane"], "percent": 50}}
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "undead",
+            "arcane"
+          ],
+          "percent": 50
+        }
+      }
     },
     "grave_sense": {
       "label": "Grave sense",
       "text": "She feels the risen dead before anyone sees them, so a hidden undead hazard costs her party less.",
-      "effects": {"hazard_relief": {"tags": ["undead"], "percent": 50}}
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "undead"
+          ],
+          "percent": 50
+        }
+      }
     },
     "steady_bow": {
       "label": "Steady bow",
       "text": "Anything with wings that comes at his party meets an arrow first.",
-      "effects": {"hazard_relief": {"tags": ["flying"], "percent": 50}}
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "flying"
+          ],
+          "percent": 50
+        }
+      }
     },
     "silver_tongue": {
       "label": "Silver tongue",
       "text": "He can talk an unhappy client round, so a costly job is paid in full.",
-      "effects": {"costly_pays_full": true}
+      "effects": {
+        "costly_pays_full": true
+      }
     },
     "a_tune_for_the_road": {
       "label": "A tune for the road",
       "text": "He keeps a party's spirits up, so their morale falls half as far after a bad trip.",
-      "effects": {"party_morale_cushion": 50}
+      "effects": {
+        "party_morale_cushion": 50
+      }
     },
     "steady_voice": {
       "label": "Steady voice",
       "text": "She can talk a frightened party round after a bad day, so they lose half as much morale.",
-      "effects": {"party_morale_cushion": 50}
+      "effects": {
+        "party_morale_cushion": 50
+      }
     },
     "the_plan": {
       "label": "The plan",
       "text": "When she plans the job, her party sticks to it, so the work never takes longer than the slip said.",
-      "effects": {"work_multiplier_cap": 1.0}
+      "effects": {
+        "work_multiplier_cap": 1.0
+      }
     },
     "old_campaigner": {
       "label": "Old campaigner",
       "text": "He reads the ground and the weather, so his party is back a day sooner.",
-      "effects": {"days_away_less": 1}
+      "effects": {
+        "days_away_less": 1
+      }
     },
     "shield_wall": {
       "label": "Shield wall",
       "text": "When one of his party would be hurt, he takes the injury himself.",
-      "effects": {"takes_one_hurt": true}
+      "effects": {
+        "takes_one_hurt": true
+      }
     },
     "hold_the_line": {
       "label": "Hold the line",
       "text": "Once per quest she stands her ground in a rout: one fewer of her party dies, and comes home badly hurt instead.",
-      "effects": {"prevents_one_death": true}
+      "effects": {
+        "prevents_one_death": true
+      }
     },
     "shoulder_to_the_door": {
       "label": "Shoulder to the Door",
       "text": "Once per quest she holds a choke point, and one ally avoids an injury.",
-      "effects": {"prevents_one_injury": true}
+      "effects": {
+        "prevents_one_injury": true
+      }
     },
     "first_through_the_door": {
       "label": "First through the door",
       "text": "He is always first in, which is good on a short job.",
-      "effects": {"fit_by_work_days": {"max_work_days": 1, "fit": 5}}
+      "effects": {
+        "fit_by_work_days": {
+          "max_work_days": 1,
+          "fit": 5
+        }
+      }
     },
     "patter": {
       "label": "Patter",
       "text": "A party with Ivo in it never goes completely silent. Sociable partners enjoy it; quiet ones do not.",
-      "effects": {"cohesion_by_trait": {"trait": "sociability", "at_least": 60, "above": 3, "below": -2}}
+      "effects": {
+        "cohesion_by_trait": {
+          "trait": "sociability",
+          "at_least": 60,
+          "above": 3,
+          "below": -2
+        }
+      }
     },
     "lecturer": {
       "label": "Lecturer",
       "text": "She explains every plan at length. Patient partners learn from it; impatient ones lose cohesion.",
-      "effects": {"cohesion_by_trait": {"trait": "discipline", "at_least": 60, "above": 2, "below": -3}}
+      "effects": {
+        "cohesion_by_trait": {
+          "trait": "discipline",
+          "at_least": 60,
+          "above": 2,
+          "below": -3
+        }
+      }
     },
     "stared_at": {
       "label": "Stared at",
       "text": "People keep their distance at first, but trust her twice as fast once they have worked with her.",
-      "effects": {"warm_up_multiplier": 2}
+      "effects": {
+        "warm_up_multiplier": 2
+      }
     },
     "quick_study": {
       "label": "Quick study",
       "text": "Learns from every debrief, which is why her growth is Fast.",
-      "effects": {"growth": {"xp_percent": 50}}
+      "effects": {
+        "growth": {
+          "xp_percent": 50
+        }
+      }
     },
     "mentor": {
       "label": "Mentor",
       "text": "Anyone who quests with her learns from it, so her partners grow faster.",
-      "effects": {"growth": {"partner_xp_percent": 25}}
+      "effects": {
+        "growth": {
+          "partner_xp_percent": 25
+        }
+      }
     },
     "blood_magic": {
       "label": "Blood magic",
       "text": "Her spells come from her blood, not her books. Filed as the Sorcerer she is, she suits her parties as she should.",
       "effects": {}
+    },
+    "calm_the_herd": {
+      "label": "Calm the Herd",
+      "text": "Once per quest, a fight with beasts becomes a stand-off, and one ally is spared an injury.",
+      "effects": {
+        "prevents_one_injury": {
+          "tags": [
+            "beasts"
+          ]
+        }
+      }
+    },
+    "last_rites": {
+      "label": "Last Rites",
+      "text": "Once per quest on an undead quest, one ally avoids an injury.",
+      "effects": {
+        "prevents_one_injury": {
+          "tags": [
+            "undead"
+          ]
+        }
+      }
+    },
+    "inside_man": {
+      "label": "Inside Man",
+      "text": "He finds a way in that is not on the map, so a hidden traps hazard costs the party nothing.",
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "traps"
+          ],
+          "percent": 100
+        }
+      }
+    },
+    "counter_ward": {
+      "label": "Counter-ward",
+      "text": "A hidden arcane or traps hazard costs her party nothing.",
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "arcane",
+            "traps"
+          ],
+          "percent": 100
+        }
+      }
+    },
+    "lantern_eyes": {
+      "label": "Lantern Eyes",
+      "text": "Her party sees in the dark, so every hidden hazard costs a quarter less.",
+      "effects": {
+        "hazard_relief": {
+          "tags": [
+            "heavy_combat",
+            "wilderness",
+            "negotiation",
+            "arcane",
+            "undead",
+            "beasts",
+            "traps",
+            "flying"
+          ],
+          "percent": 25
+        }
+      }
     }
   }
 }

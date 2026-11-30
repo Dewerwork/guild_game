@@ -8,7 +8,8 @@ extends SceneTree
 ##        --dialogs also saves an interview at the desk, a sign-up at the desk
 ##        and the new recruit's file (if anyone is waiting to sign up: use
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
-##        an adventurer file, someone asking for work, and a refused dispatch.
+##        an adventurer file, a recruit's file with their kit, someone asking
+##        for work, and a refused dispatch.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -97,6 +98,21 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
 			main.dispatch_dialog.close()
+		# A recruit's file, with kit, a stale rank test, and their kit raised in a chat.
+		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
+		if not recruits.is_empty():
+			var recruit_id := str(recruits[0]["id"])
+			main.sim.rank_test(recruit_id)
+			var recruit := main.sim.find_adventurer(recruit_id)
+			recruit.tested_day = maxi(1, main.sim.calendar.day - 3)
+			main.refresh()
+			main._on_open_file(recruit_id)
+			main._on_talk(recruit_id)
+			main._on_choose(Simulation.chat_key(recruit_id), "see_to_kit")
+			await _settle()
+			_save(out_dir.path_join("kit_file.png"))
+			main.file_dialog.close_file()
+			view = main.sim.view()
 		if not view["hall"].is_empty():
 			var adventurer_id := str(view["hall"][0]["id"])
 			main._on_open_file(adventurer_id)
