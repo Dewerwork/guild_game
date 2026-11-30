@@ -3,11 +3,14 @@ extends PanelContainer
 ## adventurer in town with their class, claimed rank, and condition.
 
 signal debrief_requested(party_id: int)
+signal file_requested(adventurer_id: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 
 var _scroll: ScrollContainer
 var _list: VBoxContainer
+## Party id -> its card in the "Back from quests" list, for stamping.
+var _waiting_cards: Dictionary = {}
 
 
 func _init() -> void:
@@ -23,12 +26,15 @@ func _init() -> void:
 func show_view(view: Dictionary) -> void:
 	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
 	UiKit.clear(_list)
+	_waiting_cards.clear()
 
 	var waiting: Array = view["waiting_debrief"]
 	if not waiting.is_empty():
 		_list.add_child(UiKit.label("Back from quests", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
 		for party: Dictionary in waiting:
-			_list.add_child(_waiting_card(party, can_stamp))
+			var card := _waiting_card(party, can_stamp)
+			_waiting_cards[int(party["id"])] = card
+			_list.add_child(card)
 
 	_list.add_child(UiKit.label("In town", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
 	var hall: Array = view["hall"]
@@ -53,10 +59,23 @@ func _waiting_card(party: Dictionary, can_stamp: bool) -> Control:
 	return card
 
 
+## A returned party's card, for stamping, or null if it is not shown.
+func waiting_card_for(party_id: int) -> Control:
+	return _waiting_cards.get(party_id)
+
+
 func _adventurer_row(adventurer: Dictionary) -> Control:
 	var row := UiKit.panel(UiKit.ROW, UiKit.PANEL_BORDER, 6)
+	var line := UiKit.hbox(6)
+	row.add_child(line)
 	var column := UiKit.vbox(2)
-	row.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(column)
+	var adventurer_id := str(adventurer["id"])
+	var open_file := UiKit.button("File", "File_%s" % adventurer_id)
+	open_file.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	open_file.pressed.connect(func() -> void: file_requested.emit(adventurer_id))
+	line.add_child(open_file)
 	column.add_child(UiKit.label(str(adventurer["name"]), UiKit.TEXT, UiKit.TITLE_SIZE))
 	var rank_text := "claims %s" % adventurer["claimed_rank"]
 	if adventurer.has("tested_rank"):
@@ -66,5 +85,5 @@ func _adventurer_row(adventurer: Dictionary) -> Control:
 	var status := condition
 	if adventurer["waiting_debrief"]:
 		status += "  ·  waiting for a debrief"
-	column.add_child(UiKit.label(status, UiKit.condition_color(condition)))
+	column.add_child(UiKit.wrapped(status, UiKit.condition_color(condition)))
 	return row

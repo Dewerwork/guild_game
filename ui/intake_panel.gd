@@ -11,6 +11,8 @@ var _scroll: ScrollContainer
 var _list: VBoxContainer
 ## Quest id -> the rating ticked on its slip but not yet posted.
 var _chosen: Dictionary = {}
+## Quest id -> its slip card, for stamping.
+var _cards: Dictionary = {}
 
 
 func _init() -> void:
@@ -29,15 +31,23 @@ func show_view(view: Dictionary) -> void:
 	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
 	_heading.text = "Intake tray (%d)" % slips.size()
 	UiKit.clear(_list)
+	_cards.clear()
 	var still_here := {}
 	for slip: Dictionary in slips:
 		still_here[slip["id"]] = true
-		_list.add_child(_slip_card(slip, view, can_stamp))
+		var card := _slip_card(slip, view, can_stamp)
+		_cards[str(slip["id"])] = card
+		_list.add_child(card)
 	for quest_id: Variant in _chosen.keys():
 		if not still_here.has(quest_id):
 			_chosen.erase(quest_id)
 	if slips.is_empty():
 		_list.add_child(UiKit.wrapped("The tray is empty.", UiKit.TEXT_FAINT))
+
+
+## A slip's card, for stamping, or null if it is not shown.
+func card_for(quest_id: String) -> Control:
+	return _cards.get(quest_id)
 
 
 func _slip_card(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control:

@@ -1,4 +1,16 @@
 {
+  "injury_lines": {
+    "hurt": [
+      "It's only a scratch. Mostly.",
+      "Give me a few days and I'll be right as rain.",
+      "Don't look at the bandage. It looks worse than it is."
+    ],
+    "badly_hurt": [
+      "I can't lift my arm above my shoulder. Not yet.",
+      "The healer says a week, and she's never wrong.",
+      "I won't be going anywhere for a while."
+    ]
+  },
   "adventurers": [
     {
       "id": "a01",

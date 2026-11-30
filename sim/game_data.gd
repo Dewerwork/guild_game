@@ -16,6 +16,8 @@ var hazard_lines: Dictionary = {}
 var classes: Dictionary = {}
 var quests: Array[Dictionary] = []
 var adventurers: Array[Dictionary] = []
+## What an injured adventurer may say when you talk: {"hurt": [...], "badly_hurt": [...]}.
+var injury_lines: Dictionary = {}
 var tuning: Tuning = Tuning.new()
 
 var _quests_by_id: Dictionary = {}
@@ -33,11 +35,14 @@ static func load_files(classes_path: String, quests_path: String, adventurers_pa
 	var classes_doc: Variant = read_json(classes_path)
 	var quests_doc: Variant = read_json(quests_path)
 	var adventurers_doc: Variant = read_json(adventurers_path)
-	return from_parts(
+	var data := from_parts(
 		classes_doc if classes_doc is Dictionary else {},
 		_list_in(quests_doc, "quests", quests_path),
 		_list_in(adventurers_doc, "adventurers", adventurers_path),
 		Tuning.from_file(tuning_path))
+	if adventurers_doc is Dictionary:
+		data.injury_lines = (adventurers_doc as Dictionary).get("injury_lines", {})
+	return data
 
 
 ## Builds data from already-parsed parts. Tests use this to supply their own quests.
@@ -143,6 +148,9 @@ func validate() -> Array[String]:
 		for tag: Variant in quest.get("hidden_hazards", []):
 			if (quest.get("visible_tags", []) as Array).has(tag):
 				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
+	for key: String in ["hurt", "badly_hurt"]:
+		if (injury_lines.get(key, []) as Array).is_empty():
+			problems.append("adventurers.json has no injury_lines for %s." % key)
 	var adventurer_fields := ["id", "name", "class", "true_rank", "claimed_rank", "greetings", "goodbyes", "hints"]
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))

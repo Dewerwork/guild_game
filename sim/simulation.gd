@@ -16,7 +16,7 @@ const MONTH_OVER := "The month is over."
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
-	"mark_missing", "mark_dead", "end_day",
+	"mark_missing", "mark_dead", "end_day", "talk", "set_notes",
 ]
 
 var data: GameData
@@ -241,6 +241,43 @@ func rank_test(adventurer_id: String) -> Dictionary:
 	return _done({"rank": letter})
 
 
+## Chats with an adventurer in the hall. Free. Returns a random greeting or
+## hint line, plus a line about their injury if they are hurt.
+func talk(adventurer_id: String) -> Dictionary:
+	_record("talk", [adventurer_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in the hall can talk.")
+	var lines: Array[String] = []
+	lines.append_array(adventurer.greetings)
+	lines.append_array(adventurer.hints)
+	var line := ""
+	if not lines.is_empty():
+		line = lines[rng.randi_range(0, lines.size() - 1)]
+	var injury_line := ""
+	var injury_key := ""
+	if adventurer.condition == Adventurer.Condition.HURT:
+		injury_key = "hurt"
+	elif adventurer.condition == Adventurer.Condition.BADLY_HURT:
+		injury_key = "badly_hurt"
+	var injury_pool: Array = data.injury_lines.get(injury_key, [])
+	if not injury_pool.is_empty():
+		injury_line = str(injury_pool[rng.randi_range(0, injury_pool.size() - 1)])
+	return _done({"line": line, "injury_line": injury_line})
+
+
+## Saves the player's notes in an adventurer's file. Free. Notes last for the session.
+func set_notes(adventurer_id: String, text: String) -> Dictionary:
+	_record("set_notes", [adventurer_id, text])
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null:
+		return _refuse("No such adventurer.")
+	adventurer.notes = text
+	return _done()
+
+
 ## Marks an overdue party missing, which stops complaints. Stamped.
 func mark_missing(party_id: int) -> Dictionary:
 	_record("mark_missing", [party_id])
@@ -398,6 +435,7 @@ func view() -> Dictionary:
 		"quota": tuning.get_int("quota.completed_per_week"),
 		"month_over": month_over,
 		"ranks": data.ranks.duplicate(),
+		"rank_test_cost": tuning.get_int("money.rank_test_cost"),
 		"party_min": tuning.get_int("party.min_size"),
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,

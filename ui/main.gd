@@ -5,7 +5,8 @@ extends Control
 ## Panels and dialogs only ever see sim.view(), so they cannot show a hidden
 ## value. The F3 overlay alone reads sim.debug_view().
 ##
-## Start with a chosen seed from the command line:
+## Every stamped action lands a stamp mark on its paper before the screen
+## moves on. Start with a chosen seed from the command line:
 ##   godot --path . -- --seed=42
 
 const UiKit := preload("res://ui/ui_kit.gd")
@@ -17,11 +18,16 @@ const TrackingPanel := preload("res://ui/tracking_panel.gd")
 const DayLogPanel := preload("res://ui/day_log_panel.gd")
 const DispatchDialog := preload("res://ui/dispatch_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
+const AdventurerFile := preload("res://ui/file_dialog.gd")
+const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
+const StampMark := preload("res://ui/stamp_mark.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
 var start_seed: int = -1
+## How long a stamp mark shows before the screen moves on. Tests set 0.
+var stamp_seconds: float = 0.7
 var sim: Simulation
 
 var top_bar: TopBar
@@ -32,7 +38,14 @@ var tracking: TrackingPanel
 var day_log: DayLogPanel
 var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
+var file_dialog: AdventurerFile
+var notice_dialog: NoticeDialog
 var debug_overlay: DebugOverlay
+## The top layer, where stamp marks land. Blocks clicks while a stamp shows.
+var effects: Control
+
+var _notices: Array[Dictionary] = []
+var _month_summary: Dictionary = {}
 
 
 func _ready() -> void:
@@ -41,8 +54,17 @@ func _ready() -> void:
 	var data := GameData.load_default()
 	for problem: String in data.validate():
 		push_error(problem)
-	sim = Simulation.new(data, _pick_seed())
 	_build()
+	use_simulation(Simulation.new(data, _pick_seed()))
+
+
+## Plays on with a different simulation. The game uses this once; tests use it
+## to set up particular situations.
+func use_simulation(new_sim: Simulation) -> void:
+	sim = new_sim
+	dispatch_dialog.fit_preview = sim.debug_fit_preview
+	_notices.clear()
+	_month_summary = {}
 	refresh()
 
 
@@ -73,6 +95,7 @@ func _build() -> void:
 
 	top_bar = TopBar.new()
 	top_bar.end_day_pressed.connect(_on_end_day)
+	top_bar.month_summary_pressed.connect(_on_month_summary)
 	rows.add_child(top_bar)
 
 	var upper := UiKit.hbox(8)
@@ -81,8 +104,9 @@ func _build() -> void:
 	rows.add_child(upper)
 
 	hall = HallPanel.new()
-	hall.custom_minimum_size = Vector2(280, 0)
+	hall.custom_minimum_size = Vector2(290, 0)
 	hall.debrief_requested.connect(_on_debrief)
+	hall.file_requested.connect(_on_open_file)
 	upper.add_child(hall)
 
 	intake = IntakePanel.new()
@@ -103,7 +127,9 @@ func _build() -> void:
 
 	tracking = TrackingPanel.new()
 	tracking.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tracking.size_flags_stretch_ratio = 1.3
+	tracking.size_flags_stretch_ratio = 1.4
+	tracking.mark_missing_requested.connect(_on_mark_missing)
+	tracking.mark_dead_requested.connect(_on_mark_dead)
 	lower.add_child(tracking)
 
 	day_log = DayLogPanel.new()
@@ -114,12 +140,27 @@ func _build() -> void:
 	add_child(debug_overlay)
 
 	dispatch_dialog = DispatchDialog.new()
-	dispatch_dialog.fit_preview = sim.debug_fit_preview
-	dispatch_dialog.stamp_requested.connect(_on_stamp)
+	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
 	add_child(dispatch_dialog)
 
 	debrief_dialog = DebriefDialog.new()
 	add_child(debrief_dialog)
+
+	file_dialog = AdventurerFile.new()
+	file_dialog.talk_requested.connect(_on_talk)
+	file_dialog.rank_test_requested.connect(_on_rank_test)
+	file_dialog.file_closed.connect(_on_file_closed)
+	add_child(file_dialog)
+
+	notice_dialog = NoticeDialog.new()
+	notice_dialog.closed.connect(_show_next_notice)
+	add_child(notice_dialog)
+
+	effects = Control.new()
+	effects.name = "Effects"
+	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(effects)
 
 
 ## Redraws every panel from the simulation's public view.
@@ -149,11 +190,101 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-# --- Player actions ----------------------------------------------------------
+# --- Stamped actions ---------------------------------------------------------
 
 
 func _on_post(quest_id: String, rating: String) -> void:
-	_report(sim.post_quest(quest_id, rating))
+	var target := intake.card_for(quest_id)
+	var result := sim.post_quest(quest_id, rating)
+	if not result["ok"]:
+		_report(result)
+		return
+	_stamp_then(target, "POSTED", func() -> void: _report(result))
+
+
+func _on_stamp_dispatch(quest_id: String, member_ids: Array) -> void:
+	var result := sim.dispatch(quest_id, member_ids)
+	if not result["ok"]:
+		dispatch_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(dispatch_dialog.panel, "DISPATCHED", func() -> void:
+		dispatch_dialog.close()
+		_report(result))
+
+
+func _on_debrief(party_id: int) -> void:
+	var target := hall.waiting_card_for(party_id)
+	var result := sim.debrief(party_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	_stamp_then(target, "DEBRIEFED", func() -> void:
+		_report(result)
+		debrief_dialog.open_report(result["report"]))
+
+
+func _on_rank_test(adventurer_id: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.rank_test(adventurer_id)
+	if not result["ok"]:
+		file_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(file_dialog.panel, "TESTED", func() -> void:
+		_report(result)
+		_on_open_file(adventurer_id))
+
+
+func _on_mark_missing(party_id: int) -> void:
+	var target := tracking.row_for(party_id)
+	var result := sim.mark_missing(party_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	_stamp_then(target, "MISSING", func() -> void: _report(result))
+
+
+func _on_mark_dead(party_id: int) -> void:
+	var target := tracking.row_for(party_id)
+	var result := sim.mark_dead(party_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	_stamp_then(target, "DEAD", func() -> void: _report(result))
+
+
+## Lands a stamp mark on the paper `target`, holds it for stamp_seconds with
+## clicks blocked, then carries on. The top bar updates straight away so the
+## time slot is seen to go.
+func _stamp_then(target: Control, word: String, then: Callable) -> void:
+	top_bar.show_view(sim.view())
+	if stamp_seconds <= 0.0:
+		then.call()
+		return
+	effects.mouse_filter = Control.MOUSE_FILTER_STOP
+	# A form opened this very frame has not been laid out yet, and wrapping text
+	# can take a second pass. Wait until the paper stops moving (a few frames at most).
+	var area := get_global_rect()
+	for i: int in range(5):
+		await get_tree().process_frame
+		if target == null or not is_instance_valid(target) or not target.is_inside_tree():
+			area = get_global_rect()
+			break
+		var settled := target.get_global_rect()
+		if settled == area:
+			break
+		area = settled
+	var mark := StampMark.new(word, StampMark.size_for(word, area))
+	effects.add_child(mark)
+	mark.land(effects.get_global_transform().affine_inverse() * area.get_center())
+	await get_tree().create_timer(stamp_seconds).timeout
+	mark.queue_free()
+	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	then.call()
+
+
+# --- Free actions --------------------------------------------------------------
 
 
 func _on_reject(quest_id: String) -> void:
@@ -168,29 +299,56 @@ func _on_dispatch_requested(quest_id: String) -> void:
 			return
 
 
-func _on_stamp(quest_id: String, member_ids: Array) -> void:
-	var result := sim.dispatch(quest_id, member_ids)
+func _on_open_file(adventurer_id: String) -> void:
+	var view := sim.view()
+	for adventurer: Dictionary in view["hall"]:
+		if adventurer["id"] == adventurer_id:
+			file_dialog.open_file(adventurer, view)
+			return
+
+
+func _on_talk(adventurer_id: String) -> void:
+	var result := sim.talk(adventurer_id)
 	if result["ok"]:
-		dispatch_dialog.close()
+		file_dialog.show_speech(str(result["line"]), str(result["injury_line"]))
 	else:
-		dispatch_dialog.show_error(str(result["error"]))
-	_report(result)
+		file_dialog.show_error(str(result["error"]))
 
 
-func _on_debrief(party_id: int) -> void:
-	var result := sim.debrief(party_id)
-	if result["ok"]:
-		debrief_dialog.open_report(result["report"])
-	_report(result)
+func _on_file_closed(adventurer_id: String, notes: String) -> void:
+	_keep_notes(adventurer_id, notes)
+
+
+func _keep_notes(adventurer_id: String, notes: String) -> void:
+	var adventurer := sim.find_adventurer(adventurer_id)
+	if adventurer != null and adventurer.notes != notes:
+		sim.set_notes(adventurer_id, notes)
 
 
 func _on_end_day() -> void:
 	_report(sim.end_day())
 
 
-## Redraws, and shows the reason in the top bar if the action was refused.
+func _on_month_summary() -> void:
+	if not _month_summary.is_empty() and not notice_dialog.visible:
+		notice_dialog.show_notice({"type": "month_summary", "summary": _month_summary})
+
+
+## Redraws, shows the reason in the top bar if the action was refused, and
+## shows any new notices: summaries and back-from-the-dead.
 func _report(result: Dictionary) -> void:
 	refresh()
 	top_bar.show_message("" if result["ok"] else str(result["error"]))
 	if sim.month_over:
 		top_bar.show_message("The month is over.")
+	_notices.append_array(sim.take_notices())
+	_show_next_notice()
+
+
+func _show_next_notice() -> void:
+	if notice_dialog.visible or _notices.is_empty():
+		return
+	var notice: Dictionary = _notices.pop_front()
+	if notice["type"] == "month_summary":
+		_month_summary = notice["summary"]
+	notice_dialog.show_notice(notice)

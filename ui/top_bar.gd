@@ -2,6 +2,7 @@ extends PanelContainer
 ## Day and week, time slots left, desk budget, purse, the week's quota, and End Day.
 
 signal end_day_pressed
+signal month_summary_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 
@@ -13,6 +14,7 @@ var _purse: Label
 var _quota: Label
 var _message: Label
 var _end_day: Button
+var _month_summary: Button
 
 
 func _init() -> void:
@@ -44,6 +46,11 @@ func _init() -> void:
 	_message.clip_text = true
 	row.add_child(_message)
 
+	_month_summary = UiKit.button("Month summary", "MonthSummary")
+	_month_summary.visible = false
+	_month_summary.pressed.connect(func() -> void: month_summary_pressed.emit())
+	row.add_child(_month_summary)
+
 	_end_day = UiKit.button("End Day", "EndDay")
 	_end_day.custom_minimum_size = Vector2(110, 0)
 	_end_day.pressed.connect(func() -> void: end_day_pressed.emit())
@@ -66,6 +73,7 @@ func show_view(view: Dictionary) -> void:
 	_purse.text = "Purse %d c" % view["purse"]
 	_quota.text = "This week %d of %d quests" % [view["completed_this_week"], view["quota"]]
 	_end_day.disabled = view["month_over"]
+	_month_summary.visible = view["month_over"]
 	if view["month_over"]:
 		_message.text = "The month is over."
 

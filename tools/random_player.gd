@@ -38,6 +38,11 @@ func play_day(sim: Simulation) -> void:
 		elif party["status"] == "Missing" and rng.randf() < 0.3:
 			sim.mark_dead(int(party["id"]))
 
+	if rng.randf() < 0.3:
+		var hall: Array = sim.view()["hall"]
+		if not hall.is_empty():
+			sim.talk(str(hall[rng.randi_range(0, hall.size() - 1)]["id"]))
+
 	if _slots(sim) > 0 and rng.randf() < 0.15:
 		var untested: Array[String] = []
 		for adventurer: Dictionary in sim.view()["hall"]:

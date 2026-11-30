@@ -11,11 +11,9 @@ shows a success chance.
 | --- | --- |
 | 1. Simulation core: data, calendar, quests, fit, outcomes, injuries, money | **Done** |
 | 2. Playable loop: the main screen, dispatch form, debrief, F3 overlay | **Done.** All 28 days can be played. |
-| 3. Files and feedback: adventurer files, summaries, stamp mark | Not started |
+| 3. Files and feedback: adventurer files, missing and dead, summaries, stamp mark | **Done** |
 
-73 tests pass headless. Until milestone 3 there are no adventurer files, no
-weekly or monthly summary screens, and no way to mark a party missing or dead
-from the screen.
+The whole prototype is built. 83 tests pass headless.
 
 ## What you need
 
@@ -87,10 +85,10 @@ The screen has six areas:
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | Top bar | Day and week, time slots left, desk budget, purse, quests completed this week against the quota | **End Day** |
-| Hall | Parties back from quests, then every adventurer in town with their class, claimed rank, and condition | **Debrief** a returned party |
+| Hall | Parties back from quests, then every adventurer in town with their class, claimed rank, and condition | **Debrief** a returned party, or open someone's **File** |
 | Intake tray | New quest slips | Pick a rating from **F** to **S**, then **Post** it. Or **Reject** it. |
 | Quest board | Posted quests with your rating | **Dispatch** a party |
-| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away or Overdue | Nothing yet (milestone 3) |
+| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing | **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
 1. Each morning one or two slips arrive in the tray. Read the client's words,
@@ -99,9 +97,21 @@ The screen has six areas:
    **Stamp**. The form gives no advice.
 3. When a party comes back it waits in the hall. Click **Debrief** to hear
    what happened, what the quest's true rank was, and any hidden hazard.
-4. Posting, dispatching, and debriefing are stamped and use one of your eight
-   time slots each. When the slots run out, those buttons switch off until
-   you click **End Day**.
+4. Click **File** on anyone in the hall to see their past quests and keep
+   your own notes. **Talk** costs nothing and may tell you something. A
+   **Rank test** costs 20 copper from the desk budget and shows their true
+   rank for good.
+5. A party that is late shows as Overdue. From 4 days overdue, each day it
+   draws a complaint until you **Mark missing**. A missing party can be
+   marked dead, which takes its members off the roster. If they walk back in,
+   the desk owes them back pay.
+6. Posting, dispatching, debriefing, rank tests, and marking missing or dead
+   are stamped. Each lands a stamp on its paper and uses one of your eight
+   time slots. When the slots run out, those buttons switch off until you
+   click **End Day**.
+7. After days 7, 14, 21, and 28 a summary of the week appears. After day 28
+   the month summary follows, and the **Month summary** button in the top bar
+   brings it back.
 
 The F3 overlay lists every adventurer's true rank, each party's fit score,
 roll, outcome, and real return day, and the true rank and hazards of every
@@ -137,9 +147,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              12
-Tests                73
-Passing Tests        73
+Scripts              13
+Tests                83
+Passing Tests        83
 ...
 ---- All tests passed! ----
 ```
@@ -191,7 +201,7 @@ The other data files hold content:
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label and the debrief line used when a tag was a hidden hazard), and the 12 classes |
 | `data/quests.json` | 48 quest slips, ranked F to C |
-| `data/adventurers.json` | The six placeholder adventurers and their lines |
+| `data/adventurers.json` | The six placeholder adventurers and their lines, plus the lines anyone hurt may add when you talk to them |
 
 ## Project layout
 
@@ -219,7 +229,10 @@ ui/              The screen, all built in code. Panels only read sim.view().
   top_bar.gd, hall_panel.gd, intake_panel.gd, board_panel.gd,
   tracking_panel.gd, day_log_panel.gd     The six areas of the screen
   modal.gd         Base for dialogs that open over the screen
-  dispatch_dialog.gd, debrief_dialog.gd   The two dialogs
+  dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
+  notice_dialog.gd The dispatch form, debrief, adventurer file, and
+                   summaries and back-from-the-dead notices
+  stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, font sizes, and small builders
 tests/           GUT tests for everything in sim/, a test that plays a month
@@ -299,11 +312,24 @@ behaviour. Each choice is listed here.
   and End Day stay on.
 - A debriefed quest that returns to the board shows what the debrief revealed:
   its true rank and any hidden hazard.
-- Back-from-the-dead parties are mentioned in the day log for now. The notice
-  dialog comes in milestone 3, with the summaries.
+- Every stamped action lands a stamp mark on its paper: POSTED on the slip,
+  DISPATCHED on the form, DEBRIEFED on the returned party's card, TESTED on
+  the file, and MISSING or DEAD on the tracking book row. The mark shows for
+  0.7 seconds, with clicks held, before the screen moves on.
+- A file can be opened for anyone in the hall, including those waiting for a
+  debrief. Someone away cannot be looked up until they are back.
+- Notes are saved when the file is closed, and before a rank test.
+- Talk draws its line from the game's seeded random number generator, like
+  everything else, so a replayed month says the same things.
+- Talk picks from greetings and hints. The goodbye lines in
+  `adventurers.json` are written but not used anywhere yet.
+- Each summary, and each back-from-the-dead notice, shows once in its own
+  dialog. The month summary can be opened again from the top bar.
 
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
   when it was a hidden hazard.
 - The opening line of each debrief, one per outcome tier, is in `sim/debrief.gd`.
+- `adventurers.json` has `injury_lines`: three lines for Hurt and three for
+  Badly hurt, one of which Talk adds when the adventurer is injured.
