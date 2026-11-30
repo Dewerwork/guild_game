@@ -1,0 +1,150 @@
+extends GutTest
+## The infirmary on screen: the room from the top bar, assessments and beds,
+## the clerk's signature on the dispatch form, the file's health section, the
+## looks in the hall, and a death in town. They press the real buttons.
+
+const MainScene := preload("res://ui/main.tscn")
+const Main := preload("res://ui/main.gd")
+const H := preload("res://tests/helpers.gd")
+const C := preload("res://tests/test_conditions.gd")
+const Figures := preload("res://ui/art/figures.gd")
+
+var main: Main
+
+
+func _start(overrides: Dictionary = {}) -> void:
+	var all := {"requests.follow_base": 100}
+	all.merge(overrides, true)
+	main = MainScene.instantiate() as Main
+	main.start_seed = 11
+	main.start_data = H.content_data(all)
+	main.stamp_seconds = 0.0
+	add_child_autofree(main)
+
+
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
+func _find(node_name: String, root: Node = null) -> BaseButton:
+	return (main if root == null else root).find_child(node_name, true, false) as BaseButton
+
+
+func _press(node_name: String, root: Node = null) -> void:
+	var button := _find(node_name, root)
+	assert_true(button != null and button.is_visible_in_tree() and not button.disabled, "%s can be pressed" % node_name)
+	if button != null and not button.disabled:
+		button.pressed.emit()
+
+
+func _first_in_hall() -> String:
+	return str(main.sim.view()["hall"][0]["id"])
+
+
+func _text_under(root: Node) -> String:
+	var out := PackedStringArray()
+	for label: Node in root.find_children("*", "Label", true, false):
+		out.append((label as Label).text)
+	return "\n".join(out)
+
+
+func test_the_infirmary_opens_from_the_top_bar_with_her_greeting() -> void:
+	_start()
+	_press("Infirmary")
+	assert_true(main.infirmary_dialog.visible)
+	var greeting := main.infirmary_dialog.find_child("Greeting", true, false) as Label
+	assert_string_contains(greeting.text, "Four beds, none full")
+	assert_eq(main.infirmary_dialog.find_children("Card_*", "", true, false).size(), 0, "four empty beds")
+
+
+func test_assessing_from_the_infirmary_is_stamped_and_shows_her_report() -> void:
+	_start()
+	var id := _first_in_hall()
+	var ribs := C.give(main.sim, id, "cracked_ribs", false)
+	ribs["hidden"] = true
+	_press("Infirmary")
+	main.infirmary_dialog.select_for_assessment(id)
+	_press("Assess", main.infirmary_dialog)
+	assert_eq(main.sim.calendar.slots_left, 7)
+	assert_true(ribs["known"])
+	var report := main.infirmary_dialog.find_child("Report", true, false)
+	assert_not_null(report, "her report shows")
+	assert_string_contains(_text_under(report), "Cracked ribs, torso.")
+	assert_not_null(_find("SignFit_%s" % id, main.infirmary_dialog), "kept back, so she can be overruled")
+
+
+func test_a_treatment_puts_them_in_a_bed_and_send_home_frees_it() -> void:
+	_start()
+	var id := _first_in_hall()
+	var ribs := C.give(main.sim, id, "cracked_ribs")
+	ribs["source"] = "quest:99"
+	_press("Infirmary")
+	_press("Treat_%s_%d_care" % [id, ribs["uid"]], main.infirmary_dialog)
+	assert_true(main.sim.find_adventurer(id).in_bed)
+	assert_not_null(main.infirmary_dialog.find_child("Card_%s" % id, true, false))
+	_press("SendHome_%s" % id, main.infirmary_dialog)
+	assert_false(main.sim.find_adventurer(id).in_bed)
+
+
+func test_the_file_shows_what_is_on_file_and_her_clearance() -> void:
+	_start()
+	var id := _first_in_hall()
+	C.give(main.sim, id, "deep_cut")
+	main._on_open_file(id)
+	_press("Assess", main.file_dialog)
+	var health := main.file_dialog.find_child("Health", true, false)
+	assert_not_null(health)
+	assert_string_contains(_text_under(health), "Deep cut")
+	var clearance := main.file_dialog.find_child("Clearance", true, false) as Label
+	assert_string_contains(clearance.text, "Sister Thole will sign them fit on day")
+	assert_not_null(main.file_dialog.find_child("Report", true, false))
+	_press("SignFit", main.file_dialog)
+	assert_true(main.sim.find_adventurer(id).signed_fit)
+	assert_eq(main.sim.inquiry_record.size(), 1)
+
+
+func test_the_dispatch_form_asks_to_sign_someone_fit_who_is_not_cleared() -> void:
+	_start()
+	var sim := main.sim
+	var quest_id := str(sim.view()["desk"][0]["id"])
+	H.post(sim, quest_id, "D")
+	var id := _first_in_hall()
+	C.give(sim, id, "deep_cut")
+	sim.assess(id)
+	main.refresh()
+	main._open_dispatch(quest_id, [])
+	var tick := main.dispatch_dialog.find_child("Tick_%s" % id, true, false) as CheckBox
+	assert_string_contains(tick.text, "not cleared")
+	tick.button_pressed = true
+	var ask := main.dispatch_dialog.find_child("AskSignFit", true, false) as Control
+	assert_true(ask.visible, "ticking them asks for a signature")
+	assert_true((_find("Stamp", main.dispatch_dialog)).disabled, "not until signed")
+	_press("SignFitHere", main.dispatch_dialog)
+	assert_true(sim.find_adventurer(id).signed_fit)
+	tick = main.dispatch_dialog.find_child("Tick_%s" % id, true, false) as CheckBox
+	assert_true(tick.button_pressed, "the form opens again with them ticked")
+	assert_string_contains(tick.text, "signed fit by you")
+
+
+func test_a_death_in_town_brings_a_notice() -> void:
+	_start({"conditions.grave_untreated_death_percent": 100})
+	var id := _first_in_hall()
+	C.give(main.sim, id, "septic_wound")
+	_press("EndDay")
+	while main.notice_dialog.visible:
+		_press("NoticeNext", main.notice_dialog)
+	_press("EndDay")
+	var seen := PackedStringArray()
+	while main.notice_dialog.visible:
+		seen.append(_text_under(main.notice_dialog))
+		_press("NoticeNext", main.notice_dialog)
+	assert_string_contains("\n".join(seen), "died of wound gone bad")
+
+
+func test_every_look_is_drawn_for_every_class() -> void:
+	for cls: String in ["Fighter", "Cleric", "Wizard", "Rogue", "Ranger", "Monk"]:
+		for look: String in Conditions.LOOKS:
+			var plain := Figures.image(cls, 3, "Healthy")
+			var marked := Figures.image(cls, 3, look)
+			assert_false(marked.is_invisible(), "%s, %s" % [cls, look])
+			assert_ne(marked.get_data(), plain.get_data(), "%s looks different with %s" % [cls, look])

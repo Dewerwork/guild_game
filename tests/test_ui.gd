@@ -94,7 +94,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("CloseDebrief", main.debrief_dialog)
 			counts["debriefs"] += 1
 
-		# Open someone's file, talk, jot a note, and now and then pay for a rank test.
+		# Open someone's file, talk, jot a note, and now and then order an exam.
 		var hall: Array = main.sim.view()["hall"]
 		if not hall.is_empty() and rng.randf() < 0.5:
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
@@ -107,8 +107,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			if _enabled(_find("Choice_goodbye", main.file_dialog)):
 				_press("Choice_goodbye", main.file_dialog)
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
-			if rng.randf() < 0.3 and _enabled(_find("RankTest", main.file_dialog)):
-				_press("RankTest", main.file_dialog)
+			if rng.randf() < 0.3 and _enabled(_find("Assess", main.file_dialog)):
+				_press("Assess", main.file_dialog)
 				counts["tests"] += 1
 			_press("CloseFile", main.file_dialog)
 			counts["files"] += 1
@@ -179,7 +179,9 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 				break
 			_press("Dispatch_%s" % slip["id"])
 			assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
-			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)
+			# Anyone Sister Thole has not cleared would need signing fit first; leave them.
+			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false).filter(
+				func(tick: Node) -> bool: return not (tick as CheckBox).text.contains("not cleared"))
 			if ticks.is_empty():
 				_press("Cancel", main.dispatch_dialog)
 				break
@@ -209,12 +211,12 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	for key: String in ["posts", "dispatches", "debriefs", "files", "questions"]:
 		assert_gt(int(counts[key]), 3, key)
 	assert_gt(int(counts["rejects"]), 0, "rejects")
-	assert_gt(int(counts["tests"]), 0, "rank tests")
+	assert_gt(int(counts["tests"]), 0, "assessments ordered from a file")
 	assert_gt(int(counts["marks"]), 0, "parties marked missing or dead")
 	assert_gt(int(counts["signed"]), 3, "applicants signed at the desk")
 
 
-func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
+func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
 	_press("File_a03")
 	var file := main.file_dialog
 	assert_true(file.visible)
@@ -233,16 +235,8 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 	_press("File_a03")
 	assert_eq((file.find_child("Notes", true, false) as TextEdit).text, "Brags about griffins.", "notes are kept")
 
-	_press("RankTest", file)
-	assert_eq(main.sim.money.desk_budget, 180, "the test is paid from the desk budget")
-	assert_eq(main.sim.calendar.slots_left, 7, "the test is stamped")
-	assert_true(file.visible, "the file stays open")
-	assert_false(_enabled(_find("RankTest", file)), "only one test per adventurer")
-	var sheet_text: Array[String] = []
-	for label: Node in file.find_children("*", "Label", true, false):
-		sheet_text.append((label as Label).text)
-	assert_has(sheet_text, "Tested rank: F", "the file now shows the tested rank")
-	assert_eq((file.find_child("Notes", true, false) as TextEdit).text, "Brags about griffins.", "notes survive the test")
+	var rank_line := file.find_child("RankLine", true, false) as Label
+	assert_string_contains(rank_line.text, ", certified", "the starting roster is certified")
 
 
 func test_number_keys_pick_choices_in_a_chat() -> void:
@@ -393,7 +387,7 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 		assert_true(_find("PostForm", main.interview_dialog).disabled, "Post")
 		_press("StepAway", main.interview_dialog)
 	_press("File_a01")
-	assert_true(_find("RankTest", main.file_dialog).disabled, "Rank test")
+	assert_true(_find("Assess", main.file_dialog).disabled, "Assess")
 	assert_false(_find("Talk", main.file_dialog).disabled, "Talk is free")
 	_press("CloseFile", main.file_dialog)
 	assert_false(_find("EndDay").disabled)
@@ -554,17 +548,6 @@ func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
 	assert_eq(redrawn.get_item_text(redrawn.selected), "E")
 	_press("Talk", file)
 	assert_not_null(_find("Choice_see_to_kit", file), "the sword can be raised in a chat")
-
-
-func test_a_rank_test_can_be_taken_again_on_a_later_day() -> void:
-	_press("File_a01")
-	_press("RankTest", main.file_dialog)
-	assert_false(_enabled(_find("RankTest", main.file_dialog)), "not twice in a day")
-	assert_not_null(main.file_dialog.find_child("TestedDay", true, false), "the file says when")
-	_press("CloseFile", main.file_dialog)
-	_press_end_day()
-	_press("File_a01")
-	assert_true(_enabled(_find("RankTest", main.file_dialog)), "again the next day")
 
 
 func test_someone_wanting_a_word_is_heard_out_in_their_file() -> void:

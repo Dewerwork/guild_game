@@ -231,10 +231,10 @@
         "strength": 25
       }
     },
-    "rank_tested": {
-      "tested": {
+    "sat_exam": {
+      "sat": {
         "valence": 5,
-        "strength": 20
+        "strength": 30
       }
     },
     "left_guild": {
@@ -327,8 +327,8 @@
         "rose_a_rank": [
           "grew"
         ],
-        "rank_tested": [
-          "tested"
+        "sat_exam": [
+          "sat"
         ]
       },
       "amplify": 1.0,

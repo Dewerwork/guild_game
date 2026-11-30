@@ -9,7 +9,10 @@ extends RefCounted
 ## "hurt": bool, "misfiled": bool, "morale": int}. A member given a "class" and
 ## no "skills" rates 1 in each tag the class covers. "misfiled" and "morale"
 ## may be left out.
-## Members may also give "discipline": int.
+## Members may also give "discipline": int, and "condition_fit": float, what
+## their named conditions and fatigue take off (see Adventurer.condition_fit).
+## "hurt" is the old shape, from before conditions had names: it counts
+## fit.per_hurt_member, and the simulation no longer passes it.
 ## quest: {"true_rank": int, "party_size": int, "visible_tags": list, "hidden_hazards": list},
 ## and "work_days": int if the discipline term should count.
 ## extras: what the party brings as a whole, all optional: {"cohesion": float
@@ -28,6 +31,7 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 
 	var rank_sum := 0
 	var hurt_count := 0
+	var condition_fit := 0.0
 	var misfiled_count := 0
 	var undisciplined := 0
 	var morale := 0.0
@@ -37,6 +41,7 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 		rank_sum += int(member["rank"])
 		if member.get("hurt", false):
 			hurt_count += 1
+		condition_fit += float(member.get("condition_fit", 0.0))
 		if member.get("misfiled", false):
 			misfiled_count += 1
 		if member.has("morale"):
@@ -69,7 +74,7 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 	var size := float(maxi(0, suggested - count)) * tuning.get_float("fit.per_member_short") \
 		+ float(maxi(0, count - suggested)) * tuning.get_float("fit.per_member_over")
 
-	var condition := float(hurt_count) * tuning.get_float("fit.per_hurt_member")
+	var condition := float(hurt_count) * tuning.get_float("fit.per_hurt_member") + condition_fit
 	# A hidden hazard costs less when someone's talent prepares the party for it.
 	var relief: Dictionary = extras.get("hazard_relief", {})
 	var surprise := 0.0

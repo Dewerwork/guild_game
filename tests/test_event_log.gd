@@ -61,6 +61,8 @@ func test_turning_away_and_walking_out_are_written() -> void:
 
 func test_changing_the_file_writes_filed_every_time() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D")])
+	# The starting roster is certified (D7), and a certified rank is not re-rated (D6).
+	sim.find_adventurer("a1").certified_rank = 0
 	sim.set_file("a1", "rank", "E")
 	sim.set_file("a1", "class", "Monk")
 	sim.set_file("a1", "class", "Fighter")
@@ -210,11 +212,13 @@ func test_marking_a_party_and_its_walking_back_in_are_written_and_remembered_on_
 	assert_eq(back["size"], 5)
 
 
-func test_a_rank_test_and_leaving_the_guild_are_written() -> void:
+func test_an_exam_and_leaving_the_guild_are_written() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D", {"loyalty": 5}), H.adventurer("a2", "Cleric", "D")],
 		{"loyalty.leave_at": 10})
-	sim.rank_test("a2")
-	assert_eq_deep(_last(sim, "rank_tested")["people"], {"a2": "tested", "clerk": "ordered_test"})
+	var run_id := int(sim.order_exam("a2", "D")["run"]["id"])
+	while sim.find_run(run_id).is_open():
+		sim.test_move(run_id, "hold")
+	assert_eq_deep(_last(sim, "sat_exam")["people"], {"a2": "sat", "clerk": "ordered_exam"})
 	H.end_days(sim, 7)
 	var left := _last(sim, "left_guild")
 	assert_eq_deep(left["people"], {"a1": "left", "a2": "in_hall"})

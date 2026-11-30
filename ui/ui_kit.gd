@@ -180,8 +180,8 @@ static func _brass_type(theme: Theme) -> void:
 	normal.set_border_width_all(2)
 	normal.border_width_bottom = 4
 	normal.set_corner_radius_all(4)
-	normal.content_margin_left = 14
-	normal.content_margin_right = 14
+	normal.content_margin_left = 8
+	normal.content_margin_right = 8
 	normal.content_margin_top = 2
 	normal.content_margin_bottom = 2
 	var hover := normal.duplicate() as StyleBoxFlat
@@ -352,14 +352,15 @@ static func condition_color(condition: String, on_paper: bool = true) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-## "claims D", "on file E, claims D", or either with ", tested E".
+## "claims D", "on file E, claims D", or either with ", certified" once an
+## exam has certified the rank on file.
 static func rank_text(adventurer: Dictionary) -> String:
 	var out := "claims %s" % adventurer["claimed_rank"]
 	var on_file := str(adventurer.get("rank_on_file", ""))
 	if not on_file.is_empty() and on_file != adventurer["claimed_rank"]:
 		out = "on file %s, claims %s" % [on_file, adventurer["claimed_rank"]]
-	if adventurer.has("tested_rank"):
-		out += ", tested %s" % adventurer["tested_rank"]
+	if adventurer.get("examined", false):
+		out += ", certified"
 	return out
 
 
@@ -415,6 +416,8 @@ static func item_kind_text(kind: String) -> String:
 			return "Gear, lent and returned"
 		"consumable":
 			return "Used up on one quest"
+		"limb":
+			return "A limb, fitted in the infirmary"
 	return "Loot, for selling"
 
 

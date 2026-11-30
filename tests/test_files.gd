@@ -1,7 +1,7 @@
 extends GutTest
 ## The adventurer file's actions in the simulation: Talk and notes. (Topics,
 ## approaches and patience are covered in test_talk.gd.)
-## (The rank test is covered in test_money.gd.)
+## (Exams are covered in test_exams.gd.)
 
 const H := preload("res://tests/helpers.gd")
 

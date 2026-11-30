@@ -5,7 +5,9 @@ extends PanelContainer
 ## a party for news or to bring them home; what they find is written in.
 ##
 ## Each party gets a ruled entry: who went and their status, then the quest,
-## the day they left, and the day they are expected, then any news.
+## the day they left, and the day they are expected, then any news. Anyone
+## sitting an exam with the visiting examiner is entered too, at the quarry,
+## with the day they are back.
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
@@ -42,7 +44,8 @@ func show_view(view: Dictionary) -> void:
 	_rows.clear()
 	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var parties: Array = view["tracking"]
-	if parties.is_empty():
+	var away: Array = view["examiner"]["away"]
+	if parties.is_empty() and away.is_empty():
 		var none := UiKit.wrapped("No parties are away.", UiKit.INK_FAINT)
 		none.custom_minimum_size = Vector2(0, 30)
 		_list.add_child(none)
@@ -51,6 +54,8 @@ func show_view(view: Dictionary) -> void:
 		var entry := _entry(party, can_stamp)
 		_rows[int(party["id"])] = entry
 		_list.add_child(entry)
+	for candidate: Dictionary in away:
+		_list.add_child(_quarry_entry(candidate))
 
 
 ## A party's entry, for stamping, or null if it is not shown.
@@ -124,4 +129,30 @@ func _entry(party: Dictionary, can_stamp: bool) -> Control:
 		after.tooltip_text = "Send a runner for news, or a rescue to bring them home. The order is stamped."
 		after.pressed.connect(func() -> void: search_requested.emit(party_id))
 		top.add_child(after)
+	return entry
+
+
+## Someone away with the examiner: their name, "At the quarry", the exam, and
+## when they are back.
+func _quarry_entry(candidate: Dictionary) -> Control:
+	var entry := PanelContainer.new()
+	entry.name = "Quarry_%s" % candidate["id"]
+	var ruled := StyleBoxFlat.new()
+	ruled.bg_color = Color(0, 0, 0, 0)
+	ruled.border_color = UiKit.RULE
+	ruled.border_width_bottom = 1
+	ruled.content_margin_top = 6
+	ruled.content_margin_bottom = 6
+	entry.add_theme_stylebox_override("panel", ruled)
+	var lines := UiKit.vbox(1)
+	entry.add_child(lines)
+	var top := UiKit.hbox(10)
+	lines.add_child(top)
+	top.add_child(UiKit.title(str(candidate["name"]), UiKit.INK, 15))
+	var status := UiKit.label("At the quarry", UiKit.INK_FAINT)
+	status.add_theme_font_override("font", UiKit.HEADING_FONT)
+	status.add_theme_font_size_override("font_size", 18)
+	top.add_child(status)
+	lines.add_child(UiKit.wrapped("%s, the %s exam  ·  back day %d" % [candidate["exam"], candidate["rank"],
+		candidate["return_day"]], UiKit.INK_FAINT, 14))
 	return entry

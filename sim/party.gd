@@ -107,6 +107,16 @@ var searched: bool = false
 ## Ids a rescue saved from dying.
 var rescued_ids: Array[String] = []
 
+# --- The infirmary -----------------------------------------------------------------
+## Members the clerk signed fit over Sister Thole's advice.
+var overruled_ids: Array[String] = []
+## Overruled member id -> what their conditions took off the fit when they set out.
+var overrule_fit: Dictionary = {}
+## Members Sister Thole had signed fit since they last went out.
+var cleared_ids: Array[String] = []
+## Member id -> how many ranks above their file the quest was rated (EXM-18).
+var above_file_by: Dictionary = {}
+
 
 func survivor_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -185,6 +195,10 @@ func snapshot() -> Dictionary:
 		"said_bands": said_bands.duplicate(),
 		"debrief_notes": debrief_notes.duplicate(),
 		"finding": finding.duplicate(true),
+		"overruled_ids": overruled_ids.duplicate(),
+		"overrule_fit": overrule_fit.duplicate(),
+		"cleared_ids": cleared_ids.duplicate(),
+		"above_file_by": above_file_by.duplicate(),
 		"news": news,
 		"known_dead_ids": known_dead_ids.duplicate(),
 		"known_return_day": known_return_day,

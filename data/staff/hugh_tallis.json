@@ -1,0 +1,37 @@
+{
+  "id": "hugh_tallis",
+  "name": "Hugh Tallis",
+  "short_name": "Hugh Tallis",
+  "signs_as": "H. Tallis",
+  "people": "Halfling",
+  "age": 52,
+  "post": "Examiner",
+  "room": "testing",
+  "start": {"loyalty": 70, "morale": 40, "trust": 50, "liking": 40},
+  "proctor_skills": {
+    "exams_f_to_d": 3,
+    "intelligence": 3,
+    "wisdom": 3,
+    "charisma": 1
+  },
+  "bias": [
+    {"rule": "calls_distress"},
+    {"rule": "pushes_incomplete"},
+    {"rule": "claim_on_file"}
+  ],
+  "voice": {
+    "greeting": ["Clerk. Your pencils."],
+    "report": ["Report, as observed. Opinions follow, and are labelled as such."],
+    "push": ["One more question. The answer so far is incomplete."],
+    "stop": ["That is sufficient."],
+    "overruled": ["Noted. I shall note that it was noted."],
+    "death": ["I will write to the family. I have the form."],
+    "goodbye": ["Good evening. Lock the drawer."],
+    "signature": ["H. Tallis, Examiner. Observed, not assumed."],
+    "charm": ["A pleasant manner. Evidence of nothing."]
+  },
+  "moves": {
+    "exam_before_rating": {"trust": 2},
+    "certified_failed_in_field": {"morale": -10}
+  }
+}

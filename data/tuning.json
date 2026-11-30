@@ -9,12 +9,17 @@
     "post_quest": 1,
     "dispatch": 1,
     "debrief": 1,
-    "rank_test": 1,
     "mark_missing": 1,
     "mark_dead": 1,
     "sign_up": 1,
     "trade": 1,
-    "send_search": 1
+    "send_search": 1,
+    "assess": 1,
+    "treat": 1,
+    "sign_fit": 1,
+    "order_exam": 1,
+    "nominate": 1,
+    "petition": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -168,8 +173,17 @@
     "starting_purse": 0,
     "guild_fee_percent": 10,
     "commission_per_quest": 5,
-    "rank_test_cost": 20,
-    "courier_cost": 5
+    "courier_cost": 5,
+    "assess_cost": 5,
+    "care_cost": 10,
+    "surgery_cost": 80,
+    "temple_cost": [
+      50,
+      90,
+      140,
+      200
+    ],
+    "bed_cost_per_day": 2
   },
   "interview": {
     "patience_min": 5,
@@ -385,6 +399,146 @@
     "rescue_window_days": 4,
     "rescue_fit_bonus": 10,
     "rescue_work_days": 1
+  },
+  "coin": {
+    "default_start": 20
+  },
+  "conditions": {
+    "named": 1,
+    "hiding": 1,
+    "hide_at": 0,
+    "hide_pain_weight": 15,
+    "loss_percent": 5,
+    "grave_cold_percent": 25,
+    "mind_after_death_percent": 30,
+    "grave_untreated_death_percent": 5
+  },
+  "fatigue": {
+    "per_quest_day": 6,
+    "recover_per_day": 10,
+    "recover_in_bed": 20,
+    "bands": [
+      30,
+      60,
+      80
+    ],
+    "fit": [
+      0,
+      -2,
+      -5,
+      -10
+    ],
+    "worn_out_harm_percent": 10,
+    "exhausted_morale": -1,
+    "exhausted_refusal_morale": 15
+  },
+  "infirmary": {
+    "beds": 4,
+    "home_rest_percent": 50,
+    "late_clearing_days": 2,
+    "late_clearing_bad_days": 3,
+    "walk_in_percent": 20,
+    "visit_morale": 2,
+    "visit_feeling_at": 4,
+    "walkout_percent": 15
+  },
+  "requests": {
+    "follow_base": 80,
+    "loyalty_weight_percent": 50,
+    "discipline_weight_percent": 25,
+    "follow_min": 10
+  },
+  "exams": {
+    "base": 50,
+    "per_rank_gap": 15,
+    "per_skill_point": 5,
+    "per_attribute_step": 2,
+    "nerves": 10,
+    "chance_min": 5,
+    "chance_max": 95,
+    "extra_rounds": 2,
+    "shoulder_lock_percent": 25,
+    "shoulder_lock_rise": 25,
+    "wait_days": 28,
+    "cost": {
+      "F": 5,
+      "E": 10,
+      "D": 20,
+      "C": 40,
+      "B": 80,
+      "A": 150,
+      "S": 300
+    },
+    "harm_guild": [
+      [
+        5,
+        0,
+        0
+      ],
+      [
+        25,
+        5,
+        0
+      ],
+      [
+        40,
+        20,
+        0
+      ],
+      [
+        50,
+        35,
+        3
+      ]
+    ],
+    "harm_away": [
+      [
+        15,
+        3,
+        0
+      ],
+      [
+        35,
+        12,
+        0
+      ],
+      [
+        45,
+        30,
+        4
+      ],
+      [
+        40,
+        45,
+        15
+      ]
+    ],
+    "ask_ambition_at": 65,
+    "ask_percent": 50,
+    "clerk_authority": [
+      "F",
+      "E",
+      "D"
+    ],
+    "s_petition_quests": 3
+  },
+  "clerk": {
+    "start_rank": 0
+  },
+  "examiner": {
+    "months_between": 3,
+    "visit_days": 5,
+    "notice_days": 28,
+    "seats_per_day": 3,
+    "seniority": {
+      "per_quest": 3,
+      "per_week": 1,
+      "per_year_before": 4
+    }
+  },
+  "desks": {
+    "nominees_min": 1,
+    "nominees_max": 4
   },
   "memory": {
     "half_life_days": [

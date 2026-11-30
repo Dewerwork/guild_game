@@ -11,6 +11,9 @@
   "growth": "steady",
   "loyalty": 40,
   "morale": 75,
+  "years_adventuring": 2,
+  "explains": true,
+  "draft_fields": ["years_adventuring", "explains"],
   "arrives_day": 3,
   "about": {
     "tagline": "A charming bard with a debt on his heels, who talks his way onto the roster and slowly finds someone he would rather impress than fool.",

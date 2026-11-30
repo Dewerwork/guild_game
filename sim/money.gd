@@ -2,8 +2,8 @@ class_name Money
 extends RefCounted
 ## The desk budget and the player's purse, in copper.
 ##
-## Guild fees are paid into the desk budget, and rank tests and back pay come
-## out of it. The budget may go below zero from back pay, but a rank test is
+## Guild fees are paid into the desk budget, and exams and back pay come
+## out of it. The budget may go below zero from back pay, but an exam is
 ## refused if the budget cannot cover it.
 
 var desk_budget: int = 0

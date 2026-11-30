@@ -11,6 +11,8 @@
   "growth": "steady",
   "loyalty": 45,
   "morale": 80,
+  "years_adventuring": 0,
+  "draft_fields": ["years_adventuring"],
   "arrives_day": 17,
   "about": {
     "tagline": "A tanner's son with quick hands and a quicker mouth, who signs on because his sister made him and tells everyone it was his idea.",

@@ -383,7 +383,7 @@ func _self_facts() -> Dictionary:
 	if adventurer.masks_morale and band == "low":
 		band = "high"
 	return {
-		"condition": adventurer.condition_name().to_lower().replace(" ", "_"),
+		"condition": adventurer.known_condition_name().to_lower().replace(" ", "_"),
 		"morale_band": band,
 		"trust": adventurer.trust,
 		"liking": adventurer.liking,

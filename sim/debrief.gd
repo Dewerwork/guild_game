@@ -150,7 +150,7 @@ static func build_search(search: Party, target_title: String, finding: Dictionar
 				if rescue != "too_late":
 					lines.append("We found them. None of them made it. We buried what we could.")
 	for injury: Dictionary in outcome["injuries"]:
-		lines.append("%s is %s." % [injury["name"], str(injury["condition"]).to_lower()])
+		lines.append(injury_line(injury))
 	var deaths: Array = outcome["deaths"]
 	if not deaths.is_empty():
 		lines.append("We lost %s." % _join_names(deaths))
@@ -212,3 +212,12 @@ static func _join_names(names: Array) -> String:
 		return str(names[0])
 	var head := PackedStringArray(names.slice(0, names.size() - 1))
 	return "%s and %s" % [", ".join(head), names[names.size() - 1]]
+
+
+## "Hal Dray came back with cracked ribs (torso)." or, for the general
+## injuries from before conditions had names, "Hal Dray is hurt."
+static func injury_line(injury: Dictionary) -> String:
+	if injury.has("words"):
+		return "%s %s." % [injury["name"], injury["words"]]
+	return "%s is %s." % [injury["name"], str(injury["condition"]).to_lower()]
+

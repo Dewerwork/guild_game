@@ -53,7 +53,10 @@ static func days_away(distance_days: int, actual_work_days: int, anyone_injured:
 
 
 ## Decides what the tier does to each member. Returns member id -> FATE_*.
-static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+## weights, optional: member id -> how likely they are to be the one hurt
+## when the tier hurts one member (100 is usual; a worn-out member weighs more).
+static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNumberGenerator,
+		weights: Dictionary = {}) -> Dictionary:
 	var fates: Dictionary = {}
 	for member_id: String in member_ids:
 		fates[member_id] = FATE_NONE
@@ -64,9 +67,9 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 		"none":
 			pass
 		"one_hurt":
-			fates[member_ids[rng.randi_range(0, count - 1)]] = FATE_HURT
+			fates[_pick_one(member_ids, rng, weights)] = FATE_HURT
 		"one_badly_hurt":
-			fates[member_ids[rng.randi_range(0, count - 1)]] = FATE_BADLY_HURT
+			fates[_pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
 		"all_badly_hurt":
 			for member_id: String in member_ids:
 				fates[member_id] = FATE_BADLY_HURT
@@ -87,3 +90,25 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 		_:
 			push_error("Unknown harm type: %s" % tier["harm"])
 	return fates
+
+
+## One member, by weight. With no weights, or all equal, every member is as
+## likely as the next, drawn exactly as before weights existed. Either way it
+## takes one draw from the generator, so the rolls after it do not move.
+static func _pick_one(member_ids: Array[String], rng: RandomNumberGenerator, weights: Dictionary) -> String:
+	var count := member_ids.size()
+	var even := true
+	var total := 0
+	for member_id: String in member_ids:
+		var weight := int(weights.get(member_id, 100))
+		total += weight
+		if weight != int(weights.get(member_ids[0], 100)):
+			even = false
+	if even or total <= 0:
+		return member_ids[rng.randi_range(0, count - 1)]
+	var draw := rng.randi_range(1, total)
+	for member_id: String in member_ids:
+		draw -= int(weights.get(member_id, 100))
+		if draw <= 0:
+			return member_id
+	return member_ids[count - 1]
