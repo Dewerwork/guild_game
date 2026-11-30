@@ -32,6 +32,7 @@ static func on_deaths(sim: Simulation, dead_ids: Array) -> void:
 				mourner.grieving_for = dead.id
 				mourner.grieving_bereaved = is_bereaved(sim, mourner, dead)
 		Romance.widowed(sim, dead, not dead.alive)
+		sim._end_promises_about(dead.id)
 
 
 ## A close friend, kin, like kin, a partner or a spouse.

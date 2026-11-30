@@ -80,6 +80,7 @@ func _ready() -> void:
 func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
 	dispatch_dialog.fit_preview = sim.debug_fit_preview
+	dispatch_dialog.warnings_for = sim.promise_warnings
 	_notices.clear()
 	_month_summary = {}
 	refresh()

@@ -1,0 +1,55 @@
+{
+  "start": "why",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "why": {
+      "say": [
+        {"speaker": "adventurer", "text": "@why"}
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {
+          "id": "let_go",
+          "text": "Go well, then. The door's open if you ever want it.",
+          "effects": [{"answer": "let_go"}],
+          "next": "gone"
+        },
+        {
+          "id": "ask_stay",
+          "text": "Stay. Give it another week, for me.",
+          "requires": [{"can_stay": true}],
+          "effects": [{"answer": "ask_stay"}],
+          "next": "asked"
+        },
+        {
+          "id": "promise",
+          "text": "{promise_words}",
+          "requires": [{"offers": true}],
+          "effects": [{"answer": "promise"}],
+          "next": "asked"
+        }
+      ]
+    },
+    "asked": {
+      "say": [
+        {
+          "speaker": "adventurer",
+          "one_of": [
+            {"when": [{"stayed": true}], "text": "@stay_words"},
+            {"text": "@go_words"}
+          ]
+        }
+      ],
+      "next": "end:done"
+    },
+    "gone": {
+      "say": [
+        {"speaker": "adventurer", "text": "@parting"}
+      ],
+      "next": "end:gone"
+    }
+  }
+}

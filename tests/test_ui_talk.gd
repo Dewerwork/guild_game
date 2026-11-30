@@ -5,6 +5,7 @@ extends GutTest
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
 const H := preload("res://tests/helpers.gd")
 
 var main: Main
@@ -171,3 +172,49 @@ func test_a_wedding_and_a_retirement_are_told_at_the_desk() -> void:
 	_press("NoticeNext", main.notice_dialog)
 	assert_true(sim.find_adventurer("b").retired)
 	assert_string_contains(main.hall._tooltip(sim.view()["hall"].filter(func(r: Dictionary) -> bool: return r["id"] == "b")[0]), "Retired")
+
+
+func test_the_dispatch_form_warns_in_red_when_a_party_would_break_a_promise() -> void:
+	var sim := H.quiet_sim({}, [
+		H.adventurer("a", "Fighter", "D", {"name": "Linna Kesh", "temperament": {"sociability": 20}}),
+		H.adventurer("b", "Cleric", "D", {"name": "Corvin Ashby", "temperament": {"sociability": 20}}),
+	])
+	H.post(sim, "q1", "D", 2)
+	sim.make_promise(sim.find_adventurer("a"), "keep_apart", "b")
+	main.use_simulation(sim)
+	main.refresh()
+	_press("File_a")
+	assert_not_null(_find("Promises", main.file_dialog), "the file lists the promise")
+	var listed: Array = _find("Promises", main.file_dialog).find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	assert_has(listed, "Promised to keep them from Corvin until day 29.")
+	_press("CloseFile", main.file_dialog)
+	main._on_dispatch_requested("q1")
+	var warning := _find("PromiseWarning", main.dispatch_dialog) as Label
+	assert_false(warning.visible, "nothing ticked yet")
+	(_find("Tick_a", main.dispatch_dialog) as CheckBox).button_pressed = true
+	(_find("Tick_b", main.dispatch_dialog) as CheckBox).button_pressed = true
+	assert_true(warning.visible)
+	assert_eq(warning.text, "You promised Linna you would keep them from Corvin until day 29.")
+	assert_eq(warning.get_theme_color("font_color"), UiKit.INK_DANGER, "in red ink")
+	assert_true(_enabled(_find("Stamp", main.dispatch_dialog)), "the clerk can still stamp it")
+	(_find("Tick_b", main.dispatch_dialog) as CheckBox).button_pressed = false
+	assert_false(warning.visible)
+
+
+func test_the_desk_says_what_each_request_is_for() -> void:
+	var sim := H.quiet_sim({}, [
+		H.adventurer("a", "Fighter", "D", {"name": "Linna Kesh", "loyalty": 10, "trust": 70, "temperament": {"sociability": 20}}),
+		H.adventurer("b", "Cleric", "D", {"name": "Corvin Ashby", "temperament": {"sociability": 20}}),
+	], {"loyalty.leave_at": 15})
+	H.with_voice(sim)
+	H.end_days(sim, 7)
+	main.use_simulation(sim)
+	main.refresh()
+	var words: Array = main.intake.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	assert_has(words, "Has come to say goodbye")
+	assert_eq((_find("AnswerRequest_a") as Button).text, "Hear them out")
+	_press("AnswerRequest_a")
+	assert_true(main.file_dialog.visible)
+	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a"))
+	_press("Choice_let_go", main.file_dialog)
+	assert_false(sim.find_adventurer("a").on_roster)

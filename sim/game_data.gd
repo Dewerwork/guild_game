@@ -14,6 +14,7 @@ const DIALOG_FILES := {
 	"story": "res://data/dialog/story.json",
 	"debrief": "res://data/dialog/debrief.json",
 	"trade_talk": "res://data/dialog/trade_talk.json",
+	"farewell": "res://data/dialog/farewell.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -83,6 +84,8 @@ var relations_rules: Array = []
 var interactions: Dictionary = {}
 ## What two people say when overheard, from data/lines/exchanges.json. See ExchangeBank.
 var lines_exchanges: Dictionary = {}
+## What the clerk can promise, from data/talk/promises.json. See Promises.
+var talk_promises: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 
@@ -182,7 +185,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var appraisal_doc: Variant = extras.get("appraisal", read_json(DATA_DIR.path_join("memory/appraisal.json")))
 	data.appraisal = appraisal_doc if appraisal_doc is Dictionary else {}
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
-			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"]]:
+			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
+			["talk_promises", "talk/promises.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	var relations_doc: Variant = extras.get("relations_events", read_json(DATA_DIR.path_join("relations/events.json")))
@@ -256,6 +260,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return DebriefTalk.SPEC
 		"trade_talk":
 			return TradeTalk.SPEC
+		"farewell":
+			return Farewell.SPEC
 	return {}
 
 
@@ -543,6 +549,7 @@ func validate() -> Array[String]:
 	problems.append_array(Relations.validate_rules(relations_rules))
 	problems.append_array(HallLife.validate(interactions))
 	problems.append_array(ExchangeBank.new(self).validate())
+	problems.append_array(Promises.validate(talk_promises))
 	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))

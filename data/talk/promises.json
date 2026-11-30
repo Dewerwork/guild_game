@@ -1,0 +1,53 @@
+{
+  "about": "What the clerk can promise (TLK-10). label: the choice in a chat. clerk: the clerk's words when promising. file: how the file lists it, after 'Promised'. warning: the dispatch form's red ink when a party would break it. days: how long it runs. {person}, {tag}, {until} and {name} are filled.",
+  "kinds": {
+    "send_with": {
+      "about": "Kept when they are sent out together in time; broken when they are sent out without them, or the days run out.",
+      "label": "Promise to send them out with {person}",
+      "clerk": "I'll see you go out with {person} before day {until}. You have my word.",
+      "file": "to send them out with {person} by day {until}",
+      "warning": "You promised {name} you would send them out with {person} by day {until}.",
+      "days": 14
+    },
+    "keep_apart": {
+      "about": "Kept when the days run out with them never sent out together; broken when they are.",
+      "label": "Promise to keep them from {person}",
+      "clerk": "You won't be sent out with {person} before day {until}. I promise you that.",
+      "file": "to keep them from {person} until day {until}",
+      "warning": "You promised {name} you would keep them from {person} until day {until}.",
+      "days": 28
+    },
+    "keep_together": {
+      "about": "Kept when the days run out; broken when one is sent out without the other, unless hurt, away or dead.",
+      "label": "Promise to keep them and {person} together",
+      "clerk": "You and {person} go out together or not at all, until day {until}. My word on it.",
+      "file": "to keep them and {person} together until day {until}",
+      "warning": "You promised {name} you would keep them and {person} together until day {until}.",
+      "days": 28
+    },
+    "work_soon": {
+      "about": "Kept when they are sent out in time; broken when the days run out.",
+      "label": "Promise them work soon",
+      "clerk": "I'll have work for you before day {until}. That's a promise.",
+      "file": "to find them work by day {until}",
+      "warning": "",
+      "days": 14
+    },
+    "no_tag": {
+      "about": "Kept when the days run out; broken when they are sent on a quest showing the tag.",
+      "label": "Promise them no {tag} work",
+      "clerk": "No {tag} work for you until day {until}. You have my word.",
+      "file": "no {tag} work until day {until}",
+      "warning": "You promised {name} no {tag} work until day {until}.",
+      "days": 28
+    },
+    "rest": {
+      "about": "Kept when the days run out; broken when they are sent out before.",
+      "label": "Promise them rest",
+      "clerk": "Rest until day {until}. Your place is kept, and nobody will send you out before then.",
+      "file": "rest until day {until}",
+      "warning": "You promised {name} rest until day {until}.",
+      "days": 14
+    }
+  }
+}

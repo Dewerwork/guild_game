@@ -29,7 +29,7 @@ const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
-	"person.relation", "work.with", "work.not_with", "mediate",
+	"person.relation", "work.with", "work.not_with", "mediate", "promise",
 ]
 ## Which kinds take a topic. The rest take none.
 const TOPIC_KINDS: Array[String] = ["answer", "decline"]
@@ -42,9 +42,11 @@ const CONDITIONS: Array[String] = [
 	"kind", "romance", "holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked",
 	# Why they will not go out (wont_go lines).
 	"reason",
+	# What the clerk has just promised them (the promise topic).
+	"promise_kind",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item"]
+	"fact", "tag", "item", "until"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
@@ -179,7 +181,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			return facts.has("strength") and float(facts["strength"]) >= float(arg)
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
-		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason":
+		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked":
@@ -419,6 +421,8 @@ static func coverage_probes() -> Array[Dictionary]:
 		add.call("answer", "mediate", {"worked": worked, "feeling": 0, "person": "x"})
 	for reason: String in BANK_REASONS:
 		add.call("wont_go", "", {"reason": reason, "person": "x"})
+	for kind: String in Promises.KINDS:
+		add.call("answer", "promise", {"promise_kind": kind, "person": "x"})
 	return out
 
 

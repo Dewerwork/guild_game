@@ -52,11 +52,16 @@ const TYPES := {
 	"broke_up": ["left_them", "was_left"],
 	"jealous": ["jealous", "of", "with"],
 	"retired": ["retired", "spouse"],
+	"promise_made": ["promised", "promised_them"],
+	"promise_kept": ["promised", "promised_them"],
+	"promise_broken": ["promised", "promised_them"],
+	"farewell": ["leaving", "heard"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_test", "heard", "pressed_them", "mediated",
+	"promised_them",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]

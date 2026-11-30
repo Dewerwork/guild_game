@@ -233,7 +233,9 @@
     "chance_percent": 15,
     "max_per_day": 2,
     "cooldown_days": 5,
-    "ambitious_at": 60
+    "ambitious_at": 60,
+    "with_percent": 15,
+    "not_with_percent": 15
   },
   "refusal": {
     "morale_at": 20,
@@ -539,5 +541,17 @@
   },
   "leave": {
     "follow_liking_at": 60
+  },
+  "promise": {
+    "kept_trust": 5,
+    "broken_trust": -12,
+    "broken_liking": -5
+  },
+  "farewell": {
+    "trust_at": 65,
+    "liking_at": 65,
+    "appeal_percent": 30,
+    "promise_percent": 60,
+    "stay_loyalty": 30
   }
 }

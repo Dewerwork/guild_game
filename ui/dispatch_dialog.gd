@@ -11,6 +11,9 @@ const Figures := preload("res://ui/art/figures.gd")
 ## Set by the main screen. Returns the hidden fit breakdown for the F3 overlay;
 ## called only while the overlay is showing.
 var fit_preview: Callable
+## Returns the promises this party would break, in words (Simulation.promise_warnings).
+var warnings_for: Callable
+var _warning: Label
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -105,6 +108,10 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 			_kit[uid] = kit_tick
 		body.add_child(kit_grid)
 
+	_warning = UiKit.wrapped("", UiKit.INK_DANGER, UiKit.SMALL_SIZE)
+	_warning.name = "PromiseWarning"
+	_warning.visible = false
+	body.add_child(_warning)
 	_count = UiKit.label("", UiKit.INK_FAINT)
 	body.add_child(_count)
 	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
@@ -158,6 +165,10 @@ func _update() -> void:
 	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max or kit.size() > ids.size()
 	if kit.size() > ids.size():
 		_count.text += " That is more than they can carry."
+	# A promise this party would break, in red ink. The clerk can still stamp it.
+	var warnings: Array = warnings_for.call(_quest_id, ids) if warnings_for.is_valid() else []
+	_warning.text = "\n".join(PackedStringArray(warnings))
+	_warning.visible = not warnings.is_empty()
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return

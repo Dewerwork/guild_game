@@ -4,7 +4,8 @@
     "Work",
     "Quests",
     "People",
-    "Business"
+    "Business",
+    "Promises"
   ],
   "topics": {
     "keeping": {
@@ -115,6 +116,22 @@
         ],
         "pressing": [
           "Whatever's between you and {person}, drop it. That's not a request."
+        ]
+      }
+    },
+    "promise": {
+      "heading": "Promises",
+      "label": "A promise",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "You have my word on it."
+        ],
+        "businesslike": [
+          "You have my word on it."
+        ],
+        "pressing": [
+          "You have my word on it."
         ]
       }
     }

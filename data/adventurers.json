@@ -41,6 +41,46 @@
       "I'm getting the hang of this.",
       "That felt easier than it should have.",
       "I think I've learned a thing or two out there."
+    ],
+    "ask_with": [
+      "Next time there's a job going, could you put {person} with me?",
+      "I'd like to go out with {person}, if it can be managed."
+    ],
+    "ask_not_with": [
+      "Whatever you send me on, keep {person} off it.",
+      "I'd sooner not go out with {person} again. I thought you should know."
+    ],
+    "promised": [
+      "I'll hold you to that.",
+      "Good. Thank you."
+    ],
+    "farewell_loyalty": [
+      "I've come to say I'm done here. There's nothing in it for me any more.",
+      "I'm leaving the guild. I wanted to tell you to your face."
+    ],
+    "farewell_grief": [
+      "I can't sit in that hall and not see {person}. I'm going home.",
+      "Since {person} died there's nothing here for me. I'm leaving."
+    ],
+    "farewell_follows": [
+      "{person} has gone, and I'm going after them. I wanted you to hear it from me.",
+      "I'm going where {person} went. You've been good to me."
+    ],
+    "farewell_retired": [
+      "I've hung up my kit, as you know. I wanted to say thank you, properly.",
+      "I'm off the roster now. It felt wrong to go without a word."
+    ],
+    "farewell_stay": [
+      "All right. For you, I'll stay a while longer.",
+      "You've a way of asking. I'll stay."
+    ],
+    "farewell_go": [
+      "No. I've made up my mind.",
+      "It's kind of you. But no."
+    ],
+    "farewell_parting": [
+      "Goodbye, clerk.",
+      "Look after them."
     ]
   },
   "default_reactions": {

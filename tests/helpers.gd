@@ -204,6 +204,13 @@ static func with_reactions(sim: Simulation) -> Simulation:
 	return sim
 
 
+## Gives a sim built from custom data the real lines anyone may say at the
+## desk (default_voice), for conversations that draw on them.
+static func with_voice(sim: Simulation) -> Simulation:
+	sim.data.default_voice = GameData.read_json("res://data/adventurers.json")["default_voice"]
+	return sim
+
+
 # --- Debriefs and haggles -------------------------------------------------------------
 
 

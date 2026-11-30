@@ -27,7 +27,11 @@
     "hall_exchange": "{people} had a word in the hall.",
     "mediated": "Asked {people} to make it up with {other}.",
     "married": "{people} were married, with the hall looking on.",
-    "retired": "{people} retired from the roster, to keep house with {other}."
+    "retired": "{people} retired from the roster, to keep house with {other}.",
+    "promise_made": "Promised {people} {words}.",
+    "promise_kept": "Kept the promise to {people} {words}.",
+    "promise_broken": "Broke the promise to {people} {words}.",
+    "farewell": "{people} came to the desk to say goodbye. {words}"
   },
   "answers": {
     "granted": "the desk said yes",
@@ -2655,6 +2659,360 @@
       "text": [
         "Not yet. Not with {person} so lately gone.",
         "Give me a few days. I'm not fit for it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_made.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You gave me your word, the other day. I've not forgotten.",
+        "I'm holding you to what you promised."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_made.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "About that promise of yours. We'll see."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_made.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "You made me a promise. I'm waiting to see what it's worth."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.promise_made.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_made"
+        }
+      ],
+      "text": [
+        "You promised me something that touched on {person}. I remember."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_kept.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You kept your word. That's rarer than you'd think.",
+        "You did as you promised. I'll remember that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_kept.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You kept your word, I'll give you that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_kept.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "That promise of yours was kept, as it turned out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.promise_kept.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        }
+      ],
+      "text": [
+        "You kept a promise that touched on {person}. It counted."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_broken.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You broke your word to me. I'm choosing not to mind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_broken.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You gave me your word and broke it. Don't give it again unless you mean it.",
+        "I had your promise. It wasn't worth the breath."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.promise_broken.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "You broke a promise to me. I'm not sure yet what to make of that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.promise_broken.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        }
+      ],
+      "text": [
+        "You broke a promise that touched on {person}. I've not forgotten."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.farewell.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I came to say goodbye, and you talked me round. I'm glad of it, mostly.",
+        "I'd packed my things, you know. You unpacked them with a few words."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.farewell.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I said my goodbyes to you once. I meant them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.farewell.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I came to the desk to say goodbye once. You'll remember."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.farewell.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "farewell"
+        }
+      ],
+      "text": [
+        "I came to say goodbye to you, over {person}. You'll remember."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.send_with.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "send_with"
+        }
+      ],
+      "text": [
+        "I'll hold you to that.",
+        "Good. {person} will be glad of it too."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.keep_apart.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "keep_apart"
+        }
+      ],
+      "text": [
+        "Thank you. That's a weight off.",
+        "Good. I'll not pretend I'm sorry."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.keep_together.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "keep_together"
+        }
+      ],
+      "text": [
+        "That's all we ask.",
+        "{person} will be glad to hear it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.work_soon.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "work_soon"
+        }
+      ],
+      "text": [
+        "I'll believe it when I see the slip. But thank you.",
+        "Before day {until}. I'll be counting."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.no_tag.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "no_tag"
+        }
+      ],
+      "text": [
+        "Thank you. I'll not forget it.",
+        "No {tag} work. I'll hold you to it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.promise.rest.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "rest"
+        }
+      ],
+      "text": [
+        "I don't know if I want rest. But I'll take it.",
+        "Until day {until}. Thank you."
       ],
       "draft": true
     }

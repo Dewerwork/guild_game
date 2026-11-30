@@ -484,6 +484,41 @@
         "valence": 30,
         "strength": 50
       }
+    },
+    "promise_made": {
+      "promised": {
+        "valence": 15,
+        "strength": 30
+      }
+    },
+    "promise_kept": {
+      "promised": {
+        "valence": 30,
+        "strength": 50
+      }
+    },
+    "promise_broken": {
+      "promised": {
+        "valence": -45,
+        "strength": 70
+      }
+    },
+    "farewell": {
+      "leaving": {
+        "by": "stayed",
+        "true": {
+          "valence": 25,
+          "strength": 50
+        },
+        "false": {
+          "valence": -5,
+          "strength": 40
+        },
+        "default": {
+          "valence": 0,
+          "strength": 40
+        }
+      }
     }
   },
   "temperament": [

@@ -29,9 +29,9 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 12. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
-| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 to 4 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), and romance and grief: courting, couples, weddings and break-ups, grief, and leaving together. Romance stays off until the sheets carry `gender` and `drawn_to` (part 6) |
+| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 to 5 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), and promises and farewells: six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round. Romance stays off until the sheets carry `gender` and `drawn_to` (part 6) |
 
-500 tests pass headless.
+524 tests pass headless.
 
 ## What you need
 
@@ -105,9 +105,9 @@ is the desk itself, with your paperwork on it.
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **End Day** |
-| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
+| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party. The form warns in red ink when the party would break a promise; you can still stamp it |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click a "..." to **listen in**: the exchange opens as a short note, and clicking a line recalls what you know about it. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
-| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
+| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work (or to go out with someone next time, or not to), anyone who has come to say goodbye, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking (a yes, a promise, or a no), **Hear out** someone saying goodbye, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
@@ -389,7 +389,9 @@ script again. No code needs changing.
 | `mentor` | The extra experience a pupil gains on a quest with their mentor |
 | `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
-| `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
+| `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
+| `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
+| `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job, and the liking at or below which they refuse to go with someone |
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
 | `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
@@ -425,13 +427,15 @@ The other data files hold content:
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
-| `data/dialog/work_request.json` | Someone from the hall asking for work |
+| `data/dialog/work_request.json` | Someone from the hall asking for work, or to go out with someone next time, or not to |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
+| `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
+| `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
@@ -469,9 +473,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   exchange_bank.gd What two people say when overheard: choosing an exchange, and filling it
   romance.gd       Courting, couples, weddings, the modes a marriage settles, jealousy and break-ups
   grief.gd         Grief after a death: who grieves, for how long, and who may leave
+  promises.gd      The six promises: their terms, and what keeps or breaks each
+  farewell.gd      Someone come to say goodbye: the reasons, the rolls, and the promise that fits
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
-  work_request.gd  Someone asking for work at the desk
+  work_request.gd  Someone asking for work at the desk, or to go out with someone, or not to
   growth.gd        Experience, rank-ups, attribute gains and milestones
   attributes.gd    What the six attributes do
   field_skills.gd  What an expert's field skills do
@@ -1299,6 +1305,73 @@ weddings, and the end of things. Nothing explicit, in lines or in data.
   the sheet's `wont_go` voice. The dispatch result carries `reason` and
   `person`, so tools can count refusals by cause.
 
+**Promises (conversation system, stage 2)**
+
+- Six kinds, in `data/talk/promises.json`, each with a person, a tag or
+  nothing besides its days: `send_with` (kept when they are sent out
+  together in time; broken when they are sent out without them, or the
+  days run out), `keep_apart` (kept by the days running out; broken by
+  sending them out together), `keep_together` (kept by the days; broken
+  when one is sent out without the other, unless the other is hurt, away
+  or dead), `work_soon` (kept by sending them out in time; broken by the
+  days), `no_tag` (kept by the days; broken by a quest showing the tag) and
+  `rest` (kept by the days; broken by sending them out before).
+- A promise is offered where something is asked of the clerk, in the
+  clerk's words from the file: in a request to go out with someone or not
+  to (the yes is the promise), in a request for work turned down with a
+  promise of work soon, at a farewell visit (rest for grief, work soon for
+  loyalty run out), and in a chat under a Promises heading, from what the
+  clerk knows: to keep them from someone they fell out with (a known
+  falling-out), to keep them and a known partner together (a wedding the
+  clerk saw, or a romance they told the clerk of), no work of a tag they
+  refused for dread this week, rest after a refusal for grief this week,
+  and work soon after turning down their request for work this week.
+  Making one is part of the recorded ask or choice, never an action of its
+  own, and the same promise is not made twice.
+- Its terms are written once, in a `promise_made` event the clerk knows
+  (size 2), and kept on the adventurer. The file lists open promises under
+  Promises, in words, with the day each runs to.
+- Every dispatch checks every open promise, of the party's members and of
+  everyone else (`send_with` is also broken when the other is sent out
+  without them). Each morning, promises whose days have run out are kept
+  or broken by it. Keeping one is `promise.kept_trust` and a `promise_kept`
+  of size 2; breaking one is `promise.broken_trust` and
+  `promise.broken_liking` and a `promise_broken` of size 3. A death or a
+  departure ends every promise made to or about them without either.
+- The dispatch form shows, in red ink, each promise the ticked party would
+  break (`work_soon` has no warning: nothing on the form breaks it). The
+  clerk can still stamp it. The dispatch result carries `reason` and
+  `person` for a refusal, and the clerk's record of the last refusal seen
+  is what offers a promise against it.
+- Two new requests at the desk, rolled before asking for work and under
+  the same daily cap and cooldown: to go out with someone next time
+  (`work_requests.with_percent`: a partner, their mentor, or a close
+  friend, whichever they like best) and not to (`work_requests.not_with_percent`:
+  a grudge they hold, a feud, or someone they trust `relations.distrust_at`
+  or less). The clerk promises it (`send_with` or `keep_apart`), refuses
+  with a reason, or curtly. They take a promise as a yes and a refusal as
+  a refusal, and `asked_for_work` records the kind and the person. All
+  requests are off when `work_requests.chance_percent` is 0.
+
+**Farewell visits (conversation system, stage 2)**
+
+- Someone about to leave for any reason but a story beat comes to the desk
+  the next morning instead, when their trust in the clerk is
+  `farewell.trust_at` or more or their liking `farewell.liking_at` or more.
+  So does someone who retired on marriage. It costs no slot. A partner who
+  would follow them follows the week after, once they have gone.
+- They say why, in their own words (the sheet's `farewell_<reason>` lines,
+  or anyone's): loyalty run out, grief, following someone, or retiring. The
+  clerk can let them go well, ask them to stay (`farewell.appeal_percent`,
+  plus their trust above `farewell.trust_at` over 2), or promise what fits
+  the reason (`farewell.promise_percent`, plus the same): rest for grief,
+  work soon for loyalty run out. Following someone and retiring cannot be
+  talked round. The roll is the conversation's own.
+- If they stay, their loyalty rises to `farewell.stay_loyalty`, the promise
+  is made, and grief no longer makes them roll to leave over that loss. If
+  not, they go that day. Left unheard all day, they go as they meant to.
+  Either way it writes `farewell` (size 3), which the clerk knows.
+
 **Talking in the hall (conversation system, stage 1)**
 
 - Patience for talk is refilled each morning from that morning's spirits,
@@ -1421,7 +1494,8 @@ them) and in each sheet's `lines` (theirs alone):
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
   `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
-  `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`.
+  `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
+  `promise` (their reply to a promise, by `promise_kind`).
 - `approach` limits a line to some approaches; leave it out for all.
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
@@ -1432,9 +1506,10 @@ them) and in each sheet's `lines` (theirs alone):
   `fact_kind`, `told_before`. About what they are to the person asked about:
   `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
   `romance_guarded`; about patching things up: `worked`; about a refusal:
-  `reason`.
+  `reason`; about a promise just made: `promise_kind`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
-  `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`.
+  `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
+  `{until}` (the day a promise runs to).
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
@@ -1468,7 +1543,7 @@ Ferrow's is the model. The JSON holds:
 | `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes` | Their lines in the hall |
 | `facts` | Their backstory, as facts (below) |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`) |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |

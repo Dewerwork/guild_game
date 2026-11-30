@@ -181,6 +181,8 @@ var grieving_for: String = ""
 var grieving_bereaved: bool = false
 ## The day they last left town with a party.
 var away_since: int = 0
+## Promises the clerk has made them, open: {"kind", "person", "tag", "until", "made", "words", "event"} (Promises).
+var promises: Array[Dictionary] = []
 ## How they feel about each other person on the roster: id -> {"liking",
 ## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
 var relations: Dictionary = {}
@@ -395,6 +397,7 @@ func snapshot() -> Dictionary:
 		"grieving_for": grieving_for,
 		"grieving_bereaved": grieving_bereaved,
 		"away_since": away_since,
+		"promises": promises.duplicate(true),
 		"tested": tested,
 		"returned_day": returned_day,
 		"history": history.duplicate(true),

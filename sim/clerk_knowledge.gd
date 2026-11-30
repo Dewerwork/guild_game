@@ -25,6 +25,7 @@ const MAIN_PART := {
 	"kit_seen_to": "kit_owner", "pay_carried_home": "sender", "rank_tested": "tested", "left_guild": "left",
 	"story_scene": "told", "confided": "confided", "pressed_hard": "pressed", "relation_changed": "party",
 	"mediated": "asked", "married": "spouse", "retired": "retired",
+	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
 }
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
 	"retired": "spouse"}
@@ -134,7 +135,8 @@ static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, 
 		"answer": str((wording.get("answers", {}) as Dictionary).get(str(facts.get("answer", "")), "")),
 		"item": str(facts.get("item", "kit")),
 		"title": str(facts.get("title", "")),
-		"tag": data.tag_label(str(facts.get("tag", ""))).to_lower() if facts.has("tag") else "",
+		"tag": data.tag_label(str(facts.get("tag", ""))).to_lower() if facts.has("tag") and data.tags.has(str(facts["tag"])) else "",
+		"words": str(facts.get("words", "")),
 	}
 	var out := template
 	for key: String in values:

@@ -351,10 +351,13 @@ func _answer_request(sim: Simulation, adventurer_id: String) -> void:
 		var result := sim.choose(key, "grant")
 		if result.has("dispatch_quest") and _slots(sim) > 0:
 			sim.dispatch(str(result["dispatch_quest"]), [adventurer_id])
-	elif roll < 0.85:
+	elif roll < 0.85 and offered.has("refuse_reason"):
 		sim.choose(key, "refuse_reason")
-	else:
+	elif roll < 0.95 and offered.has("refuse_curt"):
 		sim.choose(key, "refuse_curt")
+	elif not offered.is_empty():
+		# A promise, a farewell's choices, or whatever else is on offer.
+		sim.choose(key, offered[rng.randi_range(0, offered.size() - 1)])
 
 
 func _open(sim: Simulation, key: String) -> bool:
