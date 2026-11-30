@@ -29,9 +29,9 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 12. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
-| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 to 6 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review |
+| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
 
-524 tests pass headless.
+526 tests pass headless.
 
 ## What you need
 
@@ -334,6 +334,16 @@ and the lines never said:
 godot --headless -s tools/play_month.gd --path . -- --seed=42 --lines
 ```
 
+`tools/relation_report.gd` plays many random campaigns and reports what the
+relationships did: parties sent with their fit and cohesion, refusals and
+departures by reason, deaths and completed quests, what every pair came to
+be, romances, grief, promises made, kept and broken, farewells, exchanges
+listened in on, and patching up. The same seeds always print the same report.
+
+```bash
+godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 --months=3
+```
+
 ### Take screenshots
 
 `tools/screenshot.gd` plays a few random days, waits for everyone to reach
@@ -537,7 +547,8 @@ tests/           GUT tests for everything in sim/, a test that plays a month
 docs/cast/       The cast's character sheets, as design documents
 docs/design/     The conversation system's requirements, and the stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
-                 report for play_month.gd --lines), and screenshot.gd
+                 report for play_month.gd --lines), relation_report.gd (stage 2's
+                 numbers over many campaigns), and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
