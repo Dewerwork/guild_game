@@ -101,8 +101,11 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("File_%s" % adventurer_id)
 			assert_true(main.file_dialog.visible, "the file opens")
 			_press("Talk", main.file_dialog)
-			_press("Choice_how_are_you", main.file_dialog)
-			_press("Choice_goodbye", main.file_dialog)
+			# Someone already talked out today says so, and the chat ends.
+			if _enabled(_find("Choice_keeping", main.file_dialog)):
+				_press("Choice_keeping", main.file_dialog)
+			if _enabled(_find("Choice_goodbye", main.file_dialog)):
+				_press("Choice_goodbye", main.file_dialog)
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
 			if rng.randf() < 0.3 and _enabled(_find("RankTest", main.file_dialog)):
 				_press("RankTest", main.file_dialog)
@@ -220,7 +223,7 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 	assert_true(file.chat.is_visible_in_tree(), "Talk opens the chat")
 	assert_eq(file.chat.line_texts().size(), 1, "a greeting")
 	assert_false(_find("Talk", file).is_visible_in_tree(), "Talk waits while the chat is open")
-	_press("Choice_past_work", file)
+	_press("Choice_yourself", file)
 	assert_eq(file.chat.line_texts().size(), 3, "the question and a story")
 	assert_eq(main.sim.calendar.slots_left, 8, "talking is free")
 

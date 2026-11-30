@@ -39,6 +39,9 @@ var goal_scale: float = FAR
 
 var _sprite: TextureRect
 var _tag: Label
+## A small speech mark over their head when they have something to tell.
+var _word: Label
+var has_word: bool = false
 var _clock: float = 0.0
 var _next_blink: float = 0.0
 var _blink_left: float = 0.0
@@ -75,6 +78,25 @@ func _init() -> void:
 	_tag.add_theme_stylebox_override("normal", pill)
 	add_child(_tag)
 
+	_word = Label.new()
+	_word.name = "WordMark"
+	_word.text = "..."
+	_word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_word.add_theme_font_override("font", UiKit.bold_font())
+	_word.add_theme_font_size_override("font_size", 12)
+	_word.add_theme_color_override("font_color", UiKit.INK)
+	var bubble := StyleBoxFlat.new()
+	bubble.bg_color = Color(1, 1, 1, 0.9)
+	bubble.border_color = Color(UiKit.INK, 0.7)
+	bubble.set_border_width_all(1)
+	bubble.set_corner_radius_all(7)
+	bubble.content_margin_left = 5
+	bubble.content_margin_right = 5
+	bubble.content_margin_bottom = 2
+	_word.add_theme_stylebox_override("normal", bubble)
+	_word.visible = false
+	add_child(_word)
+
 	mouse_entered.connect(func() -> void:
 		_hovered = true
 		_update_look())
@@ -99,6 +121,12 @@ func set_condition(value: String) -> void:
 		return
 	condition = value
 	_show_pose()
+	_update_tag()
+
+
+## Shows or hides the mark that they have something to tell.
+func set_word(on: bool) -> void:
+	has_word = on
 	_update_tag()
 
 
@@ -200,6 +228,8 @@ func _update_tag() -> void:
 		return
 	_tag.visible = show_tag and not _walking and art_scale <= FAR + 0.01 and not _tag.text.is_empty()
 	if not _tag.visible:
+		if _word != null:
+			_word.visible = false
 		return
 	_tag.modulate.a = 1.0 if _hovered else 0.82
 	match condition:
@@ -212,3 +242,8 @@ func _update_tag() -> void:
 	_tag.reset_size()
 	var tag_size := _tag.get_combined_minimum_size()
 	_tag.position = Vector2(roundf((size.x - tag_size.x) / 2.0), roundf(art_scale * 1.0 - tag_size.y))
+	if _word != null:
+		_word.visible = has_word
+		_word.reset_size()
+		var word_size := _word.get_combined_minimum_size()
+		_word.position = Vector2(roundf((size.x - word_size.x) / 2.0), _tag.position.y - word_size.y - 2.0)

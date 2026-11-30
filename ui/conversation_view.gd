@@ -2,12 +2,17 @@ extends VBoxContainer
 ## A conversation on screen: the lines said so far, and the player's choices.
 ##
 ## Written on a darker sheet laid on the dialog's paper. The other person's
-## lines are speech bubbles on the left; the player's are tan slips on the
-## right. New lines fade in and the view follows them down. Choices are
-## numbered lines in plain ink, and keys 1 to 9 pick them. Reads only
-## conversation_view().
+## lines are speech bubbles on the left, with any aside under them in lighter
+## ink; the player's are tan slips on the right. New lines fade in and the
+## view follows them down. Choices are numbered lines in plain ink, and keys
+## 1 to 9 pick them. In a chat in the hall, topics are grouped under their
+## headings, with older quests and people behind "Others...", and three small
+## tabs choose how to ask. Clicking one of their lines asks to recall what you
+## know about it. Reads only conversation_view() and recall().
 
 signal choice_pressed(choice_id: String)
+signal approach_changed(approach: String)
+signal recall_requested(line_index: int)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const MAX_HOTKEYS := 9
@@ -21,9 +26,20 @@ var _choices: VBoxContainer
 var _key: String = ""
 var _shown: int = 0
 var _choices_enabled: bool = true
+## The approach chosen in the tabs. The owner keeps it between chats.
+var approach: String = "warm"
+## Headings whose "Others..." have been opened, in this conversation.
+var _opened: Dictionary = {}
+var _last_choices: Array = []
+var _last_ended: bool = false
+var _last_approaches: Array = []
+var _recall_note: PanelContainer
+var _recall_rows: VBoxContainer
 
 
-func _init(transcript_height: float = 240.0) -> void:
+## choices_height above 0 puts the choices (and the recall note) in a
+## scrolling area that tall, for a chat whose topics can run long.
+func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var frame := PanelContainer.new()
@@ -40,9 +56,27 @@ func _init(transcript_height: float = 240.0) -> void:
 	_lines = _scroll.get_child(0)
 	frame.add_child(_scroll)
 	_scroll.get_v_scroll_bar().changed.connect(_follow_down)
+	var holder: Container = self
+	if choices_height > 0.0:
+		var choice_scroll := ScrollContainer.new()
+		choice_scroll.name = "ChoiceScroll"
+		choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		choice_scroll.custom_minimum_size = Vector2(0, choices_height)
+		add_child(choice_scroll)
+		holder = UiKit.vbox(6)
+		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		choice_scroll.add_child(holder)
+	_recall_note = PanelContainer.new()
+	_recall_note.name = "RecallNote"
+	_recall_note.add_theme_stylebox_override("panel", UiKit.paper_style(10))
+	_recall_note.visible = false
+	holder.add_child(_recall_note)
+	_recall_rows = UiKit.vbox(4)
+	_recall_note.add_child(_recall_rows)
 	_choices = UiKit.vbox(4)
 	_choices.name = "Choices"
-	add_child(_choices)
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.add_child(_choices)
 
 
 func show_conversation(view: Dictionary) -> void:
@@ -52,18 +86,84 @@ func show_conversation(view: Dictionary) -> void:
 		UiKit.clear(_lines)
 		_shown = 0
 		_key = key
+		_opened.clear()
+		_recall_note.visible = false
 	var player := str(view.get("player", "clerk"))
 	for i: int in range(_shown, transcript.size()):
 		_lines.add_child(_line(transcript[i], player, i >= _shown and _shown > 0))
 	_shown = transcript.size()
-	_show_choices(view.get("choices", []), bool(view.get("ended", false)))
+	_last_choices = view.get("choices", [])
+	_last_ended = bool(view.get("ended", false))
+	_last_approaches = view.get("approaches", [])
+	_show_choices(_last_choices, _last_ended)
 
 
 ## Switches the choices off while a stamp shows, and back on after.
 func set_choices_enabled(on: bool) -> void:
 	_choices_enabled = on
-	for button: Node in _choices.get_children():
+	for button: Node in _choices.find_children("*", "Button", true, false):
 		(button as Button).disabled = not on
+
+
+## Chooses the approach shown in the tabs, without saying anything.
+func set_approach(value: String) -> void:
+	approach = value
+	if not _last_choices.is_empty():
+		_show_choices(_last_choices, _last_ended)
+
+
+## Asks to recall what the clerk knows about one of their lines, as a click on it does.
+func request_recall(line_index: int) -> void:
+	recall_requested.emit(line_index)
+
+
+## Shows a note under the transcript, headed "You remember...", listing what
+## recall() returned for a line. A click anywhere outside it closes it.
+func show_recall(entries: Array) -> void:
+	UiKit.clear(_recall_rows)
+	_recall_rows.add_child(UiKit.title("You remember..."))
+	if entries.is_empty():
+		_recall_rows.add_child(UiKit.wrapped("Nothing more than what was just said.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	for entry: Variant in entries:
+		var row := UiKit.wrapped(recall_text(entry), UiKit.INK, UiKit.SMALL_SIZE)
+		row.name = "RecallEntry"
+		_recall_rows.add_child(row)
+	_recall_note.visible = true
+
+
+func is_recall_open() -> bool:
+	return _recall_note.visible
+
+
+func close_recall() -> void:
+	_recall_note.visible = false
+
+
+## A click outside the note closes it. The click goes on to whatever it was on.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or not _recall_note.visible:
+		return
+	if not _recall_note.get_global_rect().has_point(click.global_position):
+		_recall_note.visible = false
+
+
+## One remembered thing, in the clerk's words: when, how it was known, and what.
+static func recall_text(entry: Dictionary) -> String:
+	var how := ""
+	match str(entry.get("how", "")):
+		"saw":
+			how = "you saw to it"
+		"report":
+			how = "from the debrief"
+		"heard":
+			how = "%s said" % str(entry.get("from", "they"))
+		"file":
+			how = "on file"
+	var words := str(entry.get("words", ""))
+	if entry.get("how", "") == "heard":
+		words = "\u201c%s\u201d" % words
+	return "Day %d, %s: %s" % [int(entry.get("day", 0)), how, words]
 
 
 ## The words of every line shown, for tests.
@@ -78,21 +178,82 @@ func _show_choices(choices: Array, ended: bool) -> void:
 	UiKit.clear(_choices)
 	if ended:
 		return
+	if not _last_approaches.is_empty():
+		_choices.add_child(_approach_tabs())
+	var number := 0
+	var heading := ""
+	var hidden_here := 0
 	for i: int in range(choices.size()):
 		var choice: Dictionary = choices[i]
-		var choice_id := str(choice["id"])
-		var number := "%d.  " % (i + 1) if i < MAX_HOTKEYS else ""
-		var button := UiKit.button(number + str(choice["text"]), "Choice_%s" % choice_id)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.disabled = not _choices_enabled
-		button.focus_mode = Control.FOCUS_NONE
-		_dialogue_look(button)
-		if i < MAX_HOTKEYS:
-			button.shortcut = _hotkey(i)
-			button.shortcut_in_tooltip = false
-		button.pressed.connect(func() -> void: choice_pressed.emit(choice_id))
-		_choices.add_child(button)
+		var choice_heading := str(choice.get("heading", ""))
+		if choice_heading != heading:
+			_add_others(heading, hidden_here)
+			hidden_here = 0
+			heading = choice_heading
+			if not heading.is_empty():
+				var title := UiKit.label(heading, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+				title.name = "Heading_%s" % heading
+				title.add_theme_font_override("font", UiKit.bold_font())
+				_choices.add_child(title)
+		if choice.get("more", false) and not _opened.has(heading):
+			hidden_here += 1
+			continue
+		_choices.add_child(_choice_button(choice, number))
+		number += 1
+	_add_others(heading, hidden_here)
+
+
+func _choice_button(choice: Dictionary, index: int) -> Button:
+	var choice_id := str(choice["id"])
+	var number := "%d.  " % (index + 1) if index < MAX_HOTKEYS else ""
+	# A topic id such as "person:a2" is named Choice_person_a2: node names cannot hold a colon.
+	var button := UiKit.button(number + str(choice["text"]), "Choice_%s" % choice_id.replace(":", "_"))
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.disabled = not _choices_enabled
+	button.focus_mode = Control.FOCUS_NONE
+	_dialogue_look(button)
+	if index < MAX_HOTKEYS:
+		button.shortcut = _hotkey(index)
+		button.shortcut_in_tooltip = false
+	button.pressed.connect(func() -> void: choice_pressed.emit(choice_id))
+	return button
+
+
+## "Others..." under a heading with older quests or people hidden. Opening it
+## shows them for the rest of this conversation.
+func _add_others(heading: String, hidden: int) -> void:
+	if hidden <= 0:
+		return
+	var more := UiKit.button("Others... (%d)" % hidden, "Others_%s" % heading)
+	more.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	more.focus_mode = Control.FOCUS_NONE
+	more.disabled = not _choices_enabled
+	_dialogue_look(more)
+	more.add_theme_color_override("font_color", UiKit.INK_FAINT)
+	more.pressed.connect(func() -> void:
+		_opened[heading] = true
+		_show_choices(_last_choices, _last_ended))
+	_choices.add_child(more)
+
+
+## Three small tabs for how the clerk asks: Warm, Businesslike, Pressing.
+func _approach_tabs() -> Control:
+	var row := UiKit.hbox(4)
+	row.name = "Approaches"
+	row.add_child(UiKit.label("Ask:", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	for entry: Variant in _last_approaches:
+		var id := str(entry["id"])
+		var tab := UiKit.button(str(entry["label"]), "Approach_%s" % id)
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.disabled = not _choices_enabled
+		UiKit.rank_box(tab, id == approach)
+		tab.pressed.connect(func() -> void:
+			approach = id
+			approach_changed.emit(id)
+			_show_choices(_last_choices, _last_ended))
+		row.add_child(tab)
+	return row
 
 
 ## Choices are things to say, so they read as lines of plain ink on a light
@@ -153,6 +314,20 @@ func _line(line: Dictionary, player: String, fade: bool) -> Control:
 		var said := UiKit.wrapped(str(line["text"]), UiKit.INK)
 		said.name = "LineText"
 		column.add_child(said)
+		if not str(line.get("aside", "")).is_empty():
+			var aside := UiKit.wrapped(str(line["aside"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+			aside.name = "LineAside"
+			column.add_child(aside)
+		if line.get("can_recall", false) and not mine:
+			var index := int(line.get("index", -1))
+			bubble.name = "Line_%d" % index
+			bubble.mouse_filter = Control.MOUSE_FILTER_STOP
+			bubble.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			bubble.tooltip_text = "Click to remember what you know about this."
+			bubble.gui_input.connect(func(event: InputEvent) -> void:
+				var click := event as InputEventMouseButton
+				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+					recall_requested.emit(index))
 		var gap := UiKit.spacer()
 		gap.size_flags_stretch_ratio = 1.0
 		if mine:

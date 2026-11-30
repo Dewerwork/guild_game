@@ -15,6 +15,55 @@ static func fit_line(fit: Dictionary) -> String:
 		float(fit.get("armoury", 0.0)) + 0.0, float(fit.get("bonus", 0.0)) + 0.0]
 
 
+## The open file's hidden side: the bond, patience, where morale settles,
+## every memory as it sits today, and why each recent line was chosen.
+static func file_lines(adventurer: Dictionary, trace: Array) -> Array[String]:
+	var out: Array[String] = []
+	out.append("OPEN FILE: %s" % adventurer["name"])
+	out.append("    trust %d, liking %d, loyalty %d, patience %d of %d, morale %d settling at %d" % [
+		adventurer.get("trust", 0), adventurer.get("liking", 0), adventurer["loyalty"], adventurer.get("patience_left", 0),
+		adventurer.get("patience_allowance", 0), adventurer["morale"], adventurer.get("resting_point", 0)])
+	out.append("MEMORIES (newest first)")
+	var memories: Array = adventurer.get("memories", [])
+	if memories.is_empty():
+		out.append("    none")
+	for memory: Dictionary in memories:
+		out.append("    day %d %s as %s: valence %+d, strength %d now %.1f, half-life %d, floor %d%s%s" % [
+			memory["day"], memory["type"], memory["part"], memory["valence"], memory["strength"], memory["effective"],
+			memory["half_life"], memory["floor"], ", faded" if memory["faded"] else "", ", told" if memory["told_clerk"] else ""])
+	out.append("LINES CHOSEN (newest last)")
+	if trace.is_empty():
+		out.append("    none yet")
+	for entry: Dictionary in trace:
+		out.append("    " + trace_line(entry))
+	return out
+
+
+## Why one line was chosen: the query, each candidate's score (and which were
+## dropped for being heard this week), the winner, and the values filled in.
+static func trace_line(entry: Dictionary) -> String:
+	var query: Dictionary = entry.get("query", {})
+	var facts: Dictionary = query.get("facts", {})
+	var shown := PackedStringArray()
+	for key: String in ["event_type", "role", "valence", "strength", "feeling", "condition", "morale_band", "patience_band"]:
+		if facts.has(key):
+			var value: Variant = facts[key]
+			shown.append("%s %s" % [key, ("%.0f" % float(value)) if value is float else str(value)])
+	var candidates := PackedStringArray()
+	for candidate: Dictionary in entry.get("candidates", []):
+		candidates.append("%s %d%s" % [candidate["id"], candidate["score"], " (heard)" if candidate["dropped"] else ""])
+	var values := PackedStringArray()
+	for key: Variant in entry.get("values", {}):
+		if not str(entry["values"][key]).is_empty():
+			values.append("%s=%s" % [key, entry["values"][key]])
+	return "%s/%s %s [%s] -> %s; candidates: %s%s%s" % [
+		query.get("kind", ""), query.get("topic", ""), query.get("approach", ""), ", ".join(shown),
+		entry.get("winner", "") if not str(entry.get("winner", "")).is_empty() else "nothing",
+		", ".join(candidates) if not candidates.is_empty() else "none",
+		"; " + str(entry["note"]) if not str(entry.get("note", "")).is_empty() else "",
+		"; filled " + ", ".join(values) if not values.is_empty() else ""]
+
+
 ## A waiting client's hidden temper, purse and beliefs.
 static func client_line(client: Dictionary) -> String:
 	var rumour := str(client["rumour_tag"])
@@ -23,11 +72,15 @@ static func client_line(client: Dictionary) -> String:
 		rumour if not rumour.is_empty() else "none", client["difficulty"], client["party"]]
 
 
-static func overlay_text(debug: Dictionary) -> String:
+static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 	var names := {}
 	var lines: Array[String] = []
-	lines.append("DEBUG   F3 to hide   seed %d" % debug["seed"])
+	lines.append("DEBUG   F3 to hide   seed %d   %d draft lines" % [debug["seed"], int(debug.get("draft_lines", 0))])
 	lines.append("")
+	for adventurer: Dictionary in debug["adventurers"]:
+		if adventurer["id"] == focus_id:
+			lines.append_array(file_lines(adventurer, debug.get("talk_trace", {}).get("adventurer:" + focus_id, [])))
+			lines.append("")
 	lines.append("ADVENTURERS")
 	for adventurer: Dictionary in debug["adventurers"]:
 		names[adventurer["id"]] = adventurer["name"]

@@ -1,0 +1,50 @@
+{
+  "order": [
+    "warm",
+    "businesslike",
+    "pressing"
+  ],
+  "approaches": {
+    "warm": {
+      "label": "Warm",
+      "rules": [
+        {
+          "trait": "sociability",
+          "at_least": 50,
+          "liking": 1
+        },
+        {
+          "trait": "sociability",
+          "below": 30,
+          "liking": -1
+        }
+      ]
+    },
+    "businesslike": {
+      "label": "Businesslike",
+      "rules": [
+        {
+          "trait": "discipline",
+          "at_least": 60,
+          "patience": -1,
+          "liking": 1
+        }
+      ]
+    },
+    "pressing": {
+      "label": "Pressing",
+      "patience": 1,
+      "trust": -1,
+      "liking": -2,
+      "guarded_discount": true,
+      "rules": [
+        {
+          "trait": "courage",
+          "at_least": 70,
+          "liking": 2
+        }
+      ],
+      "pressed_event": true
+    }
+  }
+}

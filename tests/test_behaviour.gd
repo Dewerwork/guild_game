@@ -12,6 +12,8 @@ const NEVER_VISIBLE: Array[String] = [
 	"belief_rumour", "belief_rumour_tag", "belief_difficulty", "belief_party", "rumour_tag", "difficulty",
 	"class_best", "skills", "loyalty", "morale", "morale_base", "funds", "fired_once", "applicant_patience",
 	"temperament", "chemistry", "reactions", "dreads", "masks_morale",
+	"trust", "liking", "memories", "pending_memories", "valence", "holds_on", "seeks", "avoids", "events",
+	"refs", "line_id", "heard_lines", "patience_left", "knowledge",
 	"talents", "pressed_on_by", "quests_together", "request_answer", "courier_pending",
 	"standing", "finding", "rescued_ids", "soaked", "soak", "helps", "dead_ids", "saved_ids",
 ]

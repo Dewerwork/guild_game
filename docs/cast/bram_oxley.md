@@ -159,10 +159,15 @@ His Medicine rating comes from lambing, not from people.
 
 | Event | Change |
 | --- | --- |
+| Someone in his party is badly hurt on a quest you gave him | −6 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You file him as anything but a Barbarian | +10 |
 | You explain a rating or a refusal honestly | +4 |
 | A refusal with no reason | −4 |
-| Someone in his party is badly hurt on a quest you gave him | −6 |
 
 ## Morale modifiers
 

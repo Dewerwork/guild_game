@@ -19,6 +19,11 @@ const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
 const TEMPERAMENT: Array[String] = ["courage", "honesty", "ambition", "discipline", "empathy", "sociability"]
 ## The lines every applicant needs for the sign-up desk.
 const SIGN_UP_LINES: Array[String] = ["pitch", "experience", "motivation", "limits"]
+## The kinds of backstory fact a sheet may hold.
+const FACT_KINDS: Array[String] = ["origin", "family", "trade", "formative", "loss", "debt", "habit", "secret"]
+## How private a fact is: told to anyone who asks, told only with enough
+## trust, or never told (until lies and holding back arrive).
+const PRIVACY: Array[String] = ["open", "guarded", "secret"]
 
 
 ## Rank letters from weakest to strongest. A rank's number is its position + 1.
@@ -60,6 +65,13 @@ var item_categories: Dictionary = {}
 var loot_tables: Dictionary = {}
 ## Item ids the guild's armoury holds on day 1.
 var starting_armoury: Array[String] = []
+## How people feel about what happens to them, from data/memory/appraisal.json. See Memory.
+var appraisal: Dictionary = {}
+## The hall chat's topics and approaches, from data/talk/.
+var talk_topics: Dictionary = {}
+var talk_approaches: Dictionary = {}
+## The lines anyone may say, and the clerk's file wording, from data/lines/generic.json. See LineBank.
+var lines_generic: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 
@@ -155,6 +167,12 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data.tuning = tuning_value
 	data.dialogs = dialog_graphs if not dialog_graphs.is_empty() else load_dialogs()
 	data._load_items(extras.get("items", read_json(DATA_DIR.path_join("items.json"))))
+	var appraisal_doc: Variant = extras.get("appraisal", read_json(DATA_DIR.path_join("memory/appraisal.json")))
+	data.appraisal = appraisal_doc if appraisal_doc is Dictionary else {}
+	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
+			["lines_generic", "lines/generic.json"]]:
+		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
+		data.set(pair[0], doc if doc is Dictionary else {})
 	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
@@ -209,7 +227,7 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 		"quest_intake":
 			return Interview.SPEC
 		"adventurer_talk":
-			return AdventurerChat.SPEC
+			return HallTalk.SPEC
 		"sign_up":
 			return SignUp.SPEC
 		"work_request":
@@ -270,6 +288,85 @@ func _validate_traders() -> Array[String]:
 		for attitude: String in Market.ATTITUDES:
 			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
 				problems.append("Trader %s has no %s greetings." % [label, attitude])
+	return problems
+
+
+## The hall chat's topics and approaches.
+func _validate_talk() -> Array[String]:
+	var problems: Array[String] = []
+	var topics: Dictionary = talk_topics.get("topics", {})
+	var headings: Array = talk_topics.get("headings", [])
+	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person"]:
+		if not topics.has(topic_id):
+			problems.append("data/talk/topics.json has no topic %s." % topic_id)
+	var approach_ids: Array = (talk_approaches.get("approaches", {}) as Dictionary).keys()
+	for topic_id: Variant in topics:
+		var def: Dictionary = topics[topic_id]
+		if not headings.has(str(def.get("heading", ""))):
+			problems.append("Topic %s has an unknown heading." % topic_id)
+		if int(def.get("cost", -1)) < 0:
+			problems.append("Topic %s needs a patience cost of 0 or more." % topic_id)
+		for approach: Variant in approach_ids:
+			if not (def.get("ask", {}) as Dictionary).get(approach) is Array:
+				problems.append("Topic %s has nothing for the clerk to say %s." % [topic_id, approach])
+	for approach: Variant in approach_ids:
+		var def: Dictionary = talk_approaches["approaches"][approach]
+		if str(def.get("label", "")).is_empty():
+			problems.append("Approach %s has no label." % approach)
+		for key: Variant in def:
+			if not ["label", "patience", "trust", "liking", "guarded_discount", "pressed_event", "rules"].has(str(key)):
+				problems.append("Approach %s has unknown key %s." % [approach, key])
+		for rule: Variant in def.get("rules", []):
+			if not TEMPERAMENT.has(str((rule as Dictionary).get("trait", ""))):
+				problems.append("Approach %s has a rule with an unknown trait." % approach)
+			for key: Variant in rule:
+				if not ["trait", "at_least", "below", "patience", "liking", "trust"].has(str(key)):
+					problems.append("Approach %s has a rule with unknown key %s." % [approach, key])
+	if not (talk_approaches.get("order", []) as Array).all(func(id: Variant) -> bool: return approach_ids.has(id)):
+		problems.append("data/talk/approaches.json orders an unknown approach.")
+	return problems
+
+
+## A reaction entry: an object of known keys, with whole-number changes.
+static func _validate_reaction_entry(where: String, entry: Variant) -> Array[String]:
+	if not entry is Dictionary:
+		return ["%s is not an object." % where]
+	var problems: Array[String] = []
+	for key: Variant in entry:
+		if not Reactions.ENTRY_KEYS.has(str(key)):
+			problems.append("%s has unknown key %s." % [where, key])
+	return problems
+
+
+## A sheet's backstory facts. Fact ids are unique across the whole game.
+func _validate_facts(label: String, facts: Variant, seen: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	if not facts is Array:
+		return ["Adventurer %s has facts that are not a list." % label]
+	for fact: Variant in facts:
+		if not fact is Dictionary:
+			problems.append("Adventurer %s has a fact that is not an object." % label)
+			continue
+		var fact_id := str((fact as Dictionary).get("id", ""))
+		var where := "Adventurer %s's fact %s" % [label, fact_id]
+		if fact_id.is_empty():
+			problems.append("Adventurer %s has a fact without an id." % label)
+		elif seen.has(fact_id):
+			problems.append("Fact id %s is used twice." % fact_id)
+		seen[fact_id] = true
+		if not FACT_KINDS.has(str(fact.get("kind", ""))):
+			problems.append("%s has an unknown kind." % where)
+		if not PRIVACY.has(str(fact.get("privacy", ""))):
+			problems.append("%s has an unknown privacy." % where)
+		if fact.has("feeling") and (int(fact["feeling"]) < -100 or int(fact["feeling"]) > 100):
+			problems.append("%s has a feeling outside -100 to 100." % where)
+		if str(fact.get("brief", "")).is_empty():
+			problems.append("%s has no brief." % where)
+		if not fact.get("tell") is Array or (fact["tell"] as Array).is_empty():
+			problems.append("%s has no tell lines." % where)
+		for key: String in ["people", "places"]:
+			if fact.has(key) and not fact[key] is Array:
+				problems.append("%s has %s that are not a list." % [where, key])
 	return problems
 
 
@@ -407,6 +504,10 @@ func validate() -> Array[String]:
 	for event: Variant in default_reactions:
 		if not Reactions.is_known(str(event)) or str(event).contains(":"):
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
+		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
+	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
+	problems.append_array(_validate_talk())
+	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
 	problems.append_array(_validate_items())
@@ -422,11 +523,12 @@ func validate() -> Array[String]:
 func _validate_adventurers() -> Array[String]:
 	var problems: Array[String] = []
 	var adventurer_fields := ["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills",
-		"greetings", "goodbyes", "hints"]
+		"greetings", "goodbyes", "facts"]
 	var cast_fields := ["people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament",
 		"voice", "sign_up", "reactions", "chemistry"]
 	var ids: Dictionary = {}
 	var names: Dictionary = {}
+	var fact_ids: Dictionary = {}
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		if ids.has(label):
@@ -454,9 +556,10 @@ func _validate_adventurers() -> Array[String]:
 					problems.append("Adventurer %s has a skill in unknown tag %s." % [label, tag])
 				elif int(skills[tag]) < 0 or int(skills[tag]) > 3:
 					problems.append("Adventurer %s rates %s outside 0 to 3." % [label, tag])
-		for tag: Variant in adventurer.get("dreads", []):
-			if not tags.has(str(tag)):
-				problems.append("Adventurer %s dreads unknown tag %s." % [label, tag])
+		for field: String in ["dreads", "seeks", "avoids"]:
+			for tag: Variant in adventurer.get(field, []):
+				if not tags.has(str(tag)):
+					problems.append("Adventurer %s %s unknown tag %s." % [label, field, tag])
 		var reactions: Variant = adventurer.get("reactions", {})
 		if reactions is Dictionary:
 			for event: Variant in reactions:
@@ -464,6 +567,14 @@ func _validate_adventurers() -> Array[String]:
 					problems.append("Adventurer %s reacts to unknown event %s." % [label, event])
 				elif str(event).contains(":") and not ids.has(str(event).get_slice(":", 1)):
 					problems.append("Adventurer %s reacts to %s, who is not in the game." % [label, event])
+				problems.append_array(_validate_reaction_entry("Adventurer %s's reaction to %s" % [label, event], reactions[event]))
+		problems.append_array(_validate_facts(label, adventurer.get("facts", []), fact_ids))
+		problems.append_array(Memory.validate_sheet(label, adventurer.get("appraisal")))
+		for field: String in ["trust", "liking"]:
+			if adventurer.has(field) and (int(adventurer[field]) < 0 or int(adventurer[field]) > 100):
+				problems.append("Adventurer %s has %s outside 0 to 100." % [label, field])
+		if adventurer.has("holds_on") and int(adventurer["holds_on"]) <= 0:
+			problems.append("Adventurer %s has a holds_on of 0 or less." % label)
 		for talent_id: Variant in adventurer.get("talents", []):
 			if not talents.has(str(talent_id)):
 				problems.append("Adventurer %s has unknown talent %s." % [label, talent_id])

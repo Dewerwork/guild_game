@@ -1,5 +1,6 @@
 extends GutTest
-## The adventurer file's actions in the simulation: Talk and notes.
+## The adventurer file's actions in the simulation: Talk and notes. (Topics,
+## approaches and patience are covered in test_talk.gd.)
 ## (The rank test is covered in test_money.gd.)
 
 const H := preload("res://tests/helpers.gd")
@@ -31,44 +32,47 @@ func test_talk_opens_with_a_greeting_and_is_free() -> void:
 	assert_eq(view["transcript"].size(), 1)
 	assert_true(sim.find_adventurer("a01").greetings.has(view["transcript"][0]["text"]), "a greeting")
 	assert_eq(view["transcript"][0]["name"], "Bryn Ashdown")
-	assert_eq(_choice_ids(view), PackedStringArray(["how_are_you", "past_work", "goodbye"]))
+	assert_eq(_choice_ids(view), PackedStringArray(["keeping", "yourself", "work", "goodbye"]))
 	assert_eq(sim.calendar.slots_left, 8, "talking uses no time")
 
 
 func test_asking_how_they_are_brings_an_injury_line_when_hurt() -> void:
 	var sim := _sim()
 	sim.talk("a02")
-	var healthy := _texts(sim.choose("adventurer:a02", "how_are_you")["conversation"])
-	assert_eq(healthy[-2], "How are you keeping?", "the clerk's line")
+	var healthy := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])
+	assert_has(sim.data.talk_topics["topics"]["keeping"]["ask"]["warm"], healthy[-2], "the clerk's line")
 	assert_false((sim.data.injury_lines["hurt"] as Array).has(healthy[-1]), "no injury line when healthy")
 
 	var adventurer := sim.find_adventurer("a02")
 	adventurer.injure(Adventurer.Condition.HURT, sim.tuning)
 	sim.talk("a02")
-	var hurt_line := _texts(sim.choose("adventurer:a02", "how_are_you")["conversation"])[-1]
+	var hurt_line := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])[-1]
 	assert_true((sim.data.injury_lines["hurt"] as Array).has(hurt_line), "a Hurt line: %s" % hurt_line)
 	adventurer.injure(Adventurer.Condition.BADLY_HURT, sim.tuning)
 	sim.talk("a02")
-	var badly_line := _texts(sim.choose("adventurer:a02", "how_are_you")["conversation"])[-1]
+	var badly_line := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])[-1]
 	assert_true((sim.data.injury_lines["badly_hurt"] as Array).has(badly_line), "a Badly hurt line: %s" % badly_line)
 
 
-func test_each_story_is_told_once_a_month() -> void:
+func test_each_story_is_told_once() -> void:
 	var sim := _sim()
 	var adventurer := sim.find_adventurer("a03")
+	var tells: Array[String] = []
+	for fact: Dictionary in adventurer.facts:
+		tells.append(str(fact["tell"][0]))
 	sim.talk("a03")
 	var told: Array[String] = []
-	for i: int in range(adventurer.hints.size()):
-		var view: Dictionary = sim.choose("adventurer:a03", "past_work")["conversation"]
-		told.append(_texts(view)[-1])
+	for i: int in range(adventurer.facts.size()):
+		var view: Dictionary = sim.ask("adventurer:a03", "yourself", "warm")["conversation"]
+		var said := _texts(view)
+		told.append(said[-2] if view["ended"] else said[-1])
 	for line: String in told:
-		assert_true(adventurer.hints.has(line), "a story from their hints: %s" % line)
+		assert_true(tells.has(line), "a story from their facts: %s" % line)
 		assert_eq(told.count(line), 1, "told once: %s" % line)
-	var after: Dictionary = sim.conversation_view("adventurer:a03")
-	assert_false(_choice_ids(after).has("past_work"), "no more stories to ask for")
-	assert_false(sim.choose("adventurer:a03", "past_work")["ok"])
 	sim.end_day()
-	assert_false(_choice_ids(sim.talk("a03")["conversation"]).has("past_work"), "still told the next day")
+	sim.talk("a03")
+	var again := _texts(sim.ask("adventurer:a03", "yourself", "warm")["conversation"])[-1]
+	assert_false(tells.has(again), "the next day, a reminder rather than the same story")
 
 
 func test_goodbye_uses_a_goodbye_line_and_ends_the_chat() -> void:
@@ -78,7 +82,7 @@ func test_goodbye_uses_a_goodbye_line_and_ends_the_chat() -> void:
 	assert_true(sim.find_adventurer("a04").goodbyes.has(_texts(view)[-1]), "a goodbye line")
 	assert_true(view["ended"])
 	assert_eq(view["choices"].size(), 0)
-	assert_false(sim.choose("adventurer:a04", "how_are_you")["ok"], "nothing more to say")
+	assert_false(sim.ask("adventurer:a04", "keeping", "warm")["ok"], "nothing more to say")
 	assert_true(sim.talk("a04")["ok"], "a new chat can start")
 
 
@@ -97,8 +101,8 @@ func test_talk_is_seeded_and_never_moves_the_main_rolls() -> void:
 	for adventurer_id: String in ["a01", "a03", "a05"]:
 		first.talk(adventurer_id)
 		second.talk(adventurer_id)
-		first.choose(Simulation.chat_key(adventurer_id), "past_work")
-		second.choose(Simulation.chat_key(adventurer_id), "past_work")
+		first.ask(Simulation.chat_key(adventurer_id), "yourself", "warm")
+		second.ask(Simulation.chat_key(adventurer_id), "yourself", "warm")
 		assert_eq(_texts(first.conversation_view(Simulation.chat_key(adventurer_id))),
 			_texts(second.conversation_view(Simulation.chat_key(adventurer_id))), adventurer_id)
 	assert_eq(first.rng.state, rolls_before, "the simulation's own generator is untouched")
