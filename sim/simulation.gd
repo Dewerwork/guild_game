@@ -501,6 +501,7 @@ func view() -> Dictionary:
 				"quest_id": party.quest_id,
 				"quest_title": _quest_title(party),
 				"members": _names_of(party.survivor_ids()),
+				"member_ids": party.survivor_ids(),
 			})
 	return {
 		"day": calendar.day,

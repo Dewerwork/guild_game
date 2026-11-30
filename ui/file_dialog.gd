@@ -1,7 +1,8 @@
 extends "res://ui/modal.gd"
-## The adventurer file: name, class, claimed rank, tested rank once tested,
-## condition, past quests in words, and the player's own notes, with a chat
-## beside it. Talk is free; a rank test is stamped and paid from the desk budget.
+## The adventurer file: their likeness, name, class, claimed rank, tested rank
+## once tested, condition, past quests in words, and the player's own notes,
+## with a chat beside it. Talk is free; a rank test is stamped and paid from
+## the desk budget.
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
@@ -9,6 +10,8 @@ signal rank_test_requested(adventurer_id: String)
 signal file_closed(adventurer_id: String, notes: String)
 
 const ConversationView := preload("res://ui/conversation_view.gd")
+const Figures := preload("res://ui/art/figures.gd")
+const Pixel := preload("res://ui/art/pixel.gd")
 
 var adventurer_id: String = ""
 var chat: ConversationView
@@ -19,61 +22,71 @@ var _month_over: bool = false
 
 
 func _init() -> void:
-	super(1000.0)
+	super(1040.0)
 
 
 func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	UiKit.clear(body)
 	adventurer_id = str(adventurer["id"])
 	_month_over = view["month_over"]
-	body.add_child(UiKit.heading("Adventurer file"))
+	add_heading("Adventurer file")
 
-	var columns := UiKit.hbox(14)
+	var columns := UiKit.hbox(22)
 	body.add_child(columns)
-	var left := UiKit.vbox(10)
-	left.custom_minimum_size = Vector2(440, 0)
+	var left := UiKit.vbox(8)
+	left.custom_minimum_size = Vector2(540, 0)
 	columns.add_child(left)
 
-	var sheet := UiKit.paper(12)
-	var sheet_column := UiKit.vbox(4)
-	sheet.add_child(sheet_column)
-	sheet_column.add_child(UiKit.label(str(adventurer["name"]), UiKit.INK, UiKit.HEADING_SIZE))
+	var top := UiKit.hbox(18)
+	left.add_child(top)
+	top.add_child(_portrait(adventurer))
+
+	var sheet_column := UiKit.vbox(3)
+	sheet_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sheet_column)
+	var name_label := UiKit.title(str(adventurer["name"]), UiKit.INK, 22)
+	sheet_column.add_child(name_label)
 	sheet_column.add_child(UiKit.label("Class: %s" % adventurer["class"], UiKit.INK))
 	sheet_column.add_child(UiKit.label("Claimed rank: %s" % adventurer["claimed_rank"], UiKit.INK))
 	if adventurer.has("tested_rank"):
-		sheet_column.add_child(UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.INK_DANGER))
+		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
+		tested.add_theme_font_override("font", UiKit.bold_font())
+		sheet_column.add_child(tested)
 	else:
 		sheet_column.add_child(UiKit.label("Tested rank: not tested", UiKit.INK_FAINT))
 	var condition := str(adventurer["condition"])
 	var condition_text := "Condition: %s" % condition
 	if adventurer["waiting_debrief"]:
 		condition_text += ", back and waiting for a debrief"
-	sheet_column.add_child(UiKit.label(condition_text, UiKit.condition_color(condition, true) if condition != "Healthy" else UiKit.INK))
+	sheet_column.add_child(UiKit.wrapped(condition_text,
+		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
 
-	sheet_column.add_child(UiKit.label("Past quests", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	sheet_column.add_child(UiKit.rule())
+	var past := UiKit.label("Past quests", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	past.add_theme_font_override("font", UiKit.bold_font())
+	sheet_column.add_child(past)
 	var history: Array = adventurer["history"]
 	if history.is_empty():
 		sheet_column.add_child(UiKit.label("None yet.", UiKit.INK_FAINT))
 	for entry: Dictionary in history:
 		sheet_column.add_child(UiKit.wrapped("Day %d  ·  %s  ·  %s, came back %s" % [
-			entry["day"], entry["quest"], entry["outcome"], entry["condition"]], UiKit.INK))
-	left.add_child(sheet)
+			entry["day"], entry["quest"], entry["outcome"], entry["condition"]], UiKit.INK, 14))
 
-	left.add_child(UiKit.label("Your notes", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
+	left.add_child(_caption("Your notes"))
 	_notes = TextEdit.new()
 	_notes.name = "Notes"
 	_notes.text = str(adventurer["notes"])
 	_notes.placeholder_text = "Anything you want to remember about them. Notes last for this session."
 	_notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_notes.custom_minimum_size = Vector2(0, 84)
+	_notes.custom_minimum_size = Vector2(0, 78)
 	_notes.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(_notes)
 
 	var right := UiKit.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
-	right.add_child(UiKit.label("Talk", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
-	chat = ConversationView.new(220.0)
+	right.add_child(_caption("Talk"))
+	chat = ConversationView.new(240.0)
 	chat.name = "Chat"
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(Simulation.chat_key(adventurer_id), choice_id))
@@ -85,23 +98,40 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
-	_error = UiKit.wrapped("", UiKit.DANGER)
+	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
-	var buttons := UiKit.hbox(10)
 	var cost := int(view["rank_test_cost"])
-	var test := UiKit.button("Rank test (%d c)" % cost, "RankTest")
+	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
 	test.disabled = adventurer.has("tested_rank") or int(view["slots_left"]) <= 0 \
 		or int(view["desk_budget"]) < cost or view["month_over"]
 	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
-	buttons.add_child(test)
-	buttons.add_child(UiKit.spacer())
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)
 	done.pressed.connect(close_file)
-	buttons.add_child(done)
-	body.add_child(buttons)
+	var row := add_buttons([done])
+	row.add_child(test)
+	row.move_child(test, 0)
 	open()
+
+
+## Their likeness, drawn large in a little frame, as if clipped to the file.
+func _portrait(adventurer: Dictionary) -> Control:
+	var frame := PanelContainer.new()
+	var box := UiKit.style(Color(0.776, 0.690, 0.537), Color(UiKit.INK, 0.55), 6)
+	box.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", box)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var id := str(adventurer["id"])
+	var image := Figures.image(str(adventurer["class"]), Figures.look_for(id), str(adventurer["condition"]))
+	frame.add_child(UiKit.picture(Pixel.texture(Pixel.scaled(image, 4))))
+	return frame
+
+
+func _caption(text: String) -> Label:
+	var out := UiKit.label(text, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	out.add_theme_font_override("font", UiKit.bold_font())
+	return out
 
 
 ## Shows the chat. While it is open, Talk waits; once it has ended, Talk starts another.

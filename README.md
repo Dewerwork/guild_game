@@ -5,6 +5,11 @@ You rate incoming quests, send parties out, track them while they are away,
 and learn from their debriefs what each quest really was. The game never
 shows a success chance.
 
+You see it all from behind the front desk: the guild hall across the counter,
+with its adventurers at the tables and parties back from quests waiting right
+in front of you, the quest board on the partition beside you, and your
+paperwork on the desk below.
+
 ## Status
 
 | Milestone | State |
@@ -12,9 +17,10 @@ shows a success chance.
 | 1. Simulation core: data, calendar, quests, fit, outcomes, injuries, money | **Done** |
 | 2. Playable loop: the main screen, dispatch form, debrief, F3 overlay | **Done.** All 28 days can be played. |
 | 3. Files and feedback: adventurer files, missing and dead, summaries, stamp mark | **Done** |
-| 4. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
+| 4. The look: the hall from the desk, pixel-art adventurers and townsfolk, paper and ink, fonts | **Done** |
+| 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
 
-The whole prototype is built. 123 tests pass headless.
+The whole prototype is built. 131 tests pass headless.
 
 ## What you need
 
@@ -81,21 +87,32 @@ godot --path . -- --seed=42
 
 ### How to play
 
-The screen has six areas:
+The top half of the screen is the view from the desk: the quest board on the
+partition at the left, and the guild hall across the counter. The bottom half
+is the desk itself, with your paperwork on it.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| Top bar | Day and week, time slots left, desk budget, purse, quests completed this week against the quota | **End Day** |
-| Hall | Parties back from quests, then every adventurer in town with their class, claimed rank, and condition | **Debrief** a returned party, or open someone's **File** |
-| Front desk | Clients waiting to be seen, and their mood once you have spoken | **See client** to interview them and fill in their posting form, or **Turn away** |
-| Quest board | Posted quests with your rating, recommended party, the agreed fee, and what you noted | **Dispatch** a party |
+| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **End Day** |
+| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them. |
+| Front desk | A card for each client waiting to be seen, and their mood once you have spoken | **See client** to interview them and fill in their posting form, or **Turn away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing | **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
-1. Each morning one or two clients come in and wait at the front desk. Click
-   **See client**. They tell you what they want, and the basics (distance,
-   work, deadline, what it involves, and their own guess at the rank) go
-   straight onto the posting form on the right.
+The hall is alive but never tells you anything the paperwork does not.
+People breathe and blink, the fire burns, and the cat sleeps by the hearth.
+Clients walk in each morning and wait at the counter until you have dealt
+with them. A party you send out walks to the door; one coming back walks in
+to the counter. Ending the day brings a quick dusk over the hall.
+
+Buttons in red ink are stamped actions that use a time slot. Buttons in
+black ink are free.
+
+1. Each morning one or two clients come in and wait at the counter. Click one,
+   or **See client** on their card at the front desk. They tell you what they
+   want, and the basics (distance, work, deadline, what it involves, and their
+   own guess at the rank) go straight onto the posting form on the right.
    - Ask questions if you like: how many hands it will take, whether anyone
      has tried it, and whether there is anything else you ought to know. What
      they say goes into the form's notes in their own words. They can be wrong.
@@ -107,15 +124,16 @@ The screen has six areas:
      (Patient, Restless, Losing patience). Run it out and they walk out.
    - When the form has a rank, a party size and an agreed fee, click **Post**.
      **Step away** leaves them waiting; **Turn away** sends them off for free.
-   - Number keys 1 to 9 pick the numbered lines, here and in the hall.
+   - Number keys 1 to 9 pick the numbered lines, here and in a file's chat.
 2. On the board, click **Dispatch**, tick one to four adventurers, and click
    **Stamp**. The form gives no advice.
-3. When a party comes back it waits in the hall. Click **Debrief** to hear
-   what happened, what the quest's true rank was, and any hidden hazard.
-4. Click **File** on anyone in the hall to see their past quests and keep
-   your own notes. **Talk** costs nothing: ask how they are keeping, or about
-   their past work, which may tell you something. A **Rank test** costs 20
-   copper from the desk budget and shows their true rank for good.
+3. When a party comes back it waits at the counter. Click **Debrief** in its
+   bubble to hear what happened, what the quest's true rank was, and any
+   hidden hazard.
+4. Click anyone in the hall to open their file: their likeness, past quests,
+   and your own notes. **Talk** costs nothing: ask how they are keeping, or
+   about their past work, which may tell you something. A **Rank test** costs
+   20 copper from the desk budget and shows their true rank for good.
 5. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
@@ -162,9 +180,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              15
-Tests               123
-Passing Tests       123
+Scripts              16
+Tests               131
+Passing Tests       131
 ...
 ---- All tests passed! ----
 ```
@@ -183,6 +201,20 @@ godot --headless -s tools/play_month.gd --path . -- --seed=42
 
 Change the seed for a different month. The same seed always gives exactly
 the same month.
+
+### Take screenshots
+
+`tools/screenshot.gd` plays a few random days, waits for everyone to reach
+their places, and saves a picture of the screen. With `--dialogs` it also
+saves the dispatch form, an adventurer file, and a debrief. It needs a
+display, so not `--headless`:
+
+```bash
+godot -s tools/screenshot.gd --path . -- --seed=42 --days=4 --out=shots --dialogs
+```
+
+On Linux without a screen, put `xvfb-run -s "-screen 0 1280x720x24"` in
+front. `--wait=SECONDS` changes how long it lets people walk first (default 4).
 
 ## 6. Change tuning values
 
@@ -250,8 +282,10 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
 ui/              The screen, all built in code. Panels only read sim.view().
   main.tscn        The one scene: a bare Control with main.gd attached
   main.gd          Builds the screen, sends clicks to the simulation, redraws
-  top_bar.gd, hall_panel.gd, intake_panel.gd (the front desk), board_panel.gd,
-  tracking_panel.gd, day_log_panel.gd     The six areas of the screen
+  hall_scene.gd    The hall seen from the desk: people, the counter, bubbles, clients
+  hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
+  top_bar.gd, board_panel.gd, intake_panel.gd (the front desk),
+  tracking_panel.gd, day_log_panel.gd     The other areas of the screen
   modal.gd         Base for dialogs that open over the screen
   conversation_view.gd  A conversation on screen: lines, numbered choices, keys 1 to 9
   interview_dialog.gd   Seeing a client: the conversation beside the posting form
@@ -260,11 +294,20 @@ ui/              The screen, all built in code. Panels only read sim.view().
                    summaries and back-from-the-dead notices
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
-  ui_kit.gd        Colours, font sizes, and small builders
+  ui_kit.gd        Colours, fonts, the theme, and small builders
+  art/             Pixel art painted in code at start-up; there are no image files
+    pixel.gd         Painting helpers: rectangles, dithering, outlines, scaling
+    palette.gd       The colours the art uses
+    figures.gd       A figure for each class and for townsfolk, drawn as rows of letters
+    hall_art.gd      The hall, the tables, the counter, the desk top, the fire, the cat
+    ui_art.gd        The tray, ledger, and notepad frames, top-bar icons, pins, tick boxes
+  fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
+                   SIL Open Font License files
 tests/           GUT tests for everything in sim/, a test that plays a month
-                 through the screen's buttons, and tests/fixtures/ (the brief's
-                 tuning, and a small conversation graph for the engine's tests)
-tools/           play_month.gd and the random player it uses
+                 through the screen's buttons, tests for the hall and its art,
+                 and tests/fixtures/ (the brief's tuning, and a small
+                 conversation graph for the engine's tests)
+tools/           play_month.gd and the random player it uses, and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
@@ -376,15 +419,15 @@ behaviour. Each choice is listed here.
 
 **The screen**
 
-- The posting form, the board, and the dispatch form show "Back in about N
-  days", the trip the client described (there, the work, and back). This is
-  the same date the tracking book shows as Expected.
+- The posting form, the dispatch form, and a board note's hover text show
+  "Back in about N days", the trip the client described (there, the work, and
+  back). This is the same date the tracking book shows as Expected.
 - Buttons for stamped actions switch off when no time slots are left. Talking,
   Turn away, and End Day stay on.
 - A debriefed quest that returns to the board shows what the debrief revealed:
   its true rank and any hidden hazard.
 - Every stamped action lands a stamp mark on its paper: POSTED on the posting form,
-  DISPATCHED on the form, DEBRIEFED on the returned party's card, TESTED on
+  DISPATCHED on the form, DEBRIEFED on the returned party's bubble, TESTED on
   the file, and MISSING or DEAD on the tracking book row. The mark shows for
   0.7 seconds, with clicks held, before the screen moves on.
 - A file can be opened for anyone in the hall, including those waiting for a
@@ -398,6 +441,28 @@ behaviour. Each choice is listed here.
   story of past work is told once a month.
 - Each summary, and each back-from-the-dead notice, shows once in its own
   dialog. The month summary can be opened again from the top bar.
+
+**The hall**
+
+- The hall shows only what `sim.view()` gives: who is in town, their class
+  and condition, and which parties wait for a debrief. The view lists each
+  waiting party's survivors by id as well as by name, so they can stand
+  together at the counter.
+- A person's skin and hair come from their id, so they always look the same.
+  A class the art has no figure for is drawn as a Fighter.
+- Each adventurer keeps their place in the hall for as long as they are in
+  town. There are twelve seats and spots by the walls; anyone past twelve
+  stands along the back wall.
+- A party at the counter can hide people at the tables behind it until it is
+  debriefed. Its bubble lists everyone in it.
+- Each client waiting at the front desk stands at the counter as one of the
+  townsfolk, to the right of any returned parties, until their quest is
+  posted or they leave. Clicking them is the same as See client. A client's
+  face comes from their quest's id, so their figure, their card on the desk,
+  and the interview all show the same person. When the counter is crowded,
+  everyone there stands closer together.
+- The art, people's breathing and blinking, and where they stand use none of
+  the simulation's random numbers, so a seeded month plays out the same.
 
 **Content added beyond the brief's fields**
 

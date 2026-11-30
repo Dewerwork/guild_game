@@ -1,35 +1,207 @@
 extends RefCounted
-## Shared colours, sizes, and small builders for the placeholder interface.
-## Plain panels and Godot's default font, until the pixel art arrives.
+## Shared colours, fonts, the theme, and small builders for the interface.
+## Paperwork is cream paper with dark ink on a wooden desk. Buttons that use a
+## time slot are inked in stamp red; free ones in plain ink.
 
-# The desk: dark wood panels with light text.
+const UiArt := preload("res://ui/art/ui_art.gd")
+
+const BODY_FONT := preload("res://ui/fonts/Vollkorn.ttf")
+const HEADING_FONT := preload("res://ui/fonts/IMFellEnglishSC.ttf")
+
+# On dark wood: light text.
 const BACKGROUND := Color(0.169, 0.129, 0.094)
 const PANEL := Color(0.227, 0.176, 0.133)
 const PANEL_BORDER := Color(0.353, 0.275, 0.204)
 const ROW := Color(0.282, 0.220, 0.165)
-const TEXT := Color(0.937, 0.902, 0.827)
-const TEXT_FAINT := Color(0.725, 0.663, 0.549)
-const WARN := Color(0.878, 0.643, 0.227)
-const DANGER := Color(0.878, 0.388, 0.310)
+const TEXT := Color(0.957, 0.918, 0.835)
+const TEXT_FAINT := Color(0.808, 0.741, 0.620)
+const WARN := Color(0.949, 0.718, 0.302)
+const DANGER := Color(0.949, 0.459, 0.373)
 
 # Paperwork: slips, forms, and reports in dark ink.
-const PAPER := Color(0.918, 0.875, 0.776)
-const PAPER_BORDER := Color(0.718, 0.643, 0.486)
-const INK := Color(0.165, 0.129, 0.094)
-const INK_FAINT := Color(0.420, 0.353, 0.263)
-const INK_WARN := Color(0.604, 0.357, 0.0)
+const PAPER := Color(0.937, 0.894, 0.788)
+const PAPER_DARK := Color(0.886, 0.835, 0.718)
+const PAPER_BORDER := Color(0.663, 0.584, 0.427)
+const INK := Color(0.157, 0.122, 0.090)
+const INK_FAINT := Color(0.408, 0.341, 0.255)
+const INK_WARN := Color(0.584, 0.333, 0.0)
 const INK_DANGER := Color(0.639, 0.149, 0.102)
+const STAMP_RED := Color(0.659, 0.149, 0.122)
+const RULE := Color(0.651, 0.580, 0.451, 0.55)
 
-const FONT_SIZE := 14
-const SMALL_SIZE := 12
+const FONT_SIZE := 15
+const SMALL_SIZE := 13
 const TITLE_SIZE := 16
-const HEADING_SIZE := 18
+const HEADING_SIZE := 22
+
+static var _bold: FontVariation
+
+
+static func bold_font() -> Font:
+	if _bold == null:
+		_bold = FontVariation.new()
+		_bold.base_font = BODY_FONT
+		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 680}
+	return _bold
 
 
 static func make_theme() -> Theme:
 	var theme := Theme.new()
+	theme.default_font = BODY_FONT
 	theme.default_font_size = FONT_SIZE
+	theme.set_color("font_color", "Label", INK)
+
+	_button_type(theme, "Button", INK, PAPER_DARK)
+	theme.set_type_variation("StampButton", "Button")
+	_button_type(theme, "StampButton", STAMP_RED, PAPER)
+	theme.set_type_variation("BrassButton", "Button")
+	_brass_type(theme)
+
+	# Tick boxes in ink.
+	for type: String in ["CheckBox"]:
+		theme.set_icon("checked", type, UiArt.tick_box(true))
+		theme.set_icon("unchecked", type, UiArt.tick_box(false))
+		theme.set_icon("checked_disabled", type, UiArt.tick_box(true, true))
+		theme.set_icon("unchecked_disabled", type, UiArt.tick_box(false, true))
+		var plain := StyleBoxFlat.new()
+		plain.bg_color = Color(0, 0, 0, 0)
+		plain.set_content_margin_all(4)
+		var lit := plain.duplicate() as StyleBoxFlat
+		lit.bg_color = Color(INK, 0.07)
+		lit.set_corner_radius_all(3)
+		for state: String in ["normal", "pressed", "disabled"]:
+			theme.set_stylebox(state, type, plain)
+		for state: String in ["hover", "hover_pressed"]:
+			theme.set_stylebox(state, type, lit)
+		theme.set_stylebox("focus", type, StyleBoxEmpty.new())
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			theme.set_color(state, type, INK)
+		theme.set_color("font_disabled_color", type, INK_FAINT)
+		theme.set_constant("h_separation", type, 8)
+
+	# Thin ink scroll bars.
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = Color(INK, 0.35)
+	grabber.set_corner_radius_all(3)
+	grabber.set_content_margin_all(3)
+	var grabber_hot := grabber.duplicate() as StyleBoxFlat
+	grabber_hot.bg_color = Color(INK, 0.55)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(INK, 0.08)
+	track.set_corner_radius_all(3)
+	track.set_content_margin_all(3)
+	theme.set_stylebox("grabber", "VScrollBar", grabber)
+	theme.set_stylebox("grabber_highlight", "VScrollBar", grabber_hot)
+	theme.set_stylebox("grabber_pressed", "VScrollBar", grabber_hot)
+	theme.set_stylebox("scroll", "VScrollBar", track)
+	theme.set_stylebox("scroll_focus", "VScrollBar", track)
+
+	# Notes are written on paper.
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = Color(0.976, 0.949, 0.886)
+	sheet.border_color = PAPER_BORDER
+	sheet.set_border_width_all(1)
+	sheet.set_corner_radius_all(2)
+	sheet.set_content_margin_all(8)
+	theme.set_stylebox("normal", "TextEdit", sheet)
+	var sheet_focus := sheet.duplicate() as StyleBoxFlat
+	sheet_focus.border_color = INK_FAINT
+	theme.set_stylebox("focus", "TextEdit", sheet_focus)
+	theme.set_color("font_color", "TextEdit", INK)
+	theme.set_color("font_placeholder_color", "TextEdit", Color(INK_FAINT, 0.75))
+	theme.set_color("caret_color", "TextEdit", INK)
+	theme.set_color("selection_color", "TextEdit", Color(0.749, 0.616, 0.380, 0.5))
+
+	# Tooltips are little slips of paper.
+	var tip := style(PAPER, PAPER_BORDER, 8)
+	tip.shadow_color = Color(0, 0, 0, 0.35)
+	tip.shadow_size = 4
+	theme.set_stylebox("panel", "TooltipPanel", tip)
+	theme.set_color("font_color", "TooltipLabel", INK)
+	theme.set_font_size("font_size", "TooltipLabel", SMALL_SIZE)
 	return theme
+
+
+static func _button_type(theme: Theme, type: String, ink: Color, fill: Color) -> void:
+	var styles := button_styles(ink, fill)
+	for state: String in styles:
+		theme.set_stylebox(state, type, styles[state])
+	theme.set_stylebox("focus", type, StyleBoxEmpty.new())
+	theme.set_color("font_color", type, ink)
+	theme.set_color("font_hover_color", type, ink)
+	theme.set_color("font_focus_color", type, ink)
+	theme.set_color("font_pressed_color", type, PAPER)
+	theme.set_color("font_hover_pressed_color", type, PAPER)
+	theme.set_color("font_disabled_color", type, Color(ink, 0.35))
+	theme.set_font("font", type, bold_font())
+
+
+## The look of an inked button in each state: a rounded outline on paper that
+## fills with ink when pressed and fades when switched off.
+static func button_styles(ink: Color, fill: Color) -> Dictionary:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill
+	normal.border_color = Color(ink, 0.85)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(4)
+	normal.content_margin_left = 10
+	normal.content_margin_right = 10
+	normal.content_margin_top = 2
+	normal.content_margin_bottom = 3
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.darkened(0.08)
+	hover.border_color = ink
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(ink, 0.9)
+	pressed.border_color = ink
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(fill, 0.35)
+	disabled.border_color = Color(ink, 0.25)
+	return {"normal": normal, "hover": hover, "pressed": pressed, "hover_pressed": pressed, "disabled": disabled}
+
+
+## Makes a stamp button slimmer than usual, for tight spots such as board notes.
+static func slim(target: Button) -> void:
+	var styles := button_styles(STAMP_RED, PAPER)
+	for state: String in styles:
+		var box: StyleBoxFlat = styles[state]
+		box.content_margin_left = 8
+		box.content_margin_right = 8
+		box.content_margin_top = 0
+		box.content_margin_bottom = 1
+		target.add_theme_stylebox_override(state, box)
+
+
+## The brass button on the wooden beam: End Day and the month summary.
+static func _brass_type(theme: Theme) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color("c8902e")
+	normal.border_color = Color("4a2f12")
+	normal.set_border_width_all(2)
+	normal.border_width_bottom = 4
+	normal.set_corner_radius_all(4)
+	normal.content_margin_left = 14
+	normal.content_margin_right = 14
+	normal.content_margin_top = 2
+	normal.content_margin_bottom = 2
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("e0aa45")
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("a8741f")
+	pressed.border_width_bottom = 2
+	pressed.content_margin_top = 4
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color("6e5a3a")
+	disabled.border_color = Color("3a2a18")
+	theme.set_stylebox("normal", "BrassButton", normal)
+	theme.set_stylebox("hover", "BrassButton", hover)
+	theme.set_stylebox("pressed", "BrassButton", pressed)
+	theme.set_stylebox("hover_pressed", "BrassButton", pressed)
+	theme.set_stylebox("disabled", "BrassButton", disabled)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(state, "BrassButton", Color("2a1a0c"))
+	theme.set_color("font_disabled_color", "BrassButton", Color("a8987a"))
+	theme.set_font("font", "BrassButton", bold_font())
 
 
 static func style(color: Color, border: Color, margin: int = 8) -> StyleBoxFlat:
@@ -48,11 +220,23 @@ static func panel(color: Color = PANEL, border: Color = PANEL_BORDER, margin: in
 	return container
 
 
+## A sheet of paper with a soft shadow, as if lying on the desk.
+static func paper_style(margin: int = 8, color: Color = PAPER) -> StyleBoxFlat:
+	var box := style(color, PAPER_BORDER, margin)
+	box.set_corner_radius_all(2)
+	box.shadow_color = Color(0, 0, 0, 0.32)
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(1, 2)
+	return box
+
+
 static func paper(margin: int = 8) -> PanelContainer:
-	return panel(PAPER, PAPER_BORDER, margin)
+	var container := PanelContainer.new()
+	container.add_theme_stylebox_override("panel", paper_style(margin))
+	return container
 
 
-static func label(text: String, color: Color = TEXT, font_size: int = 0) -> Label:
+static func label(text: String, color: Color = INK, font_size: int = 0) -> Label:
 	var out := Label.new()
 	out.text = text
 	out.add_theme_color_override("font_color", color)
@@ -62,22 +246,40 @@ static func label(text: String, color: Color = TEXT, font_size: int = 0) -> Labe
 
 
 ## A label that wraps to the width of its container.
-static func wrapped(text: String, color: Color = TEXT, font_size: int = 0) -> Label:
+static func wrapped(text: String, color: Color = INK, font_size: int = 0) -> Label:
 	var out := label(text, color, font_size)
 	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return out
 
 
-static func heading(text: String) -> Label:
-	return label(text, TEXT, HEADING_SIZE)
+## A title in bold ink.
+static func title(text: String, color: Color = INK, font_size: int = TITLE_SIZE) -> Label:
+	var out := wrapped(text, color, font_size)
+	out.add_theme_font_override("font", bold_font())
+	return out
+
+
+## A heading in the old-print face.
+static func heading(text: String, color: Color = INK) -> Label:
+	var out := label(text, color, HEADING_SIZE)
+	out.add_theme_font_override("font", HEADING_FONT)
+	return out
 
 
 static func button(text: String, node_name: String = "") -> Button:
 	var out := Button.new()
 	out.text = text
+	out.focus_mode = Control.FOCUS_NONE
 	if not node_name.is_empty():
 		out.name = node_name
+	return out
+
+
+## A button for an action that is stamped and uses a time slot.
+static func stamp_button(text: String, node_name: String = "") -> Button:
+	var out := button(text, node_name)
+	out.theme_type_variation = "StampButton"
 	return out
 
 
@@ -97,6 +299,25 @@ static func spacer() -> Control:
 	var out := Control.new()
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return out
+
+
+## A pixel-art picture shown at its own size, crisp.
+static func picture(texture: Texture2D) -> TextureRect:
+	var out := TextureRect.new()
+	out.texture = texture
+	out.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	out.stretch_mode = TextureRect.STRETCH_KEEP
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return out
+
+
+## A thin ruled line across paper.
+static func rule() -> Control:
+	var line := ColorRect.new()
+	line.color = RULE
+	line.custom_minimum_size = Vector2(0, 1)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
 
 
 ## A vertical scroll area whose single child is a VBoxContainer that fills its width.
@@ -122,7 +343,7 @@ static func days(count: int) -> String:
 	return "%d day" % count if count == 1 else "%d days" % count
 
 
-static func condition_color(condition: String, on_paper: bool = false) -> Color:
+static func condition_color(condition: String, on_paper: bool = true) -> Color:
 	match condition:
 		"Hurt":
 			return INK_WARN if on_paper else WARN
@@ -131,14 +352,48 @@ static func condition_color(condition: String, on_paper: bool = false) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-## A client's mood word in a colour that shows how close they are to leaving.
-static func mood_color(mood: String, on_paper: bool = false) -> Color:
+## "claims D" or "claims D, tested E".
+static func rank_text(adventurer: Dictionary) -> String:
+	var out := "claims %s" % adventurer["claimed_rank"]
+	if adventurer.has("tested_rank"):
+		out += ", tested %s" % adventurer["tested_rank"]
+	return out
+
+
+## A client's mood word in a colour that shows how close they are to leaving:
+## faint ink when patient, amber when restless, red when about to go.
+static func mood_color(mood: String, on_paper: bool = true) -> Color:
 	match mood:
 		"Restless":
 			return INK_WARN if on_paper else WARN
 		"Losing patience":
 			return INK_DANGER if on_paper else DANGER
 	return INK_FAINT if on_paper else TEXT_FAINT
+
+
+## One small square button in thin ink, for picking a rank or a number on a
+## form. The chosen one is dark ink with an amber letter. It never toggles
+## itself: forms are redrawn from the simulation after every click.
+static func rank_box(target: Button, chosen: bool) -> void:
+	target.custom_minimum_size = Vector2(26, 0)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := style(Color(1, 1, 1, 0.3), Color(INK, 0.6), 0)
+		if chosen:
+			box = style(INK, WARN, 0)
+			box.set_border_width_all(2)
+		elif state == "hover" or state == "hover_pressed" or state == "pressed":
+			box.bg_color = Color(INK, 0.12)
+		elif state == "disabled":
+			box.border_color = Color(INK, 0.25)
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		box.content_margin_top = 1
+		box.content_margin_bottom = 2
+		target.add_theme_stylebox_override(state, box)
+	var ink := WARN if chosen else INK
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		target.add_theme_color_override(state, ink)
+	target.add_theme_color_override("font_disabled_color", WARN if chosen else Color(INK, 0.35))
 
 
 ## The facts printed on a posted quest slip, one line each.
@@ -156,7 +411,7 @@ static func slip_facts(slip: Dictionary, today: int) -> Array[String]:
 static func note_lines(notes: Array) -> Array[String]:
 	var lines: Array[String] = []
 	for note: Variant in notes:
-		lines.append("Noted: \"%s\"" % note)
+		lines.append("Noted: “%s”" % note)
 	return lines
 
 

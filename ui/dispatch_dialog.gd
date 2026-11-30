@@ -5,6 +5,7 @@ extends "res://ui/modal.gd"
 signal stamp_requested(quest_id: String, member_ids: Array)
 
 const DebugText := preload("res://ui/debug_text.gd")
+const Figures := preload("res://ui/art/figures.gd")
 
 ## Set by the main screen. Returns the hidden fit breakdown for the F3 overlay;
 ## called only while the overlay is showing.
@@ -22,7 +23,7 @@ var _stamp: Button
 
 
 func _init() -> void:
-	super(640.0)
+	super(660.0)
 
 
 func open_for(slip: Dictionary, view: Dictionary) -> void:
@@ -32,56 +33,65 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_party_max = int(view["party_max"])
 	_ticks.clear()
 
-	body.add_child(UiKit.heading("Dispatch form"))
-
-	var form := UiKit.paper(10)
-	var form_column := UiKit.vbox(5)
-	form.add_child(form_column)
-	form_column.add_child(UiKit.wrapped("%s  ·  rated %s" % [slip["title"], slip["rating"]], UiKit.INK, UiKit.TITLE_SIZE))
+	add_heading("Dispatch order")
+	var title_row := UiKit.hbox(10)
+	title_row.add_child(UiKit.title(str(slip["title"]), UiKit.INK, 18))
+	var rated := UiKit.label("Rated %s" % slip["rating"], UiKit.STAMP_RED, 18)
+	rated.add_theme_font_override("font", UiKit.HEADING_FONT)
+	title_row.add_child(rated)
+	body.add_child(title_row)
+	var facts := UiKit.vbox(1)
 	for line: String in UiKit.slip_facts(slip, int(view["day"])):
-		form_column.add_child(UiKit.wrapped(line, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		facts.add_child(UiKit.wrapped(line, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for line: String in UiKit.note_lines(slip["notes"]):
-		form_column.add_child(UiKit.wrapped(line, UiKit.INK, UiKit.SMALL_SIZE))
+		facts.add_child(UiKit.wrapped(line, UiKit.INK, UiKit.SMALL_SIZE))
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
-		form_column.add_child(UiKit.wrapped(truth, UiKit.INK_WARN, UiKit.SMALL_SIZE))
-	body.add_child(form)
+		facts.add_child(UiKit.wrapped(truth, UiKit.INK_WARN, UiKit.SMALL_SIZE))
+	body.add_child(facts)
+	body.add_child(UiKit.rule())
 
-	body.add_child(UiKit.label("Send", UiKit.TEXT_FAINT, UiKit.SMALL_SIZE))
+	var send := UiKit.label("Send", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	send.add_theme_font_override("font", UiKit.bold_font())
+	body.add_child(send)
 	var any_free := false
+	var roster := GridContainer.new()
+	roster.columns = 2
+	roster.add_theme_constant_override("h_separation", 12)
+	roster.add_theme_constant_override("v_separation", 2)
 	for adventurer: Dictionary in view["hall"]:
 		if not adventurer["available"]:
 			continue
 		any_free = true
+		var id := str(adventurer["id"])
 		var tick := CheckBox.new()
-		tick.name = "Tick_%s" % adventurer["id"]
-		var rank_text := "claims %s" % adventurer["claimed_rank"]
-		if adventurer.has("tested_rank"):
-			rank_text += ", tested %s" % adventurer["tested_rank"]
-		tick.text = "%s  ·  %s  ·  %s  ·  %s" % [adventurer["name"], adventurer["class"], rank_text, adventurer["condition"]]
+		tick.name = "Tick_%s" % id
+		tick.focus_mode = Control.FOCUS_NONE
+		tick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tick.icon = Figures.bust(str(adventurer["class"]), Figures.look_for(id), str(adventurer["condition"]))
+		tick.text = "%s\n%s  ·  %s  ·  %s" % [adventurer["name"], adventurer["class"], UiKit.rank_text(adventurer),
+			adventurer["condition"]]
+		tick.add_theme_font_size_override("font_size", 14)
 		tick.toggled.connect(func(_on: bool) -> void: _update())
-		body.add_child(tick)
-		_ticks[str(adventurer["id"])] = tick
+		roster.add_child(tick)
+		_ticks[id] = tick
+	body.add_child(roster)
 	if not any_free:
-		body.add_child(UiKit.wrapped("Nobody in the hall is free to go.", UiKit.TEXT_FAINT))
+		body.add_child(UiKit.wrapped("Nobody in the hall is free to go.", UiKit.INK_FAINT))
 
-	_count = UiKit.label("", UiKit.TEXT_FAINT)
+	_count = UiKit.label("", UiKit.INK_FAINT)
 	body.add_child(_count)
-	_debug = UiKit.wrapped("", UiKit.WARN, UiKit.SMALL_SIZE)
+	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
 	body.add_child(_debug)
-	_error = UiKit.wrapped("", UiKit.DANGER)
+	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
-	var buttons := UiKit.hbox(10)
-	buttons.add_child(UiKit.spacer())
 	var cancel := UiKit.button("Cancel", "Cancel")
 	cancel.pressed.connect(close)
-	buttons.add_child(cancel)
-	_stamp = UiKit.button("Stamp", "Stamp")
-	_stamp.custom_minimum_size = Vector2(110, 0)
+	_stamp = UiKit.stamp_button("Stamp", "Stamp")
+	_stamp.custom_minimum_size = Vector2(120, 0)
 	_stamp.pressed.connect(func() -> void: stamp_requested.emit(_quest_id, selected_ids()))
-	buttons.add_child(_stamp)
-	body.add_child(buttons)
+	add_buttons([cancel, _stamp])
 
 	_update()
 	open()
@@ -116,4 +126,3 @@ func _update() -> void:
 		_debug.text = "DEBUG  tick adventurers to see the fit"
 	else:
 		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids))
-
