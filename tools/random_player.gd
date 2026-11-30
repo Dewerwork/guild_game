@@ -78,7 +78,7 @@ func play_day(sim: Simulation) -> void:
 					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
 
 	# Now and then, update someone's file: a re-rating near their claim, or
-	# filing them in the class their tested work suggests.
+	# filing them in another class.
 	if rng.randf() < 0.1:
 		var hall_now: Array = sim.view()["hall"]
 		if not hall_now.is_empty():
@@ -90,14 +90,6 @@ func play_day(sim: Simulation) -> void:
 			else:
 				var classes: Array = sim.view()["classes"]
 				sim.set_file(str(picked["id"]), "class", str(classes[rng.randi_range(0, classes.size() - 1)]))
-
-	if _slots(sim) > 0 and rng.randf() < 0.15:
-		var untested: Array[String] = []
-		for adventurer: Dictionary in sim.view()["hall"]:
-			if not adventurer.has("tested_rank"):
-				untested.append(str(adventurer["id"]))
-		if not untested.is_empty() and sim.money.can_afford(sim.tuning.get_int("money.rank_test_cost")):
-			sim.rank_test(untested[rng.randi_range(0, untested.size() - 1)])
 
 	_infirmary(sim)
 
@@ -123,7 +115,8 @@ func play_day(sim: Simulation) -> void:
 ## Now and then, the infirmary: someone assessed (sometimes for a hurt of the
 ## mind), a treatment picked from their file, a signature over Sister Thole's
 ## advice, a bed freed, a sit and a talk, or a limb fitted. A careless clerk
-## also tries fitting whatever the armoury holds.
+## also tries fitting whatever the armoury holds, and sending home someone
+## who is not in a bed.
 func _infirmary(sim: Simulation) -> void:
 	var hall: Array = sim.view()["hall"]
 	if hall.is_empty():
@@ -141,7 +134,10 @@ func _infirmary(sim: Simulation) -> void:
 	file = sim.adventurer_view(sim.find_adventurer(id))
 	if file["held"] and _slots(sim) > 0 and rng.randf() < 0.3:
 		sim.sign_fit(id)
-	if file["in_bed"] and rng.randf() < 0.1:
+	var beds: Array = sim.view()["infirmary"]["beds"]
+	if not beds.is_empty() and rng.randf() < 0.15:
+		sim.discharge(str(beds[rng.randi_range(0, beds.size() - 1)]["id"]))
+	elif rng.randf() < 0.05:
 		sim.discharge(id)
 	if rng.randf() < 0.2:
 		sim.sit_with(id)
@@ -219,7 +215,7 @@ func _kit(sim: Simulation, size: int) -> Array[int]:
 		if entry["in_store"] and entry["kind"] != "loot" and entry["kind"] != "limb" and rng.randf() < 0.4:
 			out.append(int(entry["uid"]))
 	return out
-## Sees an applicant, asks a few questions, sometimes pays for a rank test,
+## Sees an applicant, asks a few questions,
 ## files them in their own class or now and then another, rates them near
 ## their claim, and signs them. They may walk out first.
 func _sign_up(sim: Simulation, adventurer_id: String) -> void:
@@ -230,8 +226,6 @@ func _sign_up(sim: Simulation, adventurer_id: String) -> void:
 			sim.choose(key, choice_id)
 	if not _open(sim, key):
 		return
-	if _slots(sim) > 1 and rng.randf() < 0.2 and sim.money.can_afford(sim.tuning.get_int("money.rank_test_cost")):
-		sim.rank_test(adventurer_id)
 	var form: Dictionary = sim.conversation_view(key)["form"]
 	var classes: Array = form["classes"]
 	var cls := str(form["claimed_class"])

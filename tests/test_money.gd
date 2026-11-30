@@ -40,26 +40,3 @@ func test_a_failed_quest_pays_nothing() -> void:
 	assert_eq(report["result"], "back_on_board")
 	assert_eq(sim.money.desk_budget, 200)
 	assert_eq(sim.money.purse, 0)
-
-
-func test_a_rank_test_costs_20_and_reveals_the_true_rank_for_good() -> void:
-	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Ranger", "F", {"claimed_rank": "E"})])
-	var before: Dictionary = sim.view()["hall"][0]
-	assert_false(before.has("tested_rank"))
-	assert_eq(before["claimed_rank"], "E")
-	var result := sim.rank_test("a1")
-	assert_true(result["ok"])
-	assert_eq(result["rank"], "F")
-	assert_eq(sim.money.desk_budget, 180)
-	assert_eq(sim.calendar.slots_left, 7, "a rank test is stamped")
-	assert_eq(sim.view()["hall"][0]["tested_rank"], "F")
-	assert_false(sim.rank_test("a1")["ok"], "cannot test twice")
-	assert_eq(sim.week_summary(1)["desk_spending"], 20)
-
-
-func test_a_rank_test_is_refused_when_the_budget_is_short() -> void:
-	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Ranger", "F")], {"money.starting_desk_budget": 10})
-	var result := sim.rank_test("a1")
-	assert_false(result["ok"])
-	assert_eq(sim.calendar.slots_left, 8, "a refused test uses no slot")
-	assert_eq(sim.money.desk_budget, 10)

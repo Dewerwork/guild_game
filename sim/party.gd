@@ -81,6 +81,8 @@ var overruled_ids: Array[String] = []
 var overrule_fit: Dictionary = {}
 ## Members Sister Thole had signed fit since they last went out.
 var cleared_ids: Array[String] = []
+## Member id -> how many ranks above their file the quest was rated (EXM-18).
+var above_file_by: Dictionary = {}
 
 
 func survivor_ids() -> Array[String]:
@@ -149,6 +151,7 @@ func snapshot() -> Dictionary:
 		"overruled_ids": overruled_ids.duplicate(),
 		"overrule_fit": overrule_fit.duplicate(),
 		"cleared_ids": cleared_ids.duplicate(),
+		"above_file_by": above_file_by.duplicate(),
 		"news": news,
 		"known_dead_ids": known_dead_ids.duplicate(),
 		"known_return_day": known_return_day,

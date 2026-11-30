@@ -82,9 +82,9 @@
         ]}
       ]
     },
-    "tested": {
+    "sat_mark": {
       "say": [
-        {"speaker": "narrator", "text": "{name} sits the rank test, and tests at {tested_rank}."}
+        {"speaker": "narrator", "text": "{name} sits The Mark, and {mark_result}."}
       ]
     },
     "signed": {

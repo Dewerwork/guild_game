@@ -1,6 +1,6 @@
 extends "res://ui/modal.gd"
 ## The adventurer file: their likeness, name, the class and rank on file
-## (with what they claimed), tested rank once tested, condition, pay earned,
+## (with what they claimed, and whether an exam certified it), condition, pay earned,
 ## past quests in words, and the player's own notes, which start with what
 ## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
 ## stamped and paid from the desk budget. Their health shows what is on file:
@@ -10,7 +10,6 @@ extends "res://ui/modal.gd"
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
-signal rank_test_requested(adventurer_id: String)
 signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
 signal assess_requested(adventurer_id: String)
@@ -61,23 +60,12 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	if adventurer["claimed_class"] != adventurer["class"]:
 		class_text += " (says %s)" % adventurer["claimed_class"]
 	sheet_column.add_child(UiKit.label(class_text, UiKit.INK))
-	var rank_text := "Claimed rank: %s" % adventurer["claimed_rank"]
-	if not str(adventurer["rank_on_file"]).is_empty() and adventurer["rank_on_file"] != adventurer["claimed_rank"]:
-		rank_text = "Rank on file: %s (claimed %s)" % [adventurer["rank_on_file"], adventurer["claimed_rank"]]
-	sheet_column.add_child(UiKit.label(rank_text, UiKit.INK))
-	if adventurer.has("tested_rank"):
-		var tested_row := UiKit.hbox(8)
-		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
-		tested.add_theme_font_override("font", UiKit.bold_font())
-		tested_row.add_child(tested)
-		# A test shows the rank on the day it was taken; people grow.
-		var when := UiKit.label("on day %d" % adventurer["tested_day"], UiKit.INK_FAINT, UiKit.SMALL_SIZE)
-		when.name = "TestedDay"
-		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		tested_row.add_child(when)
-		sheet_column.add_child(tested_row)
-	else:
-		sheet_column.add_child(UiKit.label("Tested rank: not tested", UiKit.INK_FAINT))
+	var rank_label := UiKit.label("Rank on file: %s  (claimed %s)" % [adventurer["rank_line"], adventurer["claimed_rank"]],
+		UiKit.STAMP_RED if adventurer["examined"] else UiKit.INK)
+	rank_label.name = "RankLine"
+	if adventurer["examined"]:
+		rank_label.add_theme_font_override("font", UiKit.bold_font())
+	sheet_column.add_child(rank_label)
 	var condition := str(adventurer["condition"])
 	var condition_text := "Condition: %s, %s" % [condition, str(adventurer["fatigue"]).to_lower()]
 	if adventurer["waiting_debrief"]:
@@ -176,17 +164,10 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
-	var cost := int(view["rank_test_cost"])
-	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
-	test.disabled = int(adventurer.get("tested_day", 0)) == int(view["day"]) or int(view["slots_left"]) <= 0 \
-		or int(view["desk_budget"]) < cost or view["campaign_over"]
-	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)
 	done.pressed.connect(close_file)
 	var row := add_buttons([done])
-	row.add_child(test)
-	row.move_child(test, 0)
 	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var assess_cost := int(view["infirmary"]["assess_cost"])
 	var assess := UiKit.stamp_button("Assess (%d c)" % assess_cost, "Assess")
@@ -194,21 +175,21 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	assess.disabled = not stampable or int(view["desk_budget"]) < assess_cost
 	assess.pressed.connect(func() -> void: assess_requested.emit(adventurer_id))
 	row.add_child(assess)
-	row.move_child(assess, 1)
+	row.move_child(assess, 0)
 	if adventurer["held"] and not adventurer["signed_fit"]:
 		var sign := UiKit.stamp_button("Sign fit", "SignFit")
 		sign.tooltip_text = "Sign them fit for duty over Sister Thole's advice. It goes on record."
 		sign.disabled = not stampable
 		sign.pressed.connect(func() -> void: sign_fit_requested.emit(adventurer_id))
 		row.add_child(sign)
-		row.move_child(sign, 2)
+		row.move_child(sign, 1)
 	if conditions.any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
 		var sit := UiKit.button("Sit with them", "SitWith")
 		sit.tooltip_text = "Free, once a day. Eases a hurt of the mind a step."
 		sit.disabled = view["campaign_over"]
 		sit.pressed.connect(func() -> void: sit_with_requested.emit(adventurer_id))
 		row.add_child(sit)
-		row.move_child(sit, 1)
+		row.move_child(sit, 0)
 	open()
 
 

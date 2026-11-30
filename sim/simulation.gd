@@ -25,7 +25,7 @@ const CAMPAIGN_OVER := "The campaign is over."
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
-	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
+	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief",
 	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
@@ -289,6 +289,8 @@ func sign_up(adventurer_id: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	applicant.adventurer_class = applicant.form_class
 	applicant.rank_on_file = applicant.form_rating
+	# The rating goes on file unexamined (EXM-4), unless The Mark certified
+	# them at the very rank on the form.
 	applicant.signed_day = calendar.day
 	applicant.notes = "\n".join(PackedStringArray(applicant.form_notes))
 	applicant.place = Adventurer.Place.IN_TOWN
@@ -351,6 +353,8 @@ func set_file(adventurer_id: String, field: String, value: Variant) -> Dictionar
 			var rating := data.rank_value(letter)
 			if rating == adventurer.rank_on_file:
 				return _done()
+			if adventurer.is_examined():
+				return _refuse("Only an exam changes a certified rank.")
 			var before := signi(adventurer.rank_on_file - adventurer.claimed_rank)
 			var after := signi(rating - adventurer.claimed_rank)
 			adventurer.rank_on_file = rating
@@ -409,6 +413,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	parties.append(party)
 	_hand_out_kit(party, uids)
 	_note_clearances(party, members)
+	_note_above_file(party, quest, members)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
 		if party.fates[adventurer.id] == Outcome.FATE_DEAD:
@@ -715,37 +720,6 @@ func _party_voices(party: Party, completed: bool) -> Array[Dictionary]:
 			continue
 		out.append({"name": adventurer.name, "text": str(lines[picker.randi_range(0, lines.size() - 1)])})
 	return out
-
-
-## Pays for a test that shows an adventurer's true rank as it is today.
-## They can sit another on a later day, once they may have grown. Stamped.
-func rank_test(adventurer_id: String) -> Dictionary:
-	_record("rank_test", [adventurer_id])
-	if campaign_over:
-		return _refuse(CAMPAIGN_OVER)
-	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not (adventurer.is_in_town() or applicants.has(adventurer_id)):
-		return _refuse("Only an adventurer in town, or an applicant at the desk, can sit a rank test.")
-	if adventurer.tested_day == calendar.day:
-		return _refuse("%s has already sat a rank test today." % adventurer.name)
-	var cost := tuning.get_int("money.rank_test_cost")
-	if not money.can_afford(cost):
-		return _refuse("The desk budget cannot cover a rank test.")
-	if not _stamp("rank_test"):
-		return _refuse(NO_SLOTS)
-	money.spend(cost)
-	_current_week().spending += cost
-	adventurer.tested = true
-	adventurer.tested_rank = adventurer.true_rank
-	adventurer.tested_day = calendar.day
-	var letter := data.rank_letter(adventurer.true_rank)
-	_log("%s sat a rank test and tested at rank %s." % [adventurer.name, letter])
-	var out := {"rank": letter}
-	if applicants.has(adventurer_id):
-		var key := sign_up_key(adventurer_id)
-		(conversations[key] as Conversation).interject("tested", _sign_up_context(adventurer, key))
-		out["conversation"] = conversation_view(key)
-	return _done(out)
 
 
 ## Starts a chat with an adventurer in the hall, ending any chat already
@@ -1091,8 +1065,8 @@ func find_party(party_id: int) -> Party:
 # --- What the screen may see ----------------------------------------------
 
 
-## Everything the player is allowed to know. Holds no true rank for an
-## untested adventurer, no fit, no roll, no margin, no outcome before a
+## Everything the player is allowed to know. Holds no true rank, no fit, no
+## roll, no margin, no outcome before a
 ## debrief, and no hidden hazard before a debrief.
 func view() -> Dictionary:
 	var hall: Array[Dictionary] = []
@@ -1179,7 +1153,6 @@ func view() -> Dictionary:
 		"campaign_over": campaign_over,
 		"ranks": data.ranks.duplicate(),
 		"classes": data.class_names(),
-		"rank_test_cost": tuning.get_int("money.rank_test_cost"),
 		"party_min": tuning.get_int("party.min_size"),
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
@@ -1281,8 +1254,9 @@ func _look_of(adventurer: Adventurer) -> String:
 
 
 ## What the adventurer's file shows: the class and rank on file, what they
-## claimed, past quests, their pay, and the clerk's notes. The true rank
-## appears only once tested. Never their best class, skills, loyalty or morale.
+## claimed, past quests, their pay, the clerk's notes, and whether an exam
+## certified the rank on file. Never their true rank, best class, skills,
+## loyalty or morale.
 func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	var about: Variant = adventurer.sheet.get("about", {})
 	var out := {
@@ -1312,10 +1286,26 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
 	}
-	if adventurer.tested:
-		out["tested_rank"] = data.rank_letter(adventurer.tested_rank)
-		out["tested_day"] = adventurer.tested_day
+	out["examined"] = adventurer.is_examined()
+	out["rank_line"] = rank_line(adventurer)
+	var exams: Array[Dictionary] = []
+	for exam: Dictionary in adventurer.exams:
+		exams.append(exam.duplicate())
+	out["exams"] = exams
 	return out
+
+
+## "D, unexamined", or "D, certified day 12, signed H. Tallis", or for the
+## starting roster "D, certified".
+func rank_line(adventurer: Adventurer) -> String:
+	if adventurer.rank_on_file <= 0:
+		return ""
+	var letter := data.rank_letter(adventurer.rank_on_file)
+	if not adventurer.is_examined():
+		return "%s, unexamined" % letter
+	if adventurer.certified_day <= 0:
+		return "%s, certified" % letter
+	return "%s, certified day %d, signed %s" % [letter, adventurer.certified_day, adventurer.certified_by]
 
 
 ## What anyone can see they carry: each item's name and kind, and whether it
@@ -1424,8 +1414,6 @@ func sign_up_form_view(applicant: Adventurer) -> Dictionary:
 			"claimed_class": applicant.class_claimed,
 			"claimed_rank": data.rank_letter(applicant.claimed_rank),
 		})
-	if applicant.tested:
-		out["tested_rank"] = data.rank_letter(applicant.tested_rank)
 	return out
 
 
@@ -3891,4 +3879,25 @@ func _settle_overrules(party: Party, outcome: Dictionary) -> void:
 			_react(adventurer, "overrule_failed_party")
 	if nurse != null:
 		nurse.move("overrule_failed")
+
+
+## How far above each member's file the quest was rated (EXM-18). Sending
+## anyone two or more ranks above their file goes in the inquiry record.
+func _note_above_file(party: Party, quest: Quest, members: Array[Adventurer]) -> void:
+	var far: Array[String] = []
+	for adventurer: Adventurer in members:
+		var gap := quest.player_rating - adventurer.rank_on_file
+		party.above_file_by[adventurer.id] = gap
+		if gap >= 2:
+			far.append(adventurer.id)
+	if far.is_empty():
+		return
+	inquiry_record.append({
+		"day": calendar.day,
+		"kind": "above_file",
+		"who": far,
+		"detail": "Sent on \"%s\", rated %s, %s above the file." % [quest.title, data.rank_letter(quest.player_rating),
+			_join_names(_names_of(far))],
+		"refs": {"party": party.id, "quest": quest.id},
+	})
 

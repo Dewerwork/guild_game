@@ -11,11 +11,11 @@ extends RefCounted
 ## skills, loyalty or morale.
 
 const SPEC := {
-	"public": ["class_set", "rank_set", "rating_vs_claim", "class_vs_claim", "tested"],
+	"public": ["class_set", "rank_set", "rating_vs_claim", "class_vs_claim", "sat_mark"],
 	"private": ["has_line"],
 	"effects": ["open_form", "explain_rating"],
 	"lookups": [
-		"name", "claimed_class", "claimed_class_a", "claimed_rank", "form_class", "form_class_a", "rating", "tested_rank",
+		"name", "claimed_class", "claimed_class_a", "claimed_rank", "form_class", "form_class_a", "rating", "mark_result",
 		"pitch", "experience", "motivation", "limits", "react_class_same", "react_class_other", "react_rank_same",
 		"react_rank_above", "react_rank_below", "explained", "signed", "turned_away", "leave",
 	],
@@ -25,6 +25,12 @@ const SPEC := {
 	"required_choices": ["turn_away"],
 	"notes": true,
 	"patience_costs": "sign_up.patience_cost",
+}
+
+## How The Mark went, by its band, for the narrator.
+const MARK_WORDS := {
+	"clear_pass": "passes clearly", "pass": "passes", "narrow_pass": "scrapes a pass",
+	"fail": "fails", "clear_fail": "fails badly",
 }
 
 var data: GameData
@@ -124,8 +130,9 @@ func pred_class_vs_claim(arg: Variant) -> bool:
 	return side == str(arg)
 
 
-func pred_tested(arg: Variant) -> bool:
-	return applicant.tested == bool(arg)
+## True once they have sat The Mark, the F exam, at the desk (D5).
+func pred_sat_mark(arg: Variant) -> bool:
+	return (not applicant.exams.is_empty()) == bool(arg)
 
 
 ## {"has_line": "react_class_same"}: true if their sheet has lines of their own for it.
@@ -175,8 +182,14 @@ func lookup_rating() -> String:
 	return data.rank_letter(applicant.form_rating) if applicant.form_rating > 0 else lookup_claimed_rank()
 
 
-func lookup_tested_rank() -> String:
-	return data.rank_letter(applicant.true_rank) if applicant.tested else ""
+## How The Mark went, in words: "passes clearly", "fails", "is stopped".
+func lookup_mark_result() -> String:
+	if applicant.exams.is_empty():
+		return ""
+	var last: Dictionary = applicant.exams[applicant.exams.size() - 1]
+	if last.get("called", false):
+		return "is stopped before the end"
+	return str(MARK_WORDS.get(str(last.get("band", "")), "sits it"))
 
 
 func lookup_pitch() -> Array:

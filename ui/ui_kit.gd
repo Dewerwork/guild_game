@@ -352,14 +352,15 @@ static func condition_color(condition: String, on_paper: bool = true) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-## "claims D", "on file E, claims D", or either with ", tested E".
+## "claims D", "on file E, claims D", or either with ", certified" once an
+## exam has certified the rank on file.
 static func rank_text(adventurer: Dictionary) -> String:
 	var out := "claims %s" % adventurer["claimed_rank"]
 	var on_file := str(adventurer.get("rank_on_file", ""))
 	if not on_file.is_empty() and on_file != adventurer["claimed_rank"]:
 		out = "on file %s, claims %s" % [on_file, adventurer["claimed_rank"]]
-	if adventurer.has("tested_rank"):
-		out += ", tested %s" % adventurer["tested_rank"]
+	if adventurer.get("examined", false):
+		out += ", certified"
 	return out
 
 

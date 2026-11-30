@@ -101,13 +101,10 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
 			main.dispatch_dialog.close()
-		# A recruit's file, with kit, a stale rank test, and their kit raised in a chat.
+		# A recruit's file, with kit, and their kit raised in a chat.
 		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
 		if not recruits.is_empty():
 			var recruit_id := str(recruits[0]["id"])
-			main.sim.rank_test(recruit_id)
-			var recruit := main.sim.find_adventurer(recruit_id)
-			recruit.tested_day = maxi(1, main.sim.calendar.day - 3)
 			main.refresh()
 			main._on_open_file(recruit_id)
 			main._on_talk(recruit_id)

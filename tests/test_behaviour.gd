@@ -52,7 +52,6 @@ func test_a_ninth_stamped_action_in_one_day_is_refused() -> void:
 	var ninth := H.post(sim, "q8", "D")
 	assert_false(ninth["ok"], "ninth stamp")
 	assert_eq(ninth["error"], Simulation.NO_SLOTS)
-	assert_false(sim.rank_test("a1")["ok"], "a rank test is refused too")
 	assert_false(sim.dispatch("q0", ["a1"])["ok"], "a dispatch is refused too")
 	assert_true(sim.reject_quest("q9")["ok"], "rejecting is free and still allowed")
 	assert_true(sim.end_day()["ok"], "End Day is still allowed")
@@ -144,8 +143,8 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 	_check_no_hidden_keys(screen, "view")
 	for adventurer: Dictionary in screen["hall"]:
 		assert_false(adventurer.has("true_rank"), "%s: no true rank in the hall" % adventurer["name"])
-		var tested := sim.find_adventurer(str(adventurer["id"])).tested
-		assert_eq(adventurer.has("tested_rank"), tested, "%s: rank shown only once tested" % adventurer["name"])
+		var truth := sim.find_adventurer(str(adventurer["id"]))
+		assert_eq(adventurer["examined"], truth.is_examined(), "%s: certified only by an exam" % adventurer["name"])
 	for slip: Dictionary in screen["board"]:
 		var debriefed := (sim.quests[slip["id"]] as Quest).debriefed
 		assert_eq(slip.has("true_rank"), debriefed, "%s: true rank only after a debrief" % slip["title"])
@@ -166,7 +165,7 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 		_check_no_hidden_keys(talk, "sign-up")
 		var form: Dictionary = talk["form"]
 		var truth := sim.find_adventurer(str(applicant["id"]))
-		assert_eq(form.has("tested_rank"), truth.tested, "%s: rank shown only once tested" % applicant["name"])
+		assert_false(form.has("true_rank"), "%s: no true rank on the sign-up form" % applicant["name"])
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
 			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status",

@@ -5,7 +5,9 @@ extends RefCounted
 ## Two sets of facts live here. The truth, which the player never sees
 ## directly: best class, skills, true rank, loyalty, morale. And the file, which
 ## holds only what the clerk recorded: the class and rank put on file at
-## sign-up, the notes from what they said, past quests, and a tested rank.
+## sign-up, the notes from what they said, past quests, and the exams they
+## have sat. A certified rank is the guild's word on them: only an exam
+## changes it.
 ##
 ## Injuries are named conditions (see Conditions). condition and
 ## heal_days_left are worked out from them, so code written before
@@ -58,11 +60,22 @@ var alive: bool = true
 ## False once the desk takes them off the roster: reported dead, or marked
 ## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
-## True once they have sat a rank test. The result can go stale as they grow.
-var tested: bool = false
-## The rank they tested at, and the day of the test, or 0.
-var tested_rank: int = 0
-var tested_day: int = 0
+## The rank an exam last certified them at, or 0 if none has. The starting
+## roster begins certified at the rank on file (D7).
+var certified_rank: int = 0
+## The rank they were first certified at, or 0, for Hugh's claim-on-file rule.
+var first_certified_rank: int = 0
+## The day and signer of their certification, or 0 and "".
+var certified_day: int = 0
+var certified_by: String = ""
+## Every exam they have sat: {"run", "day", "rank", "margin", "band", "signed_by", "reexam", "called"}.
+var exams: Array[Dictionary] = []
+## Rank letter -> the first day they may sit that exam again.
+var exam_wait: Dictionary = {}
+## Booked into a room until the morning of this day (D22), or 0.
+var busy_until: int = 0
+## Rank letter -> quests completed at that true rank, for an S petition.
+var completed_at_rank: Dictionary = {}
 ## The day they last came back to town. Healing starts the morning after.
 var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
@@ -223,6 +236,8 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		adventurer.on_roster = false
 	else:
 		adventurer.rank_on_file = adventurer.claimed_rank
+		adventurer.certified_rank = adventurer.rank_on_file
+		adventurer.first_certified_rank = adventurer.rank_on_file
 	# Without a potential on their sheet, they stay at the rank they are.
 	adventurer.potential = data.rank_value(str(def["potential"])) if def.has("potential") else adventurer.true_rank
 	adventurer.growth_speed = str(def.get("growth", "steady"))
@@ -265,9 +280,20 @@ func is_available() -> bool:
 
 
 ## What the dispatch form offers: as is_available(), but reading only the
-## conditions the clerk knows of (D27).
+## conditions the clerk knows of (D27). Nobody booked into a room today.
 func is_offered() -> bool:
-	return on_roster and alive and place == Place.IN_TOWN and not resting and not in_bed and not is_barred(true)
+	return on_roster and alive and place == Place.IN_TOWN and not resting and not in_bed and not is_barred(true) \
+		and not is_busy()
+
+
+## Booked for a test or exam until tomorrow morning, or away sitting one.
+func is_busy() -> bool:
+	return busy_until > 0
+
+
+## True if an exam certified the rank on file: then only an exam changes it (D6).
+func is_examined() -> bool:
+	return certified_rank > 0 and certified_rank == rank_on_file
 
 
 ## True if a condition stops them going out: any, or only known ones.
@@ -523,7 +549,14 @@ func snapshot() -> Dictionary:
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,
-		"tested": tested,
+		"certified_rank": certified_rank,
+		"first_certified_rank": first_certified_rank,
+		"certified_day": certified_day,
+		"certified_by": certified_by,
+		"exams": exams.duplicate(true),
+		"exam_wait": exam_wait.duplicate(),
+		"busy_until": busy_until,
+		"completed_at_rank": completed_at_rank.duplicate(),
 		"returned_day": returned_day,
 		"history": history.duplicate(true),
 		"notes": notes,
@@ -543,8 +576,6 @@ func snapshot() -> Dictionary:
 		"fired_once": fired_once.duplicate(),
 		"last_request_day": last_request_day,
 		"courier_month": courier_month,
-		"tested_rank": tested_rank,
-		"tested_day": tested_day,
 		"true_rank_value": true_rank,
 		"xp": xp,
 		"attributes": attributes.duplicate(),

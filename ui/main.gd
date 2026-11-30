@@ -188,7 +188,6 @@ func _build() -> void:
 	sign_up_dialog.choice_requested.connect(_on_choose)
 	sign_up_dialog.class_requested.connect(_on_sign_up_class)
 	sign_up_dialog.rating_requested.connect(_on_sign_up_rating)
-	sign_up_dialog.rank_test_requested.connect(_on_sign_up_rank_test)
 	sign_up_dialog.sign_requested.connect(_on_sign)
 	sign_up_dialog.closed.connect(refresh)
 	add_child(sign_up_dialog)
@@ -205,7 +204,6 @@ func _build() -> void:
 	file_dialog = AdventurerFile.new()
 	file_dialog.talk_requested.connect(_on_talk)
 	file_dialog.choice_requested.connect(_on_choose)
-	file_dialog.rank_test_requested.connect(_on_rank_test)
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
 	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
@@ -305,20 +303,6 @@ func _on_sign(adventurer_id: String) -> void:
 		_report(result))
 
 
-## A rank test at the desk, before signing. The stamp lands on the form,
-## which then shows the result.
-func _on_sign_up_rank_test(adventurer_id: String) -> void:
-	var result := sim.rank_test(adventurer_id)
-	if not result["ok"]:
-		sign_up_dialog.show_error(str(result["error"]))
-		_report(result)
-		return
-	sign_up_dialog.set_stamping(true)
-	_stamp_then(sign_up_dialog.form_panel, "TESTED", func() -> void:
-		sign_up_dialog.set_stamping(false)
-		_after_sign_up(Simulation.sign_up_key(adventurer_id), result))
-
-
 func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> void:
 	var result := sim.dispatch(quest_id, member_ids, kit_uids)
 	if not result["ok"]:
@@ -352,18 +336,6 @@ func _members_in_hall(ids: Array) -> Array:
 		if ids.has(adventurer["id"]):
 			out.append(adventurer)
 	return out
-
-
-func _on_rank_test(adventurer_id: String) -> void:
-	_keep_notes(adventurer_id, file_dialog.notes_text())
-	var result := sim.rank_test(adventurer_id)
-	if not result["ok"]:
-		file_dialog.show_error(str(result["error"]))
-		_report(result)
-		return
-	_stamp_then(file_dialog.panel, "TESTED", func() -> void:
-		_report(result)
-		_on_open_file(adventurer_id))
 
 
 # --- The infirmary --------------------------------------------------------------

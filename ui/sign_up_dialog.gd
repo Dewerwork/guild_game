@@ -10,7 +10,6 @@ extends "res://ui/modal.gd"
 signal choice_requested(key: String, choice_id: String)
 signal class_requested(adventurer_id: String, cls: String)
 signal rating_requested(adventurer_id: String, rating: String)
-signal rank_test_requested(adventurer_id: String)
 signal sign_requested(adventurer_id: String)
 signal closed
 
@@ -154,11 +153,6 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	_form.add_child(UiKit.wrapped("%s, aged %d" % [form["people"], form["age"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	_form.add_child(UiKit.wrapped("Says they are: %s, %s-rank" % [form["claimed_class"], form["claimed_rank"]],
 		UiKit.INK, UiKit.SMALL_SIZE))
-	if form.has("tested_rank"):
-		var tested := UiKit.label("Rank test: %s" % form["tested_rank"], UiKit.STAMP_RED)
-		tested.name = "TestedRank"
-		tested.add_theme_font_override("font", UiKit.bold_font())
-		_line(tested, "tested_rank", form)
 
 	_form.add_child(_caption("In their own words"))
 	var notes: Array = form["notes"]
@@ -277,12 +271,6 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)
 	_buttons.add_child(away)
-	var cost := int(view["rank_test_cost"])
-	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "SignUpRankTest")
-	test.disabled = form.has("tested_rank") or not form["open"] or int(view["slots_left"]) <= 0 \
-		or int(view["desk_budget"]) < cost or view["campaign_over"] or _stamping
-	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
-	_buttons.add_child(test)
 	# Signing is stamped and uses a time slot, so it is in red ink.
 	var sign_button := UiKit.stamp_button("Sign", "SignForm")
 	sign_button.custom_minimum_size = Vector2(110, 0)
