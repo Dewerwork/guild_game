@@ -427,6 +427,7 @@ tests/           GUT tests for everything in sim/, a test that plays a month
                  and tests/fixtures/ (the brief's tuning, and a small
                  conversation graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
+docs/design/     Build plans: rooms-build-plan.md, the eight stages of rooms and testing
 tools/           play_month.gd and the random player it uses, and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
