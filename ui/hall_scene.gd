@@ -157,8 +157,9 @@ func show_view(view: Dictionary) -> void:
 	var desk: Array = view["desk"]
 	var applicants: Array = view["applicants"]
 	var at_counter := _counter_places(waiting, desk, applicants)
-	# Anyone asking for work comes up to the counter too, at the left of the queue.
-	var asking: Array = view["requests"]
+	# Anyone asking for work, or wanting a word, comes up to the counter too,
+	# at the left of the queue.
+	var asking: Array = view["stories"] + view["requests"]
 	var queue_left := COUNTER_RIGHT
 	for x: Variant in at_counter.values():
 		queue_left = minf(queue_left, float(x))

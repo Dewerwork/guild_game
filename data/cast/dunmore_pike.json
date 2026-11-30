@@ -125,10 +125,246 @@
   },
   "dream": "To be useful for as long as he can stand.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 25 he stands to attention at the counter and asks for the plan before he asks for the pay."},
-    {"id": "the_wall", "title": "The wall", "text": "The first time he is sent on a flying quest he goes, and comes back grey. Whether you send him again is up to you."},
-    {"id": "hays_mother", "title": "Hay's mother", "when": {"completed_quests_at_least": 10}, "text": "After his tenth completed quest he asks for three days off to take his pay to Corporal Hay's mother. He asks you not to put the reason in the file."},
-    {"id": "the_young_ones", "title": "The young ones", "text": "As newcomers rise past him, he asks to be paired with them anyway, to teach them to hold a line. Whether a D-rank veteran belongs on their quests is your call."},
-    {"id": "standing_down", "title": "Standing down", "when": {"loyalty_at_least": 90}, "text": "With loyalty of 90 or more, when his body starts to fail him, he asks to stay on as the hall's sergeant instead of going home to an empty room."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 25 he stands to attention at the counter and asks for the plan before he asks for the pay."
+    },
+    {
+      "id": "the_wall",
+      "title": "The wall",
+      "text": "The first time he is sent on a flying quest he goes, and comes back grey. Whether you send him again is up to you.",
+      "when": {
+        "debrief_tag": "flying"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Dunmore Pike reports at the counter the morning after the job, as he always does. His face is the colour of cold porridge."
+        },
+        {
+          "speaker": "self",
+          "text": "Job done, Clerk. I went. I'll go again if you order it. But you should know my hands haven't stopped shaking since the wings came over."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll keep you off the flying work from now on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. Thank you, Clerk. I won't forget it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 6
+          }
+        },
+        {
+          "text": "You held. I'll need you on it again, and I know you'll go.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I will. That's the job."
+            }
+          ],
+          "effects": {
+            "loyalty": 2,
+            "morale": -6
+          }
+        },
+        {
+          "text": "Take a couple of days. Then we'll talk.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Two days. Understood."
+            }
+          ],
+          "effects": {
+            "rest_days": 2,
+            "loyalty": 4,
+            "morale": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "hays_mother",
+      "title": "Hay's mother",
+      "text": "After his tenth completed quest he asks for three days off to take his pay to Corporal Hay's mother. He asks you not to put the reason in the file.",
+      "when": {
+        "completed_quests_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. A request. Three days' leave. I'm taking my pay to Corporal Hay's mother, out at Wendle."
+        },
+        {
+          "speaker": "self",
+          "text": "Hay was on the wall beside me when the gryphon came. I'd rather the reason stayed off the file."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Three days. The file will just say leave.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. She'll have it by the end of the week."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "loyalty": 10,
+            "morale": 6
+          }
+        },
+        {
+          "text": "Take the leave, but I'll note why. It's the guild's file.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. It's your file."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "loyalty": -2
+          }
+        },
+        {
+          "text": "I can't spare you just now. Next month.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. Next month, then."
+            }
+          ],
+          "effects": {
+            "loyalty": -6,
+            "morale": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_young_ones",
+      "title": "The young ones",
+      "text": "As newcomers rise past him, he asks to be paired with them anyway, to teach them to hold a line. Whether a D-rank veteran belongs on their quests is your call.",
+      "when": {
+        "days_signed_at_least": 40
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. A word about the young ones."
+        },
+        {
+          "speaker": "self",
+          "text": "They're getting quicker than me, and they'll go past me. That's as it should be. But none of them can hold a line. Put me on their jobs now and then, and I'll teach them."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Agreed. I'll pair you with the newer ones when I can.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. They'll learn."
+            }
+          ],
+          "effects": {
+            "loyalty": 6,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Their work is getting beyond you. I can't risk it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. You're the one who has to write the letters."
+            }
+          ],
+          "effects": {
+            "loyalty": -3,
+            "morale": -6
+          }
+        }
+      ]
+    },
+    {
+      "id": "standing_down",
+      "title": "Standing down",
+      "text": "With loyalty of 90 or more, when his body starts to fail him, he asks to stay on as the hall's sergeant instead of going home to an empty room.",
+      "when": {
+        "loyalty_at_least": 90,
+        "completed_quests_at_least": 15
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Dunmore takes the stairs one at a time this morning, and stops at the counter to catch his breath before he speaks."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. My knees have gone, and my back is going. I'll be no use on the road much longer."
+        },
+        {
+          "speaker": "self",
+          "text": "I've nothing to go home to but an empty room. I'd like to stay on as the hall's sergeant, if the guild will have me. Off the board."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The hall could use a sergeant. Stay.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. I'll have this hall standing straight by the end of the month."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Dunmore Pike hangs up his pack and takes the bench by the door, where he can see everyone come and go."
+            }
+          ],
+          "effects": {
+            "leave": "stayed on as the hall's sergeant, off the board for good."
+          }
+        },
+        {
+          "text": "You've earned your rest. Go home, and come and see us.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood, Clerk. It's been an honour."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He salutes, and goes."
+            }
+          ],
+          "effects": {
+            "leave": "went home to his rooms on Garrison Row, with the guild's thanks."
+          }
+        },
+        {
+          "text": "Not yet. I still need you out there.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go while I can stand."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -8
+          }
+        }
+      ]
+    }
   ]
 }

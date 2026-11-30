@@ -126,10 +126,400 @@
   },
   "dream": "He wants to be the one who looks after Linna, for once.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 17 he comes in with Linna. He claims E, and tells you so twice."},
-    {"id": "the_sword", "title": "The sword", "text": "He teases Tamsin about her grandfather's sword until she stops laughing. Pair them and it goes badly, until something changes."},
-    {"id": "found_out", "title": "Found out", "text": "The first time a debrief shows he was out of his depth, he asks you not to tell Linna."},
-    {"id": "corvin", "title": "Corvin", "text": "Corvin Ashby takes him under his wing. Whether that is good for him is your call, and Linna's."},
-    {"id": "looking_after_her", "title": "Looking after her", "text": "If Linna is badly hurt on a quest with him, he stops joking and asks to go out alone until he is better at this."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 17 he comes in with Linna. He claims E, and tells you so twice."
+    },
+    {
+      "id": "the_sword",
+      "title": "The sword",
+      "text": "He teases Tamsin about her grandfather's sword until she stops laughing. Pair them and it goes badly, until something changes.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "in_hall_with": "tamsin_ferrow",
+        "days_signed_at_least": 7
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Ivo is doing an impression of Tamsin's grandfather fighting off a goose with that old sword. Half the hall is laughing."
+        },
+        {
+          "speaker": "other",
+          "text": "That's enough now, Ivo."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Ivo keeps going. Tamsin stops laughing."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Ivo. A word. That sword belonged to her grandfather, and he's dead.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Oh. I didn't know. Nobody tells me anything."
+            },
+            {
+              "speaker": "self",
+              "text": "Sorry, Tamsin. Really. It's a good sword. For a goose."
+            }
+          ],
+          "effects": {
+            "loyalty": -2,
+            "chemistry": {
+              "tamsin_ferrow": 3
+            },
+            "other": {
+              "chemistry": {
+                "ivo_kesh": 3
+              },
+              "morale": 3
+            }
+          }
+        },
+        {
+          "text": "Let it go. They'll sort it out between them.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "They do not sort it out. Tamsin sits at the far table for the rest of the day, cleaning the sword."
+            }
+          ],
+          "effects": {
+            "chemistry": {
+              "tamsin_ferrow": -2
+            },
+            "other": {
+              "chemistry": {
+                "ivo_kesh": -2
+              },
+              "morale": -4
+            }
+          }
+        },
+        {
+          "text": "Tamsin, come and help me with these slips.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "Thank you. I'm fine. Honestly."
+            },
+            {
+              "speaker": "narrator",
+              "text": "With his audience gone, Ivo stops."
+            }
+          ],
+          "effects": {
+            "other": {
+              "morale": 2,
+              "loyalty": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "found_out",
+      "title": "Found out",
+      "text": "The first time a debrief shows he was out of his depth, he asks you not to tell Linna.",
+      "when": {
+        "debrief_completed": false
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Ivo hangs back at the counter after the others have gone. For once he isn't grinning."
+        },
+        {
+          "speaker": "self",
+          "text": "That job was too big for me. You saw the debrief. You know."
+        },
+        {
+          "speaker": "self",
+          "text": "Don't tell Linna. Please. She gave up her Collegium money for me. If she finds out I'm not as good as I said, she'll worry herself sick."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I won't tell her. But you're going on smaller jobs until you're ready.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Deal. Smaller jobs. Thank you. I mean it, this time."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 3
+          }
+        },
+        {
+          "text": "She'll find out anyway. Better it comes from you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "You don't know her. Fine. Fine. I'll tell her tonight."
+            }
+          ],
+          "effects": {
+            "morale": -3,
+            "loyalty": 3,
+            "temperament": {
+              "honesty": 55
+            }
+          }
+        },
+        {
+          "text": "Then stop claiming you're better than you are.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Right. Yes. Got it."
+            }
+          ],
+          "effects": {
+            "morale": -6,
+            "loyalty": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "corvin",
+      "title": "Corvin",
+      "text": "Corvin Ashby takes him under his wing. Whether that is good for him is your call, and Linna's.",
+      "with": "corvin_ashby",
+      "when": {
+        "quests_with": {
+          "id": "corvin_ashby",
+          "at_least": 2
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Ivo has started wearing his collar up, the way Corvin does, and leaning on things the way Corvin does."
+        },
+        {
+          "speaker": "other",
+          "text": "The boy's got talent, clerk. Raw, but it's there. I'm teaching him the finer points."
+        },
+        {
+          "speaker": "self",
+          "text": "He's teaching me how to talk to people with money. It's mostly smiling and not blinking."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Good. Ivo could use someone to look up to.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "Hear that, Ivo? Someone to look up to."
+            },
+            {
+              "speaker": "self",
+              "text": "I heard. I'm looking."
+            }
+          ],
+          "effects": {
+            "chemistry": {
+              "corvin_ashby": 3
+            },
+            "temperament": {
+              "honesty": 35
+            },
+            "other": {
+              "chemistry": {
+                "ivo_kesh": 3
+              },
+              "loyalty": 3
+            }
+          }
+        },
+        {
+          "text": "Corvin, teach him to tell the truth first. The smiling can wait.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "The truth? Clerk, you wound me."
+            },
+            {
+              "speaker": "self",
+              "text": "He's got a point, Corvin."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "morale": -2,
+            "other": {
+              "loyalty": -2
+            }
+          }
+        },
+        {
+          "text": "Ivo, what does Linna think of this?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "She thinks Corvin is a bad influence."
+            },
+            {
+              "speaker": "self",
+              "text": "She's probably right. She usually is. Don't tell her I said so."
+            }
+          ],
+          "effects": {
+            "loyalty": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "looking_after_her",
+      "title": "Looking after her",
+      "text": "If Linna is badly hurt on a quest with him, he stops joking and asks to go out alone until he is better at this.",
+      "with": "linna_kesh",
+      "when": {
+        "debrief_badly_hurt": "linna_kesh"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Ivo comes to the desk without a joke, which nobody in the hall has seen before."
+        },
+        {
+          "speaker": "self",
+          "text": "Linna's in the infirmary because of me. I went through a door she told me not to."
+        },
+        {
+          "speaker": "self",
+          "text": "Send me out on my own for a while. Until I'm good enough that nobody gets hurt waiting for me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "All right. Solo work, until you're ready.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I mean it."
+            }
+          ],
+          "effects": {
+            "flag": "solo_only",
+            "morale": -3,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "No. You learn this in a party, or you don't learn it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then put me with someone who'll shout at me. Not her. Not yet."
+            }
+          ],
+          "effects": {
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Go and sit with her first. Then we'll talk about work.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yeah. Yeah, I'll do that."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He goes to the infirmary and does not come out until the healer sends him home."
+            }
+          ],
+          "effects": {
+            "rest_days": 2,
+            "chemistry": {
+              "linna_kesh": 2
+            },
+            "other": {
+              "chemistry": {
+                "ivo_kesh": 2
+              },
+              "loyalty": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ready_again",
+      "title": "Ready again",
+      "text": "After a clean job on his own, he says he is ready to work in a party again.",
+      "when": {
+        "after_beat": "looking_after_her",
+        "flag": "solo_only",
+        "debrief_completed": true,
+        "debrief_self_hurt": false
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "That one went clean. Nobody hurt, nobody waiting on me."
+        },
+        {
+          "speaker": "self",
+          "text": "I think I'm ready to go out with people again. With her, even, if she'll have me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Then you're back on party work.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I won't go through the wrong door again. Probably."
+            }
+          ],
+          "effects": {
+            "clear_flag": "solo_only",
+            "morale": 6,
+            "loyalty": 3
+          }
+        },
+        {
+          "text": "One more job on your own first.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fair. One more."
+            }
+          ],
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "ready_at_last",
+      "title": "Ready at last",
+      "text": "After one more clean job alone, he goes back to party work.",
+      "when": {
+        "after_beat": "ready_again",
+        "flag": "solo_only",
+        "debrief_completed": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "That's the one more. I'm going back to parties. Linna says she'll have me."
+        }
+      ],
+      "effects": {
+        "clear_flag": "solo_only",
+        "morale": 5
+      }
+    }
   ]
 }

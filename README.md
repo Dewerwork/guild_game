@@ -22,11 +22,9 @@ paperwork on the desk below.
 | 6. The cast and the sign-up desk: a campaign of months, twelve character sheets, sign-ups, skills, pay, loyalty and morale | **Done** (phase 1 of 4) |
 | 7. Who works with whom: chemistry, temperament, talents, requests for work, refusals, leaving the guild | **Done** (phase 2 of 4) |
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
+| 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 
-The whole prototype is built. 258 tests pass headless.
-
-One phase of the cast's systems remains: each character's story beats and
-endings (phase 4). Every character sheet already holds what it will read.
+The whole prototype is built. 276 tests pass headless.
 
 ## What you need
 
@@ -177,6 +175,11 @@ black ink are free.
    a month, for 5 copper from the desk. Some carry kit that holds them back;
    say so in a chat, and if they are willing the guild sees to it, sometimes
    at a cost to the desk.
+   Each of the cast has a story. As it unfolds, they come to the desk wanting
+   a word (a card says so, and they wait at the counter), or a notice tells
+   you what happened. Answer a word in their file's chat. What you say, and
+   how they stand with the guild when the moment comes, decides how their
+   story goes, and whether they stay.
 6. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
@@ -225,9 +228,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              28
-Tests               258
-Passing Tests       258
+Scripts              29
+Tests               276
+Passing Tests       276
 ...
 ---- All tests passed! ----
 ```
@@ -295,6 +298,7 @@ script again. No code needs changing.
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
 | `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
 | `field_skills` | The rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
+| `stories` | The most story beats that can happen in one morning |
 
 **The tests do not read `data/tuning.json`.** They use their own copy of the
 brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
@@ -336,6 +340,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   growth.gd        Experience, rank-ups, attribute gains and milestones
   attributes.gd    What the six attributes do
   field_skills.gd  What an expert's field skills do
+  story.gd         A story beat: its schema, its checks, and the scene at the desk
   calendar.gd      Months, weeks, days, and time slots
   quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer or applicant: the truth (best class, skills, loyalty,
@@ -676,6 +681,21 @@ behaviour. Each choice is listed here.
 - Hob's knees: on a quest `from_distance` days out or more, his party is
   `extra_days` later, and he comes back hurt if nothing worse happened.
 
+**Stories**
+
+- Each morning, after the requests for work, the game looks through the cast's
+  arcs. A beat happens once, when everything in its `when` holds, while they
+  are on the roster and in town. At most one beat happens to each person in a
+  morning, and at most `stories.max_per_day` in all. Someone already at the
+  desk waits until they are answered.
+- Conditions about a debrief hold only the morning after it.
+- A beat with choices brings them to the desk; answering is free. A beat
+  without choices arrives as a notice. Its first branch whose `when` holds
+  plays, picked by how things stand that morning.
+- A beat that ends with someone leaving shows what they said, then a
+  departure notice. Their story's own words say where they went.
+- Story beats draw no random numbers.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -752,7 +772,8 @@ Ferrow's is the model. The JSON holds:
 | `field_skills` | All ten, rated 0 to 3; an expert's relieve hidden hazards (see `sim/field_skills.gd`) |
 | `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}` |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
-| `relationships`, `preferences`, `dream`, `arc` | For writing, and for phase 4's story beats |
+| `relationships`, `preferences`, `dream` | For writing |
+| `arc` | Their story beats (see below) |
 
 Lines are said exactly as written: no `{placeholders}`. The pitch must say the
 class and rank in `class_claimed` and `claimed_rank`, because the form fills
@@ -780,3 +801,36 @@ Each talent in `data/talents.json` is a label, a line of text, and effects:
 | `cohesion_by_trait` | `{"trait", "at_least", "above", "below"}`: their chemistry with each partner, by that partner's trait |
 | `warm_up_multiplier` | Their pairs warm up this many times as fast, and as far |
 | `growth` | `{"xp_percent"}` for themselves, `{"partner_xp_percent"}` for the rest of the party |
+
+### Story beats
+
+Each beat in a sheet's `arc` is:
+
+| Field | What it is |
+| --- | --- |
+| `id`, `title`, `text` | Its name, its heading on screen, and what happens, in words |
+| `when` | Conditions, all of which must hold (below). A beat without one never happens |
+| `with` | Optional: the id of someone else in the scene |
+| `opening` | Lines said first, each `{"speaker", "text"}`; the speaker is `self`, `other` or `narrator` |
+| `branches` | Optional: `[{"when", "lines", "effects"}]`; the first that holds plays |
+| `choices` | Optional, up to three: `[{"text" (the clerk's line), "reply": [lines], "effects"}]` |
+| `effects` | Applied when the beat happens |
+
+Conditions: `fund_at_least`, `completed_quests_at_least`, `loyalty_at_least`,
+`loyalty_below`, `morale_at_least`, `morale_below`, `rank_at_least`,
+`filed_as`, `not_filed_as`, `days_signed_at_least`, `after_beat` (another beat
+in the same arc), `quests_with` (`{"id", "at_least"}`, quests completed
+together), `in_hall_with`, `roster_death`, `board_quest` (`{"tag",
+"distance_at_least"}`), `flag`, `not_flag`, and, the morning after a debrief,
+`debrief_tag`, `debrief_hidden`, `debrief_completed`, `debrief_self_hurt`,
+`debrief_others_hurt`, `debrief_badly_hurt` and `debrief_with`.
+
+Effects: `loyalty`, `morale` (changes), `flag`, `clear_flag`, `rest_days` (in
+town but not free to go out), `leave` (their words for where they went),
+`fix_kit`, `refile`, `fund`, `sends_home_percent`, `fund_closed`, `fund_add`,
+`desk_pays`, `chemistry` (`{id: points}`), `temperament`, `masks_morale`,
+`dreads_remove`, and `other` (the same effects for the `with` person). Two
+flags mean something to the game: `solo_only` (they refuse to go out with
+anyone else) and `kit_willing` (they agree to have their kit seen to).
+
+`test_data.gd` and the game's start-up check every beat.

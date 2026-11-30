@@ -126,10 +126,262 @@
   },
   "dream": "She does not want to be a legend. She wants to train someone worth training, and she is too proud to say so.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 30 she walks in expecting to be known. Keep her waiting, or rate her low, and she may walk out."},
-    {"id": "the_song", "title": "The song", "text": "The first time someone sings it in the hall, she leaves. How the desk handles it decides how she sees you."},
-    {"id": "the_pupil", "title": "The pupil", "text": "Questing with Tamsin, she starts to teach. She is the one who tells Tamsin that her grandfather's sword is failing her."},
-    {"id": "the_letter", "title": "The letter from Saltmarch", "text": "The Saltmarch guildmaster writes to ask her back. She asks the desk what it thinks."},
-    {"id": "the_arm", "title": "The arm", "text": "Her old wound gives way in a bad fight. Whether she admits it, and rests, is a scene."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 30 she walks in expecting to be known. Keep her waiting, or rate her low, and she may walk out."
+    },
+    {
+      "id": "the_song",
+      "title": "The song",
+      "text": "The first time someone sings it in the hall, she leaves. How the desk handles it decides how she sees you.",
+      "when": {
+        "days_signed_at_least": 7
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Someone at the back table starts singing The Causeway at Gull Point. By the second verse, Maren has put down her cup and walked out."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Later she comes to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "I know you didn't put him up to it. I'd still rather it wasn't sung in here."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll tell the hall that song isn't sung under this roof.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. That's more than Saltmarch ever did."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 3
+          }
+        },
+        {
+          "text": "It's a good song. They mean it kindly.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Kindly. Yes. They always do."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -3
+          }
+        },
+        {
+          "text": "Do you want to tell me what really happened at Gull Point?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Not today. But thank you for asking the right question. Most people only want the chorus."
+            }
+          ],
+          "effects": {
+            "loyalty": 4,
+            "morale": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_pupil",
+      "title": "The pupil",
+      "text": "Questing with Tamsin, she starts to teach. She is the one who tells Tamsin that her grandfather's sword is failing her.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "quests_with": {
+          "id": "tamsin_ferrow",
+          "at_least": 1
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Maren and Tamsin come back from the road arguing cheerfully about footwork."
+        },
+        {
+          "speaker": "self",
+          "text": "She's good. Raw, but good. She listens, which is rarer than strength."
+        },
+        {
+          "speaker": "self",
+          "text": "I've told her the truth about that sword of hers. It's failing her. She took it better than I would have."
+        },
+        {
+          "speaker": "other",
+          "text": "She's right. I knew it, really. I just didn't want to."
+        }
+      ],
+      "effects": {
+        "morale": 5,
+        "chemistry": {
+          "tamsin_ferrow": 3
+        },
+        "other": {
+          "flag": "kit_willing",
+          "chemistry": {
+            "maren_voss": 3
+          },
+          "morale": 5
+        }
+      }
+    },
+    {
+      "id": "the_letter",
+      "title": "The letter from Saltmarch",
+      "text": "The Saltmarch guildmaster writes to ask her back. She asks the desk what it thinks.",
+      "when": {
+        "days_signed_at_least": 45
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter with a Saltmarch seal waits for Maren at the desk. She reads it twice."
+        },
+        {
+          "speaker": "self",
+          "text": "The guildmaster wants me back. He says he was wrong. He says it as if that settles it."
+        },
+        {
+          "speaker": "self",
+          "text": "What does the desk think? Honestly."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I want you to stay. But it's your choice, and I'd understand if you went.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's the first honest answer I've had from a desk in years. I'll stay."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Go back if you want. We'll manage.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Manage. Yes. I'm sure you will."
+            }
+          ],
+          "effects": {
+            "loyalty": -8,
+            "morale": -5
+          }
+        },
+        {
+          "text": "Stay. The guild needs your name on its roster.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "My name. Of course. That's what Saltmarch wanted too."
+            }
+          ],
+          "effects": {
+            "loyalty": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "saltmarch_calls",
+      "title": "Saltmarch calls",
+      "text": "If the desk has lost her trust by the time Saltmarch writes again, she goes back.",
+      "when": {
+        "after_beat": "the_letter",
+        "loyalty_below": 35,
+        "days_signed_at_least": 52
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A second letter comes from Saltmarch. This time Maren does not bring it to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "They want me. You need me. It isn't the same thing, and I've learned the difference."
+        }
+      ],
+      "effects": {
+        "leave": "Maren Voss went back to the Saltmarch hall, where they still sing her song."
+      }
+    },
+    {
+      "id": "the_arm",
+      "title": "The arm",
+      "text": "Her old wound gives way in a bad fight. Whether she admits it, and rests, is a scene.",
+      "when": {
+        "debrief_self_hurt": true,
+        "debrief_completed": false
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Maren comes back holding her left arm close against her side."
+        },
+        {
+          "speaker": "self",
+          "text": "It's nothing. The old arm gave a little at the wrong moment. It'll hold."
+        }
+      ],
+      "choices": [
+        {
+          "text": "You're resting it. Five days, and I'll hear no argument.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Five days. Fine. Don't tell the hall why."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": 5,
+            "morale": -3
+          }
+        },
+        {
+          "text": "Your call. You know your arm better than I do.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I do. It'll hold."
+            }
+          ],
+          "effects": {
+            "morale": 3,
+            "loyalty": -2
+          }
+        },
+        {
+          "text": "Have the healer look at it, and tell me what she says.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "She'll say rest it. She always does. Two days, then."
+            }
+          ],
+          "effects": {
+            "rest_days": 2,
+            "loyalty": 3
+          }
+        }
+      ]
+    }
   ]
 }

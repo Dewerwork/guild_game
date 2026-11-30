@@ -562,3 +562,44 @@ func test_a_rank_test_can_be_taken_again_on_a_later_day() -> void:
 	_press_end_day()
 	_press("File_a01")
 	assert_true(_enabled(_find("RankTest", main.file_dialog)), "again the next day")
+
+
+func test_someone_wanting_a_word_is_heard_out_in_their_file() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
+	main.refresh()
+	_press("HearStory_tamsin_ferrow")
+	assert_true(main.file_dialog.visible, "her file opens")
+	assert_eq(main.file_dialog.chat_key, Simulation.story_key("tamsin_ferrow"))
+	_press("Choice_choice_1", main.file_dialog)
+	assert_true(main.sim.view()["stories"].is_empty(), "answered")
+	assert_null(_find("HearStory_tamsin_ferrow"), "the card has gone")
+
+
+func test_a_story_notice_shows_its_title() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	var letter := Story.beat_of(tamsin.sheet, "the_letter")
+	main.sim._fire_beat(tamsin, letter)
+	main._report({"ok": true})
+	assert_true(main.notice_dialog.visible)
+	assert_eq(_dismiss_notices()[0], str(letter["title"]))
+
+
+func test_an_ending_shows_the_scene_then_says_where_they_went_once() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	tamsin.funds = {"mill_fund": 3000}
+	tamsin.morale = 20
+	tamsin.fired_beats.append("the_letter")
+	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "harvest"))
+	main._report({"ok": true})
+	var shown: Array[String] = []
+	while main.notice_dialog.visible:
+		for label: Node in main.notice_dialog.body.find_children("*", "Label", true, false):
+			shown.append((label as Label).text)
+		_press("NoticeNext", main.notice_dialog)
+	assert_has(shown, "Left the guild")
+	assert_false(shown.any(func(t: String) -> bool: return t.contains("Tamsin Ferrow Tamsin")), "her name once")
+	assert_null(main.hall.person_for("tamsin_ferrow"), "she has gone from the hall")

@@ -131,10 +131,316 @@
   },
   "dream": "She does not want the mill. She wants to keep adventuring, and she feels like a traitor for it.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 1 she is your first form, first rank test, and first class decision."},
-    {"id": "first_blood", "title": "First blood", "text": "The first time someone in her party is hurt, she asks for solo errands only. You talk her round or you let her."},
-    {"id": "the_letter", "title": "The letter", "when": {"fund_at_least": 1500}, "text": "When the mill fund passes 1,500 copper, her mother writes to ask when she is coming home."},
-    {"id": "the_sword", "title": "The sword", "text": "Maren or a blacksmith tells her the blade is failing her. Whether she keeps it, reforges it, or hangs it up is a scene."},
-    {"id": "harvest", "title": "Harvest", "when": {"fund_at_least": 3000}, "text": "At 3,000 copper she chooses. With morale of 60 or more she stays and tells her family the truth. Below that she goes home."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 1 she is your first form, first rank test, and first class decision."
+    },
+    {
+      "id": "first_blood",
+      "title": "First blood",
+      "text": "The first time someone in her party is hurt, she asks for solo errands only. You talk her round or you let her.",
+      "when": {
+        "debrief_others_hurt": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin waits until the hall is quiet before she comes to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "Could I have solo errands for a bit? Just me. Carrying, fetching, that sort of thing."
+        },
+        {
+          "speaker": "self",
+          "text": "I was too slow at the door, and someone else paid for it. I'd rather it was only ever me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "If that's what you need, I'll find you work you can do alone for a while.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I mean it. I'll be quick about it, honestly."
+            }
+          ],
+          "effects": {
+            "flag": "solo_only",
+            "morale": 5
+          }
+        },
+        {
+          "text": "It wasn't your fault. Your party needs you, and so do I.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Oh. No, that's kind. I'll try to believe it."
+            }
+          ],
+          "effects": {
+            "loyalty": 5,
+            "morale": 2
+          }
+        },
+        {
+          "text": "Take three days by the fire. Then we'll talk about it again.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Three days. All right. I'll help in the kitchen, if that's allowed."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "morale": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "back_together",
+      "title": "Back together",
+      "text": "After a run of solo errands, she asks to go out with a party again.",
+      "when": {
+        "flag": "solo_only",
+        "completed_quests_at_least": 5
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin stops by the desk on her way out to the market."
+        },
+        {
+          "speaker": "self",
+          "text": "I've been thinking. Carrying on my own is lonely, and I'm not much use to anyone that way. Could I go out with the others again?"
+        }
+      ],
+      "effects": {
+        "clear_flag": "solo_only",
+        "morale": 5
+      }
+    },
+    {
+      "id": "the_letter",
+      "title": "The letter",
+      "text": "When the mill fund passes 1,500 copper, her mother writes to ask when she is coming home.",
+      "when": {
+        "fund_at_least": 1500
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter comes for Tamsin from Lower Wend, in her mother's careful hand."
+        },
+        {
+          "speaker": "self",
+          "text": "Mum says the new wheel is half built. She asks when I'm coming home. Pip wants to know if I've seen a dragon yet."
+        },
+        {
+          "speaker": "self",
+          "text": "I haven't written back. I don't know what to say."
+        }
+      ],
+      "effects": {
+        "morale": -3
+      }
+    },
+    {
+      "id": "the_sword",
+      "title": "The sword",
+      "text": "Maren or a blacksmith tells her the blade is failing her. Whether she keeps it, reforges it, or hangs it up is a scene.",
+      "when": {
+        "flag": "kit_willing",
+        "not_flag": "sword_settled",
+        "kit_unfixed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin lays her grandfather's sword on the counter."
+        },
+        {
+          "speaker": "self",
+          "text": "Maren says the blade is failing me. She said it nicely, but she's right. I can feel it at the end of a long day."
+        },
+        {
+          "speaker": "self",
+          "text": "I don't know what Grandad would want."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take it to the smith. The desk will pay to have it reforged.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Reforged. It'll still be Grandad's, won't it? Just sharper. Thank you."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "desk_pays": 30,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "Keep it as it is, if it means that much to you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It does. I'll just have to be stronger than it is."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "morale": 2
+          }
+        },
+        {
+          "text": "Hang it over the hall fire where everyone can see it, and take a guild blade.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Over the fire. Grandad would like that. He always liked a warm room."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "loyalty": 5,
+            "morale": 5
+          }
+        }
+      ],
+      "effects": {
+        "flag": "sword_settled"
+      }
+    },
+    {
+      "id": "the_sword_herself",
+      "title": "The sword, again",
+      "text": "With loyalty over 70, she raises the sword herself, even if nobody has told her it is failing.",
+      "when": {
+        "loyalty_at_least": 71,
+        "not_flag": "sword_settled",
+        "kit_unfixed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin turns her grandfather's sword over in her hands at the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "I keep catching the edge on things it ought to cut. I think it's tired. Like Grandad was, at the end."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take it to the smith. The desk will pay to have it reforged.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll write and tell Mum. She'll like that it's being looked after."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "desk_pays": 30,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "Keep it as it is. It's served you so far.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It has. All right. I'll keep it."
+            }
+          ],
+          "effects": {
+            "morale": 2
+          }
+        },
+        {
+          "text": "Hang it over the hall fire, and take a guild blade.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Where everyone can see it. Yes. I'd like that."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "loyalty": 3,
+            "morale": 5
+          }
+        }
+      ],
+      "effects": {
+        "flag": [
+          "sword_settled",
+          "kit_willing"
+        ]
+      }
+    },
+    {
+      "id": "harvest",
+      "title": "Harvest",
+      "text": "At 3,000 copper she chooses. With morale of 60 or more she stays and tells her family the truth. Below that she goes home.",
+      "when": {
+        "fund_at_least": 3000,
+        "after_beat": "the_letter"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The mill fund is full. Three thousand copper, counted twice."
+        },
+        {
+          "speaker": "self",
+          "text": "That's the wheel paid for. All of it. I said I'd be home by harvest."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "morale_at_least": 60
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've written to Mum and Dad. I told them the truth. I'm not coming home to the mill. I want to stay here."
+            },
+            {
+              "speaker": "self",
+              "text": "Mum wrote back the same day. She says she knew before I did. She says Grandad would have, too."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "morale": 10,
+            "loyalty": 5
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I'm going home. The wheel needs turning, and they need me. Thank you, for all of it. I mean it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She leaves her keys at the desk and walks out with her pack on one shoulder."
+            }
+          ],
+          "effects": {
+            "leave": "Tamsin Ferrow went home to Ferrow's Mill, content."
+          }
+        }
+      ]
+    }
   ]
 }

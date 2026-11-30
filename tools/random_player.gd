@@ -40,6 +40,13 @@ func play_day(sim: Simulation) -> void:
 	for request: Dictionary in sim.view()["requests"]:
 		_answer_request(sim, str(request["id"]))
 
+	# Anyone wanting a word gets an answer, picked at random.
+	for story: Dictionary in sim.view()["stories"]:
+		var key := Simulation.story_key(str(story["id"]))
+		var offered: Array = sim.conversation_view(key)["choices"]
+		if not offered.is_empty() and rng.randf() < 0.9:
+			sim.choose(key, str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
+
 	for party: Dictionary in sim.view()["tracking"]:
 		if _slots(sim) == 0:
 			break
