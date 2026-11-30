@@ -69,6 +69,10 @@ func play_day(sim: Simulation) -> void:
 		elif party["can_mark_dead"] and rng.randf() < 0.3:
 			sim.mark_dead(int(party["id"]))
 
+	for overheard: Dictionary in sim.view()["overheard"]:
+		if rng.randf() < 0.5:
+			sim.overhear(int(overheard["day"]), int(overheard["index"]))
+
 	if rng.randf() < 0.3:
 		var hall: Array = sim.view()["hall"]
 		if not hall.is_empty():

@@ -25,6 +25,7 @@ const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
+	"person.relation", "work.with", "work.not_with", "mediate",
 ]
 ## Which kinds take a topic. The rest take none.
 const TOPIC_KINDS: Array[String] = ["answer", "decline"]
@@ -33,6 +34,8 @@ const CONDITIONS: Array[String] = [
 	"feeling_at_least", "feeling_at_most", "morale_band", "condition", "trust_at_least", "liking_at_least",
 	"patience_band", "fact_kind", "told_before", "days_since_at_most", "event_type", "incident",
 	"clerk_posted_below_true",
+	# About what the pair are to each other (see Relations).
+	"kind", "romance", "holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
 	"fact", "tag", "item"]
@@ -170,9 +173,11 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			return facts.has("strength") and float(facts["strength"]) >= float(arg)
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
-		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type":
+		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
+		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked":
+			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))
 		"incident":
@@ -391,6 +396,21 @@ static func coverage_probes() -> Array[Dictionary]:
 				add.call("answer", "quest.incident", {"event_type": type, "role": part, "valence": 0, "strength": 60, "faded": false})
 	for feeling: int in [-3, 0, 5]:
 		add.call("answer", "person", {"feeling": feeling})
+	for kind: String in ["friends", "close_friends", "grudge", "feud", "mentor", "rivals", "kin", "like_kin"]:
+		var about := {"kind": kind, "feeling": 0, "person": "x", "holds_grudge": kind == "grudge", "feud": kind == "feud",
+			"mentor_of": kind == "mentor", "pupil_of": false, "kin": kind == "kin" or kind == "like_kin"}
+		add.call("answer", "person.relation", about)
+		if kind == "grudge":
+			add.call("answer", "person.relation", about.merged({"holds_grudge": false}, true))
+		if kind == "mentor":
+			add.call("answer", "person.relation", about.merged({"mentor_of": false, "pupil_of": true}, true))
+	for romance: String in ["courting", "couple", "married"]:
+		add.call("answer", "person.relation", {"kind": "none", "romance": romance, "feeling": 0, "person": "x"})
+	add.call("answer", "person.relation", {"kind": "none", "romance_guarded": true, "feeling": 0, "person": "x"})
+	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
+	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
+	for worked: bool in [true, false]:
+		add.call("answer", "mediate", {"worked": worked, "feeling": 0, "person": "x"})
 	return out
 
 

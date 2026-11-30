@@ -17,6 +17,7 @@ signal file_requested(adventurer_id: String)
 signal client_requested(quest_id: String)
 signal trader_requested(trader_id: String)
 signal applicant_requested(adventurer_id: String)
+signal overheard_requested(day: int, index: int)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -251,6 +252,7 @@ func show_view(view: Dictionary) -> void:
 	_show_applicants(applicants, at_counter, first, view["campaign_over"])
 	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
+	_show_overheard(view.get("overheard", []))
 
 
 ## A returned party's bubble, for stamping, or null if it is not shown.
@@ -465,6 +467,41 @@ func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> v
 		tail.position = Vector2(clampf(centre, left + 16, left + BUBBLE_WIDTH - 36) - 10.0, bottom - 3.0)
 		_bubbles.add_child(tail)
 		_waiting_cards[int(party["id"])] = bubble
+
+
+## A small speech bubble over each table the clerk could listen in on today.
+## Clicking it reads the exchange. A bubble already read is fainter.
+func _show_overheard(audible: Array) -> void:
+	for row: Dictionary in audible:
+		var table := int(row["table"])
+		if table < 0 or table >= TABLE_SPOTS.size():
+			continue
+		var centre := Vector2.ZERO
+		for spot: int in TABLE_SPOTS[table]:
+			centre += SPOTS[spot] * S
+		centre /= (TABLE_SPOTS[table] as Array).size()
+		var mark := UiKit.button("...", "Overheard_%d" % int(row["index"]))
+		mark.focus_mode = Control.FOCUS_NONE
+		var box := UiKit.style(Color(1, 1, 1, 0.92), Color(UiKit.INK, 0.8), 0)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(9)
+		box.content_margin_left = 7
+		box.content_margin_right = 7
+		box.content_margin_top = 0
+		box.content_margin_bottom = 2
+		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			mark.add_theme_stylebox_override(state, box)
+		mark.add_theme_font_override("font", UiKit.bold_font())
+		mark.add_theme_font_size_override("font_size", 13)
+		mark.add_theme_color_override("font_color", UiKit.INK)
+		mark.add_theme_color_override("font_hover_color", UiKit.INK)
+		mark.tooltip_text = "Listen in" if not row["read"] else "Read again"
+		mark.modulate.a = 0.55 if row["read"] else 1.0
+		mark.position = Vector2(centre.x - 14.0, centre.y - 31.0 * S)
+		var day := int(row["day"])
+		var index := int(row["index"])
+		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
+		_bubbles.add_child(mark)
 
 
 func _bubble(party: Dictionary, can_stamp: bool) -> Control:

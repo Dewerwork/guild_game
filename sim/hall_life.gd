@@ -68,6 +68,31 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	return {"tables": tables, "standing": seating["standing"], "exchanges": exchanges}
 
 
+## Which of the day's exchanges the clerk could overhear: notable ones first,
+## then pairs with an exchange written for them, then the rest, each group
+## in roster order; up to limit. Returns their indexes.
+static func audible(exchanges: Array[Dictionary], bank: ExchangeBank, roster: Array, limit: int) -> Array[int]:
+	var ranked: Array[int] = []
+	var place := func(id: Variant) -> int:
+		var at := roster.find(str(id))
+		return at if at >= 0 else roster.size()
+	for tier: int in range(3):
+		var group: Array[int] = []
+		for i: int in range(exchanges.size()):
+			var exchange := exchanges[i]
+			var own := 0 if bool(exchange["notable"]) else (1 if bank.has_written(str(exchange["a"]), str(exchange["b"])) else 2)
+			if own == tier:
+				group.append(i)
+		group.sort_custom(func(x: int, y: int) -> bool:
+			var ax: int = place.call(exchanges[x]["a"])
+			var ay: int = place.call(exchanges[y]["a"])
+			if ax != ay:
+				return ax < ay
+			return place.call(exchanges[x]["b"]) < place.call(exchanges[y]["b"]))
+		ranked.append_array(group)
+	return ranked.slice(0, limit)
+
+
 ## Who sits where. People choose in order of sociability, highest first,
 ## each taking the table whose sitters they like best on average, if that is
 ## at least hall.join_at and nobody there is someone they hold a grudge
@@ -101,19 +126,23 @@ static func seat(sim: Simulation, people: Array[Adventurer], avoid: Dictionary =
 			if sitters.size() >= size:
 				continue
 			var barred := false
+			var patched := false
 			var total := 0.0
 			for sitter_id: Variant in sitters:
 				var kind := sim.relations.kind_of(person.id, str(sitter_id))
 				if kind == "grudge" or kind == "feud" or _liking(person, str(sitter_id)) <= grudge_at \
 						or (avoid.get(person.id, []) as Array).has(sitter_id) or (avoid.get(sitter_id, []) as Array).has(person.id):
 					barred = true
+				# The clerk patched things up between them: they sit together today.
+				if reconciled(sim, person.id, str(sitter_id)):
+					patched = true
 				total += float(_liking(person, str(sitter_id)))
-			if barred:
+			if barred and not patched:
 				continue
 			# An empty table is the last resort: any company they would join
 			# (hall.join_at or better) comes first.
 			var score := total / float(sitters.size()) if not sitters.is_empty() else join_at - 1.0
-			if not partner.is_empty() and sitters.has(partner):
+			if (not partner.is_empty() and sitters.has(partner)) or patched:
 				score = 1.0e6
 			if not sitters.is_empty() and score < join_at:
 				continue
@@ -125,6 +154,20 @@ static func seat(sim: Simulation, people: Array[Adventurer], avoid: Dictionary =
 		else:
 			(tables[chosen] as Array).append(person.id)
 	return {"tables": tables, "standing": standing}
+
+
+## Whether a pair the clerk has been patching up will share a table today:
+## this one has agreed to, and so has the other, unless the other holds
+## nothing against them (a grudge is the holder's to let go). What each
+## agreed to is on the pair as "patched": {id: last day it holds}.
+static func reconciled(sim: Simulation, person_id: String, other_id: String) -> bool:
+	var pair := sim.relations.pair_of(person_id, other_id)
+	var patched: Dictionary = pair.get("patched", {})
+	if int(patched.get(person_id, 0)) < sim.calendar.day:
+		return false
+	var kind := str(pair.get("kind", "none"))
+	var other_holds := kind == "feud" or (kind == "grudge" and str(pair.get("who", "")) == other_id)
+	return not other_holds or int(patched.get(other_id, 0)) >= sim.calendar.day
 
 
 ## While a pair are in a feud, everyone in town who likes one side

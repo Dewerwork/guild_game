@@ -45,11 +45,12 @@ const TYPES := {
 	"relation_changed": ["party"],
 	"hall_exchange": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil",
 		"rival", "courter", "sitter", "saw"],
+	"mediated": ["asked", "about", "mediated"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
-	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_test", "heard", "pressed_them",
+	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_test", "heard", "pressed_them", "mediated",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]
@@ -72,6 +73,7 @@ const OTHER_PART := {
 	"hall_exchange": {"banterer": "banterer", "talker": "talker", "teaser": "teased", "teased": "teaser", "arguer": "arguer",
 		"comforter": "comforted", "comforted": "comforter", "mentor": "pupil", "pupil": "mentor", "rival": "rival",
 		"courter": "courter", "sitter": "sitter"},
+	"mediated": {"asked": "about", "about": "asked"},
 }
 
 var events: Array[Dictionary] = []

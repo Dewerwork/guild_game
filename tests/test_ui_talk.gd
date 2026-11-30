@@ -129,3 +129,26 @@ func test_f3_shows_the_open_files_memories_and_why_each_line_was_chosen() -> voi
 	var text := (main.debug_overlay.find_child("DebugText", true, false) as Label).text
 	for words: String in ["OPEN FILE: Adventurer a1", "MEMORIES", "quest_returned as member", "LINES CHOSEN", "answer/keeping"]:
 		assert_string_contains(text, words)
+
+
+func test_a_bubble_over_a_table_opens_what_was_overheard() -> void:
+	var sim := H.quiet_sim({}, [
+		H.adventurer("a", "Fighter", "D", {"temperament": {"sociability": 60}, "chemistry": {"b": -0.5, "c": 2}}),
+		H.adventurer("b", "Cleric", "D", {"temperament": {"sociability": 60}, "chemistry": {"a": -0.5, "c": 2}}),
+		H.adventurer("c", "Rogue", "D", {"temperament": {"sociability": 55}, "chemistry": {"a": 2, "b": 2}}),
+	])
+	sim.end_day()
+	main.use_simulation(sim)
+	main.refresh()
+	var audible: Array = sim.view()["overheard"]
+	assert_false(audible.is_empty())
+	var index := int(audible[0]["index"])
+	_press("Overheard_%d" % index, main.hall)
+	assert_true(main.overheard_dialog.visible, "the note opens")
+	assert_true(main.overheard_dialog.chat.line_texts().size() >= 1)
+	assert_not_null(_find("Line_0", main.overheard_dialog.chat), "each line can be recalled")
+	main.overheard_dialog.chat.request_recall(0)
+	assert_true(main.overheard_dialog.chat.is_recall_open())
+	_press("CloseOverheard", main.overheard_dialog)
+	assert_false(main.overheard_dialog.visible)
+	assert_true(sim.view()["overheard"][0]["read"])

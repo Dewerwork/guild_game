@@ -17,7 +17,7 @@ const CAMPAIGN_OVER := "The campaign is over."
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
-	"mark_missing", "mark_dead", "end_day", "talk", "choose", "ask", "set_notes",
+	"mark_missing", "mark_dead", "end_day", "talk", "choose", "ask", "overhear", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
 	"pick_loot", "haggle_strike", "end_debrief", "set_bill",
@@ -81,6 +81,15 @@ var relations := Relations.new()
 var hall_tables: Array = []
 var hall_standing: Array = []
 var hall_exchanges: Array[Dictionary] = []
+## What two people say when overheard. See ExchangeBank.
+var exchange_bank: ExchangeBank
+## Exchanges the clerk has read, by overheard_key(): {"day", "index", "a", "b",
+## "interaction", "lines", "event", "exchange_id"}. They stay readable.
+var overheard: Dictionary = {}
+## Exchange id -> the day the clerk last read it, for the 7-day rule.
+var heard_exchanges: Dictionary = {}
+## "asker>other" -> the day the clerk last asked them to patch things up.
+var mediated_on: Dictionary = {}
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -107,6 +116,7 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	calendar = Calendar.new(tuning)
 	money = Money.new(tuning)
 	line_bank = LineBank.new(data)
+	exchange_bank = ExchangeBank.new(data)
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
 	for adventurer: Adventurer in adventurers:
@@ -939,18 +949,63 @@ func ask(key: String, topic_id: String, approach: String) -> Dictionary:
 	return _done({"conversation": conversation_view(key)})
 
 
-## What the clerk knows that bears on a line said in a conversation: earlier
-## conversations, the debrief, what is on file, newest first. A read, like
-## view(): nothing changes and it is not recorded. Never anything the clerk
-## does not hold. Returns {"ok", "entries": [{"day", "how", "from", "words"}]}.
+## Listens in on two people at a table: one of today's audible exchanges,
+## by its index in view()["overheard"]. Free, and not stamped; recorded so a
+## replay reads the same words. What the clerk did not listen to is gone by
+## nightfall. Returns the exchange as a conversation view, which stays
+## readable afterwards by its key.
+func overhear(day: int, index: int) -> Dictionary:
+	_record("overhear", [day, index])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if day != calendar.day or index < 0 or index >= hall_exchanges.size() or not bool(hall_exchanges[index].get("audible", false)):
+		return _refuse("There is nothing to overhear there now.")
+	var key := overheard_key(day, index)
+	var exchange := hall_exchanges[index]
+	if not overheard.has(key):
+		var lines: Array = exchange.get("lines", [])
+		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
+			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
+			"exchange_id": str(exchange.get("exchange_id", ""))}
+		if not str(exchange.get("exchange_id", "")).is_empty():
+			heard_exchanges[str(exchange["exchange_id"])] = day
+		var words := PackedStringArray()
+		for line: Dictionary in lines:
+			if not str(line.get("text", "")).is_empty():
+				words.append("%s: %s" % [line["name"], line["text"]])
+		knowledge.add_overheard(day, key, [exchange["a"], exchange["b"]],
+			" ".join(words) if not words.is_empty() else "They sat together without saying much.", int(exchange.get("event", 0)))
+		exchange["read"] = true
+	return _done({"conversation": conversation_view(key)})
+
+
+static func overheard_key(day: int, index: int) -> String:
+	return "overheard:%d:%d" % [day, index]
+
+
+## What the clerk knows that bears on a line said in a conversation, or
+## overheard: earlier conversations, the debrief, what is on file, newest
+## first. A read, like view(): nothing changes and it is not recorded. Never
+## anything the clerk does not hold. Returns {"ok", "entries": [{"day", "how", "from", "words"}]}.
 func recall(key: String, line_index: int) -> Dictionary:
-	var conversation: Conversation = conversations.get(key)
-	if conversation == null or line_index < 0 or line_index >= conversation.transcript.size():
-		return _refuse("There is no such line.")
-	var refs: Dictionary = conversation.transcript[line_index].get("refs", {})
+	var refs: Dictionary = {}
+	if key.begins_with("overheard:"):
+		var record: Dictionary = overheard.get(key, {})
+		if record.is_empty() or line_index < 0 or line_index >= (record["lines"] as Array).size():
+			return _refuse("There is no such line.")
+		refs = {"people": [record["a"], record["b"]]}
+		if int(record["event"]) > 0:
+			refs["events"] = [int(record["event"])]
+	else:
+		var conversation: Conversation = conversations.get(key)
+		if conversation == null or line_index < 0 or line_index >= conversation.transcript.size():
+			return _refuse("There is no such line.")
+		refs = conversation.transcript[line_index].get("refs", {})
 	var names := _name_map()
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in knowledge.bearing_on(refs, key, line_index):
+		if key.begins_with("overheard:") and entry["conversation"] == key:
+			continue
 		out.append({
 			"day": int(entry["day"]),
 			"how": str(entry["how"]),
@@ -1474,6 +1529,7 @@ func view() -> Dictionary:
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
 		"hall_groups": hall_tables.duplicate(true),
+		"overheard": _audible_view(),
 		"desk": desk,
 		"applicants": applicant_rows,
 		"requests": request_rows,
@@ -1633,6 +1689,8 @@ func sign_up_form_view(applicant: Adventurer) -> Dictionary:
 ## What a conversation shows: who said what, and what the player may say
 ## next. Holds no patience number. Empty if there is no such conversation.
 func conversation_view(key: String) -> Dictionary:
+	if key.begins_with("overheard:"):
+		return _overheard_view(key)
 	var conversation: Conversation = conversations.get(key)
 	if conversation == null:
 		return {}
@@ -1800,6 +1858,34 @@ func _add_told(out: Dictionary, quest: Quest) -> void:
 				hazard_labels.append(data.tag_label(hazard))
 		out["hidden_hazards"] = hazard_labels
 		out["hazards_reported"] = quest.hazards_reported
+
+
+## An exchange the clerk has read, as a conversation: both speak, the clerk
+## says nothing, and each line can be recalled.
+func _overheard_view(key: String) -> Dictionary:
+	var record: Dictionary = overheard.get(key, {})
+	if record.is_empty():
+		return {}
+	var transcript: Array[Dictionary] = []
+	var lines: Array = record["lines"]
+	for i: int in range(lines.size()):
+		var line: Dictionary = lines[i]
+		var shown := {"speaker": str(line.get("speaker", "a")), "name": str(line.get("name", "")), "text": str(line.get("text", "")),
+			"index": i, "can_recall": true}
+		if not str(line.get("aside", "")).is_empty():
+			shown["aside"] = str(line["aside"])
+		transcript.append(shown)
+	var names := _name_map()
+	return {
+		"key": key,
+		"player": "clerk",
+		"transcript": transcript,
+		"choices": [],
+		"ended": true,
+		"end_reason": "overheard",
+		"mood": "",
+		"heading": "Overheard: %s and %s" % [names.get(record["a"], record["a"]), names.get(record["b"], record["b"])],
+	}
 
 
 ## A client waiting at the front desk. Until they have been seen, only who they are.
@@ -2163,6 +2249,9 @@ func snapshot() -> Dictionary:
 		"knowledge": knowledge.snapshot(),
 		"relations": relations.snapshot(),
 		"hall": {"tables": hall_tables.duplicate(true), "standing": hall_standing.duplicate(), "exchanges": hall_exchanges.duplicate(true)},
+		"overheard": overheard.duplicate(true),
+		"heard_exchanges": heard_exchanges.duplicate(),
+		"mediated_on": mediated_on.duplicate(),
 	}
 
 
@@ -3076,7 +3165,8 @@ func known_people_of(adventurer_id: String) -> Array[String]:
 		var found: Array = []
 		if entry["how"] == "heard" and entry["from"] == adventurer_id:
 			found = entry["about"]
-		elif entry["how"] == "saw" and (entry["events"] as Array).is_empty() and (entry["about"] as Array).has(adventurer_id):
+		elif (entry["how"] == "overheard" or (entry["how"] == "saw" and (entry["events"] as Array).is_empty())) \
+				and (entry["about"] as Array).has(adventurer_id):
 			found = entry["about"]
 		elif entry["how"] != "heard":
 			for event_id: Variant in entry["events"]:
@@ -3276,6 +3366,132 @@ func _hall_life() -> void:
 	for table: Array in hall_tables:
 		if table.size() >= 2:
 			knowledge.add_seen(calendar.day, "%s sat together." % _join_names(_names_of_ids(table)), table)
+	# What the clerk could overhear today, and the words of it, chosen now so
+	# the note shows what the hall decided.
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
+	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
+	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
+		var exchange := hall_exchanges[index]
+		var a := find_adventurer(str(exchange["a"]))
+		var b := find_adventurer(str(exchange["b"]))
+		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard_exchanges,
+			calendar.day, tuning.get_int("talk.repeat_days"), picker)
+		exchange["audible"] = true
+		exchange["read"] = false
+		exchange["exchange_id"] = str(picked["exchange"]["id"]) if picked.has("exchange") else ""
+		exchange["lines"] = exchange_bank.fill(picked["exchange"], a, b, picker) if picked.has("exchange") else []
+
+
+## What is true of a pair, for choosing what they say to each other.
+func _exchange_facts(a: Adventurer, b: Adventurer) -> Dictionary:
+	var pair := relations.pair_of(a.id, b.id)
+	var ab := _liking_for(a, b.id)
+	var ba := _liking_for(b, a.id)
+	return {
+		"liking_ab": ab, "liking_ba": ba, "liking_min": mini(ab, ba),
+		"kind": str(pair.get("kind", "none")), "romance": str(pair.get("romance", "")),
+		"compatibility": int(pair.get("compatibility", 50)), "feud": str(pair.get("kind", "")) == "feud", "grieving": false,
+		"morale_band": Reactions.morale_band(a.morale, tuning), "condition": a.condition_name().to_lower().replace(" ", "_"),
+	}
+
+
+## Fallings-out the clerk knows of for this person, as ids: an overheard
+## argument, or someone they named as not to go out with. One the clerk
+## has already seen patched up is left out. Built from the clerk's knowledge only.
+func known_fallings_out(adventurer_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var settled := {}
+	for entry: Dictionary in knowledge.entries:
+		var others: Array = []
+		for event_id: Variant in entry["events"]:
+			var event := events.find(int(event_id))
+			var facts: Dictionary = event.get("facts", {})
+			if event.get("type", "") == "hall_exchange" and str(facts.get("interaction", "")) == "argument" \
+					and entry["how"] == "overheard" and (entry["about"] as Array).has(adventurer_id):
+				others = entry["about"]
+			if event.get("type", "") == "mediated" and bool(facts.get("worked", false)) \
+					and (event["people"] as Dictionary).get(adventurer_id, "") == "asked":
+				settled[str(facts.get("with", ""))] = true
+		if entry["how"] == "heard" and entry["from"] == adventurer_id:
+			others = entry.get("falling_out", [])
+		for other_id: Variant in others:
+			var other := find_adventurer(str(other_id))
+			if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
+				out.append(other.id)
+	return out.filter(func(id: String) -> bool: return not settled.has(id))
+
+
+## The clerk asks someone to make it up with another. It works on a roll of
+## mediate.base_percent, plus trust in the clerk above 50 over 2, plus
+## empathy above 50 over 4, less how far their liking sits below the grudge
+## line, with the approach's own adjustment. If it works their liking rises
+## by mediate.liking and they sit with the other next morning, once every
+## side that holds something has let it go; if not, trust in the clerk falls. Either way it is a mediated event. Returns {"worked", "percent"}.
+func mediate(adventurer: Adventurer, other: Adventurer, approach: String, roll: int) -> Dictionary:
+	mediated_on[Relations.direction_key(adventurer.id, other.id)] = calendar.day
+	var percent := tuning.get_int("mediate.base_percent")
+	percent += maxi(0, adventurer.trust - 50) / 2
+	percent += maxi(0, adventurer.temperament("empathy", tuning) - 50) / 4
+	percent -= maxi(0, tuning.get_int("relations.grudge_at") - _liking_for(adventurer, other.id))
+	percent += int(approach_def(approach).get("mediate", 0))
+	var worked := roll <= percent
+	if worked:
+		relations.change(adventurer, other, {"liking": tuning.get_int("mediate.liking")}, tuning)
+		var pair := relations.pair_of(adventurer.id, other.id)
+		if not pair.has("patched"):
+			pair["patched"] = {}
+		pair["patched"][adventurer.id] = calendar.day + 1
+		_update_kind(adventurer, other)
+	else:
+		_talk_bond(adventurer, "trust", tuning.get_int("mediate.failed_trust"))
+	_write_event("mediated", 2, {adventurer.id: "asked", other.id: "about", EventLog.CLERK: "mediated"},
+		{"with": other.id, "worked": worked, "percent": percent})
+	return {"worked": worked, "percent": percent}
+
+
+## The person on the roster they like best, if they like anyone at all, or null.
+func dearest_of(adventurer: Adventurer) -> Adventurer:
+	var best: Adventurer = null
+	for other: Adventurer in adventurers:
+		if other == adventurer or not other.on_roster or not other.alive or not adventurer.relations.has(other.id):
+			continue
+		if _liking_for(adventurer, other.id) > 0 and (best == null or _liking_for(adventurer, other.id) > _liking_for(adventurer, best.id)):
+			best = other
+	return best
+
+
+## Someone on the roster they would rather not go out with: a grudge they
+## hold, a feud, or someone they trust relations.distrust_at or less. The
+## one they like least, or null.
+func shunned_by(adventurer: Adventurer) -> Adventurer:
+	var worst: Adventurer = null
+	for other: Adventurer in adventurers:
+		if other == adventurer or not other.on_roster or not other.alive or not adventurer.relations.has(other.id):
+			continue
+		var pair := relations.pair_of(adventurer.id, other.id)
+		var kind := str(pair.get("kind", "none"))
+		var shuns := kind == "feud" or (kind == "grudge" and str(pair.get("who", "")) == adventurer.id) \
+			or int(adventurer.relations[other.id]["trust"]) <= tuning.get_int("relations.distrust_at")
+		if shuns and (worst == null or _liking_for(adventurer, other.id) < _liking_for(adventurer, worst.id)):
+			worst = other
+	return worst
+
+
+## The table they sit at today, or -1.
+func _unused_marker() -> void:
+	pass
+
+
+## Today's exchanges the clerk could listen in on: which table, and whether
+## they have. Never who or what: the bubble shows only where.
+func _audible_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in range(hall_exchanges.size()):
+		var exchange := hall_exchanges[i]
+		if bool(exchange.get("audible", false)):
+			out.append({"day": calendar.day, "index": i, "table": int(exchange.get("table", -1)), "read": bool(exchange.get("read", false))})
+	return out
 
 
 ## The table they sit at today, or -1.

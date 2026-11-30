@@ -18,7 +18,8 @@
           "below": 30,
           "liking": -1
         }
-      ]
+      ],
+      "mediate": 10
     },
     "businesslike": {
       "label": "Businesslike",
@@ -29,7 +30,8 @@
           "patience": -1,
           "liking": 1
         }
-      ]
+      ],
+      "mediate": 0
     },
     "pressing": {
       "label": "Pressing",
@@ -44,7 +46,8 @@
           "liking": 2
         }
       ],
-      "pressed_event": true
+      "pressed_event": true,
+      "mediate": -10
     }
   }
 }

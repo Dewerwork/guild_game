@@ -12,7 +12,7 @@ extends RefCounted
 ## "saw": the clerk was there or did it. "report": it was in a debrief
 ## report. "heard": someone said it in a conversation. "file": it is on file.
 
-const HOWS: Array[String] = ["saw", "report", "heard", "file"]
+const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard"]
 ## Events the clerk learns from a debrief report rather than being there.
 const REPORTED: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "quest_returned", "rescued"]
 ## For the file's wording: the part of whoever the event is mainly about,
@@ -24,8 +24,9 @@ const MAIN_PART := {
 	"marked_missing": "missing", "marked_dead": "marked_dead", "came_back": "came_back", "asked_for_work": "asked",
 	"kit_seen_to": "kit_owner", "pay_carried_home": "sender", "rank_tested": "tested", "left_guild": "left",
 	"story_scene": "told", "confided": "confided", "pressed_hard": "pressed", "relation_changed": "party",
+	"mediated": "asked",
 }
-const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party"}
+const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about"}
 
 var entries: Array[Dictionary] = []
 
@@ -62,8 +63,21 @@ func add_heard(day: int, from_id: String, key: String, line_index: int, words: S
 	var about: Array = []
 	for id: Variant in refs.get("people", []):
 		about.append(str(id))
+	var falling_out: Array = []
+	for id: Variant in refs.get("falling_out", []):
+		falling_out.append(str(id))
 	entries.append({"day": day, "how": "heard", "from": from_id, "events": events, "facts": facts,
-		"about": about, "conversation": key, "line": line_index, "words": words})
+		"about": about, "conversation": key, "line": line_index, "words": words, "falling_out": falling_out})
+
+
+## The clerk overheard two people at a table. key is the overheard record's
+## key; event_id is the exchange's event, or 0 for one that left no memory.
+func add_overheard(day: int, key: String, about: Array, words: String, event_id: int) -> void:
+	var ids: Array = []
+	for id: Variant in about:
+		ids.append(str(id))
+	entries.append({"day": day, "how": "overheard", "from": "", "events": [event_id] if event_id > 0 else [], "facts": [],
+		"about": ids, "conversation": key, "line": -1, "words": words})
 
 
 ## True if the clerk knows of this event.
@@ -93,7 +107,7 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 			if facts.has(str(id)):
 				shares = true
 		for id: Variant in entry["about"]:
-			if people.has(str(id)) and (entry["how"] == "heard" or (entry["events"] as Array).is_empty()):
+			if people.has(str(id)) and (entry["how"] == "heard" or entry["how"] == "overheard" or (entry["events"] as Array).is_empty()):
 				shares = true
 		if shares:
 			out.append(entry)

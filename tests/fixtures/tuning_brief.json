@@ -441,7 +441,8 @@
     "guarded_trust_at": 60,
     "pressing_trust_discount": 15,
     "dread_trust_at": 50,
-    "recent_topics_shown": 5
+    "recent_topics_shown": 5,
+    "romance_trust_at": 55
   },
   "relations": {
     "liking_per_chemistry": 10,
@@ -504,5 +505,10 @@
   "rivals": {
     "fit": 2,
     "press_on_percent": 10
+  },
+  "mediate": {
+    "base_percent": 30,
+    "liking": 20,
+    "failed_trust": -2
   }
 }

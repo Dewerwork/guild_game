@@ -377,6 +377,38 @@
           "strength": 8
         }
       }
+    },
+    "mediated": {
+      "asked": {
+        "by": "worked",
+        "true": {
+          "valence": 15,
+          "strength": 25
+        },
+        "false": {
+          "valence": -10,
+          "strength": 20
+        },
+        "default": {
+          "valence": 0,
+          "strength": 20
+        }
+      },
+      "about": {
+        "by": "worked",
+        "true": {
+          "valence": 10,
+          "strength": 20
+        },
+        "false": {
+          "valence": 0,
+          "strength": 10
+        },
+        "default": {
+          "valence": 0,
+          "strength": 10
+        }
+      }
     }
   },
   "temperament": [

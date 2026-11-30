@@ -29,9 +29,9 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 12. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
-| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 and 2 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, and the day in the hall: who sits with whom and what passes between them |
+| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 to 3 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, and talking about people: what they are to each other, whom they would go out with and whom not, and the clerk patching things up |
 
-476 tests pass headless.
+487 tests pass headless.
 
 ## What you need
 
@@ -106,7 +106,7 @@ is the desk itself, with your paperwork on it.
 | --- | --- | --- |
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click a "..." to **listen in**: the exchange opens as a short note, and clicking a line recalls what you know about it. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
 | Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
@@ -382,6 +382,7 @@ script again. No code needs changing.
 | `compatibility` | How well suited a pair are: the divisor on each trait gap, what shared tastes add and their caps, the empathy divisor, and the free years of life-stage gap and the cost per year beyond |
 | `romance` | The age that counts as adult, each people's years in human years, how fast attraction grows at a shared table and fades apart |
 | `hall` | The day in the hall: tables and seats, the liking at which someone will join a table and the sociability below which they stand alone, the most hall life can move a pair's value in a day, how many exchanges can be overheard, how many days "keeps company with" looks back, and how often rivalry turns into an argument |
+| `mediate` | Patching things up: the base chance, what it adds to their liking when it works, and the trust in the clerk it costs when it does not |
 | `feud` | The liking at which someone takes a side in a feud, and what a side-taker loses for the other side each day |
 | `mentor` | The extra experience a pupil gains on a quest with their mentor |
 | `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
@@ -401,7 +402,7 @@ script again. No code needs changing.
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories, who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
-| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact or a dread needs, and what pressing takes off; how many quests and people show before "Others..." |
+| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off; how many quests and people show before "Others..." |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -428,6 +429,7 @@ The other data files hold content:
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
+| `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
@@ -462,6 +464,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    pair are to each other
   hall_life.gd     The day in the hall: who sits with whom, what passes between them, and
                    the sides people take in a feud
+  exchange_bank.gd What two people say when overheard: choosing an exchange, and filling it
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
   work_request.gd  Someone asking for work at the desk
@@ -503,6 +506,7 @@ ui/              The screen, all built in code. Panels only read sim.view().
   notice_dialog.gd The dispatch form (with kit), debrief (a talk beside its sheet), adventurer file
                    (with its chat and any request), and summaries, back-from-the-dead
                    and departure notices
+  overheard_dialog.gd  The note that opens on an overheard exchange
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
                    The bill of sale, the armoury ledger, and the search order
   stamp_mark.gd    The stamp that lands on stamped paperwork
@@ -1123,7 +1127,7 @@ build changed one:
   changed what the pair are to each other is remembered as a `hall_exchange`
   event: by both, and by the others at the table as something seen.
   Arguments are size 2, the rest size 1. The clerk learns of none of them
-  from the event itself (overhearing comes next).
+  from the event itself, only by overhearing.
 - Sides in a feud are taken each morning before seating, the first morning
   included: everyone in town who likes one side `feud.side_at` or more and
   the other less loses `feud.side_liking_per_day` toward the other side and
@@ -1140,6 +1144,65 @@ build changed one:
   names the two or three people seen with them most over the last
   `hall.company_days` days, in words. Anyone seen sitting with them is a
   person the clerk can ask them about.
+
+**Overheard talk (conversation system, stage 2)**
+
+- Up to `hall.overheard_per_day` of the day's exchanges are audible: notable
+  ones first, then pairs with an exchange written for them, then the rest,
+  each group in roster order. A "..." shows over each such table all day.
+  The bubble gives away only the table; who spoke and what they said are
+  known only once read.
+- Listening in is free and not stamped, but it is recorded, so a replay
+  reads the same words. Reading an exchange writes it into the clerk's
+  knowledge as `overheard`, with both people, the words and the exchange's
+  event if it wrote one. Both become topics in each other's chats, and
+  recall works on each line. The note can be read again later by its key.
+- What is said is chosen when the hall decides the day, from the truth:
+  the same interaction and the pair's real feelings. The exchange bank
+  (`sim/exchange_bank.gd`) picks like the line bank: the most specific
+  exchange wins, one written for the pair scores two over a generic one,
+  nothing the clerk has read repeats within `talk.repeat_days`, and the
+  generator is seeded from the campaign's seed and the day. An exchange's
+  conditions: `liking_both_at_least`, `liking_both_below`, `liking_at_most`
+  (a toward b), `kind`, `romance`, `compatibility_at_least`, `feud`,
+  `grieving`, `morale_band` and `condition` (a's). Lines are by `a` or `b`,
+  with `text` and or an `aside` in brackets; `{a}` and `{b}` fill with short
+  names. Teasing, comfort and mentoring cast `a` as the teaser, comforter or
+  mentor. Every interaction must have a generic exchange for each liking
+  band (warm, 60 or more both ways; cool, 20 to 59; cold, below 20), checked
+  at load.
+- Exchanges the clerk does not open are gone at the end of the day.
+
+**Talking about people (conversation system, stage 2)**
+
+- People on offer in a chat widen to anyone the clerk has seen them sit
+  with or overheard them with.
+- Asked about someone they are anything to (a kind other than none, or a
+  romance), the answer gains a part, `person.relation`, before the shared
+  memory, with conditions `kind`, `romance`, `holds_grudge`, `feud`,
+  `mentor_of`, `pupil_of` and `kin`. Talk of a romance is for a clerk they
+  trust `talk.romance_trust_at` or more; below that they deflect, in voice
+  (`romance_guarded`).
+- Asked about work, after seek, avoid and dread they name whom they would
+  go out with (`work.with`: the person on the roster they like best, if
+  they like anyone at all) and, with trust of `talk.dread_trust_at` or
+  more, whom they would rather not (`work.not_with`: a feud, a grudge they
+  hold, or someone they trust `relations.distrust_at` or less; the one they
+  like least). Naming someone this way tells the clerk of a falling-out.
+- When the clerk knows of a falling-out (an overheard argument, or someone
+  they named), the People heading offers "Patch it up with {person}", asked
+  like any topic, once a day per pair. It works on a roll of
+  `mediate.base_percent`, plus their trust in the clerk above 50 over 2,
+  plus their empathy above 50 over 4, less how far their liking sits below
+  `relations.grudge_at`, with the approach's own `mediate` adjustment from
+  `data/talk/approaches.json` (warm +10, businesslike 0, pressing -10). The
+  roll comes from the chat's own generator. If it works their liking rises
+  by `mediate.liking` and they sit with the other next morning, once every
+  side that holds something has let it go (a grudge is its holder's to let
+  go; a feud needs both). If it fails, their trust in the clerk falls by
+  `mediate.failed_trust`. Either way it writes a `mediated` event the clerk
+  knows, and the answer, `mediate`, says how it went (`worked`). A
+  falling-out the clerk has seen patched from that side is offered no more.
 
 **Talking in the hall (conversation system, stage 1)**
 
@@ -1261,7 +1324,8 @@ them) and in each sheet's `lines` (theirs alone):
   `excuse`, `goodbye`, `not_today`, or `aside`.
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
-  `work.dread`, `work.open`, `quest`, `quest.incident`, `person`, `person.shared`.
+  `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
+  `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`.
 - `approach` limits a line to some approaches; leave it out for all.
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
@@ -1269,7 +1333,9 @@ them) and in each sheet's `lines` (theirs alone):
   `clerk_posted_below_true`. About someone: `person`, `feeling_at_least`,
   `feeling_at_most`. About themselves: `morale_band`, `condition`,
   `trust_at_least`, `liking_at_least`, `patience_band`. About a fact:
-  `fact_kind`, `told_before`.
+  `fact_kind`, `told_before`. About what they are to the person asked about:
+  `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
+  `romance_guarded`; about patching things up: `worked`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`.
 - `aside` is shown in brackets after the line. Never italics: those are kept

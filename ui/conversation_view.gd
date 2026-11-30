@@ -313,6 +313,7 @@ func _line(line: Dictionary, player: String, fade: bool) -> Control:
 		column.add_child(who)
 		var said := UiKit.wrapped(str(line["text"]), UiKit.INK)
 		said.name = "LineText"
+		said.visible = not str(line["text"]).is_empty()
 		column.add_child(said)
 		if not str(line.get("aside", "")).is_empty():
 			var aside := UiKit.wrapped(str(line["aside"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE)

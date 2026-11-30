@@ -24,7 +24,8 @@
     "confided": "{people} told you something private.",
     "pressed_hard": "Pressed {people} harder than they liked.",
     "relation_changed": "{people} and {other}: something changed between them.",
-    "hall_exchange": "{people} had a word in the hall."
+    "hall_exchange": "{people} had a word in the hall.",
+    "mediated": "Asked {people} to make it up with {other}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -1727,6 +1728,416 @@
       ],
       "text": [
         "{person} and I have sat together often enough to know each other."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.friends.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "friends"
+        }
+      ],
+      "text": [
+        "{person}? We're friends, I'd say.",
+        "I get on with {person}. Better than most."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.close_friends.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "close_friends"
+        }
+      ],
+      "text": [
+        "{person}'s about the best friend I've got in this hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.grudge.held.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "grudge"
+        },
+        {
+          "holds_grudge": true
+        }
+      ],
+      "text": [
+        "I've not forgiven {person}, and I don't mean to."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.grudge.against.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "grudge"
+        },
+        {
+          "holds_grudge": false
+        }
+      ],
+      "text": [
+        "{person} has something against me. I couldn't tell you what."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.feud.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "feud"
+        }
+      ],
+      "text": [
+        "{person} and I are past talking. Ask anyone."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.rivals.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "rivals"
+        }
+      ],
+      "text": [
+        "{person} and I keep each other sharp. Don't tell them I said that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.mentor.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "mentor"
+        },
+        {
+          "mentor_of": true
+        }
+      ],
+      "text": [
+        "I'm showing {person} the ropes. They're coming on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.pupil.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "mentor"
+        },
+        {
+          "pupil_of": true
+        }
+      ],
+      "text": [
+        "{person}'s teaching me more than I let on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.kin.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "kin"
+        }
+      ],
+      "text": [
+        "{person}'s family. That's all there is to say."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.like_kin.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "like_kin"
+        }
+      ],
+      "text": [
+        "{person}'s as good as family to me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.courting.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "courting"
+        }
+      ],
+      "text": [
+        "{person} and I have been walking out. Keep it to yourself."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.couple.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "couple"
+        }
+      ],
+      "text": [
+        "{person} and I are together. I thought you knew."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.married.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "married"
+        }
+      ],
+      "text": [
+        "{person} and I are married. You were at the wedding, near enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.relation.guarded.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance_guarded": true
+        }
+      ],
+      "text": [
+        "We get on.",
+        "{person}'s all right. Why do you ask?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.with.1",
+      "kind": "answer",
+      "topic": "work.with",
+      "text": [
+        "If you're asking, I'd go anywhere with {person}.",
+        "Put me with {person}, if you can."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.not_with.1",
+      "kind": "answer",
+      "topic": "work.not_with",
+      "text": [
+        "Not with {person}. I'll take the job, but not with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.not_with.2",
+      "kind": "answer",
+      "topic": "work.not_with",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "Since you ask: anyone but {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.mediate.worked.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "Fine. For you. I'll give {person} the time of day.",
+        "All right. I'll sit with {person} tomorrow and see how it goes."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.mediate.failed.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "No. Not yet. Don't ask me again today.",
+        "You don't know what {person} said. Leave it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.mediate.failed.pressed.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "Ordering me won't do it. Not with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.asked.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I did as you asked and spoke to {person}. It helped, I think."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.asked.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You asked me to make it up with {person}. I tried. It didn't take."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.about.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} came and made peace. I think you had a hand in that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You had me talking to {person} again. I'm glad of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That business with {person}. I'd sooner you'd stayed out of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.mediated.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "About {person}. I'm thinking it over."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.mediated.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "mediated"
+        }
+      ],
+      "text": [
+        "You'll remember you had a word with me about {person}."
       ],
       "draft": true
     }
