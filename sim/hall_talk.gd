@@ -88,6 +88,18 @@ func topic_choices() -> Array[Dictionary]:
 	for i: int in range(person_ids.size()):
 		out.append({"id": "person:" + person_ids[i], "text": str(person_def.get("label", "{person}")).replace("{person}", sim.find_adventurer(person_ids[i]).name),
 			"heading": str(person_def.get("heading", "")), "topic": true, "more": i >= shown})
+	# A falling-out the clerk knows of can be patched up, once a day per pair.
+	var patch_def: Dictionary = topics.get("patch", {})
+	for other_id: String in sim.known_fallings_out(adventurer.id):
+		if int(sim.mediated_on.get(Relations.direction_key(adventurer.id, other_id), -1)) == sim.calendar.day:
+			continue
+		out.append({"id": "patch:" + other_id, "text": str(patch_def.get("label", "Patch it up with {person}")).replace("{person}", short_name(sim.find_adventurer(other_id).name)),
+			"heading": str(patch_def.get("heading", "People")), "topic": true, "more": false})
+	# Promises the clerk could make, from what the clerk knows (Simulation.promise_offers).
+	var promise_def: Dictionary = topics.get("promise", {})
+	for offer: Dictionary in sim.promise_offers(adventurer):
+		out.append({"id": "promise:%s:%s" % [offer["kind"], offer["arg"]], "text": str(offer["label"]),
+			"heading": str(promise_def.get("heading", "Promises")), "topic": true, "more": false})
 	return out
 
 
@@ -98,9 +110,11 @@ func clerk_line(topic_id: String, approach: String) -> String:
 	var lines: Array = (def.get("ask", {}) as Dictionary).get(approach, [])
 	var text := str(def.get("label", topic_id)) if lines.is_empty() else str(lines[conversation.rng.randi_range(0, lines.size() - 1)])
 	var subject := topic_id.get_slice(":", 1)
+	if topic == "promise":
+		return sim.promise_clerk_words(adventurer, subject, topic_id.get_slice(":", 2))
 	if topic == "quest":
 		text = text.replace("{quest}", sim.quest_title(subject))
-	elif topic == "person" and sim.find_adventurer(subject) != null:
+	elif (topic == "person" or topic == "patch") and sim.find_adventurer(subject) != null:
 		text = text.replace("{person}", short_name(sim.find_adventurer(subject).name))
 	return text
 
@@ -125,6 +139,10 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _quest(subject, approach)
 		"person":
 			out = _person(subject, approach)
+		"patch":
+			out = _patch(subject, approach)
+		"promise":
+			out = _promise(subject, topic_id.get_slice(":", 2), approach)
 	var said: Array[Dictionary] = []
 	for line: Dictionary in out:
 		if not line.is_empty():
@@ -253,7 +271,61 @@ func _work(approach: String) -> Array[Dictionary]:
 		var avoid_facts := _self_facts()
 		avoid_facts["tags"] = adventurer.avoids.duplicate()
 		out.append(_line("answer", "work.avoid", approach, avoid_facts, {"tag": _tag_words(adventurer.avoids[0])}, {}))
+	# Whom they would go out with: the one they like best on the roster.
+	var dearest := sim.dearest_of(adventurer)
+	if dearest != null:
+		var with_facts := _self_facts()
+		with_facts["person"] = dearest.id
+		with_facts["feeling"] = sim.feeling_toward(adventurer, dearest)
+		out.append(_line("answer", "work.with", approach, with_facts, {"person": short_name(dearest.name)}, {"people": [dearest.id]}))
+	# And whom they would rather not: a grudge, a feud, or someone they
+	# distrust, said only to a clerk they trust enough.
+	if adventurer.trust >= sim.tuning.get_int("talk.dread_trust_at"):
+		var shunned := sim.shunned_by(adventurer)
+		if shunned != null:
+			var not_facts := _self_facts()
+			not_facts["person"] = shunned.id
+			not_facts["feeling"] = sim.feeling_toward(adventurer, shunned)
+			out.append(_line("answer", "work.not_with", approach, not_facts, {"person": short_name(shunned.name)},
+				{"people": [shunned.id], "falling_out": [shunned.id]}))
 	return out
+
+
+## The clerk makes them a promise. The simulation writes it; they say what
+## they make of it.
+func _promise(kind: String, arg: String, approach: String) -> Array[Dictionary]:
+	var made := sim.make_promise(adventurer, kind, arg)
+	if made.is_empty():
+		var none: Array[Dictionary] = []
+		return none
+	var other := sim.find_adventurer(str(made["person"]))
+	var facts := _self_facts()
+	facts["promise_kind"] = kind
+	if other != null:
+		facts["person"] = other.id
+		facts["feeling"] = sim.feeling_toward(adventurer, other)
+	var values := {"until": str(made["until"]), "tag": sim.data.tag_label(str(made["tag"])).to_lower() if sim.data.tags.has(str(made["tag"])) else ""}
+	if other != null:
+		values["person"] = short_name(other.name)
+	var refs := {"events": [int(made["event"])]}
+	if other != null:
+		refs["people"] = [other.id]
+	return _one(_line("answer", "promise", approach, facts, values, refs))
+
+
+## The clerk asks them to make it up with someone. The simulation rolls it,
+## with the chat's own generator, and they say how it went.
+func _patch(other_id: String, approach: String) -> Array[Dictionary]:
+	var other := sim.find_adventurer(other_id)
+	if other == null:
+		var none: Array[Dictionary] = []
+		return none
+	var result := sim.mediate(adventurer, other, approach, conversation.rng.randi_range(1, 100))
+	var facts := _self_facts()
+	facts["person"] = other_id
+	facts["feeling"] = sim.feeling_toward(adventurer, other)
+	facts["worked"] = bool(result["worked"])
+	return _one(_line("answer", "mediate", approach, facts, {"person": short_name(other.name)}, {"people": [other_id]}))
 
 
 func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
@@ -295,6 +367,30 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 	facts["person"] = person_id
 	facts["feeling"] = sim.feeling_toward(adventurer, other)
 	var out := _one(_line("answer", "person", approach, facts, {"person": short_name(other.name)}, {"people": [person_id]}))
+	# What they are to each other, when they are anything. Talk of a romance is
+	# for a clerk they trust; below that they deflect.
+	var pair := sim.relations.pair_of(adventurer.id, person_id)
+	var kind := str(pair.get("kind", "none"))
+	var romance := str(pair.get("romance", ""))
+	if kind != "none" or not romance.is_empty():
+		var about := _self_facts()
+		about["person"] = person_id
+		about["feeling"] = facts["feeling"]
+		about["kind"] = kind
+		about["holds_grudge"] = kind == "grudge" and str(pair.get("who", "")) == adventurer.id
+		about["feud"] = kind == "feud"
+		about["mentor_of"] = kind == "mentor" and str(pair.get("who", "")) == adventurer.id
+		about["pupil_of"] = kind == "mentor" and str(pair.get("who", "")) != adventurer.id
+		about["kin"] = kind == "kin" or kind == "like_kin"
+		var refs := {"people": [person_id]}
+		if not romance.is_empty():
+			if adventurer.trust >= sim.tuning.get_int("talk.romance_trust_at"):
+				about["romance"] = romance
+				# Told, the romance is something the clerk knows (promise_offers reads it).
+				refs["facts"] = ["romance:" + Chemistry.pair_key(adventurer.id, person_id)]
+			else:
+				about["romance_guarded"] = true
+		out.append(_line("answer", "person.relation", approach, about, {"person": short_name(other.name)}, refs))
 	var shared: Dictionary = {}
 	for memory: Dictionary in adventurer.memories:
 		var event := sim.events.find(int(memory["event"]))

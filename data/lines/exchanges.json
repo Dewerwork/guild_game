@@ -1,0 +1,2583 @@
+{
+  "about": "What two people say when the clerk overhears them. a is the one who acts (the teaser, the comforter, the mentor), b the other. {a} and {b} are their names. Written exchanges for a pair live on the sheets, under exchanges, with people naming the two.",
+  "exchanges": [
+    {
+      "id": "generic.banter.warm",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Two coppers says {b} can't go an hour without mentioning the last job."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'd take that bet, but I'd lose."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "({a} laughs loud enough for the next table.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cool",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You're in early."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Couldn't sleep. You?"
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Same. Shall we blame the fire?"
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cold",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Didn't expect to see you here."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I sit here most days."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Do you."
+          ],
+          "aside": "(They fall quiet.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.warm",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Did you see how {b} handled that last one? Clean as you like."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You talked me through it. Half of that was yours."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cool",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "What do you use on a bad hinge?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Fat, and patience."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Patience I'm short of."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cold",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You're holding that wrong."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I've held it this way ten years."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Wrong for ten years, then."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.warm",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "{b} fell in the millpond last week. Twice."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Once. The second time I was pushed."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "(The whole table laughs, {b} included.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cool",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Tell them about the goat, {b}."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "There's nothing to tell about the goat."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "There's plenty to tell about the goat."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cold",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Careful. {b}'s in one of their moods."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Leave it."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "See?"
+          ],
+          "aside": "({b} looks at the table.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.warm",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You said you'd wait for me."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I said I'd try."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "That's not the same thing, and you know it."
+          ],
+          "aside": "(It is over quickly, and neither of them likes it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cool",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "That's my seat."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "There are four chairs."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "And that one's mine."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cold",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Don't."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I haven't said anything."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You were about to."
+          ],
+          "aside": "(The rest of the table finds something to look at.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.warm",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Eat something."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'm not hungry."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then sit with me while I do."
+          ],
+          "aside": "({b} does.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cool",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Bad night?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Bad week."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Budge up, then."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cold",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You look done in."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "What's it to you?"
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Nothing. Here."
+          ],
+          "aside": "({a} pushes a cup across. {b} takes it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.warm",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Show me your grip again. No, the other way. Better."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It feels wrong."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "It'll feel wrong until it feels right."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cool",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Where did the plan go wrong yesterday?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "The bridge."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Before the bridge. Think."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cold",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You'll do as I say out there."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I did."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then we'll talk about how you did it."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.warm",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Three jobs this month."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Four, if you count the goats."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Nobody counts the goats."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cool",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Heard you were rated up."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Heard right."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Took you long enough."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cold",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I was here first."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I was here earlier."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "That's not how first works."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.warm",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I kept you a seat."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You keep me a seat every day."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "And every day you sit in it."
+          ],
+          "aside": "(Neither of them notices the table go quiet.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cool",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You walked back the long way last night."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "The long way's quieter."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "It is."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cold",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You're very quiet."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'm always quiet."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Not with me, you're not. Usually."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.warm",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Pass the salt."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "There's no salt."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then pass me nothing, kindly."
+          ],
+          "aside": "({b} does, with a flourish.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cool",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Good bread today."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Mm."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cold",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "aside": "({a} and {b} sit at the same table and look at different walls.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.warm.2",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Settle something for me. {b} says I snore."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You do snore. Like a cart on cobbles."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I asked you to settle it, not win it."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.warm.3",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I've a bet on with myself that you'll laugh before I finish this."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Go on, then."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "({a} gets three words in. {b} laughs.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cool.2",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've cut your hair."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "A month ago."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I've been busy."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Clearly."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cool.3",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Did you ever find that hat?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It was on the hook the whole time."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "It always is."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cold.2",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You look terrible."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You look the same as ever."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Fair."
+          ],
+          "aside": "(It is nearly friendly.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.banter.cold.3",
+      "interaction": "banter",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I'd ask how you are, but you'd tell me."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'd tell you short."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Go on, then. Short."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Alive."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.warm.2",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've changed how you start. I watched you."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Somebody told me I was wasting the first breath."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Somebody was right. Who was it?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.warm.3",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Teach me that thing you do with your off hand."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I don't do anything with my off hand."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You do. Everyone's noticed. Teach me."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cool.2",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "How long did it take you to learn that?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Longer than I tell people."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "That's how I know you're good at it."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cool.3",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Do you count under your breath when you do it? I count."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I hum."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Out there? In the dark?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Quietly."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cold.2",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "That's an old way of doing it."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It's the way that works."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "It's the way that worked for whoever taught you."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Same thing."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shop_talk.cold.3",
+      "interaction": "shop_talk",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Who taught you to do it like that?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Nobody. I worked it out."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "It shows."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It works."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.warm.2",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "{b} talked in their sleep again. Whole sentences."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I did not."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You apologised to a door."
+          ],
+          "aside": "(Even {b} laughs at that.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.warm.3",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Tell them what you said to the healer, {b}."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I was feverish."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You proposed."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I was very feverish."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cool.2",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "{b} has a special face for being wrong. There. That one."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "That's my ordinary face."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I know."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cool.3",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "How many times did you check that strap this morning, {b}?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Once."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I counted four."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Once, properly."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cold.2",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "{b} is going to tell us about it whether we ask or not."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I wasn't going to say anything."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then this will be a first."
+          ],
+          "aside": "({b} says nothing, with effort.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.teasing.cold.3",
+      "interaction": "teasing",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Look at {b}. Smiling. Somebody warn the hall."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I wasn't smiling."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "No. My mistake."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.warm.2",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You told them. I asked you not to tell them, and you told them."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I told one person."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You told the one person who tells everyone."
+          ]
+        },
+        {
+          "by": "b",
+          "aside": "({b} has no answer to that, and knows it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.warm.3",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You could have said something."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I did say something."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You said it to the wall. I was over here."
+          ],
+          "aside": "(It is over by the time anyone looks round.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cool.2",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You borrowed it. You can say you borrowed it."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'll bring it back."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "That wasn't the question."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cool.3",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I was speaking."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You'd finished."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I'd paused."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "For a long while."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cold.2",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Say that again."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I said it clearly enough the first time."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Say it again anyway."
+          ],
+          "aside": "({b} does not.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.argument.cold.3",
+      "interaction": "argument",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You'll keep my name out of your mouth."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I never put it in there."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then keep it out."
+          ],
+          "aside": "(The hall goes on as if nothing has happened, carefully.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.warm.2",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've gone quiet on me."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'm all right."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You're not. But I'll sit here till you are, and we'll call it all right between us."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.warm.3",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Come on. Out. Walk with me."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I don't want to walk."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then we'll stand outside and not walk. I'm not leaving you in here with that face."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cool.2",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've not said a word all morning."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Nothing to say."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then I'll talk and you can nod. Stop me if I get it wrong."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cool.3",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I heard."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Everyone's heard."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I'm not everyone. I'm just sitting here."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cold.2",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I'm not going to ask."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Good."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I'll just be here. Not asking."
+          ],
+          "aside": "({b} lets them.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.comfort.cold.3",
+      "interaction": "comfort",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You dropped this."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I didn't drop anything."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then it's a gift. Take it and shut up."
+          ],
+          "aside": "(It is a handkerchief. {b} takes it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.warm.2",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Again. Slower."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I did it right."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You did it right by luck. I want you to do it right on purpose."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.warm.3",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "When you walk into a strange room, what do you look at first?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "The door."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Everyone looks at the door. What do you look at second?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Oh."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cool.2",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Breathe out before, not after."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Does it matter?"
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Ask me again when you've tried it."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cool.3",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You rushed that."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It worked."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "This time. Tell me why it worked. If you can't, it didn't."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cold.2",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I said watch. Not help. Watch."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I was watching."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "With your hands?"
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.mentoring.cold.3",
+      "interaction": "mentoring",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You'll learn it my way first. You can hate my way after."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I hate it now."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then you've started early."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.warm.2",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I was faster."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You were louder. People remember loud."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "People remember first."
+          ]
+        },
+        {
+          "by": "b",
+          "aside": "(They have had this conversation before, and will again.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.warm.3",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Rated the same as me, I hear."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "For now."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "That's what I said."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cool.2",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I've my eye on the top of the board."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "So have I."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Then one of us is going to be disappointed."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I don't get disappointed."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cool.3",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've been practising."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Have I."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You wouldn't need to, if you weren't worried."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cold.2",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Keep out of my way out there."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Keep up, then, and you won't be in it."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rivalry.cold.3",
+      "interaction": "rivalry",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "They asked for me by name."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "They asked who was free."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "And said my name."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "After three others."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.warm.2",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        },
+        {
+          "romance": "courting"
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Walk with me after?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I always walk with you after."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I like asking."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.warm.3",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        },
+        {
+          "romance": [
+            "courting",
+            "couple",
+            "married"
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You've got something on your cheek."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Where?"
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Hold still."
+          ],
+          "aside": "({a} wipes it off with a thumb. {b} holds still.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cool.2",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        },
+        {
+          "romance": "courting"
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You weren't at the door this morning."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I was late. I ran."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I waited."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I know. That's why I ran."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cool.3",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        },
+        {
+          "romance": [
+            "courting",
+            "couple",
+            "married"
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Your hands are cold."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "They're always cold."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Give them here, then."
+          ],
+          "aside": "({b} does.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cold.2",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_below": 20
+        },
+        {
+          "romance": [
+            "couple",
+            "married"
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You didn't wait up."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You didn't say you'd be late."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "No. I didn't."
+          ],
+          "aside": "({a} sits down beside {b} anyway.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.courting.cold.3",
+      "interaction": "courting",
+      "when": [
+        {
+          "liking_both_below": 20
+        },
+        {
+          "romance": [
+            "courting",
+            "couple",
+            "married"
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I've been short with you."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "You have."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I'm saying so."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I heard you."
+          ],
+          "aside": "(It is not nothing, and both of them know it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.warm.2",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "aside": "({a} and {b} sit a long while without a word, and neither minds.)"
+        },
+        {
+          "by": "b",
+          "text": [
+            "Still here?"
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Still here."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.warm.3",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Mm."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Mm."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "(That seems to settle it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cool.2",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Late."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "It is."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cool.3",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_at_least": 20
+        },
+        {
+          "liking_both_below": 60
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "aside": "({a} nods at {b}. {b} nods back. That is the whole of it.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cold.2",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "aside": "({a} sits down at the far end. {b} does not move up, and does not move away.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.quiet.cold.3",
+      "interaction": "quiet",
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Well."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Well."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "(Nothing follows.)"
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

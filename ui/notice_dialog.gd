@@ -28,6 +28,10 @@ func show_notice(notice: Dictionary) -> void:
 			_story(notice)
 		"back_from_dead":
 			_back_from_dead(notice)
+		"wedding":
+			_wedding(notice)
+		"rejoined":
+			_rejoined(notice)
 		"died_in_town":
 			_died_in_town(notice)
 		"examiner_visit":
@@ -149,6 +153,8 @@ func _departure(notice: Dictionary) -> void:
 		why = words if words.begins_with(first_name) else "%s %s" % [notice["name"], words]
 	elif notice["reason"] == "follows":
 		why = "%s has left the guild. With %s gone, there was nothing to keep them here." % [notice["name"], notice["follows"]]
+	elif notice["reason"] == "grief":
+		why = "%s has left the guild. Since %s died, there was nothing to keep them here." % [notice["name"], notice["follows"]]
 	body.add_child(UiKit.wrapped(why, UiKit.INK))
 	if not str(notice["line"]).is_empty():
 		body.add_child(UiKit.wrapped("“%s”" % notice["line"], UiKit.INK_FAINT))
@@ -162,6 +168,28 @@ func _story(notice: Dictionary) -> void:
 			body.add_child(UiKit.wrapped(str(line["text"]), UiKit.INK_FAINT))
 		else:
 			body.add_child(UiKit.wrapped("%s: “%s”" % [line["name"], line["text"]], UiKit.INK))
+
+
+func _wedding(notice: Dictionary) -> void:
+	add_heading("A wedding")
+	var names: Array = notice["names"]
+	body.add_child(UiKit.wrapped("%s and %s were married today, with the hall looking on." % [names[0], names[1]], UiKit.INK))
+	var how := ""
+	match str(notice["mode"]):
+		"together":
+			how = "They mean to go on working, and would sooner go out together."
+		"never_split":
+			how = "They have agreed that neither goes out without the other."
+		"one_retires":
+			how = "%s is hanging up their kit to keep house. The roster is one lighter, but they will still be about the hall." % notice["retires"]
+	if not how.is_empty():
+		body.add_child(UiKit.wrapped(how, UiKit.INK_FAINT))
+
+
+func _rejoined(notice: Dictionary) -> void:
+	add_heading("Back on the roster")
+	body.add_child(UiKit.wrapped("%s has asked to be put back on the roster. With %s gone, keeping house is no life." % [
+		notice["name"], notice["lost"]], UiKit.INK))
 
 
 func _back_from_dead(notice: Dictionary) -> void:

@@ -76,8 +76,8 @@ static func appraise(adventurer: Adventurer, event: Dictionary, part: String, ru
 
 
 ## The least this memory will ever fade to, from memory.floor in tuning:
-## their own bad injury, a friend's death, coming back from the dead, and
-## their first finished quest. 0 for anything else.
+## their own bad injury, a friend's death, coming back from the dead, their
+## first finished quest, and the end of a couple or a marriage. 0 for anything else.
 static func floor_for(adventurer: Adventurer, event: Dictionary, part: String, tuning: Tuning, closeness: Variant = null) -> int:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
@@ -89,6 +89,8 @@ static func floor_for(adventurer: Adventurer, event: Dictionary, part: String, t
 		key = "friend_died"
 	elif type == "came_back" and part == "came_back":
 		key = "came_back"
+	elif type == "broke_up" and int(event["size"]) >= 4:
+		key = "broke_up"
 	elif type == "quest_returned" and part == "member" and (facts.get("first_for", []) as Array).has(adventurer.id):
 		key = "first_completed_quest"
 	if key.is_empty():

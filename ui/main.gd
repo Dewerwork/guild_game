@@ -24,6 +24,7 @@ const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
 const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
+const OverheardDialog := preload("res://ui/overheard_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
@@ -53,6 +54,7 @@ var sign_up_dialog: SignUpDialog
 var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
+var overheard_dialog: OverheardDialog
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
@@ -85,6 +87,7 @@ func _ready() -> void:
 func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
 	dispatch_dialog.fit_preview = sim.debug_fit_preview
+	dispatch_dialog.warnings_for = sim.promise_warnings
 	_notices.clear()
 	_month_summary = {}
 	refresh()
@@ -128,6 +131,7 @@ func _build() -> void:
 	hall.size = Vector2(screen.x, desk_top)
 	hall.debrief_requested.connect(_on_debrief)
 	hall.file_requested.connect(_on_open_file)
+	hall.overheard_requested.connect(_on_overhear)
 	hall.client_requested.connect(_on_see_client)
 	hall.trader_requested.connect(_on_trade)
 	hall.applicant_requested.connect(_on_see_applicant)
@@ -236,6 +240,9 @@ func _build() -> void:
 		_on_examiner_order(id, sim.petition(id), "PETITIONED"))
 	file_dialog.argue_requested.connect(_on_argue)
 	add_child(file_dialog)
+	overheard_dialog = OverheardDialog.new()
+	overheard_dialog.recall_requested.connect(_on_overheard_recall)
+	add_child(overheard_dialog)
 
 	trade_dialog = TradeDialog.new()
 	trade_dialog.bill_requested.connect(_on_sign_bill)
@@ -828,6 +835,20 @@ func _on_talk(adventurer_id: String) -> void:
 	else:
 		file_dialog.show_error(str(result["error"]))
 	refresh()
+
+
+## The clerk listens in on a table, and reads what was said.
+func _on_overhear(day: int, index: int) -> void:
+	var result := sim.overhear(day, index)
+	if result["ok"]:
+		overheard_dialog.show_exchange(result["conversation"])
+	refresh()
+
+
+func _on_overheard_recall(key: String, line_index: int) -> void:
+	var result := sim.recall(key, line_index)
+	if result["ok"]:
+		overheard_dialog.chat.show_recall(result["entries"])
 
 
 ## The clerk tries to remember what lies behind something said.

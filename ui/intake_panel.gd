@@ -70,7 +70,17 @@ func _card(face: Texture2D) -> Array:
 	return [card, column]
 ## Someone from the hall who has come to ask for work. Answering is free.
 func _request_card(request: Dictionary, view: Dictionary) -> Control:
-	return _hall_card(request, view, "Wants work", "Answer", "AnswerRequest_%s", answer_request_requested)
+	var why := "Wants work"
+	var action := "Answer"
+	match str(request.get("kind", "work")):
+		"with":
+			why = "Would like to go out with %s" % request.get("about", "someone")
+		"not_with":
+			why = "Would rather not go out with %s" % request.get("about", "someone")
+		"farewell":
+			why = "Has come to say goodbye"
+			action = "Hear them out"
+	return _hall_card(request, view, why, action, "AnswerRequest_%s", answer_request_requested)
 
 
 ## A card for someone from the hall at the desk, with one free button.

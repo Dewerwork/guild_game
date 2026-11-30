@@ -121,6 +121,10 @@ func test_leaving_still_follows_loyalty_not_trust() -> void:
 	], {"loyalty.leave_at": 10})
 	H.end_days(sim, 7)
 	assert_true(sim.find_adventurer("distrusts").on_roster)
+	# Trusting the clerk, the disloyal one comes to say goodbye first; unheard, they go that night.
+	assert_true(sim.find_adventurer("disloyal").on_roster)
+	assert_eq(sim.view()["requests"][0]["kind"], "farewell")
+	sim.end_day()
 	assert_false(sim.find_adventurer("disloyal").on_roster)
 
 

@@ -233,9 +233,7 @@
     "overnight_patience_loss": 1
   },
   "chemistry": {
-    "stranger_divisor": 10,
-    "per_quest_together": 1,
-    "max_from_quests": 4
+    "stranger_divisor": 10
   },
   "temperament": {
     "default": 50,
@@ -249,13 +247,16 @@
     "chance_percent": 0,
     "max_per_day": 2,
     "cooldown_days": 5,
-    "ambitious_at": 60
+    "ambitious_at": 60,
+    "with_percent": 15,
+    "not_with_percent": 15
   },
   "refusal": {
     "morale_at": -1,
     "dread_morale_at": -1,
     "rank_gap": 99,
-    "brave_at": 0
+    "brave_at": 0,
+    "grudge_at": -60
   },
   "growth": {
     "xp_completed": 0,
@@ -557,7 +558,8 @@
       "own_badly_hurt": 20,
       "friend_died": 40,
       "came_back": 40,
-      "first_completed_quest": 15
+      "first_completed_quest": 15,
+      "broke_up": 25
     },
     "friend_at": 4,
     "backstory_strength": 50,
@@ -597,6 +599,113 @@
     "guarded_trust_at": 60,
     "pressing_trust_discount": 15,
     "dread_trust_at": 50,
-    "recent_topics_shown": 5
+    "recent_topics_shown": 5,
+    "romance_trust_at": 55
+  },
+  "relations": {
+    "liking_per_chemistry": 10,
+    "trust_start": 50,
+    "respect_start": 50,
+    "respect_per_rank": 5,
+    "friends_at": 40,
+    "close_at": 70,
+    "close_trust_at": 60,
+    "grudge_at": -50,
+    "hysteresis": 10,
+    "mentor_rank_gap": 2,
+    "mentor_empathy_at": 60,
+    "mentor_respect_at": 60,
+    "mentor_quests": 2,
+    "rival_ambition_at": 60,
+    "rival_respect_at": 50,
+    "distrust_at": 35,
+    "quest_cap": 20,
+    "drift_per_week": 1
+  },
+  "compatibility": {
+    "trait_divisor": 10,
+    "per_shared_seek": 5,
+    "shared_seek_cap": 15,
+    "per_shared_avoid": 3,
+    "shared_avoid_cap": 9,
+    "empathy_divisor": 5,
+    "life_stage_free": 8,
+    "per_year": 2
+  },
+  "romance": {
+    "adult_age": 18,
+    "age_factor": {
+      "Human": 1,
+      "Half-orc": 1.2,
+      "Dwarf": 0.6,
+      "Elf": 0.2
+    },
+    "attraction_fade_per_week": 2,
+    "attraction_per_day": 3,
+    "approach_at": 50,
+    "approach_liking_at": 40,
+    "approach_percent": 20,
+    "courting_days": 21,
+    "couple_liking_at": 50,
+    "marriage_after_days": 56,
+    "proposal_percent": 15,
+    "wedding_morale": 3,
+    "jealousy_liking": -10,
+    "breakup_percent": 6,
+    "breakup_stress_percent": 5,
+    "married_breakup_percent": 25,
+    "apart_days": 14,
+    "breakup_liking": 30,
+    "bitter_below": 30,
+    "never_split_empathy_at": 80,
+    "never_split_discipline_below": 40,
+    "retire_ambition_below": 40,
+    "retire_spouse_rank": "C"
+  },
+  "hall": {
+    "tables": 4,
+    "table_size": 3,
+    "join_at": -10,
+    "alone_below": 30,
+    "daily_cap": 8,
+    "overheard_per_day": 3,
+    "company_days": 14,
+    "rivalry_argument_percent": 25
+  },
+  "feud": {
+    "side_at": 40,
+    "side_liking_per_day": 1
+  },
+  "mentor": {
+    "xp_percent": 20
+  },
+  "rivals": {
+    "fit": 2,
+    "press_on_percent": 10
+  },
+  "mediate": {
+    "base_percent": 30,
+    "liking": 20,
+    "failed_trust": -2
+  },
+  "grief": {
+    "friend_at": 40,
+    "days": 7,
+    "leave_percent": 20
+  },
+  "leave": {
+    "follow_liking_at": 60
+  },
+  "promise": {
+    "kept_trust": 5,
+    "broken_trust": -12,
+    "broken_liking": -5
+  },
+  "farewell": {
+    "trust_at": 65,
+    "liking_at": 65,
+    "appeal_percent": 30,
+    "promise_percent": 60,
+    "stay_loyalty": 30
   }
 }

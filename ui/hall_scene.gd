@@ -17,6 +17,7 @@ signal file_requested(adventurer_id: String)
 signal client_requested(quest_id: String)
 signal trader_requested(trader_id: String)
 signal applicant_requested(adventurer_id: String)
+signal overheard_requested(day: int, index: int)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -36,6 +37,12 @@ const SPOTS := [
 	Vector2(360, 67), Vector2(313, 94), Vector2(194, 67), Vector2(299, 67),
 	Vector2(372, 68), Vector2(211, 94), Vector2(326, 94), Vector2(183, 69),
 ]
+## The spots that make each table, by their places in the hall: front left,
+## front right, back left and back right of the hearth. Who sits where comes
+## from the simulation's hall_groups.
+const TABLE_SPOTS := [[0, 9, 3], [5, 10, 1], [11, 6, 2], [7, 4, 8]]
+## Where people stand when they sit at no table: by the walls.
+const WALL_SPOTS := [Vector2(176, 82), Vector2(386, 84), Vector2(174, 96), Vector2(388, 97)]
 const DOOR := Vector2(397, 62)
 ## Feet of someone at the counter, up close: hidden below the waist.
 const COUNTER_FEET_Y := 117.0
@@ -179,6 +186,20 @@ func show_view(view: Dictionary) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer
 
+	# People sit by the day's groups: each group at the spots of one table.
+	# Anyone at no table stands by the walls.
+	var groups: Array = view.get("hall_groups", [])
+	var seated := {}
+	for t: int in range(mini(groups.size(), TABLE_SPOTS.size())):
+		var members: Array = groups[t]
+		for k: int in range(mini(members.size(), (TABLE_SPOTS[t] as Array).size())):
+			seated[str(members[k])] = int(TABLE_SPOTS[t][k])
+	for id: String in in_town:
+		if seated.has(id):
+			_spot_of[id] = seated[id]
+		elif _spot_of.has(id) and int(_spot_of[id]) < SPOTS.size():
+			_spot_of.erase(id)
+
 	# Anyone gone from town walks out of the door.
 	for id: String in _people.keys():
 		if not in_town.has(id):
@@ -231,6 +252,7 @@ func show_view(view: Dictionary) -> void:
 	_show_applicants(applicants, at_counter, first, view["campaign_over"])
 	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
+	_show_overheard(view.get("overheard", []))
 
 
 ## A returned party's bubble, for stamping, or null if it is not shown.
@@ -296,26 +318,31 @@ func _tooltip(adventurer: Dictionary) -> String:
 		lines.append("Not yet cleared by Sister Thole")
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
+	if adventurer.get("retired", false):
+		lines.append("Retired from the roster")
 	lines.append("Click to open their file")
 	return "\n".join(lines)
 
 
-## Where this adventurer sits or stands in the hall, keeping the same place
-## for as long as they are in town.
+## Where this adventurer sits or stands in the hall: their seat at a table
+## (set from the day's groups in show_view), or a place by the walls.
 func _hall_feet(id: String) -> Vector2:
 	if not _spot_of.has(id):
 		var taken := {}
 		for other: String in _spot_of:
 			taken[_spot_of[other]] = true
-		var spot := 0
+		var spot := SPOTS.size()
 		while taken.has(spot):
 			spot += 1
 		_spot_of[id] = spot
 	var index: int = _spot_of[id]
 	if index < SPOTS.size():
 		return SPOTS[index] * S
-	# More people than places: line them up along the back wall.
 	var extra := index - SPOTS.size()
+	if extra < WALL_SPOTS.size():
+		return WALL_SPOTS[extra] * S
+	# More people than places: line them up along the back wall.
+	extra -= WALL_SPOTS.size()
 	return Vector2(186 + (extra * 23) % 180, 66 + floori(extra / 8.0) % 2) * S
 
 
@@ -447,6 +474,41 @@ func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> v
 		tail.position = Vector2(clampf(centre, left + 16, left + BUBBLE_WIDTH - 36) - 10.0, bottom - 3.0)
 		_bubbles.add_child(tail)
 		_waiting_cards[int(party["id"])] = bubble
+
+
+## A small speech bubble over each table the clerk could listen in on today.
+## Clicking it reads the exchange. A bubble already read is fainter.
+func _show_overheard(audible: Array) -> void:
+	for row: Dictionary in audible:
+		var table := int(row["table"])
+		if table < 0 or table >= TABLE_SPOTS.size():
+			continue
+		var centre := Vector2.ZERO
+		for spot: int in TABLE_SPOTS[table]:
+			centre += SPOTS[spot] * S
+		centre /= (TABLE_SPOTS[table] as Array).size()
+		var mark := UiKit.button("...", "Overheard_%d" % int(row["index"]))
+		mark.focus_mode = Control.FOCUS_NONE
+		var box := UiKit.style(Color(1, 1, 1, 0.92), Color(UiKit.INK, 0.8), 0)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(9)
+		box.content_margin_left = 7
+		box.content_margin_right = 7
+		box.content_margin_top = 0
+		box.content_margin_bottom = 2
+		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			mark.add_theme_stylebox_override(state, box)
+		mark.add_theme_font_override("font", UiKit.bold_font())
+		mark.add_theme_font_size_override("font_size", 13)
+		mark.add_theme_color_override("font_color", UiKit.INK)
+		mark.add_theme_color_override("font_hover_color", UiKit.INK)
+		mark.tooltip_text = "Listen in" if not row["read"] else "Read again"
+		mark.modulate.a = 0.55 if row["read"] else 1.0
+		mark.position = Vector2(centre.x - 14.0, centre.y - 31.0 * S)
+		var day := int(row["day"])
+		var index := int(row["index"])
+		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
+		_bubbles.add_child(mark)
 
 
 func _bubble(party: Dictionary, can_stamp: bool) -> Control:

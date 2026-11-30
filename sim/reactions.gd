@@ -33,6 +33,8 @@ const EVENTS: Array[String] = [
 	# Going after a party, and coming back from the dead.
 	"searched_for", "rescued", "rescue_saved_lives", "rescue_not_needed", "back_from_dead",
 	"comrade_back_from_dead",
+	# Sent out with someone dear, or apart from a partner.
+	"sent_with_dear", "split_up",
 	# The infirmary: signed fit over Sister Thole's advice, cared for at the
 	# guild's cost, and a friend dying in town.
 	"overrule_failed", "overrule_failed_party", "overrule_trusted", "cared_for", "friend_died_in_town",

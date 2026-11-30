@@ -16,13 +16,37 @@ static func fit_line(fit: Dictionary) -> String:
 
 
 ## The open file's hidden side: the bond, patience, where morale settles,
-## every memory as it sits today, and why each recent line was chosen.
-static func file_lines(adventurer: Dictionary, trace: Array) -> Array[String]:
+## how they feel about everyone else and what each pair is, every memory as
+## it sits today, and why each recent line was chosen.
+static func file_lines(adventurer: Dictionary, trace: Array, pairs: Dictionary = {}, names: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	out.append("OPEN FILE: %s" % adventurer["name"])
 	out.append("    trust %d, liking %d, loyalty %d, patience %d of %d, morale %d settling at %d" % [
 		adventurer.get("trust", 0), adventurer.get("liking", 0), adventurer["loyalty"], adventurer.get("patience_left", 0),
 		adventurer.get("patience_allowance", 0), adventurer["morale"], adventurer.get("resting_point", 0)])
+	if int(adventurer.get("grieving_days", 0)) > 0:
+		out.append("GRIEVING: %d days left, for %s" % [int(adventurer["grieving_days"]),
+			names.get(str(adventurer.get("grieving_for", "")), str(adventurer.get("grieving_for", "")))])
+	if bool(adventurer.get("retired", false)):
+		out.append("RETIRED from the roster")
+	out.append("FEELINGS TOWARD OTHERS (liking, trust, respect, attraction; what the pair is)")
+	var relations: Dictionary = adventurer.get("relations", {})
+	var others := relations.keys()
+	others.sort()
+	if others.is_empty():
+		out.append("    none yet")
+	for other_id: Variant in others:
+		var feelings: Dictionary = relations[other_id]
+		var pair: Dictionary = pairs.get(Chemistry.pair_key(str(adventurer["id"]), str(other_id)), {})
+		var what := str(pair.get("kind", "none"))
+		if not str(pair.get("romance", "")).is_empty():
+			what += ", " + str(pair["romance"])
+			if not str(pair.get("mode", "")).is_empty():
+				what += " (%s)" % pair["mode"]
+		if not str(pair.get("who", "")).is_empty():
+			what += " (%s)" % names.get(pair["who"], pair["who"])
+		out.append("    %s: %+d, %d, %d, %d; %s, compatibility %d" % [names.get(other_id, other_id), feelings["liking"],
+			feelings["trust"], feelings["respect"], feelings["attraction"], what, int(pair.get("compatibility", 0))])
 	out.append("MEMORIES (newest first)")
 	var memories: Array = adventurer.get("memories", [])
 	if memories.is_empty():
@@ -77,9 +101,13 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 	var lines: Array[String] = []
 	lines.append("DEBUG   F3 to hide   seed %d   %d draft lines" % [debug["seed"], int(debug.get("draft_lines", 0))])
 	lines.append("")
+	var all_names := {}
+	for adventurer: Dictionary in debug["adventurers"]:
+		all_names[adventurer["id"]] = adventurer["name"]
 	for adventurer: Dictionary in debug["adventurers"]:
 		if adventurer["id"] == focus_id:
-			lines.append_array(file_lines(adventurer, debug.get("talk_trace", {}).get("adventurer:" + focus_id, [])))
+			lines.append_array(file_lines(adventurer, debug.get("talk_trace", {}).get("adventurer:" + focus_id, []),
+				debug.get("pairs", {}), all_names))
 			lines.append("")
 	lines.append("ADVENTURERS")
 	for adventurer: Dictionary in debug["adventurers"]:

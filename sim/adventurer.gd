@@ -235,8 +235,22 @@ var last_debrief: Dictionary = {}
 var resting_until: int = 0
 ## True while resting. Kept up to date each morning.
 var resting: bool = false
-## Other id -> points their story has added to how they feel about that person.
-var chemistry_bonus: Dictionary = {}
+## Off the roster to keep house with their spouse, but still about the hall (Romance).
+var retired: bool = false
+## Grieving until this day (exclusive), for whom, and whether they lost a
+## spouse, partner, kin or like kin (Grief).
+var grieving_until: int = 0
+var grieving_for: String = ""
+var grieving_bereaved: bool = false
+## The day they last left town with a party.
+var away_since: int = 0
+## Promises the clerk has made them, open: {"kind", "person", "tag", "until", "made", "words", "event"} (Promises).
+var promises: Array[Dictionary] = []
+## How they feel about each other person on the roster: id -> {"liking",
+## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
+var relations: Dictionary = {}
+## Id -> where their liking for that person started, for drift.
+var liking_start: Dictionary = {}
 ## A fund their story has given them, or closed: replaces the sheet's.
 var fund_override: Dictionary = {}
 ## The share of their pay sent toward their fund, if their story changed it, or -1.
@@ -317,7 +331,13 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 
 ## In the hall: on the roster and not away on a quest.
 func is_in_town() -> bool:
-	return on_roster and alive and (place == Place.IN_TOWN or place == Place.WAITING_DEBRIEF)
+	return (on_roster or retired) and alive and (place == Place.IN_TOWN or place == Place.WAITING_DEBRIEF)
+
+
+## Free to sit in the hall: in town, debriefed, not badly hurt and not
+## resting. Someone retired sits too.
+func can_sit() -> bool:
+	return alive and (on_roster or retired) and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
 
 
 ## Free to join a party: in town, debriefed, out of bed, not resting, and
@@ -360,6 +380,8 @@ func is_applying() -> bool:
 ## Gone from the guild for good, as far as the desk knows: left, turned away,
 ## or taken off the roster after being signed.
 func is_gone() -> bool:
+	if retired:
+		return false
 	return place == Place.LEFT or (not on_roster and place != Place.APPLYING)
 
 
@@ -597,6 +619,12 @@ func snapshot() -> Dictionary:
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,
+		"retired": retired,
+		"grieving_until": grieving_until,
+		"grieving_for": grieving_for,
+		"grieving_bereaved": grieving_bereaved,
+		"away_since": away_since,
+		"promises": promises.duplicate(true),
 		"certified_rank": certified_rank,
 		"first_certified_rank": first_certified_rank,
 		"certified_day": certified_day,
@@ -647,7 +675,8 @@ func snapshot() -> Dictionary:
 		"story_flags": story_flags.duplicate(),
 		"completed_quests": completed_quests,
 		"resting_until": resting_until,
-		"chemistry_bonus": chemistry_bonus.duplicate(),
+		"relations": relations.duplicate(true),
+		"liking_start": liking_start.duplicate(),
 		"fund_override": fund_override.duplicate(),
 		"sends_home_override": sends_home_override,
 		"story_beat": story_beat,

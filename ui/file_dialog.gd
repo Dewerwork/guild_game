@@ -126,6 +126,21 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		sheet_column.add_child(_caption("Exams"))
 		sheet_column.add_child(_exam_rows(exams, view))
 
+	var company: Array = adventurer.get("company", [])
+	if not company.is_empty():
+		var listed := str(company[0]) if company.size() == 1 else "%s and %s" % [
+			", ".join(PackedStringArray(company.slice(0, company.size() - 1))), company[company.size() - 1]]
+		var company_line := UiKit.wrapped("Keeps company with %s." % listed, UiKit.INK, UiKit.SMALL_SIZE)
+		company_line.name = "Company"
+		left.add_child(company_line)
+	var promises: Array = adventurer.get("promises", [])
+	if not promises.is_empty():
+		var promised := UiKit.vbox(1)
+		promised.name = "Promises"
+		promised.add_child(_caption("Promises"))
+		for words: Variant in promises:
+			promised.add_child(UiKit.wrapped(str(words), UiKit.INK, UiKit.SMALL_SIZE))
+		left.add_child(promised)
 	left.add_child(_caption("Your notes"))
 	_notes = TextEdit.new()
 	_notes.name = "Notes"

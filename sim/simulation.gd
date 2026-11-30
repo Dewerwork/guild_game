@@ -32,7 +32,7 @@ const ACTIONS: Array[String] = [
 	"buy_loot", "trade", "send_trader_away", "send_search",
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
-	"ask", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
+	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 ]
 
 var data: GameData
@@ -86,6 +86,33 @@ var quests_together: Dictionary = {}
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
+## What each pair of people are to each other, and what moves their feelings. See Relations.
+var relations := Relations.new()
+## Today in the hall (see HallLife): who sits at each table, who stands, and
+## what passed between each pair at a table.
+var hall_tables: Array = []
+var hall_standing: Array = []
+var hall_exchanges: Array[Dictionary] = []
+## What two people say when overheard. See ExchangeBank.
+var exchange_bank: ExchangeBank
+## Exchanges the clerk has read, by overheard_key(): {"day", "index", "a", "b",
+## "interaction", "lines", "event", "exchange_id"}. They stay readable.
+var overheard: Dictionary = {}
+## Exchange id -> the day the clerk last read it, for the 7-day rule.
+var heard_exchanges: Dictionary = {}
+## "asker>other" -> the day the clerk last asked them to patch things up.
+var mediated_on: Dictionary = {}
+## Adventurer id -> why they are at the desk: "work", "with", "not_with" or "farewell".
+var request_kinds: Dictionary = {}
+## Adventurer id -> the person a with or not_with request names.
+var request_people: Dictionary = {}
+## Adventurer id -> {"reason", "follows"} for someone who comes to say goodbye
+## next morning (Farewell), and then for the farewell at the desk.
+var farewells_pending: Dictionary = {}
+var farewell_reasons: Dictionary = {}
+## Adventurer id -> {"day", "reason", "tag", "person"}: the last refusal the
+## clerk saw on the dispatch form. What the clerk saw, so a promise can follow it.
+var refusals_seen: Dictionary = {}
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -140,8 +167,12 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	calendar = Calendar.new(tuning)
 	money = Money.new(tuning)
 	line_bank = LineBank.new(data)
+	exchange_bank = ExchangeBank.new(data)
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
+	for adventurer: Adventurer in adventurers:
+		if adventurer.on_roster:
+			_ensure_relations(adventurer)
 	_refill_quest_pool()
 	_ensure_week()
 	for item_id: String in data.starting_armoury:
@@ -329,6 +360,7 @@ func sign_up(adventurer_id: String) -> Dictionary:
 	applicant.place = Adventurer.Place.IN_TOWN
 	applicant.on_roster = true
 	applicants.erase(adventurer_id)
+	_ensure_relations(applicant)
 	_current_week().signed += 1
 	_react(applicant, "signed")
 	_write_event("signed_on", 2, {applicant.id: "signed", EventLog.CLERK: "signed_them"},
@@ -442,10 +474,13 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		if adventurer.held and not adventurer.signed_fit:
 			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
 	for adventurer: Adventurer in members:
-		var line := _refusal_line(adventurer, quest, members.size())
-		if not line.is_empty():
+		var refusal := _refusal(adventurer, quest, members)
+		if not refusal.is_empty():
 			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
-			return _done_refused("%s won't go: “%s”" % [adventurer.name, line], {"refused_by": adventurer.id})
+			refusals_seen[adventurer.id] = {"day": calendar.day, "reason": str(refusal["reason"]), "tag": str(refusal.get("tag", "")),
+				"person": str(refusal.get("person", ""))}
+			return _done_refused("%s won't go: “%s”" % [adventurer.name, refusal["line"]],
+				{"refused_by": adventurer.id, "reason": str(refusal["reason"]), "person": str(refusal.get("person", ""))})
 	if not _stamp("dispatch"):
 		return _refuse(NO_SLOTS)
 
@@ -455,8 +490,10 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	_note_clearances(party, members)
 	_note_above_file(party, quest, members)
 	_write_sent_out(party, quest, members)
+	_check_promises(members, quest)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
+		adventurer.away_since = calendar.day
 		if party.fates[adventurer.id] == Outcome.FATE_DEAD:
 			adventurer.alive = false
 		for tag: String in adventurer.dreads:
@@ -465,6 +502,11 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		for other: Adventurer in members:
 			if other != adventurer:
 				_react(adventurer, "paired_with:" + other.id)
+		# Going out with someone dear is a comfort; being sent apart from a partner is not.
+		if _dear_among(adventurer, members) != null:
+			_react(adventurer, "sent_with_dear")
+		elif _parted_from_partner(adventurer, members):
+			_react(adventurer, "split_up")
 		if not uids.is_empty():
 			_react(adventurer, "given_kit")
 	quest.status = Quest.Status.AWAY
@@ -862,6 +904,10 @@ func _grow(party: Party, quest: Quest, completed: bool) -> Array[Dictionary]:
 		for other_id: String in party.member_ids:
 			if other_id != member_id:
 				percent += int(given[other_id])
+				# A pupil learns more with their mentor beside them.
+				var pair := relations.pair_of(member_id, other_id)
+				if str(pair.get("kind", "")) == "mentor" and str(pair.get("who", "")) == other_id:
+					percent += tuning.get_int("mentor.xp_percent")
 		var amount := roundi(Growth.base_xp(adventurer, quest.true_rank, completed, tuning) * float(100 + percent) / 100.0)
 		if amount <= 0 or Growth.gain(adventurer, amount, rng_seed, data) == 0:
 			continue
@@ -943,18 +989,63 @@ func ask(key: String, topic_id: String, approach: String) -> Dictionary:
 	return _done({"conversation": conversation_view(key)})
 
 
-## What the clerk knows that bears on a line said in a conversation: earlier
-## conversations, the debrief, what is on file, newest first. A read, like
-## view(): nothing changes and it is not recorded. Never anything the clerk
-## does not hold. Returns {"ok", "entries": [{"day", "how", "from", "words"}]}.
+## Listens in on two people at a table: one of today's audible exchanges,
+## by its index in view()["overheard"]. Free, and not stamped; recorded so a
+## replay reads the same words. What the clerk did not listen to is gone by
+## nightfall. Returns the exchange as a conversation view, which stays
+## readable afterwards by its key.
+func overhear(day: int, index: int) -> Dictionary:
+	_record("overhear", [day, index])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if day != calendar.day or index < 0 or index >= hall_exchanges.size() or not bool(hall_exchanges[index].get("audible", false)):
+		return _refuse("There is nothing to overhear there now.")
+	var key := overheard_key(day, index)
+	var exchange := hall_exchanges[index]
+	if not overheard.has(key):
+		var lines: Array = exchange.get("lines", [])
+		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
+			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
+			"exchange_id": str(exchange.get("exchange_id", ""))}
+		if not str(exchange.get("exchange_id", "")).is_empty():
+			heard_exchanges[str(exchange["exchange_id"])] = day
+		var words := PackedStringArray()
+		for line: Dictionary in lines:
+			if not str(line.get("text", "")).is_empty():
+				words.append("%s: %s" % [line["name"], line["text"]])
+		knowledge.add_overheard(day, key, [exchange["a"], exchange["b"]],
+			" ".join(words) if not words.is_empty() else "They sat together without saying much.", int(exchange.get("event", 0)))
+		exchange["read"] = true
+	return _done({"conversation": conversation_view(key)})
+
+
+static func overheard_key(day: int, index: int) -> String:
+	return "overheard:%d:%d" % [day, index]
+
+
+## What the clerk knows that bears on a line said in a conversation, or
+## overheard: earlier conversations, the debrief, what is on file, newest
+## first. A read, like view(): nothing changes and it is not recorded. Never
+## anything the clerk does not hold. Returns {"ok", "entries": [{"day", "how", "from", "words"}]}.
 func recall(key: String, line_index: int) -> Dictionary:
-	var conversation: Conversation = conversations.get(key)
-	if conversation == null or line_index < 0 or line_index >= conversation.transcript.size():
-		return _refuse("There is no such line.")
-	var refs: Dictionary = conversation.transcript[line_index].get("refs", {})
+	var refs: Dictionary = {}
+	if key.begins_with("overheard:"):
+		var record: Dictionary = overheard.get(key, {})
+		if record.is_empty() or line_index < 0 or line_index >= (record["lines"] as Array).size():
+			return _refuse("There is no such line.")
+		refs = {"people": [record["a"], record["b"]]}
+		if int(record["event"]) > 0:
+			refs["events"] = [int(record["event"])]
+	else:
+		var conversation: Conversation = conversations.get(key)
+		if conversation == null or line_index < 0 or line_index >= conversation.transcript.size():
+			return _refuse("There is no such line.")
+		refs = conversation.transcript[line_index].get("refs", {})
 	var names := _name_map()
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in knowledge.bearing_on(refs, key, line_index):
+		if key.begins_with("overheard:") and entry["conversation"] == key:
+			continue
 		out.append({
 			"day": int(entry["day"]),
 			"how": str(entry["how"]),
@@ -993,6 +1084,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 			extra["exam_run"] = int(granted.trim_prefix("exam:"))
 		elif not granted.is_empty():
 			extra["dispatch_quest"] = granted
+	elif ctx is Farewell:
+		_settle_request((ctx as Farewell).adventurer)
 	elif ctx is HallTalk:
 		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
@@ -1201,8 +1294,10 @@ func send_search(party_id: int, kind: String, member_ids: Array) -> Dictionary:
 	parties.append(search)
 	target.searched = true
 	_write_sent_out(search, quest, members)
+	_check_promises(members, quest)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
+		adventurer.away_since = calendar.day
 		if search.fates[adventurer.id] == Outcome.FATE_DEAD:
 			adventurer.alive = false
 	_log("Sent %s after the party on \"%s\", %s. Expected back on day %d." % [
@@ -1268,6 +1363,7 @@ func mark_dead(party_id: int) -> Dictionary:
 			adventurer.on_roster = false
 			week.deaths += 1
 			deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+	Grief.on_deaths(self, party.member_ids)
 	var quest: Quest = quests[party.quest_id]
 	if party.is_search():
 		_log("Marked %s, sent after the party on \"%s\", as dead." % [
@@ -1297,6 +1393,8 @@ func end_day() -> Dictionary:
 	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
+		_drift_relations()
+		Romance.weekly(self)
 		_departures()
 		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
 	if calendar.is_month_end():
@@ -1395,6 +1493,7 @@ func view() -> Dictionary:
 			var row := adventurer_view(adventurer)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
 			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
+			row["table"] = _table_of(adventurer.id)
 			hall.append(row)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
@@ -1409,7 +1508,12 @@ func view() -> Dictionary:
 	var request_rows: Array[Dictionary] = []
 	for adventurer_id: String in requests:
 		var asking := find_adventurer(adventurer_id)
-		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class})
+		var kind := str(request_kinds.get(adventurer_id, "work"))
+		var about := find_adventurer(str(request_people.get(adventurer_id, "")))
+		var about_name := about.name if about != null else ""
+		if kind == "farewell":
+			about_name = str((farewell_reasons.get(adventurer_id, {}) as Dictionary).get("follows", ""))
+		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class, "kind": kind, "about": about_name})
 	var board_view: Array[Dictionary] = []
 	for quest_id: String in board:
 		board_view.append(quest_view(quests[quest_id]))
@@ -1478,6 +1582,8 @@ func view() -> Dictionary:
 		"party_min": tuning.get_int("party.min_size"),
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
+		"hall_groups": hall_tables.duplicate(true),
+		"overheard": _audible_view(),
 		"desk": desk,
 		"applicants": applicant_rows,
 		"requests": request_rows,
@@ -1622,6 +1728,9 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"history": adventurer.history.duplicate(true),
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
+		"company": _company_of(adventurer),
+		"retired": adventurer.retired,
+		"promises": adventurer.promises.map(func(promise: Dictionary) -> String: return "Promised %s." % promise["words"]),
 	}
 	out["examined"] = adventurer.is_examined()
 	out["rank_line"] = rank_line(adventurer)
@@ -1785,6 +1894,8 @@ func sign_up_form_view(applicant: Adventurer) -> Dictionary:
 ## What a conversation shows: who said what, and what the player may say
 ## next. Holds no patience number. Empty if there is no such conversation.
 func conversation_view(key: String) -> Dictionary:
+	if key.begins_with("overheard:"):
+		return _overheard_view(key)
 	var conversation: Conversation = conversations.get(key)
 	if conversation == null:
 		return {}
@@ -1952,6 +2063,34 @@ func _add_told(out: Dictionary, quest: Quest) -> void:
 				hazard_labels.append(data.tag_label(hazard))
 		out["hidden_hazards"] = hazard_labels
 		out["hazards_reported"] = quest.hazards_reported
+
+
+## An exchange the clerk has read, as a conversation: both speak, the clerk
+## says nothing, and each line can be recalled.
+func _overheard_view(key: String) -> Dictionary:
+	var record: Dictionary = overheard.get(key, {})
+	if record.is_empty():
+		return {}
+	var transcript: Array[Dictionary] = []
+	var lines: Array = record["lines"]
+	for i: int in range(lines.size()):
+		var line: Dictionary = lines[i]
+		var shown := {"speaker": str(line.get("speaker", "a")), "name": str(line.get("name", "")), "text": str(line.get("text", "")),
+			"index": i, "can_recall": true}
+		if not str(line.get("aside", "")).is_empty():
+			shown["aside"] = str(line["aside"])
+		transcript.append(shown)
+	var names := _name_map()
+	return {
+		"key": key,
+		"player": "clerk",
+		"transcript": transcript,
+		"choices": [],
+		"ended": true,
+		"end_reason": "overheard",
+		"mood": "",
+		"heading": "Overheard: %s and %s" % [names.get(record["a"], record["a"]), names.get(record["b"], record["b"])],
+	}
 
 
 ## A client waiting at the front desk. Until they have been seen, only who they are.
@@ -2173,6 +2312,10 @@ func debug_view() -> Dictionary:
 			"memories": _memory_rows(adventurer),
 			"patience_left": adventurer.patience_left,
 			"patience_allowance": patience_allowance(adventurer),
+			"relations": adventurer.relations.duplicate(true),
+			"grieving_days": Grief.days_left(adventurer, calendar.day),
+			"grieving_for": adventurer.grieving_for if Grief.is_grieving(adventurer, calendar.day) else "",
+			"retired": adventurer.retired,
 		})
 	var party_rows: Array[Dictionary] = []
 	for party: Party in parties:
@@ -2233,7 +2376,8 @@ func debug_view() -> Dictionary:
 		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "bed_nights": bed_nights,
 		"runs": _run_snapshots(), "visits": visits.duplicate(true), "petitions": petitions.duplicate(),
 		"seniority": _seniority_debug(), "talk_trace": talk_traces.duplicate(true),
-		"draft_lines": line_bank.draft_count(), "bargains": bargain_rows}
+		"draft_lines": line_bank.draft_count(), "bargains": bargain_rows,
+		"pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true)}
 
 
 func _seniority_debug() -> Dictionary:
@@ -2358,6 +2502,16 @@ func snapshot() -> Dictionary:
 		"petitions": petitions.duplicate(),
 		"events": events.snapshot(),
 		"knowledge": knowledge.snapshot(),
+		"relations": relations.snapshot(),
+		"hall": {"tables": hall_tables.duplicate(true), "standing": hall_standing.duplicate(), "exchanges": hall_exchanges.duplicate(true)},
+		"overheard": overheard.duplicate(true),
+		"heard_exchanges": heard_exchanges.duplicate(),
+		"mediated_on": mediated_on.duplicate(),
+		"request_kinds": request_kinds.duplicate(),
+		"request_people": request_people.duplicate(),
+		"farewells_pending": farewells_pending.duplicate(true),
+		"farewell_reasons": farewell_reasons.duplicate(true),
+		"refusals_seen": refusals_seen.duplicate(true),
 	}
 
 
@@ -2393,13 +2547,17 @@ func _run_morning() -> void:
 	_examiner_morning()
 	_arrive_parties()
 	_heal_injuries()
+	_run_out_promises()
 	_settle_spirits()
 	_run_infirmary()
+	_hall_life()
+	Romance.daily(self)
 	_tire_clients()
 	_tire_applicants()
 	_receive_slips()
 	_receive_applicants()
 	_expire_quests()
+	_receive_farewells()
 	_receive_requests()
 	_check_stories()
 	_trader_visit()
@@ -2491,6 +2649,7 @@ func _arrive_parties() -> void:
 			_current_week().spending += back_pay
 			for member_id: String in survivors:
 				find_adventurer(member_id).on_roster = true
+				_ensure_relations(find_adventurer(member_id))
 			var people := {}
 			for member_id: String in survivors:
 				people[member_id] = "came_back"
@@ -2499,6 +2658,7 @@ func _arrive_parties() -> void:
 			for adventurer_id: String in hall:
 				people[adventurer_id] = "in_hall"
 			_write_event("came_back", 5, people, {"back_pay": back_pay}, hall, party.quest_id)
+			Grief.ended_for(self, survivors)
 			for adventurer: Adventurer in adventurers:
 				if adventurer.on_roster and adventurer.alive:
 					_react(adventurer, "comrade_back_from_dead")
@@ -2692,35 +2852,319 @@ func _receive_requests() -> void:
 			continue
 		if calendar.day - adventurer.last_request_day < tuning.get_int("work_requests.cooldown_days"):
 			continue
+		# Someone with a partner, a mentor or a close friend may ask to go out
+		# with them; someone with a grudge, a feud or distrust may ask not to.
+		var with_id := _would_ask_with(adventurer)
+		if not with_id.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("work_requests.with_percent"):
+			_open_request(adventurer, "with", with_id)
+			continue
+		var not_with_id := _would_ask_not_with(adventurer)
+		if not not_with_id.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("work_requests.not_with_percent"):
+			_open_request(adventurer, "not_with", not_with_id)
+			continue
 		var chance := base + floori(float(adventurer.temperament("ambition", tuning) - 50) / 2.0)
 		if picker.randi_range(1, 100) > chance:
 			continue
 		# The ambitious, with the coin for it, may ask to sit their next exam instead.
 		var exam := _exam_to_ask_for(adventurer)
 		if not exam.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("exams.ask_percent"):
-			_open_request(adventurer, exam)
+			_open_request(adventurer, "work", "", exam)
 			continue
 		_open_request(adventurer)
 
 
-## Puts someone at the desk asking for work, with the quest they would like.
-func _open_request(adventurer: Adventurer, exam: String = "") -> void:
+## Puts someone at the desk: asking for work (with the quest they would
+## like, or the exam they would sit), asking to go out with someone or not
+## to, or come to say goodbye.
+func _open_request(adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "") -> void:
 	adventurer.last_request_day = calendar.day
 	adventurer.request_answer = ""
 	var key := request_key(adventurer.id)
-	request_quests[adventurer.id] = "" if not exam.is_empty() else _wanted_quest(adventurer)
+	request_kinds[adventurer.id] = kind
+	request_people[adventurer.id] = person_id
+	request_quests[adventurer.id] = _wanted_quest(adventurer) if kind == "work" and exam.is_empty() else ""
 	if exam.is_empty():
 		request_exams.erase(adventurer.id)
 	else:
 		request_exams[adventurer.id] = exam
-	var asking := Conversation.new(data.dialogs["work_request"], key, "%d|%s#%d" % [rng_seed, key, calendar.day])
+	var graph: DialogScript = data.dialogs["farewell" if kind == "farewell" else "work_request"]
+	var asking := Conversation.new(graph, key, "%d|%s#%d" % [rng_seed, key, calendar.day])
 	conversations[key] = asking
 	requests.append(adventurer.id)
 	asking.start(_context_for(key))
-	if exam.is_empty():
-		_log("%s came to the desk asking for work." % adventurer.name)
+	var other := find_adventurer(person_id)
+	match kind:
+		"with":
+			_log("%s came to the desk asking to go out with %s next time." % [adventurer.name, other.name if other != null else "someone"])
+		"not_with":
+			_log("%s came to the desk asking not to be sent out with %s." % [adventurer.name, other.name if other != null else "someone"])
+		"farewell":
+			_log("%s came to the desk to say goodbye." % adventurer.name)
+		_:
+			if exam.is_empty():
+				_log("%s came to the desk asking for work." % adventurer.name)
+			else:
+				_log("%s came to the desk asking to sit the %s exam." % [adventurer.name, exam])
+
+
+## Whom they would ask to go out with: their partner (a couple, or married
+## in together or never_split mode), their mentor, or a close friend; the
+## one they like best. "" when nobody.
+func _would_ask_with(adventurer: Adventurer) -> String:
+	var best := ""
+	var best_liking := -1000
+	for other: Adventurer in adventurers:
+		if other == adventurer or not other.on_roster or not other.alive:
+			continue
+		var pair := relations.pair_of(adventurer.id, other.id)
+		var romance := str(pair.get("romance", ""))
+		var kind := str(pair.get("kind", ""))
+		var fits := romance == "couple" or (romance == "married" and str(pair.get("mode", "")) != "one_retires") \
+			or (kind == "mentor" and str(pair.get("who", "")) == other.id) or kind == "close_friends"
+		if fits and _liking_for(adventurer, other.id) > best_liking:
+			best = other.id
+			best_liking = _liking_for(adventurer, other.id)
+	return best
+
+
+## Whom they would ask not to be sent out with: a grudge they hold, a feud,
+## or someone they distrust (shunned_by). "" when nobody.
+func _would_ask_not_with(adventurer: Adventurer) -> String:
+	var shunned := shunned_by(adventurer)
+	return shunned.id if shunned != null else ""
+
+
+## Someone about to leave comes to the desk the next morning instead, when
+## their trust in the clerk is farewell.trust_at or more or their liking
+## farewell.liking_at or more (REL-18). Returns whether they will.
+func offer_farewell(adventurer: Adventurer, reason: String, follows: String) -> bool:
+	if reason == "story" or not _farewell_due(adventurer):
+		return false
+	farewells_pending[adventurer.id] = {"reason": reason, "follows": follows}
+	return true
+
+
+func _farewell_due(adventurer: Adventurer) -> bool:
+	return adventurer.trust >= tuning.get_int("farewell.trust_at") or adventurer.liking >= tuning.get_int("farewell.liking_at")
+
+
+## Each morning, anyone who was to say goodbye comes to the desk, before
+## anyone asking for work. It costs no slot.
+func _receive_farewells() -> void:
+	var ids := farewells_pending.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var adventurer := find_adventurer(str(id))
+		if adventurer == null or not adventurer.alive:
+			farewells_pending.erase(id)
+			continue
+		if adventurer.place != Adventurer.Place.IN_TOWN or requests.has(str(id)):
+			continue
+		farewell_reasons[str(id)] = farewells_pending[id]
+		farewells_pending.erase(id)
+		_open_request(adventurer, "farewell")
+
+
+## After a farewell: they stay (loyalty up to farewell.stay_loyalty, and a
+## promise if one was made) or go. Either way it writes farewell.
+func _settle_farewell(adventurer: Adventurer, answer: String) -> void:
+	var pending: Dictionary = farewell_reasons.get(adventurer.id, {})
+	farewell_reasons.erase(adventurer.id)
+	var reason := str(pending.get("reason", "loyalty"))
+	var follows := str(pending.get("follows", ""))
+	var stayed := answer.begins_with("stayed")
+	var choice := answer.get_slice(":", 1) if answer.contains(":") else answer
+	_write_event("farewell", 3, {adventurer.id: "leaving", EventLog.CLERK: "heard"},
+		{"reason": reason, "stayed": stayed, "answer": choice, "words": "They stayed." if stayed else "They went."})
+	if stayed:
+		adventurer.loyalty = maxi(adventurer.loyalty, tuning.get_int("farewell.stay_loyalty"))
+		if reason == "grief":
+			adventurer.grieving_bereaved = false
+		if choice == "promise":
+			make_promise(adventurer, Farewell.promise_kind(reason), "")
+		_log("%s came to say goodbye, and stayed." % adventurer.name)
+	elif reason == "retired":
+		_log("%s said goodbye to the roster." % adventurer.name)
 	else:
-		_log("%s came to the desk asking to sit the %s exam." % [adventurer.name, exam])
+		_leave_guild(adventurer, reason, "", follows)
+
+
+# --- Promises (TLK-10) ------------------------------------------------------
+
+
+## The clerk promises something. kind is one of Promises.KINDS; arg is the
+## person's id, the tag, or "". Not an action of its own: it is made from a
+## chat topic or a request, which are recorded. Returns the promise, or {}
+## when the same one is already open or the kind is unknown.
+func make_promise(adventurer: Adventurer, kind: String, arg: String) -> Dictionary:
+	var def: Dictionary = (data.talk_promises.get("kinds", {}) as Dictionary).get(kind, {})
+	if def.is_empty():
+		return {}
+	var terms := str(Promises.TERMS.get(kind, ""))
+	var person_id := arg if terms == "person" else ""
+	var tag := arg if terms == "tag" else ""
+	for open: Dictionary in adventurer.promises:
+		if open["kind"] == kind and open["person"] == person_id and open["tag"] == tag:
+			return {}
+	var promise := {"kind": kind, "person": person_id, "tag": tag, "until": calendar.day + int(def["days"]),
+		"made": calendar.day, "words": "", "event": 0}
+	promise["words"] = Promises.words(def, "file", _promise_values(adventurer, promise))
+	promise["event"] = _write_event("promise_made", 2, {adventurer.id: "promised", EventLog.CLERK: "promised_them"},
+		{"kind": kind, "person": person_id, "tag": tag, "until": promise["until"], "words": promise["words"]})
+	adventurer.promises.append(promise)
+	_log("Promised %s %s." % [adventurer.name, promise["words"]])
+	return promise
+
+
+## The clerk's words for a promise about to be made.
+func promise_clerk_words(adventurer: Adventurer, kind: String, arg: String) -> String:
+	var def: Dictionary = (data.talk_promises.get("kinds", {}) as Dictionary).get(kind, {})
+	if def.is_empty():
+		return ""
+	var terms := str(Promises.TERMS.get(kind, ""))
+	var promise := {"kind": kind, "person": arg if terms == "person" else "", "tag": arg if terms == "tag" else "",
+		"until": calendar.day + int(def["days"])}
+	return Promises.words(def, "clerk", _promise_values(adventurer, promise))
+
+
+func _promise_values(adventurer: Adventurer, promise: Dictionary) -> Dictionary:
+	var other := find_adventurer(str(promise.get("person", "")))
+	var tag := str(promise.get("tag", ""))
+	return {
+		"name": HallTalk.short_name(adventurer.name),
+		"person": HallTalk.short_name(other.name) if other != null else "them",
+		"tag": data.tag_label(tag).to_lower() if data.tags.has(tag) else tag,
+		"until": str(promise.get("until", 0)),
+	}
+
+
+## Promises the clerk could make this person now, from what the clerk knows:
+## to keep them from someone they fell out with (a known falling-out); to
+## keep them and a known partner together; no work of a tag they refused for
+## dread this week; rest, after a refusal for grief this week; and work soon,
+## after turning down their request for work this week. Each
+## {"kind", "arg", "label"}, leaving out any already made.
+func promise_offers(adventurer: Adventurer) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var kinds: Dictionary = data.talk_promises.get("kinds", {})
+	var open := {}
+	for promise: Dictionary in adventurer.promises:
+		open["%s:%s%s" % [promise["kind"], promise["person"], promise["tag"]]] = true
+	var add := func(kind: String, arg: String) -> void:
+		if open.has("%s:%s" % [kind, arg]) or not kinds.has(kind):
+			return
+		var promise := {"kind": kind, "person": arg if Promises.TERMS[kind] == "person" else "", "tag": arg if Promises.TERMS[kind] == "tag" else ""}
+		out.append({"kind": kind, "arg": arg, "label": Promises.words(kinds[kind], "label", _promise_values(adventurer, promise))})
+	for other_id: String in known_fallings_out(adventurer.id):
+		add.call("keep_apart", other_id)
+	var partner_id := _known_partner_of(adventurer)
+	if not partner_id.is_empty():
+		add.call("keep_together", partner_id)
+	var week := tuning.get_int("calendar.days_per_week")
+	var seen: Dictionary = refusals_seen.get(adventurer.id, {})
+	if not seen.is_empty() and calendar.day - int(seen["day"]) < week:
+		if seen["reason"] == "dread" and not str(seen["tag"]).is_empty():
+			add.call("no_tag", str(seen["tag"]))
+		elif seen["reason"] == "grieving":
+			add.call("rest", "")
+	for entry: Dictionary in knowledge.entries:
+		if calendar.day - int(entry["day"]) >= week:
+			continue
+		for event_id: Variant in entry["events"]:
+			var event := events.find(int(event_id))
+			if event.get("type", "") == "asked_for_work" and (event["people"] as Dictionary).get(adventurer.id, "") == "asked" \
+					and str((event["facts"] as Dictionary).get("kind", "work")) == "work" \
+					and str((event["facts"] as Dictionary).get("answer", "")).begins_with("refused"):
+				add.call("work_soon", "")
+	return out
+
+
+## A partner the clerk knows of: a spouse from a wedding the clerk saw, or
+## someone they told the clerk they are courting or a couple with, while the
+## pair still stands. "" when none.
+func _known_partner_of(adventurer: Adventurer) -> String:
+	var partner_id := relations.romance_partner(adventurer.id)
+	if partner_id.is_empty():
+		return ""
+	var key := Chemistry.pair_key(adventurer.id, partner_id)
+	for entry: Dictionary in knowledge.entries:
+		if (entry["facts"] as Array).has("romance:" + key):
+			return partner_id
+		for event_id: Variant in entry["events"]:
+			var event := events.find(int(event_id))
+			if event.get("type", "") == "married" and (event["people"] as Dictionary).has(adventurer.id) \
+					and (event["people"] as Dictionary).has(partner_id):
+				return partner_id
+	return ""
+
+
+## The dispatch form's red ink: each promise this party would break, in words.
+func promise_warnings(quest_id: String, member_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	var quest: Quest = quests.get(quest_id)
+	if quest == null:
+		return out
+	var members: Array[Adventurer] = []
+	for id: Variant in member_ids:
+		var member := find_adventurer(str(id))
+		if member != null:
+			members.append(member)
+	var kinds: Dictionary = data.talk_promises.get("kinds", {})
+	for adventurer: Adventurer in adventurers:
+		for promise: Dictionary in adventurer.promises:
+			var other := find_adventurer(str(promise["person"]))
+			if Promises.on_dispatch(promise, adventurer, members, quest.visible_tags.has(str(promise["tag"])), other) == "broken":
+				var warning := Promises.words(kinds.get(promise["kind"], {}), "warning", _promise_values(adventurer, promise))
+				if not warning.is_empty():
+					out.append(warning)
+	return out
+
+
+## A party has gone out: every promise it keeps or breaks is settled.
+func _check_promises(members: Array[Adventurer], quest: Quest) -> void:
+	for adventurer: Adventurer in adventurers:
+		if adventurer.promises.is_empty():
+			continue
+		for promise: Dictionary in adventurer.promises.duplicate():
+			var other := find_adventurer(str(promise["person"]))
+			var outcome := Promises.on_dispatch(promise, adventurer, members, quest.visible_tags.has(str(promise["tag"])), other)
+			if not outcome.is_empty():
+				_settle_promise(adventurer, promise, outcome == "kept")
+
+
+## Each morning, promises whose days have run out are kept or broken by it.
+func _run_out_promises() -> void:
+	for adventurer: Adventurer in adventurers:
+		for promise: Dictionary in adventurer.promises.duplicate():
+			if calendar.day > int(promise["until"]):
+				_settle_promise(adventurer, promise, Promises.on_run_out(promise) == "kept")
+
+
+## Keeping a promise is promise.kept_trust; breaking one is
+## promise.broken_trust and promise.broken_liking, and a size 3 memory.
+func _settle_promise(adventurer: Adventurer, promise: Dictionary, kept: bool) -> void:
+	adventurer.promises.erase(promise)
+	if kept:
+		adventurer.trust = clampi(adventurer.trust + tuning.get_int("promise.kept_trust"), 0, 100)
+	else:
+		adventurer.trust = clampi(adventurer.trust + tuning.get_int("promise.broken_trust"), 0, 100)
+		adventurer.liking = clampi(adventurer.liking + tuning.get_int("promise.broken_liking"), 0, 100)
+	_write_event("promise_kept" if kept else "promise_broken", 2 if kept else 3,
+		{adventurer.id: "promised", EventLog.CLERK: "promised_them"},
+		{"kind": promise["kind"], "person": promise["person"], "tag": promise["tag"], "until": promise["until"], "words": promise["words"]})
+	_log("%s the promise to %s %s." % ["Kept" if kept else "Broke", adventurer.name, promise["words"]])
+
+
+## A death or a departure ends every promise made to them, or about them,
+## without it being kept or broken.
+func _end_promises_about(adventurer_id: String) -> void:
+	for adventurer: Adventurer in adventurers:
+		if adventurer.id == adventurer_id:
+			adventurer.promises.clear()
+			continue
+		for promise: Dictionary in adventurer.promises.duplicate():
+			if str(promise["person"]) == adventurer_id:
+				adventurer.promises.erase(promise)
 
 
 ## The exam someone ambitious would ask to sit now, or "": the rank on file
@@ -2773,8 +3217,13 @@ func _settle_request(adventurer: Adventurer) -> String:
 	if not conversation.ended or not requests.has(adventurer.id):
 		return ""
 	requests.erase(adventurer.id)
+	var kind := str(request_kinds.get(adventurer.id, "work"))
 	var answer := adventurer.request_answer
 	adventurer.request_answer = ""
+	if kind == "farewell":
+		_settle_farewell(adventurer, answer)
+		return ""
+	var person := find_adventurer(str(request_people.get(adventurer.id, "")))
 	if WorkRequest.ANSWERS.has(answer):
 		_write_asked_for_work(adventurer, answer)
 	match answer:
@@ -2787,9 +3236,16 @@ func _settle_request(adventurer: Adventurer) -> String:
 			var quest_id := str(request_quests.get(adventurer.id, ""))
 			_log("Told %s they could go on \"%s\"." % [adventurer.name, (quests[quest_id] as Quest).title])
 			return quest_id
+		"promised":
+			_react(adventurer, "request_granted")
+			if person != null:
+				make_promise(adventurer, "send_with" if kind == "with" else "keep_apart", person.id)
+		"promised_soon":
+			_react(adventurer, "refused_with_reason")
+			make_promise(adventurer, "work_soon", "")
 		"refused_with_reason", "refused_no_reason":
 			_react(adventurer, answer)
-			_log("Turned down %s's request for work%s." % [adventurer.name, ", with a reason" if answer == "refused_with_reason" else ""])
+			_log("Turned down %s's request%s." % [adventurer.name, ", with a reason" if answer == "refused_with_reason" else ""])
 	return ""
 
 
@@ -2820,6 +3276,10 @@ func _ignore_requests() -> void:
 		var adventurer := find_adventurer(adventurer_id)
 		(conversations[request_key(adventurer_id)] as Conversation).finish("ignored")
 		requests.erase(adventurer_id)
+		if str(request_kinds.get(adventurer_id, "work")) == "farewell":
+			# Nobody heard them out: they go as they meant to.
+			_settle_farewell(adventurer, "ignored")
+			continue
 		_write_asked_for_work(adventurer, "ignored")
 		_react(adventurer, "refused_no_reason")
 		var asked := "about the %s exam" % request_exams[adventurer_id] if request_exams.has(adventurer_id) else "about work"
@@ -2831,38 +3291,88 @@ func _ignore_requests() -> void:
 ## will. Low spirits, a dread they cannot face today, or a job far above the
 ## rank on file for someone not brave enough. Someone who never refuses always goes.
 func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) -> String:
+	var members: Array[Adventurer] = [adventurer]
+	for i: int in range(party_size - 1):
+		members.append(null)
+	return str(_refusal(adventurer, quest, members).get("line", ""))
+
+
+## Why they will not go on this quest with these people, or {} when they
+## will: {"reason": one of LineBank.REFUSAL_REASONS, "person": who it is
+## about, or "", "line": what they say}. In order: working alone, low
+## spirits, a dread, a job far above their rank, a grudge against someone
+## in the party (refusal.grudge_at), a spouse they will not go without
+## (never_split, unless the spouse is hurt, away or dead), and grief.
+func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+	var reason := ""
+	var person := ""
+	var dreaded := ""
 	# Someone whose story has them working alone will not go out with others,
 	# even if they otherwise never refuse.
-	if adventurer.story_flags.has("solo_only") and party_size > 1:
-		return _wont_go_line(adventurer)
-	# Something they cannot go out with, that the clerk did not know of: they
-	# say so at the desk, and now the clerk knows (D27).
-	if adventurer.is_barred(false) and not adventurer.is_barred(true):
+	if adventurer.story_flags.has("solo_only") and members.size() > 1:
+		reason = "solo"
+	elif adventurer.is_barred(false) and not adventurer.is_barred(true):
+		# Something they cannot go out with, that the clerk did not know of: they
+		# say so at the desk, and now the clerk knows (D27).
 		for cond: Dictionary in adventurer.conditions:
 			if cond["bars_dispatch"]:
 				cond["known"] = true
 				cond["hidden"] = false
 				cond["aware"] = true
-		return _voice_line(adventurer, "barred")
-	if bool(adventurer.sheet.get("never_refuses", false)):
-		return ""
-	var morale_at := tuning.get_int("refusal.morale_at")
-	if adventurer.fatigue_band(tuning) == 3:
-		morale_at += tuning.get_int("fatigue.exhausted_refusal_morale")
-	var refuses := adventurer.morale <= morale_at
-	if not refuses and adventurer.morale <= tuning.get_int("refusal.dread_morale_at"):
+		return {"reason": "barred", "person": "", "tag": "", "line": _voice_line(adventurer, "barred")}
+	elif bool(adventurer.sheet.get("never_refuses", false)):
+		return {}
+	else:
+		var morale_at := tuning.get_int("refusal.morale_at")
+		if adventurer.fatigue_band(tuning) == 3:
+			morale_at += tuning.get_int("fatigue.exhausted_refusal_morale")
+		if adventurer.morale <= morale_at:
+			reason = "low_spirits"
+	if reason.is_empty() and adventurer.morale <= tuning.get_int("refusal.dread_morale_at"):
 		for tag: String in adventurer.dreads:
-			if quest.visible_tags.has(tag):
-				refuses = true
-	if not refuses and quest.player_rating - adventurer.rank_on_file >= tuning.get_int("refusal.rank_gap") \
+			if quest.visible_tags.has(tag) and reason.is_empty():
+				reason = "dread"
+				dreaded = tag
+	if reason.is_empty() and quest.player_rating - adventurer.rank_on_file >= tuning.get_int("refusal.rank_gap") \
 			and adventurer.temperament("courage", tuning) < tuning.get_int("refusal.brave_at"):
-		refuses = true
-	if not refuses:
-		return ""
-	return _wont_go_line(adventurer)
+		reason = "rank"
+	if reason.is_empty():
+		var grudge_at := tuning.get_int("refusal.grudge_at")
+		for other: Adventurer in members:
+			if other != null and other != adventurer and _liking_for(adventurer, other.id) <= grudge_at:
+				reason = "grudge"
+				person = other.id
+				break
+	if reason.is_empty() and Romance.mode_of(self, adventurer) == "never_split":
+		var spouse := Romance.partner_of(self, adventurer, "married")
+		if spouse != null and not members.has(spouse) and spouse.is_available() and spouse.condition == Adventurer.Condition.HEALTHY:
+			reason = "never_split"
+			person = spouse.id
+	if reason.is_empty() and Grief.is_grieving(adventurer, calendar.day):
+		reason = "grieving"
+		person = adventurer.grieving_for
+	if reason.is_empty():
+		return {}
+	return {"reason": reason, "person": person, "tag": dreaded, "line": _wont_go_line(adventurer, reason, person)}
 
 
-func _wont_go_line(adventurer: Adventurer) -> String:
+## What they say when they will not go. A refusal that names someone (a
+## grudge, a spouse, grief) comes from the line bank's wont_go lines, in
+## their voice where the sheet has one; the rest from the sheet's voice.
+func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "") -> String:
+	if LineBank.BANK_REASONS.has(reason):
+		var other := find_adventurer(person_id)
+		var facts := {"reason": reason, "person": person_id, "condition": adventurer.condition_name().to_lower().replace(" ", "_"),
+			"morale_band": Reactions.morale_band(adventurer.morale, tuning), "trust": adventurer.trust, "liking": adventurer.liking}
+		var query := {"speaker": adventurer.id, "kind": "wont_go", "topic": "", "approach": "", "facts": facts, "need_condition": false}
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash()
+		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
+			tuning.get_int("talk.repeat_days"), rng)
+		if picked.has("line"):
+			adventurer.heard_lines["%s#%d" % [picked["line"]["id"], int(picked["variant"])]] = calendar.day
+			return LineBank.fill(str(picked["text"]), {"name": HallTalk.short_name(adventurer.name),
+				"person": HallTalk.short_name(other.name) if other != null else "them"})
 	var lines := adventurer.voice_lines("wont_go")
 	if lines.is_empty():
 		lines = data.default_voice.get("wont_go", [])
@@ -2871,27 +3381,87 @@ func _wont_go_line(adventurer: Adventurer) -> String:
 	return str(lines[(calendar.day + adventurer.id.length()) % lines.size()])
 
 
+## Someone dear in the party with them: a spouse, a partner or a close friend.
+func _dear_among(adventurer: Adventurer, members: Array[Adventurer]) -> Adventurer:
+	for other: Adventurer in members:
+		if other == adventurer:
+			continue
+		var pair := relations.pair_of(adventurer.id, other.id)
+		if Romance.COUPLED.has(str(pair.get("romance", ""))) or str(pair.get("kind", "")) == "close_friends":
+			return other
+	return null
+
+
+## Sent out while their partner or spouse, who could have come, stays behind.
+func _parted_from_partner(adventurer: Adventurer, members: Array[Adventurer]) -> bool:
+	var partner := Romance.partner_of(self, adventurer)
+	if partner == null or members.has(partner):
+		return false
+	var romance := str(relations.pair_of(adventurer.id, partner.id).get("romance", ""))
+	return Romance.COUPLED.has(romance) and partner.is_available()
+
+
 ## At the end of each week, anyone in town whose loyalty has run out leaves
-## the guild, and so does anyone who only stayed for someone now gone.
+## the guild; so may someone grieving for a spouse, partner, kin or like
+## kin (grief.leave_percent); and so does anyone who only stayed for someone
+## now gone: their sheet's leaves_with, a spouse who has left, or a partner
+## or kin who has left whom they like leave.follow_liking_at or more. The
+## followers go in a second pass, so a couple leave in the same week.
 func _departures() -> void:
 	var leave_at := tuning.get_int("loyalty.leave_at")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("%d|departures:%d" % [rng_seed, calendar.day]).hash()
 	for adventurer: Adventurer in adventurers:
-		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN:
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN \
+				or farewells_pending.has(adventurer.id):
 			continue
-		var reason := ""
-		var follows := str(adventurer.sheet.get("leaves_with", ""))
-		var other := find_adventurer(follows) if not follows.is_empty() else null
-		if other != null and other.is_gone():
-			reason = "follows"
-		elif adventurer.loyalty <= leave_at:
-			reason = "loyalty"
-		if reason.is_empty():
+		if adventurer.loyalty <= leave_at:
+			_depart(adventurer, "loyalty", "")
+		elif Grief.is_grieving(adventurer, calendar.day) and adventurer.grieving_bereaved \
+				and rng.randi_range(1, 100) <= tuning.get_int("grief.leave_percent"):
+			var lost := find_adventurer(adventurer.grieving_for)
+			_depart(adventurer, "grief", lost.name if lost != null else "")
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN \
+				or farewells_pending.has(adventurer.id):
 			continue
-		_leave_guild(adventurer, reason, "", other.name if reason == "follows" else "")
+		var other := _gone_dear(adventurer)
+		if other != null:
+			_depart(adventurer, "follows", other.name)
+	Romance.clear_gone(self)
+
+
+## Leaves now, or comes to say goodbye first when the bond allows (offer_farewell).
+func _depart(adventurer: Adventurer, reason: String, follows: String) -> void:
+	if not offer_farewell(adventurer, reason, follows):
+		_leave_guild(adventurer, reason, "", follows)
+
+
+## Someone this person would leave the guild for, now gone: their sheet's
+## leaves_with, a spouse who has left, or a partner or kin who has left whom
+## they like leave.follow_liking_at or more. Null when nobody.
+func _gone_dear(adventurer: Adventurer) -> Adventurer:
+	var named := str(adventurer.sheet.get("leaves_with", ""))
+	var other := find_adventurer(named) if not named.is_empty() else null
+	if other != null and other.is_gone():
+		return other
+	var follow_at := tuning.get_int("leave.follow_liking_at")
+	for candidate: Adventurer in adventurers:
+		if candidate == adventurer or candidate.place != Adventurer.Place.LEFT:
+			continue
+		var pair := relations.pair_of(adventurer.id, candidate.id)
+		var romance := str(pair.get("romance", ""))
+		var kind := str(pair.get("kind", ""))
+		if romance == "married":
+			return candidate
+		if (romance == "couple" or kind == "kin" or kind == "like_kin") and _liking_for(adventurer, candidate.id) >= follow_at:
+			return candidate
+	return null
 
 
 ## Takes someone off the roster for good and tells the desk with a notice.
-## reason is "loyalty", "follows" or "story"; why is the story's words.
+## reason is "loyalty", "follows", "grief" or "story"; why is the story's
+## words; follows names whom they go after, or whom they lost.
 func _leave_guild(adventurer: Adventurer, reason: String, why: String = "", follows: String = "") -> void:
 	var people := {adventurer.id: "left"}
 	var hall := _in_hall(people)
@@ -2900,6 +3470,7 @@ func _leave_guild(adventurer: Adventurer, reason: String, why: String = "", foll
 	_write_event("left_guild", 4, people, {"reason": reason, "why": why}, hall)
 	adventurer.place = Adventurer.Place.LEFT
 	adventurer.on_roster = false
+	_end_promises_about(adventurer.id)
 	applicants.erase(adventurer.id)
 	requests.erase(adventurer.id)
 	stories.erase(adventurer.id)
@@ -3073,6 +3644,20 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 					var quest: Quest = quests[quest_id]
 					return quest.visible_tags.has(str(value["tag"])) \
 						and quest.distance_days >= int(value.get("distance_at_least", 0)))
+			"kind_with":
+				holds = relations.kind_of(adventurer.id, str(value["with"])) == str(value["kind"])
+			"romance_with":
+				holds = str(relations.pair_of(adventurer.id, str(value["with"])).get("romance", "")) == str(value["romance"])
+			"liking_at_least_for":
+				holds = _liking_for(adventurer, str(value["with"])) >= int(value["value"])
+			"liking_below_for":
+				holds = _liking_for(adventurer, str(value["with"])) < int(value["value"])
+			"married":
+				holds = _in_romance(adventurer, "married") == bool(value)
+			"in_feud":
+				holds = _in_kind(adventurer, "feud") == bool(value)
+			"grieving":
+				holds = Grief.is_grieving(adventurer, calendar.day) == bool(value)
 			"flag":
 				holds = adventurer.story_flags.has(str(value))
 			"not_flag":
@@ -3196,7 +3781,14 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 				_current_week().spending += int(value)
 			"chemistry":
 				for other_id: Variant in value:
-					adventurer.chemistry_bonus[str(other_id)] = float(adventurer.chemistry_bonus.get(str(other_id), 0)) + float(value[other_id])
+					var other := find_adventurer(str(other_id))
+					if other != null:
+						relations.change(adventurer, other,
+							{"liking": roundi(float(value[other_id]) * tuning.get_float("relations.liking_per_chemistry"))}, tuning)
+			"relation":
+				_relation_effect(adventurer, value, false)
+			"relation_both":
+				_relation_effect(adventurer, value, true)
 			"temperament":
 				for trait_name: Variant in value:
 					adventurer.temperament_overrides[str(trait_name)] = int(value[trait_name])
@@ -3209,6 +3801,7 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 				var other := find_adventurer(str(beat.get("with", "")))
 				if other != null and other.on_roster:
 					_apply_story_effects(other, value, {})
+	_update_kinds_of(adventurer)
 	# Leaving comes last, so everything else has been settled first.
 	if effects.has("leave") and adventurer.on_roster:
 		_leave_guild(adventurer, "story", str(effects["leave"]))
@@ -3355,6 +3948,9 @@ func known_people_of(adventurer_id: String) -> Array[String]:
 		var found: Array = []
 		if entry["how"] == "heard" and entry["from"] == adventurer_id:
 			found = entry["about"]
+		elif (entry["how"] == "overheard" or (entry["how"] == "saw" and (entry["events"] as Array).is_empty())) \
+				and (entry["about"] as Array).has(adventurer_id):
+			found = entry["about"]
 		elif entry["how"] != "heard":
 			for event_id: Variant in entry["events"]:
 				var event := events.find(int(event_id))
@@ -3394,6 +3990,347 @@ func trace_line(key: String, trace: Dictionary, values: Dictionary) -> void:
 		(talk_traces[key] as Array).pop_front()
 
 
+# --- Relationships -------------------------------------------------------------
+
+
+## Gives someone feelings toward everyone on the roster, and a pair with
+## each, where they have none yet: on sign-up, and on walking back in.
+func _ensure_relations(adventurer: Adventurer) -> void:
+	for other: Adventurer in adventurers:
+		if other != adventurer and other.on_roster and other.alive:
+			relations.ensure(adventurer, other, tuning, quests_together, calendar.day)
+
+
+## How a feels about b, for later systems: {"liking", "trust", "respect", "attraction"}, or {}.
+func relation(a_id: String, b_id: String) -> Dictionary:
+	var a := find_adventurer(a_id)
+	if a == null or not a.relations.has(b_id):
+		return {}
+	return (a.relations[b_id] as Dictionary).duplicate()
+
+
+## What an event does to how people feel about each other, by the rules in
+## data/relations/events.json, applied in roster order; then any change of
+## kind it brought about.
+func _relate_from_event(event: Dictionary) -> void:
+	var type := str(event["type"])
+	if type == "relation_changed":
+		return
+	var facts: Dictionary = event["facts"]
+	var moved: Dictionary = {}
+	for rule: Dictionary in data.relations_rules:
+		if str(rule.get("event", "")) != type:
+			continue
+		if rule.has("tier") and not (rule["tier"] as Array).has(str(facts.get("tier", ""))):
+			continue
+		var wanted: Variant = rule.get("fact", {})
+		var fits := true
+		if wanted is Dictionary:
+			for key: Variant in wanted:
+				if facts.get(str(key)) != wanted[key]:
+					fits = false
+		if not fits:
+			continue
+		var deltas := {}
+		for field: String in ["liking", "trust", "respect"]:
+			if rule.has(field):
+				deltas[field] = int(rule[field])
+		for from: Adventurer in _people_in_part(event, str(rule.get("from", ""))):
+			for to: Adventurer in _people_in_part(event, str(rule.get("to", ""))):
+				if from == to or not from.relations.has(to.id) or not _rule_fits(rule, from, to):
+					continue
+				if not relations.change(from, to, deltas, tuning).is_empty():
+					moved[Chemistry.pair_key(from.id, to.id)] = [from, to]
+	for key: Variant in moved:
+		var pair: Array = moved[key]
+		_update_kind(pair[0], pair[1])
+
+
+## Everyone alive who played this part in the event, in roster order. "hall"
+## is everyone in town who is not in it.
+func _people_in_part(event: Dictionary, part: String) -> Array[Adventurer]:
+	var out: Array[Adventurer] = []
+	for adventurer: Adventurer in adventurers:
+		if part == "hall":
+			if adventurer.is_in_town() and not (event["people"] as Dictionary).has(adventurer.id):
+				out.append(adventurer)
+		elif adventurer.alive and EventLog.part_of(event, adventurer.id) == part:
+			out.append(adventurer)
+	return out
+
+
+func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
+	var feelings: Dictionary = from.relations[to.id]
+	if rule.has("from_liking_at_least") and int(feelings["liking"]) < int(rule["from_liking_at_least"]):
+		return false
+	if rule.has("from_liking_at_most") and int(feelings["liking"]) > int(rule["from_liking_at_most"]):
+		return false
+	if bool(rule.get("from_holds_grudge", false)) and int(feelings["liking"]) > tuning.get_int("relations.grudge_at"):
+		return false
+	if rule.has("from_trait") and from.temperament(str(rule["from_trait"]), tuning) < int(rule.get("from_trait_at_least", 0)):
+		return false
+	if rule.has("pair_kind") and relations.kind_of(from.id, to.id) != str(rule["pair_kind"]):
+		return false
+	return true
+
+
+## Works out what a pair are to each other now. A change into or out of a
+## friendship, grudge, feud, mentorship or rivalry is remembered by both, and
+## by nobody else: it shows only in what they say and do.
+func _update_kind(a: Adventurer, b: Adventurer) -> void:
+	var changed := relations.update_kind(a, b, tuning, quests_together, calendar.day)
+	if changed.is_empty():
+		return
+	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
+		return
+	var record := relations.pair_of(a.id, b.id)
+	_write_event("relation_changed", 3 if changed["to"] == "feud" else 2, {a.id: "party", b.id: "party"},
+		{"from": str(changed["from"]), "to": str(changed["to"]), "who": str(record.get("who", ""))}, [], "", false)
+
+
+func _update_kinds_of(adventurer: Adventurer) -> void:
+	for other: Adventurer in adventurers:
+		if other != adventurer and adventurer.relations.has(other.id):
+			_update_kind(adventurer, other)
+
+
+## At the end of each week, feelings nothing moved drift back toward where
+## they started, and every pair's kind is looked at again.
+func _drift_relations() -> void:
+	relations.drift_week(adventurers, tuning)
+	for i: int in range(adventurers.size()):
+		for j: int in range(i + 1, adventurers.size()):
+			if adventurers[i].relations.has(adventurers[j].id):
+				_update_kind(adventurers[i], adventurers[j])
+
+
+## A story beat moves how someone feels about another: {"with": id, "liking", ...}.
+func _relation_effect(adventurer: Adventurer, value: Dictionary, both: bool) -> void:
+	var other := find_adventurer(str(value.get("with", "")))
+	if other == null:
+		return
+	var deltas := {}
+	for field: String in Relations.FIELDS:
+		if value.has(field):
+			deltas[field] = int(value[field])
+	relations.change(adventurer, other, deltas, tuning)
+	if both:
+		relations.change(other, adventurer, deltas, tuning)
+
+
+func _liking_for(adventurer: Adventurer, other_id: String) -> int:
+	return int((adventurer.relations.get(other_id, {}) as Dictionary).get("liking", 0))
+
+
+func _in_romance(adventurer: Adventurer, romance: String) -> bool:
+	for other_id: Variant in adventurer.relations:
+		if str(relations.pair_of(adventurer.id, str(other_id)).get("romance", "")) == romance:
+			return true
+	return false
+
+
+func _in_kind(adventurer: Adventurer, kind: String) -> bool:
+	for other_id: Variant in adventurer.relations:
+		if relations.kind_of(adventurer.id, str(other_id)) == kind:
+			return true
+	return false
+
+
+# --- The hall ------------------------------------------------------------------
+
+
+## Each morning, the day in the hall is decided (HallLife): who sits with
+## whom, and what passes between them. The clerk sees the seating.
+func _hall_life() -> void:
+	var today := HallLife.run(self, calendar.day > 1)
+	hall_tables = today["tables"]
+	hall_standing = today["standing"]
+	hall_exchanges = today["exchanges"]
+	for table: Array in hall_tables:
+		if table.size() >= 2:
+			knowledge.add_seen(calendar.day, "%s sat together." % _join_names(_names_of_ids(table)), table)
+	# What the clerk could overhear today, and the words of it, chosen now so
+	# the note shows what the hall decided.
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
+	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
+	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
+		var exchange := hall_exchanges[index]
+		var a := find_adventurer(str(exchange["a"]))
+		var b := find_adventurer(str(exchange["b"]))
+		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard_exchanges,
+			calendar.day, tuning.get_int("talk.repeat_days"), picker)
+		exchange["audible"] = true
+		exchange["read"] = false
+		exchange["exchange_id"] = str(picked["exchange"]["id"]) if picked.has("exchange") else ""
+		exchange["lines"] = exchange_bank.fill(picked["exchange"], a, b, picker) if picked.has("exchange") else []
+
+
+## What is true of a pair, for choosing what they say to each other.
+func _exchange_facts(a: Adventurer, b: Adventurer) -> Dictionary:
+	var pair := relations.pair_of(a.id, b.id)
+	var ab := _liking_for(a, b.id)
+	var ba := _liking_for(b, a.id)
+	return {
+		"liking_ab": ab, "liking_ba": ba, "liking_min": mini(ab, ba),
+		"kind": str(pair.get("kind", "none")), "romance": str(pair.get("romance", "")),
+		"compatibility": int(pair.get("compatibility", 50)), "feud": str(pair.get("kind", "")) == "feud",
+		"grieving": Grief.is_grieving(a, calendar.day) or Grief.is_grieving(b, calendar.day),
+		"morale_band": Reactions.morale_band(a.morale, tuning), "condition": a.condition_name().to_lower().replace(" ", "_"),
+	}
+
+
+## Fallings-out the clerk knows of for this person, as ids: an overheard
+## argument, or someone they named as not to go out with. One the clerk
+## has already seen patched up is left out. Built from the clerk's knowledge only.
+func known_fallings_out(adventurer_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var settled := {}
+	for entry: Dictionary in knowledge.entries:
+		var others: Array = []
+		for event_id: Variant in entry["events"]:
+			var event := events.find(int(event_id))
+			var facts: Dictionary = event.get("facts", {})
+			if event.get("type", "") == "hall_exchange" and str(facts.get("interaction", "")) == "argument" \
+					and entry["how"] == "overheard" and (entry["about"] as Array).has(adventurer_id):
+				others = entry["about"]
+			if event.get("type", "") == "mediated" and bool(facts.get("worked", false)) \
+					and (event["people"] as Dictionary).get(adventurer_id, "") == "asked":
+				settled[str(facts.get("with", ""))] = true
+		if entry["how"] == "heard" and entry["from"] == adventurer_id:
+			others = entry.get("falling_out", [])
+		for other_id: Variant in others:
+			var other := find_adventurer(str(other_id))
+			if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
+				out.append(other.id)
+	return out.filter(func(id: String) -> bool: return not settled.has(id))
+
+
+## The clerk asks someone to make it up with another. It works on a roll of
+## mediate.base_percent, plus trust in the clerk above 50 over 2, plus
+## empathy above 50 over 4, less how far their liking sits below the grudge
+## line, with the approach's own adjustment. If it works their liking rises
+## by mediate.liking and they sit with the other next morning, once every
+## side that holds something has let it go; if not, trust in the clerk falls. Either way it is a mediated event. Returns {"worked", "percent"}.
+func mediate(adventurer: Adventurer, other: Adventurer, approach: String, roll: int) -> Dictionary:
+	mediated_on[Relations.direction_key(adventurer.id, other.id)] = calendar.day
+	var percent := tuning.get_int("mediate.base_percent")
+	percent += maxi(0, adventurer.trust - 50) / 2
+	percent += maxi(0, adventurer.temperament("empathy", tuning) - 50) / 4
+	percent -= maxi(0, tuning.get_int("relations.grudge_at") - _liking_for(adventurer, other.id))
+	percent += int(approach_def(approach).get("mediate", 0))
+	var worked := roll <= percent
+	if worked:
+		relations.change(adventurer, other, {"liking": tuning.get_int("mediate.liking")}, tuning)
+		var pair := relations.pair_of(adventurer.id, other.id)
+		if not pair.has("patched"):
+			pair["patched"] = {}
+		pair["patched"][adventurer.id] = calendar.day + 1
+		_update_kind(adventurer, other)
+	else:
+		_talk_bond(adventurer, "trust", tuning.get_int("mediate.failed_trust"))
+	_write_event("mediated", 2, {adventurer.id: "asked", other.id: "about", EventLog.CLERK: "mediated"},
+		{"with": other.id, "worked": worked, "percent": percent})
+	return {"worked": worked, "percent": percent}
+
+
+## The person on the roster they like best, if they like anyone at all, or null.
+func dearest_of(adventurer: Adventurer) -> Adventurer:
+	var best: Adventurer = null
+	for other: Adventurer in adventurers:
+		if other == adventurer or not other.on_roster or not other.alive or not adventurer.relations.has(other.id):
+			continue
+		if _liking_for(adventurer, other.id) > 0 and (best == null or _liking_for(adventurer, other.id) > _liking_for(adventurer, best.id)):
+			best = other
+	return best
+
+
+## Someone on the roster they would rather not go out with: a grudge they
+## hold, a feud, or someone they trust relations.distrust_at or less. The
+## one they like least, or null.
+func shunned_by(adventurer: Adventurer) -> Adventurer:
+	var worst: Adventurer = null
+	for other: Adventurer in adventurers:
+		if other == adventurer or not other.on_roster or not other.alive or not adventurer.relations.has(other.id):
+			continue
+		var pair := relations.pair_of(adventurer.id, other.id)
+		var kind := str(pair.get("kind", "none"))
+		var shuns := kind == "feud" or (kind == "grudge" and str(pair.get("who", "")) == adventurer.id) \
+			or int(adventurer.relations[other.id]["trust"]) <= tuning.get_int("relations.distrust_at")
+		if shuns and (worst == null or _liking_for(adventurer, other.id) < _liking_for(adventurer, worst.id)):
+			worst = other
+	return worst
+
+
+## The table they sit at today, or -1.
+func _unused_marker() -> void:
+	pass
+
+
+## Today's exchanges the clerk could listen in on: which table, and whether
+## they have. Never who or what: the bubble shows only where.
+func _audible_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in range(hall_exchanges.size()):
+		var exchange := hall_exchanges[i]
+		if bool(exchange.get("audible", false)):
+			out.append({"day": calendar.day, "index": i, "table": int(exchange.get("table", -1)), "read": bool(exchange.get("read", false))})
+	return out
+
+
+## The table they sit at today, or -1.
+func _table_of(adventurer_id: String) -> int:
+	for t: int in range(hall_tables.size()):
+		if (hall_tables[t] as Array).has(adventurer_id):
+			return t
+	return -1
+
+
+## The two or three people the clerk has seen them sit with most over the
+## last hall.company_days days, by name. Never a number.
+func _company_of(adventurer: Adventurer) -> Array[String]:
+	var counts := {}
+	var since := calendar.day - tuning.get_int("hall.company_days")
+	for entry: Dictionary in knowledge.entries:
+		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+			continue
+		var about: Array = entry["about"]
+		if not about.has(adventurer.id):
+			continue
+		for other_id: Variant in about:
+			if other_id != adventurer.id:
+				counts[other_id] = int(counts.get(other_id, 0)) + 1
+	var ids := counts.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool:
+		if counts[x] != counts[y]:
+			return int(counts[x]) > int(counts[y])
+		return str(x) < str(y))
+	var out: Array[String] = []
+	for other_id: Variant in ids.slice(0, 3):
+		var other := find_adventurer(str(other_id))
+		if other != null:
+			out.append(other.name)
+	return out
+
+
+func _names_of_ids(ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in ids:
+		var adventurer := find_adventurer(str(id))
+		out.append(adventurer.name if adventurer != null else str(id))
+	return out
+
+
+## How many pairs of rivals a party holds.
+func _rival_pairs(members: Array[Adventurer]) -> int:
+	var count := 0
+	for i: int in range(members.size()):
+		for j: int in range(i + 1, members.size()):
+			if relations.kind_of(members[i].id, members[j].id) == "rivals":
+				count += 1
+	return count
+
+
 # --- The record --------------------------------------------------------------
 
 
@@ -3414,6 +4351,7 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 			adventurer.pending_memories.append({"event": event_id, "part": EventLog.part_of(event, person_id)})
 		else:
 			_form_memory(adventurer, event)
+	_relate_from_event(event)
 	return event_id
 
 
@@ -3434,6 +4372,10 @@ func _form_pending(adventurer: Adventurer) -> void:
 ## How much they like whoever the event is about (the most, if several), or
 ## null if it is about nobody else.
 func _closeness(adventurer: Adventurer, event: Dictionary) -> Variant:
+	# A change between two people is felt for what it is, not scaled by how
+	# much they like the other: a grudge would otherwise barely register.
+	if str(event["type"]) == "relation_changed":
+		return null
 	var best: Variant = null
 	for other_id: String in EventLog.subjects_for(event, adventurer.id):
 		var other := find_adventurer(other_id)
@@ -3451,9 +4393,7 @@ func feeling_toward(a: Adventurer, b: Adventurer) -> float:
 
 
 func _feeling_toward(a: Adventurer, b: Adventurer) -> float:
-	var count := int(quests_together.get(Chemistry.pair_key(a.id, b.id), 0))
-	var warmth := minf(tuning.get_float("chemistry.per_quest_together") * float(count), tuning.get_float("chemistry.max_from_quests"))
-	return Chemistry.feeling(a, b, tuning) + warmth
+	return Chemistry.feeling(a, b, tuning)
 
 
 ## Ids of everyone in the hall not already in people, in roster order. With
@@ -3499,12 +4439,16 @@ func _write_sent_out(party: Party, quest: Quest, members: Array[Adventurer]) -> 
 ## the simulation already decided. returned holds the facts of the return.
 func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> void:
 	var survivors := party.survivor_ids()
+	# One quest can only move a pair's feelings so far (relations.quest_cap).
+	relations.set_cap("party:%d" % party.id, party.talents.get("warm_up", {}))
 	if not party.pressed_on_by.is_empty():
 		var pressing := {party.pressed_on_by: "pressed_on"}
 		for member_id: String in party.member_ids:
 			if member_id != party.pressed_on_by:
 				pressing[member_id] = "member"
-		_write_event("pressed_on", 3, pressing, {}, survivors, quest.id)
+		var went_badly := not bool(returned.get("completed", false)) \
+			or party.member_ids.any(func(id: String) -> bool: return party.fates[id] != Outcome.FATE_NONE)
+		_write_event("pressed_on", 3, pressing, {"went_badly": went_badly}, survivors, quest.id)
 	for save: Dictionary in party.spared:
 		_write_event("took_the_blow", 4 if bool(save["life"]) else 3,
 			{str(save["holder"]): "shielded", str(save["spared"]): "spared"}, {"life": bool(save["life"])},
@@ -3531,6 +4475,7 @@ func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> voi
 		for adventurer_id: String in hall:
 			died_people[adventurer_id] = "in_hall"
 		_write_event("died", 5, died_people, {}, survivors + hall, quest.id)
+	Grief.on_deaths(self, party.member_ids.filter(func(id: String) -> bool: return party.fates[id] == Outcome.FATE_DEAD))
 	for member_id: String in survivors:
 		var adventurer := find_adventurer(member_id)
 		for tag: String in adventurer.dreads:
@@ -3554,6 +4499,7 @@ func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> voi
 	}, true)
 	_write_event("quest_returned", tuning.get_int(size_path) if tuning.has(size_path) else 2, people, facts,
 		survivors, quest.id)
+	relations.clear_cap()
 
 
 ## Someone asked for work and was answered: "granted", "refused_with_reason",
@@ -3561,7 +4507,8 @@ func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> voi
 func _write_asked_for_work(adventurer: Adventurer, answer: String) -> void:
 	var curt := answer == "refused_no_reason" or answer == "ignored"
 	_write_event("asked_for_work", 2 if curt else 1, {adventurer.id: "asked", EventLog.CLERK: "answered"},
-		{"answer": answer, "wanted": str(request_quests.get(adventurer.id, ""))})
+		{"answer": answer, "wanted": str(request_quests.get(adventurer.id, "")), "kind": str(request_kinds.get(adventurer.id, "work")),
+		"person": str(request_people.get(adventurer.id, ""))})
 
 
 ## They blame the clerk for a friend's bad injury or death when the debrief
@@ -3722,12 +4669,22 @@ func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
 
 
 ## The quest they asked for, while it is still on the board.
-func _request_context(asking: Adventurer, conversation: Conversation) -> WorkRequest:
+func _request_context(asking: Adventurer, conversation: Conversation) -> Object:
+	var kind := str(request_kinds.get(asking.id, "work"))
+	if kind == "farewell":
+		var pending: Dictionary = farewell_reasons.get(asking.id, {})
+		var reason := str(pending.get("reason", "loyalty"))
+		var offer := Farewell.promise_kind(reason)
+		return Farewell.new(data, asking, conversation, tuning, reason, str(pending.get("follows", "")),
+			promise_clerk_words(asking, offer, "") if not offer.is_empty() else "")
 	var wanted: Quest = null
 	var quest_id := str(request_quests.get(asking.id, ""))
 	if board.has(quest_id):
 		wanted = quests[quest_id]
-	return WorkRequest.new(data, asking, conversation, wanted, str(request_exams.get(asking.id, "")))
+	var person := find_adventurer(str(request_people.get(asking.id, "")))
+	var promise_kind := "send_with" if kind == "with" else ("keep_apart" if kind == "not_with" else "")
+	return WorkRequest.new(data, asking, conversation, wanted, kind, person,
+		promise_clerk_words(asking, promise_kind, person.id) if person != null else "", str(request_exams.get(asking.id, "")))
 
 
 func _sign_up_context(applicant: Adventurer, key: String) -> SignUp:
@@ -3952,6 +4909,8 @@ func _maybe_press_on(party: Party, members: Array[Adventurer]) -> void:
 		if adventurer.temperament("courage", tuning) > bravest.temperament("courage", tuning):
 			bravest = adventurer
 	var chance := (bravest.temperament("courage", tuning) - 50) * tuning.get_int("temperament.press_on_percent_per_point")
+	# Rivals push each other on.
+	chance += _rival_pairs(members) * tuning.get_int("rivals.press_on_percent")
 	if chance <= 0:
 		return
 	var picker := RandomNumberGenerator.new()
@@ -4029,7 +4988,8 @@ func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary)
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
 	return {
-		"cohesion": Chemistry.party_cohesion(members, quests_together, combined, tuning),
+		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit"),
+		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
 		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
 		"kit": float(kit),

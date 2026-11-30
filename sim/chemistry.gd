@@ -1,10 +1,11 @@
 class_name Chemistry
 extends RefCounted
 ## How well people work together. A pair's chemistry is the average of how
-## each feels about the other. A sheet that does not mention someone falls
-## back on both people's sociability. Talents such as Patter or Lecturer
-## adjust it by the partner's temperament, and every pair warms up a little
-## for each quest the two of them finish together.
+## each feels about the other, plus what their talents add by the partner's
+## temperament. How each feels is their liking (see Relations), read on the
+## scale the sheets wrote: a liking of 60 reads as 6. Before two people have
+## feelings for each other, a sheet's chemistry number stands, or a stranger
+## is judged by both people's sociability and the other's Charisma.
 ##
 ## party_cohesion() is the average over every pair in a party; Fit turns it
 ## into points with fit.per_cohesion_point.
@@ -14,15 +15,22 @@ static func pair_key(a_id: String, b_id: String) -> String:
 	return "%s|%s" % [a_id, b_id] if a_id < b_id else "%s|%s" % [b_id, a_id]
 
 
-## How a feels about b, before talents and quests together. A stranger is
-## judged by both people's sociability, and by b's Charisma.
+## How a feels about b: their liking for them, over relations.liking_per_chemistry.
+## Before they have feelings for each other, where those would start.
 static func feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
-	var bonus := float(a.chemistry_bonus.get(b.id, 0))
+	if a.relations.has(b.id):
+		return float(a.relations[b.id]["liking"]) / tuning.get_float("relations.liking_per_chemistry")
+	return starting_feeling(a, b, tuning)
+
+
+## Where a's feeling for b starts: the sheet's chemistry number, or, for a
+## stranger, both people's sociability and b's Charisma.
+static func starting_feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
 	var chemistry: Variant = a.sheet.get("chemistry", {})
 	if chemistry is Dictionary and (chemistry as Dictionary).has(b.id):
-		return float(chemistry[b.id]) + bonus
+		return float(chemistry[b.id])
 	var social := float(a.temperament("sociability", tuning) + b.temperament("sociability", tuning)) / 2.0
-	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + Attributes.charisma_pull(b, tuning) + bonus
+	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + Attributes.charisma_pull(b, tuning)
 
 
 ## What a's talents add to working with b, by b's temperament.
@@ -34,30 +42,19 @@ static func talent_adjustment(a: Adventurer, b: Adventurer, combined: Dictionary
 	return total
 
 
-## How much a pair has warmed up from quests finished together.
-static func warmth(a: Adventurer, b: Adventurer, quests_together: Dictionary, combined: Dictionary, tuning: Tuning) -> float:
-	var count := int(quests_together.get(pair_key(a.id, b.id), 0))
-	if count == 0:
-		return 0.0
-	var speed := maxf(float(combined["warm_up"].get(a.id, 1.0)), float(combined["warm_up"].get(b.id, 1.0)))
-	var per := tuning.get_float("chemistry.per_quest_together") * speed
-	var most := tuning.get_float("chemistry.max_from_quests") * speed
-	return minf(per * float(count), most)
-
-
-## One pair's chemistry: both feelings averaged, plus talents and warmth.
-static func pair(a: Adventurer, b: Adventurer, quests_together: Dictionary, combined: Dictionary, tuning: Tuning) -> float:
+## One pair's chemistry: both feelings averaged, plus talents.
+static func pair(a: Adventurer, b: Adventurer, combined: Dictionary, tuning: Tuning) -> float:
 	var feelings := (feeling(a, b, tuning) + feeling(b, a, tuning)) / 2.0
 	var talents := (talent_adjustment(a, b, combined, tuning) + talent_adjustment(b, a, combined, tuning)) / 2.0
-	return feelings + talents + warmth(a, b, quests_together, combined, tuning)
+	return feelings + talents
 
 
 ## The average chemistry over every pair in the party. 0 for one person.
-static func party_cohesion(members: Array[Adventurer], quests_together: Dictionary, combined: Dictionary, tuning: Tuning) -> float:
+static func party_cohesion(members: Array[Adventurer], combined: Dictionary, tuning: Tuning) -> float:
 	var total := 0.0
 	var pairs := 0
 	for i: int in range(members.size()):
 		for j: int in range(i + 1, members.size()):
-			total += pair(members[i], members[j], quests_together, combined, tuning)
+			total += pair(members[i], members[j], combined, tuning)
 			pairs += 1
 	return total / float(pairs) if pairs > 0 else 0.0

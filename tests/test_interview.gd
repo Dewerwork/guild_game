@@ -306,7 +306,7 @@ func test_talking_at_the_desk_never_moves_the_main_rolls() -> void:
 
 func test_random_months_use_every_action_and_replay_exactly() -> void:
 	var used := {}
-	for month_seed: int in [3, 5, 8, 13]:
+	for month_seed: int in [3, 5, 8, 13, 2]:
 		var sim := Simulation.new(H.content_data(), month_seed)
 		RandomPlayer.new(month_seed).play_campaign(sim)
 		for action: Dictionary in sim.action_log:

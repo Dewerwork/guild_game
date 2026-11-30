@@ -275,6 +275,250 @@
         "valence": -20,
         "strength": 30
       }
+    },
+    "relation_changed": {
+      "party": {
+        "by": "to",
+        "friends": {
+          "valence": 25,
+          "strength": 30
+        },
+        "close_friends": {
+          "valence": 40,
+          "strength": 40
+        },
+        "grudge": {
+          "valence": -30,
+          "strength": 40
+        },
+        "feud": {
+          "valence": -45,
+          "strength": 55
+        },
+        "rivals": {
+          "valence": 10,
+          "strength": 30
+        },
+        "mentor": {
+          "valence": 20,
+          "strength": 35
+        },
+        "none": {
+          "valence": -10,
+          "strength": 20
+        },
+        "default": {
+          "valence": 0,
+          "strength": 20
+        }
+      }
+    },
+    "hall_exchange": {
+      "banterer": {
+        "valence": 10,
+        "strength": 15
+      },
+      "talker": {
+        "valence": 8,
+        "strength": 15
+      },
+      "teaser": {
+        "valence": 5,
+        "strength": 10
+      },
+      "teased": {
+        "valence": -15,
+        "strength": 25
+      },
+      "arguer": {
+        "valence": -20,
+        "strength": 30
+      },
+      "comforter": {
+        "valence": 8,
+        "strength": 15
+      },
+      "comforted": {
+        "valence": 20,
+        "strength": 30
+      },
+      "mentor": {
+        "valence": 8,
+        "strength": 15
+      },
+      "pupil": {
+        "valence": 12,
+        "strength": 20
+      },
+      "rival": {
+        "valence": 5,
+        "strength": 15
+      },
+      "courter": {
+        "valence": 25,
+        "strength": 30
+      },
+      "sitter": {
+        "valence": 0,
+        "strength": 5
+      },
+      "saw": {
+        "by": "interaction",
+        "argument": {
+          "valence": -10,
+          "strength": 15
+        },
+        "comfort": {
+          "valence": 5,
+          "strength": 10
+        },
+        "default": {
+          "valence": 0,
+          "strength": 8
+        }
+      }
+    },
+    "mediated": {
+      "asked": {
+        "by": "worked",
+        "true": {
+          "valence": 15,
+          "strength": 25
+        },
+        "false": {
+          "valence": -10,
+          "strength": 20
+        },
+        "default": {
+          "valence": 0,
+          "strength": 20
+        }
+      },
+      "about": {
+        "by": "worked",
+        "true": {
+          "valence": 10,
+          "strength": 20
+        },
+        "false": {
+          "valence": 0,
+          "strength": 10
+        },
+        "default": {
+          "valence": 0,
+          "strength": 10
+        }
+      }
+    },
+    "courting": {
+      "approached": {
+        "valence": 40,
+        "strength": 50
+      },
+      "approached_by": {
+        "valence": 35,
+        "strength": 50
+      }
+    },
+    "became_couple": {
+      "partner": {
+        "valence": 50,
+        "strength": 60
+      }
+    },
+    "married": {
+      "spouse": {
+        "valence": 70,
+        "strength": 80
+      },
+      "in_hall": {
+        "valence": 15,
+        "strength": 30,
+        "half_life_percent": 50
+      }
+    },
+    "broke_up": {
+      "left_them": {
+        "by": "was",
+        "courting": {
+          "valence": -10,
+          "strength": 25
+        },
+        "default": {
+          "valence": -30,
+          "strength": 60
+        }
+      },
+      "was_left": {
+        "by": "was",
+        "courting": {
+          "valence": -20,
+          "strength": 30
+        },
+        "default": {
+          "valence": -55,
+          "strength": 75
+        }
+      }
+    },
+    "jealous": {
+      "jealous": {
+        "valence": -30,
+        "strength": 45
+      },
+      "of": {
+        "valence": 0,
+        "strength": 20
+      },
+      "with": {
+        "valence": -10,
+        "strength": 25
+      }
+    },
+    "retired": {
+      "retired": {
+        "valence": 40,
+        "strength": 60
+      },
+      "spouse": {
+        "valence": 30,
+        "strength": 50
+      }
+    },
+    "promise_made": {
+      "promised": {
+        "valence": 15,
+        "strength": 30
+      }
+    },
+    "promise_kept": {
+      "promised": {
+        "valence": 30,
+        "strength": 50
+      }
+    },
+    "promise_broken": {
+      "promised": {
+        "valence": -45,
+        "strength": 70
+      }
+    },
+    "farewell": {
+      "leaving": {
+        "by": "stayed",
+        "true": {
+          "valence": 25,
+          "strength": 50
+        },
+        "false": {
+          "valence": -5,
+          "strength": 40
+        },
+        "default": {
+          "valence": 0,
+          "strength": 40
+        }
+      }
     }
   },
   "temperament": [

@@ -18,6 +18,7 @@ const DIALOG_FILES := {
 	"story": "res://data/dialog/story.json",
 	"debrief": "res://data/dialog/debrief.json",
 	"trade_talk": "res://data/dialog/trade_talk.json",
+	"farewell": "res://data/dialog/farewell.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -81,6 +82,14 @@ var talk_topics: Dictionary = {}
 var talk_approaches: Dictionary = {}
 ## The lines anyone may say, and the clerk's file wording, from data/lines/generic.json. See LineBank.
 var lines_generic: Dictionary = {}
+## What events do to how people feel about each other, from data/relations/events.json. See Relations.
+var relations_rules: Array = []
+## What passes between people at a table, from data/relations/interactions.json. See HallLife.
+var interactions: Dictionary = {}
+## What two people say when overheard, from data/lines/exchanges.json. See ExchangeBank.
+var lines_exchanges: Dictionary = {}
+## What the clerk can promise, from data/talk/promises.json. See Promises.
+var talk_promises: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 ## Condition id -> its definition from conditions.json. See Conditions.
@@ -195,9 +204,16 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var appraisal_doc: Variant = extras.get("appraisal", read_json(DATA_DIR.path_join("memory/appraisal.json")))
 	data.appraisal = appraisal_doc if appraisal_doc is Dictionary else {}
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
-			["lines_generic", "lines/generic.json"]]:
+			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
+			["talk_promises", "talk/promises.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
+	var relations_doc: Variant = extras.get("relations_events", read_json(DATA_DIR.path_join("relations/events.json")))
+	if relations_doc is Dictionary and (relations_doc as Dictionary).get("rules") is Array:
+		data.relations_rules = relations_doc["rules"]
+	var interactions_doc: Variant = extras.get("interactions", read_json(DATA_DIR.path_join("relations/interactions.json")))
+	if interactions_doc is Dictionary and (interactions_doc as Dictionary).get("interactions") is Dictionary:
+		data.interactions = interactions_doc["interactions"]
 	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
@@ -318,6 +334,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return DebriefTalk.SPEC
 		"trade_talk":
 			return TradeTalk.SPEC
+		"farewell":
+			return Farewell.SPEC
 	return {}
 
 
@@ -417,7 +435,7 @@ func _validate_talk() -> Array[String]:
 		if str(def.get("label", "")).is_empty():
 			problems.append("Approach %s has no label." % approach)
 		for key: Variant in def:
-			if not ["label", "patience", "trust", "liking", "guarded_discount", "pressed_event", "rules"].has(str(key)):
+			if not ["label", "patience", "trust", "liking", "guarded_discount", "pressed_event", "rules", "mediate"].has(str(key)):
 				problems.append("Approach %s has unknown key %s." % [approach, key])
 		for rule: Variant in def.get("rules", []):
 			if not TEMPERAMENT.has(str((rule as Dictionary).get("trait", ""))):
@@ -692,6 +710,10 @@ func validate() -> Array[String]:
 		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
 	problems.append_array(_validate_talk())
+	problems.append_array(Relations.validate_rules(relations_rules))
+	problems.append_array(HallLife.validate(interactions))
+	problems.append_array(ExchangeBank.new(self).validate())
+	problems.append_array(Promises.validate(talk_promises))
 	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
@@ -719,15 +741,23 @@ func _validate_adventurers() -> Array[String]:
 	var ids: Dictionary = {}
 	var names: Dictionary = {}
 	var fact_ids: Dictionary = {}
+	var by_id: Dictionary = {}
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		if ids.has(label):
 			problems.append("Adventurer id %s is used twice." % label)
 		ids[label] = true
+		by_id[label] = adventurer
 		var shown_name := str(adventurer.get("name", ""))
 		if names.has(shown_name):
 			problems.append("Two adventurers are called %s." % shown_name)
 		names[shown_name] = true
+	var genders := {}
+	var plurals := {"man": "men", "woman": "women"}
+	for adventurer: Dictionary in adventurers:
+		if not str(adventurer.get("gender", "")).is_empty():
+			genders[str(adventurer["gender"])] = true
+			plurals[str(plurals.get(str(adventurer["gender"]), str(adventurer["gender"])))] = true
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		for field: String in adventurer_fields:
@@ -765,6 +795,39 @@ func _validate_adventurers() -> Array[String]:
 				problems.append("Adventurer %s has %s outside 0 to 100." % [label, field])
 		if adventurer.has("holds_on") and int(adventurer["holds_on"]) <= 0:
 			problems.append("Adventurer %s has a holds_on of 0 or less." % label)
+		# How they stand with named people on day 1 (see Relations).
+		for field: String in ["trust_in", "respect_for", "drawn_to_person", "compatibility"]:
+			var entries: Variant = adventurer.get(field, {})
+			if not entries is Dictionary:
+				problems.append("Adventurer %s's %s is not an object of id -> number." % [label, field])
+				continue
+			for other: Variant in entries:
+				if not ids.has(str(other)) or str(other) == label:
+					problems.append("Adventurer %s has %s for unknown adventurer %s." % [label, field, other])
+		# Romance (see Relations.can_be_drawn): drawn_to lists genders some sheet uses,
+		# in the plural ("women") or as written, and needs a gender and an adult age.
+		if adventurer.has("drawn_to"):
+			var wants: Variant = adventurer["drawn_to"]
+			if not wants is Array:
+				problems.append("Adventurer %s's drawn_to is not a list." % label)
+			else:
+				for wanted: Variant in wants:
+					if not genders.has(str(wanted)) and not plurals.has(str(wanted)):
+						problems.append("Adventurer %s is drawn to %s, a gender no sheet uses." % [label, wanted])
+			if str(adventurer.get("gender", "")).is_empty():
+				problems.append("Adventurer %s has drawn_to but no gender." % label)
+			if int(adventurer.get("age", 0)) < 18:
+				problems.append("Adventurer %s has drawn_to but is not an adult, or has no age." % label)
+		for field: String in ["kin", "like_kin"]:
+			var listed: Variant = adventurer.get(field, [])
+			if not listed is Array:
+				problems.append("Adventurer %s's %s is not a list." % [label, field])
+				continue
+			for other: Variant in listed:
+				if not ids.has(str(other)) or str(other) == label:
+					problems.append("Adventurer %s lists unknown adventurer %s as %s." % [label, other, field])
+				elif field == "kin" and not ((by_id[str(other)] as Dictionary).get("kin", []) as Array).has(label):
+					problems.append("Adventurer %s lists %s as kin, but not the other way round." % [label, other])
 		for talent_id: Variant in adventurer.get("talents", []):
 			if not talents.has(str(talent_id)):
 				problems.append("Adventurer %s has unknown talent %s." % [label, talent_id])
@@ -847,7 +910,8 @@ func _validate_adventurers() -> Array[String]:
 				or not ["", "hurt"].has(str((penalty as Dictionary).get("comes_back", "")))):
 			problems.append("Cast member %s has a trip_penalty without from_distance, or an unknown comes_back." % label)
 		problems.append_array(Story.validate(label, adventurer, self, ids))
-		# Their own words are said as written: a {placeholder} would not be filled in.
+		# Their own words are said as written: a {placeholder} would not be filled in,
+		# except {person} in the desk lines that name someone (WorkRequest, Farewell).
 		for section: String in ["sign_up", "voice"]:
 			var block: Variant = adventurer.get(section, {})
 			if not block is Dictionary:
@@ -855,7 +919,8 @@ func _validate_adventurers() -> Array[String]:
 			for key: Variant in block:
 				if not block[key] is Array:
 					continue
+				var names_someone := section == "voice" and ["ask_with", "ask_not_with", "farewell_grief", "farewell_follows"].has(str(key))
 				for text: Variant in block[key]:
-					if str(text).contains("{"):
+					if str(text).replace("{person}" if names_someone else "{", "").contains("{"):
 						problems.append("Cast member %s has a %s %s line with a {placeholder} in it." % [label, section, key])
 	return problems

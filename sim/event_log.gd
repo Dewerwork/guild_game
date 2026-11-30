@@ -42,11 +42,26 @@ const TYPES := {
 	"story_scene": ["told", "with", "heard"],
 	"confided": ["confided", "heard"],
 	"pressed_hard": ["pressed", "pressed_them"],
+	"relation_changed": ["party"],
+	"hall_exchange": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil",
+		"rival", "courter", "sitter", "saw"],
+	"mediated": ["asked", "about", "mediated"],
+	"courting": ["approached", "approached_by"],
+	"became_couple": ["partner"],
+	"married": ["spouse", "in_hall"],
+	"broke_up": ["left_them", "was_left"],
+	"jealous": ["jealous", "of", "with"],
+	"retired": ["retired", "spouse"],
+	"promise_made": ["promised", "promised_them"],
+	"promise_kept": ["promised", "promised_them"],
+	"promise_broken": ["promised", "promised_them"],
+	"farewell": ["leaving", "heard"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
-	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them",
+	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
+	"promised_them",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]
@@ -59,12 +74,23 @@ const SEEN_PARTS: Array[String] = ["saw", "in_hall"]
 ## like that person.
 const MAIN_PART := {
 	"hurt": "hurt", "died": "died", "marked_dead": "marked_dead", "came_back": "came_back",
-	"left_guild": "left", "story_scene": "told",
+	"left_guild": "left", "story_scene": "told", "married": "spouse",
 }
 ## For events between two people: from each side, the part of the other.
 const OTHER_PART := {
 	"took_the_blow": {"shielded": "spared", "spared": "shielded"},
 	"rescued": {"rescued": "rescuer", "rescuer": "rescued"},
+	"relation_changed": {"party": "party"},
+	"hall_exchange": {"banterer": "banterer", "talker": "talker", "teaser": "teased", "teased": "teaser", "arguer": "arguer",
+		"comforter": "comforted", "comforted": "comforter", "mentor": "pupil", "pupil": "mentor", "rival": "rival",
+		"courter": "courter", "sitter": "sitter"},
+	"mediated": {"asked": "about", "about": "asked"},
+	"courting": {"approached": "approached_by", "approached_by": "approached"},
+	"became_couple": {"partner": "partner"},
+	"married": {"spouse": "spouse"},
+	"broke_up": {"left_them": "was_left", "was_left": "left_them"},
+	"jealous": {"jealous": "of", "of": "jealous", "with": "jealous"},
+	"retired": {"retired": "spouse", "spouse": "retired"},
 }
 
 var events: Array[Dictionary] = []

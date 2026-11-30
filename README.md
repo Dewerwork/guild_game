@@ -31,8 +31,9 @@ paperwork on the desk below.
 | 12. Rooms stage 2: rank exams, certification, and the visiting examiner | **Done** (stage 2 of 8) |
 | 13. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 14. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
+| 15. Relationships and the hall: stage 2 of the conversation system | **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
 
-581 tests pass headless. The rooms plan's stages 3 to 8 (the room views,
+659 tests pass headless. The rooms plan's stages 3 to 8 (the room views,
 attribute tests, training, drills, the Magic Room, and the staff as
 characters) come next.
 
@@ -108,9 +109,9 @@ is the desk itself, with your paperwork on it.
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota, and the visiting examiner's days while a visit is announced | **Exam** (while an exam in the guild is open today), **Armoury**, **Infirmary**, **End Day** |
-| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
-| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
+| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party. The form warns in red ink when the party would break a promise; you can still stamp it |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click a "..." to **listen in**: the exchange opens as a short note, and clicking a line recalls what you know about it. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
+| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work (or to go out with someone next time, or not to), anyone who has come to say goodbye, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking (a yes, a promise, or a no), **Hear out** someone saying goodbye, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
@@ -209,7 +210,7 @@ black ink are free.
    - **File it** when you are done. Anything unsold goes elsewhere, and so
      does anything still on offer when the day ends.
 5. Click anyone in the hall to open their file: their likeness, past quests,
-   and your own notes. **Talk** costs nothing. Pick a topic: how they are
+   who they keep company with, and your own notes. **Talk** costs nothing. Pick a topic: how they are
    keeping, their past, what work suits them, a quest you sent them on, or
    someone you have seen them work with or heard them name. Topics sit under
    their headings; older quests and people wait behind **Others...**. The
@@ -427,6 +428,16 @@ and the lines never said:
 godot --headless -s tools/play_month.gd --path . -- --seed=42 --lines
 ```
 
+`tools/relation_report.gd` plays many random campaigns and reports what the
+relationships did: parties sent with their fit and cohesion, refusals and
+departures by reason, deaths and completed quests, what every pair came to
+be, romances, grief, promises made, kept and broken, farewells, exchanges
+listened in on, and patching up. The same seeds always print the same report.
+
+```bash
+godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 --months=3
+```
+
 ### Take screenshots
 
 `tools/screenshot.gd` plays a few random days, waits for everyone to reach
@@ -483,12 +494,24 @@ script again. No code needs changing.
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
+| `leave` | The liking at which someone follows a partner or kin who has left the guild |
+| `grief` | The liking that makes someone grieve a death, for how many days, and the chance a week that someone who lost a spouse, partner or kin leaves |
 | `morale` | Starting morale for anyone whose sheet does not give one, the high and low thresholds, and how far it drifts back each morning |
 | `sign_up` | Applicants' patience at the desk (unless their sheet sets it), what each question costs, and the overnight loss |
-| `chemistry` | How strangers get on (from sociability), and how far and fast a pair warms up from quests finished together |
+| `chemistry` | How strangers get on, from sociability |
+| `relations` | Feelings between people: chemistry to liking, where trust and respect start and what rank adds, the lines for friends, close friends and grudges and the hysteresis around them, what makes a mentor pair or rivals, the trust below which someone is distrusted, the most one quest can move a pair, and the weekly drift |
+| `compatibility` | How well suited a pair are: the divisor on each trait gap, what shared tastes add and their caps, the empathy divisor, and the free years of life-stage gap and the cost per year beyond |
+| `romance` | The age that counts as adult, each people's years in human years, how fast attraction grows at a shared table and fades apart; what an approach needs (attraction, liking, the daily chance), how long courting runs and the liking a couple needs, how long before a proposal and its chance, what a wedding does for the hall's spirits, what jealousy costs, the weekly chance of a break-up and what strain adds to it, how much lower a marriage's is, the days apart that count as strain, what a break-up costs and the compatibility under which it turns bitter, and what settles how a married couple work (the empathy and discipline that make them inseparable, the ambition and the spouse's rank that make one retire) |
+| `hall` | The day in the hall: tables and seats, the liking at which someone will join a table and the sociability below which they stand alone, the most hall life can move a pair's value in a day, how many exchanges can be overheard, how many days "keeps company with" looks back, and how often rivalry turns into an argument |
+| `mediate` | Patching things up: the base chance, what it adds to their liking when it works, and the trust in the clerk it costs when it does not |
+| `feud` | The liking at which someone takes a side in a feud, and what a side-taker loses for the other side each day |
+| `mentor` | The extra experience a pupil gains on a quest with their mentor |
+| `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
-| `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
-| `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job |
+| `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
+| `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
+| `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
+| `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job, and the liking at or below which they refuse to go with someone |
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
 | `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
 | `field_skills` | The rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
@@ -500,9 +523,9 @@ script again. No code needs changing.
 | `trade_bargain` | Haggling with a tradesperson: how much more they give per point of standing, the size of order that counts as big, and the standing a hard bargain or a walk-off costs |
 | `debrief_talk` | How each member is judged at a debrief (skill on the job's real tags, rank against the job's, courage when a hazard was hidden, pressing on) and the bands that makes, the feelings that make friends and grudges, the Deception that makes a liar smooth, and how often talk from the road turns up a rumour |
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
-| `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories, who counts as a friend, the strength of backstory, and each outcome tier's size |
+| `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
-| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact or a dread needs, and what pressing takes off; how many quests and people show before "Others..." |
+| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off; how many quests and people show before "Others..." |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -523,13 +546,18 @@ The other data files hold content:
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
-| `data/dialog/work_request.json` | Someone from the hall asking for work |
+| `data/dialog/work_request.json` | Someone from the hall asking for work, or to go out with someone next time, or not to |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
+| `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
+| `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
+| `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
+| `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
+| `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
@@ -563,9 +591,18 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   event_log.gd     Everything that has happened, written once as it really happened
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
+  relations.gd     How each person feels about each other, what moves it, and what each
+                   pair are to each other
+  hall_life.gd     The day in the hall: who sits with whom, what passes between them, and
+                   the sides people take in a feud
+  exchange_bank.gd What two people say when overheard: choosing an exchange, and filling it
+  romance.gd       Courting, couples, weddings, the modes a marriage settles, jealousy and break-ups
+  grief.gd         Grief after a death: who grieves, for how long, and who may leave
+  promises.gd      The six promises: their terms, and what keeps or breaks each
+  farewell.gd      Someone come to say goodbye: the reasons, the rolls, and the promise that fits
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
-  work_request.gd  Someone asking for work at the desk
+  work_request.gd  Someone asking for work at the desk, or to go out with someone, or not to
   growth.gd        Experience, rank-ups, attribute gains and milestones
   attributes.gd    What the six attributes do
   field_skills.gd  What an expert's field skills do
@@ -611,7 +648,8 @@ ui/              The screen, all built in code. Panels only read sim.view().
   dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
   notice_dialog.gd The dispatch form (with kit), debrief (a talk beside its sheet), adventurer file
                    (with its chat, any request, and exams), and summaries,
-                   back-from-the-dead, departure and examiner notices
+                   back-from-the-dead, departure, examiner, wedding and farewell notices
+  overheard_dialog.gd  The note that opens on an overheard exchange
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
                    The bill of sale, the armoury ledger, and the search order
   infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
@@ -636,7 +674,8 @@ docs/cast/       The cast's character sheets, as design documents
 docs/design/     Build plans: rooms-build-plan.md (the eight stages of rooms and testing),
                  and the conversation system's requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
-                 report for play_month.gd --lines), and screenshot.gd
+                 report for play_month.gd --lines), relation_report.gd (stage 2's
+                 numbers over many campaigns), and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
@@ -972,7 +1011,8 @@ D32). The rest are this build's.
 - Loyalty, morale, trust and liking run from 0 to 100. What moves them is
   named in `Reactions.EVENTS`: being signed, rated below or above their claim,
   filed in another class, sent on a tag they dread, sent out with someone,
-  paid, paid less than the slip promised, hurt, a friend hurt, and so on. Each
+  sent out with someone dear or apart from a partner (`sent_with_dear`,
+  `split_up`), paid, paid less than the slip promised, hurt, a friend hurt, and so on. Each
   sheet says how its character takes each one; anyone else takes it as
   `default_reactions` says.
 - A reaction marked `once` counts only the first time.
@@ -988,12 +1028,12 @@ D32). The rest are this build's.
 
 **Who works with whom**
 
-- A pair's chemistry is the average of how each feels about the other, from
-  their sheets. Someone a sheet does not mention is judged by both people's
-  sociability. Talents such as Patter and Lecturer adjust it by the partner's
-  temperament, and every pair warms up by `chemistry.per_quest_together` for
-  each quest they complete together, up to `chemistry.max_from_quests`.
-  Nessa's Stared at doubles both.
+- A pair's chemistry is the average of how each feels about the other: their
+  liking for them, which starts from their sheets and changes with what
+  happens (see "Relationships" below). Someone a sheet does not mention
+  starts where both people's sociability puts them. Talents such as Patter
+  and Lecturer adjust it by the partner's temperament. Quests finished
+  together warm a pair by moving liking; Nessa's Stared at doubles that.
 - A party's cohesion is the average over its pairs; the fit adds
   `fit.per_cohesion_point` for each point, within `fit.cohesion_limit`.
 - A trait a sheet leaves out counts as `temperament.default`, so the six
@@ -1274,6 +1314,336 @@ The conversation system's requirements and its stage 1 brief are in
   fell from 60.5 to 53.9. The random clerk gets people badly hurt often, and
   each bad injury's floor keeps pulling.
 
+**Relationships (conversation system, stage 2)**
+
+The stage 2 brief is in `docs/design/`. Where it left a detail open, or the
+build changed one:
+
+- Feelings live on each person, one way: liking (-100 to 100), trust,
+  respect and attraction (0 to 100), toward everyone on the roster. They are
+  made when the second of a pair signs on. Liking starts at the sheet's
+  chemistry times `relations.liking_per_chemistry` (Bram's 6 toward Tamsin is
+  60); a stranger starts where sociability and Charisma put them, times ten.
+  Trust starts at `relations.trust_start` plus a sheet's `trust_in`; respect
+  at `relations.respect_start`, plus `relations.respect_per_rank` for each
+  rank the other is above them on file, plus a sheet's `respect_for`;
+  attraction at 0, or a sheet's `drawn_to_person`.
+- `Chemistry.feeling()` reads liking over ten, so on day 1 the fit, story
+  beats, the debrief talk and anything else that reads it see the numbers
+  the sheets wrote, within 0.1. A test checks every pair of the eighteen and
+  the cohesion of several parties.
+- The fixed warmth per quest together is gone. Finishing a quest together
+  moves liking, trust and respect by the rules in
+  `data/relations/events.json`: +3, +2, +2 for a job that went well; +2, +3,
+  +1 for a costly one; trust +1 for a retreat; -2 all round for a bad failure
+  or a disaster. A blow taken, pressing on, a rescue, a friend seen hurt,
+  being sent out with someone they hold a grudge against, a friend walking
+  back in, and a rival rising a rank each have a rule. One quest moves any
+  of a pair's values by at most `relations.quest_cap`. Nessa's Stared at,
+  which doubled the old warmth, now doubles what a quest adds to liking
+  toward and from her, and the cap with it.
+- Pressing on "went badly" when anyone came home hurt or the quest was not
+  completed. The event carries it as a fact.
+- What a pair are to each other is the strongest kind whose test holds:
+  kin, like kin, feud, grudge, mentor, rivals, close friends, friends, or
+  none. On day 1 the lines are read as written, which gives exactly the two
+  grudges the prose describes (Hal toward Corvin, Isaura toward Odo Pell)
+  and no feuds. After that a kind changes only when its test passes or fails
+  by `relations.hysteresis` beyond the line, and the whole test must pass by
+  it: a pair that stopped being friends are friends again when both likings
+  reach 50, not when one does.
+- Kin and like kin are read from either sheet; `kin` must be written on
+  both. A grudge's holder, and a mentor pair's mentor, are kept with the pair.
+- The mentor test reads ranks on file, like respect. The rank gap, the
+  Mentor talent or empathy, and the quests together are hard lines; only the
+  pupil's respect has hysteresis.
+- A change into or out of friends, close friends, grudge, feud, mentor or
+  rivals is a `relation_changed` event. Both remember it as it is, not scaled
+  by how much they like the other, and nobody else knows of it: the clerk
+  learns of it only from what they say and do.
+- Each week, liking nothing moved drifts `relations.drift_per_week` back
+  toward where it started, trust and respect toward 50, and attraction fades
+  by `romance.attraction_fade_per_week` between people who did not sit
+  together (nobody does until hall life arrives).
+- Compatibility is worked out when the second of a pair signs on, by the
+  brief's formula, with ages in human years by `romance.age_factor`; a
+  sheet's `compatibility` entry wins. Someone with no age on their sheet
+  takes no life-stage penalty. It does nothing until romance arrives.
+- Story beats: the `chemistry` effect moves liking by its value times ten.
+  New conditions `kind_with`, `romance_with`, `liking_at_least_for`,
+  `liking_below_for`, `married`, `in_feud` and `grieving`; new effects
+  `relation` and `relation_both`.
+- All of it is hidden. With a file open, F3 shows that person's four
+  feelings toward everyone, and what each pair is.
+
+**Hall life (conversation system, stage 2)**
+
+- Each morning, after spirits settle and before anyone comes to the desk,
+  the day in the hall is decided for everyone free to sit: in town,
+  debriefed, not badly hurt and not resting. Someone waiting for a debrief is
+  at the counter; someone badly hurt stands. It uses a generator of its own,
+  seeded from the campaign's seed and the day.
+- On the campaign's first morning people take their seats but exchange
+  nothing, so day 1 reads exactly as the sheets wrote it. Exchanges start on
+  day 2.
+- People choose a table in order of sociability, highest first (roster order
+  on a tie), each taking the table whose sitters they like best on average,
+  if that is at least `hall.join_at`. A table is barred to them if anyone
+  there is in a grudge or feud with them either way, if they like anyone
+  there `relations.grudge_at` or less, or if they have taken sides against
+  anyone there. An empty table is the last resort, taken only when no table
+  with people will do. Someone with sociability under `hall.alone_below`
+  stands unless their partner is already seated.
+- The hall's twelve spots are four tables of three, by their places: front
+  left, front right, back left and back right of the hearth. Those at no
+  table stand by the walls.
+- Each pair at a table has one exchange a day. What could pass between them
+  is decided in `sim/hall_life.gd` from who they are; the weights among
+  those, and what each does, are in `data/relations/interactions.json`. When
+  nothing fits they simply sat together. Rivalry becomes an argument on a
+  roll of `hall.rivalry_argument_percent`; an argument is twice as likely
+  when either is undisciplined. The teaser is the more sociable of two who
+  would tease; the comforted is whoever is in low spirits or grieving.
+- Everything hall life does to a pair in a day is capped at `hall.daily_cap`
+  a value, through the same cap quests use.
+- An argument, a comfort, courting, teasing that stung, or any exchange that
+  changed what the pair are to each other is remembered as a `hall_exchange`
+  event: by both, and by the others at the table as something seen.
+  Arguments are size 2, the rest size 1. The clerk learns of none of them
+  from the event itself, only by overhearing.
+- Sides in a feud are taken each morning before seating, the first morning
+  included: everyone in town who likes one side `feud.side_at` or more and
+  the other less loses `feud.side_liking_per_day` toward the other side and
+  will not sit with them that day.
+- Two people at a table who could be a couple grow drawn to each other by
+  `romance.attraction_per_day`, scaled by their compatibility. Nobody can be
+  until sheets carry `drawn_to` (see "Romance").
+- A pupil gains `mentor.xp_percent` more experience from a quest finished
+  with their mentor in the party, on top of what the Mentor talent gives.
+  Each pair of rivals in a party adds `rivals.fit` to the fit, as a flat
+  bonus, and `rivals.press_on_percent` to the chance of pressing on.
+- The clerk sees who sits with whom: each table of two or more becomes an
+  entry in the clerk's knowledge each day. The file's "Keeps company with"
+  names the two or three people seen with them most over the last
+  `hall.company_days` days, in words. Anyone seen sitting with them is a
+  person the clerk can ask them about.
+
+**Overheard talk (conversation system, stage 2)**
+
+- Up to `hall.overheard_per_day` of the day's exchanges are audible: notable
+  ones first, then pairs with an exchange written for them, then the rest,
+  each group in roster order. A "..." shows over each such table all day.
+  The bubble gives away only the table; who spoke and what they said are
+  known only once read.
+- Listening in is free and not stamped, but it is recorded, so a replay
+  reads the same words. Reading an exchange writes it into the clerk's
+  knowledge as `overheard`, with both people, the words and the exchange's
+  event if it wrote one. Both become topics in each other's chats, and
+  recall works on each line. The note can be read again later by its key.
+- What is said is chosen when the hall decides the day, from the truth:
+  the same interaction and the pair's real feelings. The exchange bank
+  (`sim/exchange_bank.gd`) picks like the line bank: the most specific
+  exchange wins, one written for the pair scores two over a generic one,
+  nothing the clerk has read repeats within `talk.repeat_days`, and the
+  generator is seeded from the campaign's seed and the day. An exchange's
+  conditions: `liking_both_at_least`, `liking_both_below`, `liking_at_most`
+  (a toward b), `kind`, `romance`, `compatibility_at_least`, `feud`,
+  `grieving`, `morale_band` and `condition` (a's). Lines are by `a` or `b`,
+  with `text` and or an `aside` in brackets; `{a}` and `{b}` fill with short
+  names. Teasing, comfort and mentoring cast `a` as the teaser, comforter or
+  mentor. Every interaction must have a generic exchange for each liking
+  band (warm, 60 or more both ways; cool, 20 to 59; cold, below 20), checked
+  at load.
+- Exchanges the clerk does not open are gone at the end of the day.
+
+**Talking about people (conversation system, stage 2)**
+
+- People on offer in a chat widen to anyone the clerk has seen them sit
+  with or overheard them with.
+- Asked about someone they are anything to (a kind other than none, or a
+  romance), the answer gains a part, `person.relation`, before the shared
+  memory, with conditions `kind`, `romance`, `holds_grudge`, `feud`,
+  `mentor_of`, `pupil_of` and `kin`. Talk of a romance is for a clerk they
+  trust `talk.romance_trust_at` or more; below that they deflect, in voice
+  (`romance_guarded`).
+- Asked about work, after seek, avoid and dread they name whom they would
+  go out with (`work.with`: the person on the roster they like best, if
+  they like anyone at all) and, with trust of `talk.dread_trust_at` or
+  more, whom they would rather not (`work.not_with`: a feud, a grudge they
+  hold, or someone they trust `relations.distrust_at` or less; the one they
+  like least). Naming someone this way tells the clerk of a falling-out.
+- When the clerk knows of a falling-out (an overheard argument, or someone
+  they named), the People heading offers "Patch it up with {person}", asked
+  like any topic, once a day per pair. It works on a roll of
+  `mediate.base_percent`, plus their trust in the clerk above 50 over 2,
+  plus their empathy above 50 over 4, less how far their liking sits below
+  `relations.grudge_at`, with the approach's own `mediate` adjustment from
+  `data/talk/approaches.json` (warm +10, businesslike 0, pressing -10). The
+  roll comes from the chat's own generator. If it works their liking rises
+  by `mediate.liking` and they sit with the other next morning, once every
+  side that holds something has let it go (a grudge is its holder's to let
+  go; a feud needs both). If it fails, their trust in the clerk falls by
+  `mediate.failed_trust`. Either way it writes a `mediated` event the clerk
+  knows, and the answer, `mediate`, says how it went (`worked`). A
+  falling-out the clerk has seen patched from that side is offered no more.
+
+**Romance (conversation system, stage 2)**
+
+Told in the game's cozy register: courting, walking out, quarrels,
+weddings, and the end of things. Nothing explicit, in lines or in data.
+
+- Two people can be drawn to each other only when both are adults
+  (`romance.adult_age` on the sheet; no age, no part), neither is kin or
+  like kin to the other, each one's `gender` is among the other's
+  `drawn_to`, and neither is courting, a couple with or married to someone
+  else. One romance at a time; no affairs. A sheet without `drawn_to` takes
+  no part, so romance is off until part 6 writes the fields.
+- An approach happens at a table: when both are drawn to the other
+  `romance.approach_at` or more and fond `romance.approach_liking_at` or
+  more, on a roll of `romance.approach_percent` a day. It is the pair's
+  exchange that day (courting, notable), the one with more Courage makes it
+  (more Sociability on a tie), and both remember it (`courting`, size 3).
+  The roll comes from the hall's generator, and only pairs who qualify roll,
+  so every other pair's day is as it would have been.
+- Jealousy: anyone else drawn to either of them `romance.approach_at` or
+  more remembers it (`jealous`, size 2), likes the new partner
+  `romance.jealousy_liking` less, in full and outside the day's cap, and
+  holds it against them in the hall as a grievance until the memory fades,
+  so they may argue.
+- Each morning after the hall: courting that has run `romance.courting_days`
+  with both likings at `romance.couple_liking_at` or more becomes a couple
+  (`became_couple`, size 3). Courting where either liking has fallen under
+  `romance.approach_liking_at` ends quietly, as a `broke_up` of size 2 with
+  the cooler one leaving.
+- Each week, before departures, every couple and marriage rolls to break up
+  at `romance.breakup_percent` times (100 - compatibility) / 50, plus
+  `romance.breakup_stress_percent` for each strain that week: an argument
+  between them (both arguing, not one looking on), a pressing-on that went
+  badly with both there, one of them away more than `romance.apart_days`,
+  or a grudge or feud with a friend of the other. A marriage rolls at
+  `romance.married_breakup_percent` percent of that. A break-up (`broke_up`,
+  size 4, with a floor of `memory.floor.broke_up`) is the colder one's
+  leaving; both likings fall by `romance.breakup_liking`, in full. Under
+  `romance.bitter_below` compatibility both fall at least the hysteresis
+  under `relations.grudge_at`, so the pair becomes a feud rather than merely
+  cool (the brief says "a grudge"; at the line itself the kind would not
+  change).
+- A couple for `romance.marriage_after_days` rolls each week for a proposal
+  at `romance.proposal_percent` times compatibility / 100. The wedding is a
+  `married` event of size 4 the clerk knows, with the hall looking on, a
+  notice, and `romance.wedding_morale` for everyone in the hall who likes
+  either of them (liking above 0). The couple settle how they will work, by
+  their temperaments, kept on the pair as its mode: `one_retires` when the
+  less ambitious of the two has Ambition under `romance.retire_ambition_below`
+  and the other is ranked `romance.retire_spouse_rank` or above (checked
+  first, being the larger change); otherwise `never_split` when either has
+  Empathy of `romance.never_split_empathy_at` or more or Discipline under
+  `romance.never_split_discipline_below`; otherwise `together`. The clerk
+  learns the mode from what they do and say, never from a label.
+- `never_split`: neither goes out without the other, unless the other is
+  hurt, away or dead. `one_retires`: the less ambitious leaves the roster
+  (`retired`, size 4, the clerk knows; it counts in the week's departures,
+  costs nobody loyalty, and the notice is a warm one) but is still about the
+  hall, sits at the tables and can be talked to. They come back to the
+  roster if their spouse dies.
+- Sending someone out with their spouse, partner or a close friend fires
+  `sent_with_dear`; sending someone out while their partner or spouse, who
+  could have come, stays behind fires `split_up`. Both have defaults in
+  `adventurers.json`.
+- A death ends a romance (a party only marked dead may yet walk in, so
+  theirs is kept). A romance with someone who has left the guild ends once
+  the week's departures have had their say, so a partner can follow them.
+- Asked about someone, a courting pair or a couple says so only to a clerk
+  they trust `talk.romance_trust_at` or more (see "Talking about people").
+
+**Grief and leaving together (conversation system, stage 2)**
+
+- When someone dies, or is marked dead, everyone who liked them
+  `grief.friend_at` or more grieves for `grief.days` days, doubled for a
+  close friend, kin, like kin, a partner or a spouse. Someone grieving
+  refuses quests in their own words, and comfort in the hall comes to them
+  first. Someone marked dead who walks back in is grieved no more.
+- At the week's departures, someone grieving who lost a spouse, partner,
+  kin or like kin leaves on a roll of `grief.leave_percent` (reason `grief`).
+  Then, in a second pass so a couple go the same week, anyone whose spouse
+  has left the guild leaves too, and a partner (a couple) or kin follows if
+  their liking is `leave.follow_liking_at` or more. A sheet's `leaves_with`
+  stays and is one case of this (reason `follows`). The notice says who.
+- Refusing a job gains three reasons, checked after the old ones: a grudge
+  (liking of `refusal.grudge_at` or less toward anyone in the party), a
+  spouse they will not go without (`never_split`), and grief. These are said
+  from the line bank's `wont_go` lines with a `reason` condition and a
+  `{person}` (a sheet's own first, then `generic.json`); the old reasons keep
+  the sheet's `wont_go` voice. The dispatch result carries `reason` and
+  `person`, so tools can count refusals by cause.
+
+**Promises (conversation system, stage 2)**
+
+- Six kinds, in `data/talk/promises.json`, each with a person, a tag or
+  nothing besides its days: `send_with` (kept when they are sent out
+  together in time; broken when they are sent out without them, or the
+  days run out), `keep_apart` (kept by the days running out; broken by
+  sending them out together), `keep_together` (kept by the days; broken
+  when one is sent out without the other, unless the other is hurt, away
+  or dead), `work_soon` (kept by sending them out in time; broken by the
+  days), `no_tag` (kept by the days; broken by a quest showing the tag) and
+  `rest` (kept by the days; broken by sending them out before).
+- A promise is offered where something is asked of the clerk, in the
+  clerk's words from the file: in a request to go out with someone or not
+  to (the yes is the promise), in a request for work turned down with a
+  promise of work soon, at a farewell visit (rest for grief, work soon for
+  loyalty run out), and in a chat under a Promises heading, from what the
+  clerk knows: to keep them from someone they fell out with (a known
+  falling-out), to keep them and a known partner together (a wedding the
+  clerk saw, or a romance they told the clerk of), no work of a tag they
+  refused for dread this week, rest after a refusal for grief this week,
+  and work soon after turning down their request for work this week.
+  Making one is part of the recorded ask or choice, never an action of its
+  own, and the same promise is not made twice.
+- Its terms are written once, in a `promise_made` event the clerk knows
+  (size 2), and kept on the adventurer. The file lists open promises under
+  Promises, in words, with the day each runs to.
+- Every dispatch checks every open promise, of the party's members and of
+  everyone else (`send_with` is also broken when the other is sent out
+  without them). Each morning, promises whose days have run out are kept
+  or broken by it. Keeping one is `promise.kept_trust` and a `promise_kept`
+  of size 2; breaking one is `promise.broken_trust` and
+  `promise.broken_liking` and a `promise_broken` of size 3. A death or a
+  departure ends every promise made to or about them without either.
+- The dispatch form shows, in red ink, each promise the ticked party would
+  break (`work_soon` has no warning: nothing on the form breaks it). The
+  clerk can still stamp it. The dispatch result carries `reason` and
+  `person` for a refusal, and the clerk's record of the last refusal seen
+  is what offers a promise against it.
+- Two new requests at the desk, rolled before asking for work and under
+  the same daily cap and cooldown: to go out with someone next time
+  (`work_requests.with_percent`: a partner, their mentor, or a close
+  friend, whichever they like best) and not to (`work_requests.not_with_percent`:
+  a grudge they hold, a feud, or someone they trust `relations.distrust_at`
+  or less). The clerk promises it (`send_with` or `keep_apart`), refuses
+  with a reason, or curtly. They take a promise as a yes and a refusal as
+  a refusal, and `asked_for_work` records the kind and the person. All
+  requests are off when `work_requests.chance_percent` is 0.
+
+**Farewell visits (conversation system, stage 2)**
+
+- Someone about to leave for any reason but a story beat comes to the desk
+  the next morning instead, when their trust in the clerk is
+  `farewell.trust_at` or more or their liking `farewell.liking_at` or more.
+  So does someone who retired on marriage. It costs no slot. A partner who
+  would follow them follows the week after, once they have gone.
+- They say why, in their own words (the sheet's `farewell_<reason>` lines,
+  or anyone's): loyalty run out, grief, following someone, or retiring. The
+  clerk can let them go well, ask them to stay (`farewell.appeal_percent`,
+  plus their trust above `farewell.trust_at` over 2), or promise what fits
+  the reason (`farewell.promise_percent`, plus the same): rest for grief,
+  work soon for loyalty run out. Following someone and retiring cannot be
+  talked round. The roll is the conversation's own.
+- If they stay, their loyalty rises to `farewell.stay_loyalty`, the promise
+  is made, and grief no longer makes them roll to leave over that loss. If
+  not, they go that day. Left unheard all day, they go as they meant to.
+  Either way it writes `farewell` (size 3), which the clerk knows.
+
 **Talking in the hall (conversation system, stage 1)**
 
 - Patience for talk is refilled each morning from that morning's spirits,
@@ -1391,10 +1761,13 @@ them) and in each sheet's `lines` (theirs alone):
 ```
 
 - `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
-  `excuse`, `goodbye`, `not_today`, or `aside`.
+  `excuse`, `goodbye`, `not_today`, `aside`, or `wont_go` (refusing a job
+  for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`).
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
-  `work.dread`, `work.open`, `quest`, `quest.incident`, `person`, `person.shared`.
+  `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
+  `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
+  `promise` (their reply to a promise, by `promise_kind`).
 - `approach` limits a line to some approaches; leave it out for all.
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
@@ -1402,9 +1775,13 @@ them) and in each sheet's `lines` (theirs alone):
   `clerk_posted_below_true`. About someone: `person`, `feeling_at_least`,
   `feeling_at_most`. About themselves: `morale_band`, `condition`,
   `trust_at_least`, `liking_at_least`, `patience_band`. About a fact:
-  `fact_kind`, `told_before`.
+  `fact_kind`, `told_before`. About what they are to the person asked about:
+  `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
+  `romance_guarded`; about patching things up: `worked`; about a refusal:
+  `reason`; about a promise just made: `promise_kind`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
-  `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`.
+  `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
+  `{until}` (the day a promise runs to).
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
@@ -1438,7 +1815,7 @@ Ferrow's is the model. The JSON holds:
 | `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes` | Their lines in the hall |
 | `facts` | Their backstory, as facts (below) |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job) |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |
@@ -1447,9 +1824,13 @@ Ferrow's is the model. The JSON holds:
 | `lines` | Their own lines for chats in the hall (see "Writing lines") |
 | `appraisal` | Optional: how they feel about an event their own way, as in `data/memory/appraisal.json`'s `base`: `{"filed": {"filed": {"away": {"valence": 50, "strength": 60}}}}` |
 | `holds_on` | Optional: how long they hold on to things, as a percent of a memory's usual half-life (default 100) |
-| `leaves_with` | Optional: the id of someone they would leave the guild with |
+| `leaves_with` | Optional: the id of someone they would leave the guild with (a spouse, or a partner or kin they like enough, is followed without it) |
+| `gender`, `drawn_to` | For romance: `"man"`, `"woman"` or another word, and the genders they can be drawn to (`["women"]`, `["men", "women"]`, `[]`). Without `drawn_to` they take no part. Part 6 writes these for the cast |
 | `fund`, `sends_home_percent` | Optional: what their pay goes toward, such as `{"id": "mill_fund", "label": "The mill fund", "target": 3000}` |
-| `chemistry` | Other id -> how well they work together |
+| `chemistry` | Other id -> how they feel about them on day 1, about -5 to 10. Ten times this is their starting liking (see `sim/relations.gd`) |
+| `trust_in`, `respect_for`, `drawn_to_person`, `compatibility` | Optional: other id -> a number added to where their trust, respect or attraction toward that person starts, or the pair's compatibility outright |
+| `kin`, `like_kin` | Optional: ids of family on the roster (written on both sheets), and of people they treat as family |
+| `exchanges` | Optional: what they say to a named person at a table, in the shape `data/lines/exchanges.json` uses, with `people` naming the pair (see `sim/exchange_bank.gd`) |
 | `talents` | Ids from `data/talents.json` |
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
@@ -1525,14 +1906,19 @@ Conditions: `fund_at_least`, `completed_quests_at_least`, `loyalty_at_least`,
 `filed_as`, `not_filed_as`, `days_signed_at_least`, `after_beat` (another beat
 in the same arc), `quests_with` (`{"id", "at_least"}`, quests completed
 together), `in_hall_with`, `roster_death`, `board_quest` (`{"tag",
-"distance_at_least"}`), `flag`, `not_flag`, and, the morning after a debrief,
-`debrief_tag`, `debrief_hidden`, `debrief_completed`, `debrief_self_hurt`,
-`debrief_others_hurt`, `debrief_badly_hurt` and `debrief_with`.
+"distance_at_least"}`), `flag`, `not_flag`, `kind_with` (`{"with", "kind"}`),
+`romance_with` (`{"with", "romance"}`), `liking_at_least_for` and
+`liking_below_for` (`{"with", "value"}`), `married`, `in_feud`, `grieving`,
+and, the morning after a debrief, `debrief_tag`, `debrief_hidden`,
+`debrief_completed`, `debrief_self_hurt`, `debrief_others_hurt`,
+`debrief_badly_hurt` and `debrief_with`.
 
 Effects: `loyalty`, `morale`, `trust`, `liking` (changes), `flag`, `clear_flag`, `rest_days` (in
 town but not free to go out), `leave` (their words for where they went),
 `fix_kit`, `refile`, `fund`, `sends_home_percent`, `fund_closed`, `fund_add`,
-`desk_pays`, `chemistry` (`{id: points}`), `temperament`, `masks_morale`,
+`desk_pays`, `chemistry` (`{id: points}`, moving liking by ten a point),
+`relation` and `relation_both` (`{"with", "liking", "trust", "respect",
+"attraction"}`, one way or both), `temperament`, `masks_morale`,
 `dreads_remove`, and `other` (the same effects for the `with` person). Two
 flags mean something to the game: `solo_only` (they refuse to go out with
 anyone else) and `kit_willing` (they agree to have their kit seen to).

@@ -18,8 +18,8 @@ func _tuning(overrides: Dictionary = {}) -> Tuning:
 func test_a_pair_averages_how_each_feels_about_the_other() -> void:
 	var a := _person("a", {"chemistry": {"b": 10}})
 	var b := _person("b", {"chemistry": {"a": 4}})
-	assert_eq(Chemistry.pair(a, b, {}, Talents.empty(), _tuning()), 7.0)
-	assert_eq(Chemistry.pair(b, a, {}, Talents.empty(), _tuning()), 7.0, "the same either way round")
+	assert_eq(Chemistry.pair(a, b, Talents.empty(), _tuning()), 7.0)
+	assert_eq(Chemistry.pair(b, a, Talents.empty(), _tuning()), 7.0, "the same either way round")
 
 
 func test_strangers_get_on_by_their_sociability() -> void:
@@ -28,7 +28,7 @@ func test_strangers_get_on_by_their_sociability() -> void:
 	assert_eq(Chemistry.feeling(a, b, _tuning()), 2.0, "(80 + 60) / 2 - 50, over 10")
 	var plain := _person("c")
 	var other := _person("d")
-	assert_eq(Chemistry.pair(plain, other, {}, Talents.empty(), _tuning()), 0.0, "no temperament means neutral")
+	assert_eq(Chemistry.pair(plain, other, Talents.empty(), _tuning()), 0.0, "no temperament means neutral")
 
 
 func test_party_cohesion_is_the_average_over_every_pair() -> void:
@@ -36,23 +36,26 @@ func test_party_cohesion_is_the_average_over_every_pair() -> void:
 	var b := _person("b", {"chemistry": {"a": 10, "c": 0}})
 	var c := _person("c", {"chemistry": {"a": -2, "b": 0}})
 	var members: Array[Adventurer] = [a, b, c]
-	assert_eq(Chemistry.party_cohesion(members, {}, Talents.empty(), _tuning()), (10.0 - 2.0 + 0.0) / 3.0)
+	assert_eq(Chemistry.party_cohesion(members, Talents.empty(), _tuning()), (10.0 - 2.0 + 0.0) / 3.0)
 	var alone: Array[Adventurer] = [a]
-	assert_eq(Chemistry.party_cohesion(alone, {}, Talents.empty(), _tuning()), 0.0)
+	assert_eq(Chemistry.party_cohesion(alone, Talents.empty(), _tuning()), 0.0)
 
 
-func test_pairs_warm_up_with_quests_together_and_stared_at_doubles_it() -> void:
-	var a := _person("a", {"chemistry": {"b": -4}})
-	var b := _person("b", {"chemistry": {"a": -4}})
-	var together := {Chemistry.pair_key("a", "b"): 2}
-	assert_eq(Chemistry.pair(a, b, together, Talents.empty(), _tuning()), -2.0)
-	together[Chemistry.pair_key("a", "b")] = 10
-	assert_eq(Chemistry.pair(a, b, together, Talents.empty(), _tuning()), 0.0, "never more than 4 from quests")
-	var data := H.custom_data([], [])
-	var nessa := _person("a", {"chemistry": {"b": -4}, "talents": ["stared_at"]})
-	var members: Array[Adventurer] = [nessa, b]
-	var combined := Talents.combine(members, data)
-	assert_eq(Chemistry.pair(nessa, b, together, combined, _tuning()), 4.0, "twice as fast, twice as far")
+func test_finishing_a_quest_together_moves_liking_and_stared_at_doubles_it() -> void:
+	var sim := H.quiet_sim({"party_size": 3}, [
+		H.adventurer("a", "Fighter", "D", {"chemistry": {"b": -4, "c": -4}}),
+		H.adventurer("b", "Cleric", "D", {"chemistry": {"a": -4, "c": 0}}),
+		H.adventurer("c", "Rogue", "D", {"chemistry": {"a": -4, "b": 0}, "talents": ["stared_at"]}),
+	])
+	H.post(sim, "q1", "D", 3)
+	H.force_margin(sim, "q1", ["a", "b", "c"], 20)
+	var party_id := int(sim.dispatch("q1", ["a", "b", "c"])["party_id"])
+	H.end_days_until(sim, sim.find_party(party_id).return_day)
+	sim.debrief(party_id)
+	var a := sim.find_adventurer("a")
+	assert_eq(int(a.relations["b"]["liking"]), -40 + 3, "a clean success: +3 liking")
+	assert_eq(int(a.relations["c"]["liking"]), -40 + 6, "twice as fast toward someone Stared at")
+	assert_almost_eq(Chemistry.feeling(a, sim.find_adventurer("b"), sim.tuning), -3.7, 0.001, "and the fit reads it on the old scale")
 
 
 func test_patter_suits_sociable_partners_and_grates_on_quiet_ones() -> void:
@@ -88,5 +91,5 @@ func test_tamsin_and_maren_work_well_together() -> void:
 	var tamsin := Adventurer.from_def(data.adventurer_def("tamsin_ferrow"), data)
 	var maren := Adventurer.from_def(data.adventurer_def("maren_voss"), data)
 	var hal := Adventurer.from_def(data.adventurer_def("hal_dray"), data)
-	assert_eq(Chemistry.pair(tamsin, maren, {}, Talents.empty(), data.tuning), 8.0, "10 and 6")
-	assert_eq(Chemistry.pair(tamsin, hal, {}, Talents.empty(), data.tuning), -4.0, "-4 both ways")
+	assert_eq(Chemistry.pair(tamsin, maren, Talents.empty(), data.tuning), 8.0, "10 and 6")
+	assert_eq(Chemistry.pair(tamsin, hal, Talents.empty(), data.tuning), -4.0, "-4 both ways")

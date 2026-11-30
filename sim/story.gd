@@ -24,12 +24,16 @@ const CONDITIONS: Array[String] = [
 	"quests_with", "in_hall_with", "debrief_tag", "debrief_hidden", "debrief_completed", "debrief_self_hurt",
 	"debrief_others_hurt", "debrief_badly_hurt", "debrief_with", "roster_death", "board_quest", "flag", "not_flag",
 	"kit_unfixed",
+	# How they stand with someone (see Relations): {"with": id, "kind"}, {"with", "romance"}, {"with", "value"}.
+	"kind_with", "romance_with", "liking_at_least_for", "liking_below_for", "married", "in_feud", "grieving",
 ]
 ## What a beat may do. See Simulation._apply_story_effects().
 const EFFECTS: Array[String] = [
 	"loyalty", "morale", "trust", "liking", "flag", "clear_flag", "rest_days", "leave", "fix_kit", "refile", "fund",
 	"sends_home_percent", "fund_closed", "fund_add", "desk_pays", "chemistry", "temperament", "masks_morale",
 	"dreads_remove", "other",
+	# {"with": id, "liking", "trust", "respect", "attraction"}: how they feel about someone, one way or both.
+	"relation", "relation_both",
 ]
 ## Flags the game itself reads.
 ##   solo_only    they refuse to go out with anyone else
@@ -216,6 +220,17 @@ static func _validate_conditions(where: String, conditions: Variant, game_data: 
 			"in_hall_with", "debrief_badly_hurt", "debrief_with":
 				if not ids.has(str(value)):
 					problems.append("%s names unknown adventurer %s." % [where, value])
+			"kind_with":
+				if not value is Dictionary or not ids.has(str((value as Dictionary).get("with", ""))) \
+						or not Relations.KINDS.has(str((value as Dictionary).get("kind", ""))):
+					problems.append("%s needs kind_with {\"with\", \"kind\"} naming someone real and a known kind." % where)
+			"romance_with":
+				if not value is Dictionary or not ids.has(str((value as Dictionary).get("with", ""))) \
+						or not Relations.ROMANCES.has(str((value as Dictionary).get("romance", ""))):
+					problems.append("%s needs romance_with {\"with\", \"romance\"} naming someone real." % where)
+			"liking_at_least_for", "liking_below_for":
+				if not value is Dictionary or not ids.has(str((value as Dictionary).get("with", ""))) or not (value as Dictionary).has("value"):
+					problems.append("%s needs %s {\"with\", \"value\"} naming someone real." % [where, key])
 			"quests_with":
 				if not value is Dictionary or not ids.has(str((value as Dictionary).get("id", ""))):
 					problems.append("%s needs quests_with {\"id\", \"at_least\"} naming someone real." % where)
@@ -269,6 +284,13 @@ static func _validate_effects(where: String, effects: Variant, game_data: GameDa
 				for tag: Variant in (value as Array if value is Array else []):
 					if not game_data.tags.has(str(tag)):
 						problems.append("%s removes unknown dread %s." % [where, tag])
+			"relation", "relation_both":
+				if not value is Dictionary or not ids.has(str((value as Dictionary).get("with", ""))):
+					problems.append("%s needs %s {\"with\", ...} naming someone real." % [where, key])
+				else:
+					for field: Variant in value:
+						if str(field) != "with" and not Relations.FIELDS.has(str(field)):
+							problems.append("%s moves unknown feeling %s." % [where, field])
 			"other":
 				if with_id.is_empty():
 					problems.append("%s has effects for \"other\" but no \"with\"." % where)

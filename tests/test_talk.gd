@@ -32,9 +32,12 @@ func _quest_together(sim: Simulation, ids: Array, margin: int = 20) -> int:
 
 
 func test_topics_come_only_from_what_the_clerk_knows() -> void:
-	var sim := _sim([H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"), H.adventurer("a3", "Rogue", "D")])
+	# a3 keeps to the walls, so the clerk never sees them with anyone; a2 shares a1's table from day 1.
+	var sim := _sim([H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"),
+		H.adventurer("a3", "Rogue", "D", {"temperament": {"sociability": 20}})])
 	sim.talk("a1")
-	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work"]))
+	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "person:a2"]),
+		"the one the clerk has seen them sit with")
 	var party_id := _quest_together(sim, ["a1", "a2"])
 	sim.talk("a1")
 	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "quest:q1", "person:a2"]),
@@ -44,7 +47,7 @@ func test_topics_come_only_from_what_the_clerk_knows() -> void:
 	a1.trust = 5
 	a1.morale = 5
 	a1.memories.clear()
-	a1.chemistry_bonus["a3"] = 9.0
+	a1.relations["a3"]["liking"] = 90
 	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "quest:q1", "person:a2"]))
 	assert_true(sim.find_party(party_id) != null)
 
@@ -293,3 +296,123 @@ func test_a_mood_aside_is_left_out_rather_than_repeated() -> void:
 		if line.has("aside"):
 			asides.append(str(line["aside"]))
 	assert_eq(asides.size(), 1, "the one hurt aside, once: %s" % str(asides))
+
+
+func test_people_answers_say_what_the_pair_are_to_each_other() -> void:
+	var sim := _sim([
+		H.adventurer("a1", "Fighter", "D", {"chemistry": {"a2": 5, "a3": -5}, "trust": 52}),
+		H.adventurer("a2", "Cleric", "D", {"chemistry": {"a1": 5}}),
+		H.adventurer("a3", "Rogue", "D", {"chemistry": {"a1": 0}}),
+	])
+	assert_eq(sim.relations.kind_of("a1", "a2"), "friends")
+	assert_eq(sim.relations.kind_of("a1", "a3"), "grudge")
+	sim.talk("a1")
+	var said := _texts(sim.ask("adventurer:a1", "person:a2", "warm")["conversation"])
+	assert_true(said.any(func(t: String) -> bool: return t.contains("friend") or t.contains("Better than most")), str(said))
+	# Naming a3 as someone they will not go out with makes a3 a topic.
+	sim.ask("adventurer:a1", "work", "warm")
+	said = _texts(sim.ask("adventurer:a1", "person:a3", "warm")["conversation"])
+	assert_true(said.any(func(t: String) -> bool: return t.contains("forgiven")), "a grudge they hold: %s" % str(said))
+	# A romance is for a clerk they trust (talk.romance_trust_at).
+	sim.relations.pairs[Chemistry.pair_key("a1", "a2")]["romance"] = "couple"
+	sim.end_day()
+	sim.talk("a1")
+	said = _texts(sim.ask("adventurer:a1", "person:a2", "warm")["conversation"])
+	assert_true(said.any(func(t: String) -> bool: return t == "We get on." or t.contains("Why do you ask")), "deflected: %s" % str(said))
+	sim.find_adventurer("a1").trust = 60
+	sim.end_day()
+	sim.talk("a1")
+	said = _texts(sim.ask("adventurer:a1", "person:a2", "warm")["conversation"])
+	assert_true(said.any(func(t: String) -> bool: return t.contains("together")), "told: %s" % str(said))
+
+
+func _texts(view: Dictionary) -> Array:
+	return (view["transcript"] as Array).map(func(line: Dictionary) -> String: return str(line["text"]))
+
+
+## Everyone the lines of the open conversation refer to.
+func _people_in(sim: Simulation, key: String) -> Array:
+	var out: Array = []
+	for line: Dictionary in (sim.conversations[key] as Conversation).transcript:
+		for id: Variant in (line.get("refs", {}) as Dictionary).get("people", []):
+			if not out.has(str(id)):
+				out.append(str(id))
+	return out
+
+
+func test_work_answers_name_who_they_would_go_with_and_who_not() -> void:
+	var sim := _sim([
+		H.adventurer("a1", "Fighter", "D", {"chemistry": {"a2": 6, "a3": -5}, "trust": 40, "temperament": {"sociability": 20}}),
+		H.adventurer("a2", "Cleric", "D", {"temperament": {"sociability": 20}}),
+		H.adventurer("a3", "Rogue", "D", {"temperament": {"sociability": 20}}),
+	])
+	sim.talk("a1")
+	sim.ask("adventurer:a1", "work", "warm")
+	var people := _people_in(sim, "adventurer:a1")
+	assert_has(people, "a2", "whom they would go with")
+	assert_does_not_have(people, "a3", "not yet trusted with who they would not")
+	assert_eq(Array(sim.known_fallings_out("a1")), [])
+	sim.find_adventurer("a1").trust = 50
+	sim.end_day()
+	sim.talk("a1")
+	sim.ask("adventurer:a1", "work", "warm")
+	people = _people_in(sim, "adventurer:a1")
+	assert_has(people, "a3", "now they name them")
+	assert_eq(Array(sim.known_fallings_out("a1")), ["a3"], "and the clerk knows of the falling-out")
+	sim.talk("a1")
+	var ids: Array = sim.conversation_view("adventurer:a1")["choices"].map(func(ch: Dictionary) -> String: return ch["id"])
+	assert_has(ids, "patch:a3")
+
+
+func test_patching_things_up_needs_a_roll_a_day_and_both_sides_for_a_feud() -> void:
+	var sure := _patch_sim(100)
+	var a1 := sure.find_adventurer("a1")
+	var before := int(a1.relations["a2"]["liking"])
+	sure.talk("a1")
+	var said := _texts(sure.ask("adventurer:a1", "patch:a2", "warm")["conversation"])
+	assert_eq(int(a1.relations["a2"]["liking"]), before + 20, "mediate.liking")
+	assert_true(said.any(func(t: String) -> bool: return t.contains("For you") or t.contains("tomorrow")), str(said))
+	var mediated: Array = sure.events.events.filter(func(e: Dictionary) -> bool: return e["type"] == "mediated")
+	assert_eq(mediated.size(), 1)
+	assert_true(mediated[0]["facts"]["worked"])
+	assert_true(mediated[0]["clerk_knows"])
+	assert_false(sure.ask("adventurer:a1", "patch:a2", "warm")["ok"], "once a day")
+	assert_eq(Array(sure.known_fallings_out("a1")), [], "settled, as far as the clerk knows")
+	assert_eq(Array(sure.known_fallings_out("a2")), ["a1"], "the other side still stands")
+	sure.end_day()
+	var a2_table := -1
+	var a1_table := -1
+	for t: int in range(sure.hall_tables.size()):
+		if (sure.hall_tables[t] as Array).has("a1"):
+			a1_table = t
+		if (sure.hall_tables[t] as Array).has("a2"):
+			a2_table = t
+	assert_ne(a1_table, a2_table, "a feud needs both: a2 still will not sit with a1")
+	sure.talk("a2")
+	sure.ask("adventurer:a2", "patch:a1", "warm")
+	sure.end_day()
+	assert_eq(sure._table_of("a1"), sure._table_of("a2"), "with both patched, they share a table")
+
+	var hopeless := _patch_sim(0)
+	var trust := hopeless.find_adventurer("a1").trust
+	hopeless.talk("a1")
+	said = _texts(hopeless.ask("adventurer:a1", "patch:a2", "pressing")["conversation"])
+	assert_eq(hopeless.find_adventurer("a1").trust, trust - 1 - 2, "pressing's cost, and mediate.failed_trust")
+	assert_true(said.any(func(t: String) -> bool: return t.contains("Ordering") or t.contains("Not yet") or t.contains("Leave it")), str(said))
+
+
+## a1 and a2 in a feud the clerk has overheard arguing about, with the mediation roll fixed.
+func _patch_sim(base_percent: int) -> Simulation:
+	var sim := _sim([
+		H.adventurer("a1", "Fighter", "D", {"chemistry": {"a2": -5}, "temperament": {"sociability": 60}}),
+		H.adventurer("a2", "Cleric", "D", {"chemistry": {"a1": -5}, "temperament": {"sociability": 60}}),
+	], {"mediate.base_percent": base_percent})
+	# A feud never shares a table, so no argument to overhear: the clerk learns of it from a1's own words.
+	sim.find_adventurer("a1").trust = 60
+	sim.talk("a1")
+	sim.ask("adventurer:a1", "work", "warm")
+	sim.find_adventurer("a2").trust = 60
+	sim.talk("a2")
+	sim.ask("adventurer:a2", "work", "warm")
+	sim.end_day()
+	return sim
