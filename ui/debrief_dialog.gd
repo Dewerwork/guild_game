@@ -22,6 +22,7 @@ func open_report(report: Dictionary) -> void:
 	if report["true_rank"] != report["claimed_rank"]:
 		rank_line += " (the slip said %s)" % report["claimed_rank"]
 	facts.add_child(UiKit.label(rank_line))
+	facts.add_child(UiKit.label("Party it needed: %d" % report["party_size"]))
 	var hazards: Array = report["hidden_hazards"]
 	if hazards.is_empty():
 		facts.add_child(UiKit.label("Hidden hazard: none"))

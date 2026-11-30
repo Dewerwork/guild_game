@@ -10,8 +10,6 @@ const UiKit := preload("res://ui/ui_kit.gd")
 var _heading: Label
 var _scroll: ScrollContainer
 var _list: VBoxContainer
-## Quest id -> its client's card.
-var _cards: Dictionary = {}
 
 
 func _init() -> void:
@@ -29,18 +27,10 @@ func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
 	_heading.text = "Front desk (%d waiting)" % clients.size()
 	UiKit.clear(_list)
-	_cards.clear()
 	for client: Dictionary in clients:
-		var card := _client_card(client, view)
-		_cards[str(client["id"])] = card
-		_list.add_child(card)
+		_list.add_child(_client_card(client, view))
 	if clients.is_empty():
 		_list.add_child(UiKit.wrapped("Nobody is waiting at the desk.", UiKit.TEXT_FAINT))
-
-
-## A client's card, or null if it is not shown.
-func card_for(quest_id: String) -> Control:
-	return _cards.get(quest_id)
 
 
 func _client_card(client: Dictionary, view: Dictionary) -> Control:
