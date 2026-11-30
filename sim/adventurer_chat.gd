@@ -188,6 +188,21 @@ func lookup_keeping_low_lines() -> Array:
 	return _own_or(adventurer.voice_lines("keeping_low"), data.default_voice.get("keeping_low", []))
 
 
+## What someone says when asked how they are keeping: a line about a wound if
+## they carry one, else one that shows their spirits, unless they hide low
+## spirits (then they sound well).
+static func spirits_pool(who: Adventurer, game_data: GameData) -> Array:
+	match who.condition:
+		Adventurer.Condition.BADLY_HURT:
+			return _own_or(who.voice_lines("badly_hurt"), game_data.injury_lines.get("badly_hurt", []))
+		Adventurer.Condition.HURT:
+			return _own_or(who.voice_lines("hurt"), game_data.injury_lines.get("hurt", []))
+	var band := Reactions.morale_band(who.morale, game_data.tuning)
+	if band == "low" and not who.masks_morale:
+		return _own_or(who.voice_lines("keeping_low"), game_data.default_voice.get("keeping_low", []))
+	return _own_or(who.voice_lines("keeping"), game_data.default_voice.get("keeping", []))
+
+
 static func _own_or(own: Array, fallback: Variant) -> Array:
 	if not own.is_empty():
 		return own

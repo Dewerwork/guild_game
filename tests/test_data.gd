@@ -173,6 +173,7 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 		"sign_up": SignUp.new(data, Adventurer.new(), null),
 		"work_request": WorkRequest.new(data, Adventurer.new(), null),
 		"story": Story.new(data, Adventurer.new(), {}, null),
+		"debrief": DebriefTalk.new(data, Party.new(), Quest.new(), [], null),
 	}
 	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
 	for graph_name: String in contexts:

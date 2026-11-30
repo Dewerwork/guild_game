@@ -277,8 +277,9 @@ func test_the_client_pays_the_agreed_fee_and_the_debrief_tells_the_true_party_si
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var report: Dictionary = sim.debrief(party_id)["report"]
 	assert_eq(report["payment"], 110, "the haggled fee, not the opening offer")
-	assert_eq(report["party_size"], 2)
-	assert_string_contains(report["text"], "a job for 2 of us. You had it down for 1")
+	H.ask(sim, party_id, ["ask_hands"])
+	assert_eq(sim.conversation_view(Simulation.debrief_key(party_id))["sheet"]["true_party_size"], 2)
+	assert_string_contains(H.said(sim, party_id), "a job for 2 of us. You had it down for 1")
 
 
 func test_turning_a_client_away_is_free() -> void:

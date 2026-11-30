@@ -90,10 +90,14 @@ func test_a_debrief_reveals_the_true_rank_and_hidden_hazard() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var report: Dictionary = sim.debrief(party_id)["report"]
-	assert_eq(report["true_rank"], "D")
-	assert_eq(PackedStringArray(report["hidden_hazards"]), PackedStringArray(["Undead"]))
-	assert_string_contains(report["text"], "D-rank")
-	assert_string_contains(report["text"], "the dead were walking")
+	assert_false(report.has("true_rank"), "the paperwork alone says nothing of the truth")
+	assert_false(sim.view()["board"][0].has("true_rank"), "nor does the board, until they are asked")
+	H.ask(sim, party_id, ["ask_rank", "ask_hazards"])
+	var sheet: Dictionary = sim.conversation_view(Simulation.debrief_key(party_id))["sheet"]
+	assert_eq(sheet["true_rank"], "D")
+	assert_eq(PackedStringArray(sheet["hidden_hazards"]), PackedStringArray(["Undead"]))
+	assert_string_contains(H.said(sim, party_id), "D-rank")
+	assert_string_contains(H.said(sim, party_id), "the dead were walking")
 	var slip: Dictionary = sim.view()["board"][0]
 	assert_eq(slip["true_rank"], "D", "the board now knows")
 	assert_eq(PackedStringArray(slip["hidden_hazards"]), PackedStringArray(["Undead"]))

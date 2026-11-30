@@ -35,6 +35,9 @@ var debriefed_day: int = 0
 ## True once a debrief has owned up to the hidden hazards. A party with
 ## nobody honest in it may leave them out.
 var hazards_reported: bool = false
+## What a debrief has told the clerk about the job, when asked: "rank",
+## "size" and "hazards". Only these show on the board.
+var told: Array[String] = []
 var attempts: int = 0
 
 # --- The client ---------------------------------------------------------------
@@ -137,6 +140,7 @@ func snapshot() -> Dictionary:
 		"debriefed": debriefed,
 		"debriefed_day": debriefed_day,
 		"hazards_reported": hazards_reported,
+		"told": told.duplicate(),
 		"attempts": attempts,
 		"form_open": form_open,
 		"recommended_party_size": recommended_party_size,

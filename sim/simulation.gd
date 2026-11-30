@@ -19,6 +19,7 @@ const ACTIONS: Array[String] = [
 	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
+	"pick_loot", "haggle_strike", "end_debrief",
 ]
 
 var data: GameData
@@ -447,9 +448,6 @@ func debrief(party_id: int) -> Dictionary:
 			outcome["result"] = "back_on_board"
 	quest.debriefed = true
 	quest.debriefed_day = calendar.day
-	var reported := _reports_hazards(party)
-	if reported:
-		quest.hazards_reported = true
 
 	var survivors: Array[Adventurer] = []
 	for member_id: String in party.member_ids:
@@ -476,30 +474,87 @@ func debrief(party_id: int) -> Dictionary:
 			"condition": fate_words,
 		})
 	outcome["rescued"] = _names_of(party.rescued_ids)
+	# How each of them did is judged before they learn from it.
+	DebriefTalk.assess(party, quest, survivors, data)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	_remember_debrief(party, quest, outcome["result"] == "completed")
 	var voices := _party_voices(party, completed)
 	voices.append_array(_grow(party, quest, completed))
 
+	var lead := DebriefTalk.most(survivors, "sociability", tuning)
+	var seller := DebriefTalk.most(survivors, "ambition", tuning)
+	party.lead_id = lead.id if lead != null else ""
+	party.seller_id = seller.id if seller != null else ""
 	if not party.quest_settled:
 		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id])
-	party.loot_price = 0
-	for item_id: String in party.loot:
-		party.loot_price += Market.asking_price(data.item_def(item_id), tuning)
+	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id])
+	party.loot_said = DebriefTalk.claimed_wear(party.loot_wear, seller, tuning)
+	party.loot_picks.assign(range(party.loot.size()))
+	party.loot_price = DebriefTalk.asking(party, party.loot_picks, seller, data)
 	party.loot_day = calendar.day
 
 	party.state = Party.State.DEBRIEFED
-	var pressed_on := ""
-	if not party.pressed_on_by.is_empty():
-		pressed_on = find_adventurer(party.pressed_on_by).name
-	party.report = Debrief.build(quest, party, outcome, data, voices, reported, pressed_on)
+	party.report = Debrief.build(quest, party, outcome, data, voices)
+	var key := debrief_key(party.id)
+	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
+	conversations[key] = minutes_talk
+	minutes_talk.start(_debrief_context(party, minutes_talk))
+	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
 	_log("Debriefed the party back from \"%s\": %s." % [quest.title, str(party.tier["name"]).to_lower()])
-	return _done({"report": party.report.duplicate(true)})
+	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
 
 
-## Buys what a debriefed party brought back, for the armoury, at their asking
-## price. Free. The offer stands only on the day of the debrief.
+## Ticks which of a debriefed party's loot the clerk wants. Free. Only until
+## they have named their price for it. picks are indices into their loot.
+func pick_loot(party_id: int, picks: Array) -> Dictionary:
+	var chosen: Array[int] = []
+	for index: Variant in picks:
+		if not chosen.has(int(index)):
+			chosen.append(int(index))
+	chosen.sort()
+	_record("pick_loot", [party_id, chosen.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var party := find_party(party_id)
+	if party == null or party.state != Party.State.DEBRIEFED or party.loot.is_empty():
+		return _refuse("That party has nothing to sell.")
+	if not _loot_on_offer(party):
+		return _refuse("They sold it elsewhere.")
+	if party.bargain != null:
+		return _refuse("They have already named their price.")
+	for index: int in chosen:
+		if index < 0 or index >= party.loot.size():
+			return _refuse("No such thing to pick.")
+	party.loot_picks = chosen
+	party.loot_price = DebriefTalk.asking(party, chosen, find_adventurer(party.seller_id), data)
+	return _done({"asking": party.loot_price, "conversation": conversation_view(debrief_key(party.id))})
+
+
+## Stops the needle on the haggle's bar, at `at` thousandths of the way along
+## (0 to 1000). Free. key is the conversation the haggle belongs to:
+## "debrief:<party id>" or "trade:<trader id>".
+func haggle_strike(key: String, at: int) -> Dictionary:
+	_record("haggle_strike", [key, at])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var bargain := _bargain_for(key)
+	var conversation: Conversation = conversations.get(key)
+	var ctx := _context_for(key)
+	if bargain == null or not bargain.is_open() or conversation == null or not conversation.is_open() or ctx == null:
+		return _refuse("There is no haggle under way.")
+	if bargain.phase != Bargain.STRIKE:
+		return _refuse("Make your case first.")
+	var hit := bargain.strike(clampi(at, 0, Bargain.BAR), tuning)
+	_after_strike(key)
+	conversation.interject("struck", ctx)
+	_settle_bargain(key)
+	return _done({"hit": hit, "conversation": conversation_view(key)})
+
+
+## Buys the loot a debriefed party has ticked for the guild, at the price
+## haggled, or at their asking price if no price has been named. Free. The
+## offer stands only while the debrief is open, on the day of the debrief.
 func buy_loot(party_id: int) -> Dictionary:
 	_record("buy_loot", [party_id])
 	if campaign_over:
@@ -509,22 +564,72 @@ func buy_loot(party_id: int) -> Dictionary:
 		return _refuse("That party has nothing to sell.")
 	if party.loot_bought:
 		return _refuse("You have already bought it.")
-	if party.loot_day != calendar.day:
+	if party.loot_declined:
+		return _refuse("You turned it down.")
+	if not _loot_on_offer(party):
 		return _refuse("They sold it elsewhere.")
-	if not money.can_afford(party.loot_price):
+	if party.loot_picks.is_empty():
+		return _refuse("Tick something to buy first.")
+	var price := DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+	if not money.can_afford(price):
 		return _refuse("The desk budget cannot cover it.")
-	money.spend(party.loot_price)
+	_buy_lot(party, price)
+	var key := debrief_key(party.id)
+	var ctx := _context_for(key)
+	if ctx != null:
+		(conversations[key] as Conversation).interject("sold", ctx)
+	return _done({"spent": price, "conversation": conversation_view(key)})
+
+
+## Ends a debrief: the party say goodbye and go to the tables. Free. Anything
+## of theirs still unsold goes elsewhere.
+func end_debrief(party_id: int) -> Dictionary:
+	_record("end_debrief", [party_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var key := debrief_key(party_id)
+	var conversation: Conversation = conversations.get(key)
+	var ctx := _context_for(key)
+	if conversation == null or not conversation.is_open() or ctx == null:
+		return _refuse("That debrief is over.")
+	conversation.interject("goodbye_aside", ctx)
+	conversation.finish("filed")
+	_settle_bargain(key)
+	return _done({"conversation": conversation_view(key)})
+
+
+## Pays for a party's ticked loot and puts it in the armoury, each piece in
+## the state it is really in. Everyone who came back is glad of the sale; the
+## seller minds a hard bargain.
+func _buy_lot(party: Party, price: int) -> void:
+	money.spend(price)
 	var week := _current_week()
-	week.spending += party.loot_price
-	week.purchases += party.loot_price
+	week.spending += price
+	week.purchases += price
 	party.loot_bought = true
-	for item_id: String in party.loot:
-		_store(item_id)
+	party.loot_price = price
+	var bought: Array[String] = []
+	for index: int in party.loot_picks:
+		_store(party.loot[index], party.loot_wear[index] if index < party.loot_wear.size() else "sound")
+		bought.append(party.loot[index])
+	if party.bargain != null and party.bargain.is_open():
+		party.bargain.accept()
 	for member_id: String in party.survivor_ids():
 		_react(find_adventurer(member_id), "loot_bought")
-	_log("Bought %s from the party back from \"%s\" for %d copper." % [
-		_item_list(party.loot), _quest_title(party), party.loot_price])
-	return _done({"spent": party.loot_price})
+	var seller := find_adventurer(party.seller_id)
+	if seller != null and party.bargain != null \
+			and party.bargain.terms >= tuning.get_int("bargain.hard_bargain_percent"):
+		_react(seller, "loot_haggled_hard")
+	_log("Bought %s from the party back from \"%s\" for %d copper." % [_item_list(bought), _quest_title(party), price])
+
+
+## True while a debriefed party's loot can still be bought: on the day of the
+## debrief, while the talk is open, and until it is bought or turned down.
+func _loot_on_offer(party: Party) -> bool:
+	if party.loot_day != calendar.day or not DebriefTalk.loot_open(party):
+		return false
+	var debrief_talk: Conversation = conversations.get(debrief_key(party.id))
+	return debrief_talk != null and debrief_talk.is_open()
 
 
 ## Hears a news run or rescue's report. Its finding goes into the tracking book
@@ -666,14 +771,6 @@ func _pay_multiplier(party: Party) -> float:
 	return multiplier
 
 
-## True if anyone who came back is honest enough to own up to a hidden hazard.
-func _reports_hazards(party: Party) -> bool:
-	var most := -1
-	for member_id: String in party.survivor_ids():
-		most = maxi(most, find_adventurer(member_id).temperament("honesty", tuning))
-	return most >= tuning.get_int("temperament.honest_at")
-
-
 ## One line from each survivor whose sheet has something to say about how it
 ## went, picked with a generator of the party's own.
 func _party_voices(party: Party, completed: bool) -> Array[Dictionary]:
@@ -765,6 +862,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_chat((ctx as AdventurerChat).adventurer)
 	elif ctx is Story:
 		_settle_story((ctx as Story).adventurer)
+	elif ctx is DebriefTalk:
+		_settle_bargain(key)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 
@@ -982,6 +1081,7 @@ func end_day() -> Dictionary:
 		return _refuse(CAMPAIGN_OVER)
 	_count_complaints()
 	_ignore_requests()
+	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
 		_departures()
@@ -1047,6 +1147,10 @@ static func sign_up_key(adventurer_id: String) -> String:
 
 static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
+
+
+static func debrief_key(party_id: int) -> String:
+	return "debrief:%d" % party_id
 
 
 static func story_key(adventurer_id: String) -> String:
@@ -1120,14 +1224,13 @@ func view() -> Dictionary:
 				"members": _names_of(party.survivor_ids()),
 				"member_ids": party.survivor_ids(),
 			})
-		elif party.state == Party.State.DEBRIEFED and not party.loot.is_empty() and not party.loot_bought \
-				and party.loot_day == calendar.day:
+		elif party.state == Party.State.DEBRIEFED and not party.is_search() and _loot_on_offer(party):
 			var loot_names := Debrief.loot_words(party.loot, data)
 			loot_offers.append({
 				"party_id": party.id,
 				"quest_title": _quest_title(party),
 				"loot": loot_names,
-				"price": party.loot_price,
+				"price": DebriefTalk.price_now(party, find_adventurer(party.seller_id), data),
 			})
 	var trader_rows: Array[Dictionary] = []
 	for trader: Market.Trader in traders:
@@ -1333,7 +1436,109 @@ func conversation_view(key: String) -> Dictionary:
 		out["form"] = form_view(quests[key.trim_prefix("intake:")])
 	elif key.begins_with("sign_up:"):
 		out["form"] = sign_up_form_view(find_adventurer(key.trim_prefix("sign_up:")))
+	elif key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		if party != null:
+			out["sheet"] = debrief_view(party)
+			out["mood"] = party.bargain.mood(tuning) if party.bargain != null else ""
 	return out
+
+
+## The debrief's paper, beside the talk: what the desk settled at the stamp,
+## and what the party has told the clerk so far. Never what they have not said.
+func debrief_view(party: Party) -> Dictionary:
+	var quest: Quest = quests[party.quest_id]
+	var report := party.report
+	var member_rows: Array[Dictionary] = []
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		var dead: bool = party.fates.get(member_id, "") == Outcome.FATE_DEAD
+		member_rows.append({
+			"id": member_id,
+			"name": adventurer.name,
+			"class": adventurer.adventurer_class,
+			"condition": "Dead" if dead else adventurer.condition_name(),
+			"lead": member_id == party.lead_id,
+			"seller": member_id == party.seller_id,
+			"said": str(party.said_bands.get(member_id, "")),
+		})
+	var kit_names: Array[String] = []
+	for item_id: String in party.kit:
+		if not kit_names.has(data.item_name(item_id)):
+			kit_names.append(data.item_name(item_id))
+	var loot_rows: Array[Dictionary] = []
+	for i: int in range(party.loot.size()):
+		var item := data.item_def(party.loot[i])
+		loot_rows.append({
+			"index": i,
+			"item": party.loot[i],
+			"name": str(item.get("name", "")),
+			"category": str(data.item_categories.get(str(item.get("category", "")), "")),
+			"said": party.loot_said[i] if party.loot_told and i < party.loot_said.size() else "",
+			"picked": party.loot_picks.has(i),
+		})
+	var loot_state := "none"
+	if party.loot.is_empty():
+		loot_state = "none"
+	elif party.loot_bought:
+		loot_state = "bought"
+	elif party.loot_declined:
+		loot_state = "declined"
+	elif not _loot_on_offer(party):
+		loot_state = "gone"
+	elif party.bargain != null:
+		loot_state = "haggling"
+	else:
+		loot_state = "offered"
+	var out := {
+		"party_id": party.id,
+		"quest_id": quest.id,
+		"quest_title": quest.title,
+		"outcome": str(report.get("outcome", "")),
+		"claimed_rank": data.rank_letter(quest.claimed_rank),
+		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
+		"recommended_party_size": quest.recommended_party_size,
+		"members": member_rows,
+		"result": str(report.get("result", "")),
+		"result_text": str(report.get("result_text", "")),
+		"payment": int(report.get("payment", 0)),
+		"guild_fee": int(report.get("guild_fee", 0)),
+		"commission": int(report.get("commission", 0)),
+		"share": int(report.get("share", 0)),
+		"injuries": (report.get("injuries", []) as Array).duplicate(true),
+		"deaths": (report.get("deaths", []) as Array).duplicate(),
+		"rescued": (report.get("rescued", []) as Array).duplicate(),
+		"notes": party.debrief_notes.duplicate(),
+		"kit": kit_names,
+		"loot": loot_rows,
+		"loot_state": loot_state,
+		"can_pick": loot_state == "offered",
+		"asking": party.loot_price,
+		"bargain": {},
+	}
+	_add_told(out, quest)
+	if party.bargain != null:
+		var haggle := party.bargain.public_view(tuning)
+		haggle["opening"] = party.loot_opening
+		haggle["price"] = DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+		out["bargain"] = haggle
+	return out
+
+
+## What a debrief has told the clerk about a quest: its true rank, the party
+## it needed, and any hidden hazard someone owned up to, each once asked.
+func _add_told(out: Dictionary, quest: Quest) -> void:
+	if quest.told.has("rank"):
+		out["true_rank"] = data.rank_letter(quest.true_rank)
+	if quest.told.has("size"):
+		out["true_party_size"] = quest.party_size
+	if quest.told.has("hazards"):
+		var hazard_labels: Array[String] = []
+		if quest.hazards_reported:
+			for hazard: String in quest.hidden_hazards:
+				hazard_labels.append(data.tag_label(hazard))
+		out["hidden_hazards"] = hazard_labels
+		out["hazards_reported"] = quest.hazards_reported
 
 
 ## A client waiting at the front desk. Until they have been seen, only who they are.
@@ -1417,16 +1622,8 @@ func quest_view(quest: Quest) -> Dictionary:
 		# The trip the slip describes: there, the work, and back.
 		"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
 	}
-	if quest.debriefed:
-		out["true_rank"] = data.rank_letter(quest.true_rank)
-		out["true_party_size"] = quest.party_size
-		# Hidden hazards show only once a debrief has owned up to them.
-		var hazard_labels: Array[String] = []
-		if quest.hazards_reported:
-			for hazard: String in quest.hidden_hazards:
-				hazard_labels.append(data.tag_label(hazard))
-		out["hidden_hazards"] = hazard_labels
-		out["hazards_reported"] = quest.hazards_reported
+	# What a debrief has told the clerk, piece by piece as they asked.
+	_add_told(out, quest)
 	return out
 
 
@@ -2394,12 +2591,87 @@ func _context_for(key: String) -> Object:
 		if asking == null:
 			return null
 		return _request_context(asking, conversation)
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
+			return null
+		return _debrief_context(party, conversation)
 	if key.begins_with("story:"):
 		var teller := find_adventurer(key.trim_prefix("story:"))
 		if teller == null or teller.story_beat.is_empty():
 			return null
 		return _story_context(teller, conversation)
 	return null
+
+
+func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
+	var everyone: Array = []
+	for member_id: String in party.member_ids:
+		everyone.append(find_adventurer(member_id))
+	var others: Array = []
+	for quest_id: String in board + intake:
+		others.append(quests[quest_id])
+	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
+		"budget": money.desk_budget,
+		"quests_together": quests_together,
+		"others": others,
+		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
+	})
+
+
+## The haggle a conversation is about, or null.
+func _bargain_for(key: String) -> Bargain:
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		return party.bargain if party != null else null
+	return null
+
+
+## After a strike: the price on the table follows the terms.
+func _after_strike(key: String) -> void:
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		party.loot_price = DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+
+
+## After anything said or done in a haggle: an agreed price is paid, and a
+## sale turned down, or left hanging when the talk ends, is noticed.
+func _settle_bargain(key: String) -> void:
+	if not key.begins_with("debrief:"):
+		return
+	var party := find_party(int(key.trim_prefix("debrief:")))
+	if party == null or party.loot.is_empty() or party.loot_bought:
+		return
+	var seller := find_adventurer(party.seller_id)
+	if party.bargain != null and party.bargain.phase == Bargain.ACCEPTED:
+		var price := DebriefTalk.price_now(party, seller, data)
+		if money.can_afford(price):
+			_buy_lot(party, price)
+			return
+		party.loot_declined = true
+	var debrief_talk: Conversation = conversations.get(key)
+	var ended := debrief_talk == null or not debrief_talk.is_open()
+	# Walking away from a price they named is turning it down.
+	if ended and party.bargain != null and party.bargain.is_open():
+		party.bargain.decline()
+		party.loot_declined = true
+	if party.loot_declined and party.bargain != null and party.bargain.phase != Bargain.DECLINED:
+		party.bargain.decline()
+	if party.loot_declined and not party.loot_settled:
+		party.loot_settled = true
+		if seller != null:
+			_react(seller, "loot_declined")
+		_log("Turned down what the party back from \"%s\" brought back." % _quest_title(party))
+
+
+## At the end of the day, any debrief still open is over.
+func _close_debriefs() -> void:
+	for party: Party in parties:
+		var key := debrief_key(party.id)
+		var debrief_talk: Conversation = conversations.get(key)
+		if debrief_talk != null and debrief_talk.is_open():
+			debrief_talk.finish("day_over")
+			_settle_bargain(key)
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:

@@ -37,6 +37,15 @@ class Trader:
 	var stock: Array[Dictionary] = []
 	## The greeting they opened this visit with.
 	var greeting: String = ""
+	## The bill under discussion: stock uids to buy, armoury uids to sell.
+	var bill_buys: Array[int] = []
+	var bill_sells: Array[int] = []
+	## The haggle over that bill, once the clerk has asked for better terms.
+	var bargain: Bargain = null
+	## True once a haggle has been had this visit: they haggle once a visit.
+	var haggled: bool = false
+	## True once walking out of a haggle has been taken to heart.
+	var walk_noted: bool = false
 
 	func snapshot() -> Dictionary:
 		return {
@@ -47,6 +56,11 @@ class Trader:
 			"bills": bills,
 			"stock": stock.duplicate(true),
 			"greeting": greeting,
+			"bill_buys": bill_buys.duplicate(),
+			"bill_sells": bill_sells.duplicate(),
+			"bargain": bargain.snapshot() if bargain != null else {},
+			"haggled": haggled,
+			"walk_noted": walk_noted,
 		}
 
 
