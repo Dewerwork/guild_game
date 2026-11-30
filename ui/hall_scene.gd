@@ -36,6 +36,12 @@ const SPOTS := [
 	Vector2(360, 67), Vector2(313, 94), Vector2(194, 67), Vector2(299, 67),
 	Vector2(372, 68), Vector2(211, 94), Vector2(326, 94), Vector2(183, 69),
 ]
+## The spots that make each table, by their places in the hall: front left,
+## front right, back left and back right of the hearth. Who sits where comes
+## from the simulation's hall_groups.
+const TABLE_SPOTS := [[0, 9, 3], [5, 10, 1], [11, 6, 2], [7, 4, 8]]
+## Where people stand when they sit at no table: by the walls.
+const WALL_SPOTS := [Vector2(176, 82), Vector2(386, 84), Vector2(174, 96), Vector2(388, 97)]
 const DOOR := Vector2(397, 62)
 ## Feet of someone at the counter, up close: hidden below the waist.
 const COUNTER_FEET_Y := 117.0
@@ -179,6 +185,20 @@ func show_view(view: Dictionary) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer
 
+	# People sit by the day's groups: each group at the spots of one table.
+	# Anyone at no table stands by the walls.
+	var groups: Array = view.get("hall_groups", [])
+	var seated := {}
+	for t: int in range(mini(groups.size(), TABLE_SPOTS.size())):
+		var members: Array = groups[t]
+		for k: int in range(mini(members.size(), (TABLE_SPOTS[t] as Array).size())):
+			seated[str(members[k])] = int(TABLE_SPOTS[t][k])
+	for id: String in in_town:
+		if seated.has(id):
+			_spot_of[id] = seated[id]
+		elif _spot_of.has(id) and int(_spot_of[id]) < SPOTS.size():
+			_spot_of.erase(id)
+
 	# Anyone gone from town walks out of the door.
 	for id: String in _people.keys():
 		if not in_town.has(id):
@@ -295,22 +315,25 @@ func _tooltip(adventurer: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-## Where this adventurer sits or stands in the hall, keeping the same place
-## for as long as they are in town.
+## Where this adventurer sits or stands in the hall: their seat at a table
+## (set from the day's groups in show_view), or a place by the walls.
 func _hall_feet(id: String) -> Vector2:
 	if not _spot_of.has(id):
 		var taken := {}
 		for other: String in _spot_of:
 			taken[_spot_of[other]] = true
-		var spot := 0
+		var spot := SPOTS.size()
 		while taken.has(spot):
 			spot += 1
 		_spot_of[id] = spot
 	var index: int = _spot_of[id]
 	if index < SPOTS.size():
 		return SPOTS[index] * S
-	# More people than places: line them up along the back wall.
 	var extra := index - SPOTS.size()
+	if extra < WALL_SPOTS.size():
+		return WALL_SPOTS[extra] * S
+	# More people than places: line them up along the back wall.
+	extra -= WALL_SPOTS.size()
 	return Vector2(186 + (extra * 23) % 180, 66 + floori(extra / 8.0) % 2) * S
 
 

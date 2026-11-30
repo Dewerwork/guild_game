@@ -100,6 +100,13 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		sheet_column.add_child(UiKit.wrapped("Day %d  ·  %s  ·  %s, came back %s" % [
 			entry["day"], entry["quest"], entry["outcome"], entry["condition"]], UiKit.INK, 14))
 
+	var company: Array = adventurer.get("company", [])
+	if not company.is_empty():
+		var listed := str(company[0]) if company.size() == 1 else "%s and %s" % [
+			", ".join(PackedStringArray(company.slice(0, company.size() - 1))), company[company.size() - 1]]
+		var company_line := UiKit.wrapped("Keeps company with %s." % listed, UiKit.INK, UiKit.SMALL_SIZE)
+		company_line.name = "Company"
+		left.add_child(company_line)
 	left.add_child(_caption("Your notes"))
 	_notes = TextEdit.new()
 	_notes.name = "Notes"

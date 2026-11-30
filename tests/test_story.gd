@@ -123,7 +123,8 @@ func test_effects_can_reach_the_other_person_in_the_scene() -> void:
 	var beat := {"id": "teach", "with": "a2", "when": {"days_signed_at_least": 1},
 		"opening": [{"speaker": "other", "text": "Let me show you."}],
 		"effects": {"chemistry": {"a2": 3}, "other": {"flag": "kit_willing", "chemistry": {"a1": 3}}}}
-	var sim := _sim([beat], {}, [H.adventurer("a2", "Paladin", "C")])
+	# Neither banters nor argues at the hall table, so only the beat moves their feelings.
+	var sim := _sim([beat], {"temperament": {"sociability": 60}}, [H.adventurer("a2", "Paladin", "C", {"temperament": {"sociability": 40}})])
 	sim.end_day()
 	var notice: Dictionary = _notices(sim, "story")[0]
 	assert_eq(notice["lines"][0]["name"], "Adventurer a2")

@@ -41,6 +41,16 @@ func add_event(day: int, event: Dictionary, words: String) -> void:
 		"about": about, "conversation": "", "line": -1, "words": words})
 
 
+## The clerk saw a group sitting together in the hall. An entry with no
+## event and no conversation; about holds the group.
+func add_seen(day: int, words: String, about: Array) -> void:
+	var ids: Array = []
+	for id: Variant in about:
+		ids.append(str(id))
+	entries.append({"day": day, "how": "saw", "from": "", "events": [], "facts": [], "about": ids,
+		"conversation": "", "line": -1, "words": words})
+
+
 ## Someone said a line in a conversation. refs: {"events", "facts", "people"}.
 func add_heard(day: int, from_id: String, key: String, line_index: int, words: String, refs: Dictionary) -> void:
 	var events: Array = []

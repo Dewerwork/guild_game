@@ -40,8 +40,10 @@ var pairs: Dictionary = {}
 var touched: Dictionary = {}
 ## pair_key -> true for pairs who sat together this week (hall life fills it).
 var sat_together: Dictionary = {}
-## While set, what one quest does to a pair's values is capped at relations.quest_cap.
+## While set, what one quest (or one day in the hall) does to a pair's values
+## is capped: at relations.quest_cap, or the cap given.
 var cap_key: String = ""
+var _cap: int = -1
 ## Id -> multiplier on liking changes while the cap is set (a talent's warm_up).
 var liking_scale: Dictionary = {}
 var _cap_totals: Dictionary = {}
@@ -111,7 +113,7 @@ func change(a: Adventurer, b: Adventurer, deltas: Dictionary, tuning: Tuning) ->
 		if field == "liking" and scale != 1.0:
 			delta = roundi(float(delta) * scale)
 		if not cap_key.is_empty():
-			var cap := tuning.get_int("relations.quest_cap")
+			var cap := _cap if _cap >= 0 else tuning.get_int("relations.quest_cap")
 			if field == "liking":
 				cap = roundi(float(cap) * scale)
 			var total_key := "%s|%s|%s|%s" % [cap_key, a.id, b.id, field]
@@ -127,17 +129,64 @@ func change(a: Adventurer, b: Adventurer, deltas: Dictionary, tuning: Tuning) ->
 	return applied
 
 
-## Caps what one quest can do to any pair, with a talent's multiplier on liking.
-func set_cap(key: String, scale: Dictionary = {}) -> void:
+## Caps what one quest, or one day, can do to any pair: relations.quest_cap,
+## or cap if given, with a talent's multiplier on liking.
+func set_cap(key: String, scale: Dictionary = {}, cap: int = -1) -> void:
 	cap_key = key
 	liking_scale = scale.duplicate()
+	_cap = cap
 	_cap_totals.clear()
 
 
 func clear_cap() -> void:
 	cap_key = ""
 	liking_scale.clear()
+	_cap = -1
 	_cap_totals.clear()
+
+
+## Whom they are courting, a couple with, or married to, or "".
+func romance_partner(id: String) -> String:
+	for key: Variant in pairs:
+		var record: Dictionary = pairs[key]
+		if str(record.get("romance", "")).is_empty():
+			continue
+		var ids := str(key).split("|")
+		if ids[0] == id:
+			return ids[1]
+		if ids[1] == id:
+			return ids[0]
+	return ""
+
+
+## Whether two people could be drawn to each other (REL-9): both adults with
+## an age on their sheet, neither kin nor like kin to the other, each one's
+## gender among what the other is drawn to, and neither courting, a couple
+## with or married to someone else. A sheet without drawn_to takes no part.
+static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tuning: Tuning) -> bool:
+	var adult := tuning.get_int("romance.adult_age")
+	if a.age < adult or b.age < adult:
+		return false
+	if is_kin(a, b) or is_like_kin(a, b):
+		return false
+	if not _drawn_to(a, b) or not _drawn_to(b, a):
+		return false
+	for pair: Array in [[a, b], [b, a]]:
+		var partner := relations.romance_partner((pair[0] as Adventurer).id)
+		if not partner.is_empty() and partner != (pair[1] as Adventurer).id:
+			return false
+	return true
+
+
+## a's sheet says they can be drawn to b's gender: drawn_to lists it as the
+## sheets write it ("women" for "woman", "men" for "man"), or word for word.
+static func _drawn_to(a: Adventurer, b: Adventurer) -> bool:
+	var wants: Variant = a.sheet.get("drawn_to", [])
+	var gender := str(b.sheet.get("gender", ""))
+	if not wants is Array or gender.is_empty():
+		return false
+	var plural: String = str({"man": "men", "woman": "women"}.get(gender, gender))
+	return (wants as Array).has(gender) or (wants as Array).has(plural)
 
 
 ## Works out the pair's kind now and keeps it. Returns {"from", "to"} when it

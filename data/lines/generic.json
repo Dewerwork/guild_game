@@ -23,7 +23,8 @@
     "story_scene": "{people}: {title}.",
     "confided": "{people} told you something private.",
     "pressed_hard": "Pressed {people} harder than they liked.",
-    "relation_changed": "{people} and {other}: something changed between them."
+    "relation_changed": "{people} and {other}: something changed between them.",
+    "hall_exchange": "{people} had a word in the hall."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -1597,6 +1598,135 @@
       ],
       "text": [
         "Things changed between me and {person} a while back. You'll have noticed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.arguer.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "arguer"
+        }
+      ],
+      "text": [
+        "I had words with {person} yesterday. I'm not sorry yet."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.comforted.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "comforted"
+        }
+      ],
+      "text": [
+        "{person} sat with me when I needed it. I won't forget that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.teased.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "teased"
+        }
+      ],
+      "text": [
+        "{person} had a go at me in front of everyone. A joke, they said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.courter.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "courter"
+        }
+      ],
+      "text": [
+        "I've been keeping company with {person}. That's all I'll say about it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I had a good sit with {person} the other day."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Something passed between me and {person} in the hall. I'd rather not go into it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I was sitting with {person} the other day. Nothing much to tell."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.hall_exchange.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        }
+      ],
+      "text": [
+        "{person} and I have sat together often enough to know each other."
       ],
       "draft": true
     }

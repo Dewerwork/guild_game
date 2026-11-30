@@ -312,6 +312,71 @@
           "strength": 20
         }
       }
+    },
+    "hall_exchange": {
+      "banterer": {
+        "valence": 10,
+        "strength": 15
+      },
+      "talker": {
+        "valence": 8,
+        "strength": 15
+      },
+      "teaser": {
+        "valence": 5,
+        "strength": 10
+      },
+      "teased": {
+        "valence": -15,
+        "strength": 25
+      },
+      "arguer": {
+        "valence": -20,
+        "strength": 30
+      },
+      "comforter": {
+        "valence": 8,
+        "strength": 15
+      },
+      "comforted": {
+        "valence": 20,
+        "strength": 30
+      },
+      "mentor": {
+        "valence": 8,
+        "strength": 15
+      },
+      "pupil": {
+        "valence": 12,
+        "strength": 20
+      },
+      "rival": {
+        "valence": 5,
+        "strength": 15
+      },
+      "courter": {
+        "valence": 25,
+        "strength": 30
+      },
+      "sitter": {
+        "valence": 0,
+        "strength": 5
+      },
+      "saw": {
+        "by": "interaction",
+        "argument": {
+          "valence": -10,
+          "strength": 15
+        },
+        "comfort": {
+          "valence": 5,
+          "strength": 10
+        },
+        "default": {
+          "valence": 0,
+          "strength": 8
+        }
+      }
     }
   },
   "temperament": [

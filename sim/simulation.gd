@@ -76,6 +76,11 @@ var events := EventLog.new()
 var knowledge := ClerkKnowledge.new()
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
+## Today in the hall (see HallLife): who sits at each table, who stands, and
+## what passed between each pair at a table.
+var hall_tables: Array = []
+var hall_standing: Array = []
+var hall_exchanges: Array[Dictionary] = []
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -817,6 +822,10 @@ func _grow(party: Party, quest: Quest, completed: bool) -> Array[Dictionary]:
 		for other_id: String in party.member_ids:
 			if other_id != member_id:
 				percent += int(given[other_id])
+				# A pupil learns more with their mentor beside them.
+				var pair := relations.pair_of(member_id, other_id)
+				if str(pair.get("kind", "")) == "mentor" and str(pair.get("who", "")) == other_id:
+					percent += tuning.get_int("mentor.xp_percent")
 		var amount := roundi(Growth.base_xp(adventurer, quest.true_rank, completed, tuning) * float(100 + percent) / 100.0)
 		if amount <= 0 or Growth.gain(adventurer, amount, rng_seed, data) == 0:
 			continue
@@ -1379,6 +1388,7 @@ func view() -> Dictionary:
 			var row := adventurer_view(adventurer)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
 			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
+			row["table"] = _table_of(adventurer.id)
 			hall.append(row)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
@@ -1463,6 +1473,7 @@ func view() -> Dictionary:
 		"party_min": tuning.get_int("party.min_size"),
 		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
+		"hall_groups": hall_tables.duplicate(true),
 		"desk": desk,
 		"applicants": applicant_rows,
 		"requests": request_rows,
@@ -1501,6 +1512,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"history": adventurer.history.duplicate(true),
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
+		"company": _company_of(adventurer),
 	}
 	if adventurer.tested:
 		out["tested_rank"] = data.rank_letter(adventurer.tested_rank)
@@ -2055,7 +2067,7 @@ func debug_view() -> Dictionary:
 			bargain_rows.append(_bargain_debug(trader.name, trader.bargain, []))
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
 		"traders": trader_rows, "talk_trace": talk_traces.duplicate(true), "draft_lines": line_bank.draft_count(),
-		"bargains": bargain_rows, "pairs": relations.pairs.duplicate(true)}
+		"bargains": bargain_rows, "pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true)}
 
 
 func _bargain_debug(label: String, bargain: Bargain, wear: Array[String]) -> Dictionary:
@@ -2150,6 +2162,7 @@ func snapshot() -> Dictionary:
 		"events": events.snapshot(),
 		"knowledge": knowledge.snapshot(),
 		"relations": relations.snapshot(),
+		"hall": {"tables": hall_tables.duplicate(true), "standing": hall_standing.duplicate(), "exchanges": hall_exchanges.duplicate(true)},
 	}
 
 
@@ -2168,6 +2181,7 @@ func _run_morning() -> void:
 	_arrive_parties()
 	_heal_injuries()
 	_settle_spirits()
+	_hall_life()
 	_tire_clients()
 	_tire_applicants()
 	_receive_slips()
@@ -3062,6 +3076,8 @@ func known_people_of(adventurer_id: String) -> Array[String]:
 		var found: Array = []
 		if entry["how"] == "heard" and entry["from"] == adventurer_id:
 			found = entry["about"]
+		elif entry["how"] == "saw" and (entry["events"] as Array).is_empty() and (entry["about"] as Array).has(adventurer_id):
+			found = entry["about"]
 		elif entry["how"] != "heard":
 			for event_id: Variant in entry["events"]:
 				var event := events.find(int(event_id))
@@ -3245,6 +3261,74 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 		if relations.kind_of(adventurer.id, str(other_id)) == kind:
 			return true
 	return false
+
+
+# --- The hall ------------------------------------------------------------------
+
+
+## Each morning, the day in the hall is decided (HallLife): who sits with
+## whom, and what passes between them. The clerk sees the seating.
+func _hall_life() -> void:
+	var today := HallLife.run(self, calendar.day > 1)
+	hall_tables = today["tables"]
+	hall_standing = today["standing"]
+	hall_exchanges = today["exchanges"]
+	for table: Array in hall_tables:
+		if table.size() >= 2:
+			knowledge.add_seen(calendar.day, "%s sat together." % _join_names(_names_of_ids(table)), table)
+
+
+## The table they sit at today, or -1.
+func _table_of(adventurer_id: String) -> int:
+	for t: int in range(hall_tables.size()):
+		if (hall_tables[t] as Array).has(adventurer_id):
+			return t
+	return -1
+
+
+## The two or three people the clerk has seen them sit with most over the
+## last hall.company_days days, by name. Never a number.
+func _company_of(adventurer: Adventurer) -> Array[String]:
+	var counts := {}
+	var since := calendar.day - tuning.get_int("hall.company_days")
+	for entry: Dictionary in knowledge.entries:
+		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+			continue
+		var about: Array = entry["about"]
+		if not about.has(adventurer.id):
+			continue
+		for other_id: Variant in about:
+			if other_id != adventurer.id:
+				counts[other_id] = int(counts.get(other_id, 0)) + 1
+	var ids := counts.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool:
+		if counts[x] != counts[y]:
+			return int(counts[x]) > int(counts[y])
+		return str(x) < str(y))
+	var out: Array[String] = []
+	for other_id: Variant in ids.slice(0, 3):
+		var other := find_adventurer(str(other_id))
+		if other != null:
+			out.append(other.name)
+	return out
+
+
+func _names_of_ids(ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in ids:
+		var adventurer := find_adventurer(str(id))
+		out.append(adventurer.name if adventurer != null else str(id))
+	return out
+
+
+## How many pairs of rivals a party holds.
+func _rival_pairs(members: Array[Adventurer]) -> int:
+	var count := 0
+	for i: int in range(members.size()):
+		for j: int in range(i + 1, members.size()):
+			if relations.kind_of(members[i].id, members[j].id) == "rivals":
+				count += 1
+	return count
 
 
 # --- The record --------------------------------------------------------------
@@ -3812,6 +3896,8 @@ func _maybe_press_on(party: Party, members: Array[Adventurer]) -> void:
 		if adventurer.temperament("courage", tuning) > bravest.temperament("courage", tuning):
 			bravest = adventurer
 	var chance := (bravest.temperament("courage", tuning) - 50) * tuning.get_int("temperament.press_on_percent_per_point")
+	# Rivals push each other on.
+	chance += _rival_pairs(members) * tuning.get_int("rivals.press_on_percent")
 	if chance <= 0:
 		return
 	var picker := RandomNumberGenerator.new()
@@ -3889,6 +3975,7 @@ func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary)
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
 	return {
+		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit"),
 		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
 		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),

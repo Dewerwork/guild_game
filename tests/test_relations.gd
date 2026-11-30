@@ -314,8 +314,9 @@ func test_story_beats_can_read_and_move_feelings() -> void:
 	var beat := {"id": "warm", "title": "A kind word", "when": {"days_signed_at_least": 1, "liking_at_least_for": {"with": "a2", "value": 20}},
 		"opening": [{"speaker": "self", "text": "About a2."}],
 		"effects": {"relation": {"with": "a2", "liking": 15, "trust": 5}, "relation_both": {"with": "a2", "respect": 4}}}
+	# a2 is not one for banter, so nothing but the beat moves their feelings.
 	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Fighter", "D", {"arc": [beat], "chemistry": {"a2": 2}}),
-		H.adventurer("a2", "Cleric", "D")], {"stories.max_per_day": 2})
+		H.adventurer("a2", "Cleric", "D", {"temperament": {"sociability": 40}, "chemistry": {"a1": 0}})], {"stories.max_per_day": 2})
 	H.end_days(sim, 2)
 	var a1 := sim.find_adventurer("a1")
 	assert_true(a1.fired_beats.has("warm"), "liking 20 let it fire")

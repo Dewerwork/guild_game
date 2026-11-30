@@ -481,6 +481,28 @@
       "Dwarf": 0.6,
       "Elf": 0.2
     },
-    "attraction_fade_per_week": 2
+    "attraction_fade_per_week": 2,
+    "attraction_per_day": 3
+  },
+  "hall": {
+    "tables": 4,
+    "table_size": 3,
+    "join_at": -10,
+    "alone_below": 30,
+    "daily_cap": 8,
+    "overheard_per_day": 3,
+    "company_days": 14,
+    "rivalry_argument_percent": 25
+  },
+  "feud": {
+    "side_at": 40,
+    "side_liking_per_day": 1
+  },
+  "mentor": {
+    "xp_percent": 20
+  },
+  "rivals": {
+    "fit": 2,
+    "press_on_percent": 10
   }
 }

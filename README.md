@@ -29,9 +29,9 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 12. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
-| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Part 1 of 7 done: how each person feels about each other, what moves it, and what each pair are to each other |
+| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Parts 1 and 2 of 7 done: how each person feels about each other, what moves it, what each pair are to each other, and the day in the hall: who sits with whom and what passes between them |
 
-464 tests pass headless.
+476 tests pass headless.
 
 ## What you need
 
@@ -106,7 +106,7 @@ is the desk itself, with your paperwork on it.
 | --- | --- | --- |
 | Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
 | Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
 | Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
@@ -198,7 +198,7 @@ black ink are free.
    - **File it** when you are done. Anything unsold goes elsewhere, and so
      does anything still on offer when the day ends.
 5. Click anyone in the hall to open their file: their likeness, past quests,
-   and your own notes. **Talk** costs nothing. Pick a topic: how they are
+   who they keep company with, and your own notes. **Talk** costs nothing. Pick a topic: how they are
    keeping, their past, what work suits them, a quest you sent them on, or
    someone you have seen them work with or heard them name. Topics sit under
    their headings; older quests and people wait behind **Others...**. The
@@ -300,9 +300,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              45
-Tests               464
-Passing Tests       464
+Scripts              46
+Tests               476
+Passing Tests       476
 ...
 ---- All tests passed! ----
 ```
@@ -380,7 +380,11 @@ script again. No code needs changing.
 | `chemistry` | How strangers get on, from sociability |
 | `relations` | Feelings between people: chemistry to liking, where trust and respect start and what rank adds, the lines for friends, close friends and grudges and the hysteresis around them, what makes a mentor pair or rivals, the trust below which someone is distrusted, the most one quest can move a pair, and the weekly drift |
 | `compatibility` | How well suited a pair are: the divisor on each trait gap, what shared tastes add and their caps, the empathy divisor, and the free years of life-stage gap and the cost per year beyond |
-| `romance` | The age that counts as adult, each people's years in human years, and how fast attraction fades apart |
+| `romance` | The age that counts as adult, each people's years in human years, how fast attraction grows at a shared table and fades apart |
+| `hall` | The day in the hall: tables and seats, the liking at which someone will join a table and the sociability below which they stand alone, the most hall life can move a pair's value in a day, how many exchanges can be overheard, how many days "keeps company with" looks back, and how often rivalry turns into an argument |
+| `feud` | The liking at which someone takes a side in a feud, and what a side-taker loses for the other side each day |
+| `mentor` | The extra experience a pupil gains on a quest with their mentor |
+| `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job |
@@ -426,6 +430,7 @@ The other data files hold content:
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
+| `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
@@ -455,6 +460,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    and where it makes their morale settle
   relations.gd     How each person feels about each other, what moves it, and what each
                    pair are to each other
+  hall_life.gd     The day in the hall: who sits with whom, what passes between them, and
+                   the sides people take in a feud
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
   work_request.gd  Someone asking for work at the desk
@@ -1081,6 +1088,58 @@ build changed one:
   `relation_both`.
 - All of it is hidden. With a file open, F3 shows that person's four
   feelings toward everyone, and what each pair is.
+
+**Hall life (conversation system, stage 2)**
+
+- Each morning, after spirits settle and before anyone comes to the desk,
+  the day in the hall is decided for everyone free to sit: in town,
+  debriefed, not badly hurt and not resting. Someone waiting for a debrief is
+  at the counter; someone badly hurt stands. It uses a generator of its own,
+  seeded from the campaign's seed and the day.
+- On the campaign's first morning people take their seats but exchange
+  nothing, so day 1 reads exactly as the sheets wrote it. Exchanges start on
+  day 2.
+- People choose a table in order of sociability, highest first (roster order
+  on a tie), each taking the table whose sitters they like best on average,
+  if that is at least `hall.join_at`. A table is barred to them if anyone
+  there is in a grudge or feud with them either way, if they like anyone
+  there `relations.grudge_at` or less, or if they have taken sides against
+  anyone there. An empty table is the last resort, taken only when no table
+  with people will do. Someone with sociability under `hall.alone_below`
+  stands unless their partner is already seated.
+- The hall's twelve spots are four tables of three, by their places: front
+  left, front right, back left and back right of the hearth. Those at no
+  table stand by the walls.
+- Each pair at a table has one exchange a day. What could pass between them
+  is decided in `sim/hall_life.gd` from who they are; the weights among
+  those, and what each does, are in `data/relations/interactions.json`. When
+  nothing fits they simply sat together. Rivalry becomes an argument on a
+  roll of `hall.rivalry_argument_percent`; an argument is twice as likely
+  when either is undisciplined. The teaser is the more sociable of two who
+  would tease; the comforted is whoever is in low spirits or grieving.
+- Everything hall life does to a pair in a day is capped at `hall.daily_cap`
+  a value, through the same cap quests use.
+- An argument, a comfort, courting, teasing that stung, or any exchange that
+  changed what the pair are to each other is remembered as a `hall_exchange`
+  event: by both, and by the others at the table as something seen.
+  Arguments are size 2, the rest size 1. The clerk learns of none of them
+  from the event itself (overhearing comes next).
+- Sides in a feud are taken each morning before seating, the first morning
+  included: everyone in town who likes one side `feud.side_at` or more and
+  the other less loses `feud.side_liking_per_day` toward the other side and
+  will not sit with them that day.
+- Two people at a table who could be a couple grow drawn to each other by
+  `romance.attraction_per_day`, scaled by their compatibility. Nobody can be
+  until sheets carry `drawn_to`, so this does nothing yet.
+- A pupil gains `mentor.xp_percent` more experience from a quest finished
+  with their mentor in the party, on top of what the Mentor talent gives.
+  Each pair of rivals in a party adds `rivals.fit` to the fit, as a flat
+  bonus, and `rivals.press_on_percent` to the chance of pressing on.
+- The clerk sees who sits with whom: each table of two or more becomes an
+  entry in the clerk's knowledge each day. The file's "Keeps company with"
+  names the two or three people seen with them most over the last
+  `hall.company_days` days, in words. Anyone seen sitting with them is a
+  person the clerk can ask them about.
 
 **Talking in the hall (conversation system, stage 1)**
 

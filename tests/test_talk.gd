@@ -32,9 +32,12 @@ func _quest_together(sim: Simulation, ids: Array, margin: int = 20) -> int:
 
 
 func test_topics_come_only_from_what_the_clerk_knows() -> void:
-	var sim := _sim([H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"), H.adventurer("a3", "Rogue", "D")])
+	# a3 keeps to the walls, so the clerk never sees them with anyone; a2 shares a1's table from day 1.
+	var sim := _sim([H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"),
+		H.adventurer("a3", "Rogue", "D", {"temperament": {"sociability": 20}})])
 	sim.talk("a1")
-	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work"]))
+	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "person:a2"]),
+		"the one the clerk has seen them sit with")
 	var party_id := _quest_together(sim, ["a1", "a2"])
 	sim.talk("a1")
 	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "quest:q1", "person:a2"]),

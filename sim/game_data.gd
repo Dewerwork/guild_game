@@ -79,6 +79,8 @@ var talk_approaches: Dictionary = {}
 var lines_generic: Dictionary = {}
 ## What events do to how people feel about each other, from data/relations/events.json. See Relations.
 var relations_rules: Array = []
+## What passes between people at a table, from data/relations/interactions.json. See HallLife.
+var interactions: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 
@@ -184,6 +186,9 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var relations_doc: Variant = extras.get("relations_events", read_json(DATA_DIR.path_join("relations/events.json")))
 	if relations_doc is Dictionary and (relations_doc as Dictionary).get("rules") is Array:
 		data.relations_rules = relations_doc["rules"]
+	var interactions_doc: Variant = extras.get("interactions", read_json(DATA_DIR.path_join("relations/interactions.json")))
+	if interactions_doc is Dictionary and (interactions_doc as Dictionary).get("interactions") is Dictionary:
+		data.interactions = interactions_doc["interactions"]
 	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
@@ -534,6 +539,7 @@ func validate() -> Array[String]:
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
 	problems.append_array(_validate_talk())
 	problems.append_array(Relations.validate_rules(relations_rules))
+	problems.append_array(HallLife.validate(interactions))
 	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
