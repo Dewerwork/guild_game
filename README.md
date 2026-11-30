@@ -29,8 +29,9 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 12. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
+| 13. Relationships and the hall: stage 2 of the conversation system | **In progress.** Part 1 of 7 done: how each person feels about each other, what moves it, and what each pair are to each other |
 
-448 tests pass headless.
+464 tests pass headless.
 
 ## What you need
 
@@ -299,9 +300,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              44
-Tests               448
-Passing Tests       448
+Scripts              45
+Tests               464
+Passing Tests       464
 ...
 ---- All tests passed! ----
 ```
@@ -376,7 +377,10 @@ script again. No code needs changing.
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `morale` | Starting morale for anyone whose sheet does not give one, the high and low thresholds, and how far it drifts back each morning |
 | `sign_up` | Applicants' patience at the desk (unless their sheet sets it), what each question costs, and the overnight loss |
-| `chemistry` | How strangers get on (from sociability), and how far and fast a pair warms up from quests finished together |
+| `chemistry` | How strangers get on, from sociability |
+| `relations` | Feelings between people: chemistry to liking, where trust and respect start and what rank adds, the lines for friends, close friends and grudges and the hysteresis around them, what makes a mentor pair or rivals, the trust below which someone is distrusted, the most one quest can move a pair, and the weekly drift |
+| `compatibility` | How well suited a pair are: the divisor on each trait gap, what shared tastes add and their caps, the empathy divisor, and the free years of life-stage gap and the cost per year beyond |
+| `romance` | The age that counts as adult, each people's years in human years, and how fast attraction fades apart |
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, and the ambition that makes them ask for harder work |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job |
@@ -421,6 +425,7 @@ The other data files hold content:
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
+| `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
@@ -448,6 +453,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   event_log.gd     Everything that has happened, written once as it really happened
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
+  relations.gd     How each person feels about each other, what moves it, and what each
+                   pair are to each other
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
   work_request.gd  Someone asking for work at the desk
@@ -727,12 +734,12 @@ behaviour. Each choice is listed here.
 
 **Who works with whom**
 
-- A pair's chemistry is the average of how each feels about the other, from
-  their sheets. Someone a sheet does not mention is judged by both people's
-  sociability. Talents such as Patter and Lecturer adjust it by the partner's
-  temperament, and every pair warms up by `chemistry.per_quest_together` for
-  each quest they complete together, up to `chemistry.max_from_quests`.
-  Nessa's Stared at doubles both.
+- A pair's chemistry is the average of how each feels about the other: their
+  liking for them, which starts from their sheets and changes with what
+  happens (see "Relationships" below). Someone a sheet does not mention
+  starts where both people's sociability puts them. Talents such as Patter
+  and Lecturer adjust it by the partner's temperament. Quests finished
+  together warm a pair by moving liking; Nessa's Stared at doubles that.
 - A party's cohesion is the average over its pairs; the fit adds
   `fit.per_cohesion_point` for each point, within `fit.cohesion_limit`.
 - A trait a sheet leaves out counts as `temperament.default`, so the six
@@ -1013,6 +1020,68 @@ The conversation system's requirements and its stage 1 brief are in
   fell from 60.5 to 53.9. The random clerk gets people badly hurt often, and
   each bad injury's floor keeps pulling.
 
+**Relationships (conversation system, stage 2)**
+
+The stage 2 brief is in `docs/design/`. Where it left a detail open, or the
+build changed one:
+
+- Feelings live on each person, one way: liking (-100 to 100), trust,
+  respect and attraction (0 to 100), toward everyone on the roster. They are
+  made when the second of a pair signs on. Liking starts at the sheet's
+  chemistry times `relations.liking_per_chemistry` (Bram's 6 toward Tamsin is
+  60); a stranger starts where sociability and Charisma put them, times ten.
+  Trust starts at `relations.trust_start` plus a sheet's `trust_in`; respect
+  at `relations.respect_start`, plus `relations.respect_per_rank` for each
+  rank the other is above them on file, plus a sheet's `respect_for`;
+  attraction at 0, or a sheet's `drawn_to_person`.
+- `Chemistry.feeling()` reads liking over ten, so on day 1 the fit, story
+  beats, the debrief talk and anything else that reads it see the numbers
+  the sheets wrote, within 0.1. A test checks every pair of the eighteen and
+  the cohesion of several parties.
+- The fixed warmth per quest together is gone. Finishing a quest together
+  moves liking, trust and respect by the rules in
+  `data/relations/events.json`: +3, +2, +2 for a job that went well; +2, +3,
+  +1 for a costly one; trust +1 for a retreat; -2 all round for a bad failure
+  or a disaster. A blow taken, pressing on, a rescue, a friend seen hurt,
+  being sent out with someone they hold a grudge against, a friend walking
+  back in, and a rival rising a rank each have a rule. One quest moves any
+  of a pair's values by at most `relations.quest_cap`. Nessa's Stared at,
+  which doubled the old warmth, now doubles what a quest adds to liking
+  toward and from her, and the cap with it.
+- Pressing on "went badly" when anyone came home hurt or the quest was not
+  completed. The event carries it as a fact.
+- What a pair are to each other is the strongest kind whose test holds:
+  kin, like kin, feud, grudge, mentor, rivals, close friends, friends, or
+  none. On day 1 the lines are read as written, which gives exactly the two
+  grudges the prose describes (Hal toward Corvin, Isaura toward Odo Pell)
+  and no feuds. After that a kind changes only when its test passes or fails
+  by `relations.hysteresis` beyond the line, and the whole test must pass by
+  it: a pair that stopped being friends are friends again when both likings
+  reach 50, not when one does.
+- Kin and like kin are read from either sheet; `kin` must be written on
+  both. A grudge's holder, and a mentor pair's mentor, are kept with the pair.
+- The mentor test reads ranks on file, like respect. The rank gap, the
+  Mentor talent or empathy, and the quests together are hard lines; only the
+  pupil's respect has hysteresis.
+- A change into or out of friends, close friends, grudge, feud, mentor or
+  rivals is a `relation_changed` event. Both remember it as it is, not scaled
+  by how much they like the other, and nobody else knows of it: the clerk
+  learns of it only from what they say and do.
+- Each week, liking nothing moved drifts `relations.drift_per_week` back
+  toward where it started, trust and respect toward 50, and attraction fades
+  by `romance.attraction_fade_per_week` between people who did not sit
+  together (nobody does until hall life arrives).
+- Compatibility is worked out when the second of a pair signs on, by the
+  brief's formula, with ages in human years by `romance.age_factor`; a
+  sheet's `compatibility` entry wins. Someone with no age on their sheet
+  takes no life-stage penalty. It does nothing until romance arrives.
+- Story beats: the `chemistry` effect moves liking by its value times ten.
+  New conditions `kind_with`, `romance_with`, `liking_at_least_for`,
+  `liking_below_for`, `married` and `in_feud`; new effects `relation` and
+  `relation_both`.
+- All of it is hidden. With a file open, F3 shows that person's four
+  feelings toward everyone, and what each pair is.
+
 **Talking in the hall (conversation system, stage 1)**
 
 - Patience for talk is refilled each morning from that morning's spirits,
@@ -1188,7 +1257,9 @@ Ferrow's is the model. The JSON holds:
 | `holds_on` | Optional: how long they hold on to things, as a percent of a memory's usual half-life (default 100) |
 | `leaves_with` | Optional: the id of someone they would leave the guild with |
 | `fund`, `sends_home_percent` | Optional: what their pay goes toward, such as `{"id": "mill_fund", "label": "The mill fund", "target": 3000}` |
-| `chemistry` | Other id -> how well they work together |
+| `chemistry` | Other id -> how they feel about them on day 1, about -5 to 10. Ten times this is their starting liking (see `sim/relations.gd`) |
+| `trust_in`, `respect_for`, `drawn_to_person`, `compatibility` | Optional: other id -> a number added to where their trust, respect or attraction toward that person starts, or the pair's compatibility outright |
+| `kin`, `like_kin` | Optional: ids of family on the roster (written on both sheets), and of people they treat as family |
 | `talents` | Ids from `data/talents.json` |
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
@@ -1259,14 +1330,19 @@ Conditions: `fund_at_least`, `completed_quests_at_least`, `loyalty_at_least`,
 `filed_as`, `not_filed_as`, `days_signed_at_least`, `after_beat` (another beat
 in the same arc), `quests_with` (`{"id", "at_least"}`, quests completed
 together), `in_hall_with`, `roster_death`, `board_quest` (`{"tag",
-"distance_at_least"}`), `flag`, `not_flag`, and, the morning after a debrief,
-`debrief_tag`, `debrief_hidden`, `debrief_completed`, `debrief_self_hurt`,
-`debrief_others_hurt`, `debrief_badly_hurt` and `debrief_with`.
+"distance_at_least"}`), `flag`, `not_flag`, `kind_with` (`{"with", "kind"}`),
+`romance_with` (`{"with", "romance"}`), `liking_at_least_for` and
+`liking_below_for` (`{"with", "value"}`), `married`, `in_feud`, and, the
+morning after a debrief, `debrief_tag`, `debrief_hidden`,
+`debrief_completed`, `debrief_self_hurt`, `debrief_others_hurt`,
+`debrief_badly_hurt` and `debrief_with`.
 
 Effects: `loyalty`, `morale`, `trust`, `liking` (changes), `flag`, `clear_flag`, `rest_days` (in
 town but not free to go out), `leave` (their words for where they went),
 `fix_kit`, `refile`, `fund`, `sends_home_percent`, `fund_closed`, `fund_add`,
-`desk_pays`, `chemistry` (`{id: points}`), `temperament`, `masks_morale`,
+`desk_pays`, `chemistry` (`{id: points}`, moving liking by ten a point),
+`relation` and `relation_both` (`{"with", "liking", "trust", "respect",
+"attraction"}`, one way or both), `temperament`, `masks_morale`,
 `dreads_remove`, and `other` (the same effects for the `with` person). Two
 flags mean something to the game: `solo_only` (they refuse to go out with
 anyone else) and `kit_willing` (they agree to have their kit seen to).
