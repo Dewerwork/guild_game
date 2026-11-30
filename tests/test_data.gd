@@ -1,0 +1,151 @@
+extends GutTest
+## The data files follow the brief's content rules.
+
+const H := preload("res://tests/helpers.gd")
+
+const BRIEF_CLASSES := {
+	"Barbarian": ["heavy_combat", "wilderness"],
+	"Bard": ["negotiation", "arcane"],
+	"Cleric": ["undead", "negotiation"],
+	"Druid": ["beasts", "wilderness"],
+	"Fighter": ["heavy_combat", "beasts"],
+	"Monk": ["heavy_combat", "traps"],
+	"Paladin": ["undead", "heavy_combat"],
+	"Ranger": ["wilderness", "flying"],
+	"Rogue": ["traps", "negotiation"],
+	"Sorcerer": ["arcane", "flying"],
+	"Warlock": ["arcane", "undead"],
+	"Wizard": ["arcane", "traps"],
+}
+
+var data: GameData
+
+
+func before_all() -> void:
+	data = GameData.load_default()
+
+
+func test_the_data_files_load_and_validate() -> void:
+	var problems := data.validate()
+	assert_eq(problems.size(), 0, "\n".join(PackedStringArray(problems)))
+
+
+func test_ranks_run_f_to_s() -> void:
+	assert_eq(PackedStringArray(data.ranks), PackedStringArray(["F", "E", "D", "C", "B", "A", "S"]))
+	assert_eq(data.rank_value("F"), 1)
+	assert_eq(data.rank_value("S"), 7)
+
+
+func test_classes_match_the_brief() -> void:
+	assert_eq(data.tags.size(), 8, "eight demand tags")
+	assert_eq(data.classes.size(), BRIEF_CLASSES.size())
+	for cls: String in BRIEF_CLASSES:
+		assert_true(data.classes.has(cls), cls)
+		assert_eq(PackedStringArray(data.classes.get(cls, [])), PackedStringArray(BRIEF_CLASSES[cls]), cls)
+	for tag: String in data.tags:
+		assert_ne(data.tag_label(tag), "", "%s has a label" % tag)
+		assert_ne(str(data.hazard_lines.get(tag, "")), "", "%s has a hazard line" % tag)
+
+
+func test_at_least_45_quests_ranked_f_to_c() -> void:
+	assert_true(data.quests.size() >= 45, "%d quests" % data.quests.size())
+	for quest: Dictionary in data.quests:
+		for field: String in ["claimed_rank", "true_rank"]:
+			var rank := data.rank_value(quest[field])
+			assert_between(rank, 1, 4, "%s %s" % [quest["id"], field])
+
+
+func test_true_rank_mix_is_about_60_25_15() -> void:
+	var same := 0
+	var harder := 0
+	var easier := 0
+	for quest: Dictionary in data.quests:
+		var difference := data.rank_value(quest["true_rank"]) - data.rank_value(quest["claimed_rank"])
+		assert_between(difference, -1, 1, "%s is at most one rank off" % quest["id"])
+		if difference == 0:
+			same += 1
+		elif difference > 0:
+			harder += 1
+		else:
+			easier += 1
+	var total := float(data.quests.size())
+	assert_between(same / total, 0.55, 0.65, "same rank: %d" % same)
+	assert_between(harder / total, 0.20, 0.30, "one harder: %d" % harder)
+	assert_between(easier / total, 0.10, 0.20, "one easier: %d" % easier)
+
+
+func test_about_one_quest_in_three_has_a_single_hidden_hazard() -> void:
+	var with_hazard := 0
+	for quest: Dictionary in data.quests:
+		var hazards: Array = quest["hidden_hazards"]
+		assert_true(hazards.size() <= 1, "%s has at most one hazard" % quest["id"])
+		if hazards.size() == 1:
+			with_hazard += 1
+			assert_false((quest["visible_tags"] as Array).has(hazards[0]), "%s hazard is not a visible tag" % quest["id"])
+	assert_between(with_hazard / float(data.quests.size()), 0.28, 0.38, "%d with a hazard" % with_hazard)
+
+
+func test_quest_numbers_are_in_range() -> void:
+	var size_four := 0
+	var with_deadline := 0
+	var reward_by_rank := {"F": 100, "E": 200, "D": 400, "C": 800}
+	for quest: Dictionary in data.quests:
+		var id := str(quest["id"])
+		var tag_count := (quest["visible_tags"] as Array).size()
+		assert_between(tag_count, 1, 3, id + " visible tags")
+		assert_between(int(quest["party_size"]), 1, 4, id + " party size")
+		if int(quest["party_size"]) == 4:
+			size_four += 1
+		assert_between(int(quest["distance_days"]), 1, 3, id + " distance")
+		assert_between(int(quest["work_days"]), 1, 3, id + " work days")
+		var target: int = reward_by_rank[quest["claimed_rank"]]
+		assert_between(int(quest["reward"]), int(target * 0.75), int(target * 1.25), id + " reward")
+		if quest["deadline_days"] != null:
+			with_deadline += 1
+			var trip := 2 * int(quest["distance_days"]) + int(quest["work_days"])
+			assert_true(int(quest["deadline_days"]) >= trip, id + " deadline leaves time for the trip")
+		var sentences := str(quest["client_text"]).count(". ") + 1
+		assert_between(sentences, 2, 3, id + " client text is two or three sentences")
+	assert_true(size_four <= data.quests.size() / 6.0, "party sizes are mostly 1 to 3")
+	assert_between(with_deadline / float(data.quests.size()), 0.4, 0.6, "about half have a deadline")
+
+
+func test_six_adventurers_follow_the_rules() -> void:
+	assert_eq(data.adventurers.size(), 6)
+	var classes_used := {}
+	var covered := {}
+	var true_ranks := {"F": 0, "E": 0, "D": 0}
+	var overclaimers := 0
+	for adventurer: Dictionary in data.adventurers:
+		var id := str(adventurer["id"])
+		classes_used[adventurer["class"]] = true
+		for tag: String in data.classes[adventurer["class"]]:
+			covered[tag] = true
+		true_ranks[adventurer["true_rank"]] = int(true_ranks.get(adventurer["true_rank"], 0)) + 1
+		var claim_gap := data.rank_value(adventurer["claimed_rank"]) - data.rank_value(adventurer["true_rank"])
+		assert_true(claim_gap == 0 or claim_gap == 1, id + " claims the truth or one higher")
+		if claim_gap == 1:
+			overclaimers += 1
+		for field: String in ["greetings", "goodbyes", "hints"]:
+			assert_eq((adventurer[field] as Array).size(), 3, "%s has three %s" % [id, field])
+	assert_eq(classes_used.size(), 6, "six different classes")
+	assert_eq(covered.size(), 8, "together they cover all eight tags")
+	assert_eq_deep(true_ranks, {"F": 2, "E": 2, "D": 2})
+	assert_eq(overclaimers, 2, "two claim one rank higher")
+
+
+func test_tuning_has_the_same_keys_as_the_brief_fixture() -> void:
+	var live := GameData.load_default().tuning.leaf_paths()
+	var brief := H.brief_tuning().leaf_paths()
+	live.sort()
+	brief.sort()
+	assert_eq(PackedStringArray(live), PackedStringArray(brief), "data/tuning.json and tests/fixtures/tuning_brief.json have the same keys")
+
+
+func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
+	var tiers := H.brief_tuning().tiers()
+	for i: int in range(tiers.size() - 1):
+		assert_ne(tiers[i]["min_margin"], null, "only the last tier has no minimum")
+		if i > 0:
+			assert_lt(int(tiers[i]["min_margin"]), int(tiers[i - 1]["min_margin"]), "tier %d" % i)
+	assert_eq(tiers[tiers.size() - 1]["min_margin"], null)

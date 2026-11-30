@@ -5,9 +5,16 @@ You rate incoming quests, send parties out, track them while they are away,
 and learn from their debriefs what each quest really was. The game never
 shows a success chance.
 
-**Status:** project scaffold only. The simulation (milestone 1), playable
-screen (milestone 2), and files and feedback (milestone 3) are not built yet.
-This README will be updated as each milestone lands.
+## Status
+
+| Milestone | State |
+| --- | --- |
+| 1. Simulation core: data, calendar, quests, fit, outcomes, injuries, money | **Done.** 69 tests pass headless. |
+| 2. Playable loop: the main screen | Not started |
+| 3. Files and feedback: adventurer files, summaries, stamp mark | Not started |
+
+There is no screen yet. You can run the tests and watch a random month play
+out in text (see sections 4 and 5).
 
 ## What you need
 
@@ -16,6 +23,10 @@ This README will be updated as each milestone lands.
 | Godot Engine | 4.7.2 stable, **standard** build (not .NET) | Runs and edits the game |
 | GUT (Godot Unit Test) | 9.7.1 | Runs the tests. Already included in `addons/gut`, nothing to install |
 | Git | any recent version | Gets the code |
+
+GUT 9.7.1 is the GUT release made for Godot 4.7. If you ever move to a newer
+Godot, check the table at the top of <https://github.com/bitwes/Gut> for the
+matching GUT and replace `addons/gut` with it.
 
 ## 1. Install Godot
 
@@ -33,7 +44,7 @@ Godot is a single program with no installer.
    - **Linux:** unzip and keep `Godot_v4.7.2-stable_linux.x86_64`, then mark it executable
      (`chmod +x`).
 4. Optional, but it makes the commands below easier: put Godot on your path as
-   `godot`, so `godot --version` prints `4.7.2.stable...`.
+   `godot`, so `godot --version` prints `4.7.2.stable.official...`.
    - **macOS:** `alias godot="/Applications/Godot.app/Contents/MacOS/Godot"` in your shell profile.
    - **Windows:** add the Godot folder to your `PATH`, and use the `_console.exe` file.
    - **Linux:** symlink the binary into a folder on your `PATH`, named `godot`.
@@ -64,7 +75,8 @@ Settings come from `.gutconfig.json`, which points GUT at the `tests/` folder.
 ### From the command line
 
 Run these from the project folder, the one containing `project.godot`.
-Import the project once first, so Godot has built its cache:
+Import the project first, so Godot knows about every script. Do this again
+whenever scripts have been added or renamed (after a `git pull`, say):
 
 ```bash
 godot --headless --import --path .
@@ -76,41 +88,158 @@ Then run every test:
 godot --headless -d -s addons/gut/gut_cmdln.gd --path .
 ```
 
-**Read the output; do not rely on the exit code alone.** The end of the run
-prints a summary with the number of scripts, tests, passing tests, and
-failures. Check that the test count matches what you expect and that it
-reports no failures or errors.
+**Read the output; do not rely on the exit code alone.** GUT exits with code 0
+even when it found no tests at all. The end of the output should look like this:
 
-## 5. Change tuning values
+```
+Totals
+------
+Scripts              11
+Tests                69
+Passing Tests        69
+...
+---- All tests passed! ----
+```
 
-*Available from milestone 1.* Every number the simulation uses lives in
-`data/tuning.json`, under a descriptive name. Edit the value, save the file,
-and run the game or tests again. Nothing else needs changing. Content lives
-alongside it:
+Check that the number of tests is what you expect, that nothing is listed as
+failing, and that no `ERROR` or `WARNING` lines appear above the results.
+
+## 5. Watch a random month
+
+`tools/play_month.gd` plays all 28 days with random legal actions, like a
+careless clerk, and prints each week's summary and the month's:
+
+```bash
+godot --headless -s tools/play_month.gd --path . -- --seed=42
+```
+
+Change the seed for a different month. The same seed always gives exactly
+the same month.
+
+## 6. Change tuning values
+
+Every number the simulation uses lives in `data/tuning.json`, under a
+descriptive name. Edit a value, save the file, and run the game or the month
+script again. No code needs changing.
+
+| Section | What it controls |
+| --- | --- |
+| `calendar` | Days in the month, days per week, time slots per day |
+| `slot_costs` | Slots used by each stamped action |
+| `intake` | How many new slips arrive each morning (fewest and most) |
+| `quota` | Quests to complete each week |
+| `party` | Smallest and largest party |
+| `fit` | The fit score: the starting value, each adjustment, and the 5 to 95 limits |
+| `roll` | The range of the outcome roll |
+| `tiers` | Each outcome tier: its lowest margin, work and pay multipliers, harm, and lateness. Listed best first; the last tier catches everything below. |
+| `duration` | Fewest work days, and the extra day for coming back hurt |
+| `injury` | Days in town to heal from Hurt and Badly hurt |
+| `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost |
+
+**The tests do not read `data/tuning.json`.** They use their own copy of the
+brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
+never breaks them. If you add a new key to `data/tuning.json`, add it to the
+fixture too; a test checks that both files have the same keys.
+
+The other data files hold content:
 
 | File | Holds |
 | --- | --- |
-| `data/tuning.json` | Every simulation number: slots per day, fit adjustments, tier margins, injury lengths, fees, costs |
-| `data/classes.json` | The 12 classes and the two demand tags each one covers |
-| `data/quests.json` | Quest slips (45 or more, ranked F to C) |
+| `data/classes.json` | The ranks, the eight tags (with their on-screen label and the debrief line used when a tag was a hidden hazard), and the 12 classes |
+| `data/quests.json` | 48 quest slips, ranked F to C |
 | `data/adventurers.json` | The six placeholder adventurers and their lines |
 
 ## Project layout
 
 ```
-addons/gut/   GUT test framework (third-party, MIT license, do not edit)
-data/         JSON content and tuning numbers
-sim/          The simulation: plain GDScript, no nodes or UI, testable headless
-ui/           The main screen, its panels and dialogs, all built in code
-tests/        GUT tests for everything in sim/
-tools/        Headless helper scripts, such as the full-month random playthrough
-project.godot Godot project settings (1280x720 window, nearest-neighbour textures)
+addons/gut/      GUT test framework (third-party, MIT license, do not edit)
+data/            JSON content and tuning numbers
+sim/             The simulation: plain GDScript, no nodes or UI, testable headless
+  simulation.gd    The whole game state and every player action. The screen reads only view().
+  calendar.gd      Days, weeks, and time slots
+  quest.gd         One quest slip and its status
+  adventurer.gd    One adventurer: condition, healing, rank test, past quests
+  party.gd         A group sent on a quest, with its hidden outcome
+  fit.gd           The fit score
+  outcome.gd       Tiers, work days, days away, and harm
+  money.gd         Client payments, guild fees, desk budget, purse
+  debrief.gd       The report a returning party gives
+  week_stats.gd    One week's figures
+  summary.gd       Text for the weekly and monthly summaries
+  game_data.gd     Loads and checks the JSON files
+  tuning.gd        Reads numbers from tuning.json
+  sim_math.gd      Rounding rules
+ui/              The main screen, its panels and dialogs, all built in code (milestone 2)
+tests/           GUT tests for everything in sim/, plus tests/fixtures/tuning_brief.json
+tools/           play_month.gd and the random player it uses
+project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
 
+The `.uid` file next to each script is Godot's id for that script. Keep them
+in Git alongside the scripts.
+
 ## Rules the brief left open
 
-Where the design brief was silent, the simulation uses the simplest behaviour.
-Each choice is listed here as it is made.
+Where the design brief was silent, the simulation uses the simplest
+behaviour. Each choice is listed here.
 
-*None yet.*
+**Money**
+
+- Guild fees are paid into the desk budget. Rank tests and back pay come out of it.
+- Back pay can push the budget below zero. A rank test is refused if the budget cannot cover it.
+- Client payments and guild fees are rounded to whole copper, halves up.
+- Back pay is charged once per returning party, not per member.
+
+**When results count**
+
+- A party's results count when you stamp its debrief, not when it walks in.
+  That covers pay, commission, the weekly quota, completed, failed, and
+  expired counts, injuries, deaths, and rating accuracy. Counting on arrival
+  would give away the outcome in the top bar before the debrief.
+- The deadline check for a success uses the day the party arrived, not the debrief day.
+- A failed quest goes back on the board at its debrief. If its deadline has
+  passed by then, it counts as failed only, not as expired as well.
+
+**Time and healing**
+
+- A quest expires the morning after its deadline day, where the deadline day is
+  the arrival day plus `deadline_days`. A quest that is out with a party never
+  expires in the morning; its deadline is checked when the party arrives.
+- Returned adventurers wait in the hall and cannot be sent out until their
+  party is debriefed. They can still sit a rank test.
+- Healing counts days in town from the morning after arrival. Someone who
+  comes back Hurt on day 10 is healthy on day 13; Badly hurt, on day 17.
+- Healing pauses while an adventurer is away. A new injury restarts the count,
+  and a lighter injury never replaces a worse one.
+- The extra day for coming back hurt applies to anyone hurt when the party
+  returns, including someone who was already Hurt when sent out.
+
+**Deaths and the tracking book**
+
+- If every member of a party dies, it never returns, like a wipe-out. This can
+  happen to a lone adventurer in a Disaster, or in a Bad failure's 25% death roll.
+- Deaths in the summaries are the ones the desk knows about: those reported at
+  a debrief, and the members of a party you mark dead, counted when you mark them.
+- Marking a party dead settles its quest as failed. The quest goes back on the
+  board if its deadline has not passed.
+- If a party you marked dead comes back, the desk pays 50 copper in back pay and the
+  survivors rejoin the roster. Their debrief tells the story, but the quest was
+  already settled, so it pays nothing and does not count again.
+- Complaints are counted at the end of each day, one for each party more than
+  3 days overdue and not marked missing. The next morning's log mentions each one.
+
+**Quests and ratings**
+
+- Each morning's slips are drawn at random from the quests not seen yet, so
+  each quest arrives at most once a month.
+- The hidden hazard penalty applies even when a member's class happens to cover that tag.
+- Rating accuracy counts each debriefed quest once, comparing your rating with
+  its true rank. It reports exact matches and ratings within one rank.
+
+**Content added beyond the brief's fields**
+
+- Each tag in `classes.json` has an on-screen label and a debrief line for
+  when it was a hidden hazard.
+- The opening line of each debrief, one per outcome tier, is in `sim/debrief.gd`.

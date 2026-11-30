@@ -1,0 +1,154 @@
+{
+  "calendar": {
+    "days_in_month": 28,
+    "days_per_week": 7,
+    "slots_per_day": 8
+  },
+  "slot_costs": {
+    "post_quest": 1,
+    "dispatch": 1,
+    "debrief": 1,
+    "rank_test": 1,
+    "mark_missing": 1,
+    "mark_dead": 1
+  },
+  "intake": {
+    "min_slips_per_day": 1,
+    "max_slips_per_day": 2
+  },
+  "quota": {
+    "completed_per_week": 3
+  },
+  "party": {
+    "min_size": 1,
+    "max_size": 4
+  },
+  "fit": {
+    "base": 65,
+    "per_rank_gap": 15,
+    "per_covered_tag": 5,
+    "per_uncovered_tag": -10,
+    "per_member_short": 0,
+    "per_member_over": 0,
+    "per_hurt_member": -5,
+    "per_hidden_hazard": -10,
+    "min": 5,
+    "max": 95
+  },
+  "roll": {
+    "min": 1,
+    "max": 100
+  },
+  "tiers": [
+    {
+      "id": "triumph",
+      "name": "Triumph",
+      "min_margin": 40,
+      "completed": true,
+      "work_multiplier": 0.75,
+      "pay_multiplier": 1.25,
+      "harm": "none",
+      "death_chance_percent": 0,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": true
+    },
+    {
+      "id": "clean_success",
+      "name": "Clean success",
+      "min_margin": 15,
+      "completed": true,
+      "work_multiplier": 1.0,
+      "pay_multiplier": 1.0,
+      "harm": "none",
+      "death_chance_percent": 0,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": true
+    },
+    {
+      "id": "costly_success",
+      "name": "Costly success",
+      "min_margin": 0,
+      "completed": true,
+      "work_multiplier": 1.5,
+      "pay_multiplier": 0.75,
+      "harm": "one_hurt",
+      "death_chance_percent": 0,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": true
+    },
+    {
+      "id": "retreat",
+      "name": "Retreat",
+      "min_margin": -25,
+      "completed": false,
+      "work_multiplier": 0.5,
+      "pay_multiplier": 0,
+      "harm": "one_hurt",
+      "death_chance_percent": 0,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": true
+    },
+    {
+      "id": "bad_failure",
+      "name": "Bad failure",
+      "min_margin": -45,
+      "completed": false,
+      "work_multiplier": 1.0,
+      "pay_multiplier": 0,
+      "harm": "all_badly_hurt",
+      "death_chance_percent": 25,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": true
+    },
+    {
+      "id": "disaster",
+      "name": "Disaster",
+      "min_margin": -65,
+      "completed": false,
+      "work_multiplier": 1.0,
+      "pay_multiplier": 0,
+      "harm": "some_die",
+      "death_chance_percent": 0,
+      "death_fraction": 0.5,
+      "late_days": 7,
+      "returns": true
+    },
+    {
+      "id": "wipe_out",
+      "name": "Wipe-out",
+      "min_margin": null,
+      "completed": false,
+      "work_multiplier": 1.0,
+      "pay_multiplier": 0,
+      "harm": "all_die",
+      "death_chance_percent": 0,
+      "death_fraction": 0,
+      "late_days": 0,
+      "returns": false
+    }
+  ],
+  "duration": {
+    "min_work_days": 1,
+    "injury_extra_days": 1
+  },
+  "injury": {
+    "hurt_heal_days": 3,
+    "badly_hurt_heal_days": 7
+  },
+  "overdue": {
+    "complaint_after_days": 3,
+    "back_pay": 50
+  },
+  "money": {
+    "starting_desk_budget": 200,
+    "starting_purse": 0,
+    "guild_fee_percent": 10,
+    "commission_per_quest": 5,
+    "rank_test_cost": 20
+  }
+}

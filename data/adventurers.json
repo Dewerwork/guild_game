@@ -1,0 +1,136 @@
+{
+  "adventurers": [
+    {
+      "id": "a01",
+      "name": "Bryn Ashdown",
+      "class": "Fighter",
+      "true_rank": "D",
+      "claimed_rank": "D",
+      "greetings": [
+        "Clerk. Got anything that needs hitting?",
+        "Morning. Board looks thin today.",
+        "Bryn Ashdown, reporting. Same as yesterday."
+      ],
+      "goodbyes": [
+        "I'll be at the Lantern if you need me.",
+        "Don't send me to herd goats again.",
+        "Keep the good ones for me."
+      ],
+      "hints": [
+        "Took a hill troll down on my own last spring. Wouldn't care to do it twice.",
+        "I don't brag. I just come back.",
+        "Wolves, bandits, a bear once. They all go down if you keep your shield up."
+      ]
+    },
+    {
+      "id": "a02",
+      "name": "Sister Maelis",
+      "class": "Cleric",
+      "true_rank": "E",
+      "claimed_rank": "E",
+      "greetings": [
+        "Blessings on the desk.",
+        "Good morning. I have been praying over the board.",
+        "The temple sends its regards, and a complaint about the roof."
+      ],
+      "goodbyes": [
+        "Go gently.",
+        "Send for me if the dead start walking.",
+        "I will be at the chapel, mending."
+      ],
+      "hints": [
+        "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop.",
+        "I can talk a farmer out of a feud. A baron, perhaps not.",
+        "My hands shook the first time I faced a ghoul. They shake less now."
+      ]
+    },
+    {
+      "id": "a03",
+      "name": "Tamsin Reed",
+      "class": "Ranger",
+      "true_rank": "F",
+      "claimed_rank": "E",
+      "greetings": [
+        "Clerk! Tamsin Reed, best bow north of the river.",
+        "Anything with wings? I'm your woman.",
+        "Saw a griffin yesterday. Well, its shadow."
+      ],
+      "goodbyes": [
+        "Off to check my snares.",
+        "Send me somewhere with trees.",
+        "Don't give my griffin job to anyone else."
+      ],
+      "hints": [
+        "I tracked a dire wolf for three days. Then it tracked me for one, and I came home.",
+        "My bow's new. The old one is still in that bog, with my boots.",
+        "I can find anything in the woods. Mostly my way back. Mostly."
+      ]
+    },
+    {
+      "id": "a04",
+      "name": "Odo Pell",
+      "class": "Wizard",
+      "true_rank": "E",
+      "claimed_rank": "D",
+      "greetings": [
+        "Ah, the clerk. I trust the board has something worthy of a trained mind.",
+        "Odo Pell, of the Collegium. Second year. Well, fourth.",
+        "Good day. Do mind the smell. Experiment."
+      ],
+      "goodbyes": [
+        "I shall be in the library.",
+        "Do send for me before anyone more expensive.",
+        "Mind the eyebrows. Mine grow back slowly."
+      ],
+      "hints": [
+        "The ward I set on the north bridge held for nearly an hour.",
+        "I can open nearly any lock with a cantrip. Nearly.",
+        "My master says I have great potential. He says it every year."
+      ]
+    },
+    {
+      "id": "a05",
+      "name": "Wren",
+      "class": "Rogue",
+      "true_rank": "F",
+      "claimed_rank": "F",
+      "greetings": [
+        "Oh. Hello. Is now a bad time?",
+        "I'm still on the board, right? Wren?",
+        "Morning. I can come back later."
+      ],
+      "goodbyes": [
+        "Right. I'll go.",
+        "Thanks for, um. Thanks.",
+        "If anything small comes in, I'm around."
+      ],
+      "hints": [
+        "I've only done a couple of jobs. Small ones. Cellars, mostly.",
+        "Locks I'm fine with. People shouting at me, less so.",
+        "I got stuck in a chimney once. Got the ring back, though."
+      ]
+    },
+    {
+      "id": "a06",
+      "name": "Garrick Stone",
+      "class": "Barbarian",
+      "true_rank": "D",
+      "claimed_rank": "D",
+      "greetings": [
+        "Ha. Clerk. Work.",
+        "Garrick is here. Garrick is bored.",
+        "The tavern is closed. So Garrick came here."
+      ],
+      "goodbyes": [
+        "Garrick goes.",
+        "Find Garrick a big one.",
+        "Garrick will be at the river, throwing rocks."
+      ],
+      "hints": [
+        "Garrick walked the Thornwood alone. Ten days. Ate a badger.",
+        "Garrick does not talk to trolls. Garrick hits trolls.",
+        "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
+      ]
+    }
+  ]
+}
