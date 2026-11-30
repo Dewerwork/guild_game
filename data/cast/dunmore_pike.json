@@ -11,6 +11,7 @@
   "growth": "slow",
   "loyalty": 75,
   "morale": 55,
+  "conditions": [{"id": "old_leg_wound", "place": "leg", "hidden": true, "draft": true}],
   "arrives_day": 25,
   "about": {
     "tagline": "A pensioned garrison dwarf who has gone as far as he will ever go, and only wants someone to tell him where to stand.",

@@ -99,6 +99,8 @@ func play_day(sim: Simulation) -> void:
 		if not untested.is_empty() and sim.money.can_afford(sim.tuning.get_int("money.rank_test_cost")):
 			sim.rank_test(untested[rng.randi_range(0, untested.size() - 1)])
 
+	_infirmary(sim)
+
 	for quest: Dictionary in sim.view()["board"]:
 		if _slots(sim) == 0:
 			break
@@ -116,6 +118,37 @@ func play_day(sim: Simulation) -> void:
 		sim.dispatch(str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
 	sim.end_day()
+
+
+## Now and then, the infirmary: someone assessed (sometimes for a hurt of the
+## mind), a treatment picked from their file, a signature over Sister Thole's
+## advice, a bed freed, a sit and a talk, or a limb fitted. A careless clerk
+## also tries fitting whatever the armoury holds.
+func _infirmary(sim: Simulation) -> void:
+	var hall: Array = sim.view()["hall"]
+	if hall.is_empty():
+		return
+	var id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
+	if _slots(sim) > 0 and rng.randf() < 0.12:
+		sim.assess(id, "mind" if rng.randf() < 0.2 else "")
+	var file := sim.adventurer_view(sim.find_adventurer(id))
+	var conditions: Array = file["conditions"]
+	if _slots(sim) > 0 and not conditions.is_empty() and rng.randf() < 0.3:
+		var cond: Dictionary = conditions[rng.randi_range(0, conditions.size() - 1)]
+		var options: Array = cond["treatments"]
+		if not options.is_empty():
+			sim.treat(id, int(cond["uid"]), str(options[rng.randi_range(0, options.size() - 1)]))
+	file = sim.adventurer_view(sim.find_adventurer(id))
+	if file["held"] and _slots(sim) > 0 and rng.randf() < 0.3:
+		sim.sign_fit(id)
+	if file["in_bed"] and rng.randf() < 0.1:
+		sim.discharge(id)
+	if rng.randf() < 0.2:
+		sim.sit_with(id)
+	for entry: Dictionary in sim.view()["armoury"]:
+		if entry["in_store"] and (entry["kind"] == "limb" or rng.randf() < 0.05):
+			sim.fit_limb(id, int(entry["uid"]))
+			break
 
 
 ## Sees a client, asks a few questions, rates the job near their own estimate,
@@ -183,7 +216,7 @@ func _kit(sim: Simulation, size: int) -> Array[int]:
 	for entry: Dictionary in sim.view()["armoury"]:
 		if out.size() >= size:
 			break
-		if entry["in_store"] and entry["kind"] != "loot" and rng.randf() < 0.4:
+		if entry["in_store"] and entry["kind"] != "loot" and entry["kind"] != "limb" and rng.randf() < 0.4:
 			out.append(int(entry["uid"]))
 	return out
 ## Sees an applicant, asks a few questions, sometimes pays for a rank test,

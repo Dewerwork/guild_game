@@ -41,6 +41,25 @@
       "I'm getting the hang of this.",
       "That felt easier than it should have.",
       "I think I've learned a thing or two out there."
+    ],
+    "refuses_room": [
+      "Not today, clerk.",
+      "I'm fine. I don't need anyone poking at me.",
+      "Ask me again tomorrow."
+    ],
+    "cannot_pay": [
+      "I can't pay for that, clerk. Not this month.",
+      "With what? I've barely two coppers."
+    ],
+    "barred": [
+      "I can't. Look at me.",
+      "Not like this. I'd only slow them down.",
+      "I'd go if I could stand up straight. I can't."
+    ],
+    "last_words": [
+      "Tell them I'm sorry.",
+      "Is it raining? I'd like it to be raining.",
+      "Don't let her write me down wrong."
     ]
   },
   "default_reactions": {
@@ -119,6 +138,23 @@
     },
     "comrade_back_from_dead": {
       "loyalty": -5
+    },
+    "overrule_failed": {
+      "loyalty": -3,
+      "morale": -6
+    },
+    "overrule_failed_party": {
+      "morale": -3
+    },
+    "overrule_trusted": {
+      "loyalty": 3,
+      "morale": 2
+    },
+    "cared_for": {
+      "loyalty": 2
+    },
+    "friend_died_in_town": {
+      "morale": -4
     }
   },
   "adventurers": [

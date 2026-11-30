@@ -27,6 +27,9 @@ const EVENTS: Array[String] = [
 	# Going after a party, and coming back from the dead.
 	"searched_for", "rescued", "rescue_saved_lives", "rescue_not_needed", "back_from_dead",
 	"comrade_back_from_dead",
+	# The infirmary: signed fit over Sister Thole's advice, cared for at the
+	# guild's cost, and a friend dying in town.
+	"overrule_failed", "overrule_failed_party", "overrule_trusted", "cared_for", "friend_died_in_town",
 ]
 ## Events that take the id of another adventurer after a colon.
 const NAMES_SOMEONE: Array[String] = ["paired_with"]
@@ -55,7 +58,7 @@ static func entry_for(adventurer: Adventurer, event: String, defaults: Dictionar
 
 
 ## Events about a friend's injury, which hit an empathetic adventurer harder.
-const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt"]
+const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt", "friend_died_in_town"]
 
 
 ## Applies the event to loyalty and morale, each kept between 0 and 100.

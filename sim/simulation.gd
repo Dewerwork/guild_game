@@ -11,6 +11,9 @@ extends RefCounted
 ## hidden value. debug_view() holds everything, for the F3 overlay and tests.
 
 const NO_SLOTS := "No time slots left today."
+## The word the file shows for each fatigue band.
+const FATIGUE_WORDS: Array[String] = ["Rested", "Tired", "Worn out", "Exhausted"]
+const NUMBER_WORDS: Array[String] = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 const CAMPAIGN_OVER := "The campaign is over."
 
 ## The actions apply_action() will replay.
@@ -19,6 +22,7 @@ const ACTIONS: Array[String] = [
 	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
+	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 ]
 
 var data: GameData
@@ -70,6 +74,19 @@ var traders: Array[Market.Trader] = []
 var quests_together: Dictionary = {}
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
+## Staff id -> Staff: the people who run the guild's rooms.
+var staff: Dictionary = {}
+## The infirmary's beds: an adventurer id for each bed taken, in the order taken.
+var beds: Array[String] = []
+## Decisions an inquiry may one day read: overrules, exams far above rank and
+## the like (5.6, D15): {"day", "kind", "who", "detail", "refs"}. No view
+## shows it until inquiries exist.
+var inquiry_record: Array[Dictionary] = []
+## Counts for the random campaign's report: conditions kept quiet at a
+## debrief, deaths in town, and nights spent in the infirmary's beds.
+var hidden_at_debrief: int = 0
+var deaths_in_town: int = 0
+var bed_nights: int = 0
 
 var _next_party_id: int = 1
 var _carried_log: Array[String] = []
@@ -97,6 +114,9 @@ func _init(game_data: GameData, new_seed: int) -> void:
 		trader.trade = str(def["trade"])
 		trader.standing = clampi(int(def["standing"]), 0, 100)
 		traders.append(trader)
+	for record: Dictionary in data.staff_defs:
+		var member := Staff.from_def(record)
+		staff[member.id] = member
 	_run_morning()
 
 
@@ -363,8 +383,13 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		var entry := find_stored(uid)
 		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
 			return _refuse("That is not in the armoury.")
+		if str(data.item_def(str(entry["item"])).get("kind", "")) == "limb":
+			return _refuse("A fitted limb is for the infirmary, not the road.")
 		kit_items.append(str(entry["item"]))
 	var quest: Quest = quests[quest_id]
+	for adventurer: Adventurer in members:
+		if adventurer.held and not adventurer.signed_fit:
+			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
 	for adventurer: Adventurer in members:
 		var line := _refusal_line(adventurer, quest, members.size())
 		if not line.is_empty():
@@ -376,6 +401,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	var party := _resolve_party(quest, members, kit_items)
 	parties.append(party)
 	_hand_out_kit(party, uids)
+	_note_clearances(party, members)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
 		if party.fates[adventurer.id] == Outcome.FATE_DEAD:
@@ -461,21 +487,19 @@ func debrief(party_id: int) -> Dictionary:
 				adventurer.on_roster = false
 				week.deaths += 1
 				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+			if party.cleared_ids.has(member_id) and _thole() != null:
+				_thole().move("cleared_died")
 			continue
 		survivors.append(adventurer)
 		adventurer.place = Adventurer.Place.IN_TOWN
-		var fate_words := "unhurt"
-		if fate == Outcome.FATE_HURT or fate == Outcome.FATE_BADLY_HURT:
-			fate_words = adventurer.condition_name().to_lower()
-			(outcome["injuries"] as Array).append({"name": adventurer.name, "condition": adventurer.condition_name()})
-			week.injuries += 1
 		adventurer.history.append({
 			"day": calendar.day,
 			"quest": quest.title,
 			"outcome": str(party.tier["name"]),
-			"condition": fate_words,
+			"condition": _admit_injuries(adventurer, party, outcome),
 		})
 	outcome["rescued"] = _names_of(party.rescued_ids)
+	_settle_overrules(party, outcome)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	_remember_debrief(party, quest, outcome["result"] == "completed")
@@ -552,16 +576,11 @@ func _debrief_search(party: Party) -> Dictionary:
 				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
 			continue
 		adventurer.place = Adventurer.Place.IN_TOWN
-		var fate_words := "unhurt"
-		if fate == Outcome.FATE_HURT or fate == Outcome.FATE_BADLY_HURT:
-			fate_words = adventurer.condition_name().to_lower()
-			(outcome["injuries"] as Array).append({"name": adventurer.name, "condition": adventurer.condition_name()})
-			week.injuries += 1
 		adventurer.history.append({
 			"day": calendar.day,
 			"quest": "%s \"%s\"" % [task, _quest_title(party)],
 			"outcome": str(party.tier["name"]),
-			"condition": fate_words,
+			"condition": _admit_injuries(adventurer, party, outcome),
 		})
 		match str(party.finding["rescue"]):
 			"saved":
@@ -601,10 +620,12 @@ func _pay_and_react(party: Party, quest: Quest, outcome: Dictionary) -> void:
 		if outcome["result"] == "completed":
 			adventurer.earned += share
 			var fund := adventurer.fund_def()
+			var sent := 0
 			if not fund.is_empty():
 				var fund_id := str(fund.get("id", "fund"))
-				var sent := floori(float(share) * float(adventurer.sends_home_percent()) / 100.0)
+				sent = floori(float(share) * float(adventurer.sends_home_percent()) / 100.0)
 				adventurer.funds[fund_id] = int(adventurer.funds.get(fund_id, 0)) + sent
+			adventurer.coin += share - sent
 			_react(adventurer, "first_completed_quest", cushion)
 			_react(adventurer, "paid", cushion)
 			if _pay_multiplier(party) < 1.0:
@@ -1167,7 +1188,81 @@ func view() -> Dictionary:
 		"armoury": armoury_view(),
 		"loot_offers": loot_offers,
 		"search_window_days": tuning.get_int("search.rescue_window_days"),
+		"infirmary": infirmary_view(),
 	}
+
+
+## The infirmary: Sister Thole, her beds and who is in them, who she is
+## keeping back, and what each treatment costs. Known conditions only.
+func infirmary_view() -> Dictionary:
+	var nurse := _thole()
+	var bed_rows: Array[Dictionary] = []
+	for adventurer_id: String in beds:
+		bed_rows.append(adventurer_view(find_adventurer(adventurer_id)))
+	var held_rows: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if adventurer.held and adventurer.is_in_town() and not adventurer.in_bed:
+			held_rows.append(adventurer_view(adventurer))
+	var treatment_rows: Array[Dictionary] = []
+	for id: String in data.treatments:
+		var how: Dictionary = data.treatments[id]
+		var cost := "free"
+		var key := str(how.get("cost", "none"))
+		if bool(how.get("by_severity", false)):
+			var by: Array[String] = []
+			for i: int in range(4):
+				by.append(str(tuning.get_int("%s.%d" % [key, i])))
+			cost = "%s copper by severity" % " / ".join(PackedStringArray(by))
+		elif key != "none":
+			cost = "%d copper" % tuning.get_int(key)
+		treatment_rows.append({"id": id, "name": str(how["name"]), "cost": cost, "text": str(how.get("text", "")),
+			"enabled": bool(how.get("enabled", true)) and not how.has("action")})
+	return {
+		"name": nurse.name if nurse != null else "",
+		"short_name": nurse.short_name if nurse != null else "",
+		"greeting": nurse.line("greeting", {"full": NUMBER_WORDS[mini(beds.size(), NUMBER_WORDS.size() - 1)]}) if nurse != null else "",
+		"beds": bed_rows,
+		"bed_count": tuning.get_int("infirmary.beds"),
+		"held": held_rows,
+		"treatments": treatment_rows,
+		"assess_cost": tuning.get_int("money.assess_cost"),
+		"bed_cost": tuning.get_int("money.bed_cost_per_day"),
+	}
+
+
+## The conditions on their file: known ones only, with what Sister Thole
+## could put a name to.
+func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cond: Dictionary in adventurer.known_conditions():
+		var def := data.condition_def(str(cond["id"]))
+		var named := bool(cond["named"])
+		var treatments: Array[String] = []
+		for treatment_id: Variant in def.get("treatments", {}):
+			treatments.append(str(treatment_id))
+		out.append({
+			"uid": int(cond["uid"]),
+			"name": Conditions.label(cond) if named else "Something cold to the touch (%s)" % cond["place"],
+			"kind": str(cond["kind"]),
+			"severity": Conditions.severity_word(int(cond["severity"])) if named else "",
+			"lasting": not Conditions.heals(cond),
+			"note": str(def.get("note", "")) if named else "Not hers to name.",
+			"treated": (cond["treated"] as Array).duplicate(),
+			"treatments": treatments if named else [] as Array[String],
+			"fitted": str(cond["fitted"]),
+		})
+	return out
+
+
+## How they look in the hall: the worst known condition that shows, or "".
+func _look_of(adventurer: Adventurer) -> String:
+	var look := ""
+	var worst := 0
+	for cond: Dictionary in adventurer.known_conditions():
+		if bool(cond["visible"]) and not str(cond["look"]).is_empty() and int(cond["severity"]) > worst:
+			worst = int(cond["severity"])
+			look = str(cond["look"])
+	return look
 
 
 ## What the adventurer's file shows: the class and rank on file, what they
@@ -1187,8 +1282,16 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"description": str((about as Dictionary).get("description", "")) if about is Dictionary else "",
 		"signed_day": adventurer.signed_day,
 		"earned": adventurer.earned,
-		"condition": adventurer.condition_name(),
-		"available": adventurer.is_available(),
+		"condition": adventurer.known_condition_name(),
+		"available": adventurer.is_offered(),
+		"conditions": _conditions_view(adventurer),
+		"fatigue": FATIGUE_WORDS[adventurer.fatigue_band(tuning)],
+		"held": adventurer.held,
+		"clear_day": _clearance_estimate(adventurer),
+		"signed_fit": adventurer.signed_fit,
+		"in_bed": adventurer.in_bed,
+		"look": _look_of(adventurer),
+		"reports": adventurer.reports.duplicate(true),
 		"waiting_debrief": adventurer.place == Adventurer.Place.WAITING_DEBRIEF,
 		"history": adventurer.history.duplicate(true),
 		"notes": adventurer.notes,
@@ -1546,6 +1649,13 @@ func debug_view() -> Dictionary:
 			"on_roster": adventurer.on_roster,
 			"condition": adventurer.condition_name(),
 			"heal_days_left": adventurer.heal_days_left,
+			"conditions": _conditions_debug(adventurer),
+			"fatigue": adventurer.fatigue,
+			"coin": adventurer.coin,
+			"held": adventurer.held,
+			"clear_day": _clearance_estimate(adventurer),
+			"signed_fit": adventurer.signed_fit,
+			"in_bed": adventurer.in_bed,
 			"place": ["in town", "away", "waiting for debrief", "applying", "left"][adventurer.place],
 			"patience": (conversations[sign_up_key(adventurer.id)] as Conversation).patience
 				if applicants.has(adventurer.id) else -1,
@@ -1591,8 +1701,26 @@ func debug_view() -> Dictionary:
 	var trader_rows: Array[Dictionary] = []
 	for trader: Market.Trader in traders:
 		trader_rows.append({"name": trader.name, "standing": trader.standing, "visiting": trader.visiting})
+	var staff_rows: Array[Dictionary] = []
+	for member: Staff in staff.values():
+		var row := member.snapshot()
+		row["name"] = member.name
+		staff_rows.append(row)
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
-		"traders": trader_rows}
+		"traders": trader_rows, "staff": staff_rows, "beds": beds.duplicate(), "inquiry_record": inquiry_record.duplicate(true),
+		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "bed_nights": bed_nights}
+
+
+## Every condition, known or not, for F3 and tests.
+func _conditions_debug(adventurer: Adventurer) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cond: Dictionary in adventurer.conditions:
+		out.append({
+			"uid": cond["uid"], "id": cond["id"], "name": cond["name"], "place": cond["place"],
+			"severity": cond["severity"], "heal_left": cond["heal_left"], "aware": cond["aware"],
+			"hidden": cond["hidden"], "known": cond["known"], "treated": (cond["treated"] as Array).duplicate(),
+		})
+	return out
 
 
 ## The fit a party would have on a quest, carrying this kit, without dispatching it.
@@ -1656,7 +1784,20 @@ func snapshot() -> Dictionary:
 		"next_uid": _next_uid,
 		"last_trader": _last_trader_id,
 		"quests_together": quests_together.duplicate(),
+		"staff": _staff_snapshots(),
+		"beds": beds.duplicate(),
+		"inquiry_record": inquiry_record.duplicate(true),
+		"hidden_at_debrief": hidden_at_debrief,
+		"deaths_in_town": deaths_in_town,
+		"bed_nights": bed_nights,
 	}
+
+
+func _staff_snapshots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in staff:
+		out.append((staff[id] as Staff).snapshot())
+	return out
 
 
 func _trader_snapshots() -> Array[Dictionary]:
@@ -1673,6 +1814,7 @@ func _run_morning() -> void:
 	_update_resting()
 	_arrive_parties()
 	_heal_injuries()
+	_run_infirmary()
 	_settle_spirits()
 	_tire_clients()
 	_tire_applicants()
@@ -1735,19 +1877,19 @@ func _arrive_parties() -> void:
 		for member_id: String in survivors:
 			home.append(find_adventurer(member_id))
 		var medic := FieldSkills.has_medic(home, tuning)
+		var trip: Quest = quests[party.quest_id]
+		var days_out := calendar.day - party.depart_day
 		for member_id: String in survivors:
 			var adventurer := find_adventurer(member_id)
 			adventurer.place = Adventurer.Place.WAITING_DEBRIEF
 			adventurer.returned_day = calendar.day
-			var fate: String = party.fates[member_id]
-			if fate == Outcome.FATE_HURT:
-				adventurer.injure(Adventurer.Condition.HURT, tuning)
-			elif fate == Outcome.FATE_BADLY_HURT:
-				adventurer.injure(Adventurer.Condition.BADLY_HURT, tuning)
-			if fate == Outcome.FATE_HURT or fate == Outcome.FATE_BADLY_HURT:
-				# A hardy constitution, and a medic in the party, each take a day off healing.
-				var sooner := (1 if Attributes.is_hardy(adventurer, tuning) else 0) + (1 if medic else 0)
-				adventurer.heal_days_left = maxi(1, adventurer.heal_days_left - sooner)
+			adventurer.fatigue = mini(100, adventurer.fatigue + days_out * tuning.get_int("fatigue.per_quest_day"))
+			# A hardy constitution, and a medic in the party, each take a day off healing.
+			var sooner := (1 if Attributes.is_hardy(adventurer, tuning) else 0) + (1 if medic else 0)
+			for cond: Dictionary in _conditions_from_fate(adventurer, party.fates[member_id], trip, party):
+				if Conditions.heals(cond):
+					cond["heal_left"] = maxi(1, int(cond["heal_left"]) - sooner)
+		_minds_after(party)
 		var names := _join_names(_names_of(survivors))
 		for entry: Dictionary in armoury:
 			if int(entry["lent"]) == party.id:
@@ -1779,15 +1921,27 @@ func _arrive_parties() -> void:
 			_log("%s came back from \"%s\" and wait in the hall for a debrief." % [names, _quest_title(party)])
 
 
+## Each morning in town, except the day they come back: conditions heal,
+## fatigue falls, and anyone exhausted feels it. Only a known recovery goes
+## in the day log.
 func _heal_injuries() -> void:
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.returned_day == calendar.day:
 			continue
-		if adventurer.condition == Adventurer.Condition.HEALTHY:
-			continue
+		var recover := tuning.get_int("fatigue.recover_in_bed" if adventurer.in_bed else "fatigue.recover_per_day")
+		if adventurer.fatigue_band(tuning) == 3:
+			adventurer.morale = clampi(adventurer.morale + tuning.get_int("fatigue.exhausted_morale"), 0, 100)
+		adventurer.fatigue = maxi(0, adventurer.fatigue - recover)
+		var was := adventurer.known_condition()
 		adventurer.heal_one_day()
-		if adventurer.condition == Adventurer.Condition.HEALTHY:
+		if was != Adventurer.Condition.HEALTHY and adventurer.known_condition() == Adventurer.Condition.HEALTHY:
 			_log("%s has recovered." % adventurer.name)
+		# Temple healing and surgery that cure do it on the day they finish.
+		for cond: Dictionary in adventurer.conditions.duplicate():
+			if int(cond.get("cure_day", 0)) > 0 and int(cond["cure_day"]) <= calendar.day:
+				adventurer.remove_condition(int(cond["uid"]))
+	_worsen_conditions()
+	_update_holds()
 
 
 func _receive_slips() -> void:
@@ -2020,9 +2174,21 @@ func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) ->
 	# even if they otherwise never refuse.
 	if adventurer.story_flags.has("solo_only") and party_size > 1:
 		return _wont_go_line(adventurer)
+	# Something they cannot go out with, that the clerk did not know of: they
+	# say so at the desk, and now the clerk knows (D27).
+	if adventurer.is_barred(false) and not adventurer.is_barred(true):
+		for cond: Dictionary in adventurer.conditions:
+			if cond["bars_dispatch"]:
+				cond["known"] = true
+				cond["hidden"] = false
+				cond["aware"] = true
+		return _voice_line(adventurer, "barred")
 	if bool(adventurer.sheet.get("never_refuses", false)):
 		return ""
-	var refuses := adventurer.morale <= tuning.get_int("refusal.morale_at")
+	var morale_at := tuning.get_int("refusal.morale_at")
+	if adventurer.fatigue_band(tuning) == 3:
+		morale_at += tuning.get_int("fatigue.exhausted_refusal_morale")
+	var refuses := adventurer.morale <= morale_at
 	if not refuses and adventurer.morale <= tuning.get_int("refusal.dread_morale_at"):
 		for tag: String in adventurer.dreads:
 			if quest.visible_tags.has(tag):
@@ -2531,7 +2697,7 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 		party.tier = party.tier.duplicate()
 		party.tier["work_multiplier"] = cap
 	party.work_days = Outcome.work_days(quest.work_days, party.tier, tuning)
-	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng)
+	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng, _harm_weights(members))
 	_apply_harm_talents(party, quest)
 	party.soaked = Loot.apply_soak(party.fates, party.member_ids, Loot.soak(kit, data))
 	var knees_days := _apply_trip_penalties(party, members, quest)
@@ -2728,9 +2894,9 @@ func _fit_members(members: Array[Adventurer]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for adventurer: Adventurer in members:
 		out.append({
-			"skills": adventurer.skills,
+			"skills": adventurer.effective_skills(),
 			"rank": adventurer.true_rank,
-			"hurt": adventurer.condition == Adventurer.Condition.HURT,
+			"condition_fit": adventurer.condition_fit(tuning),
 			"misfiled": adventurer.is_misfiled(),
 			"morale": adventurer.morale,
 			"discipline": adventurer.temperament("discipline", tuning),
@@ -2814,7 +2980,7 @@ func _check_members(ids: Array[String], min_size: int, max_size: int) -> Diction
 	var members: Array[Adventurer] = []
 	for member_id: String in ids:
 		var adventurer := find_adventurer(member_id)
-		if adventurer == null or not adventurer.is_available():
+		if adventurer == null or not adventurer.is_offered():
 			return {"error": "%s is not available." % (adventurer.name if adventurer != null else member_id)}
 		members.append(adventurer)
 	return {"members": members}
@@ -2932,3 +3098,775 @@ func _done(extra: Dictionary = {}) -> Dictionary:
 	var out := {"ok": true}
 	out.merge(extra)
 	return out
+
+
+# --- Conditions ----------------------------------------------------------------
+
+
+## What a fate does to someone coming home: named conditions, admitted or
+## kept quiet. Each is drawn on a generator of the party's own for that
+## person (house rule 3). With conditions.named at 0, as in the tests'
+## fixture, a fate gives the general Hurt or Badly hurt, as before conditions
+## had names. Returns the conditions gained.
+func _conditions_from_fate(adventurer: Adventurer, fate: String, quest: Quest, party: Party) -> Array[Dictionary]:
+	var gained: Array[Dictionary] = []
+	var source := "quest:%d" % party.id
+	var named := tuning.get_int("conditions.named") != 0
+	var badly := fate == Outcome.FATE_BADLY_HURT
+	if fate == Outcome.FATE_HURT or badly:
+		if not named:
+			var general := adventurer.injure(Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT,
+				tuning, source, calendar.day)
+			if not general.is_empty():
+				gained.append(general)
+			return gained
+		var picker := RandomNumberGenerator.new()
+		picker.seed = ("%d|conditions:%d:%s" % [rng_seed, party.id, adventurer.id]).hash()
+		var tags: Array = quest.visible_tags + quest.hidden_hazards
+		var def := Conditions.pick_for_fate(fate, tags, data, picker, ["wound", "sickness", "magical"])
+		if def.is_empty():
+			def = data.condition_def(fate)
+		gained.append(adventurer.add_condition(def, Conditions.place_for(def, picker), calendar.day, source))
+		if badly and picker.randi_range(1, 100) <= tuning.get_int("conditions.loss_percent"):
+			var loss := Conditions.pick_for_fate(fate, tags, data, picker, ["loss"])
+			if not loss.is_empty():
+				gained.append(adventurer.add_condition(loss, Conditions.place_for(loss, picker), calendar.day, source))
+		if tags.has("undead") and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_cold_percent"):
+			gained.append(adventurer.add_condition(data.condition_def("grave_cold"), "body", calendar.day, source))
+	if named and adventurer.fatigue >= 100 and not data.condition_def("exhaustion").is_empty():
+		gained.append(adventurer.add_condition(data.condition_def("exhaustion"), "body", calendar.day, source))
+	for cond: Dictionary in gained:
+		cond["hidden"] = Conditions.hides(adventurer, cond, tuning)
+		cond["known"] = bool(cond["aware"]) and not bool(cond["hidden"])
+	return gained
+
+
+## After a death, or a partner badly hurt, each survivor may carry it home as
+## a hurt of the mind: likelier for the tender-hearted, less for the brave.
+## Nobody admits one at a debrief, so it is not known; those who mask their
+## spirits hide it.
+func _minds_after(party: Party) -> void:
+	var base := tuning.get_int("conditions.mind_after_death_percent")
+	if base <= 0:
+		return
+	var dead: Array[String] = []
+	var badly: Array[String] = []
+	for member_id: String in party.member_ids:
+		if party.fates[member_id] == Outcome.FATE_DEAD:
+			dead.append(member_id)
+		elif party.fates[member_id] == Outcome.FATE_BADLY_HURT:
+			badly.append(member_id)
+	for member_id: String in party.survivor_ids():
+		if dead.is_empty() and badly.filter(func(id: String) -> bool: return id != member_id).is_empty():
+			continue
+		var adventurer := find_adventurer(member_id)
+		var picker := RandomNumberGenerator.new()
+		picker.seed = ("%d|mind:%d:%s" % [rng_seed, party.id, member_id]).hash()
+		var chance := base + floori(float(adventurer.temperament("empathy", tuning) - 50) / 2.0) \
+			- floori(float(adventurer.temperament("courage", tuning) - 50) / 2.0)
+		if picker.randi_range(1, 100) > chance:
+			continue
+		var id := "shaken"
+		if not dead.is_empty():
+			id = "battle_shock" if adventurer.temperament("courage", tuning) < 40 else "nightmares"
+			for dead_id: String in dead:
+				if Chemistry.feeling(adventurer, find_adventurer(dead_id), tuning) >= tuning.get_float("infirmary.visit_feeling_at"):
+					id = "grief"
+		var def := data.condition_def(id)
+		if def.is_empty():
+			continue
+		var cond := adventurer.add_condition(def, "mind", calendar.day, "quest:%d" % party.id)
+		cond["hidden"] = adventurer.masks_morale
+		cond["known"] = false
+
+
+## How likely each member is to be the one hurt when a tier hurts one: more
+## for anyone worn out.
+func _harm_weights(members: Array[Adventurer]) -> Dictionary:
+	var out := {}
+	var extra := tuning.get_int("fatigue.worn_out_harm_percent")
+	for adventurer: Adventurer in members:
+		out[adventurer.id] = 100 + (extra if adventurer.fatigue_band(tuning) >= 2 else 0)
+	return out
+
+
+## Each night, a condition left untreated past its time may get worse, on a
+## generator of its own; a grave one left untreated can kill. Only a known
+## condition's worsening goes in the day log, unless it can no longer be hidden.
+func _worsen_conditions() -> void:
+	for adventurer: Adventurer in adventurers.duplicate():
+		if not adventurer.is_in_town() or adventurer.returned_day == calendar.day:
+			continue
+		for cond: Dictionary in adventurer.conditions.duplicate():
+			var untreated: Variant = data.condition_def(str(cond["id"])).get("untreated")
+			if not untreated is Dictionary or not (cond["treated"] as Array).is_empty():
+				continue
+			if calendar.day - int(cond["since_day"]) < int((untreated as Dictionary)["after_days"]):
+				continue
+			var picker := RandomNumberGenerator.new()
+			picker.seed = ("%d|worsen:%s:%d:%d" % [rng_seed, adventurer.id, int(cond["uid"]), calendar.day]).hash()
+			if int(cond["severity"]) >= 4 \
+					and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_untreated_death_percent"):
+				_die_in_town(adventurer, cond)
+				break
+			var becomes := str(untreated["becomes"])
+			if becomes == str(cond["id"]) or picker.randi_range(1, 100) > int(untreated["chance_percent"]):
+				continue
+			var was := Conditions.label(cond).to_lower()
+			var was_known := bool(cond["known"])
+			Conditions.become(cond, data.condition_def(becomes), calendar.day)
+			if was_known:
+				_log("%s's %s has got worse: %s." % [adventurer.name, was, Conditions.label(cond).to_lower()])
+			elif not Conditions.can_hide(cond):
+				_reveal(cond)
+				_log("%s can no longer hide it: %s." % [adventurer.name, Conditions.label(cond).to_lower()])
+
+
+func _reveal(cond: Dictionary) -> void:
+	cond["known"] = true
+	cond["hidden"] = false
+	cond["aware"] = true
+
+
+## The worst known condition that heals gets worse by a step: into what it
+## becomes untreated, or reopened if it has nothing worse to become.
+func _worsen_one(adventurer: Adventurer) -> void:
+	var worst: Dictionary = {}
+	for cond: Dictionary in adventurer.conditions:
+		if cond["known"] and Conditions.heals(cond) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+			worst = cond
+	if worst.is_empty():
+		return
+	var was := Conditions.label(worst).to_lower()
+	var untreated: Variant = data.condition_def(str(worst["id"])).get("untreated")
+	if untreated is Dictionary and str(untreated["becomes"]) != str(worst["id"]):
+		Conditions.become(worst, data.condition_def(str(untreated["becomes"])), calendar.day)
+	else:
+		var def := data.condition_def(str(worst["id"]))
+		var days: Variant = def.get("heal_days")
+		worst["heal_left"] = int(worst["heal_left"]) + (int(days) if days != null else 3)
+	_reveal(worst)
+	_log("%s's %s is worse for the trip: %s." % [adventurer.name, was, Conditions.label(worst).to_lower()])
+
+
+## Someone dies in town, of a condition: in a bed or at home. As a death at a
+## debrief does: off the roster, counted, a notice, and their friends take it hard.
+func _die_in_town(adventurer: Adventurer, cause: Dictionary) -> void:
+	var nurse := _thole()
+	var was_in_bed := adventurer.in_bed
+	adventurer.alive = false
+	_leave_bed(adventurer)
+	if adventurer.on_roster:
+		adventurer.on_roster = false
+		_current_week().deaths += 1
+		deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+	deaths_in_town += 1
+	requests.erase(adventurer.id)
+	stories.erase(adventurer.id)
+	_reveal(cause)
+	var words: Array = adventurer.sheet.get("last_words", [])
+	var last := str(words[0]) if not words.is_empty() else _voice_line(adventurer, "last_words")
+	if was_in_bed and nurse != null:
+		nurse.move("death_in_bed")
+	notices.append({
+		"type": "died_in_town",
+		"id": adventurer.id,
+		"name": adventurer.name,
+		"cause": Conditions.label(cause).to_lower(),
+		"in_bed": was_in_bed,
+		"last_words": last if was_in_bed else "",
+		"staff_line": nurse.line("death") if was_in_bed and nurse != null else "",
+	})
+	_log("%s died %s, of %s." % [adventurer.name, "in the infirmary" if was_in_bed else "in town",
+		Conditions.label(cause).to_lower()])
+	for other: Adventurer in adventurers:
+		if other != adventurer and other.on_roster and other.alive \
+				and Chemistry.feeling(other, adventurer, tuning) >= tuning.get_float("infirmary.visit_feeling_at"):
+			_react(other, "friend_died_in_town")
+
+
+## A line in their own voice for this key, or the default voice's.
+func _voice_line(adventurer: Adventurer, key: String) -> String:
+	var lines := adventurer.voice_lines(key)
+	if lines.is_empty():
+		lines = data.default_voice.get(key, [])
+	if lines.is_empty():
+		return ""
+	return str(lines[(calendar.day + adventurer.id.length()) % lines.size()])
+
+
+# --- The infirmary -------------------------------------------------------------
+
+
+func _thole() -> Staff:
+	return staff.get("margery_thole")
+
+
+## Sister Thole examines them. Stamped; the desk pays. look_for may name a
+## kind, such as "mind", or a condition id, such as "battle_shock": that is
+## how the clerk gets past her low-spirits bias (INF-6). They may refuse.
+## Returns her report.
+func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
+	_record("assess", [adventurer_id, look_for])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in town can be assessed.")
+	var nurse := _thole()
+	if nurse == null:
+		return _refuse("Nobody is running the infirmary.")
+	if not look_for.is_empty() and look_for != "mind" and data.condition_def(look_for).is_empty():
+		return _refuse("Sister Thole has never heard of %s." % look_for)
+	var cost := tuning.get_int("money.assess_cost")
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover an assessment.")
+	if not _stamp("assess"):
+		return _refuse(NO_SLOTS)
+	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning)["follows"]:
+		return _refused_room(adventurer, "be assessed")
+	money.spend(cost)
+	_current_week().spending += cost
+	var report := _assess(adventurer, nurse, look_for)
+	_log("Sister Thole assessed %s." % adventurer.name)
+	return _done({"report": report.duplicate(true), "adventurer": adventurer_view(adventurer)})
+
+
+## Admits them for a treatment of a known condition. Stamped. Needs a bed,
+## except rest, which happens at home at infirmary.home_rest_percent of the
+## speed when no bed is free. They may refuse, and refuse to pay what is
+## theirs to pay (INF-17).
+func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> Dictionary:
+	_record("treat", [adventurer_id, condition_uid, treatment_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in town can be treated.")
+	var cond := adventurer.find_condition(condition_uid)
+	if cond.is_empty() or not cond["known"]:
+		return _refuse("The file shows no such condition.")
+	var options: Dictionary = data.condition_def(str(cond["id"])).get("treatments", {})
+	var how: Dictionary = data.treatments.get(treatment_id, {})
+	if how.is_empty() or not options.has(treatment_id):
+		return _refuse("%s does nothing for %s." % [str(how.get("name", treatment_id)), str(cond["name"]).to_lower()])
+	if how.has("action"):
+		return _refuse(str(how.get("text", "That is done another way.")))
+	if not bool(how.get("enabled", true)):
+		return _refuse(str(how.get("text", "Nobody here can do that yet.")))
+	if (cond["treated"] as Array).has(treatment_id):
+		return _refuse("They have had that already.")
+	var bed_rule := str(how.get("bed", "none"))
+	var at_home := false
+	if bed_rule != "none" and not adventurer.in_bed and beds.size() >= tuning.get_int("infirmary.beds"):
+		if bed_rule == "needed":
+			return _refuse("No bed is free.")
+		at_home = true
+	var payer := _payer_for(adventurer, cond)
+	var cost := _treatment_cost(how, cond)
+	if payer == "desk" and not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover it.")
+	if not _stamp("treat"):
+		return _refuse(NO_SLOTS)
+	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning)["follows"]:
+		return _refused_room(adventurer, "be treated")
+	if payer != "desk" and adventurer.coin < cost:
+		return _refused_room(adventurer, "pay for it", "cannot_pay")
+	_pay(payer, adventurer, cost)
+	var effect: Dictionary = options[treatment_id]
+	(cond["treated"] as Array).append(treatment_id)
+	if bool(effect.get("cures", false)):
+		cond["cure_day"] = calendar.day + maxi(1, int(effect.get("bed_days", how.get("bed_days", 1))))
+	elif effect.has("days_saved"):
+		var saved := int(effect["days_saved"])
+		if at_home:
+			saved = floori(float(saved) * float(tuning.get_int("infirmary.home_rest_percent")) / 100.0)
+		cond["bonus_left"] = int(cond["bonus_left"]) + saved
+	if bed_rule != "none" and not at_home and not adventurer.in_bed:
+		_admit(adventurer, payer)
+	adventurer.held = true
+	var nurse := _thole()
+	if treatment_id == "temple" and nurse != null:
+		nurse.move("temple_ordered")
+	if payer == "desk":
+		_react(adventurer, "cared_for")
+	_log("%s is having %s for %s%s." % [adventurer.name, str(how["name"]).to_lower(), str(cond["name"]).to_lower(),
+		", at home, with no bed free" if at_home else ""])
+	return _done({"cost": cost, "paid_by": payer, "at_home": at_home, "adventurer": adventurer_view(adventurer)})
+
+
+## The clerk signs them fit for duty over Sister Thole's advice (INF-14).
+## Stamped. It holds until they next leave town, and goes in the inquiry
+## record. Nobody can be signed fit with a known condition that bars going out.
+func sign_fit(adventurer_id: String) -> Dictionary:
+	_record("sign_fit", [adventurer_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in town can be signed fit.")
+	if not adventurer.held:
+		return _refuse("Sister Thole is not keeping %s back." % adventurer.name)
+	if adventurer.signed_fit:
+		return _refuse("You have already signed %s fit." % adventurer.name)
+	if adventurer.is_barred(true):
+		return _refuse("Nobody can sign %s fit for duty like that." % adventurer.name)
+	if not _stamp("sign_fit"):
+		return _refuse(NO_SLOTS)
+	adventurer.signed_fit = true
+	_leave_bed(adventurer)
+	var nurse := _thole()
+	var labels: Array[String] = []
+	for cond: Dictionary in adventurer.known_conditions():
+		labels.append(Conditions.label(cond).to_lower())
+	inquiry_record.append({
+		"day": calendar.day,
+		"kind": "overrule",
+		"who": [adventurer.id],
+		"detail": "Signed fit over Sister Thole's advice, with %s." % (", ".join(PackedStringArray(labels)) if not labels.is_empty() else "nothing on file"),
+		"refs": {"clear_day": _clearance_estimate(adventurer)},
+	})
+	_log("You signed %s fit for duty over Sister Thole's advice." % adventurer.name)
+	return _done({"line": nurse.line("overruled") if nurse != null else "", "adventurer": adventurer_view(adventurer)})
+
+
+## Frees a bed: they go home to rest. Free.
+func discharge(adventurer_id: String) -> Dictionary:
+	_record("discharge", [adventurer_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.in_bed:
+		return _refuse("They are not in a bed.")
+	_leave_bed(adventurer)
+	_log("Sent %s home from the infirmary to rest." % adventurer.name)
+	return _done({"adventurer": adventurer_view(adventurer)})
+
+
+## Fits a limb from the armoury, bought from the blacksmith, to someone who
+## has lost a hand, a foot or a leg. Free. It gives back part of what the
+## loss took (INF-15).
+func fit_limb(adventurer_id: String, item_uid: int) -> Dictionary:
+	_record("fit_limb", [adventurer_id, item_uid])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in town can be fitted.")
+	var entry := find_stored(item_uid)
+	if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
+		return _refuse("That is not in the armoury.")
+	var item := data.item_def(str(entry["item"]))
+	var restores: Variant = item.get("restores")
+	if str(item.get("kind", "")) != "limb" or not restores is Dictionary:
+		return _refuse("That is not something to fit.")
+	for cond: Dictionary in adventurer.conditions:
+		if not cond["known"] or not str(cond["fitted"]).is_empty():
+			continue
+		if not ((restores as Dictionary).get("conditions", []) as Array).has(str(cond["id"])):
+			continue
+		cond["fitted"] = str(entry["item"])
+		cond["restore_percent"] = int(restores.get("percent", 0))
+		armoury.remove_at(_stored_index(item_uid))
+		_log("Fitted %s with %s." % [adventurer.name, str(item["name"]).to_lower()])
+		return _done({"adventurer": adventurer_view(adventurer)})
+	return _refuse("%s has nothing that %s would help." % [adventurer.name, str(item["name"]).to_lower()])
+
+
+## Sits with them and lets them talk: eases a known hurt of the mind by one
+## step. Free, once a day each (D4). In Sister Thole's infirmary it counts
+## toward her story.
+func sit_with(adventurer_id: String) -> Dictionary:
+	_record("sit_with", [adventurer_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_in_town():
+		return _refuse("Only someone in town can be sat with.")
+	if adventurer.sat_with_day == calendar.day:
+		return _refuse("You have already sat with %s today." % adventurer.name)
+	var worst: Dictionary = {}
+	for cond: Dictionary in adventurer.conditions:
+		if cond["known"] and str(cond["kind"]) == "mind" and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+			worst = cond
+	if worst.is_empty():
+		return _refuse("Nothing on the file to talk through.")
+	adventurer.sat_with_day = calendar.day
+	var was := str(worst["name"]).to_lower()
+	var eases := str(data.condition_def(str(worst["id"])).get("eases_to", ""))
+	if eases.is_empty() or data.condition_def(eases).is_empty():
+		adventurer.remove_condition(int(worst["uid"]))
+		_log("You sat with %s a while. The %s has lifted." % [adventurer.name, was])
+	else:
+		Conditions.become(worst, data.condition_def(eases), calendar.day)
+		_log("You sat with %s a while. Less %s now; %s." % [adventurer.name, was, str(worst["name"]).to_lower()])
+	var nurse := _thole()
+	if adventurer.in_bed and nurse != null:
+		nurse.add_count("mind_eased_in_bed")
+		nurse.move("mind_eased")
+	return _done({"adventurer": adventurer_view(adventurer)})
+
+
+## Sister Thole's examination and her written report, which goes in their file.
+func _assess(adventurer: Adventurer, nurse: Staff, look_for: String) -> Dictionary:
+	var words := data.report_lines("assessment", nurse.id)
+	var lines: Array[String] = [nurse.line("report")]
+	var found_any := false
+	var low_spirits := false
+	var hidden_found := false
+	var deception := FieldSkills.rating(adventurer, "deception")
+	var names_mind := look_for == "mind" or str(data.condition_def(look_for).get("kind", "")) == "mind"
+	if names_mind:
+		nurse.move("mind_named")
+	for cond: Dictionary in adventurer.conditions:
+		var kind := str(cond["kind"])
+		var skill := nurse.skill(str(Conditions.SKILL_FOR_KIND[kind]))
+		if kind == "mind":
+			if Bias.hides_mind(nurse, cond, look_for):
+				low_spirits = true
+				continue
+			if look_for == "mind" or look_for == str(cond["id"]):
+				skill = maxi(skill, 2)
+		if skill <= 0:
+			continue
+		if bool(cond["hidden"]) and not bool(cond["known"]):
+			# A practised liar who is not in pain gets past her once.
+			var concealed := (deception >= 3 and int(cond["pain"]) == 0) if skill >= 3 \
+				else (deception >= 2 and int(cond["pain"]) <= 1)
+			if concealed and int(cond["looked"]) == 0:
+				cond["looked"] = 1
+				continue
+			hidden_found = true
+		if not bool(cond["known"]) or not bool(cond["named"]) or skill >= 2:
+			cond["named"] = skill >= 2
+		_reveal(cond)
+		found_any = true
+		lines.append(_report_line(words, cond, kind == "mind" and names_mind))
+	if low_spirits:
+		lines.append(str(words.get("low_spirits", "")))
+	if hidden_found:
+		lines.append(str(words.get("hidden_found", "")))
+	if not found_any and not low_spirits:
+		lines.append(str(words.get("nothing", "")))
+	var keeps := false
+	for cond: Dictionary in adventurer.known_conditions():
+		if Conditions.heals(cond):
+			keeps = true
+			if int(cond["severity"]) >= 3:
+				adventurer.hold_bad = true
+	if keeps:
+		adventurer.held = true
+		adventurer.clear_day = 0
+		lines.append(str(words.get("hold", "")).format({"day": _clearance_estimate(adventurer)}))
+	elif not adventurer.held:
+		lines.append(str(words.get("fit", "")))
+	lines.append(nurse.line("signature"))
+	var report := {
+		"day": calendar.day,
+		"kind": "assessment",
+		"by": nurse.short_name,
+		"title": str(words.get("title", "Assessment: {name}")).format({"name": adventurer.name}),
+		"lines": lines.filter(func(text: String) -> bool: return not text.is_empty()),
+	}
+	adventurer.reports.push_front(report)
+	return report
+
+
+func _report_line(words: Dictionary, cond: Dictionary, named_mind: bool) -> String:
+	var def := data.condition_def(str(cond["id"]))
+	var fill := {"condition": str(cond["name"]), "place": str(cond["place"]), "note": str(def.get("note", "")),
+		"severity": Conditions.severity_word(int(cond["severity"]))}
+	if not bool(cond["named"]):
+		return str(words.get("found_unnamed", "")).format(fill)
+	if named_mind:
+		return str(words.get("named_mind", "")).format(fill)
+	match str(cond["kind"]):
+		"lasting":
+			return str(words.get("lasting", "")).format(fill)
+		"loss":
+			return str(words.get("loss", "")).format(fill)
+	return str(words.get("found", "")).format(fill)
+
+
+## Who pays to treat this: the desk for anything a guild quest did (INF-17),
+## and for an exam whoever paid for it (D29); the adventurer for the rest.
+func _payer_for(adventurer: Adventurer, cond: Dictionary) -> String:
+	var source := str(cond["source"])
+	if source.begins_with("quest:"):
+		return "desk"
+	return adventurer.id
+
+
+func _treatment_cost(how: Dictionary, cond: Dictionary) -> int:
+	var key := str(how.get("cost", "none"))
+	if key == "none":
+		return 0
+	if bool(how.get("by_severity", false)):
+		return tuning.get_int("%s.%d" % [key, clampi(int(cond["severity"]), 1, 4) - 1])
+	return tuning.get_int(key)
+
+
+func _pay(payer: String, adventurer: Adventurer, cost: int) -> void:
+	if cost <= 0:
+		return
+	if payer == "desk":
+		money.spend(cost)
+		_current_week().spending += cost
+	else:
+		adventurer.coin = maxi(0, adventurer.coin - cost)
+
+
+func _admit(adventurer: Adventurer, payer: String) -> void:
+	beds.append(adventurer.id)
+	adventurer.in_bed = true
+	adventurer.bed_payer = payer
+
+
+func _leave_bed(adventurer: Adventurer) -> void:
+	beds.erase(adventurer.id)
+	adventurer.in_bed = false
+
+
+## Refused a request to go to a room: costs the slot already spent and nothing
+## else. The refusal is filed, in their own words.
+func _refused_room(adventurer: Adventurer, what: String, key: String = "refuses_room") -> Dictionary:
+	var line := _voice_line(adventurer, key)
+	adventurer.reports.push_front({"day": calendar.day, "kind": "refusal", "by": adventurer.name,
+		"title": "Would not %s" % what, "lines": [line]})
+	_log("%s would not %s." % [adventurer.name, what])
+	return _done_refused("%s won't %s: “%s”" % [adventurer.name, what, line], {"refused_by": adventurer.id, "line": line})
+
+
+## The day Sister Thole expects to sign them fit, from the conditions the
+## clerk knows of, or 0 if she is not keeping them back.
+func _clearance_estimate(adventurer: Adventurer) -> int:
+	if not adventurer.held:
+		return 0
+	if adventurer.clear_day > 0:
+		return adventurer.clear_day
+	var most := 0
+	for cond: Dictionary in adventurer.known_conditions():
+		if not Conditions.heals(cond):
+			continue
+		var left := int(cond["heal_left"])
+		var days := maxi(left - int(cond["bonus_left"]), ceili(float(left) / 2.0))
+		if int(cond.get("cure_day", 0)) > 0:
+			days = int(cond["cure_day"]) - calendar.day
+		most = maxi(most, days)
+	return calendar.day + most + Bias.clearing_days(_thole(), adventurer.hold_bad, tuning)
+
+
+## Each morning: Sister Thole signs fit anyone whose known conditions have
+## all healed, her clearing days later. Unknown conditions never move the
+## date (D27).
+func _update_holds() -> void:
+	var nurse := _thole()
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.held or not adventurer.alive:
+			continue
+		var waiting := false
+		for cond: Dictionary in adventurer.known_conditions():
+			if Conditions.heals(cond) or int(cond.get("cure_day", 0)) > 0:
+				waiting = true
+		if waiting:
+			adventurer.clear_day = 0
+			continue
+		if adventurer.clear_day == 0:
+			adventurer.clear_day = calendar.day + Bias.clearing_days(nurse, adventurer.hold_bad, tuning)
+		if calendar.day < adventurer.clear_day:
+			continue
+		adventurer.held = false
+		adventurer.clear_day = 0
+		adventurer.hold_bad = false
+		if adventurer.signed_fit:
+			continue
+		adventurer.cleared_by_staff = true
+		if nurse != null:
+			nurse.move("let_date_stand")
+		_log("Sister Thole signed %s fit for duty." % adventurer.name)
+
+
+## The infirmary's morning round: beds paid for and freed, anyone who walks
+## out, anyone who walks in, and visitors.
+func _run_infirmary() -> void:
+	var nurse := _thole()
+	if nurse == null:
+		return
+	_tend_beds()
+	_walk_outs(nurse)
+	_walk_ins(nurse)
+	_visits()
+
+
+## Each night in a bed is paid for by whoever pays for the treatment. Anyone
+## with nothing left being treated goes home.
+func _tend_beds() -> void:
+	for adventurer_id: String in beds.duplicate():
+		var adventurer := find_adventurer(adventurer_id)
+		if adventurer == null or not adventurer.alive:
+			beds.erase(adventurer_id)
+			continue
+		var staying := false
+		for cond: Dictionary in adventurer.conditions:
+			if not (cond["treated"] as Array).is_empty() and (Conditions.heals(cond) or int(cond.get("cure_day", 0)) > 0):
+				staying = true
+		if not staying:
+			_leave_bed(adventurer)
+			_log("%s left the infirmary." % adventurer.name)
+			continue
+		bed_nights += 1
+		_pay(adventurer.bed_payer, adventurer, tuning.get_int("money.bed_cost_per_day"))
+
+
+## Someone ambitious and restless may walk out of a bed against her advice.
+## She reports it the same day, by name.
+func _walk_outs(nurse: Staff) -> void:
+	var chance := tuning.get_int("infirmary.walkout_percent")
+	if chance <= 0:
+		return
+	for adventurer_id: String in beds.duplicate():
+		var adventurer := find_adventurer(adventurer_id)
+		if adventurer.temperament("ambition", tuning) < 60 or adventurer.temperament("discipline", tuning) >= 50:
+			continue
+		var picker := RandomNumberGenerator.new()
+		picker.seed = ("%d|walkout:%s:%d" % [rng_seed, adventurer_id, calendar.day]).hash()
+		if picker.randi_range(1, 100) > chance:
+			continue
+		_leave_bed(adventurer)
+		if Bias.has(nurse, "walkout_report"):
+			_log("Sister Thole reports that %s walked out of a bed this morning, against her advice." % adventurer.name)
+			adventurer.reports.push_front({"day": calendar.day, "kind": "walkout", "by": nurse.short_name,
+				"title": "Walked out", "lines": ["Walked out of my bed this morning. Against advice. Noted.", nurse.line("signature")]})
+
+
+## Anyone in town with something they know hurts may come in on their own:
+## likelier the more it hurts, less for the brave, the proud and the short of
+## coin. They are assessed without a stamp, and put to bed if one is free.
+func _walk_ins(nurse: Staff) -> void:
+	var base := tuning.get_int("infirmary.walk_in_percent")
+	if base <= 0:
+		return
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN or adventurer.in_bed:
+			continue
+		var worst: Dictionary = {}
+		for cond: Dictionary in adventurer.conditions:
+			if cond["aware"] and Conditions.heals(cond) and int(cond["severity"]) >= 2 and (cond["treated"] as Array).is_empty() \
+					and (worst.is_empty() or int(cond["pain"]) > int(worst["pain"])):
+				worst = cond
+		if worst.is_empty():
+			continue
+		var chance := base + int(worst["pain"]) * 10 \
+			- floori(float(adventurer.temperament("courage", tuning) - 50) / 2.0) \
+			- floori(float(adventurer.temperament("ambition", tuning) - 50) / 2.0)
+		if _payer_for(adventurer, worst) != "desk" and adventurer.coin < tuning.get_int("money.care_cost"):
+			chance -= 30
+		var picker := RandomNumberGenerator.new()
+		picker.seed = ("%d|walk_in:%s:%d" % [rng_seed, adventurer.id, calendar.day]).hash()
+		if picker.randi_range(1, 100) > chance:
+			continue
+		_assess(adventurer, nurse, "")
+		_log("%s came into the infirmary on their own, and Sister Thole had a look at them." % adventurer.name)
+		if beds.size() < tuning.get_int("infirmary.beds") and (data.condition_def(str(worst["id"])).get("treatments", {}) as Dictionary).has("rest"):
+			var rest: Dictionary = data.condition_def(str(worst["id"]))["treatments"]["rest"]
+			(worst["treated"] as Array).append("rest")
+			worst["bonus_left"] = int(worst["bonus_left"]) + int(rest.get("days_saved", 0))
+			_admit(adventurer, _payer_for(adventurer, worst))
+
+
+## Anyone in a bed may be visited by someone in town who is fond of them,
+## which lifts their spirits.
+func _visits() -> void:
+	for adventurer_id: String in beds:
+		var patient := find_adventurer(adventurer_id)
+		for visitor: Adventurer in adventurers:
+			if visitor == patient or not visitor.is_in_town() or visitor.in_bed:
+				continue
+			if Chemistry.feeling(visitor, patient, tuning) < tuning.get_float("infirmary.visit_feeling_at"):
+				continue
+			patient.morale = clampi(patient.morale + tuning.get_int("infirmary.visit_morale"), 0, 100)
+			_log("%s visited %s in the infirmary." % [visitor.name, patient.name])
+			break
+
+
+## What a survivor owns up to at the debrief: the conditions they came home
+## with that they did not hide (INF-8). Adds them to the outcome's injuries,
+## counts them for the week, and counts what was kept quiet. Returns the words
+## for their file: "unhurt", "hurt" or "badly hurt".
+func _admit_injuries(adventurer: Adventurer, party: Party, outcome: Dictionary) -> String:
+	var source := "quest:%d" % party.id
+	var admitted: Array[Dictionary] = []
+	for cond: Dictionary in adventurer.conditions:
+		if str(cond["source"]) != source:
+			continue
+		if cond["known"]:
+			admitted.append(cond)
+		elif cond["hidden"]:
+			hidden_at_debrief += 1
+	if admitted.is_empty():
+		return "unhurt"
+	var worst := 0
+	var general := true
+	var labels: Array[String] = []
+	for cond: Dictionary in admitted:
+		worst = maxi(worst, int(cond["severity"]))
+		labels.append(Conditions.label(cond).to_lower())
+		if not ["hurt", "badly_hurt"].has(str(cond["id"])):
+			general = false
+	var word := "Badly hurt" if worst >= 3 else "Hurt"
+	(outcome["injuries"] as Array).append({
+		"name": adventurer.name,
+		"condition": word,
+		"conditions": labels,
+		"words": "is %s" % word.to_lower() if general else "came back with %s" % Debrief._join_names(labels),
+	})
+	_current_week().injuries += 1
+	return word.to_lower()
+
+
+## Who set out under the clerk's signature, and who Sister Thole had cleared:
+## kept on the party for the debrief. A signature ends when they leave town.
+func _note_clearances(party: Party, members: Array[Adventurer]) -> void:
+	for adventurer: Adventurer in members:
+		if adventurer.held and adventurer.signed_fit:
+			party.overruled_ids.append(adventurer.id)
+			var taken := 0.0
+			for cond: Dictionary in adventurer.conditions:
+				taken += Conditions.fit_of(cond)
+			party.overrule_fit[adventurer.id] = taken
+		if adventurer.cleared_by_staff:
+			party.cleared_ids.append(adventurer.id)
+		adventurer.signed_fit = false
+		adventurer.cleared_by_staff = false
+
+
+## After a quest someone went on under the clerk's signature (INF-19): if it
+## failed, they take it hard, so do the rest if what they carried cost the
+## party 5 or more, their condition gets worse, and Sister Thole loses faith.
+## If it went well, the ambitious take it as trust.
+func _settle_overrules(party: Party, outcome: Dictionary) -> void:
+	if party.overruled_ids.is_empty():
+		return
+	var nurse := _thole()
+	if outcome["result"] == "completed":
+		if nurse != null:
+			nurse.move("overrule_went_well")
+		for member_id: String in party.overruled_ids:
+			var adventurer := find_adventurer(member_id)
+			if adventurer.alive and adventurer.temperament("ambition", tuning) >= 60:
+				_react(adventurer, "overrule_trusted")
+		return
+	var costly := false
+	for member_id: String in party.overruled_ids:
+		if float(party.overrule_fit.get(member_id, 0.0)) <= -5.0:
+			costly = true
+	for member_id: String in party.survivor_ids():
+		var adventurer := find_adventurer(member_id)
+		if party.overruled_ids.has(member_id):
+			_react(adventurer, "overrule_failed")
+			_worsen_one(adventurer)
+		elif costly:
+			_react(adventurer, "overrule_failed_party")
+	if nurse != null:
+		nurse.move("overrule_failed")
+

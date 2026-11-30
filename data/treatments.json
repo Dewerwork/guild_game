@@ -1,0 +1,45 @@
+{
+  "treatments": {
+    "rest": {
+      "name": "Bed rest",
+      "bed": "home_ok",
+      "cost": "none",
+      "text": "Rest in a bed, or at home at half the speed if no bed is free."
+    },
+    "care": {
+      "name": "Nursing care",
+      "bed": "needed",
+      "cost": "money.care_cost",
+      "text": "A bed and Sister Thole's care: dressings, broth, and someone watching the fever."
+    },
+    "temple": {
+      "name": "Temple healing",
+      "bed": "needed",
+      "bed_days": 1,
+      "cost": "money.temple_cost",
+      "by_severity": true,
+      "text": "A priest from the temple of the Dawn, paid by the severity of the hurt. Sister Thole writes the bill in red."
+    },
+    "surgery": {
+      "name": "Surgery",
+      "bed": "needed",
+      "cost": "money.surgery_cost",
+      "text": "The visiting surgeon, sent for by Sister Thole, who says the guild can afford one."
+    },
+    "fitted_limb": {
+      "name": "A fitted limb",
+      "action": "fit_limb",
+      "text": "A hand, a hook or a leg from the blacksmith, fitted in the infirmary."
+    },
+    "talking": {
+      "name": "Talking it through",
+      "action": "sit_with",
+      "text": "You sit with them and listen. Free, once a day."
+    },
+    "wardwork": {
+      "name": "Wardwork",
+      "enabled": false,
+      "text": "The Warden's work in the Magic Room. Not until the Magic Room opens."
+    }
+  }
+}

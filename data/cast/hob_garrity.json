@@ -11,6 +11,7 @@
   "growth": "slow",
   "loyalty": 70,
   "morale": 55,
+  "conditions": [{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}],
   "arrives_day": 6,
   "about": {
     "tagline": "An old border sergeant who signs up because he cannot sit still, and finds his old corporal's granddaughter at the next table.",

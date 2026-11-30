@@ -1,0 +1,15 @@
+{
+  "margery_thole": {
+    "title": "Assessment: {name}",
+    "found": "{condition}, {place}. {severity}. {note}",
+    "found_unnamed": "Something wrong, {place}: cold to the touch, not mine. Send them to the Warden.",
+    "lasting": "{condition}, {place}. Old, and not getting better. {note}",
+    "loss": "{condition}. For good. {note}",
+    "low_spirits": "Patient very quiet. Not eating much. Low spirits; rest and broth.",
+    "nothing": "Nothing I can find. Which is not the same as nothing.",
+    "hidden_found": "They told me it was nothing. It is not nothing.",
+    "hold": "I'll sign them fit on day {day}, not before.",
+    "fit": "Fit for duty, as far as I'm concerned.",
+    "named_mind": "You asked me to look for it, so I looked. {condition}. {note}"
+  }
+}

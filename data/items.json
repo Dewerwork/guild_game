@@ -6,7 +6,8 @@
     "hides": "Hides and horn",
     "herbs": "Herbs",
     "salvage": "Salvage",
-    "remedies": "Remedies"
+    "remedies": "Remedies",
+    "limbs": "Fitted limbs"
   },
   "items": [
     {
@@ -415,6 +416,42 @@
       "bonus": 0,
       "soak": 0,
       "description": "A grateful client's gift: a silver cup and two spoons."
+    },
+    {
+      "id": "wooden_hand",
+      "name": "Wooden hand",
+      "kind": "limb",
+      "category": "limbs",
+      "value": 40,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "restores": {"conditions": ["lost_hand", "lost_fingers"], "percent": 50},
+      "description": "Carved and strapped at the wrist. It holds a shield, and little else."
+    },
+    {
+      "id": "iron_hook",
+      "name": "Iron hook",
+      "kind": "limb",
+      "category": "limbs",
+      "value": 30,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "restores": {"conditions": ["lost_hand"], "percent": 50},
+      "description": "A hook on a leather cup. Better for climbing than you would think."
+    },
+    {
+      "id": "wooden_leg",
+      "name": "Wooden leg",
+      "kind": "limb",
+      "category": "limbs",
+      "value": 50,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "restores": {"conditions": ["lost_leg", "lost_foot"], "percent": 50},
+      "description": "Ash, iron-shod, with a padded cup. Slow on stairs, fine on a road."
     }
   ],
   "loot": {

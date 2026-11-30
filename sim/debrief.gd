@@ -22,7 +22,9 @@ const RESULT_LINES := {
 
 
 ## outcome: {"result": one of RESULT_LINES' keys, "payment": int, "guild_fee": int,
-## "commission": int, "share": int, "injuries": [{"name", "condition"}], "deaths": [names]}.
+## "commission": int, "share": int, "injuries": [{"name", "condition", "words"?}], "deaths": [names]}.
+## Injuries are what each survivor owned up to, by name and place where they
+## have names ("words": "came back with cracked ribs (torso)").
 ## voices: [{"name", "text"}], one line each from members with something of
 ## their own to say. hazards_reported: false if nobody who came back owned up
 ## to the hidden hazards. pressed_on: the name of whoever would not let the
@@ -71,7 +73,7 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 			lines.append("The %s saved someone a worse wound." % str(item["name"]).to_lower())
 
 	for injury: Dictionary in outcome["injuries"]:
-		lines.append("%s is %s." % [injury["name"], str(injury["condition"]).to_lower()])
+		lines.append(injury_line(injury))
 	var deaths: Array = outcome["deaths"]
 	if not deaths.is_empty():
 		lines.append("We lost %s." % _join_names(deaths))
@@ -171,7 +173,7 @@ static func build_search(search: Party, target_title: String, finding: Dictionar
 				if rescue != "too_late":
 					lines.append("We found them. None of them made it. We buried what we could.")
 	for injury: Dictionary in outcome["injuries"]:
-		lines.append("%s is %s." % [injury["name"], str(injury["condition"]).to_lower()])
+		lines.append(injury_line(injury))
 	var deaths: Array = outcome["deaths"]
 	if not deaths.is_empty():
 		lines.append("We lost %s." % _join_names(deaths))
@@ -231,3 +233,12 @@ static func _join_names(names: Array) -> String:
 		return str(names[0])
 	var head := PackedStringArray(names.slice(0, names.size() - 1))
 	return "%s and %s" % [", ".join(head), names[names.size() - 1]]
+
+
+## "Hal Dray came back with cracked ribs (torso)." or, for the general
+## injuries from before conditions had names, "Hal Dray is hurt."
+static func injury_line(injury: Dictionary) -> String:
+	if injury.has("words"):
+		return "%s %s." % [injury["name"], injury["words"]]
+	return "%s is %s." % [injury["name"], str(injury["condition"]).to_lower()]
+

@@ -60,7 +60,7 @@ func speaker_name(role: String) -> String:
 
 ## {"condition": "healthy" | "hurt" | "badly_hurt"}
 func pred_condition(arg: Variant) -> bool:
-	return adventurer.condition_name().to_lower().replace(" ", "_") == str(arg)
+	return adventurer.known_condition_name().to_lower().replace(" ", "_") == str(arg)
 
 
 func pred_has_unheard_stories(arg: Variant) -> bool:

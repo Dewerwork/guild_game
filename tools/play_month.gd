@@ -41,5 +41,9 @@ func _init() -> void:
 		elif notice["type"] == "campaign_summary":
 			print("\n".join(PackedStringArray(Summary.campaign_lines(notice["summary"]))))
 	print("")
+	var debug := sim.debug_view()
+	print("Infirmary: %d bed-nights over %d days (%.1f beds a night), %d deaths in town, %d conditions hidden at debrief." % [
+		int(debug["bed_nights"]), sim.calendar.day, float(debug["bed_nights"]) / float(sim.calendar.day),
+		int(debug["deaths_in_town"]), int(debug["hidden_at_debrief"])])
 	print("Actions taken: %d" % sim.action_log.size())
 	quit(0 if problems.is_empty() else 1)
