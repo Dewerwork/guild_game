@@ -29,7 +29,10 @@ func open_for(view: Dictionary) -> void:
 	for entry: Dictionary in stores:
 		var row := UiKit.vbox(1)
 		var top := UiKit.hbox(10)
-		var name_label := UiKit.title(str(entry["name"]), UiKit.INK if entry["in_store"] else UiKit.INK_FAINT, 15)
+		var shown_name := str(entry["name"])
+		if str(entry.get("wear", "sound")) != "sound":
+			shown_name += " (%s)" % entry["wear"]
+		var name_label := UiKit.title(shown_name, UiKit.INK if entry["in_store"] else UiKit.INK_FAINT, 15)
 		top.add_child(name_label)
 		var status := UiKit.label(str(entry["status"]), UiKit.INK_FAINT if entry["in_store"] else UiKit.INK_WARN, UiKit.SMALL_SIZE)
 		top.add_child(status)

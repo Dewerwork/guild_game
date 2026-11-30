@@ -1886,8 +1886,21 @@ func debug_view() -> Dictionary:
 	var trader_rows: Array[Dictionary] = []
 	for trader: Market.Trader in traders:
 		trader_rows.append({"name": trader.name, "standing": trader.standing, "visiting": trader.visiting})
+	# Haggles under way, with what the screen never shows.
+	var bargain_rows: Array[Dictionary] = []
+	for party: Party in parties:
+		if party.bargain != null and party.bargain.is_open():
+			bargain_rows.append(_bargain_debug("Loot from \"%s\"" % _quest_title(party), party.bargain, party.loot_wear))
+	for trader: Market.Trader in traders:
+		if trader.bargain != null and trader.bargain.is_open():
+			bargain_rows.append(_bargain_debug(trader.name, trader.bargain, []))
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
-		"traders": trader_rows}
+		"traders": trader_rows, "bargains": bargain_rows}
+
+
+func _bargain_debug(label: String, bargain: Bargain, wear: Array[String]) -> Dictionary:
+	return {"label": label, "terms": bargain.terms, "limit": bargain.limit, "temper": bargain.temper,
+		"temper_start": bargain.temper_start, "strength": bargain.strength, "wear": wear.duplicate()}
 
 
 ## The fit a party would have on a quest, carrying this kit, without dispatching it.

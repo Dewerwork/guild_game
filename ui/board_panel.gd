@@ -117,9 +117,9 @@ func _note(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control:
 	column.add_child(bottom)
 	bottom.add_child(_rating_stamp(str(slip["rating"])))
 	# What a debrief has shown about the quest, in short.
-	if slip.has("true_rank"):
-		var known := "Really %s" % slip["true_rank"]
-		if not (slip["hidden_hazards"] as Array).is_empty():
+	if slip.has("true_rank") or not (slip.get("hidden_hazards", []) as Array).is_empty():
+		var known := "Really %s" % slip["true_rank"] if slip.has("true_rank") else "Hazard"
+		if slip.has("true_rank") and not (slip.get("hidden_hazards", []) as Array).is_empty():
 			known += ", + hazard"
 		var known_label := UiKit.wrapped(known, UiKit.INK_WARN, 12)
 		known_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER

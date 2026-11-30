@@ -94,6 +94,17 @@ static func overlay_text(debug: Dictionary) -> String:
 		for trader: Dictionary in traders:
 			lines.append("%s: standing %d%s" % [trader["name"], trader["standing"], ", at the desk" if trader["visiting"] else ""])
 
+	var bargains: Array = debug.get("bargains", [])
+	if not bargains.is_empty():
+		lines.append("")
+		lines.append("HAGGLES")
+		for bargain: Dictionary in bargains:
+			var wear: Array = bargain["wear"]
+			lines.append("%s: %d%% of %d%% at most, temper %d/%d%s%s" % [bargain["label"], bargain["terms"], bargain["limit"],
+				bargain["temper"], bargain["temper_start"],
+				", last case " + str(bargain["strength"]) if not str(bargain["strength"]).is_empty() else "",
+				", really " + ", ".join(PackedStringArray(wear)) if not wear.is_empty() else ""])
+
 	lines.append("")
 	lines.append("DESK AND BOARD")
 	if (debug["quests"] as Array).is_empty():
