@@ -148,6 +148,7 @@ func _build() -> void:
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.talk_requested.connect(_on_talk)
+	file_dialog.choice_requested.connect(_on_choose)
 	file_dialog.rank_test_requested.connect(_on_rank_test)
 	file_dialog.file_closed.connect(_on_file_closed)
 	add_child(file_dialog)
@@ -304,15 +305,29 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
+			# Pick up a chat that was left open.
+			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
+			if not chat.is_empty() and not chat["ended"]:
+				file_dialog.show_chat(chat)
 			return
 
 
 func _on_talk(adventurer_id: String) -> void:
 	var result := sim.talk(adventurer_id)
 	if result["ok"]:
-		file_dialog.show_speech(str(result["line"]), str(result["injury_line"]))
+		file_dialog.show_chat(result["conversation"])
 	else:
 		file_dialog.show_error(str(result["error"]))
+
+
+## The player says something in a conversation.
+func _on_choose(key: String, choice_id: String) -> void:
+	var result := sim.choose(key, choice_id)
+	var shown := sim.conversation_view(key)
+	if key.begins_with("adventurer:"):
+		file_dialog.show_chat(shown)
+		if not result["ok"]:
+			file_dialog.show_error(str(result["error"]))
 
 
 func _on_file_closed(adventurer_id: String, notes: String) -> void:

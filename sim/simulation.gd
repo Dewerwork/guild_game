@@ -16,7 +16,7 @@ const MONTH_OVER := "The month is over."
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"post_quest", "reject_quest", "dispatch", "debrief", "rank_test",
-	"mark_missing", "mark_dead", "end_day", "talk", "set_notes",
+	"mark_missing", "mark_dead", "end_day", "talk", "choose", "set_notes",
 ]
 
 var data: GameData
@@ -40,6 +40,8 @@ var day_log: Array[String] = []
 ## and back-from-the-dead notices. Read them with take_notices().
 var notices: Array[Dictionary] = []
 var month_over: bool = false
+## Conversation key -> Conversation: "adventurer:<id>" for chats in the hall.
+var conversations: Dictionary = {}
 ## Every action called, in order, for replaying.
 var action_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
@@ -241,8 +243,8 @@ func rank_test(adventurer_id: String) -> Dictionary:
 	return _done({"rank": letter})
 
 
-## Chats with an adventurer in the hall. Free. Returns a random greeting or
-## hint line, plus a line about their injury if they are hurt.
+## Starts a chat with an adventurer in the hall, ending any chat already
+## open with them. Free. Returns the conversation's view.
 func talk(adventurer_id: String) -> Dictionary:
 	_record("talk", [adventurer_id])
 	if month_over:
@@ -250,22 +252,29 @@ func talk(adventurer_id: String) -> Dictionary:
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in the hall can talk.")
-	var lines: Array[String] = []
-	lines.append_array(adventurer.greetings)
-	lines.append_array(adventurer.hints)
-	var line := ""
-	if not lines.is_empty():
-		line = lines[rng.randi_range(0, lines.size() - 1)]
-	var injury_line := ""
-	var injury_key := ""
-	if adventurer.condition == Adventurer.Condition.HURT:
-		injury_key = "hurt"
-	elif adventurer.condition == Adventurer.Condition.BADLY_HURT:
-		injury_key = "badly_hurt"
-	var injury_pool: Array = data.injury_lines.get(injury_key, [])
-	if not injury_pool.is_empty():
-		injury_line = str(injury_pool[rng.randi_range(0, injury_pool.size() - 1)])
-	return _done({"line": line, "injury_line": injury_line})
+	adventurer.chats += 1
+	var key := chat_key(adventurer_id)
+	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
+	conversations[key] = chat
+	chat.start(_chat_context(adventurer, chat))
+	return _done({"conversation": conversation_view(key)})
+
+
+## Says one of the choices on offer in a conversation. Free.
+## key is "adventurer:<id>" or "intake:<quest id>".
+func choose(key: String, choice_id: String) -> Dictionary:
+	_record("choose", [key, choice_id])
+	if month_over:
+		return _refuse(MONTH_OVER)
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null or not conversation.is_open():
+		return _refuse("That conversation is over.")
+	var ctx := _context_for(key)
+	if ctx == null:
+		return _refuse("Nobody is there to talk to.")
+	if not conversation.choose(choice_id, ctx):
+		return _refuse("That is not something you can say now.")
+	return _done({"conversation": conversation_view(key)})
 
 
 ## Saves the player's notes in an adventurer's file. Free. Notes last for the session.
@@ -355,10 +364,12 @@ func end_day() -> Dictionary:
 ## Replays one entry from action_log.
 func apply_action(action: Dictionary) -> Dictionary:
 	var action_name := str(action.get("action", ""))
+	var args: Array = action.get("args", [])
 	if not ACTIONS.has(action_name):
-		push_error("Unknown action: %s" % action_name)
-		return _refuse("Unknown action.")
-	return callv(action_name, action.get("args", []))
+		return _refuse("Unknown action: %s." % action_name)
+	if get_method_argument_count(action_name) != args.size():
+		return _refuse("%s takes %d arguments, not %d." % [action_name, get_method_argument_count(action_name), args.size()])
+	return callv(action_name, args)
 
 
 ## Returns and clears the notices the screen has not shown yet.
@@ -376,6 +387,10 @@ func find_adventurer(adventurer_id: String) -> Adventurer:
 		if adventurer.id == adventurer_id:
 			return adventurer
 	return null
+
+
+static func chat_key(adventurer_id: String) -> String:
+	return "adventurer:" + adventurer_id
 
 
 func find_party(party_id: int) -> Party:
@@ -463,6 +478,26 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	if adventurer.tested:
 		out["tested_rank"] = data.rank_letter(adventurer.true_rank)
 	return out
+
+
+## What a conversation shows: who said what, and what the player may say
+## next. Holds no patience number. Empty if there is no such conversation.
+func conversation_view(key: String) -> Dictionary:
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null:
+		return {}
+	var ctx := _context_for(key)
+	var choices: Array[Dictionary] = []
+	if ctx != null:
+		choices = conversation.choices(ctx)
+	return {
+		"key": key,
+		"player": conversation.graph.player,
+		"transcript": conversation.transcript.duplicate(true),
+		"choices": choices,
+		"ended": conversation.ended or ctx == null,
+		"end_reason": conversation.end_reason,
+	}
 
 
 ## What a slip shows. The true rank and hidden hazards appear only after a debrief.
@@ -637,6 +672,7 @@ func snapshot() -> Dictionary:
 		"weeks": week_rows,
 		"log": day_log.duplicate(),
 		"notices": notices.duplicate(true),
+		"conversations": _conversation_snapshots(),
 	}
 
 
@@ -737,6 +773,32 @@ func _count_complaints() -> void:
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+## The context that runs a conversation, or null if its subject has gone.
+func _context_for(key: String) -> Object:
+	var conversation: Conversation = conversations.get(key)
+	if conversation == null:
+		return null
+	if key.begins_with("adventurer:"):
+		var adventurer := find_adventurer(key.trim_prefix("adventurer:"))
+		if adventurer == null or not adventurer.is_in_town():
+			return null
+		return _chat_context(adventurer, conversation)
+	return null
+
+
+func _chat_context(adventurer: Adventurer, chat: Conversation) -> AdventurerChat:
+	return AdventurerChat.new(adventurer, data, chat)
+
+
+func _conversation_snapshots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var keys := conversations.keys()
+	keys.sort()
+	for key: Variant in keys:
+		out.append((conversations[key] as Conversation).snapshot())
+	return out
 
 
 func _resolve_party(quest: Quest, members: Array[Adventurer]) -> Party:

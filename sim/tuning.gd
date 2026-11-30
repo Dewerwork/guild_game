@@ -33,6 +33,19 @@ func value(path: String) -> Variant:
 	return node
 
 
+## True if a value exists at the dotted path. Reports nothing either way.
+func has(path: String) -> bool:
+	var node: Variant = _root
+	for part: String in path.split("."):
+		if node is Dictionary and (node as Dictionary).has(part):
+			node = (node as Dictionary)[part]
+		elif node is Array and part.is_valid_int() and int(part) >= 0 and int(part) < (node as Array).size():
+			node = (node as Array)[int(part)]
+		else:
+			return false
+	return true
+
+
 func get_int(path: String) -> int:
 	var found: Variant = value(path)
 	if found is int or found is float:

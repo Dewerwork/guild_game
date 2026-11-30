@@ -78,6 +78,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("File_%s" % adventurer_id)
 			assert_true(main.file_dialog.visible, "the file opens")
 			_press("Talk", main.file_dialog)
+			_press("Choice_how_are_you", main.file_dialog)
+			_press("Choice_goodbye", main.file_dialog)
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
 			if rng.randf() < 0.3 and _enabled(_find("RankTest", main.file_dialog)):
 				_press("RankTest", main.file_dialog)
@@ -153,10 +155,13 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 	_press("File_a03")
 	var file := main.file_dialog
 	assert_true(file.visible)
-	assert_false((file.find_child("Speech", true, false) as Label).is_visible_in_tree(), "no speech before talking")
+	assert_false(file.chat.is_visible_in_tree(), "no chat before talking")
 	_press("Talk", file)
-	var speech := (file.find_child("Speech", true, false) as Label).text
-	assert_ne(speech, "", "Talk shows a line")
+	assert_true(file.chat.is_visible_in_tree(), "Talk opens the chat")
+	assert_eq(file.chat.line_texts().size(), 1, "a greeting")
+	assert_false(_find("Talk", file).is_visible_in_tree(), "Talk waits while the chat is open")
+	_press("Choice_past_work", file)
+	assert_eq(file.chat.line_texts().size(), 3, "the question and a story")
 	assert_eq(main.sim.calendar.slots_left, 8, "talking is free")
 
 	(file.find_child("Notes", true, false) as TextEdit).text = "Brags about griffins."
@@ -175,6 +180,24 @@ func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
 		sheet_text.append((label as Label).text)
 	assert_has(sheet_text, "Tested rank: F", "the file now shows the tested rank")
 	assert_eq((file.find_child("Notes", true, false) as TextEdit).text, "Brags about griffins.", "notes survive the test")
+
+
+func test_number_keys_pick_choices_in_a_chat() -> void:
+	_press("File_a01")
+	var file := main.file_dialog
+	_press("Talk", file)
+	var choices: Array = main.sim.conversation_view("adventurer:a01")["choices"]
+	assert_eq(str(choices[choices.size() - 1]["id"]), "goodbye", "goodbye is last")
+	var key := InputEventKey.new()
+	key.keycode = (KEY_1 + choices.size() - 1) as Key
+	key.pressed = true
+	get_viewport().push_input(key)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release)
+	assert_true(main.sim.conversation_view("adventurer:a01")["ended"], "the last number said goodbye")
+	assert_true(_find("Talk", file).is_visible_in_tree(), "Talk is back for another chat")
+	_press("CloseFile", file)
 
 
 func test_overdue_parties_can_be_marked_missing_then_dead_from_the_tracking_book() -> void:

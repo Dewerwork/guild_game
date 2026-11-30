@@ -3,6 +3,10 @@ extends RefCounted
 ## All content and numbers, loaded from the JSON files in data/.
 
 const DATA_DIR := "res://data"
+## Each conversation graph the game runs, by name, and the file it lives in.
+const DIALOG_FILES := {
+	"adventurer_talk": "res://data/dialog/adventurer_talk.json",
+}
 
 ## Rank letters from weakest to strongest. A rank's number is its position + 1.
 var ranks: Array[String] = []
@@ -19,6 +23,8 @@ var adventurers: Array[Dictionary] = []
 ## What an injured adventurer may say when you talk: {"hurt": [...], "badly_hurt": [...]}.
 var injury_lines: Dictionary = {}
 var tuning: Tuning = Tuning.new()
+## Graph name -> DialogScript, one for each entry in DIALOG_FILES.
+var dialogs: Dictionary = {}
 
 var _quests_by_id: Dictionary = {}
 
@@ -46,7 +52,9 @@ static func load_files(classes_path: String, quests_path: String, adventurers_pa
 
 
 ## Builds data from already-parsed parts. Tests use this to supply their own quests.
-static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_list: Array, tuning_value: Tuning) -> GameData:
+## Without dialogs, the game's own graphs are loaded.
+static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_list: Array, tuning_value: Tuning,
+		dialog_graphs: Dictionary = {}) -> GameData:
 	var data := GameData.new()
 	data.ranks.assign(classes_doc.get("ranks", []))
 	var tag_doc: Dictionary = classes_doc.get("tags", {})
@@ -66,7 +74,23 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for adventurer: Variant in adventurer_list:
 		data.adventurers.append(adventurer)
 	data.tuning = tuning_value
+	data.dialogs = dialog_graphs if not dialog_graphs.is_empty() else load_dialogs()
 	return data
+
+
+static func load_dialogs() -> Dictionary:
+	var out := {}
+	for graph_name: String in DIALOG_FILES:
+		out[graph_name] = DialogScript.from_file(DIALOG_FILES[graph_name])
+	return out
+
+
+## The SPEC of the context that runs each graph, for validation.
+static func dialog_spec(graph_name: String) -> Dictionary:
+	match graph_name:
+		"adventurer_talk":
+			return AdventurerChat.SPEC
+	return {}
 
 
 static func read_json(path: String) -> Variant:
@@ -162,4 +186,9 @@ func validate() -> Array[String]:
 		for field: String in ["claimed_rank", "true_rank"]:
 			if not ranks.has(str(adventurer.get(field, ""))):
 				problems.append("Adventurer %s has an unknown %s." % [label, field])
+	for graph_name: String in DIALOG_FILES:
+		if not dialogs.has(graph_name):
+			problems.append("The %s conversation is not loaded." % graph_name)
+			continue
+		problems.append_array((dialogs[graph_name] as DialogScript).validate(dialog_spec(graph_name), tuning))
 	return problems
