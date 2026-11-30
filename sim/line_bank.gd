@@ -383,7 +383,7 @@ static func coverage_probes() -> Array[Dictionary]:
 	for band: String in VALENCE_BANDS:
 		add.call("answer", "quest", {"event_type": "quest_returned", "role": "member", "valence": VALENCE_BANDS[band],
 			"strength": 60, "faded": false, "days_since": 3})
-	add.call("answer", "quest", {"event_type": "quest_returned", "role": "member", "valence": 0, "strength": 10,
+	add.call("answer", "quest", {"event_type": "quest_returned", "role": "member", "strength": 10,
 		"faded": true, "days_since": 40})
 	for type: String in EventLog.INCIDENTS:
 		for part: String in EventLog.TYPES[type]:

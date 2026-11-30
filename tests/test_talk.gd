@@ -232,13 +232,18 @@ func test_someone_who_hides_low_spirits_does_not_open_with_a_bad_memory() -> voi
 
 func test_a_faded_memory_is_not_volunteered_but_is_answered() -> void:
 	var sim := _bad_quest_sim()
-	H.end_days(sim, 12)
 	var a1 := sim.find_adventurer("a1")
+	# A first finished quest is a defining memory, held at a floor; this one is let go.
+	for memory: Dictionary in a1.memories:
+		memory["floor"] = 0
+	H.end_days(sim, 12)
 	assert_true(HallTalk.opener_memory(a1, sim.calendar.day, sim.tuning).is_empty(), "nothing to raise")
 	var view: Dictionary = sim.talk("a1")["conversation"]
 	assert_true(a1.greetings.has(str(view["transcript"][0]["text"])))
 	var answer := _last_text(sim.ask("adventurer:a1", "quest:q1", "warm")["conversation"])
 	assert_ne(answer, "", "still answered when asked")
+	assert_true(answer.contains("hazy") or answer.contains("Can't say much"),
+		"answered as a faded memory, not as a fresh bad one: %s" % answer)
 
 
 func test_topics_go_through_ask_and_never_choose() -> void:
@@ -276,3 +281,15 @@ func test_talking_is_replayed_exactly() -> void:
 	for action: Dictionary in first.action_log:
 		replay.apply_action(action)
 	assert_eq(JSON.stringify(replay.snapshot()), JSON.stringify(first.snapshot()))
+
+
+func test_a_mood_aside_is_left_out_rather_than_repeated() -> void:
+	var sim := _sim([H.adventurer("a1", "Fighter", "D", {"temperament": {"sociability": 100}})])
+	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, sim.tuning)
+	sim.talk("a1")
+	var asides: Array[String] = []
+	for topic: String in ["keeping", "work", "yourself"]:
+		var line := (sim.ask("adventurer:a1", topic, "warm")["conversation"]["transcript"] as Array).back() as Dictionary
+		if line.has("aside"):
+			asides.append(str(line["aside"]))
+	assert_eq(asides.size(), 1, "the one hurt aside, once: %s" % str(asides))

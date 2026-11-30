@@ -27,9 +27,9 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
-| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Built: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. Content: Bram's and Hal's facts and lines are drafted for review; the other ten wait on that review and answer from the fallbacks meanwhile |
+| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 
-393 tests pass headless.
+394 tests pass headless.
 
 ## What you need
 
@@ -271,8 +271,8 @@ even when it found no tests at all. The end of the output should look like this:
 Totals
 ------
 Scripts              40
-Tests               393
-Passing Tests       393
+Tests               394
+Passing Tests       394
 ...
 ---- All tests passed! ----
 ```
@@ -876,7 +876,8 @@ The conversation system's requirements and its stage 1 brief are in
   `data/memory/appraisal.json`. Their sheet's own `appraisal` entry wins
   outright, the way a sheet's own reactions do.
 - Bram's sheet has one: he is glad to be filed as anything but a Barbarian,
-  and sorry to be filed back as one.
+  and sorry to be filed back as one. Tamsin's makes the guild carrying her
+  pay home sit strongly enough with her that she mentions it.
 - News the whole hall sees reaches everyone in town, since stage 1 has no
   gossip: a death at a debrief, a party marked dead, someone marked dead
   walking back in, and someone leaving the guild. They remember it as having
@@ -921,6 +922,8 @@ The conversation system's requirements and its stage 1 brief are in
 - Leaving the guild still follows loyalty alone.
 - Each of the twelve has `seeks` and `avoids` tags, drafted from the prose in
   their `preferences`, for how they feel about the quests they go on.
+- With all twelve drafted, 15% of the cast's answers came from the generic
+  fallbacks over five random campaigns, against the brief's aim of under 30%.
 - Over 40 random campaigns (seeds 21 to 60), moving refusals to trust took
   loyalty departures from 5 to 0. Memories holding morale down after bad
   quests raised refusals by about a fifth (274 to 328): dread refusals went
@@ -963,6 +966,11 @@ The conversation system's requirements and its stage 1 brief are in
   only when none of its lines has an aside of its own, and only from lines
   with a condition.
 - The hall marks someone who would open with a memory, until they have told it.
+- A faded memory is answered as a faded one: how it felt no longer counts
+  when choosing a line, so the lines written for faded memories fit it.
+- A mood aside is left out, never repeated, when every aside that fits was
+  heard that week. A line someone must say still falls back on the one
+  heard longest ago.
 - Placeholders with nothing to fill them say something neutral ("someone",
   "that job"), and a line always starts with a capital.
 - Beyond the brief's lists: each part of an answer has a topic of its own

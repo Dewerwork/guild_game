@@ -81,7 +81,7 @@
     {"id": "hal.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["Someone was too slow. It wasn't me.", "Should've gone quicker. Wasn't up to me."], "draft": true},
     {"id": "hal.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["All right. I went in before the plan said. It still should've worked."], "draft": true},
     {"id": "hal.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Got done. Could've been faster."], "draft": true},
-    {"id": "hal.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That one? Old news. What's next?"], "draft": true},
+    {"id": "hal.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That one? Old news. What's next?", "Can't remember. Must've been easy.", "Ages ago. I've done ten things since."], "draft": true},
     {"id": "hal.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}. Put it on the file."], "draft": true},
     {"id": "hal.incident.pressed_on", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "pressed_on"}, {"role": "pressed_on"}], "text": ["We weren't turning back. Not with it that close."], "draft": true},
     {"id": "hal.incident.spared", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "spared"}], "text": ["{person} took one for me. Didn't need to. I'd have been fine."], "draft": true},
@@ -102,7 +102,9 @@
     {"id": "hal.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["Can't sit still. I'll go."], "draft": true},
     {"id": "hal.not_today", "kind": "not_today", "text": ["Talked out. Shout tomorrow."], "draft": true},
     {"id": "hal.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He taps the counter.)"], "draft": true},
-    {"id": "hal.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He drums his fingers and doesn't look at you.)"], "draft": true}
+    {"id": "hal.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He drums his fingers and doesn't look at you.)"], "draft": true},
+    {"id": "hal.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["{person}'s marked dead. Doesn't seem right. They weren't that slow."], "draft": true},
+    {"id": "hal.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person}? Been out with them. Kept up, mostly."], "draft": true}
   ],
   "voice": {
     "keeping": ["Fine. Bored. When's the next job?", "Good. Fast. Ready."],

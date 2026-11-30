@@ -85,7 +85,7 @@
     {"id": "bram.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Nobody had to get hurt. That's the best kind.", "It went well. I'd go again."], "draft": true},
     {"id": "bram.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["I should have done more.", "I'd rather not talk about it much. It went badly."], "draft": true},
     {"id": "bram.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["It got done. I'm not sure how I feel about it."], "draft": true},
-    {"id": "bram.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was a while back. I remember the weather more than the work."], "draft": true},
+    {"id": "bram.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was a while back. I remember the weather more than the work.", "Seems a long time ago now. I mostly remember my feet hurting.", "I'd have to think. It's gone soft round the edges, like most things do."], "draft": true},
     {"id": "bram.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["It was harder than the slip said. I don't know whose fault that is. Maybe nobody's."], "draft": true},
     {"id": "bram.incident.shielded", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "shielded"}], "text": ["I stood in front of {person}. That's what I'm for, I suppose. Better that than the axe."], "draft": true},
     {"id": "bram.incident.hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["It's nothing. I heal quick. Always have."], "draft": true},
@@ -105,7 +105,9 @@
     {"id": "bram.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'll go and sit with the cat a while."], "draft": true},
     {"id": "bram.not_today", "kind": "not_today", "text": ["I've said all I've got in me today. Tomorrow, maybe."], "draft": true},
     {"id": "bram.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He looks at his hands.)"], "draft": true},
-    {"id": "bram.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He shifts his weight; the floorboards creak.)"], "draft": true}
+    {"id": "bram.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He shifts his weight; the floorboards creak.)"], "draft": true},
+    {"id": "bram.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["They've marked {person} dead. I keep looking at the door anyway."], "draft": true},
+    {"id": "bram.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} and me have been through some things. Not all of them good. I'd go again, though."], "draft": true}
   ],
   "voice": {
     "keeping": ["Well. Thank you for asking.", "Fine. The horses in the yard like me."],

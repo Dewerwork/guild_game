@@ -130,7 +130,7 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 		if not line.is_empty():
 			said.append(line)
 	if not said.is_empty() and said.all(func(line: Dictionary) -> bool: return str(line.get("aside", "")).is_empty()):
-		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true)
+		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true, false)
 		if not mood.is_empty():
 			said[said.size() - 1]["aside"] = mood["text"]
 	return said
@@ -262,7 +262,7 @@ func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
 		back = _latest_memory(func(event: Dictionary) -> bool: return event["quest"] == quest_id)
 	if back.is_empty():
 		var facts := _self_facts()
-		facts.merge({"faded": true, "valence": 0, "strength": 0}, true)
+		facts.merge({"faded": true, "strength": 0}, true)
 		return _one(_line("answer", "quest", approach, facts, {"quest": sim.quest_title(quest_id)}, {}))
 	var back_event := sim.events.find(int(back["event"]))
 	var incidents: Array[Dictionary] = []
@@ -339,6 +339,10 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 		"faded": Memory.is_faded(memory, day, sim.tuning),
 		"days_since": day - int(event["day"]),
 	}, true)
+	# A faded memory is answered as a faded one: how it felt no longer
+	# counts when choosing a line, so lines for faded memories fit it.
+	if bool(facts["faded"]):
+		facts.erase("valence")
 	if event_facts.has("tier"):
 		facts["tier"] = str(event_facts["tier"])
 	var tags: Array = (event_facts.get("tags", []) as Array).duplicate()
@@ -388,8 +392,10 @@ func _self_facts() -> Dictionary:
 
 
 ## Chooses a line from the bank, fills it, and records that the clerk heard it.
+## A line that can be left out (a mood aside) passes may_repeat false: when
+## every one that fits was heard this week, nothing is said rather than a repeat.
 func _line(kind: String, topic: String, approach: String, facts: Dictionary, values: Dictionary, refs: Dictionary,
-		need_condition: bool = false) -> Dictionary:
+		need_condition: bool = false, may_repeat: bool = true) -> Dictionary:
 	var query := {"speaker": adventurer.id, "kind": kind, "topic": topic, "approach": approach, "facts": facts,
 		"need_condition": need_condition}
 	var day := sim.calendar.day
@@ -399,6 +405,8 @@ func _line(kind: String, topic: String, approach: String, facts: Dictionary, val
 	filled["name"] = short_name(adventurer.name)
 	sim.trace_line(conversation.key, picked.get("trace", {}), filled)
 	if not picked.has("line"):
+		return {}
+	if not may_repeat and str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard"):
 		return {}
 	var line: Dictionary = picked["line"]
 	adventurer.heard_lines["%s#%d" % [line["id"], int(picked["variant"])]] = day
