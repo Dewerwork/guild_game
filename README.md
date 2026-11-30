@@ -27,8 +27,9 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
+| 11. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
 
-The whole prototype is built. 316 tests pass headless.
+The whole prototype is built. 370 tests pass headless.
 
 ## What you need
 
@@ -166,11 +167,34 @@ black ink are free.
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble to hear what happened, what the quest's true rank was, any hidden
-   hazard, and what the kit it carried did. Survivors split the client's
-   payment, less the guild's fee, and anyone with something to say says it.
-   If they brought something back, they offer it to the guild for half what
-   it is worth. **Buy it** is free, but the offer lasts only the day.
+   bubble. They give you the gist: how it went, who is hurt or dead, and the
+   pay. Survivors split the client's payment, less the guild's fee, and anyone
+   with something to say says it. Then ask them what you want to know, on the
+   right-hand debrief sheet as it fills in. Every question is free, and each
+   is asked once.
+   - **The job**: how hard it really was (the true rank), whether they had
+     enough hands, anything the slip did not tell them (a hidden hazard),
+     whether the client was straight, and what it is like out there now. Talk
+     from the road can turn up a hidden hazard on another job; it goes on that
+     job's slip. Until you ask, the sheet and the board say "ask them".
+   - **The party**: how each of them did, how they got on, how they are
+     holding up, and what the kit you sent did. Only an honest teller says it
+     as it was. Anyone else speaks up for themselves, talks up a friend and
+     talks down someone they cannot stand, keeps quiet about a hidden hazard,
+     and calls worn goods sound. An honest one may tell you the rank on file
+     flatters someone, or sells them short.
+   - **What they brought back**: where it came from and what state it is in,
+     as they tell it. Tick the pieces you want and ask their price. Then
+     haggle, Potion Craft style. Each round, make your case in words; how it
+     lands with them sets the zones on the bar. A needle sweeps across the
+     bar, faster each round. Click it, or press Space, to stop it: the narrow
+     red zone takes the most off, the wide amber ones a little, and a miss
+     tries their temper, shown as a mood word (Easy, Prickly, Fed up). Run it
+     out and they go back to their first price. Shake on the price, or let it
+     go. **Buy it** buys what is ticked at the price as it stands. A hard
+     bargain costs the seller some goodwill; turning them down disappoints them.
+   - **File it** when you are done. Anything unsold goes elsewhere, and so
+     does anything still on offer when the day ends.
 5. Click anyone in the hall to open their file: their likeness, past quests,
    and your own notes. **Talk** costs nothing: ask how they are keeping, or
    about their past work, which may tell you something. A **Rank test** costs
@@ -203,10 +227,15 @@ black ink are free.
    **Trade** to open a bill of sale: tick their goods to buy and anything in
    the armoury they would buy from you, check the totals, and **Sign the
    bill**. Prices follow how they feel about the guild, which shows only in
-   how they greet you (Warm, Friendly, Cool, Wary). Every bill warms them;
-   leaving them waiting all day, or sending them away with nothing, cools
-   them. A bill that sells something pays your commission. **Armoury** in the
-   top bar lists everything the guild owns and where it is.
+   how they greet you (Warm, Friendly, Cool, Wary). Once something is ticked
+   you can ask them to do better, once a visit, and haggle over the bill on
+   the same bar as for loot: what you win comes off what you pay and onto
+   what you are paid. Each of them haggles their own way, soft on some cases
+   and hard on others, and gives more to a guild they like. Every bill warms
+   them, a hard bargain less so; leaving them waiting all day, sending them
+   away with nothing, or haggling until they lose patience, cools them. A bill
+   that sells something pays your commission. Worn goods fetch less. **Armoury**
+   in the top bar lists everything the guild owns, its state, and where it is.
 9. Posting, signing up, dispatching, debriefing, rank tests, signing a bill,
    sending someone after a party, and marking missing or dead are stamped.
    Each lands a stamp on its paper and uses one of your eight time slots.
@@ -253,9 +282,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              32
-Tests               316
-Passing Tests       316
+Scripts              36
+Tests               370
+Passing Tests       370
 ...
 ---- All tests passed! ----
 ```
@@ -280,10 +309,11 @@ the same campaign.
 
 `tools/screenshot.gd` plays a few random days, waits for everyone to reach
 their places, and saves a picture of the screen. With `--dialogs` it also
-saves an interview, the dispatch form, an adventurer file, a debrief, and the
-armoury; if anyone is waiting to sign up, the sign-up form and the new
-recruit's file (`--days=0` catches Tamsin on day 1); and, when that day has
-them, a bill of sale, a request at the counter, and a search order. It needs
+saves an interview, the dispatch form, an adventurer file, a debrief (a few
+questions in, and haggling over the haul), and the armoury; if anyone is
+waiting to sign up, the sign-up form and the new recruit's file (`--days=0`
+catches Tamsin on day 1); and, when that day has them, a bill of sale (with a
+haggle under way), a request at the counter, and a search order. It needs
 a display, so not `--headless`:
 
 ```bash
@@ -326,8 +356,12 @@ script again. No code needs changing.
 | `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
 | `field_skills` | The rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
 | `stories` | The most story beats that can happen in one morning |
-| `loot` | Extra loot for harder quests, and what adventurers ask for it (a percentage of its value) |
+| `loot` | Extra loot for harder quests, what adventurers ask for it (a percentage of its value), how much more a grasping seller asks, how often a piece is worn or fine, and what each state is worth against a sound one |
 | `trade` | How often a tradesperson visits and how much they carry, what they pay and charge at standing 0 and 100, how bills, waiting, and being sent away move standing, the commission on a sale, and where each greeting begins |
+| `bargain` | The haggle itself: rounds, the terms a big and a small zone win, how many zones of each, their widths for a case that lands strong, fair, weak or backfires, what a miss and a weak or backfiring case cost in temper, where the mood words begin, the most terms before a bargain counts as hard, and how fast the needle sweeps (and how much faster each round) |
+| `loot_bargain` | Haggling with a party: the least they take (a percentage of what the haul is truly worth, less for a loyal seller, more for one saving toward something), how a seller's Persuasion narrows the zones, their temper, and the loyalty, courage, ambition and morale that make each case land |
+| `trade_bargain` | Haggling with a tradesperson: how much more they give per point of standing, the size of order that counts as big, and the standing a hard bargain or a walk-off costs |
+| `debrief_talk` | How each member is judged at a debrief (skill on the job's real tags, rank against the job's, courage when a hazard was hidden, pressing on) and the bands that makes, the feelings that make friends and grudges, the Deception that makes a liar smooth, and how often talk from the road turns up a rumour |
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -342,7 +376,7 @@ The other data files hold content:
 
 | File | Holds |
 | --- | --- |
-| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, and three rumours a client may pass on), and the 12 classes |
+| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
 | `data/quests.json` | 48 quests, ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and stories of past work. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
@@ -351,8 +385,10 @@ The other data files hold content:
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
 | `data/dialog/work_request.json` | Someone from the hall asking for work |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file |
+| `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
+| `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
-| `data/traders.json` | The five tradespeople: their starting standing, what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
+| `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 
 ## Project layout
@@ -368,6 +404,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   adventurer_chat.gd  Chatting with an adventurer in the hall
+  debrief_talk.gd  A returning party's debrief: what they say, how they shade it, and their price
+  bargain.gd       One haggle: cases, the bar's zones, strikes, temper, and the hidden limit
+  trade_talk.gd    Talking terms with a tradesperson over a bill of sale
   reactions.gd     How loyalty and morale move when things happen to someone
   chemistry.gd     How well a pair, and a party, work together
   talents.gd       What a party's talents add up to
@@ -380,15 +419,14 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   quest.gd         One quest, its client, its posting form, and its status
   adventurer.gd    One adventurer or applicant: the truth (best class, skills, loyalty,
                    morale), the file (class and rank on file, notes), condition, pay
-  party.gd         A group sent on a quest, with its hidden outcome
   party.gd         A group sent on a quest or after another party, with its hidden outcome
-  market.gd        Tradespeople: standing, how they greet you, and their prices
-  loot.gd          Loot from a quest, and what kit adds to the fit and soaks of the harm
+  market.gd        Tradespeople: standing, how they greet you, how they haggle, and their prices
+  loot.gd          Loot from a quest and its wear, and what kit adds to the fit and soaks of the harm
   search.gd        What a news run or rescue finds
   fit.gd           The fit score
   outcome.gd       Tiers, work days, days away, and harm
   money.gd         Client payments, guild fees, desk budget, purse
-  debrief.gd       The report a returning party gives
+  debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   week_stats.gd    One week's figures
   summary.gd       Text for the weekly and monthly summaries
   game_data.gd     Loads and checks the JSON files
@@ -405,8 +443,10 @@ ui/              The screen, all built in code. Panels only read sim.view().
   conversation_view.gd  A conversation on screen: lines, numbered choices, keys 1 to 9
   interview_dialog.gd   Seeing a client: the conversation beside the posting form
   sign_up_dialog.gd     Seeing an applicant: the conversation beside the sign-up form
+  haggle_bar.gd, bargain_box.gd
+                   The haggle's bar with its sweeping needle, and the box around it
   dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
-  notice_dialog.gd The dispatch form (with kit), debrief (with loot), adventurer file
+  notice_dialog.gd The dispatch form (with kit), debrief (a talk beside its sheet), adventurer file
                    (with its chat and any request), and summaries, back-from-the-dead
                    and departure notices
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
@@ -544,8 +584,9 @@ behaviour. Each choice is listed here.
   back). This is the same date the tracking book shows as Expected.
 - Buttons for stamped actions switch off when no time slots are left. Talking,
   Turn away, and End Day stay on.
-- A debriefed quest that returns to the board shows what the debrief revealed:
-  its true rank and any hidden hazard.
+- A debriefed quest that returns to the board shows what the debrief told you,
+  each fact once asked: its true rank, the party it needed, and any hidden
+  hazard someone owned up to.
 - Every stamped action lands a stamp mark on its paper: POSTED on the posting form,
   DISPATCHED on the form, DEBRIEFED on the returned party's bubble, TESTED on
   the file, SIGNED on the sign-up form and on the bill of sale, SENT on the
@@ -659,9 +700,16 @@ behaviour. Each choice is listed here.
 - Empathy: a friend's injury, as `default_reactions` has it, hits
   `empathy / temperament.empathy_norm` times as hard. A sheet's own numbers are
   used as written.
-- Honesty: if nobody who came back has `temperament.honest_at` honesty, the
-  debrief says nothing about hidden hazards, and the slip does not show them.
-  The true rank still comes out, and rating accuracy is unaffected.
+- Honesty: asked about anything the slip left out, the most honest survivor
+  answers. If they have less than `temperament.honest_at` honesty, they say
+  nothing about hidden hazards, and the slip does not show them; one whose
+  Deception is below `debrief_talk.smooth_liar_at` cannot meet your eye. The
+  true rank still comes out, and rating accuracy is unaffected. Someone
+  dishonest also calls worn loot sound, and shades what they say about the
+  others: one band up for themselves or anyone they feel at least
+  `debrief_talk.friends_at` toward, one band down at or below `grudge_at`. An
+  honest teller says how each did as it was, and whether their true rank is
+  above or below the rank on file.
 - Talents act where the table in "Writing a character sheet" says. A talent
   that changes who is hurt or killed does so after the harm is drawn, and
   never draws again.
@@ -762,10 +810,32 @@ behaviour. Each choice is listed here.
   add one more piece for every two ranks of true rank. A party of the dead
   brings nothing. A quest already settled (a party marked dead that walks
   back) brings nothing either.
-- The party asks the guild half the loot's value (`loot.asking_percent`).
-  Buying it is free, paid from the desk budget, counts as a purchase in the
-  summaries, and gives everyone who came back a little loyalty. The offer
-  lasts until the end of the debrief day.
+- Each piece of loot is worn (`loot.worn_percent`), fine (`loot.fine_percent`)
+  or sound, drawn on a generator of its own after the pieces, so the pieces
+  never change. A worn piece is worth `loot.wear_value_percent.worn` of a
+  sound one, to the party and later to a tradesperson; a fine one more.
+- The party's most ambitious survivor sells. They ask `loot.asking_percent` of
+  what they say the ticked pieces are worth, plus
+  `loot.ambition_percent_per_point` for each point of ambition above 50.
+  Their least is `loot_bargain.floor_percent` of what the pieces are truly
+  worth, less for a loyal seller, more for one saving toward something. How
+  each case lands: "Some of this has seen better days" is strong if a ticked
+  piece is worn and they called it sound, weak if they owned up, and backfires
+  otherwise; "Think of the guild" by their loyalty; "Take it or leave it" is
+  strong on someone timid or low and backfires on someone ambitious; "Keep the
+  desk sweet" by their ambition; "Meet me halfway" is always fair.
+- Buying is free, paid from the desk budget, counts as a purchase in the
+  summaries, and gives everyone who came back a little loyalty. Terms of
+  `bargain.hard_bargain_percent` or more cost the seller `loot_haggled_hard`;
+  turning down a price they named costs them `loot_declined`. The offer lasts
+  while the debrief is open, on its day.
+- A haggle: each round a case, then a strike. How a case lands sets the
+  zones' widths (`bargain.zone_width`); a backfire leaves no big zone, and the
+  other side's sharpness narrows them. The zones are drawn on a generator
+  seeded from the haggle and the round, and a strike draws nothing, so a
+  haggle replays exactly and never moves the rolls that decide outcomes. Terms
+  never pass the other side's limit. When their temper runs out they stop and
+  go back to their first price.
 - Loot, kit, and tradespeople's visits draw from random number generators of
   their own, so none of them moves the rolls that decide outcomes.
 
@@ -785,6 +855,16 @@ behaviour. Each choice is listed here.
   what they pay, cannot cover what you buy. Each signed bill lifts their
   standing by 2, plus 1 for every 50 copper it moves, at most 6. A bill that
   sells anything pays you a 5 copper commission, once per bill.
+- Once something is ticked, the clerk may ask for better terms on that bill,
+  once a visit. Each tradesperson's limit is their own `limit_percent` plus
+  `trade_bargain.limit_per_standing_point` for each point of standing. A case
+  they are soft on is strong and one they are hard on backfires; otherwise
+  "We're good customers" goes by how they greet you, "It's a big order" is
+  strong from `trade_bargain.bulk_at` copper, and "Meet me halfway" is fair.
+  The terms come off what the guild pays and onto what it is paid, only for
+  the bill they were agreed on, and the ticks hold still until it is signed
+  or let go. A hard bargain also costs `trade_bargain.standing_hard_bargain`;
+  losing their patience costs `trade_bargain.standing_walked_off`.
 - Sending them away is free, and costs 1 standing if you signed nothing. Left
   waiting all day without a bill, they lose 3.
 
@@ -811,7 +891,8 @@ behaviour. Each choice is listed here.
   party that has been searched for draws no more complaints.
 - Rescuers who saved someone gain morale; a rescue that was not needed costs
   a little.
-- Being sent with kit, having your loot bought, being searched for or
+- Being sent with kit, having your loot bought (or bought on hard terms, or
+  turned down), being searched for or
   rescued, saving lives on a rescue or making a wasted trip, and a party you
   marked dead walking back in (−5 loyalty for everyone, −10 more for those
   who came back) are events in `Reactions.EVENTS`, with defaults in
@@ -821,7 +902,9 @@ behaviour. Each choice is listed here.
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
   when it was a hidden hazard.
-- The opening line of each debrief, one per outcome tier, is in `sim/debrief.gd`.
+- The opening lines of each debrief, by outcome tier, are in `data/dialog/debrief.json`.
+- Each tag in `classes.json` says where loot from that kind of job comes from
+  (`loot_from`), in a debriefing party's words.
 - `adventurers.json` has `injury_lines`: three lines for Hurt and three for
   Badly hurt, one of which an injured adventurer says when asked how they are.
 - Each quest has a `client` with a `name` and an `about`, and may have
@@ -855,7 +938,14 @@ also be `end:<reason>`.
   `flag`, `not_flag`, and the effects `flag` and `spend_patience`. The rest
   belong to the code that runs the conversation, and are listed in its
   `SPEC`: `sim/interview.gd` for the front desk, `sim/adventurer_chat.gd` for
-  the hall.
+  the hall, `sim/debrief_talk.gd` for a debrief and `sim/trade_talk.gd` for a
+  tradesperson.
+- A `{name}` is lower-case letters and underscores only: `{first_member}`, not
+  `{member_1}`.
+- A choice goes back to the hub after its answer unless the answer's node says
+  `next`; the debrief's menus send each answer back to their own menu. A node
+  that code interjects (a strike on the bar, say) has no `next`, and returns
+  to the choices that were showing.
 - A choice's `requires` and its text may use only the public names in the
   `SPEC`. What the other person says may also use private ones, such as what
   the client believes. This keeps hidden facts out of the choices you see.
