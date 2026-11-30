@@ -10,7 +10,7 @@ Seven parts, one commit each, on top of stage 1 (PR #9) and the merged base.
 6. **Content, drafted.** Every sheet carries gender, drawn_to, kin and starting feelings; about fifty new lines each, the desk words for requests and farewells, about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All marked `draft`.
 7. **Tools.** `tools/relation_report.gd`, the random player listening in, answering the new requests and making promises, and two acceptance scenarios on the real cast.
 
-526 tests pass headless.
+659 tests pass headless, the rooms work's included.
 
 ### Numbers (relation report, seeds 21 to 60, 3-month campaigns, random clerk)
 
@@ -35,9 +35,9 @@ Three things these numbers say, left for David to decide rather than retuned her
 
 Listed under "Rules the brief left open" in the README, per block. The main ones: a bitter break-up drops both likings the hysteresis under the grudge line so the pair becomes a feud; one_retires is checked before never_split; retirement counts in the week's departures; a patched-up falling-out must be let go by every side that holds it; a partner follows a spouse who said goodbye the week after they went; promises are made from a recorded ask or choice, never an action of their own.
 
-### Not merged: the rooms branch
+### The rooms work
 
-`claude/beautiful-keller-scu3vx` (rooms) is still active and conflicts in fifteen files; this work builds on the merged base. The brief's section 20 says what the rooms work should do when its later stages are built: hall life seats only those in the hall and runs the same exchanges in the yard and at bedsides; sparring and drills call `Relations.change()` instead of adding to `chemistry_bonus`; visits keep reading `Chemistry.feeling()`.
+The base gained rooms stages 1 and 2 (PR #11) while this was built; the last commit merges it in and keeps both: the morning runs the infirmary before the hall, the dispatch form checks Sister Thole's hold and then every refusal reason, a request at the desk may be for work, an exam, a person to go with or not, or a farewell, and a condition the clerk did not know of is one more refusal reason. The brief's section 20 still applies to the rooms plan's later stages: hall life should seat only those in the hall and run the same exchanges in the yard and at bedsides; sparring and drills should call `Relations.change()` instead of adding to `chemistry_bonus`; visits keep reading `Chemistry.feeling()`.
 
 ### For review
 
