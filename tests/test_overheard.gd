@@ -113,9 +113,9 @@ func test_a_written_exchange_wins_over_a_generic_one_and_nothing_repeats_within_
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	assert_eq(bank.choose("banter", a, b, facts, {}, 10, 7, rng)["exchange"]["id"], "a_b.banter.ours")
-	assert_eq(bank.choose("banter", a, c, facts, {}, 10, 7, rng)["exchange"]["id"], "generic.banter.warm", "not for a and c")
-	assert_eq(bank.choose("banter", a, b, facts, {"a_b.banter.ours": 8}, 10, 7, rng)["exchange"]["id"], "generic.banter.warm",
-		"heard two days ago, so the generic one")
+	assert_true(str(bank.choose("banter", a, c, facts, {}, 10, 7, rng)["exchange"]["id"]).begins_with("generic.banter."), "not for a and c")
+	assert_true(str(bank.choose("banter", a, b, facts, {"a_b.banter.ours": 8}, 10, 7, rng)["exchange"]["id"]).begins_with("generic.banter."),
+		"heard two days ago, so a generic one")
 	assert_eq(bank.choose("banter", a, b, facts, {"a_b.banter.ours": 2}, 10, 7, rng)["exchange"]["id"], "a_b.banter.ours",
 		"free again after a week")
 	var said := bank.fill(bank.exchanges[bank.exchanges.size() - 1], a, b, rng)
@@ -127,7 +127,7 @@ func test_the_exchange_bank_is_checked() -> void:
 	var data := H.content_data()
 	assert_eq_deep(ExchangeBank.new(data).validate(), [])
 	var thinned: Dictionary = data.lines_exchanges.duplicate(true)
-	thinned["exchanges"] = (thinned["exchanges"] as Array).filter(func(e: Dictionary) -> bool: return e["id"] != "generic.comfort.cold")
+	thinned["exchanges"] = (thinned["exchanges"] as Array).filter(func(e: Dictionary) -> bool: return not str(e["id"]).begins_with("generic.comfort.cold"))
 	data.lines_exchanges = thinned
 	var problems := ExchangeBank.new(data).validate()
 	assert_true(problems.any(func(p: String) -> bool: return p.contains("comfort") and p.contains("cold")), str(problems))

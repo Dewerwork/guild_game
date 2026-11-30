@@ -75,7 +75,7 @@ func choose(interaction: String, a: Adventurer, b: Adventurer, facts: Dictionary
 	var oldest_day := 1 << 30
 	for exchange: Dictionary in fitting:
 		var last := int(heard.get(exchange["id"], -100000))
-		var score := (exchange["when"] as Array).size() + (2 if not (exchange["people"] as Array).is_empty() else 0)
+		var score := _specificity(exchange["when"]) + (2 if not (exchange["people"] as Array).is_empty() else 0)
 		(trace["candidates"] as Array).append({"id": exchange["id"], "score": score, "heard": day - last < repeat_days})
 		if last < oldest_day:
 			oldest_day = last
@@ -209,6 +209,21 @@ func _has_generic(interaction: String, facts: Dictionary) -> bool:
 		if fits:
 			return true
 	return false
+
+
+## How particular an exchange's conditions are: one for each, except that a
+## liking band (both at least and below) counts as one, so a band alone
+## never outweighs an exchange written for the pair.
+static func _specificity(when: Array) -> int:
+	var score := when.size()
+	var floor_set := false
+	var ceiling_set := false
+	for condition: Dictionary in when:
+		floor_set = floor_set or condition.has("liking_both_at_least")
+		ceiling_set = ceiling_set or condition.has("liking_both_below")
+	if floor_set and ceiling_set:
+		score -= 1
+	return score
 
 
 static func _people_fit(exchange: Dictionary, a: Adventurer, b: Adventurer, interaction: String) -> bool:

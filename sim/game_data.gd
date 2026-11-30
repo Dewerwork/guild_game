@@ -583,6 +583,12 @@ func _validate_adventurers() -> Array[String]:
 		if names.has(shown_name):
 			problems.append("Two adventurers are called %s." % shown_name)
 		names[shown_name] = true
+	var genders := {}
+	var plurals := {"man": "men", "woman": "women"}
+	for adventurer: Dictionary in adventurers:
+		if not str(adventurer.get("gender", "")).is_empty():
+			genders[str(adventurer["gender"])] = true
+			plurals[str(plurals.get(str(adventurer["gender"]), str(adventurer["gender"])))] = true
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		for field: String in adventurer_fields:
@@ -629,6 +635,20 @@ func _validate_adventurers() -> Array[String]:
 			for other: Variant in entries:
 				if not ids.has(str(other)) or str(other) == label:
 					problems.append("Adventurer %s has %s for unknown adventurer %s." % [label, field, other])
+		# Romance (see Relations.can_be_drawn): drawn_to lists genders some sheet uses,
+		# in the plural ("women") or as written, and needs a gender and an adult age.
+		if adventurer.has("drawn_to"):
+			var wants: Variant = adventurer["drawn_to"]
+			if not wants is Array:
+				problems.append("Adventurer %s's drawn_to is not a list." % label)
+			else:
+				for wanted: Variant in wants:
+					if not genders.has(str(wanted)) and not plurals.has(str(wanted)):
+						problems.append("Adventurer %s is drawn to %s, a gender no sheet uses." % [label, wanted])
+			if str(adventurer.get("gender", "")).is_empty():
+				problems.append("Adventurer %s has drawn_to but no gender." % label)
+			if int(adventurer.get("age", 0)) < 18:
+				problems.append("Adventurer %s has drawn_to but is not an adult, or has no age." % label)
 		for field: String in ["kin", "like_kin"]:
 			var listed: Variant = adventurer.get(field, [])
 			if not listed is Array:
@@ -704,7 +724,8 @@ func _validate_adventurers() -> Array[String]:
 				or not ["", "hurt"].has(str((penalty as Dictionary).get("comes_back", "")))):
 			problems.append("Cast member %s has a trip_penalty without from_distance, or an unknown comes_back." % label)
 		problems.append_array(Story.validate(label, adventurer, self, ids))
-		# Their own words are said as written: a {placeholder} would not be filled in.
+		# Their own words are said as written: a {placeholder} would not be filled in,
+		# except {person} in the desk lines that name someone (WorkRequest, Farewell).
 		for section: String in ["sign_up", "voice"]:
 			var block: Variant = adventurer.get(section, {})
 			if not block is Dictionary:
@@ -712,7 +733,8 @@ func _validate_adventurers() -> Array[String]:
 			for key: Variant in block:
 				if not block[key] is Array:
 					continue
+				var names_someone := section == "voice" and ["ask_with", "ask_not_with", "farewell_grief", "farewell_follows"].has(str(key))
 				for text: Variant in block[key]:
-					if str(text).contains("{"):
+					if str(text).replace("{person}" if names_someone else "{", "").contains("{"):
 						problems.append("Cast member %s has a %s %s line with a {placeholder} in it." % [label, section, key])
 	return problems
