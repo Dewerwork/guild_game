@@ -110,13 +110,17 @@ func test_quest_numbers_are_in_range() -> void:
 	assert_between(with_deadline / float(data.quests.size()), 0.4, 0.6, "about half have a deadline")
 
 
-func test_six_adventurers_follow_the_rules() -> void:
-	assert_eq(data.adventurers.size(), 6)
+func test_the_six_starting_adventurers_follow_the_rules() -> void:
+	var starting: Array[Dictionary] = []
+	for adventurer: Dictionary in data.adventurers:
+		if int(adventurer["arrives_day"]) == 0:
+			starting.append(adventurer)
+	assert_eq(starting.size(), 6)
 	var classes_used := {}
 	var covered := {}
 	var true_ranks := {"F": 0, "E": 0, "D": 0}
 	var overclaimers := 0
-	for adventurer: Dictionary in data.adventurers:
+	for adventurer: Dictionary in starting:
 		var id := str(adventurer["id"])
 		classes_used[adventurer["class"]] = true
 		for tag: String in data.classes[adventurer["class"]]:
@@ -165,7 +169,9 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 	var contexts := {
 		"quest_intake": Interview.new(data, Quest.new(), null),
 		"adventurer_talk": AdventurerChat.new(Adventurer.new(), data, null),
+		"sign_up": SignUp.new(data, Adventurer.new(), null),
 	}
+	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
 	for graph_name: String in contexts:
 		var ctx: Object = contexts[graph_name]
 		var spec := GameData.dialog_spec(graph_name)

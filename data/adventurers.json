@@ -11,6 +11,68 @@
       "I won't be going anywhere for a while."
     ]
   },
+  "default_voice": {
+    "keeping": [
+      "Fit as a fiddle. Ready when you are.",
+      "Never better. Bored, mostly.",
+      "Well enough. Better with a job to do."
+    ],
+    "keeping_low": [
+      "I've been better. Don't ask me to smile about it.",
+      "Tired. Just tired. Of a lot of things.",
+      "Honestly? Some days I wonder why I stay."
+    ]
+  },
+  "default_reactions": {
+    "first_completed_quest": {
+      "morale": 5,
+      "once": true
+    },
+    "paid": {
+      "morale": 2
+    },
+    "paid_less_than_slip": {
+      "loyalty": -3
+    },
+    "hurt": {
+      "morale": -5
+    },
+    "party_member_hurt": {
+      "morale": -3
+    },
+    "party_member_badly_hurt": {
+      "loyalty": -3,
+      "morale": -5
+    },
+    "dispatched_on_dread": {
+      "morale": -5
+    },
+    "found_dread": {
+      "morale": -5
+    },
+    "rated_below_claim": {
+      "morale": -5
+    },
+    "rated_above_claim": {
+      "morale": 3
+    },
+    "rating_explained": {
+      "loyalty": 3
+    },
+    "filed_other_class": {
+      "morale": -3
+    },
+    "refused_with_reason": {
+      "morale": -1
+    },
+    "refused_no_reason": {
+      "loyalty": -3,
+      "morale": -5
+    },
+    "sent_money_home_safely": {
+      "loyalty": 5
+    }
+  },
   "adventurers": [
     {
       "id": "a01",
@@ -58,12 +120,12 @@
     },
     {
       "id": "a03",
-      "name": "Tamsin Reed",
+      "name": "Kit Reed",
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
       "greetings": [
-        "Clerk! Tamsin Reed, best bow north of the river.",
+        "Clerk! Kit Reed, best bow north of the river.",
         "Anything with wings? I'm your woman.",
         "Saw a griffin yesterday. Well, its shadow."
       ],

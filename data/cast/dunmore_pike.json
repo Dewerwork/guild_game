@@ -1,0 +1,133 @@
+{
+  "id": "dunmore_pike",
+  "name": "Dunmore Pike",
+  "people": "Dwarf",
+  "age": 52,
+  "class_claimed": "Fighter",
+  "class_best": "Fighter",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "potential": "D",
+  "growth": "slow",
+  "loyalty": 75,
+  "morale": 55,
+  "arrives_day": 25,
+  "about": {
+    "tagline": "A pensioned garrison dwarf who has gone as far as he will ever go, and only wants someone to tell him where to stand.",
+    "description": "A broad, grey-bearded dwarf with a garrison haircut and a limp he does not mention. His boots are polished and his kit is packed the regulation way. He stands to attention without meaning to, and says \"Clerk\" as if it were a rank.",
+    "history": "Twenty years a soldier in the Thornwick garrison, on the walls and in the siege lines. Eight years ago a gryphon took the sentry beside him off the north wall, and Dunmore fell. This spring the garrison pensioned him off. The pension pays the rent and nothing else, and a day without orders is the worst day he knows.",
+    "motivation": "He needs orders more than money. The pension covers his rent; the guild gives him somewhere to stand and something to do.",
+    "personality": "Steady, blunt, punctual, and lost without a plan. He speaks in short reports, asks for the plan before he asks for the pay, and does exactly what he is told."
+  },
+  "temperament": {"courage": 70, "honesty": 85, "ambition": 20, "discipline": 95, "empathy": 40, "sociability": 45},
+  "skills": {"heavy_combat": 2, "traps": 1},
+  "talents": ["shield_wall", "sappers_eye"],
+  "attributes": {
+    "strength": {"score": 15, "growth": 25},
+    "dexterity": {"score": 10, "growth": 15},
+    "constitution": {"score": 16, "growth": 25},
+    "intelligence": {"score": 10, "growth": 10},
+    "wisdom": {"score": 13, "growth": 20},
+    "charisma": {"score": 9, "growth": 10}
+  },
+  "field_skills": {
+    "athletics": 2, "animal_handling": 0, "locks_and_devices": 2, "survival": 2, "medicine": 2,
+    "perception": 2, "persuasion": 0, "stealth": 0, "lore": 1, "deception": 0
+  },
+  "milestones": {},
+  "inventory": [
+    {"item": "Garrison short sword", "type": "Weapon, good", "effect": "None", "value": 40},
+    {"item": "Dented round shield", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Patched mail shirt", "type": "Armour, good", "effect": "None", "value": 60},
+    {"item": "Pension papers", "type": "Keepsake", "effect": "He carries them everywhere, folded in oilcloth", "value": 0},
+    {"item": "Pipe and tin", "type": "Habit", "effect": "None", "value": 3},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 28}
+  ],
+  "greetings": [
+    "Clerk. Pike, reporting. Any orders?",
+    "Morning, Clerk. Board's been read. I'm ready.",
+    "Pike. Present and fit."
+  ],
+  "goodbyes": [
+    "Dismissed, then. I'll be in the hall.",
+    "Understood. I'll be at the back wall.",
+    "Send for me. I'll come."
+  ],
+  "hints": [
+    "Two sieges at Brack Ford. The second time they came at night with ladders. We held the gate till dawn. Lost four. I still know their names.",
+    "I cleared pit traps for the sappers for three summers. You learn to look at the ground before you look at anything else.",
+    "Corporal Hay was on the north wall beside me when the gryphon came. It took him. I went off the wall. I don't talk about the rest."
+  ],
+  "voice": {
+    "keeping": ["Fit for duty.", "Well, thank you. Ready when you are."],
+    "keeping_low": ["Fit for duty. Bit slow in the mornings.", "Well enough. Long day, sitting about."],
+    "hurt": ["Took a knock. I've had worse on the walls."],
+    "ask_work": ["Give me a job and a plan. In that order is fine."],
+    "refused": ["Understood. I'll be at the back wall."],
+    "success": ["Job done. No losses. Report follows."],
+    "failure": ["We held as long as we could. Not long enough."]
+  },
+  "sign_up": {
+    "patience": 10,
+    "pitch": [
+      "Dunmore Pike. Twenty years in the Thornwick garrison, pensioned off this spring. I'm a fighter, and I'd call myself a D. I can hold a line, clear a breach, and follow orders. I'd like to sign on."
+    ],
+    "experience": [
+      "Twenty years on the walls and in the siege lines. Bandits on the north road, two sieges at Brack Ford, a great deal of standing still in the rain. I cleared pit traps for the sappers. I was never more than a corporal, and I never wanted to be."
+    ],
+    "motivation": [
+      "The pension pays the rent. It doesn't give a man anything to do. I'm no good without orders."
+    ],
+    "limits": [
+      "I'll go anywhere you send me. I'd ask you to keep me off anything that comes at us from the air, if you can. I'll go if you can't."
+    ],
+    "react_class_same": ["Fighter. Correct."],
+    "react_class_other": ["Not what the garrison called me. Understood, though."],
+    "react_rank_same": ["D. That's about right."],
+    "react_rank_above": ["Higher than I'd put it. I'll not argue with the file."],
+    "react_rank_below": ["Lower than I said. Understood. I'll show you."],
+    "explained": ["Clear enough. Thank you, Clerk."],
+    "signed": ["Thank you, Clerk. Where do you want me?"],
+    "leave": ["I've waited my turn and then some. I'll come back when the desk is in better order."],
+    "turned_away": ["Understood. Thank you for your time."]
+  },
+  "reactions": {
+    "signed": {"loyalty": 5},
+    "rating_explained": {"loyalty": 4},
+    "refused_with_reason": {"loyalty": 3},
+    "paid_less_than_slip": {"loyalty": -5},
+    "party_member_badly_hurt": {"loyalty": -4},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 2},
+    "paired_with:maren_voss": {"morale": 3},
+    "refused_no_reason": {"morale": -4},
+    "dispatched_on_dread": {"morale": -10},
+    "found_dread": {"morale": -12}
+  },
+  "dreads": ["flying"],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "hob_garrity": 7, "maren_voss": 6, "tamsin_ferrow": 5, "linna_kesh": 3, "bram_oxley": 2, "edda_quill": 2,
+    "isaura_vell": -1, "hal_dray": -2, "ivo_kesh": -3, "nessa_pryce": -3, "corvin_ashby": -4
+  },
+  "relationships": {
+    "hob_garrity": "Two old soldiers. They share a bench and say very little, which suits them both.",
+    "maren_voss": "A proper commander. He would follow her into anything, and tells her so.",
+    "tamsin_ferrow": "She does as she is told and carries more than her share. He respects both.",
+    "corvin_ashby": "A talker. Dunmore does not trust talkers."
+  },
+  "preferences": {
+    "seeks": "Guard work, escort, and anything with a clear plan and a fixed end.",
+    "avoids": "Negotiation. He leaves talking to people who enjoy it.",
+    "dreads": "Quests with the flying tag. He loses 10 morale when given one, and he will tell you why if you ask."
+  },
+  "dream": "To be useful for as long as he can stand.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 25 he stands to attention at the counter and asks for the plan before he asks for the pay."},
+    {"id": "the_wall", "title": "The wall", "text": "The first time he is sent on a flying quest he goes, and comes back grey. Whether you send him again is up to you."},
+    {"id": "hays_mother", "title": "Hay's mother", "when": {"completed_quests_at_least": 10}, "text": "After his tenth completed quest he asks for three days off to take his pay to Corporal Hay's mother. He asks you not to put the reason in the file."},
+    {"id": "the_young_ones", "title": "The young ones", "text": "As newcomers rise past him, he asks to be paired with them anyway, to teach them to hold a line. Whether a D-rank veteran belongs on their quests is your call."},
+    {"id": "standing_down", "title": "Standing down", "when": {"loyalty_at_least": 90}, "text": "With loyalty of 90 or more, when his body starts to fail him, he asks to stay on as the hall's sergeant instead of going home to an empty room."}
+  ]
+}

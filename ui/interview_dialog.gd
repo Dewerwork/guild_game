@@ -177,7 +177,7 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 			_flash(note)
 
 	_form.add_child(UiKit.rule())
-	var can_edit: bool = not talk["ended"] and not view["month_over"]
+	var can_edit: bool = not talk["ended"] and not view["campaign_over"]
 	_form.add_child(_rank_row(form, view, can_edit))
 	_form.add_child(_party_row(form, view, can_edit))
 	var fee_text := "Fee: not yet discussed"
@@ -301,7 +301,7 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 	# Posting is stamped and uses a time slot, so it is in red ink.
 	var post := UiKit.stamp_button("Post", "PostForm")
 	post.custom_minimum_size = Vector2(110, 0)
-	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["month_over"] or _stamping
+	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["campaign_over"] or _stamping
 	post.pressed.connect(func() -> void: post_requested.emit(quest_id))
 	_buttons.add_child(post)
 

@@ -1,8 +1,9 @@
 extends "res://ui/modal.gd"
-## The adventurer file: their likeness, name, class, claimed rank, tested rank
-## once tested, condition, past quests in words, and the player's own notes,
-## with a chat beside it. Talk is free; a rank test is stamped and paid from
-## the desk budget.
+## The adventurer file: their likeness, name, the class and rank on file
+## (with what they claimed), tested rank once tested, condition, pay earned,
+## past quests in words, and the player's own notes, which start with what
+## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
+## stamped and paid from the desk budget.
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
@@ -18,7 +19,7 @@ var chat: ConversationView
 var _talk: Button
 var _notes: TextEdit
 var _error: Label
-var _month_over: bool = false
+var _campaign_over: bool = false
 
 
 func _init() -> void:
@@ -28,7 +29,7 @@ func _init() -> void:
 func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	UiKit.clear(body)
 	adventurer_id = str(adventurer["id"])
-	_month_over = view["month_over"]
+	_campaign_over = view["campaign_over"]
 	add_heading("Adventurer file")
 
 	var columns := UiKit.hbox(22)
@@ -46,8 +47,14 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	top.add_child(sheet_column)
 	var name_label := UiKit.title(str(adventurer["name"]), UiKit.INK, 22)
 	sheet_column.add_child(name_label)
-	sheet_column.add_child(UiKit.label("Class: %s" % adventurer["class"], UiKit.INK))
-	sheet_column.add_child(UiKit.label("Claimed rank: %s" % adventurer["claimed_rank"], UiKit.INK))
+	var class_text := "Class on file: %s" % adventurer["class"]
+	if adventurer["claimed_class"] != adventurer["class"]:
+		class_text += " (says %s)" % adventurer["claimed_class"]
+	sheet_column.add_child(UiKit.label(class_text, UiKit.INK))
+	var rank_text := "Claimed rank: %s" % adventurer["claimed_rank"]
+	if not str(adventurer["rank_on_file"]).is_empty() and adventurer["rank_on_file"] != adventurer["claimed_rank"]:
+		rank_text = "Rank on file: %s (claimed %s)" % [adventurer["rank_on_file"], adventurer["claimed_rank"]]
+	sheet_column.add_child(UiKit.label(rank_text, UiKit.INK))
 	if adventurer.has("tested_rank"):
 		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
 		tested.add_theme_font_override("font", UiKit.bold_font())
@@ -60,6 +67,14 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		condition_text += ", back and waiting for a debrief"
 	sheet_column.add_child(UiKit.wrapped(condition_text,
 		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
+	var signed := int(adventurer["signed_day"])
+	var facts := "%s, aged %d" % [adventurer["people"], adventurer["age"]] if int(adventurer["age"]) > 0 else ""
+	if signed > 0:
+		facts += ("  ·  " if not facts.is_empty() else "") + "signed on day %d" % signed
+	facts += ("  ·  " if not facts.is_empty() else "") + "earned %d copper" % adventurer["earned"]
+	sheet_column.add_child(UiKit.wrapped(facts, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	if not str(adventurer["description"]).is_empty():
+		sheet_column.add_child(UiKit.wrapped(str(adventurer["description"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 
 	sheet_column.add_child(UiKit.rule())
 	var past := UiKit.label("Past quests", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
@@ -94,7 +109,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	right.add_child(chat)
 	_talk = UiKit.button("Talk", "Talk")
 	_talk.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_talk.disabled = _month_over
+	_talk.disabled = _campaign_over
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
@@ -104,7 +119,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var cost := int(view["rank_test_cost"])
 	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
 	test.disabled = adventurer.has("tested_rank") or int(view["slots_left"]) <= 0 \
-		or int(view["desk_budget"]) < cost or view["month_over"]
+		or int(view["desk_budget"]) < cost or view["campaign_over"]
 	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)
@@ -142,7 +157,7 @@ func show_chat(view: Dictionary) -> void:
 	chat.show_conversation(view)
 	_talk.text = "Talk again" if view["ended"] else "Talk"
 	_talk.visible = view["ended"]
-	_talk.disabled = _month_over
+	_talk.disabled = _campaign_over
 
 
 func show_error(text: String) -> void:

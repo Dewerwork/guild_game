@@ -37,7 +37,7 @@ func _init() -> void:
 func show_view(view: Dictionary) -> void:
 	UiKit.clear(_list)
 	_rows.clear()
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var parties: Array = view["tracking"]
 	if parties.is_empty():
 		var none := UiKit.wrapped("No parties are away.", UiKit.INK_FAINT)

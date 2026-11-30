@@ -68,3 +68,42 @@ func test_each_covered_tag_counts_once_however_many_members_cover_it() -> void:
 	var members: Array[Dictionary] = [_member("Cleric", "D"), _member("Paladin", "D")]
 	var result := Fit.breakdown(members, _quest("D", 2, ["undead"], []), data)
 	assert_eq(result["coverage"], 5.0)
+
+
+func _skilled(skills: Dictionary, rank: String, extra: Dictionary = {}) -> Dictionary:
+	var out := {"skills": skills, "rank": data.rank_value(rank), "hurt": false}
+	out.merge(extra, true)
+	return out
+
+
+func test_skills_cover_a_tag_from_a_rating_of_1() -> void:
+	var members: Array[Dictionary] = [_skilled({"undead": 1, "beasts": 0}, "D")]
+	var result := Fit.breakdown(members, _quest("D", 1, ["undead", "beasts"], []), data)
+	assert_eq(result["coverage"], 5.0 - 10.0, "undead covered, beasts not")
+
+
+func test_a_skilled_member_adds_a_little_for_each_point_above_1() -> void:
+	var tuned := H.content_data({"fit.per_extra_skill_point": 3})
+	var members: Array[Dictionary] = [_skilled({"undead": 3}, "D"), _skilled({"undead": 1}, "D")]
+	var result := Fit.breakdown(members, _quest("D", 2, ["undead"], []), tuned)
+	assert_eq(result["coverage"], 5.0 + 2 * 3.0, "the best rating in the party counts")
+
+
+func test_a_member_filed_in_the_wrong_class_costs_fit() -> void:
+	var tuned := H.content_data({"fit.per_misfiled_member": -5})
+	var members: Array[Dictionary] = [_skilled({"heavy_combat": 2}, "D", {"misfiled": true}), _skilled({}, "D")]
+	var result := Fit.breakdown(members, _quest("D", 2, [], []), tuned)
+	assert_eq(result["misfiled"], -5.0)
+	assert_eq(result["fit"], 60)
+
+
+func test_the_starting_roster_plays_exactly_as_before() -> void:
+	# A starting adventurer's skills come from their class: 1 in each of its tags.
+	for def: Dictionary in data.adventurers:
+		if int(def["arrives_day"]) > 0:
+			continue
+		var adventurer := Adventurer.from_def(def, data)
+		for tag: String in data.tags:
+			assert_eq(adventurer.skill(tag), 1 if data.class_covers(adventurer.class_best, tag) else 0,
+				"%s %s" % [adventurer.id, tag])
+		assert_false(adventurer.is_misfiled())

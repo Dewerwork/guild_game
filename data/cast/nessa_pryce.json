@@ -1,0 +1,134 @@
+{
+  "id": "nessa_pryce",
+  "name": "Nessa Pryce",
+  "people": "Human",
+  "age": 29,
+  "class_claimed": "Warlock",
+  "class_best": "Warlock",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "potential": "B",
+  "growth": "steady",
+  "loyalty": 50,
+  "morale": 45,
+  "arrives_day": 21,
+  "about": {
+    "tagline": "A warlock with silver eyes who has spent six years being feared for the work that saved her village, and would like, just once, to be judged by it.",
+    "description": "Thin and pale, in a grey hooded cloak she keeps up indoors. Her eyes are flat silver, with no colour around them, and they do not catch the lamplight the way eyes should. She sits with her back to a wall, speaks quietly, and waits to see how you will take her before she decides how to take you.",
+    "history": "Nessa grew up in Cray's Fen, a marsh village a day east of Thornwick, where her mother laid out the village dead. When the fever came and the dead would not stay buried, she made a pact with something old in the fen to put them down. It worked. Her eyes went silver, and the village asked her to leave. She has worked alone ever since.",
+    "motivation": "She needs work, and a guild's name on her, so that a sexton will open the gate to her without first sending for the priest.",
+    "personality": "Quiet, dry, watchful, and braver than she looks. She expects to be feared and gets in first by mentioning it. She is kind to animals and children, who are mostly frightened of her, and blunt with everyone else."
+  },
+  "temperament": {"courage": 70, "honesty": 75, "ambition": 55, "discipline": 60, "empathy": 60, "sociability": 30},
+  "skills": {"arcane": 2, "undead": 2},
+  "talents": ["grave_sense", "stared_at"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 35},
+    "dexterity": {"score": 12, "growth": 45},
+    "constitution": {"score": 12, "growth": 45},
+    "intelligence": {"score": 13, "growth": 50},
+    "wisdom": {"score": 11, "growth": 40},
+    "charisma": {"score": 16, "growth": 60}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 1, "medicine": 1,
+    "perception": 2, "persuasion": 1, "stealth": 2, "lore": 3, "deception": 1
+  },
+  "milestones": {
+    "C": "Undead rises to 3. She starts taking her hood down in the hall.",
+    "B": "Arcane rises to 3. Gains the talent Lantern Eyes: her party sees in the dark, and night work costs it nothing."
+  },
+  "inventory": [
+    {"item": "Grey hooded cloak", "type": "Clothing", "effect": "She keeps the hood up indoors", "value": 12},
+    {"item": "Bone-handled knife", "type": "Weapon, basic", "effect": "None", "value": 8},
+    {"item": "Her mother's laying-out kit", "type": "Tools", "effect": "Thread, salt, and pennies for the eyes", "value": 5},
+    {"item": "Fen-iron ring", "type": "Focus", "effect": "The token of her pact. It is always cold.", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 40}
+  ],
+  "greetings": [
+    "Clerk. Don't mind the eyes. Everyone does.",
+    "Morning. Anything with graves in it?",
+    "I'm at the back table, if you need me. I usually am."
+  ],
+  "goodbyes": [
+    "I'll be out of everyone's way.",
+    "Call me for the dead ones. Nobody else will want them.",
+    "Goodnight. Lock the churchyard gate, if you pass it."
+  ],
+  "hints": [
+    "The fever dead at Cray's Fen rose on the third night. I put down eleven of them before dawn. My eyes were brown before that.",
+    "There's a barrow on Hollin Moor that whispers if you sleep near it. I sat up three nights and talked it quiet. It's still quiet, as far as I know.",
+    "A chandler once paid me to lay his wife's ghost. She only wanted him to stop selling short weight. I told him so. He paid me anyway."
+  ],
+  "voice": {
+    "keeping": ["Well enough. Thank you for asking. People don't, much.", "Fine. Quiet, which suits me."],
+    "keeping_low": ["Tired. The cold gets in some nights.", "I'm fine. I'm used to sitting alone."],
+    "hurt": ["It'll knit. The cold helps, oddly."],
+    "ask_work": ["Give me the ones with graves in them. Nobody else wants those."],
+    "refused": ["Of course. I'll be at the back table."],
+    "success": ["They're at rest. That's the job. You don't need to thank me."],
+    "failure": ["I should have felt it sooner. I usually do."]
+  },
+  "sign_up": {
+    "patience": 5,
+    "pitch": [
+      "Nessa Pryce. I'd like to sign on. I'm a warlock, and yes, that's what the eyes are. I'd put myself at D. I've been laying the dead to rest around the fens for six years, on my own."
+    ],
+    "experience": [
+      "Six years of churchyards and barrows round Cray's Fen. Mostly the restless dead, the ones that won't stay down. I've never lost a client. I've lost a good deal of sleep."
+    ],
+    "motivation": [
+      "Nobody hires a warlock on her own word. They'll hire a guild. And my savings are down to the last string."
+    ],
+    "limits": [
+      "Nothing. I'd rather not be sent where I'll frighten children, if there's a choice. But I'll go."
+    ],
+    "react_class_same": ["Warlock. At least nobody can say the file lies."],
+    "react_class_other": ["That's not what I am. But I suppose it's kinder on paper."],
+    "react_rank_same": ["D. That's fair."],
+    "react_rank_above": ["Higher? You're the first person in years to think better of me than I said."],
+    "react_rank_below": ["Lower. Is that the work, or is it the eyes?"],
+    "explained": ["All right. That's an answer, at least. Most people don't give one."],
+    "signed": ["Thank you. I'll take the back table."],
+    "leave": ["I didn't think I'd be kept long. I'll go."],
+    "turned_away": ["I know. It's the eyes. It's always the eyes."]
+  },
+  "reactions": {
+    "signed": {"loyalty": 8},
+    "rating_explained": {"loyalty": 5},
+    "refused_with_reason": {"loyalty": 4},
+    "refused_no_reason": {"loyalty": -8, "morale": -6},
+    "party_member_badly_hurt": {"loyalty": -5},
+    "first_completed_quest": {"morale": 12, "once": true},
+    "paid": {"morale": 3},
+    "paired_with:ivo_kesh": {"morale": 2},
+    "party_member_hurt": {"morale": -8},
+    "rated_below_claim": {"morale": -6}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "ivo_kesh": 4, "bram_oxley": 3, "corvin_ashby": 2, "edda_quill": 2, "hal_dray": 1, "linna_kesh": 1,
+    "tamsin_ferrow": 0, "hob_garrity": 0, "dunmore_pike": -3, "maren_voss": -4, "isaura_vell": -4
+  },
+  "relationships": {
+    "ivo_kesh": "The only one who treated her like anyone else from the first day. He jokes about her eyes, and somehow that helps.",
+    "bram_oxley": "Gentle with her the way he is with frightened animals. She pretends not to notice.",
+    "maren_voss": "A paladin, and Maren cannot hide what she thinks of pacts. They are polite to each other, which is worse.",
+    "isaura_vell": "Isaura lectures her on the impurity of borrowed power. Nessa has stopped answering."
+  },
+  "preferences": {
+    "seeks": "Anything with the undead tag. It is the work she knows, and nobody fights her for it.",
+    "avoids": "Negotiation, and crowded villages where people will stare.",
+    "dreads": "Nothing on a slip. She dreads being turned down with no reason, because she always assumes the reason is her eyes."
+  },
+  "dream": "To be trusted for what she does, not feared for what she is.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 21 she sits down expecting to be turned away. The first thing she asks is whether you want her to take her hood down."},
+    {"id": "back_table", "title": "The back table", "text": "For her first weeks she sits alone. In a later phase, each quest she finishes with someone eases their wariness, and her chemistry with them rises."},
+    {"id": "quiet_word", "title": "A quiet word", "when": {"completed_quests_at_least": 5}, "text": "After her fifth completed quest she tells you what the pact cost, if you have been fair to her."},
+    {"id": "the_call", "title": "The call", "text": "One night the Lady under the Fen calls in the debt. Nessa asks for leave without saying why. What you give her, and what you ask, is a scene."},
+    {"id": "trusted", "title": "Trusted", "when": {"loyalty_at_least": 80}, "text": "With loyalty of 80 or more she takes her hood down in the hall for good."}
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "id": "bram_oxley",
+  "name": "Bram Oxley",
+  "people": "Half-orc",
+  "age": 22,
+  "class_claimed": "Barbarian",
+  "class_best": "Druid",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 65,
+  "morale": 60,
+  "arrives_day": 11,
+  "about": {
+    "tagline": "A shepherd everyone has always called a brute, who signs up as one because nobody ever told him he could be anything else.",
+    "description": "Head and shoulders above anyone in the hall, with a broken nose, tusks he tries to hide when he smiles, and a sheepskin coat that smells of the hills. He ducks under doorways and sits on the floor rather than break a chair. Birds land near him. He pretends not to notice.",
+    "history": "Raised by his mother, a weaver in Brindle, and taken on at fifteen by old Tobiah Marle as a shepherd's boy on the Brindle tops. He kept the flock for seven years and turned wolves from the fold without striking them. When Tobiah died the flock was sold, and Bram walked to Thornwick with nothing to keep.",
+    "motivation": "He needs somewhere to belong and a wage to live on. Somewhere under that is the hope of a flock of his own.",
+    "personality": "Gentle, slow to speak, and very honest. He apologises for his size, thinks before he answers, and would rather carry something than talk about it."
+  },
+  "temperament": {"courage": 50, "honesty": 90, "ambition": 20, "discipline": 60, "empathy": 95, "sociability": 40},
+  "skills": {"beasts": 2, "wilderness": 2, "heavy_combat": 1},
+  "talents": ["beast_speaker", "broad_back"],
+  "attributes": {
+    "strength": {"score": 17, "growth": 60},
+    "dexterity": {"score": 10, "growth": 35},
+    "constitution": {"score": 16, "growth": 55},
+    "intelligence": {"score": 9, "growth": 30},
+    "wisdom": {"score": 14, "growth": 55},
+    "charisma": {"score": 9, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 3, "locks_and_devices": 0, "survival": 3, "medicine": 2,
+    "perception": 2, "persuasion": 0, "stealth": 1, "lore": 1, "deception": 0
+  },
+  "milestones": {
+    "D": "Beasts rises to 3. When someone asks what he is, he starts to say Druid.",
+    "C": "Wilderness rises to 3. Gains the talent Calm the Herd: once per quest, a fight with beasts becomes a stand-off, and nobody is hurt by it."
+  },
+  "inventory": [
+    {"item": "Shepherd's crook", "type": "Weapon, plain", "effect": "None. He fights with it, gently.", "value": 3},
+    {"item": "Borrowed great axe", "type": "Weapon, heavy", "effect": "Takes 3 off his fit. The guild armoury lent it because he looks like an axe man. He hates it.", "value": 20, "fit": -3},
+    {"item": "Sheepskin coat", "type": "Armour, basic", "effect": "None", "value": 12},
+    {"item": "Bag of salt and herbs", "type": "Supplies", "effect": "None. He uses it to settle frightened animals.", "value": 4},
+    {"item": "Carved wooden ewe", "type": "Keepsake", "effect": "Carved from the gatepost of Tobiah's fold", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 6}
+  ],
+  "greetings": [
+    "Morning. I'll stand, if that's all right. The chairs here are small.",
+    "Morning, clerk. Anything need lifting?",
+    "Hello. There's a sparrow nesting over the door. I've told it it's fine."
+  ],
+  "goodbyes": [
+    "I'll be in the yard, if you need me.",
+    "Thank you. I'll go and see to the horses.",
+    "Right. Mind the sparrow on your way out."
+  ],
+  "hints": [
+    "A wolf came at the fold one winter. I stood in front of it and talked to it until it went home. I don't know what I said.",
+    "I carried a ewe with a broken leg four miles down the Brindle in the snow. She lived. So did I.",
+    "I found the Hennet boy when he was lost on the tops. The crows showed me where. People don't believe that bit."
+  ],
+  "voice": {
+    "keeping": ["Well. Thank you for asking.", "Fine. The horses in the yard like me."],
+    "keeping_low": ["I'm all right. Just quiet.", "I miss the hills, some days."],
+    "hurt": ["It's nothing. I heal quick. Always have."],
+    "ask_work": ["Is there anything with animals in it? I'd be good at that."],
+    "refused": ["All right. Thank you for saying."],
+    "success": ["Nobody had to get hurt. That's the best kind."],
+    "failure": ["I should have done more. I didn't want to hurt it."]
+  },
+  "sign_up": {
+    "patience": 10,
+    "pitch": [
+      "Bram Oxley, from the Brindle hills. I'd like to sign on, please. Barbarian, people always say, so put Barbarian. And rank F. I've not done this kind of work before."
+    ],
+    "experience": [
+      "I kept sheep on the Brindle tops for seven years. Wolves came most winters. I turned them, mostly without hurting them. Animals listen to me, if I'm quiet."
+    ],
+    "motivation": [
+      "The old man I worked for died, and the flock was sold. I've nothing to keep now. The carter said the guild would take a big lad like me."
+    ],
+    "limits": [
+      "I don't like hurting things. I will, if there's no other way. But I'd sooner not."
+    ],
+    "react_class_same": ["Barbarian. Yes. That's what everyone says."],
+    "react_class_other": ["Oh. Nobody's ever written me down as anything else. Thank you."],
+    "react_rank_same": ["F. That's fair."],
+    "react_rank_above": ["E? I'll not argue. I'll try to earn it."],
+    "react_rank_below": ["That's all right."],
+    "explained": ["No, I understand. Thank you for telling me."],
+    "signed": ["Thank you. I'll be in the corner, out of the way."],
+    "leave": ["I'll go. I don't want to be a bother."],
+    "turned_away": ["All right. I'll not trouble you again."]
+  },
+  "reactions": {
+    "filed_other_class": {"loyalty": 10, "morale": 5},
+    "rating_explained": {"loyalty": 4},
+    "party_member_badly_hurt": {"loyalty": -6},
+    "refused_no_reason": {"loyalty": -4},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 3},
+    "paired_with:tamsin_ferrow": {"morale": 2},
+    "dispatched_on_dread": {"morale": -6},
+    "found_dread": {"morale": -6},
+    "party_member_hurt": {"morale": -10}
+  },
+  "dreads": ["heavy_combat"],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "tamsin_ferrow": 6, "hob_garrity": 6, "edda_quill": 4, "maren_voss": 3, "nessa_pryce": 3, "corvin_ashby": 2,
+    "dunmore_pike": 2, "linna_kesh": 1, "ivo_kesh": 0, "isaura_vell": -1, "hal_dray": -2
+  },
+  "relationships": {
+    "tamsin_ferrow": "Two gentle people who carry heavy things. He likes her at once.",
+    "hob_garrity": "Hob knows the Brindle hills and talks to him about sheep, which nobody else does.",
+    "maren_voss": "Maren is the first to tell him he is no Barbarian."
+  },
+  "preferences": {
+    "seeks": "Anything with animals in it, and work outdoors in the hills.",
+    "avoids": "Fights he cannot walk away from. He will say so if asked.",
+    "dreads": "Quests with the heavy combat tag. He loses 6 morale when given one."
+  },
+  "dream": "He wants to be filed as what he is, and one day to keep a flock of his own again.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 11 he says he is a Barbarian, rank F. Your class decision is the scene."},
+    {"id": "the_axe", "title": "The axe", "text": "After his first heavy combat quest he comes back very quiet. If he is filed as a Barbarian, he asks whether the guild has other work."},
+    {"id": "the_crows", "title": "The crows", "text": "On a wilderness quest he finds the way by asking the birds. The debrief mentions it, and it is the clearest hint of what he is."},
+    {"id": "refiled", "title": "Refiled", "text": "If you file him as a Druid, he gives the borrowed axe back to the armoury and does not ask for another."},
+    {"id": "the_flock", "title": "The flock", "when": {"loyalty_at_least": 80}, "text": "With loyalty of 80 or more he asks the guild to hold back part of his pay toward a flock of his own."}
+  ]
+}

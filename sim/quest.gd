@@ -6,7 +6,10 @@ enum Status { IN_TRAY, POSTED, AWAY, COMPLETED, FAILED, EXPIRED, REJECTED, WALKE
 
 const STATUS_NAMES: Array[String] = ["At the desk", "Posted", "Away", "Completed", "Failed", "Expired", "Turned away", "Walked out"]
 
+## This run of the quest: its file id in month 1, then "<file id>-m<month>".
 var id: String = ""
+## The quest's id in quests.json.
+var def_id: String = ""
 var title: String = ""
 var client_text: String = ""
 var claimed_rank: int = 0
@@ -27,6 +30,8 @@ var status: Status = Status.IN_TRAY
 var player_rating: int = 0
 ## True once a debrief has revealed the true rank and hidden hazards.
 var debriefed: bool = false
+## The day of the last debrief, or 0.
+var debriefed_day: int = 0
 var attempts: int = 0
 
 # --- The client ---------------------------------------------------------------
@@ -68,9 +73,15 @@ var belief_difficulty: String = ""
 var belief_party: int = 0
 
 
-static func from_def(def: Dictionary, data: GameData, day: int) -> Quest:
+## The id of a quest's run in a given month. A quest can come in once a month.
+static func instance_id(file_id: String, month: int) -> String:
+	return file_id if month <= 1 else "%s-m%d" % [file_id, month]
+
+
+static func from_def(def: Dictionary, data: GameData, day: int, run_id: String = "") -> Quest:
 	var quest := Quest.new()
-	quest.id = str(def["id"])
+	quest.def_id = str(def["id"])
+	quest.id = run_id if not run_id.is_empty() else quest.def_id
 	quest.title = str(def["title"])
 	quest.client_text = str(def["client_text"])
 	quest.claimed_rank = data.rank_value(str(def["claimed_rank"]))
@@ -116,10 +127,12 @@ func status_name() -> String:
 func snapshot() -> Dictionary:
 	return {
 		"id": id,
+		"def_id": def_id,
 		"status": status,
 		"arrived_day": arrived_day,
 		"player_rating": player_rating,
 		"debriefed": debriefed,
+		"debriefed_day": debriefed_day,
 		"attempts": attempts,
 		"form_open": form_open,
 		"recommended_party_size": recommended_party_size,

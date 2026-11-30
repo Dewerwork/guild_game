@@ -18,11 +18,8 @@
       "say": [{"speaker": "adventurer", "one_of": [
         {"when": [{"condition": "badly_hurt"}], "text": "@badly_hurt_lines"},
         {"when": [{"condition": "hurt"}], "text": "@hurt_lines"},
-        {"text": [
-          "Fit as a fiddle. Ready when you are.",
-          "Never better. Bored, mostly.",
-          "Well enough. Better with a job to do."
-        ]}
+        {"when": [{"morale_band": "low"}], "text": "@keeping_low_lines"},
+        {"text": "@keeping_lines"}
       ]}]
     },
     "story": {

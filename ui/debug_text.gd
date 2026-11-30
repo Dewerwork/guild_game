@@ -6,9 +6,10 @@ static func fit_line(fit: Dictionary) -> String:
 	if fit.is_empty():
 		return ""
 	# Adding 0.0 turns -0.0 (from 0 times a negative adjustment) into a plain 0.
-	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f)" % [
+	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f)" % [
 		fit["fit"], float(fit["raw"]) + 0.0, float(fit["rank_gap"]) + 0.0, float(fit["coverage"]) + 0.0,
-		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0]
+		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0,
+		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0]
 
 
 ## A waiting client's hidden temper, purse and beliefs.
@@ -30,13 +31,24 @@ static func overlay_text(debug: Dictionary) -> String:
 		var state := str(adventurer["place"])
 		if not adventurer["alive"]:
 			state = "dead"
-		elif not adventurer["on_roster"]:
+		elif not adventurer["on_roster"] and state != "applying" and state != "left":
 			state += ", off the roster"
+		if int(adventurer["patience"]) >= 0:
+			state += ", patience %d" % adventurer["patience"]
 		var condition := str(adventurer["condition"])
 		if int(adventurer["heal_days_left"]) > 0:
 			condition += " (%d to heal)" % adventurer["heal_days_left"]
 		lines.append("%s: true %s, claims %s, %s, %s" % [
 			adventurer["name"], adventurer["true_rank"], adventurer["claimed_rank"], condition, state])
+		var skill_words := PackedStringArray()
+		for tag: String in adventurer["skills"]:
+			skill_words.append("%s %d" % [tag, adventurer["skills"][tag]])
+		var spirits := "    best %s%s, loyalty %d, morale %d, earned %d, skills: %s" % [
+			adventurer["class_best"], " (filed %s)" % adventurer["class"] if adventurer["class"] != adventurer["class_best"] else "",
+			adventurer["loyalty"], adventurer["morale"], adventurer["earned"], ", ".join(skill_words)]
+		for fund: String in adventurer["funds"]:
+			spirits += ", %s %d" % [fund, adventurer["funds"][fund]]
+		lines.append(spirits)
 
 	lines.append("")
 	lines.append("PARTIES")

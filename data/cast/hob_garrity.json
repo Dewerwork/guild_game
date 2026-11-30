@@ -1,0 +1,131 @@
+{
+  "id": "hob_garrity",
+  "name": "Hob Garrity",
+  "people": "Human",
+  "age": 61,
+  "class_claimed": "Ranger",
+  "class_best": "Ranger",
+  "claimed_rank": "D",
+  "true_rank": "C",
+  "potential": "C",
+  "growth": "slow",
+  "loyalty": 70,
+  "morale": 55,
+  "arrives_day": 6,
+  "about": {
+    "tagline": "An old border sergeant who signs up because he cannot sit still, and finds his old corporal's granddaughter at the next table.",
+    "description": "Lean and weathered, with a short grey beard and a bow older than most of the hall. He takes the stairs carefully. He talks little, listens a great deal, and laughs quietly at things nobody else has noticed.",
+    "history": "Thirty-six years in the border militia, the last seventeen as a sergeant at Harrow Fort on the northern march. His first corporal was Aldric Ferrow. When the fort was given up, the militia was stood down and Hob was sent home with a pension that does not stretch.",
+    "motivation": "His pension does not see him through the winter. More than that, he cannot sit still, and he would rather be useful at the guild than useless in a back room.",
+    "personality": "Quiet, patient, modest, and dry. He speaks in short sentences, understates everything, and never claims credit. He notices weather, tracks, and anyone who is struggling."
+  },
+  "temperament": {"courage": 60, "honesty": 85, "ambition": 15, "discipline": 85, "empathy": 75, "sociability": 50},
+  "skills": {"wilderness": 3, "beasts": 2, "flying": 1},
+  "talents": ["old_campaigner", "steady_bow"],
+  "attributes": {
+    "strength": {"score": 11, "growth": 10},
+    "dexterity": {"score": 14, "growth": 15},
+    "constitution": {"score": 11, "growth": 10},
+    "intelligence": {"score": 12, "growth": 20},
+    "wisdom": {"score": 16, "growth": 25},
+    "charisma": {"score": 11, "growth": 15}
+  },
+  "field_skills": {
+    "athletics": 1, "animal_handling": 3, "locks_and_devices": 1, "survival": 3, "medicine": 2,
+    "perception": 3, "persuasion": 1, "stealth": 2, "lore": 2, "deception": 0
+  },
+  "milestones": {},
+  "inventory": [
+    {"item": "Militia longbow", "type": "Weapon, good", "effect": "None", "value": 40},
+    {"item": "Quiver of his own arrows", "type": "Ammunition", "effect": "None", "value": 8},
+    {"item": "Sergeant's leather coat", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Knee wraps", "type": "Clothing", "effect": "None", "value": 2},
+    {"item": "Bundle of Aldric's letters", "type": "Keepsake", "effect": "He has not read them since the last one came", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 30}
+  ],
+  "greetings": [
+    "Morning. Rain by noon.",
+    "Morning. Board looks thin. Wind's from the north, too.",
+    "Hob Garrity. Still here, still breathing."
+  ],
+  "goodbyes": [
+    "I'll be in the corner, if you want me.",
+    "Off for some tea.",
+    "Mind the step on your way out. It's loose."
+  ],
+  "hints": [
+    "We held the north gate at Harrow Fort one night in a snowstorm. My corporal took a spear in the leg and still wouldn't sit down. I carried him to the surgeon myself.",
+    "I tracked a wyvern for six days along the march once. Never shot it. Followed it far enough to know it wasn't coming back, and that was the job.",
+    "Gamekeeping is quiet work. Poachers, mostly. Once a bear that had learned how to open gates."
+  ],
+  "voice": {
+    "keeping": ["Well enough. Knees are grumbling, but they always are.", "Fine. Weather's turning."],
+    "keeping_low": ["Tired. Old men get tired.", "I've had better weeks."],
+    "hurt": ["Old men bruise. Nothing more to it."],
+    "ask_work": ["Anything outdoors. Not too many stairs."],
+    "refused": ["Fair enough. Plenty of tea in the pot."],
+    "success": ["Went well. The young ones did the hard part."],
+    "failure": ["Should have read the ground better. That's on me."]
+  },
+  "sign_up": {
+    "patience": 8,
+    "pitch": [
+      "Hob Garrity. Ranger, if you need a word for it. Put me down as a D. I'm sixty-one, and I won't pretend I'm quicker than I am."
+    ],
+    "experience": [
+      "Thirty-six years in the border militia, the last seventeen as a sergeant at Harrow Fort. Tracking, scouting, holding a gate when it came to it. Gamekeeping since. Nothing you'd write a song about."
+    ],
+    "motivation": [
+      "My pension doesn't see me through the winter. And I can't sit in my cousin's back room much longer without going soft."
+    ],
+    "limits": [
+      "Not too many stairs, if you can help it. Otherwise, no."
+    ],
+    "react_class_same": ["Ranger. That'll do."],
+    "react_class_other": ["If you like. I'll still be shooting a bow."],
+    "react_rank_same": ["D. That's fair, for an old man."],
+    "react_rank_above": ["You're kind. I'll try to earn it."],
+    "react_rank_below": ["Fair enough. I'm not as quick as I was."],
+    "explained": ["No need to explain. You're right to be careful."],
+    "signed": ["Thank you. I'll find a corner."],
+    "leave": ["I'll come back another time, maybe. Good day."],
+    "turned_away": ["Fair enough. Too old, I expect. Good day."]
+  },
+  "reactions": {
+    "rated_above_claim": {"loyalty": 4},
+    "paired_with:tamsin_ferrow": {"loyalty": 3},
+    "rating_explained": {"loyalty": 3},
+    "refused_with_reason": {"loyalty": 3},
+    "party_member_badly_hurt": {"loyalty": -6},
+    "first_completed_quest": {"morale": 5, "once": true},
+    "paid": {"morale": 2},
+    "refused_no_reason": {"morale": -3},
+    "hurt": {"morale": -5},
+    "party_member_hurt": {"morale": -6}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "tamsin_ferrow": 10, "maren_voss": 4, "corvin_ashby": -2, "hal_dray": 0, "bram_oxley": 6, "edda_quill": 3,
+    "linna_kesh": 2, "ivo_kesh": 2, "nessa_pryce": 0, "dunmore_pike": 7, "isaura_vell": -3
+  },
+  "relationships": {
+    "tamsin_ferrow": "His old corporal's granddaughter. He treats her like his own and quietly looks out for her.",
+    "dunmore_pike": "Another old soldier. They talk drill and weather for hours.",
+    "bram_oxley": "A gentle lad who is good with animals. Hob likes him without saying so."
+  },
+  "preferences": {
+    "seeks": "Wilderness work, tracking, beasts, and anything outdoors.",
+    "avoids": "Towers, deep cellars, and anything with a lot of stairs.",
+    "dreads": "Nothing on the slip. Long trips cost him more than he says."
+  },
+  "dream": "He wants to see Harrow Fort once more, and stand on the north gate where he and Aldric held it.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 6 he puts himself down as a D. Whether you see the C underneath is up to you."},
+    {"id": "the_sword", "title": "The sword", "text": "He recognises Aldric's sword on Tamsin's hip. He says nothing until she has trusted him with something."},
+    {"id": "the_north_gate", "title": "The north gate", "text": "Once Tamsin trusts him, he tells her how her grandfather got his limp. Both of them come away the better for it."},
+    {"id": "his_knees", "title": "His knees", "text": "After a long trip he can barely manage the stairs. Whether he admits it is a scene."},
+    {"id": "harrow_fort", "title": "Harrow Fort", "text": "If a quest ever goes north to the old border, he asks to go. It is the last thing he wants."}
+  ]
+}
