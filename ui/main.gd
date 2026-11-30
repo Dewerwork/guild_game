@@ -144,6 +144,7 @@ func _build() -> void:
 	intake.see_applicant_requested.connect(_on_see_applicant)
 	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
 	intake.answer_request_requested.connect(_on_answer_request)
+	intake.hear_story_requested.connect(_on_answer_request)
 	papers.add_child(intake)
 
 	tracking = TrackingPanel.new()
@@ -459,18 +460,21 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
-			# A request for work comes first; otherwise pick up a chat left open.
-			var request := sim.conversation_view(Simulation.request_key(adventurer_id))
-			if not request.is_empty() and not request["ended"]:
-				file_dialog.show_chat(request)
-				return
+			# A word about their story comes first, then a request for work;
+			# otherwise pick up a chat left open.
+			for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
+				var waiting := sim.conversation_view(key)
+				if not waiting.is_empty() and not waiting["ended"]:
+					file_dialog.show_chat(waiting)
+					return
 			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
 			if not chat.is_empty() and not chat["ended"]:
 				file_dialog.show_chat(chat)
 			return
 
 
-## Opens the file of someone asking for work, with their request in the chat.
+## Opens the file of someone at the desk asking for work or wanting a word,
+## with what they want in the chat.
 func _on_answer_request(adventurer_id: String) -> void:
 	_on_open_file(adventurer_id)
 
@@ -487,7 +491,7 @@ func _on_talk(adventurer_id: String) -> void:
 func _on_choose(key: String, choice_id: String) -> void:
 	var result := sim.choose(key, choice_id)
 	var shown := sim.conversation_view(key)
-	if key.begins_with("adventurer:") or key.begins_with("request:"):
+	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
 		file_dialog.show_chat(shown)
 		if not result["ok"]:
 			file_dialog.show_error(str(result["error"]))

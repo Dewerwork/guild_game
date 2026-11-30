@@ -123,6 +123,31 @@ var voice_overrides: Dictionary = {}
 ## Their own copy of their inventory: each item's sheet entry plus "fixed": bool.
 var kit: Array[Dictionary] = []
 
+# --- Their story ------------------------------------------------------------------
+## Ids of the story beats that have happened to them.
+var fired_beats: Array[String] = []
+## Flags their story has set, such as "solo_only".
+var story_flags: Array[String] = []
+## Completed quests, all told.
+var completed_quests: int = 0
+## What their last debrief was like, for story beats that follow one:
+## {"day", "tags", "hidden", "completed", "self_hurt", "others_hurt", "badly_hurt", "partners"}.
+var last_debrief: Dictionary = {}
+## The day they are back from rest or leave, or 0. In town, but not free to go out.
+var resting_until: int = 0
+## True while resting. Kept up to date each morning.
+var resting: bool = false
+## Other id -> points their story has added to how they feel about that person.
+var chemistry_bonus: Dictionary = {}
+## A fund their story has given them, or closed: replaces the sheet's.
+var fund_override: Dictionary = {}
+## The share of their pay sent toward their fund, if their story changed it, or -1.
+var sends_home_override: int = -1
+## The beat waiting at the desk for an answer: which branch it took, and the choice picked.
+var story_beat: String = ""
+var story_branch: int = -1
+var story_pick: int = -1
+
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	var adventurer := Adventurer.new()
@@ -174,7 +199,7 @@ func is_in_town() -> bool:
 
 ## Free to join a party: in town, debriefed, and not badly hurt.
 func is_available() -> bool:
-	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT
+	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
 
 
 ## Waiting at the front desk to be signed.
@@ -258,8 +283,15 @@ func sign_up_lines(key: String) -> Array:
 
 ## The fund their pay goes toward, such as {"id": "mill_fund", ...}, or {}.
 func fund_def() -> Dictionary:
+	if not fund_override.is_empty():
+		return {} if fund_override.get("closed", false) else fund_override
 	var fund: Variant = sheet.get("fund", {})
 	return fund if fund is Dictionary else {}
+
+
+## The share of their pay, in percent, that goes toward their fund.
+func sends_home_percent() -> int:
+	return sends_home_override if sends_home_override >= 0 else int(sheet.get("sends_home_percent", 100))
 
 
 ## Applies a new injury. A new injury restarts the healing count, and a
@@ -324,4 +356,12 @@ func snapshot() -> Dictionary:
 		"skills": skills.duplicate(),
 		"dreads": dreads.duplicate(),
 		"kit": kit.duplicate(true),
+		"fired_beats": fired_beats.duplicate(),
+		"story_flags": story_flags.duplicate(),
+		"completed_quests": completed_quests,
+		"resting_until": resting_until,
+		"chemistry_bonus": chemistry_bonus.duplicate(),
+		"fund_override": fund_override.duplicate(),
+		"sends_home_override": sends_home_override,
+		"story_beat": story_beat,
 	}

@@ -266,5 +266,8 @@
   "field_skills": {
     "expert_at": 99,
     "relief_percent": 50
+  },
+  "stories": {
+    "max_per_day": 0
   }
 }

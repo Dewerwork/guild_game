@@ -11,6 +11,7 @@ const DIALOG_FILES := {
 	"adventurer_talk": "res://data/dialog/adventurer_talk.json",
 	"sign_up": "res://data/dialog/sign_up.json",
 	"work_request": "res://data/dialog/work_request.json",
+	"story": "res://data/dialog/story.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -18,8 +19,7 @@ const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
 const TEMPERAMENT: Array[String] = ["courage", "honesty", "ambition", "discipline", "empathy", "sociability"]
 ## The lines every applicant needs for the sign-up desk.
 const SIGN_UP_LINES: Array[String] = ["pitch", "experience", "motivation", "limits"]
-## The thresholds a story beat may wait for, in its "when". Phase 4 reads them.
-const ARC_CONDITIONS: Array[String] = ["fund_at_least", "completed_quests_at_least", "loyalty_at_least"]
+
 
 ## Rank letters from weakest to strongest. A rank's number is its position + 1.
 var ranks: Array[String] = []
@@ -183,6 +183,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return SignUp.SPEC
 		"work_request":
 			return WorkRequest.SPEC
+		"story":
+			return Story.SPEC
 	return {}
 
 
@@ -424,15 +426,7 @@ func _validate_adventurers() -> Array[String]:
 		if penalty != null and (not penalty is Dictionary or not (penalty as Dictionary).has("from_distance")
 				or not ["", "hurt"].has(str((penalty as Dictionary).get("comes_back", "")))):
 			problems.append("Cast member %s has a trip_penalty without from_distance, or an unknown comes_back." % label)
-		for beat: Variant in adventurer.get("arc", []):
-			if not beat is Dictionary or str((beat as Dictionary).get("id", "")).is_empty():
-				problems.append("Cast member %s has a story beat with no id." % label)
-				continue
-			var when: Variant = (beat as Dictionary).get("when", {})
-			if when is Dictionary:
-				for condition: Variant in when:
-					if not ARC_CONDITIONS.has(str(condition)):
-						problems.append("Cast member %s's story beat %s waits for unknown %s." % [label, beat["id"], condition])
+		problems.append_array(Story.validate(label, adventurer, self, ids))
 		# Their own words are said as written: a {placeholder} would not be filled in.
 		for section: String in ["sign_up", "voice"]:
 			var block: Variant = adventurer.get(section, {})

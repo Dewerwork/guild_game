@@ -126,10 +126,186 @@
   },
   "dream": "He wants to be filed as what he is, and one day to keep a flock of his own again.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 11 he says he is a Barbarian, rank F. Your class decision is the scene."},
-    {"id": "the_axe", "title": "The axe", "text": "After his first heavy combat quest he comes back very quiet. If he is filed as a Barbarian, he asks whether the guild has other work."},
-    {"id": "the_crows", "title": "The crows", "text": "On a wilderness quest he finds the way by asking the birds. The debrief mentions it, and it is the clearest hint of what he is."},
-    {"id": "refiled", "title": "Refiled", "text": "If you file him as a Druid, he gives the borrowed axe back to the armoury and does not ask for another."},
-    {"id": "the_flock", "title": "The flock", "when": {"loyalty_at_least": 80}, "text": "With loyalty of 80 or more he asks the guild to hold back part of his pay toward a flock of his own."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 11 he says he is a Barbarian, rank F. Your class decision is the scene."
+    },
+    {
+      "id": "the_axe",
+      "title": "The axe",
+      "text": "After his first heavy combat quest he comes back very quiet. If he is filed as a Barbarian, he asks whether the guild has other work.",
+      "when": {
+        "debrief_tag": "heavy_combat",
+        "filed_as": "Barbarian"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Bram waits at the counter until the hall has emptied. He has cleaned the borrowed axe twice, and he still holds it as if it might bite."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. Can I ask you something? Is there other work? Work where nobody has to be hit."
+        },
+        {
+          "speaker": "self",
+          "text": "I did what the file says I'm for. I didn't like it. I don't think I'm very good at it, either."
+        }
+      ],
+      "choices": [
+        {
+          "text": "There is. I'll look out for jobs with animals and open country for you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'd be better at those. I know I would."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "You're a Barbarian on the file, Bram. Heavy work is what you're for.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. That's what everyone says."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He goes back to his corner and sits on the floor, very still."
+            }
+          ],
+          "effects": {
+            "morale": -8,
+            "loyalty": -4
+          }
+        },
+        {
+          "text": "Tell me what you'd rather be doing, and I'll think about your file.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Sheep. Dogs. Finding the way when nobody else can. I don't know what you call that."
+            },
+            {
+              "speaker": "self",
+              "text": "If there's a word for it, I'd like it on my file."
+            }
+          ],
+          "effects": {
+            "loyalty": 5,
+            "morale": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_crows",
+      "title": "The crows",
+      "text": "On a wilderness quest he finds the way by asking the birds. The debrief mentions it, and it is the clearest hint of what he is.",
+      "when": {
+        "debrief_tag": "wilderness",
+        "debrief_completed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The party back from the hills tells the same story twice over, as if they cannot quite believe it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "There was no path, they say. Bram stood on a rock and listened. A crow came down and sat on his arm, and after a while he knew which valley to take."
+        },
+        {
+          "speaker": "self",
+          "text": "They know the country better than any map. You only have to ask them nicely, and wait."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    },
+    {
+      "id": "refiled",
+      "title": "Refiled",
+      "text": "If you file him as a Druid, he gives the borrowed axe back to the armoury and does not ask for another.",
+      "when": {
+        "filed_as": "Druid"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Bram carries the borrowed great axe back to the armoury and lays it on the rack, very gently, as if it were asleep."
+        },
+        {
+          "speaker": "self",
+          "text": "Druid. I asked Edda what it means. It's someone who keeps the wild things, and listens to them."
+        },
+        {
+          "speaker": "self",
+          "text": "I've been one all along, then. I won't be needing another axe. Thank you for writing it down."
+        }
+      ],
+      "effects": {
+        "fix_kit": true,
+        "morale": 8,
+        "loyalty": 5
+      }
+    },
+    {
+      "id": "the_flock",
+      "title": "The flock",
+      "text": "With loyalty of 80 or more he asks the guild to hold back part of his pay toward a flock of his own.",
+      "when": {
+        "loyalty_at_least": 80
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. I've been thinking. When old Tobiah died, his flock sold for six hundred copper. That's what a flock costs."
+        },
+        {
+          "speaker": "self",
+          "text": "Could the guild keep back part of my pay? A quarter, say. Toward sheep of my own, one day."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Of course. A quarter of every share, put by for your flock.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll name the first ewe after the guild. Or after you, if you'd rather."
+            }
+          ],
+          "effects": {
+            "fund": {
+              "id": "flock_fund",
+              "label": "The flock fund",
+              "target": 600
+            },
+            "sends_home_percent": 25,
+            "morale": 10,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "The guild doesn't keep money for people, Bram. You'll have to save it yourself.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "All right. I'll find a tin to keep it in. Tins are honest."
+            }
+          ],
+          "effects": {
+            "morale": -5
+          }
+        }
+      ]
+    }
   ]
 }

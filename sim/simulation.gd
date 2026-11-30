@@ -38,6 +38,10 @@ var applicants: Array[String] = []
 var requests: Array[String] = []
 ## Adventurer id -> the quest id they asked for today, or "".
 var request_quests: Dictionary = {}
+## Ids of adventurers at the desk for a word about their story, first to ask first.
+var stories: Array[String] = []
+## Every death the desk has learned of: {"day", "id"}.
+var deaths_seen: Array[Dictionary] = []
 var board: Array[String] = []
 var parties: Array[Party] = []
 ## One entry per week so far, across the whole campaign.
@@ -50,7 +54,8 @@ var notices: Array[Dictionary] = []
 var campaign_over: bool = false
 ## Conversation key -> Conversation: "intake:<quest id>" for each client at the
 ## front desk, "sign_up:<id>" for each applicant, "request:<id>" for each
-## adventurer asking for work, "adventurer:<id>" for chats in the hall.
+## adventurer asking for work, "story:<id>" for a story beat waiting for an
+## answer, "adventurer:<id>" for chats in the hall.
 var conversations: Dictionary = {}
 ## Every action called, in order, for replaying.
 var action_log: Array[Dictionary] = []
@@ -338,7 +343,7 @@ func dispatch(quest_id: String, member_ids: Array) -> Dictionary:
 		members.append(adventurer)
 	var quest: Quest = quests[quest_id]
 	for adventurer: Adventurer in members:
-		var line := _refusal_line(adventurer, quest)
+		var line := _refusal_line(adventurer, quest, members.size())
 		if not line.is_empty():
 			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
 			return _done_refused("%s won't go: “%s”" % [adventurer.name, line], {"refused_by": adventurer.id})
@@ -425,6 +430,7 @@ func debrief(party_id: int) -> Dictionary:
 			if adventurer.on_roster:
 				adventurer.on_roster = false
 				week.deaths += 1
+				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
 			continue
 		adventurer.place = Adventurer.Place.IN_TOWN
 		var fate_words := "unhurt"
@@ -439,6 +445,7 @@ func debrief(party_id: int) -> Dictionary:
 			"condition": fate_words,
 		})
 	_pay_and_react(party, quest, outcome)
+	_remember_debrief(party, quest, outcome["result"] == "completed")
 	var voices := _party_voices(party, completed)
 	voices.append_array(_grow(party, quest, completed))
 
@@ -478,7 +485,7 @@ func _pay_and_react(party: Party, quest: Quest, outcome: Dictionary) -> void:
 			var fund := adventurer.fund_def()
 			if not fund.is_empty():
 				var fund_id := str(fund.get("id", "fund"))
-				var sent := floori(float(share) * float(adventurer.sheet.get("sends_home_percent", 100)) / 100.0)
+				var sent := floori(float(share) * float(adventurer.sends_home_percent()) / 100.0)
 				adventurer.funds[fund_id] = int(adventurer.funds.get(fund_id, 0)) + sent
 			_react(adventurer, "first_completed_quest", cushion)
 			_react(adventurer, "paid", cushion)
@@ -613,7 +620,7 @@ func talk(adventurer_id: String) -> Dictionary:
 
 
 ## Says one of the choices on offer in a conversation. Free.
-## key is "adventurer:<id>", "intake:<quest id>", "sign_up:<id>" or "request:<id>".
+## key is "adventurer:<id>", "intake:<quest id>", "sign_up:<id>", "request:<id>" or "story:<id>".
 ## Answering a request with a yes returns "dispatch_quest": the quest they asked for.
 func choose(key: String, choice_id: String) -> Dictionary:
 	_record("choose", [key, choice_id])
@@ -638,6 +645,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 			extra["dispatch_quest"] = granted
 	elif ctx is AdventurerChat:
 		_settle_chat((ctx as AdventurerChat).adventurer)
+	elif ctx is Story:
+		_settle_story((ctx as Story).adventurer)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 
@@ -692,6 +701,7 @@ func mark_dead(party_id: int) -> Dictionary:
 		if adventurer.on_roster:
 			adventurer.on_roster = false
 			week.deaths += 1
+			deaths_seen.append({"day": calendar.day, "id": adventurer.id})
 	var quest: Quest = quests[party.quest_id]
 	week.failed += 1
 	if quest.is_past_deadline(calendar.day):
@@ -779,6 +789,10 @@ static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
 
 
+static func story_key(adventurer_id: String) -> String:
+	return "story:" + adventurer_id
+
+
 func find_party(party_id: int) -> Party:
 	for party: Party in parties:
 		if party.id == party_id:
@@ -803,6 +817,10 @@ func view() -> Dictionary:
 	var applicant_rows: Array[Dictionary] = []
 	for adventurer_id: String in applicants:
 		applicant_rows.append(applicant_view(find_adventurer(adventurer_id)))
+	var story_rows: Array[Dictionary] = []
+	for adventurer_id: String in stories:
+		var teller := find_adventurer(adventurer_id)
+		story_rows.append({"id": adventurer_id, "name": teller.name, "class": teller.adventurer_class})
 	var request_rows: Array[Dictionary] = []
 	for adventurer_id: String in requests:
 		var asking := find_adventurer(adventurer_id)
@@ -856,6 +874,7 @@ func view() -> Dictionary:
 		"desk": desk,
 		"applicants": applicant_rows,
 		"requests": request_rows,
+		"stories": story_rows,
 		"board": board_view,
 		"tracking": tracking,
 		"waiting_debrief": waiting,
@@ -1264,6 +1283,8 @@ func snapshot() -> Dictionary:
 		"intake": intake.duplicate(),
 		"applicants": applicants.duplicate(),
 		"requests": requests.duplicate(),
+		"stories": stories.duplicate(),
+		"deaths_seen": deaths_seen.duplicate(true),
 		"request_quests": request_quests.duplicate(),
 		"board": board.duplicate(),
 		"parties": party_rows,
@@ -1279,6 +1300,7 @@ func snapshot() -> Dictionary:
 
 
 func _run_morning() -> void:
+	_update_resting()
 	_arrive_parties()
 	_heal_injuries()
 	_settle_spirits()
@@ -1288,6 +1310,7 @@ func _run_morning() -> void:
 	_receive_applicants()
 	_expire_quests()
 	_receive_requests()
+	_check_stories()
 
 
 func _arrive_parties() -> void:
@@ -1569,7 +1592,11 @@ func _ignore_requests() -> void:
 ## Why someone will not go on this quest, in their own words, or "" if they
 ## will. Low spirits, a dread they cannot face today, or a job far above the
 ## rank on file for someone not brave enough. Someone who never refuses always goes.
-func _refusal_line(adventurer: Adventurer, quest: Quest) -> String:
+func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) -> String:
+	# Someone whose story has them working alone will not go out with others,
+	# even if they otherwise never refuse.
+	if adventurer.story_flags.has("solo_only") and party_size > 1:
+		return _wont_go_line(adventurer)
 	if bool(adventurer.sheet.get("never_refuses", false)):
 		return ""
 	var refuses := adventurer.morale <= tuning.get_int("refusal.morale_at")
@@ -1582,6 +1609,10 @@ func _refusal_line(adventurer: Adventurer, quest: Quest) -> String:
 		refuses = true
 	if not refuses:
 		return ""
+	return _wont_go_line(adventurer)
+
+
+func _wont_go_line(adventurer: Adventurer) -> String:
 	var lines := adventurer.voice_lines("wont_go")
 	if lines.is_empty():
 		lines = data.default_voice.get("wont_go", [])
@@ -1606,21 +1637,29 @@ func _departures() -> void:
 			reason = "loyalty"
 		if reason.is_empty():
 			continue
-		adventurer.place = Adventurer.Place.LEFT
-		adventurer.on_roster = false
-		applicants.erase(adventurer.id)
-		requests.erase(adventurer.id)
-		_current_week().departures += 1
-		var line := str(adventurer.goodbyes[0]) if not adventurer.goodbyes.is_empty() else ""
-		notices.append({
-			"type": "departure",
-			"id": adventurer.id,
-			"name": adventurer.name,
-			"line": line,
-			"reason": reason,
-			"follows": other.name if reason == "follows" else "",
-		})
-		_log("%s has left the guild." % adventurer.name)
+		_leave_guild(adventurer, reason, "", other.name if reason == "follows" else "")
+
+
+## Takes someone off the roster for good and tells the desk with a notice.
+## reason is "loyalty", "follows" or "story"; why is the story's words.
+func _leave_guild(adventurer: Adventurer, reason: String, why: String = "", follows: String = "") -> void:
+	adventurer.place = Adventurer.Place.LEFT
+	adventurer.on_roster = false
+	applicants.erase(adventurer.id)
+	requests.erase(adventurer.id)
+	stories.erase(adventurer.id)
+	_current_week().departures += 1
+	var line := str(adventurer.goodbyes[0]) if not adventurer.goodbyes.is_empty() else ""
+	notices.append({
+		"type": "departure",
+		"id": adventurer.id,
+		"name": adventurer.name,
+		"line": line,
+		"reason": reason,
+		"follows": follows,
+		"why": why,
+	})
+	_log("%s has left the guild." % adventurer.name)
 
 
 ## After a hall chat, the desk pays for what was agreed: seeing to their kit,
@@ -1640,6 +1679,267 @@ func _settle_chat(adventurer: Adventurer) -> void:
 	_current_week().spending += cost
 	_react(adventurer, "sent_money_home_safely")
 	_log("The desk paid %d copper for a courier to carry %s's pay home." % [cost, adventurer.name])
+
+
+## Each morning, anyone whose rest or leave is over is free to go out again.
+func _update_resting() -> void:
+	for adventurer: Adventurer in adventurers:
+		adventurer.resting = adventurer.resting_until > calendar.day
+
+
+## What each survivor will remember of this debrief, for story beats that
+## follow one the next morning.
+func _remember_debrief(party: Party, quest: Quest, completed: bool) -> void:
+	var survivors := party.survivor_ids()
+	var tags: Array = quest.visible_tags + quest.hidden_hazards
+	var badly: Array = []
+	var anyone_hurt := {}
+	for member_id: String in party.member_ids:
+		var fate: String = party.fates[member_id]
+		if fate == Outcome.FATE_BADLY_HURT or fate == Outcome.FATE_DEAD:
+			badly.append(member_id)
+		if fate != Outcome.FATE_NONE:
+			anyone_hurt[member_id] = true
+	for member_id: String in survivors:
+		var adventurer := find_adventurer(member_id)
+		if completed:
+			adventurer.completed_quests += 1
+		var others_hurt := false
+		for other_id: String in anyone_hurt:
+			if other_id != member_id:
+				others_hurt = true
+		var partners: Array = party.member_ids.filter(func(id: String) -> bool: return id != member_id)
+		adventurer.last_debrief = {
+			"day": calendar.day,
+			"tags": tags.duplicate(),
+			"hidden": quest.hidden_hazards.duplicate(),
+			"completed": completed,
+			"self_hurt": anyone_hurt.has(member_id),
+			"others_hurt": others_hurt,
+			"badly_hurt": badly.filter(func(id: String) -> bool: return id != member_id),
+			"partners": partners,
+		}
+
+
+## Each morning, story beats whose time has come: at most one per person and
+## stories.max_per_day in all. A beat with choices brings them to the desk;
+## one without arrives as a notice.
+func _check_stories() -> void:
+	var most := tuning.get_int("stories.max_per_day")
+	var fired := 0
+	for adventurer: Adventurer in adventurers:
+		if fired >= most:
+			return
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN:
+			continue
+		if stories.has(adventurer.id) or requests.has(adventurer.id):
+			continue
+		for entry: Variant in adventurer.sheet.get("arc", []):
+			var beat := entry as Dictionary
+			if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
+				continue
+			if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
+				continue
+			_fire_beat(adventurer, beat)
+			fired += 1
+			break
+
+
+## True if every condition holds for this adventurer now. Conditions about a
+## debrief only hold the morning after it.
+func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionary) -> bool:
+	var with_id := str(beat.get("with", ""))
+	if not with_id.is_empty() and find_adventurer(with_id) == null:
+		return false
+	var last := adventurer.last_debrief
+	var fresh := not last.is_empty() and int(last["day"]) == calendar.day - 1
+	for key: String in conditions:
+		var value: Variant = conditions[key]
+		var holds := true
+		match key:
+			"fund_at_least":
+				var total := 0
+				for fund_id: Variant in adventurer.funds:
+					total += int(adventurer.funds[fund_id])
+				holds = total >= int(value)
+			"completed_quests_at_least":
+				holds = adventurer.completed_quests >= int(value)
+			"loyalty_at_least":
+				holds = adventurer.loyalty >= int(value)
+			"loyalty_below":
+				holds = adventurer.loyalty < int(value)
+			"morale_at_least":
+				holds = adventurer.morale >= int(value)
+			"morale_below":
+				holds = adventurer.morale < int(value)
+			"rank_at_least":
+				holds = adventurer.true_rank >= data.rank_value(str(value))
+			"filed_as":
+				holds = adventurer.adventurer_class == str(value)
+			"not_filed_as":
+				holds = adventurer.adventurer_class != str(value)
+			"days_signed_at_least":
+				holds = calendar.day - maxi(1, adventurer.signed_day) >= int(value)
+			"after_beat":
+				holds = adventurer.fired_beats.has(str(value))
+			"quests_with":
+				var pair := Chemistry.pair_key(adventurer.id, str(value["id"]))
+				holds = int(quests_together.get(pair, 0)) >= int(value.get("at_least", 1))
+			"in_hall_with":
+				var other := find_adventurer(str(value))
+				holds = other != null and other.is_in_town()
+			"debrief_tag":
+				holds = fresh and (last["tags"] as Array).has(str(value))
+			"debrief_hidden":
+				holds = fresh and (last["hidden"] as Array).has(str(value))
+			"debrief_completed":
+				holds = fresh and bool(last["completed"]) == bool(value)
+			"debrief_self_hurt":
+				holds = fresh and bool(last["self_hurt"]) == bool(value)
+			"debrief_others_hurt":
+				holds = fresh and bool(last["others_hurt"]) == bool(value)
+			"debrief_badly_hurt":
+				holds = fresh and (last["badly_hurt"] as Array).has(str(value))
+			"debrief_with":
+				holds = fresh and (last["partners"] as Array).has(str(value))
+			"roster_death":
+				var since := maxi(1, adventurer.signed_day)
+				holds = deaths_seen.any(func(death: Dictionary) -> bool:
+					return int(death["day"]) >= since and death["id"] != adventurer.id) == bool(value)
+			"board_quest":
+				holds = board.any(func(quest_id: String) -> bool:
+					var quest: Quest = quests[quest_id]
+					return quest.visible_tags.has(str(value["tag"])) \
+						and quest.distance_days >= int(value.get("distance_at_least", 0)))
+			"flag":
+				holds = adventurer.story_flags.has(str(value))
+			"not_flag":
+				holds = not adventurer.story_flags.has(str(value))
+			"kit_unfixed":
+				holds = (adventurer.kit_fit() < 0) == bool(value)
+			_:
+				holds = false
+		if not holds:
+			return false
+	return true
+
+
+## A beat happens. The first branch that holds is picked by how things stand
+## now. Without choices, a notice tells the desk what was said, and the beat's
+## effects and the branch's apply. With choices, those effects apply and they
+## come to the desk to have a word. A beat that sees them leave the guild ends
+## with the departure notice.
+func _fire_beat(adventurer: Adventurer, beat: Dictionary) -> void:
+	adventurer.fired_beats.append(str(beat["id"]))
+	var branch := -1
+	var branches: Array = beat.get("branches", [])
+	for i: int in range(branches.size()):
+		if _beat_holds(adventurer, beat, (branches[i] as Dictionary).get("when", {})):
+			branch = i
+			break
+	var with_id := str(beat.get("with", ""))
+	var other := find_adventurer(with_id) if not with_id.is_empty() else null
+	var has_choices := not (beat.get("choices", []) as Array).is_empty()
+	if not has_choices:
+		var lines: Array[Dictionary] = []
+		for line: Variant in Story.opening_lines(beat, branch):
+			var speaker := str(line["speaker"])
+			var who := adventurer.name if speaker == "self" else (other.name if speaker == "other" and other != null else "")
+			lines.append({"name": who, "text": str(line["text"])})
+		notices.append({"type": "story", "id": adventurer.id, "name": adventurer.name,
+			"title": str(beat.get("title", "")), "lines": lines})
+		_log("%s: %s." % [adventurer.name, str(beat.get("title", "a story"))])
+	_apply_story_effects(adventurer, beat.get("effects", {}), beat)
+	if branch >= 0:
+		_apply_story_effects(adventurer, (branches[branch] as Dictionary).get("effects", {}), beat)
+	if not has_choices or not adventurer.on_roster:
+		return
+	adventurer.story_beat = str(beat["id"])
+	adventurer.story_branch = branch
+	adventurer.story_pick = -1
+	var key := story_key(adventurer.id)
+	var scene := Conversation.new(data.dialogs["story"], key, "%d|%s#%s" % [rng_seed, key, beat["id"]])
+	conversations[key] = scene
+	stories.append(adventurer.id)
+	scene.start(_context_for(key))
+	_log("%s would like a word." % adventurer.name)
+
+
+## After the clerk answers a story beat: the choice's effects apply, and they
+## leave the desk.
+func _settle_story(adventurer: Adventurer) -> void:
+	var conversation: Conversation = conversations[story_key(adventurer.id)]
+	if not conversation.ended or not stories.has(adventurer.id):
+		return
+	stories.erase(adventurer.id)
+	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat)
+	var choices: Array = beat.get("choices", [])
+	var pick := adventurer.story_pick
+	adventurer.story_beat = ""
+	adventurer.story_branch = -1
+	adventurer.story_pick = -1
+	if pick >= 0 and pick < choices.size():
+		_apply_story_effects(adventurer, (choices[pick] as Dictionary).get("effects", {}), beat)
+
+
+## What a story beat does to someone. "other" applies its effects to the
+## beat's "with".
+func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dictionary) -> void:
+	for key: String in effects:
+		var value: Variant = effects[key]
+		match key:
+			"loyalty":
+				adventurer.loyalty = clampi(adventurer.loyalty + int(value), 0, 100)
+			"morale":
+				adventurer.morale = clampi(adventurer.morale + int(value), 0, 100)
+			"flag":
+				for flag: Variant in (value if value is Array else [value]):
+					if not adventurer.story_flags.has(str(flag)):
+						adventurer.story_flags.append(str(flag))
+			"clear_flag":
+				for flag: Variant in (value if value is Array else [value]):
+					adventurer.story_flags.erase(str(flag))
+			"rest_days":
+				adventurer.resting_until = maxi(adventurer.resting_until, calendar.day + int(value))
+				adventurer.resting = true
+			"fix_kit":
+				for item: Dictionary in adventurer.kit:
+					if item.get("fix") is Dictionary:
+						item["fixed"] = true
+			"refile":
+				adventurer.adventurer_class = str(value)
+			"fund":
+				adventurer.fund_override = (value as Dictionary).duplicate()
+			"sends_home_percent":
+				adventurer.sends_home_override = int(value)
+			"fund_closed":
+				if bool(value):
+					adventurer.fund_override = {"closed": true}
+			"fund_add":
+				var fund := adventurer.fund_def()
+				var fund_id := str(fund.get("id", "fund"))
+				adventurer.funds[fund_id] = int(adventurer.funds.get(fund_id, 0)) + int(value)
+			"desk_pays":
+				money.spend(int(value))
+				_current_week().spending += int(value)
+			"chemistry":
+				for other_id: Variant in value:
+					adventurer.chemistry_bonus[str(other_id)] = float(adventurer.chemistry_bonus.get(str(other_id), 0)) + float(value[other_id])
+			"temperament":
+				for trait_name: Variant in value:
+					adventurer.temperament_overrides[str(trait_name)] = int(value[trait_name])
+			"masks_morale":
+				adventurer.masks_morale = bool(value)
+			"dreads_remove":
+				for tag: Variant in value:
+					adventurer.dreads.erase(str(tag))
+			"other":
+				var other := find_adventurer(str(beat.get("with", "")))
+				if other != null and other.on_roster:
+					_apply_story_effects(other, value, {})
+	# Leaving comes last, so everything else has been settled first.
+	if effects.has("leave") and adventurer.on_roster:
+		_leave_guild(adventurer, "story", str(effects["leave"]))
 
 
 # --- Helpers -----------------------------------------------------------------
@@ -1670,7 +1970,18 @@ func _context_for(key: String) -> Object:
 		if asking == null:
 			return null
 		return _request_context(asking, conversation)
+	if key.begins_with("story:"):
+		var teller := find_adventurer(key.trim_prefix("story:"))
+		if teller == null or teller.story_beat.is_empty():
+			return null
+		return _story_context(teller, conversation)
 	return null
+
+
+func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
+	var beat := Story.beat_of(teller.sheet, teller.story_beat)
+	var with_id := str(beat.get("with", ""))
+	return Story.new(data, teller, beat, conversation, find_adventurer(with_id) if not with_id.is_empty() else null)
 
 
 ## The quest they asked for, while it is still on the board.

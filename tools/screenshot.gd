@@ -9,7 +9,7 @@ extends SceneTree
 ##        and the new recruit's file (if anyone is waiting to sign up: use
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
 ##        an adventurer file, a recruit's file with their kit, someone asking
-##        for work, and a refused dispatch.
+##        for work, a refused dispatch, and Tamsin's story (with --days=0).
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -145,6 +145,21 @@ func _run() -> void:
 				await _settle()
 				_save(out_dir.path_join("refused.png"))
 				main.dispatch_dialog.close()
+		# A story beat: Tamsin wanting a word, and a letter from home as a notice.
+		var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+		if tamsin != null and tamsin.on_roster and tamsin.is_in_town():
+			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
+			main.refresh()
+			main._on_answer_request("tamsin_ferrow")
+			await _settle()
+			_save(out_dir.path_join("story.png"))
+			main.file_dialog.close_file()
+			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "the_letter"))
+			main._report({"ok": true})
+			await _settle()
+			_save(out_dir.path_join("story_notice.png"))
+			while main.notice_dialog.visible:
+				main.notice_dialog.close()
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
 			var result: Dictionary = main.sim.debrief(int(waiting[0]["id"]))

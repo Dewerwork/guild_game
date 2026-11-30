@@ -8,6 +8,7 @@ signal reject_requested(quest_id: String)
 signal see_applicant_requested(adventurer_id: String)
 signal turn_away_applicant_requested(adventurer_id: String)
 signal answer_request_requested(adventurer_id: String)
+signal hear_story_requested(adventurer_id: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -33,9 +34,12 @@ func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
 	var applicants: Array = view["applicants"]
 	var asking: Array = view["requests"]
-	var waiting := clients.size() + applicants.size() + asking.size()
+	var telling: Array = view["stories"]
+	var waiting := clients.size() + applicants.size() + asking.size() + telling.size()
 	_heading.text = "Front desk  ·  %d waiting" % waiting if waiting > 0 else "Front desk"
 	UiKit.clear(_list)
+	for story: Dictionary in telling:
+		_list.add_child(_hall_card(story, view, "Would like a word", "Hear them out", "HearStory_%s", hear_story_requested))
 	for request: Dictionary in asking:
 		_list.add_child(_request_card(request, view))
 	for applicant: Dictionary in applicants:
@@ -48,24 +52,29 @@ func show_view(view: Dictionary) -> void:
 
 ## Someone from the hall who has come to ask for work. Answering is free.
 func _request_card(request: Dictionary, view: Dictionary) -> Control:
-	var adventurer_id := str(request["id"])
+	return _hall_card(request, view, "Wants work", "Answer", "AnswerRequest_%s", answer_request_requested)
+
+
+## A card for someone from the hall at the desk, with one free button.
+func _hall_card(person: Dictionary, view: Dictionary, why: String, action: String, node_name: String, pressed: Signal) -> Control:
+	var adventurer_id := str(person["id"])
 	var card := UiKit.paper(10)
 	var row := UiKit.hbox(10)
 	card.add_child(row)
-	var face := UiKit.picture(Figures.bust(str(request["class"]), Figures.look_for(adventurer_id)))
+	var face := UiKit.picture(Figures.bust(str(person["class"]), Figures.look_for(adventurer_id)))
 	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(face)
 	var column := UiKit.vbox(3)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(column)
-	column.add_child(UiKit.title(str(request["name"]), UiKit.INK, 17))
-	column.add_child(UiKit.wrapped("Wants work", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	column.add_child(UiKit.title(str(person["name"]), UiKit.INK, 17))
+	column.add_child(UiKit.wrapped(why, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	var actions := UiKit.hbox(6)
 	column.add_child(actions)
 	actions.add_child(UiKit.spacer())
-	var answer := UiKit.button("Answer", "AnswerRequest_%s" % adventurer_id)
+	var answer := UiKit.button(action, node_name % adventurer_id)
 	answer.disabled = view["campaign_over"]
-	answer.pressed.connect(func() -> void: answer_request_requested.emit(adventurer_id))
+	answer.pressed.connect(func() -> void: pressed.emit(adventurer_id))
 	actions.add_child(answer)
 	return card
 

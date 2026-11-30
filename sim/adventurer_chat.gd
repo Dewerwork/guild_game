@@ -140,7 +140,7 @@ func eff_see_to_kit(_arg: Variant) -> void:
 ## Whether someone agrees to a fix: always, if the rule is empty; otherwise if
 ## their loyalty is high enough, or they have quested with the one it names.
 static func willing(who: Adventurer, rule: Dictionary, partners: Array) -> bool:
-	if rule.is_empty():
+	if rule.is_empty() or who.story_flags.has("kit_willing"):
 		return true
 	if rule.has("loyalty_at_least") and who.loyalty >= int(rule["loyalty_at_least"]):
 		return true

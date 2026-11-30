@@ -129,10 +129,315 @@
   },
   "dream": "She wants the chair at the Collegium they refused her because she is a tanner's daughter.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 17 she comes in with Ivo. As far as she is concerned, rate one and you have rated both."},
-    {"id": "the_plan", "title": "The plan", "text": "Her first quest with someone who ignores her plan, Ivo or Hal most likely. She asks to choose her own party from then on."},
-    {"id": "ivos_trouble", "title": "Ivo's trouble", "text": "The first time Ivo is badly hurt, she asks you to keep him off the board. You can, or not."},
-    {"id": "the_collegium", "title": "The Collegium", "text": "When she reaches rank C, the Collegium writes to offer her a place at last."},
-    {"id": "the_chair", "title": "The chair", "when": {"loyalty_at_least": 70}, "text": "With loyalty of 70 or more she turns the Collegium down and stays. Below that, she goes, and Ivo goes with her."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 17 she comes in with Ivo. As far as she is concerned, rate one and you have rated both."
+    },
+    {
+      "id": "the_plan",
+      "title": "The plan",
+      "text": "Her first quest with someone who ignores her plan, Ivo or Hal most likely. She asks to choose her own party from then on.",
+      "with": "ivo_kesh",
+      "when": {
+        "debrief_with": "ivo_kesh",
+        "debrief_completed": false,
+        "not_flag": "asked_own_party"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna puts a sheet of paper on the counter. It is the plan for the job, in her writing, with one line crossed out very hard."
+        },
+        {
+          "speaker": "self",
+          "text": "We had a plan. It was a good plan. Somebody went through the wrong door."
+        },
+        {
+          "speaker": "other",
+          "text": "In my defence, the plan was very long."
+        },
+        {
+          "speaker": "self",
+          "text": "I'd like to choose my own party from now on. People who read."
+        }
+      ],
+      "choices": [
+        {
+          "text": "From now on you choose who goes out with you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. You won't regret it. The plan only works if everyone follows it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "I choose the parties. You make the plan work with whoever I send.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll write plans for people who don't read them. That's a much harder plan."
+            }
+          ],
+          "effects": {
+            "morale": -5,
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Tell me what went wrong first. Then we'll talk about parties.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I wrote it down. Every step, and the one where it stopped being followed."
+            },
+            {
+              "speaker": "self",
+              "text": "Read it. Then decide. That's all I ask."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ],
+      "effects": {
+        "flag": "asked_own_party"
+      }
+    },
+    {
+      "id": "ivos_trouble",
+      "title": "Ivo's trouble",
+      "text": "The first time Ivo is badly hurt, she asks you to keep him off the board. You can, or not.",
+      "with": "ivo_kesh",
+      "when": {
+        "debrief_badly_hurt": "ivo_kesh"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna comes to the desk alone, which she never does. Her hands are clean, but she keeps wiping them."
+        },
+        {
+          "speaker": "self",
+          "text": "Ivo is in the infirmary. The healer says he'll mend."
+        },
+        {
+          "speaker": "self",
+          "text": "Keep him off the board for a week. Please. I'll pay for the bed myself if I have to."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll keep him off the board for a week.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. He'll complain. Let him."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "other": {
+              "rest_days": 7,
+              "morale": -3
+            }
+          }
+        },
+        {
+          "text": "That's Ivo's choice to make, not yours or mine.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "He'll choose the board. He always does. That's the trouble with him."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -3
+          }
+        },
+        {
+          "text": "I'll keep him to easy work while he mends.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Easy work. Yes. Somewhere with no locks in it, if you can find one."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_collegium",
+      "title": "The Collegium",
+      "text": "When she reaches rank C, the Collegium writes to offer her a place at last.",
+      "when": {
+        "rank_at_least": "C"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter comes for Linna, sealed in Collegium blue. She reads it at the counter, twice, without a word."
+        },
+        {
+          "speaker": "self",
+          "text": "They're offering me a place. A proper chair, with a patron and a stipend. Seven years too late."
+        },
+        {
+          "speaker": "self",
+          "text": "I need to think. I'll tell you what I decide."
+        }
+      ],
+      "effects": {
+        "morale": 5
+      }
+    },
+    {
+      "id": "the_chair",
+      "title": "The chair",
+      "text": "With loyalty of 70 or more she turns the Collegium down and stays. Below that, she goes, and Ivo goes with her.",
+      "with": "ivo_kesh",
+      "when": {
+        "after_beat": "the_collegium"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna comes to the desk with her answer to the Collegium already sealed."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 70
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've written to them. I said no."
+            },
+            {
+              "speaker": "self",
+              "text": "They turned me away when I needed them. You didn't. I'm staying, and so is Ivo."
+            },
+            {
+              "speaker": "other",
+              "text": "Told you she would."
+            }
+          ],
+          "effects": {
+            "morale": 10,
+            "loyalty": 5,
+            "other": {
+              "morale": 5
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've said yes. I'm sorry. It's what I wanted my whole life, and I can't turn it down twice."
+            },
+            {
+              "speaker": "other",
+              "text": "Where she goes, I go. Somebody has to carry the books."
+            }
+          ],
+          "effects": {
+            "leave": "Linna left the guild to take up her chair at the Collegium.",
+            "other": {
+              "leave": "Ivo went with Linna to the Collegium, to carry her books and find new trouble."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_plan_hal",
+      "title": "The plan",
+      "text": "The same scene, when it is Hal Dray who leaves the plan behind.",
+      "with": "hal_dray",
+      "when": {
+        "debrief_with": "hal_dray",
+        "debrief_completed": false,
+        "not_flag": "asked_own_party"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna puts a sheet of paper on the counter. It is the plan for the job, in her writing, with one line crossed out very hard."
+        },
+        {
+          "speaker": "self",
+          "text": "We had a plan. Hal didn't wait for it."
+        },
+        {
+          "speaker": "other",
+          "text": "The plan was taking too long. I went in."
+        },
+        {
+          "speaker": "self",
+          "text": "I'd like to choose my own party from now on. People who wait."
+        }
+      ],
+      "choices": [
+        {
+          "text": "From now on you choose who goes out with you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. You won't regret it. The plan only works if everyone follows it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "I choose the parties. You make the plan work with whoever I send.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll write plans for people who don't read them. That's a much harder plan."
+            }
+          ],
+          "effects": {
+            "morale": -5,
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Tell me what went wrong first. Then we'll talk about parties.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I wrote it down. Every step, and the one where it stopped being followed."
+            },
+            {
+              "speaker": "self",
+              "text": "Read it. Then decide. That's all I ask."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ],
+      "effects": {
+        "flag": "asked_own_party"
+      }
+    }
   ]
 }

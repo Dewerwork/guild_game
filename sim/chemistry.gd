@@ -17,11 +17,12 @@ static func pair_key(a_id: String, b_id: String) -> String:
 ## How a feels about b, before talents and quests together. A stranger is
 ## judged by both people's sociability, and by b's Charisma.
 static func feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
+	var bonus := float(a.chemistry_bonus.get(b.id, 0))
 	var chemistry: Variant = a.sheet.get("chemistry", {})
 	if chemistry is Dictionary and (chemistry as Dictionary).has(b.id):
-		return float(chemistry[b.id])
+		return float(chemistry[b.id]) + bonus
 	var social := float(a.temperament("sociability", tuning) + b.temperament("sociability", tuning)) / 2.0
-	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + Attributes.charisma_pull(b, tuning)
+	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + Attributes.charisma_pull(b, tuning) + bonus
 
 
 ## What a's talents add to working with b, by b's temperament.

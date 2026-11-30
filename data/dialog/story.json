@@ -1,0 +1,22 @@
+{
+  "start": "open",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "open": {
+      "effects": [{"play": "opening"}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "choice_1", "text": "{first_choice}", "requires": [{"has_choice": 1}], "effects": [{"pick": 1}], "next": "after"},
+        {"id": "choice_2", "text": "{second_choice}", "requires": [{"has_choice": 2}], "effects": [{"pick": 2}], "next": "after"},
+        {"id": "choice_3", "text": "{third_choice}", "requires": [{"has_choice": 3}], "effects": [{"pick": 3}], "next": "after"}
+      ]
+    },
+    "after": {
+      "effects": [{"play": "reply"}],
+      "next": "end:done"
+    }
+  }
+}

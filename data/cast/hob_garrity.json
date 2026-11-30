@@ -124,10 +124,211 @@
   },
   "dream": "He wants to see Harrow Fort once more, and stand on the north gate where he and Aldric held it.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 6 he puts himself down as a D. Whether you see the C underneath is up to you."},
-    {"id": "the_sword", "title": "The sword", "text": "He recognises Aldric's sword on Tamsin's hip. He says nothing until she has trusted him with something."},
-    {"id": "the_north_gate", "title": "The north gate", "text": "Once Tamsin trusts him, he tells her how her grandfather got his limp. Both of them come away the better for it."},
-    {"id": "his_knees", "title": "His knees", "text": "After a long trip he can barely manage the stairs. Whether he admits it is a scene."},
-    {"id": "harrow_fort", "title": "Harrow Fort", "text": "If a quest ever goes north to the old border, he asks to go. It is the last thing he wants."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 6 he puts himself down as a D. Whether you see the C underneath is up to you."
+    },
+    {
+      "id": "the_sword",
+      "title": "The sword",
+      "text": "He recognises Aldric's sword on Tamsin's hip. He says nothing until she has trusted him with something.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "in_hall_with": "tamsin_ferrow",
+        "days_signed_at_least": 5
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hob watches Tamsin across the hall for a long while, then comes to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "That sword on the Ferrow girl's hip. I've seen it before. It belonged to my first corporal."
+        },
+        {
+          "speaker": "self",
+          "text": "I'll not say anything to her yet. It isn't mine to say until she trusts me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tell her yourself, when you're ready. I'll pair you now and then.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Aye. That's the way of it. Thank you."
+            }
+          ],
+          "effects": {
+            "loyalty": 5,
+            "morale": 3
+          }
+        },
+        {
+          "text": "Shall I tell her you knew him?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "No. Leave it. She'll hear it from me or not at all."
+            }
+          ],
+          "effects": {
+            "loyalty": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_north_gate",
+      "title": "The north gate",
+      "text": "Once Tamsin trusts him, he tells her how her grandfather got his limp. Both of them come away the better for it.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "after_beat": "the_sword",
+        "quests_with": {
+          "id": "tamsin_ferrow",
+          "at_least": 2
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "On the road back from their last job, Hob tells Tamsin how her grandfather got his limp."
+        },
+        {
+          "speaker": "self",
+          "text": "Harrow Fort, the north gate. Aldric held it with me for a night and a day. Took a spear in the knee doing it, and never once complained."
+        },
+        {
+          "speaker": "other",
+          "text": "He never told us that. He told us about the road every night, but never that."
+        }
+      ],
+      "effects": {
+        "morale": 5,
+        "chemistry": {
+          "tamsin_ferrow": 4
+        },
+        "other": {
+          "morale": 8,
+          "loyalty": 3,
+          "chemistry": {
+            "hob_garrity": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "his_knees",
+      "title": "His knees",
+      "text": "After a long trip he can barely manage the stairs. Whether he admits it is a scene.",
+      "when": {
+        "debrief_self_hurt": true,
+        "completed_quests_at_least": 2
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hob takes the hall stairs one at a time, a hand on the rail."
+        },
+        {
+          "speaker": "self",
+          "text": "Knees. Long road. It's nothing a week by the fire won't mend. Don't make a fuss."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take a week by the fire, then. The guild will manage.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "A week. Aye. I'll not argue with the fire."
+            }
+          ],
+          "effects": {
+            "rest_days": 7,
+            "loyalty": 5,
+            "morale": 3
+          }
+        },
+        {
+          "text": "Shorter trips for you from now on. I'll see to it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Hm. Fair. I'd rather that than sitting still, if I'm honest."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "morale": -3
+          }
+        },
+        {
+          "text": "You're fine. You said so yourself.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Aye. I did say so."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "harrow_fort",
+      "title": "Harrow Fort",
+      "text": "If a quest ever goes north to the old border, he asks to go. It is the last thing he wants.",
+      "when": {
+        "board_quest": {
+          "tag": "wilderness",
+          "distance_at_least": 3
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hob stands at the board for a long time before he comes to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "That job on the board goes north, near enough to the old border. I'd like to go. I'd like to see the fort one more time."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Then you'll go. I'll put you on it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll not slow the young ones down. Much."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 10
+          }
+        },
+        {
+          "text": "It's a long road for your knees, Hob. Not this one.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Aye. You're likely right. Doesn't make it easier."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -8
+          }
+        }
+      ]
+    }
   ]
 }
