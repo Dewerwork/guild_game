@@ -128,7 +128,7 @@ func test_effects_can_reach_the_other_person_in_the_scene() -> void:
 	var notice: Dictionary = _notices(sim, "story")[0]
 	assert_eq(notice["lines"][0]["name"], "Adventurer a2")
 	assert_has(sim.find_adventurer("a2").story_flags, "kit_willing")
-	assert_eq(sim.find_adventurer("a1").chemistry_bonus, {"a2": 3.0})
+	assert_eq(int(sim.find_adventurer("a1").relations["a2"]["liking"]), 30, "chemistry moves liking, ten to a point")
 	assert_eq(Chemistry.feeling(sim.find_adventurer("a2"), sim.find_adventurer("a1"), sim.tuning), 3.0)
 
 

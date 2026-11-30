@@ -749,7 +749,7 @@ func lookup_get_on_report() -> String:
 		for j: int in range(i + 1, back.size()):
 			var a: Adventurer = back[i]
 			var b: Adventurer = back[j]
-			var how := Chemistry.pair(a, b, quests_together, combined, data.tuning)
+			var how := Chemistry.pair(a, b, combined, data.tuning)
 			if how >= data.tuning.get_float("debrief_talk.friends_at"):
 				friends.append("%s and %s got on like a house on fire." % [_first_name(a), _first_name(b)])
 			elif how <= data.tuning.get_float("debrief_talk.grudge_at"):

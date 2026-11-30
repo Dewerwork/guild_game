@@ -1,0 +1,363 @@
+class_name Relations
+extends RefCounted
+## How each adventurer feels about each other person, what each pair is to
+## each other, and what moves it.
+##
+## Feelings are one-directional and kept on the Adventurer, in relations:
+## other id -> {"liking": -100 to 100, "trust", "respect", "attraction": 0 to 100}.
+## They start from the sheets (chemistry, trust_in, respect_for,
+## drawn_to_person) and the ranks on file, and change with what happens:
+## events (data/relations/events.json), hall life, and the clerk.
+##
+## What a pair is to each other is kept here, in pairs, by Chemistry.pair_key():
+##   {"kind": one of KINDS, "since": day, "who": the grudge's holder or the mentor,
+##    "compatibility": 0 to 100, "romance": "" | "courting" | "couple" | "married",
+##    "romance_since": day, "mode": "" | "together" | "never_split" | "one_retires",
+##    "promises": []}
+## A kind changes only when its test has passed or failed by
+## relations.hysteresis beyond the line, so a pair does not flicker.
+##
+## Chemistry.feeling() reads liking / relations.liking_per_chemistry, so the
+## fit, story beats and the debrief talk see the numbers the sheets wrote.
+## The player never sees any of this (REL-4).
+
+const FIELDS: Array[String] = ["liking", "trust", "respect", "attraction"]
+## Kinds, strongest first: a pair is the strongest kind whose test holds.
+const KINDS: Array[String] = ["kin", "like_kin", "feud", "grudge", "mentor", "rivals", "close_friends", "friends", "none"]
+## Kinds whose coming and going is remembered, as a relation_changed event.
+const REMEMBERED_KINDS: Array[String] = ["friends", "close_friends", "grudge", "feud", "mentor", "rivals"]
+const ROMANCES: Array[String] = ["", "courting", "couple", "married"]
+const MODES: Array[String] = ["", "together", "never_split", "one_retires"]
+## The traits whose gap counts against compatibility.
+const COMPATIBILITY_TRAITS: Array[String] = ["honesty", "discipline", "sociability", "ambition"]
+## What a rule in events.json may say. "from" and "to" are parts in the event,
+## or "hall" for everyone in town who is not in it.
+const RULE_KEYS: Array[String] = ["event", "tier", "fact", "from", "to", "from_liking_at_least", "from_liking_at_most",
+	"from_holds_grudge", "from_trait", "from_trait_at_least", "pair_kind", "liking", "trust", "respect", "about"]
+
+var pairs: Dictionary = {}
+## "a>b" -> true for each direction moved since the last drift.
+var touched: Dictionary = {}
+## pair_key -> true for pairs who sat together this week (hall life fills it).
+var sat_together: Dictionary = {}
+## While set, what one quest does to a pair's values is capped at relations.quest_cap.
+var cap_key: String = ""
+## Id -> multiplier on liking changes while the cap is set (a talent's warm_up).
+var liking_scale: Dictionary = {}
+var _cap_totals: Dictionary = {}
+
+
+static func direction_key(a_id: String, b_id: String) -> String:
+	return "%s>%s" % [a_id, b_id]
+
+
+## Where a's feelings for b start.
+static func starting(a: Adventurer, b: Adventurer, tuning: Tuning) -> Dictionary:
+	var liking := roundi(Chemistry.starting_feeling(a, b, tuning) * tuning.get_float("relations.liking_per_chemistry"))
+	var trust := tuning.get_int("relations.trust_start") + _sheet_number(a, "trust_in", b.id)
+	var respect := tuning.get_int("relations.respect_start") \
+		+ (b.rank_on_file - a.rank_on_file) * tuning.get_int("relations.respect_per_rank") + _sheet_number(a, "respect_for", b.id)
+	return {
+		"liking": clampi(liking, -100, 100),
+		"trust": clampi(trust, 0, 100),
+		"respect": clampi(respect, 0, 100),
+		"attraction": clampi(_sheet_number(a, "drawn_to_person", b.id), 0, 100),
+	}
+
+
+## Makes the feelings between a and b, and their pair, if they do not exist yet.
+func ensure(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, day: int) -> void:
+	if a.id == b.id:
+		return
+	for pair: Array in [[a, b], [b, a]]:
+		var from: Adventurer = pair[0]
+		var to: Adventurer = pair[1]
+		if not from.relations.has(to.id):
+			from.relations[to.id] = starting(from, to, tuning)
+			from.liking_start[to.id] = int(from.relations[to.id]["liking"])
+	var key := Chemistry.pair_key(a.id, b.id)
+	if not pairs.has(key):
+		pairs[key] = {"kind": "none", "since": day, "who": "", "compatibility": compatibility(a, b, tuning),
+			"romance": "", "romance_since": 0, "mode": "", "promises": []}
+		var first := kind_for(a, b, "none", tuning, quests_together, 0)
+		pairs[key]["kind"] = first
+		pairs[key]["who"] = _who_for(first, a, b)
+
+
+func pair_of(a_id: String, b_id: String) -> Dictionary:
+	var found: Variant = pairs.get(Chemistry.pair_key(a_id, b_id), {})
+	return found if found is Dictionary else {}
+
+
+func kind_of(a_id: String, b_id: String) -> String:
+	return str(pair_of(a_id, b_id).get("kind", "none"))
+
+
+## Moves a's feelings for b. deltas: any of FIELDS -> change. While a cap is
+## set, the total change from that quest is held within relations.quest_cap.
+## Returns the changes applied.
+func change(a: Adventurer, b: Adventurer, deltas: Dictionary, tuning: Tuning) -> Dictionary:
+	var feelings: Variant = a.relations.get(b.id)
+	if not feelings is Dictionary:
+		return {}
+	var scale := 1.0
+	if not liking_scale.is_empty():
+		scale = maxf(float(liking_scale.get(a.id, 1.0)), float(liking_scale.get(b.id, 1.0)))
+	var applied := {}
+	for field: String in FIELDS:
+		if not deltas.has(field):
+			continue
+		var delta := int(deltas[field])
+		if field == "liking" and scale != 1.0:
+			delta = roundi(float(delta) * scale)
+		if not cap_key.is_empty():
+			var cap := tuning.get_int("relations.quest_cap")
+			if field == "liking":
+				cap = roundi(float(cap) * scale)
+			var total_key := "%s|%s|%s|%s" % [cap_key, a.id, b.id, field]
+			var so_far := int(_cap_totals.get(total_key, 0))
+			delta = clampi(so_far + delta, -cap, cap) - so_far
+			_cap_totals[total_key] = so_far + delta
+		if delta == 0:
+			continue
+		var before := int(feelings[field])
+		feelings[field] = clampi(before + delta, -100 if field == "liking" else 0, 100)
+		applied[field] = int(feelings[field]) - before
+		touched[direction_key(a.id, b.id)] = true
+	return applied
+
+
+## Caps what one quest can do to any pair, with a talent's multiplier on liking.
+func set_cap(key: String, scale: Dictionary = {}) -> void:
+	cap_key = key
+	liking_scale = scale.duplicate()
+	_cap_totals.clear()
+
+
+func clear_cap() -> void:
+	cap_key = ""
+	liking_scale.clear()
+	_cap_totals.clear()
+
+
+## Works out the pair's kind now and keeps it. Returns {"from", "to"} when it
+## changed, or {} when not.
+func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, day: int) -> Dictionary:
+	var record := pair_of(a.id, b.id)
+	if record.is_empty():
+		return {}
+	var now := kind_for(a, b, str(record["kind"]), tuning, quests_together, tuning.get_int("relations.hysteresis"))
+	record["who"] = _who_for(now, a, b)
+	if now == record["kind"]:
+		return {}
+	var out := {"from": str(record["kind"]), "to": now}
+	record["kind"] = now
+	record["since"] = day
+	return out
+
+
+## The strongest kind that holds. With hysteresis h, the current kind holds
+## while its test is within h of the line, and another kind takes over only
+## when its test passes by h. With h of 0, the lines are read as written.
+func kind_for(a: Adventurer, b: Adventurer, current: String, tuning: Tuning, quests_together: Dictionary, h: int) -> String:
+	for kind: String in KINDS:
+		if kind == "none":
+			return kind
+		var slack := 0 if h == 0 else (-h if kind == current else h)
+		if _holds(kind, a, b, tuning, quests_together, slack):
+			return kind
+	return "none"
+
+
+static func is_kin(a: Adventurer, b: Adventurer) -> bool:
+	return _sheet_list(a, "kin").has(b.id) or _sheet_list(b, "kin").has(a.id)
+
+
+static func is_like_kin(a: Adventurer, b: Adventurer) -> bool:
+	return _sheet_list(a, "like_kin").has(b.id) or _sheet_list(b, "like_kin").has(a.id)
+
+
+## How well suited two people are, 0 to 100, from their temperaments, tastes
+## and life stage. A sheet's compatibility entry for the other wins.
+static func compatibility(a: Adventurer, b: Adventurer, tuning: Tuning) -> int:
+	for pair: Array in [[a, b], [b, a]]:
+		var own: Variant = (pair[0] as Adventurer).sheet.get("compatibility", {})
+		if own is Dictionary and (own as Dictionary).has((pair[1] as Adventurer).id):
+			return clampi(int(own[(pair[1] as Adventurer).id]), 0, 100)
+	var score := 50.0
+	for trait_name: String in COMPATIBILITY_TRAITS:
+		score -= float(absi(a.temperament(trait_name, tuning) - b.temperament(trait_name, tuning))) / tuning.get_float("compatibility.trait_divisor")
+	var shared_seeks := 0
+	for tag: String in a.seeks:
+		if b.seeks.has(tag):
+			shared_seeks += 1
+	score += minf(float(shared_seeks) * tuning.get_float("compatibility.per_shared_seek"), tuning.get_float("compatibility.shared_seek_cap"))
+	var shared_avoids := 0
+	for tag: String in a.avoids + a.dreads:
+		if (b.avoids.has(tag) or b.dreads.has(tag)) and shared_avoids < 99:
+			shared_avoids += 1
+	score += minf(float(shared_avoids) * tuning.get_float("compatibility.per_shared_avoid"), tuning.get_float("compatibility.shared_avoid_cap"))
+	score += (float(a.temperament("empathy", tuning) + b.temperament("empathy", tuning)) / 2.0 - 50.0) / tuning.get_float("compatibility.empathy_divisor")
+	if a.age > 0 and b.age > 0:
+		var gap := absf(life_age(a, tuning) - life_age(b, tuning))
+		var free := tuning.get_float("compatibility.life_stage_free")
+		if gap > free:
+			score -= (gap - free) * tuning.get_float("compatibility.per_year")
+	return clampi(roundi(score), 0, 100)
+
+
+## Their age in human years: age times romance.age_factor for their people.
+static func life_age(adventurer: Adventurer, tuning: Tuning) -> float:
+	var factor := 1.0
+	if tuning.has("romance.age_factor." + adventurer.people):
+		factor = tuning.get_float("romance.age_factor." + adventurer.people)
+	return float(adventurer.age) * factor
+
+
+## Each week, feelings nothing moved drift back: liking toward where it
+## started, trust and respect toward their starting line, by
+## relations.drift_per_week. Attraction fades between people who did not sit
+## together. Then the week's record of what moved is cleared.
+func drift_week(adventurers: Array[Adventurer], tuning: Tuning) -> void:
+	var step := tuning.get_int("relations.drift_per_week")
+	var fade := tuning.get_int("romance.attraction_fade_per_week")
+	var trust_home := tuning.get_int("relations.trust_start")
+	var respect_home := tuning.get_int("relations.respect_start")
+	for adventurer: Adventurer in adventurers:
+		var others := adventurer.relations.keys()
+		others.sort()
+		for other_id: Variant in others:
+			var feelings: Dictionary = adventurer.relations[other_id]
+			if not touched.has(direction_key(adventurer.id, str(other_id))):
+				feelings["liking"] = _toward(int(feelings["liking"]), int(adventurer.liking_start.get(other_id, 0)), step)
+				feelings["trust"] = _toward(int(feelings["trust"]), trust_home, step)
+				feelings["respect"] = _toward(int(feelings["respect"]), respect_home, step)
+			if not sat_together.has(Chemistry.pair_key(adventurer.id, str(other_id))):
+				feelings["attraction"] = maxi(0, int(feelings["attraction"]) - fade)
+	touched.clear()
+	sat_together.clear()
+
+
+## Checks data/relations/events.json's rules.
+static func validate_rules(rules: Variant) -> Array[String]:
+	var problems: Array[String] = []
+	if not rules is Array:
+		return ["data/relations/events.json has no list of rules."]
+	for i: int in range((rules as Array).size()):
+		var rule: Variant = rules[i]
+		var where := "relations rule %d" % (i + 1)
+		if not rule is Dictionary:
+			problems.append("%s is not an object." % where)
+			continue
+		for key: Variant in rule:
+			if not RULE_KEYS.has(str(key)):
+				problems.append("%s has unknown key %s." % [where, key])
+		var type := str((rule as Dictionary).get("event", ""))
+		if not EventLog.TYPES.has(type):
+			problems.append("%s names unknown event %s." % [where, type])
+			continue
+		var parts: Array = EventLog.TYPES[type]
+		for end: String in ["from", "to"]:
+			var part := str(rule.get(end, ""))
+			if part != "hall" and not parts.has(part) and not (part == "saw" and type != "relation_changed"):
+				problems.append("%s: %s is not a part anyone plays in %s." % [where, part, type])
+		for tier: Variant in rule.get("tier", []):
+			if not ["triumph", "clean_success", "costly_success", "retreat", "bad_failure", "disaster", "wipe_out"].has(str(tier)):
+				problems.append("%s names unknown tier %s." % [where, tier])
+		if rule.has("pair_kind") and not KINDS.has(str(rule["pair_kind"])):
+			problems.append("%s names unknown kind %s." % [where, rule["pair_kind"]])
+		if rule.has("from_trait") and not GameData.TEMPERAMENT.has(str(rule["from_trait"])):
+			problems.append("%s names unknown trait %s." % [where, rule["from_trait"]])
+		if not (rule.has("liking") or rule.has("trust") or rule.has("respect")):
+			problems.append("%s moves nothing." % where)
+	return problems
+
+
+func snapshot() -> Dictionary:
+	return {"pairs": pairs.duplicate(true), "touched": touched.duplicate(), "sat_together": sat_together.duplicate()}
+
+
+func _holds(kind: String, a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, slack: int) -> bool:
+	var ab: Dictionary = a.relations.get(b.id, {})
+	var ba: Dictionary = b.relations.get(a.id, {})
+	if ab.is_empty() or ba.is_empty():
+		return false
+	var grudge_at := tuning.get_int("relations.grudge_at")
+	var friends_at := tuning.get_int("relations.friends_at")
+	match kind:
+		"kin":
+			return is_kin(a, b)
+		"like_kin":
+			return is_like_kin(a, b)
+		"feud":
+			return _at_most(int(ab["liking"]), grudge_at, slack) and _at_most(int(ba["liking"]), grudge_at, slack)
+		"grudge":
+			return _at_most(int(ab["liking"]), grudge_at, slack) or _at_most(int(ba["liking"]), grudge_at, slack)
+		"mentor":
+			return _mentor_holds(a, b, tuning, quests_together, slack) or _mentor_holds(b, a, tuning, quests_together, slack)
+		"rivals":
+			var ambition_at := tuning.get_int("relations.rival_ambition_at")
+			var respect_at := tuning.get_int("relations.rival_respect_at")
+			return a.temperament("ambition", tuning) >= ambition_at and b.temperament("ambition", tuning) >= ambition_at \
+				and _at_least(int(ab["respect"]), respect_at, slack) and _at_least(int(ba["respect"]), respect_at, slack) \
+				and int(ab["liking"]) > grudge_at + slack and int(ba["liking"]) > grudge_at + slack \
+				and int(ab["liking"]) < friends_at - slack and int(ba["liking"]) < friends_at - slack \
+				and absi(a.rank_on_file - b.rank_on_file) <= 1
+		"close_friends":
+			var close_at := tuning.get_int("relations.close_at")
+			var trust_at := tuning.get_int("relations.close_trust_at")
+			return _at_least(int(ab["liking"]), close_at, slack) and _at_least(int(ba["liking"]), close_at, slack) \
+				and _at_least(int(ab["trust"]), trust_at, slack) and _at_least(int(ba["trust"]), trust_at, slack)
+		"friends":
+			return _at_least(int(ab["liking"]), friends_at, slack) and _at_least(int(ba["liking"]), friends_at, slack)
+	return false
+
+
+## elder is younger's mentor: two ranks up or more, with the Mentor talent or
+## empathy enough, respected by the younger, after quests together.
+static func _mentor_holds(elder: Adventurer, younger: Adventurer, tuning: Tuning, quests_together: Dictionary, slack: int) -> bool:
+	if elder.rank_on_file - younger.rank_on_file < tuning.get_int("relations.mentor_rank_gap"):
+		return false
+	if not elder.talent_ids().has("mentor") and elder.temperament("empathy", tuning) < tuning.get_int("relations.mentor_empathy_at"):
+		return false
+	if not _at_least(int(younger.relations[elder.id]["respect"]), tuning.get_int("relations.mentor_respect_at"), slack):
+		return false
+	return int(quests_together.get(Chemistry.pair_key(elder.id, younger.id), 0)) >= tuning.get_int("relations.mentor_quests")
+
+
+## For a grudge, who holds it (the lower liking); for a mentor pair, the mentor.
+static func _who_for(kind: String, a: Adventurer, b: Adventurer) -> String:
+	match kind:
+		"grudge":
+			return a.id if int(a.relations[b.id]["liking"]) <= int(b.relations[a.id]["liking"]) else b.id
+		"mentor":
+			return a.id if a.rank_on_file > b.rank_on_file else b.id
+	return ""
+
+
+static func _at_least(value: int, line: int, slack: int) -> bool:
+	return value >= line + slack
+
+
+static func _at_most(value: int, line: int, slack: int) -> bool:
+	return value <= line - slack
+
+
+static func _toward(value: int, home: int, step: int) -> int:
+	if value > home:
+		return maxi(home, value - step)
+	if value < home:
+		return mini(home, value + step)
+	return value
+
+
+static func _sheet_number(adventurer: Adventurer, field: String, other_id: String) -> int:
+	var entries: Variant = adventurer.sheet.get(field, {})
+	if entries is Dictionary and (entries as Dictionary).has(other_id):
+		return int(entries[other_id])
+	return 0
+
+
+static func _sheet_list(adventurer: Adventurer, field: String) -> Array:
+	var entries: Variant = adventurer.sheet.get(field, [])
+	return entries if entries is Array else []

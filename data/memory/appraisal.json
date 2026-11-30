@@ -275,6 +275,43 @@
         "valence": -20,
         "strength": 30
       }
+    },
+    "relation_changed": {
+      "party": {
+        "by": "to",
+        "friends": {
+          "valence": 25,
+          "strength": 30
+        },
+        "close_friends": {
+          "valence": 40,
+          "strength": 40
+        },
+        "grudge": {
+          "valence": -30,
+          "strength": 40
+        },
+        "feud": {
+          "valence": -45,
+          "strength": 55
+        },
+        "rivals": {
+          "valence": 10,
+          "strength": 30
+        },
+        "mentor": {
+          "valence": 20,
+          "strength": 35
+        },
+        "none": {
+          "valence": -10,
+          "strength": 20
+        },
+        "default": {
+          "valence": 0,
+          "strength": 20
+        }
+      }
     }
   },
   "temperament": [

@@ -219,9 +219,7 @@
     "overnight_patience_loss": 1
   },
   "chemistry": {
-    "stranger_divisor": 10,
-    "per_quest_together": 1,
-    "max_from_quests": 4
+    "stranger_divisor": 10
   },
   "temperament": {
     "default": 50,
@@ -444,5 +442,45 @@
     "pressing_trust_discount": 15,
     "dread_trust_at": 50,
     "recent_topics_shown": 5
+  },
+  "relations": {
+    "liking_per_chemistry": 10,
+    "trust_start": 50,
+    "respect_start": 50,
+    "respect_per_rank": 5,
+    "friends_at": 40,
+    "close_at": 70,
+    "close_trust_at": 60,
+    "grudge_at": -50,
+    "hysteresis": 10,
+    "mentor_rank_gap": 2,
+    "mentor_empathy_at": 60,
+    "mentor_respect_at": 60,
+    "mentor_quests": 2,
+    "rival_ambition_at": 60,
+    "rival_respect_at": 50,
+    "distrust_at": 35,
+    "quest_cap": 20,
+    "drift_per_week": 1
+  },
+  "compatibility": {
+    "trait_divisor": 10,
+    "per_shared_seek": 5,
+    "shared_seek_cap": 15,
+    "per_shared_avoid": 3,
+    "shared_avoid_cap": 9,
+    "empathy_divisor": 5,
+    "life_stage_free": 8,
+    "per_year": 2
+  },
+  "romance": {
+    "adult_age": 18,
+    "age_factor": {
+      "Human": 1,
+      "Half-orc": 1.2,
+      "Dwarf": 0.6,
+      "Elf": 0.2
+    },
+    "attraction_fade_per_week": 2
   }
 }

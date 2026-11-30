@@ -77,6 +77,8 @@ var talk_topics: Dictionary = {}
 var talk_approaches: Dictionary = {}
 ## The lines anyone may say, and the clerk's file wording, from data/lines/generic.json. See LineBank.
 var lines_generic: Dictionary = {}
+## What events do to how people feel about each other, from data/relations/events.json. See Relations.
+var relations_rules: Array = []
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 
@@ -179,6 +181,9 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["lines_generic", "lines/generic.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
+	var relations_doc: Variant = extras.get("relations_events", read_json(DATA_DIR.path_join("relations/events.json")))
+	if relations_doc is Dictionary and (relations_doc as Dictionary).get("rules") is Array:
+		data.relations_rules = relations_doc["rules"]
 	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
@@ -528,6 +533,7 @@ func validate() -> Array[String]:
 		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
 	problems.append_array(_validate_talk())
+	problems.append_array(Relations.validate_rules(relations_rules))
 	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
@@ -550,11 +556,13 @@ func _validate_adventurers() -> Array[String]:
 	var ids: Dictionary = {}
 	var names: Dictionary = {}
 	var fact_ids: Dictionary = {}
+	var by_id: Dictionary = {}
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		if ids.has(label):
 			problems.append("Adventurer id %s is used twice." % label)
 		ids[label] = true
+		by_id[label] = adventurer
 		var shown_name := str(adventurer.get("name", ""))
 		if names.has(shown_name):
 			problems.append("Two adventurers are called %s." % shown_name)
@@ -596,6 +604,25 @@ func _validate_adventurers() -> Array[String]:
 				problems.append("Adventurer %s has %s outside 0 to 100." % [label, field])
 		if adventurer.has("holds_on") and int(adventurer["holds_on"]) <= 0:
 			problems.append("Adventurer %s has a holds_on of 0 or less." % label)
+		# How they stand with named people on day 1 (see Relations).
+		for field: String in ["trust_in", "respect_for", "drawn_to_person", "compatibility"]:
+			var entries: Variant = adventurer.get(field, {})
+			if not entries is Dictionary:
+				problems.append("Adventurer %s's %s is not an object of id -> number." % [label, field])
+				continue
+			for other: Variant in entries:
+				if not ids.has(str(other)) or str(other) == label:
+					problems.append("Adventurer %s has %s for unknown adventurer %s." % [label, field, other])
+		for field: String in ["kin", "like_kin"]:
+			var listed: Variant = adventurer.get(field, [])
+			if not listed is Array:
+				problems.append("Adventurer %s's %s is not a list." % [label, field])
+				continue
+			for other: Variant in listed:
+				if not ids.has(str(other)) or str(other) == label:
+					problems.append("Adventurer %s lists unknown adventurer %s as %s." % [label, other, field])
+				elif field == "kin" and not ((by_id[str(other)] as Dictionary).get("kin", []) as Array).has(label):
+					problems.append("Adventurer %s lists %s as kin, but not the other way round." % [label, other])
 		for talent_id: Variant in adventurer.get("talents", []):
 			if not talents.has(str(talent_id)):
 				problems.append("Adventurer %s has unknown talent %s." % [label, talent_id])

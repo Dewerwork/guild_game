@@ -22,7 +22,8 @@
     "left_guild": "{people} left the guild.",
     "story_scene": "{people}: {title}.",
     "confided": "{people} told you something private.",
-    "pressed_hard": "Pressed {people} harder than they liked."
+    "pressed_hard": "Pressed {people} harder than they liked.",
+    "relation_changed": "{people} and {other}: something changed between them."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -1522,6 +1523,80 @@
       ],
       "text": [
         "({name} winces, sitting down.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.relation_changed_party.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've been getting on with {person} lately. Better than I expected."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.relation_changed_party.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I aren't speaking. I'd sooner not say more."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.relation_changed_party.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Things have shifted between me and {person}. I'm not sure where they've landed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.relation_changed.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        }
+      ],
+      "text": [
+        "Things changed between me and {person} a while back. You'll have noticed."
       ],
       "draft": true
     }

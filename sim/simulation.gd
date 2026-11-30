@@ -74,6 +74,8 @@ var quests_together: Dictionary = {}
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
+## What each pair of people are to each other, and what moves their feelings. See Relations.
+var relations := Relations.new()
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -102,6 +104,9 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	line_bank = LineBank.new(data)
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
+	for adventurer: Adventurer in adventurers:
+		if adventurer.on_roster:
+			_ensure_relations(adventurer)
 	_refill_quest_pool()
 	_ensure_week()
 	for item_id: String in data.starting_armoury:
@@ -283,6 +288,7 @@ func sign_up(adventurer_id: String) -> Dictionary:
 	applicant.place = Adventurer.Place.IN_TOWN
 	applicant.on_roster = true
 	applicants.erase(adventurer_id)
+	_ensure_relations(applicant)
 	_current_week().signed += 1
 	_react(applicant, "signed")
 	_write_event("signed_on", 2, {applicant.id: "signed", EventLog.CLERK: "signed_them"},
@@ -1275,6 +1281,7 @@ func end_day() -> Dictionary:
 	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
+		_drift_relations()
 		_departures()
 		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
 	if calendar.is_month_end():
@@ -1995,6 +2002,7 @@ func debug_view() -> Dictionary:
 			"memories": _memory_rows(adventurer),
 			"patience_left": adventurer.patience_left,
 			"patience_allowance": patience_allowance(adventurer),
+			"relations": adventurer.relations.duplicate(true),
 		})
 	var party_rows: Array[Dictionary] = []
 	for party: Party in parties:
@@ -2047,7 +2055,7 @@ func debug_view() -> Dictionary:
 			bargain_rows.append(_bargain_debug(trader.name, trader.bargain, []))
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
 		"traders": trader_rows, "talk_trace": talk_traces.duplicate(true), "draft_lines": line_bank.draft_count(),
-		"bargains": bargain_rows}
+		"bargains": bargain_rows, "pairs": relations.pairs.duplicate(true)}
 
 
 func _bargain_debug(label: String, bargain: Bargain, wear: Array[String]) -> Dictionary:
@@ -2141,6 +2149,7 @@ func snapshot() -> Dictionary:
 		"quests_together": quests_together.duplicate(),
 		"events": events.snapshot(),
 		"knowledge": knowledge.snapshot(),
+		"relations": relations.snapshot(),
 	}
 
 
@@ -2255,6 +2264,7 @@ func _arrive_parties() -> void:
 			_current_week().spending += back_pay
 			for member_id: String in survivors:
 				find_adventurer(member_id).on_roster = true
+				_ensure_relations(find_adventurer(member_id))
 			var people := {}
 			for member_id: String in survivors:
 				people[member_id] = "came_back"
@@ -2750,6 +2760,18 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 					var quest: Quest = quests[quest_id]
 					return quest.visible_tags.has(str(value["tag"])) \
 						and quest.distance_days >= int(value.get("distance_at_least", 0)))
+			"kind_with":
+				holds = relations.kind_of(adventurer.id, str(value["with"])) == str(value["kind"])
+			"romance_with":
+				holds = str(relations.pair_of(adventurer.id, str(value["with"])).get("romance", "")) == str(value["romance"])
+			"liking_at_least_for":
+				holds = _liking_for(adventurer, str(value["with"])) >= int(value["value"])
+			"liking_below_for":
+				holds = _liking_for(adventurer, str(value["with"])) < int(value["value"])
+			"married":
+				holds = _in_romance(adventurer, "married") == bool(value)
+			"in_feud":
+				holds = _in_kind(adventurer, "feud") == bool(value)
 			"flag":
 				holds = adventurer.story_flags.has(str(value))
 			"not_flag":
@@ -2873,7 +2895,14 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 				_current_week().spending += int(value)
 			"chemistry":
 				for other_id: Variant in value:
-					adventurer.chemistry_bonus[str(other_id)] = float(adventurer.chemistry_bonus.get(str(other_id), 0)) + float(value[other_id])
+					var other := find_adventurer(str(other_id))
+					if other != null:
+						relations.change(adventurer, other,
+							{"liking": roundi(float(value[other_id]) * tuning.get_float("relations.liking_per_chemistry"))}, tuning)
+			"relation":
+				_relation_effect(adventurer, value, false)
+			"relation_both":
+				_relation_effect(adventurer, value, true)
 			"temperament":
 				for trait_name: Variant in value:
 					adventurer.temperament_overrides[str(trait_name)] = int(value[trait_name])
@@ -2886,6 +2915,7 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 				var other := find_adventurer(str(beat.get("with", "")))
 				if other != null and other.on_roster:
 					_apply_story_effects(other, value, {})
+	_update_kinds_of(adventurer)
 	# Leaving comes last, so everything else has been settled first.
 	if effects.has("leave") and adventurer.on_roster:
 		_leave_guild(adventurer, "story", str(effects["leave"]))
@@ -3071,6 +3101,152 @@ func trace_line(key: String, trace: Dictionary, values: Dictionary) -> void:
 		(talk_traces[key] as Array).pop_front()
 
 
+# --- Relationships -------------------------------------------------------------
+
+
+## Gives someone feelings toward everyone on the roster, and a pair with
+## each, where they have none yet: on sign-up, and on walking back in.
+func _ensure_relations(adventurer: Adventurer) -> void:
+	for other: Adventurer in adventurers:
+		if other != adventurer and other.on_roster and other.alive:
+			relations.ensure(adventurer, other, tuning, quests_together, calendar.day)
+
+
+## How a feels about b, for later systems: {"liking", "trust", "respect", "attraction"}, or {}.
+func relation(a_id: String, b_id: String) -> Dictionary:
+	var a := find_adventurer(a_id)
+	if a == null or not a.relations.has(b_id):
+		return {}
+	return (a.relations[b_id] as Dictionary).duplicate()
+
+
+## What an event does to how people feel about each other, by the rules in
+## data/relations/events.json, applied in roster order; then any change of
+## kind it brought about.
+func _relate_from_event(event: Dictionary) -> void:
+	var type := str(event["type"])
+	if type == "relation_changed":
+		return
+	var facts: Dictionary = event["facts"]
+	var moved: Dictionary = {}
+	for rule: Dictionary in data.relations_rules:
+		if str(rule.get("event", "")) != type:
+			continue
+		if rule.has("tier") and not (rule["tier"] as Array).has(str(facts.get("tier", ""))):
+			continue
+		var wanted: Variant = rule.get("fact", {})
+		var fits := true
+		if wanted is Dictionary:
+			for key: Variant in wanted:
+				if facts.get(str(key)) != wanted[key]:
+					fits = false
+		if not fits:
+			continue
+		var deltas := {}
+		for field: String in ["liking", "trust", "respect"]:
+			if rule.has(field):
+				deltas[field] = int(rule[field])
+		for from: Adventurer in _people_in_part(event, str(rule.get("from", ""))):
+			for to: Adventurer in _people_in_part(event, str(rule.get("to", ""))):
+				if from == to or not from.relations.has(to.id) or not _rule_fits(rule, from, to):
+					continue
+				if not relations.change(from, to, deltas, tuning).is_empty():
+					moved[Chemistry.pair_key(from.id, to.id)] = [from, to]
+	for key: Variant in moved:
+		var pair: Array = moved[key]
+		_update_kind(pair[0], pair[1])
+
+
+## Everyone alive who played this part in the event, in roster order. "hall"
+## is everyone in town who is not in it.
+func _people_in_part(event: Dictionary, part: String) -> Array[Adventurer]:
+	var out: Array[Adventurer] = []
+	for adventurer: Adventurer in adventurers:
+		if part == "hall":
+			if adventurer.is_in_town() and not (event["people"] as Dictionary).has(adventurer.id):
+				out.append(adventurer)
+		elif adventurer.alive and EventLog.part_of(event, adventurer.id) == part:
+			out.append(adventurer)
+	return out
+
+
+func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
+	var feelings: Dictionary = from.relations[to.id]
+	if rule.has("from_liking_at_least") and int(feelings["liking"]) < int(rule["from_liking_at_least"]):
+		return false
+	if rule.has("from_liking_at_most") and int(feelings["liking"]) > int(rule["from_liking_at_most"]):
+		return false
+	if bool(rule.get("from_holds_grudge", false)) and int(feelings["liking"]) > tuning.get_int("relations.grudge_at"):
+		return false
+	if rule.has("from_trait") and from.temperament(str(rule["from_trait"]), tuning) < int(rule.get("from_trait_at_least", 0)):
+		return false
+	if rule.has("pair_kind") and relations.kind_of(from.id, to.id) != str(rule["pair_kind"]):
+		return false
+	return true
+
+
+## Works out what a pair are to each other now. A change into or out of a
+## friendship, grudge, feud, mentorship or rivalry is remembered by both, and
+## by nobody else: it shows only in what they say and do.
+func _update_kind(a: Adventurer, b: Adventurer) -> void:
+	var changed := relations.update_kind(a, b, tuning, quests_together, calendar.day)
+	if changed.is_empty():
+		return
+	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
+		return
+	var record := relations.pair_of(a.id, b.id)
+	_write_event("relation_changed", 3 if changed["to"] == "feud" else 2, {a.id: "party", b.id: "party"},
+		{"from": str(changed["from"]), "to": str(changed["to"]), "who": str(record.get("who", ""))}, [], "", false)
+
+
+func _update_kinds_of(adventurer: Adventurer) -> void:
+	for other: Adventurer in adventurers:
+		if other != adventurer and adventurer.relations.has(other.id):
+			_update_kind(adventurer, other)
+
+
+## At the end of each week, feelings nothing moved drift back toward where
+## they started, and every pair's kind is looked at again.
+func _drift_relations() -> void:
+	relations.drift_week(adventurers, tuning)
+	for i: int in range(adventurers.size()):
+		for j: int in range(i + 1, adventurers.size()):
+			if adventurers[i].relations.has(adventurers[j].id):
+				_update_kind(adventurers[i], adventurers[j])
+
+
+## A story beat moves how someone feels about another: {"with": id, "liking", ...}.
+func _relation_effect(adventurer: Adventurer, value: Dictionary, both: bool) -> void:
+	var other := find_adventurer(str(value.get("with", "")))
+	if other == null:
+		return
+	var deltas := {}
+	for field: String in Relations.FIELDS:
+		if value.has(field):
+			deltas[field] = int(value[field])
+	relations.change(adventurer, other, deltas, tuning)
+	if both:
+		relations.change(other, adventurer, deltas, tuning)
+
+
+func _liking_for(adventurer: Adventurer, other_id: String) -> int:
+	return int((adventurer.relations.get(other_id, {}) as Dictionary).get("liking", 0))
+
+
+func _in_romance(adventurer: Adventurer, romance: String) -> bool:
+	for other_id: Variant in adventurer.relations:
+		if str(relations.pair_of(adventurer.id, str(other_id)).get("romance", "")) == romance:
+			return true
+	return false
+
+
+func _in_kind(adventurer: Adventurer, kind: String) -> bool:
+	for other_id: Variant in adventurer.relations:
+		if relations.kind_of(adventurer.id, str(other_id)) == kind:
+			return true
+	return false
+
+
 # --- The record --------------------------------------------------------------
 
 
@@ -3091,6 +3267,7 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 			adventurer.pending_memories.append({"event": event_id, "part": EventLog.part_of(event, person_id)})
 		else:
 			_form_memory(adventurer, event)
+	_relate_from_event(event)
 	return event_id
 
 
@@ -3111,6 +3288,10 @@ func _form_pending(adventurer: Adventurer) -> void:
 ## How much they like whoever the event is about (the most, if several), or
 ## null if it is about nobody else.
 func _closeness(adventurer: Adventurer, event: Dictionary) -> Variant:
+	# A change between two people is felt for what it is, not scaled by how
+	# much they like the other: a grudge would otherwise barely register.
+	if str(event["type"]) == "relation_changed":
+		return null
 	var best: Variant = null
 	for other_id: String in EventLog.subjects_for(event, adventurer.id):
 		var other := find_adventurer(other_id)
@@ -3128,9 +3309,7 @@ func feeling_toward(a: Adventurer, b: Adventurer) -> float:
 
 
 func _feeling_toward(a: Adventurer, b: Adventurer) -> float:
-	var count := int(quests_together.get(Chemistry.pair_key(a.id, b.id), 0))
-	var warmth := minf(tuning.get_float("chemistry.per_quest_together") * float(count), tuning.get_float("chemistry.max_from_quests"))
-	return Chemistry.feeling(a, b, tuning) + warmth
+	return Chemistry.feeling(a, b, tuning)
 
 
 ## Ids of everyone in the hall not already in people, in roster order. With
@@ -3176,12 +3355,16 @@ func _write_sent_out(party: Party, quest: Quest, members: Array[Adventurer]) -> 
 ## the simulation already decided. returned holds the facts of the return.
 func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> void:
 	var survivors := party.survivor_ids()
+	# One quest can only move a pair's feelings so far (relations.quest_cap).
+	relations.set_cap("party:%d" % party.id, party.talents.get("warm_up", {}))
 	if not party.pressed_on_by.is_empty():
 		var pressing := {party.pressed_on_by: "pressed_on"}
 		for member_id: String in party.member_ids:
 			if member_id != party.pressed_on_by:
 				pressing[member_id] = "member"
-		_write_event("pressed_on", 3, pressing, {}, survivors, quest.id)
+		var went_badly := not bool(returned.get("completed", false)) \
+			or party.member_ids.any(func(id: String) -> bool: return party.fates[id] != Outcome.FATE_NONE)
+		_write_event("pressed_on", 3, pressing, {"went_badly": went_badly}, survivors, quest.id)
 	for save: Dictionary in party.spared:
 		_write_event("took_the_blow", 4 if bool(save["life"]) else 3,
 			{str(save["holder"]): "shielded", str(save["spared"]): "spared"}, {"life": bool(save["life"])},
@@ -3231,6 +3414,7 @@ func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> voi
 	}, true)
 	_write_event("quest_returned", tuning.get_int(size_path) if tuning.has(size_path) else 2, people, facts,
 		survivors, quest.id)
+	relations.clear_cap()
 
 
 ## Someone asked for work and was answered: "granted", "refused_with_reason",
@@ -3705,7 +3889,7 @@ func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary)
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
 	return {
-		"cohesion": Chemistry.party_cohesion(members, quests_together, combined, tuning),
+		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
 		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
 		"kit": float(kit),

@@ -42,6 +42,7 @@ const TYPES := {
 	"story_scene": ["told", "with", "heard"],
 	"confided": ["confided", "heard"],
 	"pressed_hard": ["pressed", "pressed_them"],
+	"relation_changed": ["party"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
@@ -65,6 +66,7 @@ const MAIN_PART := {
 const OTHER_PART := {
 	"took_the_blow": {"shielded": "spared", "spared": "shielded"},
 	"rescued": {"rescued": "rescuer", "rescuer": "rescued"},
+	"relation_changed": {"party": "party"},
 }
 
 var events: Array[Dictionary] = []

@@ -44,7 +44,7 @@ func test_topics_come_only_from_what_the_clerk_knows() -> void:
 	a1.trust = 5
 	a1.morale = 5
 	a1.memories.clear()
-	a1.chemistry_bonus["a3"] = 9.0
+	a1.relations["a3"]["liking"] = 90
 	assert_eq(_topic_ids(sim, "adventurer:a1"), PackedStringArray(["keeping", "yourself", "work", "quest:q1", "person:a2"]))
 	assert_true(sim.find_party(party_id) != null)
 

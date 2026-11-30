@@ -172,8 +172,11 @@ var last_debrief: Dictionary = {}
 var resting_until: int = 0
 ## True while resting. Kept up to date each morning.
 var resting: bool = false
-## Other id -> points their story has added to how they feel about that person.
-var chemistry_bonus: Dictionary = {}
+## How they feel about each other person on the roster: id -> {"liking",
+## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
+var relations: Dictionary = {}
+## Id -> where their liking for that person started, for drift.
+var liking_start: Dictionary = {}
 ## A fund their story has given them, or closed: replaces the sheet's.
 var fund_override: Dictionary = {}
 ## The share of their pay sent toward their fund, if their story changed it, or -1.
@@ -414,7 +417,8 @@ func snapshot() -> Dictionary:
 		"story_flags": story_flags.duplicate(),
 		"completed_quests": completed_quests,
 		"resting_until": resting_until,
-		"chemistry_bonus": chemistry_bonus.duplicate(),
+		"relations": relations.duplicate(true),
+		"liking_start": liking_start.duplicate(),
 		"fund_override": fund_override.duplicate(),
 		"sends_home_override": sends_home_override,
 		"story_beat": story_beat,
