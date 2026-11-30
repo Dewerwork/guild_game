@@ -9,7 +9,8 @@ extends SceneTree
 ##        and the new recruit's file (if anyone is waiting to sign up: use
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
 ##        an adventurer file, a recruit's file with their kit, someone asking
-##        for work, a refused dispatch, and Tamsin's story (with --days=0).
+##        for work, a refused dispatch, and Tamsin's story (with --days=0), the
+##        armoury, and, when the day allows, a bill of sale and a search order.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -168,7 +169,34 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("debrief.png"))
 			main.debrief_dialog.close()
+		await _new_screens(main, out_dir)
 	quit()
+
+
+## The armoury, and whichever of a tradesperson, a request at the counter,
+## and a search order the day offers.
+func _new_screens(main: Main, out_dir: String) -> void:
+	main._on_armoury()
+	await _settle()
+	_save(out_dir.path_join("armoury.png"))
+	main.armoury_dialog.close()
+	var view: Dictionary = main.sim.view()
+	if not (view["traders"] as Array).is_empty():
+		main._on_trade(str(view["traders"][0]["id"]))
+		var ticks := main.trade_dialog.find_children("Buy_*", "CheckBox", true, false)
+		if not ticks.is_empty():
+			(ticks[0] as CheckBox).button_pressed = true
+		await _settle()
+		_save(out_dir.path_join("trade.png"))
+		main.trade_dialog.close()
+	if not (view["tracking"] as Array).is_empty():
+		main._on_search_order(int(view["tracking"][0]["id"]))
+		var ticks := main.search_dialog.find_children("Searcher_*", "CheckBox", true, false)
+		if not ticks.is_empty():
+			(ticks[0] as CheckBox).button_pressed = true
+		await _settle()
+		_save(out_dir.path_join("search.png"))
+		main.search_dialog.close()
 
 
 ## Sees a client and posts their quest the short way: rated at their own

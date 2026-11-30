@@ -1,13 +1,15 @@
 extends PanelContainer
 ## The tracking book: every party away, when it left, when it is expected
 ## back, and whether it is Away, Overdue, or Missing. An overdue party can be
-## marked missing, and a missing party marked dead.
+## marked missing, and a missing party marked dead. Anyone can be sent after
+## a party for news or to bring them home; what they find is written in.
 ##
-## Each party gets a ruled entry of two lines: who went and their status, then
-## the quest, the day they left, and the day they are expected.
+## Each party gets a ruled entry: who went and their status, then the quest,
+## the day they left, and the day they are expected, then any news.
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
+signal search_requested(party_id: int)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -16,6 +18,7 @@ var _scroll: ScrollContainer
 var _list: VBoxContainer
 ## Party id -> its entry, for stamping.
 var _rows: Dictionary = {}
+var campaign_over: bool = false
 
 
 func _init() -> void:
@@ -43,6 +46,7 @@ func show_view(view: Dictionary) -> void:
 		var none := UiKit.wrapped("No parties are away.", UiKit.INK_FAINT)
 		none.custom_minimum_size = Vector2(0, 30)
 		_list.add_child(none)
+	campaign_over = view["campaign_over"]
 	for party: Dictionary in parties:
 		var entry := _entry(party, can_stamp)
 		_rows[int(party["id"])] = entry
@@ -84,18 +88,40 @@ func _entry(party: Dictionary, can_stamp: bool) -> Control:
 
 	var bottom := UiKit.hbox(10)
 	lines.add_child(bottom)
-	bottom.add_child(UiKit.wrapped("“%s”  ·  left day %d  ·  expected day %d" % [
-		party["quest_title"], party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, 14))
-	if status == "Overdue":
+	var what := "“%s”" % party["quest_title"]
+	match str(party.get("kind", "quest")):
+		"news":
+			what = "News run after the party on “%s”" % party["quest_title"]
+		"rescue":
+			what = "Rescue for the party on “%s”" % party["quest_title"]
+	bottom.add_child(UiKit.wrapped("%s  ·  left day %d  ·  expected day %d" % [
+		what, party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, 14))
+	if status == "Overdue" and not party.get("can_mark_dead", false):
 		var missing := UiKit.stamp_button("Mark missing", "Missing_%d" % party_id)
 		missing.disabled = not can_stamp
 		missing.size_flags_vertical = Control.SIZE_SHRINK_END
 		missing.pressed.connect(func() -> void: mark_missing_requested.emit(party_id))
 		bottom.add_child(missing)
-	elif status == "Missing":
+	elif party.get("can_mark_dead", status == "Missing"):
 		var dead := UiKit.stamp_button("Mark dead", "Dead_%d" % party_id)
 		dead.disabled = not can_stamp
 		dead.size_flags_vertical = Control.SIZE_SHRINK_END
 		dead.pressed.connect(func() -> void: mark_dead_requested.emit(party_id))
 		bottom.add_child(dead)
+
+	var news := str(party.get("news", ""))
+	var searching: bool = party.get("searching", false)
+	var note := news
+	if searching:
+		note = "Someone has gone after them." if news.is_empty() else "%s Someone has gone after them." % news
+	if not note.is_empty():
+		lines.add_child(UiKit.wrapped(note, UiKit.INK_WARN, 13))
+	if str(party.get("kind", "quest")) == "quest" and not searching and not campaign_over:
+		top.add_child(UiKit.spacer())
+		var after := UiKit.button("Send after them", "Search_%d" % party_id)
+		after.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		after.add_theme_font_size_override("font_size", 13)
+		after.tooltip_text = "Send a runner for news, or a rescue to bring them home. The order is stamped."
+		after.pressed.connect(func() -> void: search_requested.emit(party_id))
+		top.add_child(after)
 	return entry

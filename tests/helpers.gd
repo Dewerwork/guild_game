@@ -10,6 +10,25 @@ const CLASSES := "res://data/classes.json"
 
 ## Overrides that make exactly one slip arrive each morning.
 const ONE_SLIP_A_DAY := {"intake.min_slips_per_day": 1, "intake.max_slips_per_day": 1}
+## Overrides that keep tradespeople and adventurers away from the counter, for
+## tests about something else.
+const QUIET := {"trade.visit_chance_percent": 0, "work_requests.chance_percent": 0}
+
+## A tradesperson made for tests: buys salvage at full price and arms at half,
+## and sells a silvered blade, a healing draught, and (only to friends) a longbow.
+const TEST_TRADER := {
+	"id": "t1",
+	"name": "Test Trader",
+	"trade": "smith",
+	"standing": 50,
+	"buys": {"salvage": 100, "arms": 50},
+	"sells": [
+		{"item": "silvered_blade", "min_standing": 0},
+		{"item": "healing_draught", "min_standing": 0},
+		{"item": "yew_longbow", "min_standing": 80},
+	],
+	"greetings": {"warm": ["Warm hello."], "friendly": ["Friendly hello."], "cool": ["Cool hello."], "wary": ["Wary hello."]},
+}
 
 
 static func brief_tuning(overrides: Dictionary = {}) -> Tuning:
@@ -28,9 +47,11 @@ static func content_data(overrides: Dictionary = {}) -> GameData:
 
 
 ## The real classes and talents with quests and adventurers made for one test.
-static func custom_data(quest_list: Array, adventurer_list: Array, overrides: Dictionary = {}) -> GameData:
+## extras may replace the items or traders (see GameData.from_parts).
+static func custom_data(quest_list: Array, adventurer_list: Array, overrides: Dictionary = {},
+		extras: Dictionary = {}) -> GameData:
 	var classes_doc: Dictionary = GameData.read_json(CLASSES)
-	var data := GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides))
+	var data := GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides), {}, extras)
 	data.talents = GameData.read_talents("res://data/talents.json")
 	return data
 
@@ -104,13 +125,34 @@ static func force_margin(sim: Simulation, quest_id: String, member_ids: Array, m
 
 
 ## A sim with one quest and the given adventurers. The quest's slip arrives on day 1.
-static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, overrides: Dictionary = {}) -> Simulation:
+static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, overrides: Dictionary = {},
+		extras: Dictionary = {}) -> Simulation:
 	var all_overrides := ONE_SLIP_A_DAY.duplicate()
 	all_overrides.merge(overrides, true)
-	var data := custom_data([quest("q1", quest_fields)], adventurer_list, all_overrides)
+	var data := custom_data([quest("q1", quest_fields)], adventurer_list, all_overrides, extras)
 	return Simulation.new(data, 1)
 
 
+## Like single_quest_sim, with nobody else coming to the counter.
+static func quiet_sim(quest_fields: Dictionary, adventurer_list: Array, overrides: Dictionary = {},
+		extras: Dictionary = {}) -> Simulation:
+	var all_overrides := QUIET.duplicate()
+	all_overrides.merge(overrides, true)
+	return single_quest_sim(quest_fields, adventurer_list, all_overrides, extras)
+
+
+## Puts an item in the sim's armoury and returns its uid.
+static func stock(sim: Simulation, item_id: String) -> int:
+	sim._store(item_id)
+	return int(sim.armoury[sim.armoury.size() - 1]["uid"])
+
+
+## The uid of the first item of this kind in store, or -1.
+static func stored_uid(sim: Simulation, item_id: String) -> int:
+	for entry: Dictionary in sim.armoury:
+		if entry["item"] == item_id and int(entry["lent"]) == 0 and not entry["lost"]:
+			return int(entry["uid"])
+	return -1
 ## Sees an applicant, files them as the given class and rank, and signs them:
 ## the shortest way through the sign-up desk.
 static func sign(sim: Simulation, adventurer_id: String, cls: String, rating: String) -> Dictionary:
@@ -133,10 +175,16 @@ static func post(sim: Simulation, quest_id: String, rating: String, party_size: 
 
 
 ## Posts q1, forces the margin, and dispatches the party. Returns the party id.
-static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int) -> int:
+static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int, kit_uids: Array = []) -> int:
 	post(sim, "q1", "D")
-	force_margin(sim, "q1", member_ids, margin)
-	return int(sim.dispatch("q1", member_ids)["party_id"])
+	force_margin_with_kit(sim, "q1", member_ids, margin, kit_uids)
+	return int(sim.dispatch("q1", member_ids, kit_uids)["party_id"])
+
+
+## force_margin for a party that will carry this kit.
+static func force_margin_with_kit(sim: Simulation, quest_id: String, member_ids: Array, margin: int, kit_uids: Array) -> void:
+	var fit := int(sim.debug_fit_preview(quest_id, member_ids, kit_uids)["fit"])
+	sim.forced_rolls.append(fit - margin)
 
 
 static func end_days(sim: Simulation, count: int) -> void:
@@ -147,3 +195,10 @@ static func end_days(sim: Simulation, count: int) -> void:
 static func end_days_until(sim: Simulation, day: int) -> void:
 	while sim.calendar.day < day and not sim.campaign_over:
 		sim.end_day()
+
+
+## Gives a sim built from custom data the real default reactions from
+## adventurers.json, for tests about how events move spirits. Returns the sim.
+static func with_reactions(sim: Simulation) -> Simulation:
+	sim.data.default_reactions = GameData.read_json("res://data/adventurers.json")["default_reactions"]
+	return sim

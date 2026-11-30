@@ -94,6 +94,31 @@
     },
     "request_granted": {
       "morale": 3
+    },
+    "given_kit": {
+      "morale": 2
+    },
+    "loot_bought": {
+      "loyalty": 3
+    },
+    "searched_for": {
+      "loyalty": 3
+    },
+    "rescued": {
+      "loyalty": 15,
+      "morale": 5
+    },
+    "rescue_saved_lives": {
+      "morale": 6
+    },
+    "rescue_not_needed": {
+      "morale": -3
+    },
+    "back_from_dead": {
+      "loyalty": -10
+    },
+    "comrade_back_from_dead": {
+      "loyalty": -5
     }
   },
   "adventurers": [

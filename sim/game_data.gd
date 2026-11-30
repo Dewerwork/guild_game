@@ -51,6 +51,17 @@ var talents: Dictionary = {}
 var tuning: Tuning = Tuning.new()
 ## Graph name -> DialogScript, one for each entry in DIALOG_FILES.
 var dialogs: Dictionary = {}
+## Item id -> its definition from items.json: gear to lend, consumables to hand
+## out, and loot parties bring back.
+var items: Dictionary = {}
+## Item category id -> label, such as "hides" -> "Hides and horn".
+var item_categories: Dictionary = {}
+## Tag id -> Array of loot item ids a party may bring back from a quest with that tag.
+var loot_tables: Dictionary = {}
+## Item ids the guild's armoury holds on day 1.
+var starting_armoury: Array[String] = []
+## The tradespeople who visit the desk, as written in traders.json.
+var traders: Array[Dictionary] = []
 
 var _quests_by_id: Dictionary = {}
 
@@ -116,9 +127,11 @@ static func read_cast(cast_dir: String) -> Array:
 
 
 ## Builds data from already-parsed parts. Tests use this to supply their own quests.
-## Without dialogs, the game's own graphs are loaded.
+## Without dialogs, the game's own graphs are loaded. Without extras, the
+## game's own items, traders, and request lines are loaded; extras may hold
+## "items", "traders" and "requests" documents to use instead.
 static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_list: Array, tuning_value: Tuning,
-		dialog_graphs: Dictionary = {}) -> GameData:
+		dialog_graphs: Dictionary = {}, extras: Dictionary = {}) -> GameData:
 	var data := GameData.new()
 	data.ranks.assign(classes_doc.get("ranks", []))
 	var tag_doc: Dictionary = classes_doc.get("tags", {})
@@ -141,9 +154,27 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		data.adventurers.append(_complete_sheet(adventurer, data.classes))
 	data.tuning = tuning_value
 	data.dialogs = dialog_graphs if not dialog_graphs.is_empty() else load_dialogs()
+	data._load_items(extras.get("items", read_json(DATA_DIR.path_join("items.json"))))
+	var traders_doc: Variant = extras.get("traders", read_json(DATA_DIR.path_join("traders.json")))
+	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
+		for trader: Variant in traders_doc["traders"]:
+			data.traders.append(trader)
 	return data
 
 
+func _load_items(doc: Variant) -> void:
+	if not doc is Dictionary:
+		return
+	for item: Variant in (doc as Dictionary).get("items", []):
+		items[str(item["id"])] = item
+	item_categories = (doc as Dictionary).get("categories", {})
+	var tables: Variant = (doc as Dictionary).get("loot", {})
+	if tables is Dictionary:
+		for tag: Variant in tables:
+			var ids: Array[String] = []
+			ids.assign(tables[tag])
+			loot_tables[str(tag)] = ids
+	starting_armoury.assign((doc as Dictionary).get("starting_armoury", []))
 ## Fills in what a short sheet leaves out. A starting-roster entry gives only a
 ## class: that is both what they claim and what suits them, and they rate 1
 ## in each of the class's tags.
@@ -186,6 +217,60 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 		"story":
 			return Story.SPEC
 	return {}
+
+
+func _validate_items() -> Array[String]:
+	var problems: Array[String] = []
+	if items.is_empty():
+		problems.append("items.json lists no items.")
+	var item_fields := ["id", "name", "kind", "category", "value", "helps", "bonus", "soak", "description"]
+	for id: String in items:
+		var item: Dictionary = items[id]
+		for field: String in item_fields:
+			if not item.has(field):
+				problems.append("Item %s is missing %s." % [id, field])
+		if not ["gear", "consumable", "loot"].has(str(item.get("kind", ""))):
+			problems.append("Item %s has an unknown kind." % id)
+		if not item_categories.has(str(item.get("category", ""))):
+			problems.append("Item %s has an unknown category." % id)
+		if int(item.get("value", 0)) <= 0:
+			problems.append("Item %s needs a value above 0." % id)
+		for tag: Variant in item.get("helps", []):
+			if not tags.has(str(tag)):
+				problems.append("Item %s helps with unknown tag %s." % [id, tag])
+	for tag: String in tags:
+		var table: Array = loot_tables.get(tag, [])
+		if table.is_empty():
+			problems.append("items.json has no loot for %s." % tag)
+		for item_id: String in table:
+			if str(item_def(item_id).get("kind", "")) != "loot":
+				problems.append("Loot for %s lists %s, which is not a loot item." % [tag, item_id])
+	for item_id: String in starting_armoury:
+		if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot":
+			problems.append("The starting armoury lists %s, which is not gear or a consumable." % item_id)
+	return problems
+
+
+func _validate_traders() -> Array[String]:
+	var problems: Array[String] = []
+	if traders.is_empty():
+		problems.append("traders.json lists no traders.")
+	for trader: Dictionary in traders:
+		var label := str(trader.get("id", "?"))
+		for field: String in ["id", "name", "trade", "standing", "buys", "sells", "greetings"]:
+			if not trader.has(field):
+				problems.append("Trader %s is missing %s." % [label, field])
+		for category: Variant in trader.get("buys", {}):
+			if not item_categories.has(str(category)):
+				problems.append("Trader %s buys unknown category %s." % [label, category])
+		for entry: Variant in trader.get("sells", []):
+			var item_id := str((entry as Dictionary).get("item", ""))
+			if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot":
+				problems.append("Trader %s sells %s, which is not gear or a consumable." % [label, item_id])
+		for attitude: String in Market.ATTITUDES:
+			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
+				problems.append("Trader %s has no %s greetings." % [label, attitude])
+	return problems
 
 
 static func read_json(path: String) -> Variant:
@@ -249,6 +334,21 @@ func tag_label(tag: String) -> String:
 	return str(tag_labels.get(tag, tag))
 
 
+func item_def(id: String) -> Dictionary:
+	return items.get(id, {})
+
+
+func item_name(id: String) -> String:
+	return str(item_def(id).get("name", id))
+
+
+func trader_def(id: String) -> Dictionary:
+	for trader: Dictionary in traders:
+		if str(trader["id"]) == id:
+			return trader
+	return {}
+
+
 ## Checks that every file refers only to ranks, tags, and classes that exist,
 ## and that every field the simulation reads is present. Returns the problems found.
 func validate() -> Array[String]:
@@ -309,6 +409,8 @@ func validate() -> Array[String]:
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))
+	problems.append_array(_validate_items())
+	problems.append_array(_validate_traders())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)

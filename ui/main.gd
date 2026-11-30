@@ -24,6 +24,9 @@ const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
 const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
+const TradeDialog := preload("res://ui/trade_dialog.gd")
+const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
+const SearchDialog := preload("res://ui/search_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
 
@@ -49,6 +52,9 @@ var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
 var notice_dialog: NoticeDialog
+var trade_dialog: TradeDialog
+var armoury_dialog: ArmouryDialog
+var search_dialog: SearchDialog
 var debug_overlay: DebugOverlay
 ## The top layer, where stamp marks land. Blocks clicks while a stamp shows.
 var effects: Control
@@ -116,6 +122,7 @@ func _build() -> void:
 	hall.debrief_requested.connect(_on_debrief)
 	hall.file_requested.connect(_on_open_file)
 	hall.client_requested.connect(_on_see_client)
+	hall.trader_requested.connect(_on_trade)
 	hall.applicant_requested.connect(_on_see_applicant)
 	add_child(hall)
 
@@ -129,6 +136,7 @@ func _build() -> void:
 	top_bar.size = Vector2(screen.x, 40)
 	top_bar.end_day_pressed.connect(_on_end_day)
 	top_bar.month_summary_pressed.connect(_on_month_summary)
+	top_bar.armoury_pressed.connect(_on_armoury)
 	add_child(top_bar)
 
 	var papers := UiKit.hbox(10)
@@ -141,6 +149,8 @@ func _build() -> void:
 	intake.size_flags_stretch_ratio = 1.08
 	intake.see_requested.connect(_on_see_client)
 	intake.reject_requested.connect(_on_reject)
+	intake.trade_requested.connect(_on_trade)
+	intake.send_away_requested.connect(_on_send_trader_away)
 	intake.see_applicant_requested.connect(_on_see_applicant)
 	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
 	intake.answer_request_requested.connect(_on_answer_request)
@@ -152,6 +162,7 @@ func _build() -> void:
 	tracking.size_flags_stretch_ratio = 1.0
 	tracking.mark_missing_requested.connect(_on_mark_missing)
 	tracking.mark_dead_requested.connect(_on_mark_dead)
+	tracking.search_requested.connect(_on_search_order)
 	papers.add_child(tracking)
 
 	day_log = DayLogPanel.new()
@@ -184,6 +195,7 @@ func _build() -> void:
 	add_child(dispatch_dialog)
 
 	debrief_dialog = DebriefDialog.new()
+	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
 	add_child(debrief_dialog)
 
 	file_dialog = AdventurerFile.new()
@@ -193,6 +205,18 @@ func _build() -> void:
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
 	add_child(file_dialog)
+
+	trade_dialog = TradeDialog.new()
+	trade_dialog.bill_requested.connect(_on_sign_bill)
+	trade_dialog.send_away_requested.connect(_on_send_trader_away)
+	add_child(trade_dialog)
+
+	armoury_dialog = ArmouryDialog.new()
+	add_child(armoury_dialog)
+
+	search_dialog = SearchDialog.new()
+	search_dialog.search_requested.connect(_on_send_search)
+	add_child(search_dialog)
 
 	notice_dialog = NoticeDialog.new()
 	notice_dialog.closed.connect(_show_next_notice)
@@ -279,8 +303,8 @@ func _on_sign_up_rank_test(adventurer_id: String) -> void:
 		_after_sign_up(Simulation.sign_up_key(adventurer_id), result))
 
 
-func _on_stamp_dispatch(quest_id: String, member_ids: Array) -> void:
-	var result := sim.dispatch(quest_id, member_ids)
+func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> void:
+	var result := sim.dispatch(quest_id, member_ids, kit_uids)
 	if not result["ok"]:
 		dispatch_dialog.show_error(str(result["error"]))
 		_report(result)
@@ -302,7 +326,7 @@ func _on_debrief(party_id: int) -> void:
 		return
 	_stamp_then(target, "DEBRIEFED", func() -> void:
 		_report(result)
-		debrief_dialog.open_report(result["report"], _members_in_hall(member_ids)))
+		debrief_dialog.open_report(result["report"], _members_in_hall(member_ids), int(sim.view()["desk_budget"])))
 
 
 ## The hall's entries for these adventurers, for portraits.
@@ -342,6 +366,30 @@ func _on_mark_dead(party_id: int) -> void:
 		_report(result)
 		return
 	_stamp_then(target, "DEAD", func() -> void: _report(result))
+
+
+## Signs a bill of sale with a tradesperson.
+func _on_sign_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> void:
+	var result := sim.trade(trader_id, buy_uids, sell_uids)
+	if not result["ok"]:
+		trade_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(trade_dialog.panel, "SIGNED", func() -> void:
+		_report(result)
+		_on_trade(trader_id))
+
+
+## Sends someone after a party in the tracking book.
+func _on_send_search(party_id: int, kind: String, member_ids: Array) -> void:
+	var result := sim.send_search(party_id, kind, member_ids)
+	if not result["ok"]:
+		search_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(search_dialog.panel, "SENT", func() -> void:
+		search_dialog.close()
+		_report(result))
 
 
 ## Lands a stamp mark on the paper `target`, holds it for stamp_seconds with
@@ -453,6 +501,45 @@ func _open_dispatch(quest_id: String, preselect: Array) -> void:
 		if slip["id"] == quest_id:
 			dispatch_dialog.open_for(slip, view, preselect)
 			return
+
+
+## Opens a bill of sale with a visiting tradesperson.
+func _on_trade(trader_id: String) -> void:
+	var view := sim.view()
+	for trader: Dictionary in view["traders"]:
+		if trader["id"] == trader_id:
+			trade_dialog.open_for(trader, view)
+			return
+	trade_dialog.close()
+
+
+func _on_send_trader_away(trader_id: String) -> void:
+	var result := sim.send_trader_away(trader_id)
+	if result["ok"] and trade_dialog.visible and trade_dialog.trader_id == trader_id:
+		trade_dialog.close()
+	_report(result)
+
+
+func _on_armoury() -> void:
+	armoury_dialog.open_for(sim.view())
+
+
+## Opens a search order for a party in the tracking book.
+func _on_search_order(party_id: int) -> void:
+	var view := sim.view()
+	for row: Dictionary in view["tracking"]:
+		if int(row["id"]) == party_id:
+			search_dialog.open_for(row, view)
+			return
+
+
+func _on_buy_loot(party_id: int) -> void:
+	var result := sim.buy_loot(party_id)
+	_report(result)
+	if result["ok"]:
+		debrief_dialog.show_loot_result(true, "Bought. It is in the armoury.")
+	else:
+		debrief_dialog.show_loot_result(false, str(result["error"]))
 
 
 func _on_open_file(adventurer_id: String) -> void:

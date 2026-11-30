@@ -23,6 +23,11 @@ var applicants_lost: int = 0
 var departures: int = 0
 var earnings: int = 0
 var spending: int = 0
+## People a rescue saved from dying.
+var rescued: int = 0
+## Copper in from tradespeople, and out to them and for loot. Also counted in earnings and spending.
+var sales: int = 0
+var purchases: int = 0
 
 
 func _init(number: int, month_number: int = 1, number_in_month: int = 0) -> void:
@@ -50,4 +55,7 @@ func to_dict(quota: int) -> Dictionary:
 		"departures": departures,
 		"desk_earnings": earnings,
 		"desk_spending": spending,
+		"rescued": rescued,
+		"sales": sales,
+		"purchases": purchases,
 	}

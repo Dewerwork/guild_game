@@ -374,6 +374,50 @@ static func mood_color(mood: String, on_paper: bool = true) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
+
+## How warmly a tradesperson greets you: dark ink when warm, faint when
+## friendly, amber when cool, red when wary.
+static func attitude_color(attitude: String) -> Color:
+	match attitude:
+		"Warm":
+			return INK
+		"Cool":
+			return INK_WARN
+		"Wary":
+			return INK_DANGER
+	return INK_FAINT
+
+
+## A tick box with a line of words, for picking things off a list on a form.
+static func tick(text: String, node_name: String, tooltip: String = "") -> CheckBox:
+	var out := CheckBox.new()
+	out.name = node_name
+	out.text = text
+	out.focus_mode = Control.FOCUS_NONE
+	out.tooltip_text = tooltip
+	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	out.add_theme_font_size_override("font_size", 14)
+	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return out
+
+
+## A small caption in bold faint ink, over a list on a form.
+static func caption(text: String) -> Label:
+	var out := label(text, INK_FAINT, SMALL_SIZE)
+	out.add_theme_font_override("font", bold_font())
+	return out
+
+
+## How an item behaves, in words: lent and returned, used up, or for selling.
+static func item_kind_text(kind: String) -> String:
+	match kind:
+		"gear":
+			return "Gear, lent and returned"
+		"consumable":
+			return "Used up on one quest"
+	return "Loot, for selling"
+
+
 ## One small square button in thin ink, for picking a rank or a number on a
 ## form. The chosen one is dark ink with an amber letter. It never toggles
 ## itself: forms are redrawn from the simulation after every click.
@@ -439,3 +483,17 @@ static func known_truth(slip: Dictionary) -> String:
 	elif not hazards.is_empty():
 		hazard_text = "hidden hazard: %s" % ", ".join(PackedStringArray(hazards))
 	return "From the debrief: really %s-rank, %s, a job for %d." % [slip["true_rank"], hazard_text, slip["true_party_size"]]
+
+
+## Words someone says, in curly quotes. Any title they quote inside it gets
+## single quotes, so the marks never double up.
+static func speech(text: String) -> String:
+	var out := ""
+	var opening := true
+	for character: String in text:
+		if character == "\"":
+			out += "‘" if opening else "’"
+			opening = not opening
+		else:
+			out += character
+	return "“%s”" % out

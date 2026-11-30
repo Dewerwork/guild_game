@@ -13,6 +13,7 @@ const NEVER_VISIBLE: Array[String] = [
 	"class_best", "skills", "loyalty", "morale", "morale_base", "funds", "fired_once", "applicant_patience",
 	"temperament", "chemistry", "reactions", "dreads", "masks_morale",
 	"talents", "pressed_on_by", "quests_together", "request_answer", "courier_pending",
+	"standing", "finding", "rescued_ids", "soaked", "soak", "helps", "dead_ids", "saved_ids",
 ]
 
 
@@ -168,7 +169,14 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 		assert_eq(form.has("tested_rank"), truth.tested, "%s: rank shown only once tested" % applicant["name"])
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
-			["id", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status"]))
+			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status",
+			"news", "known_return_day", "searching", "can_mark_dead"]))
+		var real := sim.find_party(int(party["id"]))
+		if party["known_return_day"] > 0:
+			assert_true(not real.news.is_empty(), "a return day is known only from a search's news")
+	for trader: Dictionary in screen["traders"]:
+		for key: String in ["standing", "buys_percent"]:
+			assert_false(trader.has(key), "%s: no %s on screen" % [trader["name"], key])
 
 
 func _check_no_hidden_keys(value: Variant, path: String) -> void:

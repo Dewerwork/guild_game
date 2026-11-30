@@ -1,6 +1,7 @@
 extends "res://ui/modal.gd"
-## One-off notices: the weekly, monthly and campaign summaries, and a party
-## coming back after being marked dead. The main screen shows them one at a time.
+## One-off notices: the weekly, monthly and campaign summaries, a party
+## coming back after being marked dead, and an adventurer quitting or leaving
+## the guild. The main screen shows them one at a time.
 
 signal closed
 
@@ -49,11 +50,15 @@ func _week(week: Dictionary) -> void:
 		["Walked out", week["walked_out"]],
 		["Signed up", week["signed"]],
 		["Applicants lost", week["applicants_lost"]],
+		["Left the guild", week.get("departures", 0)],
 		["Injuries", week["injuries"]],
 		["Deaths", week["deaths"]],
 		["Complaints", week["complaints"]],
+		["Rescued", week.get("rescued", 0)],
 		["Desk earnings", "%d copper" % week["desk_earnings"]],
 		["Desk spending", "%d copper" % week["desk_spending"]],
+		["Sold to traders", "%d copper" % week.get("sales", 0)],
+		["Bought for the armoury", "%d copper" % week.get("purchases", 0)],
 	]:
 		grid.add_child(UiKit.label(str(row[0]), UiKit.INK_FAINT))
 		grid.add_child(UiKit.label(str(row[1])))
@@ -66,11 +71,12 @@ func _month(month: Dictionary) -> void:
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], weeks.size()],
 		UiKit.INK, UiKit.TITLE_SIZE))
 
-	var headers := ["", "Completed", "Failed", "Expired", "Walked out", "Injuries", "Deaths", "Complaints", "Earned", "Spent"]
-	var keys := ["completed", "failed", "expired", "walked_out", "injuries", "deaths", "complaints", "desk_earnings", "desk_spending"]
+	var headers := ["", "Done", "Failed", "Expired", "Walked", "Hurt", "Dead", "Compl.", "Rescued", "Left", "Earned", "Spent", "Sold", "Bought"]
+	var keys := ["completed", "failed", "expired", "walked_out", "injuries", "deaths", "complaints", "rescued", "departures",
+		"desk_earnings", "desk_spending", "sales", "purchases"]
 	var table := GridContainer.new()
 	table.columns = headers.size()
-	table.add_theme_constant_override("h_separation", 18)
+	table.add_theme_constant_override("h_separation", 12)
 	table.add_theme_constant_override("v_separation", 4)
 	for header: String in headers:
 		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
@@ -78,11 +84,11 @@ func _month(month: Dictionary) -> void:
 		var label := "Week %d" % week["week_of_month"]
 		table.add_child(UiKit.label(label, UiKit.INK if week["quota_met"] else UiKit.INK_WARN))
 		for key: String in keys:
-			table.add_child(UiKit.label(str(week[key])))
+			table.add_child(UiKit.label(str(week.get(key, 0))))
 	var totals: Dictionary = month["totals"]
 	table.add_child(UiKit.title("Total"))
 	for key: String in keys:
-		table.add_child(UiKit.title(str(totals[key])))
+		table.add_child(UiKit.title(str(totals.get(key, 0))))
 	body.add_child(table)
 	body.add_child(UiKit.label("Weeks in amber missed the quota.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 

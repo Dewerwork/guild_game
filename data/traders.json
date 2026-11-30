@@ -1,0 +1,95 @@
+{
+  "traders": [
+    {
+      "id": "t_butcher",
+      "name": "Hilde Vorn",
+      "trade": "monster butcher",
+      "standing": 40,
+      "buys": {"hides": 100, "reagents": 40},
+      "sells": [
+        {"item": "smoked_rations", "min_standing": 0},
+        {"item": "boar_spear", "min_standing": 30}
+      ],
+      "greetings": {
+        "warm": ["There's my favourite clerk. What have your lot dragged in?", "Saved you the good rations. Don't tell the others."],
+        "friendly": ["Morning. Anything with a hide on it?", "I'll take whatever's fresh. And whatever isn't, for less."],
+        "cool": ["I'm busy. Show me what you've got.", "Pelts, horn, hide. Quickly, please."],
+        "wary": ["Last time I waited half a day for nothing.", "I'll give you a minute. One."]
+      }
+    },
+    {
+      "id": "t_apothecary",
+      "name": "Mistress Hesper Dunn",
+      "trade": "apothecary",
+      "standing": 35,
+      "buys": {"herbs": 100, "reagents": 60, "remedies": 70},
+      "sells": [
+        {"item": "healing_draught", "min_standing": 0},
+        {"item": "antivenom", "min_standing": 0},
+        {"item": "surgeons_kit", "min_standing": 45}
+      ],
+      "greetings": {
+        "warm": ["Clerk. I put by a few draughts for your people.", "Sit, you look tired. Now, what do you need?"],
+        "friendly": ["Herbs, if you have them. Fresh, if you can.", "Good morning. Mind the shelf, it's all glass."],
+        "cool": ["I have patients waiting. What is it?", "Show me what you have. I'll say if it's any use."],
+        "wary": ["I am not in the habit of being kept waiting.", "Be brief."]
+      }
+    },
+    {
+      "id": "t_mage",
+      "name": "Magister Ambrose Quell",
+      "trade": "hedge mage",
+      "standing": 30,
+      "buys": {"reagents": 100, "relics": 50},
+      "sells": [
+        {"item": "dispelling_chalk", "min_standing": 0},
+        {"item": "fire_oil", "min_standing": 0},
+        {"item": "pathfinder_compass", "min_standing": 30}
+      ],
+      "greetings": {
+        "warm": ["My dear clerk. I have brought you something that only nearly exploded.", "Ah. The one sensible person in this building."],
+        "friendly": ["Wings, eyes, anything that glows. You know the sort of thing.", "Good day. Have your adventurers broken anything interesting?"],
+        "cool": ["I was told you had reagents. Do you?", "I do not have all day. Some of us study."],
+        "wary": ["Hm. You again.", "Let us make this quick, shall we."]
+      }
+    },
+    {
+      "id": "t_smith",
+      "name": "Doran Kettle",
+      "trade": "blacksmith",
+      "standing": 40,
+      "buys": {"salvage": 100, "arms": 60},
+      "sells": [
+        {"item": "heavy_shield", "min_standing": 0},
+        {"item": "grappling_kit", "min_standing": 0},
+        {"item": "silvered_blade", "min_standing": 20},
+        {"item": "yew_longbow", "min_standing": 20}
+      ],
+      "greetings": {
+        "warm": ["Brought you the good iron. Don't let them lose it in a bog.", "Clerk! Kettle's on. Well, I am."],
+        "friendly": ["Scrap, old blades, anything I can melt. I'll pay fair.", "Morning. Anything need mending?"],
+        "cool": ["Got a forge going cold. What've you got?", "Iron or nothing. Show me."],
+        "wary": ["You owe me a morning, you know.", "Don't waste my time."]
+      }
+    },
+    {
+      "id": "t_enchanter",
+      "name": "Sabine Orrel",
+      "trade": "enchanter",
+      "standing": 30,
+      "buys": {"relics": 100, "reagents": 40},
+      "sells": [
+        {"item": "holy_water", "min_standing": 0},
+        {"item": "warding_charm", "min_standing": 0},
+        {"item": "blessed_amulet", "min_standing": 30},
+        {"item": "silver_tongue_ring", "min_standing": 50}
+      ],
+      "greetings": {
+        "warm": ["I've kept something back for you. I don't do that for everyone.", "My favourite customer. Don't blush, it's true."],
+        "friendly": ["Old rings, grave silver, anything with a story. I'll buy the story too.", "Morning. Everything I sell works. Mostly."],
+        "cool": ["Relics, if you have them. I'm not here to chat.", "Show me. Then I'll decide."],
+        "wary": ["I hear the guild has forgotten its manners.", "Make it worth my while this time."]
+      }
+    }
+  ]
+}

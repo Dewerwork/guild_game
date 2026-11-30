@@ -12,7 +12,9 @@
     "rank_test": 1,
     "mark_missing": 1,
     "mark_dead": 1,
-    "sign_up": 1
+    "sign_up": 1,
+    "trade": 1,
+    "send_search": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -42,7 +44,8 @@
     "cohesion_limit": 10,
     "per_undisciplined_member_long_job": -5,
     "min": 5,
-    "max": 95
+    "max": 95,
+    "max_armoury_bonus": 15
   },
   "roll": {
     "min": 1,
@@ -60,7 +63,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 3
     },
     {
       "id": "clean_success",
@@ -73,7 +77,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 2
     },
     {
       "id": "costly_success",
@@ -86,7 +91,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1
     },
     {
       "id": "retreat",
@@ -99,7 +105,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1
     },
     {
       "id": "bad_failure",
@@ -112,7 +119,8 @@
       "death_chance_percent": 25,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 0
     },
     {
       "id": "disaster",
@@ -125,7 +133,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0.5,
       "late_days": 7,
-      "returns": true
+      "returns": true,
+      "loot": 0
     },
     {
       "id": "wipe_out",
@@ -138,7 +147,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": false
+      "returns": false,
+      "loot": 0
     }
   ],
   "duration": {
@@ -269,5 +279,33 @@
   },
   "stories": {
     "max_per_day": 2
+  },
+  "loot": {
+    "extra_per_ranks": 2,
+    "asking_percent": 50
+  },
+  "trade": {
+    "visit_chance_percent": 60,
+    "pay_percent_at_0": 50,
+    "pay_percent_at_100": 90,
+    "charge_percent_at_0": 150,
+    "charge_percent_at_100": 110,
+    "stock_most_of_each": 2,
+    "standing_per_bill": 2,
+    "standing_per_50_copper": 1,
+    "standing_most_per_bill": 6,
+    "standing_left_waiting": -3,
+    "standing_sent_away": -1,
+    "commission_per_sale": 5,
+    "warm_from": 70,
+    "friendly_from": 40,
+    "cool_from": 20
+  },
+  "search": {
+    "news_risk_ranks": 2,
+    "news_hurt_percent": 35,
+    "rescue_window_days": 4,
+    "rescue_fit_bonus": 10,
+    "rescue_work_days": 1
   }
 }

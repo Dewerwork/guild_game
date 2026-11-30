@@ -15,11 +15,13 @@ extends RefCounted
 ## extras: what the party brings as a whole, all optional: {"cohesion": float
 ## (Chemistry.party_cohesion), "talent_fit": float (Talents.fit_bonus),
 ## "attribute_fit": float (Attributes.fit_bonus), "kit": float (what members'
-## flawed kit costs), "hazard_relief": {tag: percent}}.
+## flawed kit costs), "hazard_relief": {tag: percent}, "armoury": Array (item
+## ids lent from the guild's armoury), "bonus": float (a flat adjustment, such
+## as a rescue party's for only having to get people out)}.
 ## Returns {"fit": int, "raw": float, "rank_gap": float, "coverage": float,
 ## "size": float, "condition": float, "surprise": float, "misfiled": float,
 ## "morale": float, "cohesion": float, "talents": float, "discipline": float,
-## "attributes": float, "kit": float}.
+## "attributes": float, "kit": float, "armoury": float, "bonus": float}.
 static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameData, extras: Dictionary = {}) -> Dictionary:
 	var tuning := data.tuning
 	var count := members.size()
@@ -83,9 +85,12 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 	var discipline := 0.0
 	if int(quest.get("work_days", 0)) >= tuning.get_int("temperament.long_job_days"):
 		discipline = float(undisciplined) * tuning.get_float("fit.per_undisciplined_member_long_job")
+	var demands: Array = (quest["visible_tags"] as Array) + (quest["hidden_hazards"] as Array)
+	var armoury := float(Loot.kit_bonus(extras.get("armoury", []), demands, data))
+	var bonus := float(extras.get("bonus", 0.0))
 
 	var raw := tuning.get_float("fit.base") + rank_gap + coverage + size + condition + surprise + misfiled + morale \
-		+ cohesion + talents + discipline + attributes + kit
+		+ cohesion + talents + discipline + attributes + kit + armoury + bonus
 	var fit := clampi(SimMath.round_half_up(raw), tuning.get_int("fit.min"), tuning.get_int("fit.max"))
 	return {
 		"fit": fit,
@@ -102,6 +107,8 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 		"discipline": discipline,
 		"attributes": attributes,
 		"kit": kit,
+		"armoury": armoury,
+		"bonus": bonus,
 	}
 
 

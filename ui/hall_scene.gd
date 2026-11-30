@@ -15,6 +15,7 @@ extends Control
 signal debrief_requested(party_id: int)
 signal file_requested(adventurer_id: String)
 signal client_requested(quest_id: String)
+signal trader_requested(trader_id: String)
 signal applicant_requested(adventurer_id: String)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
@@ -65,6 +66,8 @@ var _spot_of: Dictionary = {}
 var _waiting_cards: Dictionary = {}
 ## Quest id -> the figure of its client, waiting at the counter.
 var _clients: Dictionary = {}
+## Trader id -> the figure of a tradesperson waiting at the counter.
+var _traders: Dictionary = {}
 ## Adventurer id -> the figure of an applicant, waiting at the counter.
 var _applicants: Dictionary = {}
 var _day: int = -1
@@ -151,12 +154,17 @@ func show_view(view: Dictionary) -> void:
 	if new_day:
 		_nightfall()
 
-	# Who stands where: returned parties and waiting clients at the counter,
-	# everyone else in the hall.
+	# Who stands where: returned parties, waiting clients, applicants,
+	# tradespeople, and adventurers who want a word at the counter; everyone
+	# else in the hall.
 	var waiting: Array = view["waiting_debrief"]
 	var desk: Array = view["desk"]
 	var applicants: Array = view["applicants"]
-	var at_counter := _counter_places(waiting, desk, applicants)
+	var traders: Array = view.get("traders", [])
+	var others: Array[String] = []
+	for trader: Dictionary in traders:
+		others.append(trader_key(str(trader["id"])))
+	var at_counter := _counter_places(waiting, desk, applicants, others)
 	# Anyone asking for work, or wanting a word, comes up to the counter too,
 	# at the left of the queue.
 	var asking: Array = view["stories"] + view["requests"]
@@ -220,6 +228,7 @@ func show_view(view: Dictionary) -> void:
 
 	_show_clients(desk, at_counter, first, view["campaign_over"])
 	_show_applicants(applicants, at_counter, first, view["campaign_over"])
+	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 
 
@@ -244,6 +253,15 @@ static func client_key(quest_id: String) -> String:
 
 static func applicant_key(adventurer_id: String) -> String:
 	return "applicant_" + adventurer_id
+
+
+static func trader_key(trader_id: String) -> String:
+	return "trader_" + trader_id
+
+
+## The figure of a tradesperson waiting at the counter, or null.
+func trader_for(trader_id: String) -> Control:
+	return _traders.get(trader_id)
 
 
 func _make_person(adventurer: Dictionary) -> Person:
@@ -297,16 +315,19 @@ func _hall_feet(id: String) -> Vector2:
 
 ## Screen x of everyone at the counter. Returned parties stand together from
 ## the left; waiting clients line up from the right, by the door, the first to
-## arrive nearest it, with applicants queueing on after them. Clients are keyed
-## by client_key(), applicants by applicant_key(). When they cannot all fit,
-## everyone stands closer together.
-func _counter_places(waiting: Array, clients: Array = [], applicants: Array = []) -> Dictionary:
+## arrive nearest it, with applicants queueing on after them, and then everyone
+## else waiting (keyed as given in `others`: tradespeople, and adventurers who
+## want a word). Clients are keyed by client_key(), applicants by
+## applicant_key(). When they cannot all fit, everyone stands closer together.
+func _counter_places(waiting: Array, clients: Array = [], applicants: Array = [], others: Array = []) -> Dictionary:
 	var out := {}
 	var queue_keys: Array[String] = []
 	for client: Dictionary in clients:
 		queue_keys.append(client_key(str(client["id"])))
 	for applicant: Dictionary in applicants:
 		queue_keys.append(applicant_key(str(applicant["id"])))
+	for key: Variant in others:
+		queue_keys.append(str(key))
 	if waiting.is_empty() and queue_keys.is_empty():
 		return out
 	var member_gap := 84.0
@@ -432,7 +453,10 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	bubble.add_theme_stylebox_override("panel", box)
 	var column := UiKit.vbox(3)
 	bubble.add_child(column)
-	column.add_child(UiKit.title("Back from \"%s\"" % party["quest_title"], UiKit.INK, 14))
+	var heading := "Back from \"%s\"" % party["quest_title"]
+	if str(party.get("kind", "quest")) != "quest":
+		heading = "Back from going after the party on \"%s\"" % party["quest_title"]
+	column.add_child(UiKit.title(heading, UiKit.INK, 14))
 	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	var debrief := UiKit.stamp_button("Debrief", "Debrief_%d" % party["id"])
 	debrief.disabled = not can_stamp
@@ -503,6 +527,39 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 		person.tooltip_text = "\n".join(lines)
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
+		if arriving and first:
+			person.place_at(target, Person.NEAR)
+			_front.add_child(person)
+		elif arriving:
+			_walk_in(person, target, Person.NEAR, _front)
+		elif not person.is_bound_for(target, Person.NEAR):
+			_walk(person, target, Person.NEAR, _front)
+
+
+## Each visiting tradesperson stands at the counter as one of the townsfolk
+## until they pack up. Clicking them opens a bill of sale.
+func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign_over: bool) -> void:
+	var here := {}
+	for trader: Dictionary in traders:
+		here[str(trader["id"])] = trader
+	for id: String in _traders.keys():
+		if not here.has(id):
+			_send_out(_traders[id])
+			_traders.erase(id)
+	for id: String in here:
+		var trader: Dictionary = here[id]
+		var person: Person = _traders.get(id)
+		var arriving := person == null
+		if arriving:
+			person = Person.new()
+			person.name = "Trader_%s" % id
+			person.setup(trader_key(id), Figures.townsfolk_for(id), Figures.look_for(id), "")
+			person.show_tag = false
+			person.pressed.connect(func() -> void: trader_requested.emit(id))
+			_traders[id] = person
+		person.tooltip_text = "%s\n%s  ·  %s\nClick to trade" % [trader["name"], str(trader["trade"]).capitalize(), trader["attitude"]]
+		person.disabled = campaign_over
+		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
 			person.place_at(target, Person.NEAR)
 			_front.add_child(person)

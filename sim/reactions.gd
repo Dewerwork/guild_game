@@ -22,6 +22,11 @@ const EVENTS: Array[String] = [
 	"party_member_badly_hurt", "found_dread",
 	# Asking for work, and sending money home.
 	"request_granted", "refused_with_reason", "refused_no_reason", "sent_money_home_safely",
+	# The armoury and loot.
+	"given_kit", "loot_bought",
+	# Going after a party, and coming back from the dead.
+	"searched_for", "rescued", "rescue_saved_lives", "rescue_not_needed", "back_from_dead",
+	"comrade_back_from_dead",
 ]
 ## Events that take the id of another adventurer after a colon.
 const NAMES_SOMEONE: Array[String] = ["paired_with"]
