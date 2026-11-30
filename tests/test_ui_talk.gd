@@ -1,0 +1,131 @@
+extends GutTest
+## Talking on screen: topics under their headings, the approach tabs, asides,
+## recall, the mark in the hall, and the F3 inspector. Like test_ui.gd, these
+## press the real buttons.
+
+const MainScene := preload("res://ui/main.tscn")
+const Main := preload("res://ui/main.gd")
+const H := preload("res://tests/helpers.gd")
+
+var main: Main
+
+
+func before_each() -> void:
+	main = MainScene.instantiate() as Main
+	main.start_seed = 11
+	main.stamp_seconds = 0.0
+	add_child_autofree(main)
+
+
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
+func _find(node_name: String, root: Node = null) -> Node:
+	var search_root: Node = main if root == null else root
+	return search_root.find_child(node_name, true, false)
+
+
+func _enabled(button: Node) -> bool:
+	return button is BaseButton and (button as BaseButton).is_visible_in_tree() and not (button as BaseButton).disabled
+
+
+func _press(node_name: String, root: Node = null) -> void:
+	var button := _find(node_name, root)
+	assert_true(_enabled(button), "%s can be pressed" % node_name)
+	if _enabled(button):
+		(button as BaseButton).pressed.emit()
+
+
+## Three back from a heavy-combat job that a1 dreads, debriefed, with one
+## quest and one person shown before "Others...".
+func _back_from_a_job() -> void:
+	var sim := H.quiet_sim({"visible_tags": ["heavy_combat"], "party_size": 3}, [
+		H.adventurer("a1", "Fighter", "D", {"dreads": ["heavy_combat"]}),
+		H.adventurer("a2", "Cleric", "D"),
+		H.adventurer("a3", "Rogue", "D"),
+	], {"talk.recent_topics_shown": 1})
+	H.post(sim, "q1", "D", 3)
+	H.force_margin(sim, "q1", ["a1", "a2", "a3"], 20)
+	var party_id := int(sim.dispatch("q1", ["a1", "a2", "a3"])["party_id"])
+	H.end_days_until(sim, sim.find_party(party_id).return_day)
+	sim.debrief(party_id)
+	main.use_simulation(sim)
+	main.refresh()
+
+
+func _open_chat(adventurer_id: String) -> void:
+	_press("File_%s" % adventurer_id)
+	_press("Talk", main.file_dialog)
+
+
+func test_topics_sit_under_their_headings_and_older_ones_wait_behind_others() -> void:
+	_back_from_a_job()
+	_open_chat("a1")
+	var chat := main.file_dialog.chat
+	for heading: String in ["Them", "Work", "Quests", "People"]:
+		assert_not_null(_find("Heading_%s" % heading, chat), "a %s heading" % heading)
+	var people := ["Choice_person_a2", "Choice_person_a3"].filter(func(name: String) -> bool: return _enabled(_find(name, chat)))
+	assert_eq(people.size(), 1, "one person shown")
+	_press("Others_People", chat)
+	people = ["Choice_person_a2", "Choice_person_a3"].filter(func(name: String) -> bool: return _enabled(_find(name, chat)))
+	assert_eq(people.size(), 2, "Others... shows the rest")
+
+
+func test_the_approach_tabs_choose_how_to_ask_and_stay_chosen() -> void:
+	_back_from_a_job()
+	_open_chat("a2")
+	_press("Approach_pressing", main.file_dialog.chat)
+	assert_eq(main.file_dialog.approach, "pressing")
+	_press("Choice_keeping", main.file_dialog.chat)
+	var transcript: Array = main.sim.conversation_view("adventurer:a2")["transcript"]
+	var asked := (transcript.filter(func(l: Dictionary) -> bool: return l["speaker"] == "clerk") as Array).back() as Dictionary
+	assert_has(main.sim.data.talk_topics["topics"]["keeping"]["ask"]["pressing"], asked["text"], "asked pressingly")
+	_press("CloseFile", main.file_dialog)
+	_open_chat("a3")
+	assert_eq(main.file_dialog.chat.approach, "pressing", "still chosen in the next chat")
+
+
+func test_clicking_their_line_recalls_what_you_know() -> void:
+	_back_from_a_job()
+	_open_chat("a1")
+	var chat := main.file_dialog.chat
+	assert_not_null(_find("Line_0", chat), "their opening can be recalled")
+	chat.request_recall(0)
+	assert_true(chat.is_recall_open(), "a note opens")
+	var words: Array = chat.find_children("RecallEntry", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	assert_true(words.any(func(w: String) -> bool: return w.contains("from the debrief")), str(words))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.global_position = Vector2(5000, 5000)
+	chat._input(click)
+	assert_false(chat.is_recall_open(), "a click elsewhere closes it")
+
+
+func test_the_hall_marks_someone_with_something_to_tell_until_they_tell_it() -> void:
+	_back_from_a_job()
+	assert_true(main.hall.person_for("a1").has_word, "back from a job they dread")
+	assert_not_null(main.hall.person_for("a1").find_child("WordMark", true, false))
+	_open_chat("a1")
+	assert_false(main.hall.person_for("a1").has_word, "told, so the mark goes")
+
+
+func test_asides_show_under_the_line() -> void:
+	_back_from_a_job()
+	main.sim.find_adventurer("a2").injure(Adventurer.Condition.BADLY_HURT, main.sim.tuning)
+	main.refresh()
+	_open_chat("a2")
+	_press("Choice_keeping", main.file_dialog.chat)
+	var asides := main.file_dialog.chat.find_children("LineAside", "Label", true, false)
+	assert_false(asides.is_empty(), "a mood aside for someone badly hurt")
+
+
+func test_f3_shows_the_open_files_memories_and_why_each_line_was_chosen() -> void:
+	_back_from_a_job()
+	_open_chat("a1")
+	_press("Choice_keeping", main.file_dialog.chat)
+	main.toggle_debug()
+	var text := (main.debug_overlay.find_child("DebugText", true, false) as Label).text
+	for words: String in ["OPEN FILE: Adventurer a1", "MEMORIES", "quest_returned as member", "LINES CHOSEN", "answer/keeping"]:
+		assert_string_contains(text, words)

@@ -27,9 +27,9 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
-| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Parts 1 and 2 of 5 done: the event record, memories, the bond with the clerk, and talking by topic and approach |
+| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Parts 1 to 3 of 5 done: the event record, memories, the bond with the clerk, talking by topic and approach, and the screen for it |
 
-382 tests pass headless.
+388 tests pass headless.
 
 ## What you need
 
@@ -175,11 +175,16 @@ black ink are free.
 5. Click anyone in the hall to open their file: their likeness, past quests,
    and your own notes. **Talk** costs nothing. Pick a topic: how they are
    keeping, their past, what work suits them, a quest you sent them on, or
-   someone you have seen them work with or heard them name. Each is asked in
-   the approach chosen in the file (warm by default), and how they take it
-   depends on who they are. Someone with something on their mind opens with
-   it. Each person has only so much patience for talk in a day; when it runs
-   out they excuse themselves, at no cost. A **Rank test** costs
+   someone you have seen them work with or heard them name. Topics sit under
+   their headings; older quests and people wait behind **Others...**. The
+   three tabs above them choose how you ask (**Warm**, **Businesslike**,
+   **Pressing**), and the choice stays until you change it. How they take it
+   depends on who they are. Someone with something on their mind shows a
+   small speech mark over their head in the hall, and opens with it. Each
+   person has only so much patience for talk in a day; when it runs out they
+   excuse themselves, at no cost. Click one of their lines to remember what
+   you know about it: what they said before, the debrief, what you saw. A
+   **Rank test** costs
    20 copper from the desk budget and shows their true rank as it is that
    day. People grow with experience, so a test can go stale: the file says
    when it was taken, and a new test can be paid for on a later day. The file
@@ -222,6 +227,12 @@ black ink are free.
    (`calendar.months_in_campaign`); after its last day the campaign summary
    follows, and the **Month summary** button in the top bar brings it back.
 
+With a file open, the F3 overlay starts with that person: their trust,
+liking, patience and where their morale settles, each memory as it sits
+today, and, for the last lines they said, every line that could have been
+chosen with its score, which were dropped for being heard that week, and the
+words filled in. It also counts the lines still marked as drafts.
+
 The F3 overlay lists every adventurer's true rank, best class, skills,
 loyalty, morale and pay, each applicant's patience, each party's fit score
 (with what kit from the armoury added), roll, outcome, real return day and
@@ -259,9 +270,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              38
-Tests               382
-Passing Tests       382
+Scripts              39
+Tests               388
+Passing Tests       388
 ...
 ---- All tests passed! ----
 ```

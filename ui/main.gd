@@ -201,6 +201,7 @@ func _build() -> void:
 	file_dialog = AdventurerFile.new()
 	file_dialog.talk_requested.connect(_on_talk)
 	file_dialog.choice_requested.connect(_on_choose)
+	file_dialog.recall_requested.connect(_on_recall)
 	file_dialog.rank_test_requested.connect(_on_rank_test)
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
@@ -239,7 +240,7 @@ func refresh() -> void:
 	tracking.show_view(view)
 	day_log.show_view(view)
 	if debug_overlay.visible:
-		debug_overlay.show_debug(sim.debug_view())
+		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
 
 func toggle_debug() -> void:
@@ -547,6 +548,8 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
+			if debug_overlay.visible:
+				debug_overlay.show_debug(sim.debug_view(), adventurer_id)
 			# A word about their story comes first, then a request for work;
 			# otherwise pick up a chat left open.
 			for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
@@ -572,6 +575,14 @@ func _on_talk(adventurer_id: String) -> void:
 		file_dialog.show_chat(result["conversation"])
 	else:
 		file_dialog.show_error(str(result["error"]))
+	refresh()
+
+
+## The clerk tries to remember what lies behind something said.
+func _on_recall(key: String, line_index: int) -> void:
+	var result := sim.recall(key, line_index)
+	if result["ok"]:
+		file_dialog.chat.show_recall(result["entries"])
 
 
 ## The player says something in a conversation. A topic in a chat in the
