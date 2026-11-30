@@ -1,0 +1,66 @@
+{
+  "asks": {
+    "slip": [
+      "I took this off the board. \"{quest}\". You've got it down as {rating}-rank. I can do that.",
+      "\"{quest}\". I want it. Stamp me for it?",
+      "This one's mine, if you'll have me on it. \"{quest}\"."
+    ],
+    "work": [
+      "Anything going? I'm after {tag} work. {rank}-rank, or thereabouts.",
+      "I'm going spare in here. Got anything with {tag} in it?",
+      "Put me on something. Anything with {tag}, if you've got it. I'm {rank}-rank, you know that."
+    ],
+    "talk": [
+      "Have you got a minute? It's nothing. It's just been a bad stretch.",
+      "Can I talk to you? Not about work. Well. Sort of about work.",
+      "I keep thinking about the last job. I can't put it down."
+    ],
+    "quit": [
+      "I'm handing in my papers. I'm not cut out for this any more.",
+      "I'm done. I'm going home while I still can.",
+      "I can't do it any more. I wanted to tell you myself."
+    ],
+    "left": [
+      "I've had an offer from a guild in Carrow. Better pay, and they listen. I'm taking it.",
+      "I'm leaving the guild. Nobody here would notice either way.",
+      "I've found another guild. I wanted you to hear it from me."
+    ]
+  },
+  "answers": {
+    "accept": [
+      "That'll do. Put me down for it.",
+      "Now you're talking. When do I leave?",
+      "Yes. That's the sort of thing."
+    ],
+    "beneath": [
+      "That's a job for a beginner. I'm better than that.",
+      "You're joking. Give that to someone green.",
+      "I didn't come here to chase goats."
+    ],
+    "beyond": [
+      "That's more than I'd take on. Have you anything a bit smaller?",
+      "Not that one. I know my limits, even if the board doesn't.",
+      "I'd want more hands than I've got for that."
+    ],
+    "refused_kind": [
+      "Fair enough. You'd know. I'll wait for the next one.",
+      "Right. I trust you on it.",
+      "Alright. You've not steered me wrong yet."
+    ],
+    "refused_sore": [
+      "Fine. I'll find something to do.",
+      "Right. Of course.",
+      "You don't think I can do it. Say so, then."
+    ],
+    "talk_brushed_off": [
+      "Right. Sorry. You're busy.",
+      "Never mind. It's nothing.",
+      "Forget I said anything."
+    ],
+    "let_go": [
+      "Thank you. For everything. Mostly.",
+      "Look after the others.",
+      "Don't send anyone after me."
+    ]
+  }
+}

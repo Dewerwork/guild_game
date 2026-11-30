@@ -6,9 +6,10 @@ static func fit_line(fit: Dictionary) -> String:
 	if fit.is_empty():
 		return ""
 	# Adding 0.0 turns -0.0 (from 0 times a negative adjustment) into a plain 0.
-	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f)" % [
+	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, kit %+.0f, spirits %+.1f, other %+.0f)" % [
 		fit["fit"], float(fit["raw"]) + 0.0, float(fit["rank_gap"]) + 0.0, float(fit["coverage"]) + 0.0,
-		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0]
+		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0,
+		float(fit.get("kit", 0.0)) + 0.0, float(fit.get("spirits", 0.0)) + 0.0, float(fit.get("extra", 0.0)) + 0.0]
 
 
 ## A waiting client's hidden temper, purse and beliefs.
@@ -35,8 +36,15 @@ static func overlay_text(debug: Dictionary) -> String:
 		var condition := str(adventurer["condition"])
 		if int(adventurer["heal_days_left"]) > 0:
 			condition += " (%d to heal)" % adventurer["heal_days_left"]
+		if not str(adventurer.get("departed", "")).is_empty():
+			state += ", %s" % adventurer["departed"]
 		lines.append("%s: true %s, claims %s, %s, %s" % [
 			adventurer["name"], adventurer["true_rank"], adventurer["claimed_rank"], condition, state])
+		if adventurer.has("morale"):
+			var request := str(adventurer.get("request", ""))
+			lines.append("    morale %d, loyalty %d, idle %d days%s" % [
+				adventurer["morale"], adventurer["loyalty"], adventurer.get("idle_days", 0),
+				", wants: " + request if not request.is_empty() else ""])
 
 	lines.append("")
 	lines.append("PARTIES")
@@ -48,13 +56,31 @@ static func overlay_text(debug: Dictionary) -> String:
 			when = "back day %d (expected %d)" % [party["return_day"], party["expected_return_day"]]
 		if party["waiting_debrief"]:
 			when = "waiting for debrief"
-		lines.append("\"%s\": %s" % [party["quest_title"], fit_line(party["fit"])])
+		var kind := str(party.get("kind", "quest"))
+		var label := "\"%s\"" % party["quest_title"]
+		if kind != "quest":
+			label = "%s after \"%s\"" % [kind, party["quest_title"]]
+		lines.append("%s: %s" % [label, fit_line(party["fit"])])
+		var kit: Array = party.get("kit", [])
+		if not kit.is_empty():
+			lines.append("    kit: " + ", ".join(PackedStringArray(kit)))
+		var finding: Dictionary = party.get("finding", {})
+		if not finding.is_empty():
+			lines.append("    finds: %s, rescue %s" % [finding.get("seen", "?"),
+				str(finding.get("rescue", "")) if not str(finding.get("rescue", "")).is_empty() else "none"])
 		lines.append("    roll %d, margin %+d: %s, %s%s" % [
 			party["roll"], party["margin"], party["tier"], when, ", marked dead" if party["marked_dead"] else ""])
 		var fates: Array[String] = []
 		for member_id: Variant in party["fates"]:
 			fates.append("%s %s" % [names.get(member_id, member_id), str(party["fates"][member_id]).replace("_", " ")])
 		lines.append("    " + ", ".join(PackedStringArray(fates)))
+
+	var traders: Array = debug.get("traders", [])
+	if not traders.is_empty():
+		lines.append("")
+		lines.append("TRADERS")
+		for trader: Dictionary in traders:
+			lines.append("%s: standing %d%s" % [trader["name"], trader["standing"], ", at the desk" if trader["visiting"] else ""])
 
 	lines.append("")
 	lines.append("DESK AND BOARD")

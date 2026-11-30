@@ -1,16 +1,18 @@
 class_name AdventurerChat
 extends RefCounted
 ## The context for chatting with an adventurer in the hall: their greeting,
-## how they are keeping, the stories of their past work (each told once a
-## month), and their goodbye. Runs data/dialog/adventurer_talk.json.
+## how they are keeping, how they feel about the guild, the stories of their
+## past work (each told once a month), and their goodbye. Someone who has come
+## to the counter wanting to talk can be heard out, and someone handing in
+## their papers can be talked round, once a month. Runs data/dialog/adventurer_talk.json.
 ##
 ## It holds no state of its own between calls. What they have already told
 ## you lives on the Adventurer; the rest lives on the Conversation.
 
 const SPEC := {
-	"public": ["condition", "has_unheard_stories"],
-	"private": ["has_story"],
-	"effects": ["pick_story"],
+	"public": ["condition", "has_unheard_stories", "request"],
+	"private": ["has_story", "mood", "loyalty", "staying"],
+	"effects": ["pick_story", "hear_out", "persuade"],
 	"lookups": ["name", "greetings", "goodbyes", "hurt_lines", "badly_hurt_lines", "story"],
 	"public_lookups": ["name"],
 	"speakers": ["clerk", "adventurer"],
@@ -57,6 +59,27 @@ func pred_has_story(arg: Variant) -> bool:
 	return (not _story.is_empty()) == bool(arg)
 
 
+## {"request": "talk" | "leaving" | ...}: what they came to the counter about.
+## Public: you can see why they are standing there.
+func pred_request(arg: Variant) -> bool:
+	return adventurer.request_kind() == str(arg)
+
+
+## {"mood": "eager" | "content" | "restless" | "low"}
+func pred_mood(arg: Variant) -> bool:
+	return adventurer.mood_name(data.tuning).to_lower() == str(arg)
+
+
+## {"loyalty": "high" | "middling" | "low"}
+func pred_loyalty(arg: Variant) -> bool:
+	return adventurer.loyalty_band(data.tuning) == str(arg)
+
+
+## {"staying": true}: they are not, or no longer, handing in their papers.
+func pred_staying(arg: Variant) -> bool:
+	return (adventurer.request_kind() != "leaving") == bool(arg)
+
+
 # --- Effects -------------------------------------------------------------------
 
 
@@ -72,6 +95,25 @@ func eff_pick_story(_arg: Variant) -> void:
 	var index := unheard[conversation.rng.randi_range(0, unheard.size() - 1)]
 	adventurer.heard_hints.append(index)
 	_story = adventurer.hints[index]
+
+
+## Hearing out someone who came to the counter to talk lifts their morale.
+func eff_hear_out(_arg: Variant) -> void:
+	if adventurer.request_kind() != "talk":
+		return
+	adventurer.cheer(data.tuning.get_int("spirits.heard_out_morale"))
+	adventurer.request = {}
+
+
+## Talking someone round who is handing in their papers. It works once a
+## month: it lifts morale and loyalty, and if that is enough, they stay.
+func eff_persuade(_arg: Variant) -> void:
+	if adventurer.request_kind() != "leaving" or adventurer.persuaded:
+		return
+	adventurer.persuaded = true
+	adventurer.cheer(data.tuning.get_int("spirits.persuade_morale"), data.tuning.get_int("spirits.persuade_loyalty"))
+	if Spirits.leaving_reason(adventurer, data.tuning).is_empty():
+		adventurer.request = {}
 
 
 # --- Values and lists ----------------------------------------------------------

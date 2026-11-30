@@ -18,6 +18,8 @@
       "class": "Fighter",
       "true_rank": "D",
       "claimed_rank": "D",
+      "morale": 65,
+      "loyalty": 55,
       "greetings": [
         "Clerk. Got anything that needs hitting?",
         "Morning. Board looks thin today.",
@@ -40,6 +42,8 @@
       "class": "Cleric",
       "true_rank": "E",
       "claimed_rank": "E",
+      "morale": 60,
+      "loyalty": 65,
       "greetings": [
         "Blessings on the desk.",
         "Good morning. I have been praying over the board.",
@@ -62,6 +66,8 @@
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
+      "morale": 78,
+      "loyalty": 45,
       "greetings": [
         "Clerk! Tamsin Reed, best bow north of the river.",
         "Anything with wings? I'm your woman.",
@@ -84,6 +90,8 @@
       "class": "Wizard",
       "true_rank": "E",
       "claimed_rank": "D",
+      "morale": 55,
+      "loyalty": 50,
       "greetings": [
         "Ah, the clerk. I trust the board has something worthy of a trained mind.",
         "Odo Pell, of the Collegium. Second year. Well, fourth.",
@@ -106,6 +114,8 @@
       "class": "Rogue",
       "true_rank": "F",
       "claimed_rank": "F",
+      "morale": 50,
+      "loyalty": 40,
       "greetings": [
         "Oh. Hello. Is now a bad time?",
         "I'm still on the board, right? Wren?",
@@ -128,6 +138,8 @@
       "class": "Barbarian",
       "true_rank": "D",
       "claimed_rank": "D",
+      "morale": 60,
+      "loyalty": 55,
       "greetings": [
         "Ha. Clerk. Work.",
         "Garrick is here. Garrick is bored.",

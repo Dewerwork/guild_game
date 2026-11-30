@@ -1,10 +1,17 @@
 extends "res://ui/modal.gd"
 ## The adventurer file: their likeness, name, class, claimed rank, tested rank
-## once tested, condition, past quests in words, and the player's own notes,
-## with a chat beside it. Talk is free; a rank test is stamped and paid from
-## the desk budget.
+## once tested, condition and spirits, past quests in words, and the player's
+## own notes, with a chat beside it. Talk is free; a rank test is stamped and
+## paid from the desk budget.
+##
+## If they have come to the counter, what they want sits above the chat, with
+## what you can do about it: send them, offer them something off the board,
+## say no, or talk.
 
 signal talk_requested(adventurer_id: String)
+signal approve_requested(adventurer_id: String, quest_id: String)
+signal offer_requested(adventurer_id: String, quest_id: String)
+signal refuse_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
 signal rank_test_requested(adventurer_id: String)
 signal file_closed(adventurer_id: String, notes: String)
@@ -18,7 +25,16 @@ var chat: ConversationView
 var _talk: Button
 var _notes: TextEdit
 var _error: Label
+var _answer: Label
 var _month_over: bool = false
+
+const REQUEST_HEADS := {
+	"slip": "At the counter, with a slip off the board",
+	"work": "At the counter, asking for work",
+	"accepted": "Said yes, and waiting to be sent",
+	"talk": "At the counter, wanting to talk",
+	"leaving": "At the counter, handing in their papers",
+}
 
 
 func _init() -> void:
@@ -60,6 +76,12 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		condition_text += ", back and waiting for a debrief"
 	sheet_column.add_child(UiKit.wrapped(condition_text,
 		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
+	var mood := str(adventurer.get("mood", ""))
+	if not mood.is_empty():
+		var spirits := UiKit.label("Spirits: %s" % mood, UiKit.spirits_color(mood))
+		spirits.tooltip_text = "How they feel about the work. Low spirits make for worse work, and in the end they quit."
+		spirits.mouse_filter = Control.MOUSE_FILTER_PASS
+		sheet_column.add_child(spirits)
 
 	sheet_column.add_child(UiKit.rule())
 	var past := UiKit.label("Past quests", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
@@ -85,8 +107,12 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var right := UiKit.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
+	_answer = null
+	if adventurer.has("request"):
+		right.add_child(_request_box(adventurer["request"], view))
 	right.add_child(_caption("Talk"))
-	chat = ConversationView.new(240.0)
+	# A request at the counter takes room from the chat, so the file still fits on screen.
+	chat = ConversationView.new(110.0 if adventurer.has("request") else 240.0)
 	chat.name = "Chat"
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(Simulation.chat_key(adventurer_id), choice_id))
@@ -113,6 +139,77 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	row.add_child(test)
 	row.move_child(test, 0)
 	open()
+
+
+## What they came to the counter about, and what you can do.
+func _request_box(request: Dictionary, view: Dictionary) -> Control:
+	var who := str(request["adventurer_id"])
+	var kind := str(request["kind"])
+	var box := PanelContainer.new()
+	var style := UiKit.style(Color(1, 1, 1, 0.3), Color(UiKit.STAMP_RED, 0.5), 10)
+	box.add_theme_stylebox_override("panel", style)
+	var column := UiKit.vbox(5)
+	box.add_child(column)
+	column.add_child(_caption(str(REQUEST_HEADS.get(kind, "At the counter"))))
+	column.add_child(UiKit.wrapped(UiKit.speech(str(request["text"])), UiKit.INK, 14))
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var actions := UiKit.hbox(6)
+	actions.add_child(UiKit.spacer())
+	match kind:
+		"slip", "accepted":
+			var title := str(request["quest_title"])
+			if not request["on_board"]:
+				column.add_child(UiKit.wrapped("“%s” is no longer on the board." % title, UiKit.INK_FAINT, 13))
+			var send := UiKit.button("Send them on “%s”" % title, "Approve")
+			send.disabled = not can_stamp or not request["on_board"]
+			send.tooltip_text = "Opens the dispatch form with them ticked."
+			var quest_id := str(request["quest_id"])
+			send.pressed.connect(func() -> void: approve_requested.emit(who, quest_id))
+			actions.add_child(_refuse_button(who, "Say no"))
+			actions.add_child(send)
+		"work":
+			var board: Array = view["board"]
+			if board.is_empty():
+				column.add_child(UiKit.wrapped("The board is empty.", UiKit.INK_FAINT, 13))
+			var offers: VBoxContainer = column
+			if board.size() > 3:
+				var scroll := UiKit.scroll_list(2)
+				scroll.custom_minimum_size = Vector2(0, 104)
+				column.add_child(scroll)
+				offers = scroll.get_child(0)
+			for slip: Dictionary in board:
+				var offer := UiKit.button("Offer “%s”, rated %s" % [slip["title"], slip["rating"]], "Offer_%s" % slip["id"])
+				offer.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				offer.disabled = view["month_over"]
+				var quest_id := str(slip["id"])
+				offer.pressed.connect(func() -> void: offer_requested.emit(who, quest_id))
+				offers.add_child(offer)
+			actions.add_child(_refuse_button(who, "Nothing today"))
+		"talk":
+			column.add_child(UiKit.wrapped("Talk to them, and hear them out.", UiKit.INK_FAINT, 13))
+			actions.add_child(_refuse_button(who, "Not now"))
+		"leaving":
+			column.add_child(UiKit.wrapped("Talk to them, and you might change their mind. Once.", UiKit.INK_FAINT, 13))
+			actions.add_child(_refuse_button(who, "Let them go"))
+	column.add_child(actions)
+	_answer = UiKit.wrapped("", UiKit.INK, 14)
+	_answer.visible = false
+	column.add_child(_answer)
+	return box
+
+
+func _refuse_button(who: String, text: String) -> Button:
+	var refuse := UiKit.button(text, "RefuseRequest")
+	refuse.disabled = _month_over
+	refuse.pressed.connect(func() -> void: refuse_requested.emit(who))
+	return refuse
+
+
+## Shows what they said back to an offer, under their request.
+func show_answer(text: String) -> void:
+	if _answer != null:
+		_answer.text = UiKit.speech(text) if not text.is_empty() else ""
+		_answer.visible = not text.is_empty()
 
 
 ## Their likeness, drawn large in a little frame, as if clipped to the file.

@@ -10,7 +10,9 @@
     "debrief": 1,
     "rank_test": 1,
     "mark_missing": 1,
-    "mark_dead": 1
+    "mark_dead": 1,
+    "trade": 1,
+    "send_search": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -33,7 +35,12 @@
     "per_hurt_member": -5,
     "per_hidden_hazard": -10,
     "min": 5,
-    "max": 95
+    "max": 95,
+    "max_kit_bonus": 15,
+    "low_morale_below": 30,
+    "low_morale": -5,
+    "high_morale_from": 75,
+    "high_morale": 3
   },
   "roll": {
     "min": 1,
@@ -51,7 +58,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 3,
+      "morale": 8
     },
     {
       "id": "clean_success",
@@ -64,7 +73,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 2,
+      "morale": 5
     },
     {
       "id": "costly_success",
@@ -77,7 +88,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1,
+      "morale": 1
     },
     {
       "id": "retreat",
@@ -90,7 +103,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1,
+      "morale": -5
     },
     {
       "id": "bad_failure",
@@ -103,7 +118,9 @@
       "death_chance_percent": 25,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 0,
+      "morale": -10
     },
     {
       "id": "disaster",
@@ -116,7 +133,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0.5,
       "late_days": 7,
-      "returns": true
+      "returns": true,
+      "loot": 0,
+      "morale": -15
     },
     {
       "id": "wipe_out",
@@ -129,7 +148,9 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": false
+      "returns": false,
+      "loot": 0,
+      "morale": 0
     }
   ],
   "duration": {
@@ -179,5 +200,80 @@
     "big_step_percent": 25,
     "concede_percent": 50,
     "round_to": 5
+  },
+  "loot": {
+    "extra_per_ranks": 2,
+    "asking_percent": 50
+  },
+  "trade": {
+    "visit_chance_percent": 60,
+    "pay_percent_at_0": 50,
+    "pay_percent_at_100": 90,
+    "charge_percent_at_0": 150,
+    "charge_percent_at_100": 110,
+    "stock_most_of_each": 2,
+    "standing_per_bill": 2,
+    "standing_per_50_copper": 1,
+    "standing_most_per_bill": 6,
+    "standing_left_waiting": -3,
+    "standing_sent_away": -1,
+    "commission_per_sale": 5,
+    "warm_from": 70,
+    "friendly_from": 40,
+    "cool_from": 20
+  },
+  "spirits": {
+    "start_morale": 60,
+    "start_loyalty": 50,
+    "eager_from": 75,
+    "content_from": 50,
+    "restless_from": 30,
+    "loyal_from": 70,
+    "steady_from": 40,
+    "hurt": -2,
+    "badly_hurt": -5,
+    "comrade_died_morale": -10,
+    "comrade_died_loyalty": -5,
+    "overqualified_ranks": 2,
+    "overqualified_morale": -5,
+    "completed_loyalty": 2,
+    "loot_bought_loyalty": 3,
+    "kit_morale": 2,
+    "idle_after_days": 4,
+    "idle_per_day": -1,
+    "given_work_morale": 4,
+    "refused_morale_at_0": -12,
+    "refused_morale_at_100": 4,
+    "refused_loyalty": -2,
+    "ignored_morale": -4,
+    "ignored_loyalty": -3,
+    "brushed_off_morale": -3,
+    "heard_out_morale": 12,
+    "persuade_morale": 15,
+    "persuade_loyalty": 10,
+    "quit_below_morale": 15,
+    "leave_below_loyalty": 15,
+    "back_from_dead_loyalty_all": -5,
+    "back_from_dead_loyalty_returned": -10,
+    "searched_for_loyalty": 3,
+    "rescued_loyalty": 15,
+    "rescued_morale": 5,
+    "rescue_saved_morale": 6,
+    "rescue_wasted_morale": -3
+  },
+  "requests": {
+    "chance_percent": 25,
+    "low_morale_chance_percent": 60,
+    "most_per_day": 2,
+    "slip_percent": 50,
+    "talk_below_morale": 35,
+    "ambitious_from_morale": 75
+  },
+  "search": {
+    "news_risk_ranks": 2,
+    "news_hurt_percent": 35,
+    "rescue_window_days": 4,
+    "rescue_fit_bonus": 10,
+    "rescue_work_days": 1
   }
 }

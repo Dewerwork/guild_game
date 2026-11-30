@@ -9,8 +9,11 @@
     },
     "hub": {
       "choices": [
+        {"id": "hear_out", "text": "You wanted to talk. I'm listening.", "requires": [{"request": "talk"}], "next": "heard"},
+        {"id": "persuade", "text": "Don't go yet. Talk to me first.", "once": true, "requires": [{"request": "leaving"}], "next": "persuade"},
         {"id": "how_are_you", "text": "How are you keeping?", "once": true, "next": "keeping"},
         {"id": "past_work", "text": "Tell me about your past work.", "requires": [{"has_unheard_stories": true}], "effects": [{"pick_story": true}], "next": "story"},
+        {"id": "the_guild", "text": "How do you find the guild these days?", "once": true, "next": "guild"},
         {"id": "goodbye", "text": "That's all, thanks.", "next": "goodbye"}
       ]
     },
@@ -18,10 +21,84 @@
       "say": [{"speaker": "adventurer", "one_of": [
         {"when": [{"condition": "badly_hurt"}], "text": "@badly_hurt_lines"},
         {"when": [{"condition": "hurt"}], "text": "@hurt_lines"},
-        {"text": [
+        {"when": [{"mood": "eager"}], "text": [
+          "Never better. Point me at something.",
+          "Fit, keen, and bored stiff. Give me a job.",
+          "I feel like I could take on the whole board."
+        ]},
+        {"when": [{"mood": "content"}], "text": [
           "Fit as a fiddle. Ready when you are.",
           "Never better. Bored, mostly.",
           "Well enough. Better with a job to do."
+        ]},
+        {"when": [{"mood": "restless"}], "text": [
+          "Fine. Bit fed up, if I'm honest.",
+          "I'm alright. I've been better.",
+          "Well enough. Could do with a win."
+        ]},
+        {"text": [
+          "Honestly? Not great.",
+          "I don't sleep much any more.",
+          "Ask me tomorrow."
+        ]}
+      ]}]
+    },
+    "guild": {
+      "say": [{"speaker": "adventurer", "one_of": [
+        {"when": [{"loyalty": "high"}], "text": [
+          "It's home. I'd not work anywhere else.",
+          "You look after us. People notice.",
+          "Best guild in the region, and I've seen a few."
+        ]},
+        {"when": [{"loyalty": "middling"}], "text": [
+          "It pays. Mostly on time.",
+          "It's alright. Could be better, could be worse.",
+          "No complaints. Well. A few."
+        ]},
+        {"text": [
+          "I hear the guild in Carrow pays better. And listens.",
+          "Some days I wonder why I stay.",
+          "Do you want the honest answer? Not much."
+        ]}
+      ]}]
+    },
+    "heard": {
+      "say": [{"speaker": "adventurer", "one_of": [
+        {"when": [{"mood": "low"}], "text": [
+          "I keep seeing the last job when I close my eyes. I don't know if I'm any good at this.",
+          "Everyone else seems to know what they're doing. I just feel lucky to come back.",
+          "My family think I'm a hero. I think I'm a fool with a sword."
+        ]},
+        {"text": [
+          "It's been a long stretch, that's all. Sitting about, waiting. It gets to you.",
+          "I needed to say it to someone. It's been a bad few weeks."
+        ]}
+      ]}],
+      "effects": [{"hear_out": true}],
+      "next": "heard_thanks"
+    },
+    "heard_thanks": {
+      "say": [{"speaker": "adventurer", "text": [
+        "Thanks. I needed that.",
+        "That helps. It does. Thank you.",
+        "Right. Better. Thanks for listening."
+      ]}]
+    },
+    "persuade": {
+      "effects": [{"persuade": true}],
+      "next": "persuade_answer"
+    },
+    "persuade_answer": {
+      "say": [{"speaker": "adventurer", "one_of": [
+        {"when": [{"staying": true}], "text": [
+          "...Alright. One more month. Don't make me regret it.",
+          "You really want me to stay? Fine. Fine. I'll stay.",
+          "Nobody's ever asked me to stay before. I'll give it another go."
+        ]},
+        {"text": [
+          "I'm sorry. My mind's made up.",
+          "It's kind of you. It doesn't change anything.",
+          "No. I'll be gone by tonight."
         ]}
       ]}]
     },

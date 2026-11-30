@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal end_day_pressed
 signal month_summary_pressed
+signal armoury_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -17,6 +18,7 @@ var _quota: Label
 var _message: Label
 var _end_day: Button
 var _month_summary: Button
+var _armoury: Button
 
 
 func _init() -> void:
@@ -57,6 +59,13 @@ func _init() -> void:
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_message.clip_text = true
 	row.add_child(_message)
+
+	_armoury = UiKit.button("Armoury", "Armoury")
+	_armoury.theme_type_variation = "BrassButton"
+	_armoury.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_armoury.tooltip_text = "What the guild owns: gear to lend, consumables, and loot to sell."
+	_armoury.pressed.connect(func() -> void: armoury_pressed.emit())
+	row.add_child(_armoury)
 
 	_month_summary = UiKit.button("Month summary", "MonthSummary")
 	_month_summary.theme_type_variation = "BrassButton"
@@ -109,6 +118,8 @@ func show_view(view: Dictionary) -> void:
 	_quota.text = "%d of %d this week" % [view["completed_this_week"], view["quota"]]
 	_quota.get_parent().tooltip_text = "Quests completed this week, against the quota."
 	_end_day.disabled = view["month_over"]
+	# Once the month is over, the summary takes End Day's place.
+	_end_day.visible = not view["month_over"]
 	_month_summary.visible = view["month_over"]
 	if view["month_over"]:
 		_message.text = "The month is over."

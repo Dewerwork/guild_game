@@ -1,8 +1,9 @@
 extends "res://ui/modal.gd"
 ## The dispatch form: the chosen quest, a tick box for each available
-## adventurer, and a Stamp button. It gives no advice and no warnings.
+## adventurer, the armoury's gear and consumables to send with them (one
+## each), and a Stamp button. It gives no advice and no warnings.
 
-signal stamp_requested(quest_id: String, member_ids: Array)
+signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -16,6 +17,8 @@ var _quest_id: String = ""
 var _party_min: int = 1
 var _party_max: int = 4
 var _ticks: Dictionary = {}
+## Armoury uid -> its tick box.
+var _kit: Dictionary = {}
 var _count: Label
 var _error: Label
 var _debug: Label
@@ -26,12 +29,14 @@ func _init() -> void:
 	super(660.0)
 
 
-func open_for(slip: Dictionary, view: Dictionary) -> void:
+## preticked: adventurer ids to tick to begin with, such as someone who asked for this quest.
+func open_for(slip: Dictionary, view: Dictionary, preticked: Array = []) -> void:
 	UiKit.clear(body)
 	_quest_id = str(slip["id"])
 	_party_min = int(view["party_min"])
 	_party_max = int(view["party_max"])
 	_ticks.clear()
+	_kit.clear()
 
 	add_heading("Dispatch order")
 	var title_row := UiKit.hbox(10)
@@ -72,12 +77,32 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 		tick.text = "%s\n%s  ·  %s  ·  %s" % [adventurer["name"], adventurer["class"], UiKit.rank_text(adventurer),
 			adventurer["condition"]]
 		tick.add_theme_font_size_override("font_size", 14)
+		tick.button_pressed = preticked.has(id)
 		tick.toggled.connect(func(_on: bool) -> void: _update())
 		roster.add_child(tick)
 		_ticks[id] = tick
 	body.add_child(roster)
 	if not any_free:
 		body.add_child(UiKit.wrapped("Nobody in the hall is free to go.", UiKit.INK_FAINT))
+
+	var kit_rows: Array[Dictionary] = []
+	for entry: Dictionary in view.get("armoury", []):
+		if entry["in_store"] and entry["kind"] != "loot":
+			kit_rows.append(entry)
+	if not kit_rows.is_empty():
+		body.add_child(UiKit.caption("From the armoury, one each"))
+		var kit_grid := GridContainer.new()
+		kit_grid.columns = 2
+		kit_grid.add_theme_constant_override("h_separation", 12)
+		kit_grid.add_theme_constant_override("v_separation", 0)
+		for entry: Dictionary in kit_rows:
+			var uid := int(entry["uid"])
+			var kit_tick := UiKit.tick("%s  (%s)" % [entry["name"], "lent" if entry["kind"] == "gear" else "used up"],
+				"Kit_%d" % uid, str(entry["description"]))
+			kit_tick.toggled.connect(func(_on: bool) -> void: _update())
+			kit_grid.add_child(kit_tick)
+			_kit[uid] = kit_tick
+		body.add_child(kit_grid)
 
 	_count = UiKit.label("", UiKit.INK_FAINT)
 	body.add_child(_count)
@@ -90,7 +115,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	cancel.pressed.connect(close)
 	_stamp = UiKit.stamp_button("Stamp", "Stamp")
 	_stamp.custom_minimum_size = Vector2(120, 0)
-	_stamp.pressed.connect(func() -> void: stamp_requested.emit(_quest_id, selected_ids()))
+	_stamp.pressed.connect(func() -> void: stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))
 	add_buttons([cancel, _stamp])
 
 	_update()
@@ -102,6 +127,14 @@ func selected_ids() -> Array[String]:
 	for adventurer_id: String in _ticks:
 		if (_ticks[adventurer_id] as CheckBox).button_pressed:
 			out.append(adventurer_id)
+	return out
+
+
+func selected_kit() -> Array[int]:
+	var out: Array[int] = []
+	for uid: int in _kit:
+		if (_kit[uid] as CheckBox).button_pressed:
+			out.append(uid)
 	return out
 
 
@@ -117,12 +150,17 @@ func refresh_debug() -> void:
 
 func _update() -> void:
 	var ids := selected_ids()
+	var kit := selected_kit()
 	_count.text = "%d ticked. A party is %d to %d adventurers." % [ids.size(), _party_min, _party_max]
-	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max
+	if not kit.is_empty():
+		_count.text += " %d carrying something from the armoury." % kit.size()
+	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max or kit.size() > ids.size()
+	if kit.size() > ids.size():
+		_count.text += " That is more than they can carry."
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return
 	if ids.is_empty():
 		_debug.text = "DEBUG  tick adventurers to see the fit"
 	else:
-		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids))
+		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids, kit))

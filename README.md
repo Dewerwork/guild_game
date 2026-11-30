@@ -2,8 +2,10 @@
 
 A 2D, menu- and dialog-driven prototype about a clerk at an adventurers' guild.
 You rate incoming quests, send parties out, track them while they are away,
-and learn from their debriefs what each quest really was. The game never
-shows a success chance.
+and learn from their debriefs what each quest really was. Between clients you
+deal with tradespeople and keep the guild's armoury, answer adventurers who
+come to the counter wanting work or a word, and send people after parties
+that are late. The game never shows a success chance.
 
 You see it all from behind the front desk: the guild hall across the counter,
 with its adventurers at the tables and parties back from quests waiting right
@@ -19,8 +21,9 @@ paperwork on the desk below.
 | 3. Files and feedback: adventurer files, missing and dead, summaries, stamp mark | **Done** |
 | 4. The look: the hall from the desk, pixel-art adventurers and townsfolk, paper and ink, fonts | **Done** |
 | 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
+| 6. More to do: tradespeople and the armoury, adventurers at the counter and their spirits, going after parties | **Done** |
 
-The whole prototype is built. 132 tests pass headless.
+The whole prototype is built. 195 tests pass headless.
 
 ## What you need
 
@@ -93,11 +96,11 @@ is the desk itself, with your paperwork on it.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **End Day** |
+| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them. |
-| Front desk | A card for each client waiting to be seen, and their mood once you have spoken | **See client** to interview them and fill in their posting form, or **Turn away** |
-| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing | **Mark missing** an overdue party, then **Mark dead** |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. Hover over someone for their class, claimed rank, and condition. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, a visiting tradesperson, and adventurers who want a word stand at the counter too. Hover over an adventurer for their spirits, in a word. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
+| Front desk | A card for each adventurer at the counter and what they want, each client waiting to be seen (and their mood once you have spoken), and any tradesperson, with how warmly they speak and what they buy | **See them**, or say no. **See client** to interview them and fill in their posting form, or **Turn away**. **Trade**, or **Send away** |
+| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
 The hall is alive but never tells you anything the paperwork does not.
@@ -126,10 +129,14 @@ black ink are free.
      **Step away** leaves them waiting; **Turn away** sends them off for free.
    - Number keys 1 to 9 pick the numbered lines, here and in a file's chat.
 2. On the board, click **Dispatch**, tick one to four adventurers, and click
-   **Stamp**. The form gives no advice.
+   **Stamp**. The form gives no advice. Below the roster you can tick gear
+   and consumables from the armoury to send with them, one each. Gear is
+   lent and comes back with the party; a consumable is used up.
 3. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble to hear what happened, what the quest's true rank was, and any
-   hidden hazard.
+   bubble to hear what happened, what the quest's true rank was, any hidden
+   hazard, and what the kit it carried did. If they brought something back,
+   they offer it to the guild for half what it is worth. **Buy it** is free,
+   but the offer lasts only the day.
 4. Click anyone in the hall to open their file: their likeness, past quests,
    and your own notes. **Talk** costs nothing: ask how they are keeping, or
    about their past work, which may tell you something. A **Rank test** costs
@@ -138,18 +145,47 @@ black ink are free.
    draws a complaint until you **Mark missing**. A missing party can be
    marked dead, which takes its members off the roster. If they walk back in,
    the desk owes them back pay.
-6. Posting, dispatching, debriefing, rank tests, and marking missing or dead
-   are stamped. Each lands a stamp on its paper and uses one of your eight
-   time slots. When the slots run out, those buttons switch off until you
-   click **End Day**.
-7. After days 7, 14, 21, and 28 a summary of the week appears. After day 28
+6. **Send after them** on any party in the tracking book, at any time. One
+   runner goes for news and comes back with what they saw, which is written
+   into the book. A rescue of one to four goes in to bring them home: if it
+   gets there in time and gets through, it saves everyone who would have
+   died. Late, it finds the dead; too weak, it can come to grief itself. A
+   party the news says is lost can be marked dead straight away.
+7. Most mornings a tradesperson comes in and waits at the desk all day. Click
+   **Trade** to open a bill of sale: tick their goods to buy and anything in
+   the armoury they would buy from you, check the totals, and **Sign the
+   bill**. Prices follow how they feel about the guild, which shows only in
+   how they greet you (Warm, Friendly, Cool, Wary). Every bill warms them;
+   leaving them waiting all day, or sending them away with nothing, cools
+   them. A bill that sells something pays your commission. **Armoury** in the
+   top bar lists everything the guild owns and where it is.
+8. Adventurers in the hall come to the counter: with a slip off the board
+   they want, asking for work, wanting to talk when their spirits are low, or
+   handing in their papers. **See them** opens their file with the request at
+   the top. **Send them** opens the dispatch form with them ticked; **Offer**
+   a slip and they take it or tell you why not; **Talk** to hear them out or
+   to talk them round, once. Saying no is free, and how they take it depends
+   on how loyal they are. Leaving someone waiting all day stings.
+9. Their file shows their spirits as a word: Eager, Content, Restless, or Low.
+   Spirits rise with good work and kind words, and fall with wounds, lost
+   friends, idling, and being ignored. Low spirits make for slightly worse
+   work. Let them sink too far and they quit adventuring; let their loyalty
+   sink and they leave for another guild.
+10. Posting, dispatching, debriefing, rank tests, signing a bill, sending
+   someone after a party, and marking missing or dead are stamped. Each lands
+   a stamp on its paper and uses one of your eight time slots. When the slots
+   run out, those buttons switch off until you click **End Day**.
+11. After days 7, 14, 21, and 28 a summary of the week appears. After day 28
    the month summary follows, and the **Month summary** button in the top bar
    brings it back.
 
-The F3 overlay lists every adventurer's true rank, each party's fit score,
-roll, outcome, and real return day, the true rank, party size, and hazards of
-every quest, and each waiting client's patience, purse, and beliefs. While it is showing, the dispatch form also shows the fit of the party
-you have ticked.
+The F3 overlay lists every adventurer's true rank, morale, loyalty, and idle
+days, each party's fit score (with what kit and spirits added), roll,
+outcome, real return day, and kit, what each search will find, every
+tradesperson's standing, the true rank, party size, and hazards of every
+quest, and each waiting client's patience, purse, and beliefs. While it is
+showing, the dispatch form also shows the fit of the party and kit you have
+ticked.
 
 ## 4. Run the tests
 
@@ -180,9 +216,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              16
-Tests               132
-Passing Tests       132
+Scripts              20
+Tests               195
+Passing Tests       195
 ...
 ---- All tests passed! ----
 ```
@@ -206,7 +242,9 @@ the same month.
 
 `tools/screenshot.gd` plays a few random days, waits for everyone to reach
 their places, and saves a picture of the screen. With `--dialogs` it also
-saves the dispatch form, an adventurer file, and a debrief. It needs a
+saves an interview, the dispatch form, an adventurer file, a debrief, and the
+armoury, and, when that day has them, a bill of sale, a request at the
+counter, and a search order. It needs a
 display, so not `--headless`:
 
 ```bash
@@ -238,6 +276,14 @@ script again. No code needs changing.
 | `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
+| `loot` | Extra loot for harder quests, and what adventurers ask for it (a percentage of its value) |
+| `trade` | How often a tradesperson visits and how much they carry, what they pay and charge at standing 0 and 100, how bills, waiting, and being sent away move standing, the commission on a sale, and where each greeting begins |
+| `spirits` | Starting morale and loyalty, where each mood word begins, how each event moves them, and where someone quits or leaves |
+| `requests` | How often adventurers come to the counter (more often when low), how many a day, how often with a slip, and when they want to talk instead or reach higher |
+| `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
+
+`fit` also caps the kit bonus and holds the spirits adjustment; each row of
+`tiers` has a `loot` count and a `morale` change.
 
 **The tests do not read `data/tuning.json`.** They use their own copy of the
 brief's starting values, `tests/fixtures/tuning_brief.json`, so tuning the game
@@ -253,6 +299,9 @@ The other data files hold content:
 | `data/adventurers.json` | The six placeholder adventurers: greetings, goodbyes, and stories of past work, plus the lines anyone hurt says when asked how they are |
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file |
+| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
+| `data/traders.json` | The five tradespeople: their starting standing, what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
+| `data/requests.json` | What adventurers say at the counter, and their answers to an offer, a no, or being let go |
 
 ## Project layout
 
@@ -268,8 +317,12 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   adventurer_chat.gd  Chatting with an adventurer in the hall
   calendar.gd      Days, weeks, and time slots
   quest.gd         One quest, its client, its posting form, and its status
-  adventurer.gd    One adventurer: condition, healing, rank test, past quests
-  party.gd         A group sent on a quest, with its hidden outcome
+  adventurer.gd    One adventurer: condition, healing, rank test, past quests, spirits, requests
+  party.gd         A group sent on a quest or after another party, with its hidden outcome
+  market.gd        Tradespeople: standing, how they greet you, and their prices
+  loot.gd          Loot from a quest, and what kit adds to the fit and soaks of the harm
+  spirits.gd       Morale and loyalty: leaving, answering an offer, refusals, picking a slip
+  search.gd        What a news run or rescue finds
   fit.gd           The fit score
   outcome.gd       Tiers, work days, days away, and harm
   money.gd         Client payments, guild fees, desk budget, purse
@@ -290,8 +343,11 @@ ui/              The screen, all built in code. Panels only read sim.view().
   conversation_view.gd  A conversation on screen: lines, numbered choices, keys 1 to 9
   interview_dialog.gd   Seeing a client: the conversation beside the posting form
   dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
-  notice_dialog.gd The dispatch form, debrief, adventurer file (with its chat), and
-                   summaries and back-from-the-dead notices
+  notice_dialog.gd The dispatch form (with kit), debrief (with loot), adventurer file
+                   (with its chat and any request), and summaries, back-from-the-dead
+                   and departure notices
+  trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
+                   The bill of sale, the armoury ledger, and the search order
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, fonts, the theme, and small builders
@@ -428,7 +484,8 @@ behaviour. Each choice is listed here.
   its true rank and any hidden hazard.
 - Every stamped action lands a stamp mark on its paper: POSTED on the posting form,
   DISPATCHED on the form, DEBRIEFED on the returned party's bubble, TESTED on
-  the file, and MISSING or DEAD on the tracking book row. The mark shows for
+  the file, SIGNED on the bill of sale, SENT on the search order, and MISSING
+  or DEAD on the tracking book row. The mark shows for
   0.7 seconds, with clicks held, before the screen moves on.
 - A file can be opened for anyone in the hall, including those waiting for a
   debrief. Someone away cannot be looked up until they are back.
@@ -463,6 +520,116 @@ behaviour. Each choice is listed here.
   everyone there stands closer together.
 - The art, people's breathing and blinking, and where they stand use none of
   the simulation's random numbers, so a seeded month plays out the same.
+
+**The armoury, kit, and loot**
+
+- The guild starts the month with an old shield and two healing draughts.
+  Everything it owns has a number of its own, so two draughts are two things.
+- Each adventurer carries at most one thing. Gear is lent: it comes back when
+  the party walks in, or is lost if the party is marked dead. Consumables
+  leave the armoury when the party does. Anyone sent with something gains a
+  little morale.
+- Kit adds to the fit when it helps against one of the quest's real demands,
+  its visible tags or its hidden hazards, so the right kit can cover a hazard
+  nobody knew about. The total is capped at `fit.max_kit_bonus` (15). A
+  healing draught or a surgeon's kit soaks harm instead: each point lifts the
+  worst-hurt living member one step after the outcome is rolled. It never
+  undoes a death.
+- The debrief says what each piece of kit did: earned its keep, never needed,
+  or saved someone a worse wound.
+- Loot comes from the quest's tags and hidden hazards. Each tier has a loot
+  count (3 for a triumph down to none for a bad failure), and harder quests
+  add one more piece for every two ranks of true rank. A party of the dead
+  brings nothing. A quest already settled (a party marked dead that walks
+  back) brings nothing either.
+- The party asks the guild half the loot's value (`loot.asking_percent`).
+  Buying it is free, paid from the desk budget, counts as a purchase in the
+  summaries, and gives everyone who came back a little loyalty. The offer
+  lasts until the end of the debrief day.
+- Loot, kit, and tradespeople's visits draw from random number generators of
+  their own, so none of them moves the rolls that decide outcomes.
+
+**Tradespeople**
+
+- Each morning, `trade.visit_chance_percent` (60%) of the time, one of the
+  five tradespeople comes in, never the same one two days running. They bring
+  one or two of each thing they sell; some things only to a guild they like.
+  They wait at the desk all day and leave at the end of it.
+- Standing runs from 0 to 100 and is never shown. It shows only in their
+  greeting (Warm from 70, Friendly from 40, Cool from 20, then Wary) and their
+  prices. They charge 150% of an item's value at standing 0, falling to 110%
+  at 100, and pay 50% rising to 90%, times their own share for the category.
+  A tradesperson buys only the categories they deal in, and never gear that
+  is out with a party.
+- A bill can buy and sell at once. It is refused if the desk budget, plus
+  what they pay, cannot cover what you buy. Each signed bill lifts their
+  standing by 2, plus 1 for every 50 copper it moves, at most 6. A bill that
+  sells anything pays you a 5 copper commission, once per bill.
+- Sending them away is free, and costs 1 standing if you signed nothing. Left
+  waiting all day without a bill, they lose 3.
+
+**Spirits and the counter**
+
+- Every adventurer has morale (how they feel about the work) and loyalty (how
+  they feel about the guild), from 0 to 100. Neither is ever shown as a
+  number. The file and the hall show morale as Eager (from 75), Content
+  (from 50), Restless (from 30), or Low; loyalty shows only in what they say.
+- Morale changes the fit a little: −5 below 30, +3 from 75, averaged over
+  the party.
+- After a debrief, each survivor's morale moves with the outcome tier (+8 for
+  a triumph down to −15 for a disaster), and falls for their own wounds, for
+  a comrade lost (loyalty too), and for a job two or more ranks beneath their
+  true rank. A completed quest lifts loyalty. So does having been searched
+  for, and being rescued lifts both.
+- A party you marked dead walking back in costs every adventurer some
+  loyalty, and the ones who came back more.
+- An adventurer who is healthy, in town, and free loses 1 morale a day after
+  four idle days. Being sent out resets the count.
+- Each morning up to two adventurers who are free may come to the counter:
+  25% of the time each, or 60% when their morale is below 35. Low ones want
+  to talk. The rest bring a slip off the board (half the time, when anything
+  is posted) or ask for work of a kind their class covers. They choose a slip
+  by your rating against the rank they claim, not their true rank, so someone
+  who overstates their rank asks for jobs that are too hard.
+- Offering a slip is free. They take a job rated from a rank below their
+  claimed rank to a rank above it (two above if they are Eager), and say
+  why not otherwise. Dispatching anyone who asked for work settles it and
+  lifts their morale.
+- Saying no is free. How it lands depends on loyalty: from −12 morale at
+  none to +4 at full, in a straight line, so a loyal adventurer can take a no
+  well. It also costs 2 loyalty. Brushing off someone who wants to talk costs
+  3 morale; hearing them out in their file lifts it by 12.
+- A request still unanswered at the end of the day costs 4 morale and 3
+  loyalty.
+- Each morning, anyone in town whose morale is below 15 hands in their papers
+  to quit adventuring; anyone whose loyalty is below 15 to leave for another
+  guild. Talking them round in their file works once a month: it adds 15
+  morale and 10 loyalty, and if that lifts them past the line, they stay.
+  Otherwise, let go or left until the night, they go, with a notice. Their
+  file closes and they leave the roster.
+
+**Going after a party**
+
+- Anyone free can be sent after any party in the tracking book, but only one
+  search at a time per party. Sending is stamped.
+- A search reaches the quest site after the quest's distance, and what it
+  finds depends on where the party is that day: already gone home, still at
+  the work (going well or badly), on the road home, or all dead. Like a
+  quest, the result is decided when it is sent and stays hidden until its
+  debrief.
+- A news run is one runner. They go there and straight back, and are hurt
+  35% of the time if the quest's true rank is two or more above their own.
+- A rescue is rolled like a quest, with a +10 bonus to its fit and one day of
+  work. If it succeeds and reaches a party with dead in it no more than four
+  days after that party was expected back, everyone who would have died comes
+  home badly hurt, with the rescue. If it fails it can suffer harm like any
+  party, and saves nobody.
+- The search's debrief writes what it found into the tracking book: the news,
+  who is known dead, and when the rest are likely back. A party found with
+  nobody alive can be marked dead without first being marked missing. A
+  party that has been searched for draws no more complaints.
+- Rescuers who saved someone gain morale; a rescue that was not needed costs
+  a little.
 
 **Content added beyond the brief's fields**
 

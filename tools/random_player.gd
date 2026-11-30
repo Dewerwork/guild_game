@@ -23,6 +23,20 @@ func play_day(sim: Simulation) -> void:
 		if _slots(sim) > 0 and rng.randf() < 0.9:
 			sim.debrief(int(party["id"]))
 
+	for offer: Dictionary in sim.view()["loot_offers"]:
+		if rng.randf() < 0.5 and int(sim.view()["desk_budget"]) >= int(offer["price"]):
+			sim.buy_loot(int(offer["party_id"]))
+
+	for request: Dictionary in sim.view()["requests"]:
+		_answer(sim, request)
+
+	for trader: Dictionary in sim.view()["traders"]:
+		var roll := rng.randf()
+		if roll < 0.45 and _slots(sim) > 0:
+			_trade(sim, trader)
+		elif roll < 0.6:
+			sim.send_trader_away(str(trader["id"]))
+
 	for client: Dictionary in sim.view()["desk"]:
 		var roll := rng.randf()
 		if roll < 0.15:
@@ -33,9 +47,11 @@ func play_day(sim: Simulation) -> void:
 	for party: Dictionary in sim.view()["tracking"]:
 		if _slots(sim) == 0:
 			break
-		if party["status"] == "Overdue" and rng.randf() < 0.3:
+		if party["kind"] == "quest" and party["status"] != "Away" and not party["searching"] and rng.randf() < 0.3:
+			_search(sim, int(party["id"]))
+		elif party["status"] == "Overdue" and rng.randf() < 0.3:
 			sim.mark_missing(int(party["id"]))
-		elif party["status"] == "Missing" and rng.randf() < 0.3:
+		elif party["can_mark_dead"] and rng.randf() < 0.3:
 			sim.mark_dead(int(party["id"]))
 
 	if rng.randf() < 0.3:
@@ -69,7 +85,7 @@ func play_day(sim: Simulation) -> void:
 		_shuffle(available)
 		var max_size := mini(sim.tuning.get_int("party.max_size"), available.size())
 		var size := rng.randi_range(sim.tuning.get_int("party.min_size"), max_size)
-		sim.dispatch(str(quest["id"]), available.slice(0, size))
+		sim.dispatch(str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
 	sim.end_day()
 
@@ -99,6 +115,86 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 		sim.choose(key, "accept_fee")
 	if _open(sim, key) and _slots(sim) > 0:
 		sim.post_quest(quest_id)
+
+
+## Answers someone at the counter: gives them work, refuses, hears them out,
+## talks them round, or leaves them waiting.
+func _answer(sim: Simulation, request: Dictionary) -> void:
+	var adventurer_id := str(request["adventurer_id"])
+	var key := Simulation.chat_key(adventurer_id)
+	var roll := rng.randf()
+	match str(request["kind"]):
+		"slip":
+			if roll < 0.5 and request["on_board"] and _slots(sim) > 0:
+				sim.dispatch(str(request["quest_id"]), [adventurer_id], _kit(sim, 1))
+			elif roll < 0.75:
+				sim.refuse_request(adventurer_id)
+		"work":
+			var board: Array = sim.view()["board"]
+			if roll < 0.6 and not board.is_empty():
+				var quest_id := str(board[rng.randi_range(0, board.size() - 1)]["id"])
+				var answer := sim.offer_work(adventurer_id, quest_id)
+				if answer["ok"] and answer["accepted"] and _slots(sim) > 0 and rng.randf() < 0.8:
+					sim.dispatch(quest_id, [adventurer_id], [])
+			elif roll < 0.8:
+				sim.refuse_request(adventurer_id)
+		"talk":
+			if roll < 0.6:
+				sim.talk(adventurer_id)
+				sim.choose(key, "hear_out")
+				sim.choose(key, "goodbye")
+			elif roll < 0.8:
+				sim.refuse_request(adventurer_id)
+		"leaving":
+			if roll < 0.5:
+				sim.talk(adventurer_id)
+				sim.choose(key, "persuade")
+				sim.choose(key, "goodbye")
+			elif roll < 0.75:
+				sim.refuse_request(adventurer_id)
+
+
+## Signs a bill: buys a thing or two the desk can afford and sells a thing or two.
+func _trade(sim: Simulation, trader: Dictionary) -> void:
+	var budget := int(sim.view()["desk_budget"])
+	var sells: Array[int] = []
+	for want: Dictionary in trader["wants"]:
+		if rng.randf() < 0.5:
+			sells.append(int(want["uid"]))
+			budget += int(want["offer"])
+	var buys: Array[int] = []
+	for good: Dictionary in trader["stock"]:
+		if rng.randf() < 0.3 and int(good["price"]) <= budget:
+			buys.append(int(good["uid"]))
+			budget -= int(good["price"])
+	if not buys.is_empty() or not sells.is_empty():
+		sim.trade(str(trader["id"]), buys, sells)
+
+
+## Sends a runner for news, or a small rescue, after a party in the tracking book.
+func _search(sim: Simulation, party_id: int) -> void:
+	var available: Array[String] = []
+	for adventurer: Dictionary in sim.view()["hall"]:
+		if adventurer["available"]:
+			available.append(str(adventurer["id"]))
+	if available.is_empty():
+		return
+	_shuffle(available)
+	if rng.randf() < 0.5:
+		sim.send_search(party_id, "news", available.slice(0, 1))
+	else:
+		sim.send_search(party_id, "rescue", available.slice(0, rng.randi_range(1, mini(3, available.size()))))
+
+
+## A random handful of armoury items for a party of `size`.
+func _kit(sim: Simulation, size: int) -> Array[int]:
+	var out: Array[int] = []
+	for entry: Dictionary in sim.view()["armoury"]:
+		if out.size() >= size:
+			break
+		if entry["in_store"] and entry["kind"] != "loot" and rng.randf() < 0.4:
+			out.append(int(entry["uid"]))
+	return out
 
 
 func _open(sim: Simulation, key: String) -> bool:

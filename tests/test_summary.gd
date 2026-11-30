@@ -18,7 +18,8 @@ func test_a_week_summary_follows_days_7_14_21_and_28() -> void:
 
 
 func test_the_month_summary_comes_after_day_28_and_ends_the_game() -> void:
-	var sim := Simulation.new(H.content_data(), 2)
+	# Nobody at the counter, so nobody hands in their papers in a month of doing nothing.
+	var sim := Simulation.new(H.content_data(H.QUIET), 2)
 	H.end_days(sim, 27)
 	sim.take_notices()
 	assert_false(sim.month_over)

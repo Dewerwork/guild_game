@@ -5,7 +5,15 @@ extends RefCounted
 
 enum State { AWAY, WAITING_DEBRIEF, DEBRIEFED }
 
+const KIND_QUEST := "quest"
+const KIND_NEWS := "news"
+const KIND_RESCUE := "rescue"
+
 var id: int = 0
+## "quest" for a party sent on a quest; "news" or "rescue" for one sent after
+## another party (the target).
+var kind: String = KIND_QUEST
+var target_party_id: int = 0
 var quest_id: String = ""
 var member_ids: Array[String] = []
 var depart_day: int = 0
@@ -30,6 +38,38 @@ var marked_dead: bool = false
 var quest_settled: bool = false
 var report: Dictionary = {}
 
+# --- Kit and loot ------------------------------------------------------------------
+## Item ids of everything the party carried: gear lent and consumables handed out.
+var kit: Array[String] = []
+## Armoury uids of the gear lent, which comes back with the party.
+var gear_uids: Array[int] = []
+## Item ids of what they brought back, settled at the debrief.
+var loot: Array[String] = []
+## What they ask the guild for their loot, in copper.
+var loot_price: int = 0
+## The day the loot is on offer. After that day they sell it elsewhere.
+var loot_day: int = 0
+var loot_bought: bool = false
+## How many steps of harm the kit's soak took off.
+var soaked: int = 0
+
+# --- Searches ----------------------------------------------------------------------
+## For a news run or rescue: what it found and did, decided when it was sent and
+## told at its debrief.
+var finding: Dictionary = {}
+## For a party searched for: what the desk has heard, once a search has reported.
+var news: String = ""
+## Ids the desk knows died, from a search's report.
+var known_dead_ids: Array[String] = []
+## The day a search said they would be back, or 0.
+var known_return_day: int = 0
+## True once a search found nobody alive. The party can then be marked dead at once.
+var confirmed_lost: bool = false
+## True once anyone has been sent after this party.
+var searched: bool = false
+## Ids a rescue saved from dying.
+var rescued_ids: Array[String] = []
+
 
 func survivor_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -42,6 +82,10 @@ func survivor_ids() -> Array[String]:
 ## Listed in the tracking book: still out, and not yet marked dead.
 func in_tracking_book() -> bool:
 	return state == State.AWAY and not marked_dead
+
+
+func is_search() -> bool:
+	return kind != KIND_QUEST
 
 
 func is_overdue(day: int) -> bool:
@@ -80,4 +124,20 @@ func snapshot() -> Dictionary:
 		"marked_dead": marked_dead,
 		"quest_settled": quest_settled,
 		"report": report.duplicate(true),
+		"kind": kind,
+		"target_party_id": target_party_id,
+		"kit": kit.duplicate(),
+		"gear_uids": gear_uids.duplicate(),
+		"loot": loot.duplicate(),
+		"loot_price": loot_price,
+		"loot_day": loot_day,
+		"loot_bought": loot_bought,
+		"soaked": soaked,
+		"finding": finding.duplicate(true),
+		"news": news,
+		"known_dead_ids": known_dead_ids.duplicate(),
+		"known_return_day": known_return_day,
+		"confirmed_lost": confirmed_lost,
+		"searched": searched,
+		"rescued_ids": rescued_ids.duplicate(),
 	}

@@ -34,6 +34,22 @@ var heard_hints: Array[int] = []
 ## How many chats you have started with them, to seed each one differently.
 var chats: int = 0
 
+# --- Spirits: hidden, shown only as a mood word and in what they say ------------
+## How they feel about the adventuring life, 0 to 100. Too low and they quit.
+var morale: int = 60
+## How they feel about the guild, 0 to 100. Too low and they leave for another.
+var loyalty: int = 50
+## Days in a row they have spent in the hall, fit to go, without being sent out.
+var idle_days: int = 0
+## What they have come to the counter about, or empty. Keys: "kind" ("slip",
+## "work", "accepted", "talk", "leaving"), "day", "text", and for some kinds
+## "quest_id", "tag", "reason".
+var request: Dictionary = {}
+## True once you have talked them out of leaving this month. It works once.
+var persuaded: bool = false
+## Why they are no longer on the roster, if they left alive: "quit" or "left".
+var departed: String = ""
+
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	var adventurer := Adventurer.new()
@@ -45,6 +61,9 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	adventurer.greetings.assign(def["greetings"])
 	adventurer.goodbyes.assign(def["goodbyes"])
 	adventurer.hints.assign(def["hints"])
+	var tuning := data.tuning
+	adventurer.morale = clampi(int(def.get("morale", tuning.get_int("spirits.start_morale"))), 0, 100)
+	adventurer.loyalty = clampi(int(def.get("loyalty", tuning.get_int("spirits.start_loyalty"))), 0, 100)
 	return adventurer
 
 
@@ -60,6 +79,40 @@ func is_available() -> bool:
 
 func condition_name() -> String:
 	return CONDITION_NAMES[condition]
+
+
+## Moves morale and loyalty, keeping both between 0 and 100.
+func cheer(morale_change: int, loyalty_change: int = 0) -> void:
+	morale = clampi(morale + morale_change, 0, 100)
+	loyalty = clampi(loyalty + loyalty_change, 0, 100)
+
+
+## The word the file shows for their morale: Eager, Content, Restless or Low.
+func mood_name(tuning: Tuning) -> String:
+	if morale >= tuning.get_int("spirits.eager_from"):
+		return "Eager"
+	if morale >= tuning.get_int("spirits.content_from"):
+		return "Content"
+	if morale >= tuning.get_int("spirits.restless_from"):
+		return "Restless"
+	return "Low"
+
+
+## How they feel about the guild, for what they say: "high", "middling" or "low".
+func loyalty_band(tuning: Tuning) -> String:
+	if loyalty >= tuning.get_int("spirits.loyal_from"):
+		return "high"
+	if loyalty >= tuning.get_int("spirits.steady_from"):
+		return "middling"
+	return "low"
+
+
+func has_request() -> bool:
+	return not request.is_empty()
+
+
+func request_kind() -> String:
+	return str(request.get("kind", ""))
 
 
 ## Applies a new injury. A new injury restarts the healing count, and a
@@ -97,4 +150,10 @@ func snapshot() -> Dictionary:
 		"notes": notes,
 		"heard_hints": heard_hints.duplicate(),
 		"chats": chats,
+		"morale": morale,
+		"loyalty": loyalty,
+		"idle_days": idle_days,
+		"request": request.duplicate(true),
+		"persuaded": persuaded,
+		"departed": departed,
 	}

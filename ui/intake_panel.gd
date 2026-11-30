@@ -1,14 +1,28 @@
 extends PanelContainer
-## The front desk's tray: a card for each client waiting to be seen. See one
-## to hear them out and fill in their posting form, or turn them away. The
-## same clients stand at the counter in the hall.
+## The front desk's tray: a card for everyone waiting at the counter. Clients
+## with a job to post, adventurers who want a word, and tradespeople come to
+## trade. The same people stand at the counter in the hall.
 
 signal see_requested(quest_id: String)
 signal reject_requested(quest_id: String)
+signal request_requested(adventurer_id: String)
+signal refuse_request_requested(adventurer_id: String)
+signal trade_requested(trader_id: String)
+signal send_away_requested(trader_id: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
+
+## What each kind of request is called on its card, and what saying no means.
+const REQUEST_HEADS := {
+	"slip": "Wants to go on a quest",
+	"work": "Asking for work",
+	"accepted": "Waiting to be sent",
+	"talk": "Wants to talk",
+	"leaving": "Handing in their papers",
+}
+const REFUSE_WORDS := {"slip": "Say no", "work": "Nothing today", "accepted": "Say no", "talk": "Not now"}
 
 var _heading: Label
 var _scroll: ScrollContainer
@@ -28,26 +42,39 @@ func _init() -> void:
 
 func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
-	_heading.text = "Front desk  ·  %d waiting" % clients.size() if not clients.is_empty() else "Front desk"
+	var requests: Array = view.get("requests", [])
+	var traders: Array = view.get("traders", [])
+	var waiting := clients.size() + requests.size() + traders.size()
+	_heading.text = "Front desk  ·  %d waiting" % waiting if waiting > 0 else "Front desk"
 	UiKit.clear(_list)
+	for request: Dictionary in requests:
+		_list.add_child(_request_card(request, view))
 	for client: Dictionary in clients:
 		_list.add_child(_client_card(client, view))
-	if clients.is_empty():
+	for trader: Dictionary in traders:
+		_list.add_child(_trader_card(trader, view))
+	if waiting == 0:
 		_list.add_child(UiKit.wrapped("Nobody is waiting. New clients come in each morning.", UiKit.TEXT_FAINT))
+
+
+## A card with a face on the left and words on the right. Returns the words column.
+func _card(face: Texture2D) -> Array:
+	var card := UiKit.paper(10)
+	var row := UiKit.hbox(10)
+	card.add_child(row)
+	var picture := UiKit.picture(face)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(picture)
+	var column := UiKit.vbox(3)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(column)
+	return [card, column]
 
 
 func _client_card(client: Dictionary, view: Dictionary) -> Control:
 	var quest_id := str(client["id"])
-	var card := UiKit.paper(10)
-	var row := UiKit.hbox(10)
-	card.add_child(row)
-	var face := UiKit.picture(Figures.bust(Figures.townsfolk_for(quest_id), Figures.look_for(quest_id)))
-	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(face)
-
-	var column := UiKit.vbox(3)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(column)
+	var parts := _card(Figures.bust(Figures.townsfolk_for(quest_id), Figures.look_for(quest_id)))
+	var column: VBoxContainer = parts[1]
 	column.add_child(UiKit.title(str(client["client_name"]), UiKit.INK, 17))
 	column.add_child(UiKit.wrapped(str(client["client_about"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	column.add_child(UiKit.rule())
@@ -71,4 +98,64 @@ func _client_card(client: Dictionary, view: Dictionary) -> Control:
 	see.disabled = view["month_over"]
 	see.pressed.connect(func() -> void: see_requested.emit(quest_id))
 	actions.add_child(see)
-	return card
+	return parts[0]
+
+
+## Someone from the hall who has come to the counter: what they want, in their words.
+func _request_card(request: Dictionary, view: Dictionary) -> Control:
+	var adventurer_id := str(request["adventurer_id"])
+	var kind := str(request["kind"])
+	var parts := _card(Figures.bust(str(request["class"]), Figures.look_for(adventurer_id), str(request["condition"])))
+	var column: VBoxContainer = parts[1]
+	column.add_child(UiKit.title(str(request["name"]), UiKit.INK, 17))
+	var head := UiKit.label(str(REQUEST_HEADS.get(kind, "Wants a word")),
+		UiKit.INK_DANGER if kind == "leaving" else UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	head.add_theme_font_override("font", UiKit.bold_font())
+	column.add_child(head)
+	column.add_child(UiKit.rule())
+	column.add_child(UiKit.wrapped(UiKit.speech(str(request["text"])), UiKit.INK, 14))
+
+	var actions := UiKit.hbox(6)
+	column.add_child(actions)
+	actions.add_child(UiKit.spacer())
+	if REFUSE_WORDS.has(kind):
+		var refuse := UiKit.button(str(REFUSE_WORDS[kind]), "RefuseRequest_%s" % adventurer_id)
+		refuse.disabled = view["month_over"]
+		refuse.pressed.connect(func() -> void: refuse_request_requested.emit(adventurer_id))
+		actions.add_child(refuse)
+	var see := UiKit.button("See them", "Request_%s" % adventurer_id)
+	see.disabled = view["month_over"]
+	see.pressed.connect(func() -> void: request_requested.emit(adventurer_id))
+	actions.add_child(see)
+	return parts[0]
+
+
+## A tradesperson come to trade: who they are, how warmly they greet you, and what they buy.
+func _trader_card(trader: Dictionary, view: Dictionary) -> Control:
+	var trader_id := str(trader["id"])
+	var parts := _card(Figures.bust(Figures.townsfolk_for(trader_id), Figures.look_for(trader_id)))
+	var column: VBoxContainer = parts[1]
+	column.add_child(UiKit.title(str(trader["name"]), UiKit.INK, 17))
+	var trade_row := UiKit.hbox(8)
+	trade_row.add_child(UiKit.label(str(trader["trade"]).capitalize(), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var attitude := UiKit.label(str(trader["attitude"]), UiKit.attitude_color(str(trader["attitude"])), UiKit.SMALL_SIZE)
+	attitude.add_theme_font_override("font", UiKit.bold_font())
+	trade_row.add_child(attitude)
+	column.add_child(trade_row)
+	column.add_child(UiKit.rule())
+	column.add_child(UiKit.wrapped(UiKit.speech(str(trader["greeting"])), UiKit.INK, 14))
+	column.add_child(UiKit.wrapped("Buys: %s" % ", ".join(PackedStringArray(trader["buys"])).to_lower(),
+		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+
+	var actions := UiKit.hbox(6)
+	column.add_child(actions)
+	actions.add_child(UiKit.spacer())
+	var away := UiKit.button("Send away", "SendAway_%s" % trader_id)
+	away.disabled = view["month_over"]
+	away.pressed.connect(func() -> void: send_away_requested.emit(trader_id))
+	actions.add_child(away)
+	var trade := UiKit.button("Trade", "Trade_%s" % trader_id)
+	trade.disabled = view["month_over"]
+	trade.pressed.connect(func() -> void: trade_requested.emit(trader_id))
+	actions.add_child(trade)
+	return parts[0]
