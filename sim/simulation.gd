@@ -78,6 +78,10 @@ var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
 ## overlay. Not part of the game's state.
 var talk_traces: Dictionary = {}
+## Every line said in a chat in the hall, for the line report in
+## tools/play_month.gd: {"day", "speaker", "kind", "topic", "line", "variant",
+## "source"}. Not part of the game's state.
+var line_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
 

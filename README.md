@@ -27,9 +27,9 @@ paperwork on the desk below.
 | 8. Growth and kit: experience, rank-ups, milestones, attributes, field skills, flawed kit, updating the file | **Done** (phase 3 of 4) |
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
-| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Parts 1 to 3 of 5 done: the event record, memories, the bond with the clerk, talking by topic and approach, and the screen for it |
+| 11. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **In progress.** Built: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. Content: Bram's and Hal's facts and lines are drafted for review; the other ten wait on that review and answer from the fallbacks meanwhile |
 
-388 tests pass headless.
+393 tests pass headless.
 
 ## What you need
 
@@ -270,9 +270,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              39
-Tests               388
-Passing Tests       388
+Scripts              40
+Tests               393
+Passing Tests       393
 ...
 ---- All tests passed! ----
 ```
@@ -292,6 +292,17 @@ godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=3
 
 Change the seed for a different campaign. The same seed always gives exactly
 the same campaign.
+
+Add `--lines` for the line report: how many lines were said in chats, the
+share of each of the cast's answers that came from the generic fallbacks
+(the aim is under 30% once all twelve have their own lines), any line heard
+again within 7 days (there should be none, apart from times when every line
+that fitted had been heard that week), lines heard again within 28 days,
+and the lines never said:
+
+```bash
+godot --headless -s tools/play_month.gd --path . -- --seed=42 --lines
+```
 
 ### Take screenshots
 
@@ -457,7 +468,8 @@ tests/           GUT tests for everything in sim/, a test that plays a month
                  conversation graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
 docs/design/     The conversation system's requirements, and the stage 1 build brief
-tools/           play_month.gd and the random player it uses, and screenshot.gd
+tools/           play_month.gd and the random player it uses, line_report.gd (the line
+                 report for play_month.gd --lines), and screenshot.gd
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```

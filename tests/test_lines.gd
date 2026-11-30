@@ -127,3 +127,13 @@ func test_drafts_are_counted_not_failed() -> void:
 	var bank := LineBank.new(data)
 	assert_gt(bank.draft_count(), 50, "the drafted fallbacks")
 	assert_eq_deep(bank.validate(data), [])
+
+
+func test_over_a_random_campaign_nothing_is_heard_again_within_a_week() -> void:
+	var LineReport := load("res://tools/line_report.gd")
+	var RandomPlayer := load("res://tools/random_player.gd")
+	var sim := Simulation.new(H.content_data({"calendar.months_in_campaign": 2}), 42)
+	RandomPlayer.new(42).play_campaign(sim)
+	assert_gt(sim.line_log.size(), 30, "plenty was said")
+	var too_soon: Array = LineReport.repeats(sim.line_log, 7, false)
+	assert_eq(too_soon, [], "only when every line that fitted had been heard that week")

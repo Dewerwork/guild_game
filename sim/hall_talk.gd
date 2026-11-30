@@ -223,6 +223,8 @@ func _tell_fact(fact: Dictionary) -> Dictionary:
 			fresh.append(i)
 	var variant := fresh[conversation.rng.randi_range(0, fresh.size() - 1)] if not fresh.is_empty() else 0
 	adventurer.heard_lines["%s#%d" % [fact["id"], variant]] = day
+	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": "answer", "topic": "yourself",
+		"line": str(fact["id"]), "variant": variant, "source": "fact"})
 	if not adventurer.told_facts.has(str(fact["id"])):
 		adventurer.told_facts.append(str(fact["id"]))
 	var people: Array = []
@@ -400,6 +402,9 @@ func _line(kind: String, topic: String, approach: String, facts: Dictionary, val
 		return {}
 	var line: Dictionary = picked["line"]
 	adventurer.heard_lines["%s#%d" % [line["id"], int(picked["variant"])]] = day
+	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": kind, "topic": topic, "line": str(line["id"]),
+		"variant": int(picked["variant"]), "source": str(line["source"]),
+		"forced": str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard")})
 	return {
 		"speaker": "adventurer",
 		"text": LineBank.fill(str(picked["text"]), filled),
