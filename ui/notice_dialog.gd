@@ -1,7 +1,7 @@
 extends "res://ui/modal.gd"
 ## One-off notices: the weekly, monthly and campaign summaries, a party
-## coming back after being marked dead, and an adventurer quitting or leaving
-## the guild. The main screen shows them one at a time.
+## coming back after being marked dead, an adventurer quitting or leaving
+## the guild, and a death in town. The main screen shows them one at a time.
 
 signal closed
 
@@ -25,6 +25,8 @@ func show_notice(notice: Dictionary) -> void:
 			_story(notice)
 		"back_from_dead":
 			_back_from_dead(notice)
+		"died_in_town":
+			_died_in_town(notice)
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:
@@ -163,3 +165,14 @@ func _back_from_dead(notice: Dictionary) -> void:
 		"%s walked into the hall, back from \"%s\". You had marked them dead.\n\nThe desk pays %d copper in back pay." % [
 			who, notice["quest_title"], notice["back_pay"]], UiKit.INK))
 	body.add_child(paper)
+
+
+func _died_in_town(notice: Dictionary) -> void:
+	add_heading("Died in the infirmary" if notice["in_bed"] else "Died in town")
+	body.add_child(UiKit.wrapped("%s died of %s." % [notice["name"], notice["cause"]], UiKit.INK, UiKit.TITLE_SIZE))
+	if not str(notice.get("last_words", "")).is_empty():
+		body.add_child(UiKit.wrapped("Their last words: %s" % UiKit.speech(str(notice["last_words"])), UiKit.INK))
+	if not str(notice.get("staff_line", "")).is_empty():
+		body.add_child(UiKit.wrapped("Sister Thole: %s" % UiKit.speech(str(notice["staff_line"])), UiKit.INK_FAINT))
+	body.add_child(UiKit.label("They are off the roster.", UiKit.INK_FAINT))
+

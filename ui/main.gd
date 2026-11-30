@@ -26,6 +26,7 @@ const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
+const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
 const SearchDialog := preload("res://ui/search_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
@@ -54,6 +55,7 @@ var file_dialog: AdventurerFile
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
+var infirmary_dialog: InfirmaryDialog
 var search_dialog: SearchDialog
 var debug_overlay: DebugOverlay
 ## The top layer, where stamp marks land. Blocks clicks while a stamp shows.
@@ -137,6 +139,7 @@ func _build() -> void:
 	top_bar.end_day_pressed.connect(_on_end_day)
 	top_bar.month_summary_pressed.connect(_on_month_summary)
 	top_bar.armoury_pressed.connect(_on_armoury)
+	top_bar.infirmary_pressed.connect(_on_infirmary)
 	add_child(top_bar)
 
 	var papers := UiKit.hbox(10)
@@ -192,6 +195,7 @@ func _build() -> void:
 
 	dispatch_dialog = DispatchDialog.new()
 	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
+	dispatch_dialog.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	add_child(dispatch_dialog)
 
 	debrief_dialog = DebriefDialog.new()
@@ -204,6 +208,9 @@ func _build() -> void:
 	file_dialog.rank_test_requested.connect(_on_rank_test)
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
+	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
+	file_dialog.sign_fit_requested.connect(func(id: String) -> void: _on_file_order(id, "sign_fit"))
+	file_dialog.sit_with_requested.connect(func(id: String) -> void: _on_file_order(id, "sit_with"))
 	add_child(file_dialog)
 
 	trade_dialog = TradeDialog.new()
@@ -213,6 +220,15 @@ func _build() -> void:
 
 	armoury_dialog = ArmouryDialog.new()
 	add_child(armoury_dialog)
+
+	infirmary_dialog = InfirmaryDialog.new()
+	infirmary_dialog.assess_requested.connect(_on_assess)
+	infirmary_dialog.treat_requested.connect(_on_treat)
+	infirmary_dialog.sign_fit_requested.connect(_on_infirmary_sign_fit)
+	infirmary_dialog.discharge_requested.connect(func(id: String) -> void: _infirmary_free(sim.discharge(id)))
+	infirmary_dialog.sit_with_requested.connect(func(id: String) -> void: _infirmary_free(sim.sit_with(id)))
+	infirmary_dialog.fit_limb_requested.connect(func(id: String, uid: int) -> void: _infirmary_free(sim.fit_limb(id, uid)))
+	add_child(infirmary_dialog)
 
 	search_dialog = SearchDialog.new()
 	search_dialog.search_requested.connect(_on_send_search)
@@ -348,6 +364,86 @@ func _on_rank_test(adventurer_id: String) -> void:
 	_stamp_then(file_dialog.panel, "TESTED", func() -> void:
 		_report(result)
 		_on_open_file(adventurer_id))
+
+
+# --- The infirmary --------------------------------------------------------------
+
+
+func _on_infirmary() -> void:
+	infirmary_dialog.open_for(sim.view())
+
+
+func _on_assess(adventurer_id: String, look_for: String) -> void:
+	_infirmary_stamped(sim.assess(adventurer_id, look_for), "ASSESSED")
+
+
+func _on_treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> void:
+	_infirmary_stamped(sim.treat(adventurer_id, condition_uid, treatment_id), "ADMITTED")
+
+
+func _on_infirmary_sign_fit(adventurer_id: String) -> void:
+	_infirmary_stamped(sim.sign_fit(adventurer_id), "SIGNED FIT")
+
+
+## A stamped order in the infirmary. The stamp lands on the room's paper,
+## then the room opens again with any report she wrote. Refused before the
+## stamp, or refused at the door with the slot spent, the reason shows instead.
+func _infirmary_stamped(result: Dictionary, word: String) -> void:
+	if not result["ok"]:
+		_report(result)
+		infirmary_dialog.open_for(sim.view())
+		infirmary_dialog.show_error(str(result["error"]))
+		return
+	_stamp_then(infirmary_dialog.panel, word, func() -> void:
+		_report(result)
+		infirmary_dialog.open_for(sim.view(), result.get("report", {})))
+
+
+## A free order in the infirmary: the room redraws at once.
+func _infirmary_free(result: Dictionary) -> void:
+	_report(result)
+	infirmary_dialog.open_for(sim.view())
+	if not result["ok"]:
+		infirmary_dialog.show_error(str(result["error"]))
+
+
+## An order from someone's file: an assessment or a signature (stamped), or
+## sitting with them (free). The file opens again after.
+func _on_file_order(adventurer_id: String, order: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result: Dictionary
+	match order:
+		"assess":
+			result = sim.assess(adventurer_id)
+		"sign_fit":
+			result = sim.sign_fit(adventurer_id)
+		_:
+			result = sim.sit_with(adventurer_id)
+	if not result["ok"] or order == "sit_with":
+		_report(result)
+		_on_open_file(adventurer_id)
+		if not result["ok"]:
+			file_dialog.show_error(str(result["error"]))
+		return
+	_stamp_then(file_dialog.panel, "ASSESSED" if order == "assess" else "SIGNED FIT", func() -> void:
+		_report(result)
+		_on_open_file(adventurer_id))
+
+
+## Ticking someone on the dispatch form whom Sister Thole has not cleared,
+## and signing them fit: the stamp lands on the form, which opens again with
+## the same people ticked.
+func _on_dispatch_sign_fit(adventurer_id: String) -> void:
+	var quest_id := dispatch_dialog.quest_id()
+	var ticked := dispatch_dialog.selected_ids()
+	var result := sim.sign_fit(adventurer_id)
+	if not result["ok"]:
+		dispatch_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(dispatch_dialog.panel, "SIGNED FIT", func() -> void:
+		_report(result)
+		_open_dispatch(quest_id, ticked))
 
 
 func _on_mark_missing(party_id: int) -> void:

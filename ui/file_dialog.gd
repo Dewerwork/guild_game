@@ -3,15 +3,22 @@ extends "res://ui/modal.gd"
 ## (with what they claimed), tested rank once tested, condition, pay earned,
 ## past quests in words, and the player's own notes, which start with what
 ## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
-## stamped and paid from the desk budget.
+## stamped and paid from the desk budget. Their health shows what is on file:
+## conditions, a word for how tired they look, Sister Thole's clearance, and
+## her reports. An assessment and a signature over her advice are stamped;
+## sitting with them is free.
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
 signal rank_test_requested(adventurer_id: String)
 signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
+signal assess_requested(adventurer_id: String)
+signal sign_fit_requested(adventurer_id: String)
+signal sit_with_requested(adventurer_id: String)
 
 const ConversationView := preload("res://ui/conversation_view.gd")
+const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 
@@ -72,11 +79,24 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	else:
 		sheet_column.add_child(UiKit.label("Tested rank: not tested", UiKit.INK_FAINT))
 	var condition := str(adventurer["condition"])
-	var condition_text := "Condition: %s" % condition
+	var condition_text := "Condition: %s, %s" % [condition, str(adventurer["fatigue"]).to_lower()]
 	if adventurer["waiting_debrief"]:
 		condition_text += ", back and waiting for a debrief"
+	if adventurer["in_bed"]:
+		condition_text += ", in a bed in the infirmary"
 	sheet_column.add_child(UiKit.wrapped(condition_text,
 		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
+	var conditions: Array = adventurer["conditions"]
+	if not conditions.is_empty() or adventurer["held"] or adventurer["signed_fit"]:
+		var health := UiKit.vbox(0)
+		health.name = "Health"
+		for cond: Dictionary in conditions:
+			health.add_child(UiKit.wrapped(InfirmaryDialog.condition_text(cond), UiKit.INK, 14))
+		var clearance := UiKit.label(InfirmaryDialog.clearance_text(adventurer),
+			UiKit.INK_WARN if adventurer["held"] else UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+		clearance.name = "Clearance"
+		health.add_child(clearance)
+		sheet_column.add_child(health)
 	var signed := int(adventurer["signed_day"])
 	var facts := "%s, aged %d" % [adventurer["people"], adventurer["age"]] if int(adventurer["age"]) > 0 else ""
 	if signed > 0:
@@ -145,6 +165,14 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	kit_line.name = "Kit"
 	right.add_child(kit_line)
 
+	# Reports, newest first: the latest in full, the rest by title.
+	var reports: Array = adventurer["reports"]
+	if not reports.is_empty():
+		right.add_child(_caption("Reports"))
+		right.add_child(InfirmaryDialog.report_panel(reports[0]))
+		for older: Dictionary in reports.slice(1, 4):
+			right.add_child(UiKit.label("Day %d  ·  %s" % [older["day"], older["title"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
@@ -159,6 +187,28 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var row := add_buttons([done])
 	row.add_child(test)
 	row.move_child(test, 0)
+	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	var assess_cost := int(view["infirmary"]["assess_cost"])
+	var assess := UiKit.stamp_button("Assess (%d c)" % assess_cost, "Assess")
+	assess.tooltip_text = "Have Sister Thole examine them."
+	assess.disabled = not stampable or int(view["desk_budget"]) < assess_cost
+	assess.pressed.connect(func() -> void: assess_requested.emit(adventurer_id))
+	row.add_child(assess)
+	row.move_child(assess, 1)
+	if adventurer["held"] and not adventurer["signed_fit"]:
+		var sign := UiKit.stamp_button("Sign fit", "SignFit")
+		sign.tooltip_text = "Sign them fit for duty over Sister Thole's advice. It goes on record."
+		sign.disabled = not stampable
+		sign.pressed.connect(func() -> void: sign_fit_requested.emit(adventurer_id))
+		row.add_child(sign)
+		row.move_child(sign, 2)
+	if conditions.any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
+		var sit := UiKit.button("Sit with them", "SitWith")
+		sit.tooltip_text = "Free, once a day. Eases a hurt of the mind a step."
+		sit.disabled = view["campaign_over"]
+		sit.pressed.connect(func() -> void: sit_with_requested.emit(adventurer_id))
+		row.add_child(sit)
+		row.move_child(sit, 1)
 	open()
 
 
@@ -186,7 +236,8 @@ func _portrait(adventurer: Dictionary) -> Control:
 	frame.add_theme_stylebox_override("panel", box)
 	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var id := str(adventurer["id"])
-	var image := Figures.image(str(adventurer["class"]), Figures.look_for(id), str(adventurer["condition"]))
+	var drawn := str(adventurer.get("look", ""))
+	var image := Figures.image(str(adventurer["class"]), Figures.look_for(id), drawn if not drawn.is_empty() else str(adventurer["condition"]))
 	frame.add_child(UiKit.picture(Pixel.texture(Pixel.scaled(image, 4))))
 	return frame
 

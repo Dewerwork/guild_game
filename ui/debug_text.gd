@@ -6,7 +6,7 @@ static func fit_line(fit: Dictionary) -> String:
 	if fit.is_empty():
 		return ""
 	# Adding 0.0 turns -0.0 (from 0 times a negative adjustment) into a plain 0.
-	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f, cohesion %+.1f, talents %+.0f, discipline %+.0f, attributes %+.0f, kit %+.0f, armoury %+.0f, other %+.0f)" % [
+	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, conditions %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f, cohesion %+.1f, talents %+.0f, discipline %+.0f, attributes %+.0f, kit %+.0f, armoury %+.0f, other %+.0f)" % [
 		fit["fit"], float(fit["raw"]) + 0.0, float(fit["rank_gap"]) + 0.0, float(fit["coverage"]) + 0.0,
 		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0,
 		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0, float(fit.get("cohesion", 0.0)) + 0.0,
@@ -57,6 +57,21 @@ static func overlay_text(debug: Dictionary) -> String:
 		if int(adventurer["kit_fit"]) != 0:
 			spirits += ", kit %+d" % adventurer["kit_fit"]
 		lines.append(spirits)
+		var health := "    fatigue %d, coin %d" % [adventurer.get("fatigue", 0), adventurer.get("coin", 0)]
+		if adventurer.get("in_bed", false):
+			health += ", in bed"
+		if adventurer.get("held", false):
+			health += ", held by Thole until day %d" % adventurer["clear_day"]
+		if adventurer.get("signed_fit", false):
+			health += ", signed fit by you"
+		for cond: Dictionary in adventurer.get("conditions", []):
+			var flags := PackedStringArray()
+			flags.append("known" if cond["known"] else ("hidden" if cond["hidden"] else ("unfelt" if not cond["aware"] else "unadmitted")))
+			if not (cond["treated"] as Array).is_empty():
+				flags.append("treated: " + ", ".join(PackedStringArray(cond["treated"])))
+			health += "; %s (%s) sev %d, %s, %s" % [cond["name"], cond["place"], cond["severity"],
+				"for good" if int(cond["heal_left"]) < 0 else "%d to heal" % cond["heal_left"], " ".join(flags)]
+		lines.append(health)
 
 	lines.append("")
 	lines.append("PARTIES")
@@ -93,6 +108,20 @@ static func overlay_text(debug: Dictionary) -> String:
 		lines.append("TRADERS")
 		for trader: Dictionary in traders:
 			lines.append("%s: standing %d%s" % [trader["name"], trader["standing"], ", at the desk" if trader["visiting"] else ""])
+
+	var staff: Array = debug.get("staff", [])
+	if not staff.is_empty():
+		lines.append("")
+		lines.append("STAFF")
+		for member: Dictionary in staff:
+			var off: Array = member.get("bias_off", [])
+			lines.append("%s: loyalty %d, morale %d, trust %d, liking %d%s" % [member["name"], member["loyalty"],
+				member["morale"], member["trust"], member["liking"],
+				", bias off: " + ", ".join(PackedStringArray(off)) if not off.is_empty() else ""])
+		lines.append("Infirmary: beds %s; %d bed-nights, %d deaths in town, %d hidden at debrief; %d in the inquiry record" % [
+			", ".join(PackedStringArray(debug.get("beds", []))) if not (debug.get("beds", []) as Array).is_empty() else "empty",
+			debug.get("bed_nights", 0), debug.get("deaths_in_town", 0), debug.get("hidden_at_debrief", 0),
+			(debug.get("inquiry_record", []) as Array).size()])
 
 	lines.append("")
 	lines.append("DESK AND BOARD")

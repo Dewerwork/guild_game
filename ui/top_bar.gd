@@ -5,6 +5,7 @@ extends PanelContainer
 signal end_day_pressed
 signal month_summary_pressed
 signal armoury_pressed
+signal infirmary_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -19,6 +20,7 @@ var _message: Label
 var _end_day: Button
 var _month_summary: Button
 var _armoury: Button
+var _infirmary: Button
 
 
 func _init() -> void:
@@ -66,6 +68,13 @@ func _init() -> void:
 	_armoury.tooltip_text = "What the guild owns: gear to lend, consumables, and loot to sell."
 	_armoury.pressed.connect(func() -> void: armoury_pressed.emit())
 	row.add_child(_armoury)
+
+	_infirmary = UiKit.button("Infirmary", "Infirmary")
+	_infirmary.theme_type_variation = "BrassButton"
+	_infirmary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_infirmary.tooltip_text = "Sister Thole's four beds: assessments, treatments, and who she is keeping back."
+	_infirmary.pressed.connect(func() -> void: infirmary_pressed.emit())
+	row.add_child(_infirmary)
 
 	_month_summary = UiKit.button("Month summary", "MonthSummary")
 	_month_summary.theme_type_variation = "BrassButton"

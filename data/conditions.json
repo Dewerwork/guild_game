@@ -11,7 +11,6 @@
       "effects": {"fit": -5},
       "bars_dispatch": false,
       "pain": 1,
-      "look": "plaster",
       "treatments": {
         "rest": {"days_saved": 1},
         "care": {"days_saved": 2},
@@ -31,7 +30,6 @@
       "effects": {"fit": -10},
       "bars_dispatch": true,
       "pain": 2,
-      "look": "sling",
       "treatments": {
         "rest": {"days_saved": 2},
         "care": {"days_saved": 3},

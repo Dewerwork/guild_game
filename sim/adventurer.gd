@@ -475,7 +475,6 @@ func injure(new_condition: Condition, tuning: Tuning, source: String = "", day: 
 		"bars_dispatch": not hurt,
 		"visible": true,
 		"pain": 1 if hurt else 2,
-		"look": "plaster" if hurt else "sling",
 	}
 	var cond := add_condition(def, "body", day, source)
 	cond["aware"] = true

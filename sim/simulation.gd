@@ -1200,16 +1200,22 @@ func view() -> Dictionary:
 
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
-## keeping back, and what each treatment costs. Known conditions only.
+## keeping back, anyone else with something on file, and what each treatment
+## costs. Known conditions only.
 func infirmary_view() -> Dictionary:
 	var nurse := _thole()
 	var bed_rows: Array[Dictionary] = []
 	for adventurer_id: String in beds:
 		bed_rows.append(adventurer_view(find_adventurer(adventurer_id)))
 	var held_rows: Array[Dictionary] = []
+	var other_rows: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
-		if adventurer.held and adventurer.is_in_town() and not adventurer.in_bed:
+		if not adventurer.is_in_town() or adventurer.in_bed:
+			continue
+		if adventurer.held:
 			held_rows.append(adventurer_view(adventurer))
+		elif not adventurer.known_conditions().is_empty():
+			other_rows.append(adventurer_view(adventurer))
 	var treatment_rows: Array[Dictionary] = []
 	for id: String in data.treatments:
 		var how: Dictionary = data.treatments[id]
@@ -1231,6 +1237,7 @@ func infirmary_view() -> Dictionary:
 		"beds": bed_rows,
 		"bed_count": tuning.get_int("infirmary.beds"),
 		"held": held_rows,
+		"on_file": other_rows,
 		"treatments": treatment_rows,
 		"assess_cost": tuning.get_int("money.assess_cost"),
 		"bed_cost": tuning.get_int("money.bed_cost_per_day"),
@@ -1249,6 +1256,7 @@ func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
 			treatments.append(str(treatment_id))
 		out.append({
 			"uid": int(cond["uid"]),
+			"id": str(cond["id"]) if named else "",
 			"name": Conditions.label(cond) if named else "Something cold to the touch (%s)" % cond["place"],
 			"kind": str(cond["kind"]),
 			"severity": Conditions.severity_word(int(cond["severity"])) if named else "",
@@ -1377,6 +1385,8 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
 	}
+	if item.get("restores") is Dictionary:
+		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
 	row.merge(extra)
 	return row
 ## An applicant waiting at the front desk. Until they have been seen, only

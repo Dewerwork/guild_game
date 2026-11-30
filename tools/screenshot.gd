@@ -10,7 +10,9 @@ extends SceneTree
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
 ##        an adventurer file, a recruit's file with their kit, someone asking
 ##        for work, a refused dispatch, and Tamsin's story (with --days=0), the
-##        armoury, and, when the day allows, a bill of sale and a search order.
+##        armoury, the infirmary with a bed taken and her report, a file with
+##        its health and report, the dispatch form asking to sign someone fit,
+##        and, when the day allows, a bill of sale and a search order.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -173,13 +175,14 @@ func _run() -> void:
 	quit()
 
 
-## The armoury, and whichever of a tradesperson, a request at the counter,
-## and a search order the day offers.
+## The armoury, the infirmary, and whichever of a tradesperson, a request at
+## the counter, and a search order the day offers.
 func _new_screens(main: Main, out_dir: String) -> void:
 	main._on_armoury()
 	await _settle()
 	_save(out_dir.path_join("armoury.png"))
 	main.armoury_dialog.close()
+	await _infirmary_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
 	if not (view["traders"] as Array).is_empty():
 		main._on_trade(str(view["traders"][0]["id"]))
@@ -197,6 +200,46 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("search.png"))
 		main.search_dialog.close()
+
+
+## The infirmary with someone in a bed and someone kept back, her report on
+## them, their file, and the dispatch form asking to sign them fit.
+func _infirmary_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.tuning = sim.tuning.with_overrides({"requests.follow_base": 100})
+	var hall: Array = sim.view()["hall"]
+	if hall.size() < 2:
+		return
+	var abed := sim.find_adventurer(str(hall[0]["id"]))
+	var ribs := abed.add_condition(sim.data.condition_def("cracked_ribs"), "torso", sim.calendar.day, "quest:99")
+	ribs["known"] = true
+	sim.treat(abed.id, int(ribs["uid"]), "care")
+	var kept := sim.find_adventurer(str(hall[1]["id"]))
+	var arm := kept.add_condition(sim.data.condition_def("dislocated_shoulder"), "arm", sim.calendar.day, "own")
+	arm["aware"] = true
+	arm["hidden"] = true
+	var result := sim.assess(kept.id)
+	main.refresh()
+	main.infirmary_dialog.open_for(sim.view(), result.get("report", {}))
+	await _settle()
+	_save(out_dir.path_join("infirmary.png"))
+	main.infirmary_dialog.close()
+	main._on_open_file(kept.id)
+	await _settle()
+	_save(out_dir.path_join("file_health.png"))
+	main.file_dialog.close_file()
+	var board: Array = sim.view()["board"]
+	if board.is_empty() and not (sim.view()["desk"] as Array).is_empty():
+		_post(sim, str(sim.view()["desk"][0]["id"]))
+		board = sim.view()["board"]
+	if not board.is_empty():
+		main._open_dispatch(str(board[0]["id"]), [])
+		var tick := main.dispatch_dialog.find_child("Tick_%s" % kept.id, true, false) as CheckBox
+		if tick != null:
+			tick.button_pressed = true
+		await _settle()
+		_save(out_dir.path_join("dispatch_sign_fit.png"))
+		main.dispatch_dialog.close()
 
 
 ## Sees a client and posts their quest the short way: rated at their own
