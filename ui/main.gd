@@ -149,12 +149,12 @@ func _build() -> void:
 	intake.size_flags_stretch_ratio = 1.08
 	intake.see_requested.connect(_on_see_client)
 	intake.reject_requested.connect(_on_reject)
-	intake.request_requested.connect(_on_open_file)
-	intake.refuse_request_requested.connect(_on_refuse_request)
 	intake.trade_requested.connect(_on_trade)
 	intake.send_away_requested.connect(_on_send_trader_away)
 	intake.see_applicant_requested.connect(_on_see_applicant)
 	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
+	intake.answer_request_requested.connect(_on_answer_request)
+	intake.hear_story_requested.connect(_on_answer_request)
 	papers.add_child(intake)
 
 	tracking = TrackingPanel.new()
@@ -202,11 +202,8 @@ func _build() -> void:
 	file_dialog.talk_requested.connect(_on_talk)
 	file_dialog.choice_requested.connect(_on_choose)
 	file_dialog.rank_test_requested.connect(_on_rank_test)
+	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
-	file_dialog.approve_requested.connect(_on_approve_request)
-	file_dialog.offer_requested.connect(_on_offer_work)
-	# Saying no face to face in their file gives them the reason.
-	file_dialog.refuse_requested.connect(func(adventurer_id: String) -> void: _on_refuse_request(adventurer_id, true))
 	add_child(file_dialog)
 
 	trade_dialog = TradeDialog.new()
@@ -494,56 +491,16 @@ func _after_interview(key: String, result: Dictionary) -> void:
 	refresh()
 
 
-func _on_dispatch_requested(quest_id: String, preticked: Array = []) -> void:
+func _on_dispatch_requested(quest_id: String) -> void:
+	_open_dispatch(quest_id, [])
+
+
+func _open_dispatch(quest_id: String, preselect: Array) -> void:
 	var view := sim.view()
 	for slip: Dictionary in view["board"]:
 		if slip["id"] == quest_id:
-			dispatch_dialog.open_for(slip, view, preticked)
+			dispatch_dialog.open_for(slip, view, preselect)
 			return
-
-
-## They asked to go on a quest from the board, or said yes to one: the
-## dispatch form opens with them ticked.
-func _on_approve_request(adventurer_id: String, quest_id: String) -> void:
-	_keep_notes(adventurer_id, file_dialog.notes_text())
-	file_dialog.close()
-	_on_dispatch_requested(quest_id, [adventurer_id])
-
-
-func _on_offer_work(adventurer_id: String, quest_id: String) -> void:
-	var result := sim.offer_work(adventurer_id, quest_id)
-	if not result["ok"]:
-		file_dialog.show_error(str(result["error"]))
-		_report(result)
-		return
-	_keep_notes(adventurer_id, file_dialog.notes_text())
-	_report(result)
-	_on_open_file(adventurer_id)
-	file_dialog.show_answer(str(result["line"]))
-
-
-## Says no to whatever they came to the counter for, or lets them go. From
-## the tray it is a plain no; from their file, you tell them why.
-func _on_refuse_request(adventurer_id: String, with_reason: bool = false) -> void:
-	if file_dialog.visible:
-		_keep_notes(adventurer_id, file_dialog.notes_text())
-	var result := sim.refuse_request(adventurer_id, with_reason)
-	if not result["ok"]:
-		if file_dialog.visible:
-			file_dialog.show_error(str(result["error"]))
-		_report(result)
-		return
-	var adventurer := sim.find_adventurer(adventurer_id)
-	if file_dialog.visible:
-		if adventurer != null and adventurer.on_roster:
-			_on_open_file(adventurer_id)
-			file_dialog.show_answer("")
-		else:
-			file_dialog.close()
-	top_bar.show_message("")
-	_report(result)
-	if adventurer != null and adventurer.on_roster:
-		top_bar.show_message("%s: %s" % [adventurer.name, UiKit.speech(str(result["line"]))])
 
 
 ## Opens a bill of sale with a visiting tradesperson.
@@ -590,11 +547,23 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
-			# Pick up a chat that was left open.
+			# A word about their story comes first, then a request for work;
+			# otherwise pick up a chat left open.
+			for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
+				var waiting := sim.conversation_view(key)
+				if not waiting.is_empty() and not waiting["ended"]:
+					file_dialog.show_chat(waiting)
+					return
 			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
 			if not chat.is_empty() and not chat["ended"]:
 				file_dialog.show_chat(chat)
 			return
+
+
+## Opens the file of someone at the desk asking for work or wanting a word,
+## with what they want in the chat.
+func _on_answer_request(adventurer_id: String) -> void:
+	_on_open_file(adventurer_id)
 
 
 func _on_talk(adventurer_id: String) -> void:
@@ -609,14 +578,30 @@ func _on_talk(adventurer_id: String) -> void:
 func _on_choose(key: String, choice_id: String) -> void:
 	var result := sim.choose(key, choice_id)
 	var shown := sim.conversation_view(key)
-	if key.begins_with("adventurer:"):
+	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
 		file_dialog.show_chat(shown)
 		if not result["ok"]:
 			file_dialog.show_error(str(result["error"]))
+		refresh()
+		if result.get("dispatch_quest", "") != "":
+			# A yes: the dispatch form opens with them already on it.
+			var adventurer_id := key.trim_prefix("request:")
+			file_dialog.close_file()
+			_open_dispatch(str(result["dispatch_quest"]), [adventurer_id])
 	elif key.begins_with("sign_up:"):
 		_after_sign_up(key, result)
 	else:
 		_after_interview(key, result)
+
+
+## Re-files or re-rates someone from their file, then shows the file again.
+func _on_file_update(adventurer_id: String, field: String, value: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.set_file(adventurer_id, field, value)
+	refresh()
+	_on_open_file(adventurer_id)
+	if not result["ok"]:
+		file_dialog.show_error(str(result["error"]))
 
 
 func _on_file_closed(adventurer_id: String, notes: String) -> void:

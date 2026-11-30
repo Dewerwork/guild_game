@@ -37,7 +37,7 @@ static func kit_bonus(kit: Array, demands: Array, data: GameData) -> int:
 	for item_id: Variant in kit:
 		if helps_with(str(item_id), demands, data):
 			total += int(data.item_def(str(item_id)).get("bonus", 0))
-	return mini(total, data.tuning.get_int("fit.max_kit_bonus"))
+	return mini(total, data.tuning.get_int("fit.max_armoury_bonus"))
 
 
 static func helps_with(item_id: String, demands: Array, data: GameData) -> bool:

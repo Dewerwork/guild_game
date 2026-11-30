@@ -1,31 +1,21 @@
 extends PanelContainer
 ## The front desk's tray: a card for everyone waiting at the counter. Clients
-## with a job to post, applicants who want to sign up, adventurers who want a
-## word, and tradespeople come to trade. See one to hear them out, or turn them
-## away. The same people stand at the counter in the hall.
+## with a job to post, applicants who want to sign up, adventurers asking for
+## work or wanting a word, and tradespeople come to trade. The same people
+## stand at the counter in the hall.
 
 signal see_requested(quest_id: String)
 signal reject_requested(quest_id: String)
 signal see_applicant_requested(adventurer_id: String)
 signal turn_away_applicant_requested(adventurer_id: String)
-signal request_requested(adventurer_id: String)
-signal refuse_request_requested(adventurer_id: String)
+signal answer_request_requested(adventurer_id: String)
+signal hear_story_requested(adventurer_id: String)
 signal trade_requested(trader_id: String)
 signal send_away_requested(trader_id: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
-
-## What each kind of request is called on its card, and what saying no means.
-const REQUEST_HEADS := {
-	"slip": "Wants to go on a quest",
-	"work": "Asking for work",
-	"accepted": "Waiting to be sent",
-	"talk": "Wants to talk",
-	"leaving": "Handing in their papers",
-}
-const REFUSE_WORDS := {"slip": "Say no", "work": "Nothing today", "accepted": "Say no", "talk": "Not now"}
 
 var _heading: Label
 var _scroll: ScrollContainer
@@ -46,12 +36,15 @@ func _init() -> void:
 func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
 	var applicants: Array = view["applicants"]
-	var requests: Array = view.get("requests", [])
+	var asking: Array = view["requests"]
+	var telling: Array = view["stories"]
 	var traders: Array = view.get("traders", [])
-	var waiting := clients.size() + applicants.size() + requests.size() + traders.size()
+	var waiting := clients.size() + applicants.size() + asking.size() + telling.size() + traders.size()
 	_heading.text = "Front desk  ·  %d waiting" % waiting if waiting > 0 else "Front desk"
 	UiKit.clear(_list)
-	for request: Dictionary in requests:
+	for story: Dictionary in telling:
+		_list.add_child(_hall_card(story, view, "Would like a word", "Hear them out", "HearStory_%s", hear_story_requested))
+	for request: Dictionary in asking:
 		_list.add_child(_request_card(request, view))
 	for applicant: Dictionary in applicants:
 		_list.add_child(_applicant_card(applicant, view))
@@ -75,6 +68,35 @@ func _card(face: Texture2D) -> Array:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(column)
 	return [card, column]
+## Someone from the hall who has come to ask for work. Answering is free.
+func _request_card(request: Dictionary, view: Dictionary) -> Control:
+	return _hall_card(request, view, "Wants work", "Answer", "AnswerRequest_%s", answer_request_requested)
+
+
+## A card for someone from the hall at the desk, with one free button.
+func _hall_card(person: Dictionary, view: Dictionary, why: String, action: String, node_name: String, pressed: Signal) -> Control:
+	var adventurer_id := str(person["id"])
+	var card := UiKit.paper(10)
+	var row := UiKit.hbox(10)
+	card.add_child(row)
+	var face := UiKit.picture(Figures.bust(str(person["class"]), Figures.look_for(adventurer_id)))
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(face)
+	var column := UiKit.vbox(3)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(column)
+	column.add_child(UiKit.title(str(person["name"]), UiKit.INK, 17))
+	column.add_child(UiKit.wrapped(why, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var actions := UiKit.hbox(6)
+	column.add_child(actions)
+	actions.add_child(UiKit.spacer())
+	var answer := UiKit.button(action, node_name % adventurer_id)
+	answer.disabled = view["campaign_over"]
+	answer.pressed.connect(func() -> void: pressed.emit(adventurer_id))
+	actions.add_child(answer)
+	return card
+
+
 ## Someone who wants to join the guild, drawn in the kit of the class they claim.
 func _applicant_card(applicant: Dictionary, view: Dictionary) -> Control:
 	var adventurer_id := str(applicant["id"])
@@ -138,35 +160,6 @@ func _client_card(client: Dictionary, view: Dictionary) -> Control:
 	var see := UiKit.button("Carry on" if client["seen"] else "See client", "SeeClient_%s" % quest_id)
 	see.disabled = view["campaign_over"]
 	see.pressed.connect(func() -> void: see_requested.emit(quest_id))
-	actions.add_child(see)
-	return parts[0]
-
-
-## Someone from the hall who has come to the counter: what they want, in their words.
-func _request_card(request: Dictionary, view: Dictionary) -> Control:
-	var adventurer_id := str(request["adventurer_id"])
-	var kind := str(request["kind"])
-	var parts := _card(Figures.bust(str(request["class"]), Figures.look_for(adventurer_id), str(request["condition"])))
-	var column: VBoxContainer = parts[1]
-	column.add_child(UiKit.title(str(request["name"]), UiKit.INK, 17))
-	var head := UiKit.label(str(REQUEST_HEADS.get(kind, "Wants a word")),
-		UiKit.INK_DANGER if kind == "leaving" else UiKit.INK_FAINT, UiKit.SMALL_SIZE)
-	head.add_theme_font_override("font", UiKit.bold_font())
-	column.add_child(head)
-	column.add_child(UiKit.rule())
-	column.add_child(UiKit.wrapped(UiKit.speech(str(request["text"])), UiKit.INK, 14))
-
-	var actions := UiKit.hbox(6)
-	column.add_child(actions)
-	actions.add_child(UiKit.spacer())
-	if REFUSE_WORDS.has(kind):
-		var refuse := UiKit.button(str(REFUSE_WORDS[kind]), "RefuseRequest_%s" % adventurer_id)
-		refuse.disabled = view["campaign_over"]
-		refuse.pressed.connect(func() -> void: refuse_request_requested.emit(adventurer_id))
-		actions.add_child(refuse)
-	var see := UiKit.button("See them", "Request_%s" % adventurer_id)
-	see.disabled = view["campaign_over"]
-	see.pressed.connect(func() -> void: request_requested.emit(adventurer_id))
 	actions.add_child(see)
 	return parts[0]
 

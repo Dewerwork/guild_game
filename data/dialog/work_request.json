@@ -1,0 +1,43 @@
+{
+  "start": "ask",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "ask": {
+      "say": [
+        {"speaker": "adventurer", "text": "@ask_work"},
+        {"speaker": "adventurer", "one_of": [
+          {"when": [{"names_quest": true}], "text": [
+            "What about \"{quest_title}\"? I could do that.",
+            "I've had my eye on \"{quest_title}\".",
+            "Put me on \"{quest_title}\". Go on."
+          ]}
+        ]}
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "grant", "text": "Yes. I'll put you on \"{quest_title}\".", "requires": [{"names_quest": true}],
+          "effects": [{"answer": "granted"}], "next": "granted"},
+        {"id": "refuse_not_ready", "text": "Not that one. A {quest_rating}-rank job is more than you're ready for yet.",
+          "requires": [{"names_quest": true}], "effects": [{"answer": "refused_with_reason"}], "next": "refused"},
+        {"id": "refuse_reason", "text": "Nothing for you today, I'm afraid. The board's thin and I'm keeping it for the jobs that fit.",
+          "effects": [{"answer": "refused_with_reason"}], "next": "refused"},
+        {"id": "refuse_curt", "text": "Not now.", "effects": [{"answer": "refused_no_reason"}], "next": "refused"}
+      ]
+    },
+    "granted": {
+      "say": [{"speaker": "adventurer", "text": [
+        "Good. I'll get my things.",
+        "Right. You won't regret it.",
+        "Thank you. I'll be ready."
+      ]}],
+      "next": "end:granted"
+    },
+    "refused": {
+      "say": [{"speaker": "adventurer", "text": "@refused"}],
+      "next": "end:refused"
+    }
+  }
+}

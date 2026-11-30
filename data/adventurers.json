@@ -21,6 +21,26 @@
       "I've been better. Don't ask me to smile about it.",
       "Tired. Just tired. Of a lot of things.",
       "Honestly? Some days I wonder why I stay."
+    ],
+    "ask_work": [
+      "Anything on the board for me?",
+      "I could do with some work, if there's any going.",
+      "Put me down for something, would you?"
+    ],
+    "refused": [
+      "Right. Another day, then.",
+      "Fair enough.",
+      "Suit yourself."
+    ],
+    "wont_go": [
+      "Not that one. Send someone else.",
+      "I'm not going out on that. Not today.",
+      "No. Ask me again when I've slept on it."
+    ],
+    "grown": [
+      "I'm getting the hang of this.",
+      "That felt easier than it should have.",
+      "I think I've learned a thing or two out there."
     ]
   },
   "default_reactions": {
@@ -72,25 +92,8 @@
     "sent_money_home_safely": {
       "loyalty": 5
     },
-    "given_work": {
-      "morale": 4
-    },
-    "request_ignored": {
-      "loyalty": -3,
-      "morale": -4
-    },
-    "brushed_off": {
-      "morale": -3
-    },
-    "heard_out": {
-      "morale": 12
-    },
-    "talked_round": {
-      "loyalty": 10,
-      "morale": 15
-    },
-    "idle": {
-      "morale": -2
+    "request_granted": {
+      "morale": 3
     },
     "given_kit": {
       "morale": 2
@@ -125,8 +128,6 @@
       "class": "Fighter",
       "true_rank": "D",
       "claimed_rank": "D",
-      "morale": 65,
-      "loyalty": 55,
       "greetings": [
         "Clerk. Got anything that needs hitting?",
         "Morning. Board looks thin today.",
@@ -149,8 +150,6 @@
       "class": "Cleric",
       "true_rank": "E",
       "claimed_rank": "E",
-      "morale": 60,
-      "loyalty": 65,
       "greetings": [
         "Blessings on the desk.",
         "Good morning. I have been praying over the board.",
@@ -173,8 +172,6 @@
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
-      "morale": 78,
-      "loyalty": 45,
       "greetings": [
         "Clerk! Kit Reed, best bow north of the river.",
         "Anything with wings? I'm your woman.",
@@ -197,8 +194,6 @@
       "class": "Wizard",
       "true_rank": "E",
       "claimed_rank": "D",
-      "morale": 55,
-      "loyalty": 50,
       "greetings": [
         "Ah, the clerk. I trust the board has something worthy of a trained mind.",
         "Odo Pell, of the Collegium. Second year. Well, fourth.",
@@ -221,8 +216,6 @@
       "class": "Rogue",
       "true_rank": "F",
       "claimed_rank": "F",
-      "morale": 50,
-      "loyalty": 40,
       "greetings": [
         "Oh. Hello. Is now a bad time?",
         "I'm still on the board, right? Wren?",
@@ -245,8 +238,6 @@
       "class": "Barbarian",
       "true_rank": "D",
       "claimed_rank": "D",
-      "morale": 60,
-      "loyalty": 55,
       "greetings": [
         "Ha. Clerk. Work.",
         "Garrick is here. Garrick is bored.",

@@ -38,10 +38,11 @@
     "D": "Negotiation rises to 3. His claims at the desk begin to match the truth.",
     "C": "Heavy combat rises to 1, and he stops dreading a stand-up fight. Other bards start writing songs about him."
   },
+  "milestone_effects": {"D": {"skills": {"negotiation": 3}, "temperament": {"honesty": 55}}, "C": {"skills": {"heavy_combat": 1}, "dreads_remove": ["heavy_combat"]}},
   "inventory": [
     {"item": "Cracked lute", "type": "Instrument", "effect": "None", "value": 20},
     {"item": "Good coat, carefully mended", "type": "Clothing", "effect": "None", "value": 25},
-    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3},
+    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3, "fix": {"called": "rapier", "how": "lessons taken", "cost": 20, "willing": {"loyalty_at_least": 50}, "accept": ["Lessons? Well. If the guild is paying, I suppose I could stand to look less decorative."], "refuse": ["Lessons? I'm a natural. Ask anyone."]}},
     {"item": "Deck of marked cards", "type": "Tool", "effect": "None", "value": 3},
     {"item": "Mother Grell's last letter", "type": "Keepsake", "effect": "He keeps it folded small and never rereads it", "value": 0},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 4}
@@ -129,10 +130,270 @@
   },
   "dream": "He wants to be the hero of a song, not the one singing it.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 3 he claims D with a smile. He is an E, and his answers sound better than his record."},
-    {"id": "the_collector", "title": "The collector", "text": "One of Mother Grell's men turns up in the hall asking for him. How the desk answers decides his loyalty."},
-    {"id": "flattery", "title": "Flattery", "text": "He talks Tamsin up toward harder work. If you listen, she gets hurt. If you don't, he sulks."},
-    {"id": "clear", "title": "Clear", "when": {"fund_at_least": 800}, "text": "When the debt reaches 800 copper he is free. With loyalty of 60 or more he stays. Below that he drifts back to the coast."},
-    {"id": "the_fight", "title": "The fight", "text": "One day a quest comes down to a stand-up fight with Tamsin in it. Whether he runs or stands is a scene."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 3 he claims D with a smile. He is an E, and his answers sound better than his record."
+    },
+    {
+      "id": "the_collector",
+      "title": "The collector",
+      "text": "One of Mother Grell's men turns up in the hall asking for him. How the desk answers decides his loyalty.",
+      "when": {
+        "days_signed_at_least": 14
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A broad man in a Saltmarch coat leans on the counter and asks, politely, for Corvin Ashby."
+        },
+        {
+          "speaker": "self",
+          "text": "That's one of Mother Grell's. Please. Whatever you tell him, tell me kindly afterwards."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The desk will put fifty copper toward the debt. Tell your mistress the rest is coming.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "The man counts the coins, nods, and leaves."
+            },
+            {
+              "speaker": "self",
+              "text": "You didn't have to do that. Nobody has ever done that. I'll remember it."
+            }
+          ],
+          "effects": {
+            "desk_pays": 50,
+            "fund_add": 50,
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Corvin is on guild business. You'll wait outside like anyone else.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "The man shrugs and goes to stand in the rain."
+            },
+            {
+              "speaker": "self",
+              "text": "Outside. In the rain. Oh, I like that very much."
+            }
+          ],
+          "effects": {
+            "loyalty": 6,
+            "morale": 3
+          }
+        },
+        {
+          "text": "He's at the back table.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "Corvin is gone through the kitchen door before the man reaches the table."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll not forget that, clerk. Not ever."
+            }
+          ],
+          "effects": {
+            "loyalty": -15,
+            "morale": -10
+          }
+        }
+      ]
+    },
+    {
+      "id": "flattery",
+      "title": "Flattery",
+      "text": "He talks Tamsin up toward harder work. If you listen, she gets hurt. If you don't, he sulks.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "in_hall_with": "tamsin_ferrow",
+        "days_signed_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "You've got Tamsin hauling crates and chasing goats. She's better than that. Give her something with a bit of glory in it. She'd shine."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tamsin goes where her file says she's ready to go. Not where you say.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Spoilsport. She'd have been marvellous."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -5,
+            "other": {
+              "loyalty": 3
+            }
+          }
+        },
+        {
+          "text": "You might be right. I'll give her something harder next time.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "There. You see? I'm always right about people. Nearly always."
+            }
+          ],
+          "effects": {
+            "morale": 5,
+            "other": {
+              "morale": 3,
+              "temperament": {
+                "ambition": 55
+              }
+            }
+          }
+        },
+        {
+          "text": "Why does it matter to you so much?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Matter? It doesn't. She just deserves better than hauling sacks, that's all."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "chemistry": {
+              "tamsin_ferrow": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "title": "Clear",
+      "text": "When the debt reaches 800 copper he is free. With loyalty of 60 or more he stays. Below that he drifts back to the coast.",
+      "when": {
+        "fund_at_least": 800
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Corvin brings a receipt to the desk and lays it down as if it were a love letter."
+        },
+        {
+          "speaker": "self",
+          "text": "Eight hundred copper. Mother Grell is paid. I am, as of this morning, a man who owes nobody anything."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 60
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I thought I'd go back to the coast the moment I was free. Turns out I'd rather stay. Don't tell anyone. It's terrible for my reputation."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "morale": 10
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "So I'm off. The coast is calling, and it sings better than this town. Look after Tamsin for me."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He leaves a verse scrawled on the back of a slip, and is gone by noon."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "leave": "Corvin Ashby drifted back to the coast, debt-free and singing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_fight",
+      "title": "The fight",
+      "text": "One day a quest comes down to a stand-up fight with Tamsin in it. Whether he runs or stands is a scene.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "debrief_tag": "heavy_combat",
+        "debrief_with": "tamsin_ferrow"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The job came down to a stand-up fight, with Tamsin in the middle of it."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 55
+          },
+          "lines": [
+            {
+              "speaker": "other",
+              "text": "He stood. Corvin stood right next to me. I didn't know he could."
+            },
+            {
+              "speaker": "self",
+              "text": "Neither did I. Don't make a song of it. Actually, do."
+            }
+          ],
+          "effects": {
+            "dreads_remove": [
+              "heavy_combat"
+            ],
+            "morale": 10,
+            "chemistry": {
+              "tamsin_ferrow": 3
+            },
+            "other": {
+              "chemistry": {
+                "corvin_ashby": 4
+              }
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "other",
+              "text": "He went for help. That's what he says. It took him a long time to find it."
+            },
+            {
+              "speaker": "self",
+              "text": "I'm not a fighter. I never said I was. I'm sorry, Tamsin."
+            }
+          ],
+          "effects": {
+            "morale": -10,
+            "other": {
+              "chemistry": {
+                "corvin_ashby": -4
+              }
+            }
+          }
+        }
+      ]
+    }
   ]
 }

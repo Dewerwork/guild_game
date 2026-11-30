@@ -38,6 +38,7 @@
     "D": "Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on.",
     "C": "Negotiation rises to 2. Gains the talent Last Rites: once per quest on an undead quest, one ally avoids an injury."
   },
+  "milestone_effects": {"D": {"skills": {"undead": 3}}, "C": {"skills": {"negotiation": 2}, "talents": ["last_rites"]}},
   "inventory": [
     {"item": "Temple mace", "type": "Weapon, basic", "effect": "None", "value": 20},
     {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25},
@@ -126,10 +127,248 @@
   },
   "dream": "She wants to write the guild's history properly, including the people the official record leaves out.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 14 she is the most organised applicant you will see. She asks how you rate people, and writes down the answer."},
-    {"id": "the_ledgers", "title": "The ledgers", "text": "She reads the old sign-up ledgers and finds a name the guild marked dead who walked home years ago. She asks what you want done about it."},
-    {"id": "dogs", "title": "Dogs", "text": "Her first beasts quest. Whether she goes, and what she says at the debrief, is a scene."},
-    {"id": "the_chronicle", "title": "The chronicle", "when": {"completed_quests_at_least": 10}, "text": "After ten quests she shows you her history of the guild. Your name is in it, and so are your mistakes."},
-    {"id": "the_names", "title": "The names", "text": "When someone dies on your watch, she asks whether they go in the history as they were, or as the file says."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 14 she is the most organised applicant you will see. She asks how you rate people, and writes down the answer."
+    },
+    {
+      "id": "the_ledgers",
+      "title": "The ledgers",
+      "text": "She reads the old sign-up ledgers and finds a name the guild marked dead who walked home years ago. She asks what you want done about it.",
+      "when": {
+        "days_signed_at_least": 20
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda lays an old sign-up ledger on the counter, open at a page from forty years ago. Her finger rests on one line."
+        },
+        {
+          "speaker": "self",
+          "text": "Garret Lowe. Signed on as a Ranger. Marked dead after the Coldwater job, and struck off the roll."
+        },
+        {
+          "speaker": "self",
+          "text": "He walked home eight months later. The temple has his marriage in its register, and his grandchildren's names. The guild never put him back on its books. What would you like done about it?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Put him back. Write down that he came home.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. It's only ink. But it's the right ink."
+            }
+          ],
+          "effects": {
+            "loyalty": 8
+          }
+        },
+        {
+          "text": "Leave the old ledgers as they are. We have enough to do with this year's.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Noted. I'll write it in my own book instead, then. Somebody should."
+            }
+          ],
+          "effects": {
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Find his family. If he was owed back pay, the desk should settle it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "His granddaughter keeps a stall on the Lower Quay. I'll take it to her myself."
+            },
+            {
+              "speaker": "self",
+              "text": "She'll be glad someone asked. Most people never do."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 5,
+            "desk_pays": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "dogs",
+      "title": "Dogs",
+      "text": "Her first beasts quest. Whether she goes, and what she says at the debrief, is a scene.",
+      "when": {
+        "debrief_tag": "beasts"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda comes to the desk with her hands folded tight in front of her, to stop them shaking."
+        },
+        {
+          "speaker": "self",
+          "text": "There were dogs. Big ones. I knew there would be. I've been afraid of dogs since I was six years old."
+        },
+        {
+          "speaker": "self",
+          "text": "I went anyway. I'd like that written down somewhere, if you don't mind."
+        }
+      ],
+      "choices": [
+        {
+          "text": "It's written down. That took more courage than most jobs on the board.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll try not to make a habit of it."
+            }
+          ],
+          "effects": {
+            "morale": 8,
+            "loyalty": 4
+          }
+        },
+        {
+          "text": "I'll keep you off beasts work from now on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's kind. Sensible, too. I'd rather face the dead than a dog."
+            }
+          ],
+          "effects": {
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "You'll get used to them in time.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Perhaps. I'll put that down as a hope rather than a fact."
+            }
+          ],
+          "effects": {
+            "morale": -4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_chronicle",
+      "title": "The chronicle",
+      "text": "After ten quests she shows you her history of the guild. Your name is in it, and so are your mistakes.",
+      "when": {
+        "completed_quests_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda sets a thick bound book on the counter. The spine reads A History of the Thornwick Guild, in her neat, small hand."
+        },
+        {
+          "speaker": "self",
+          "text": "It isn't finished. Histories never are. But you're in it, from the day I signed."
+        },
+        {
+          "speaker": "self",
+          "text": "I've written down what went well. I've written down your mistakes, too. I thought you should read it before anyone else does."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Leave the mistakes in. A history that flatters isn't worth the paper.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's what I hoped you'd say. I'd have left them in anyway, mind. But I'm glad."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Could you soften the part about the deaths?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "No. I'm sorry. I'll write that you asked, and that I said no."
+            }
+          ],
+          "effects": {
+            "loyalty": -5
+          }
+        },
+        {
+          "text": "Thank you. I'll read it tonight.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Take your time. Bring it back with your notes in the margins, if you like. I'll read those too."
+            }
+          ],
+          "effects": {
+            "loyalty": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_names",
+      "title": "The names",
+      "text": "When someone dies on your watch, she asks whether they go in the history as they were, or as the file says.",
+      "when": {
+        "roster_death": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda has her writing case open on the counter and a name half written."
+        },
+        {
+          "speaker": "self",
+          "text": "Someone from the hall died on a job. I've been bringing the history up to date."
+        },
+        {
+          "speaker": "self",
+          "text": "The file says they were a rank and a class, and a day they set out. Do they go in the history as the file has them, or as they were?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "As they were. Write down who they were, not what the file says.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. I knew them a little. I'll ask the others what they remember."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 3
+          }
+        },
+        {
+          "text": "As the file says. The guild's records are the records.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Very well. I'll keep a second list for myself, of the rest of it."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -3
+          }
+        }
+      ]
+    }
   ]
 }

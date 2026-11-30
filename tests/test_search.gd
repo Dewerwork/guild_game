@@ -13,8 +13,7 @@ func _force_rescue(sim: Simulation, member_ids: Array, margin: int) -> void:
 	var members: Array[Adventurer] = []
 	for member_id: Variant in member_ids:
 		members.append(sim.find_adventurer(str(member_id)))
-	var fit := int(Fit.breakdown(sim._fit_members(members), sim._fit_quest(sim.quests["q1"]), sim.data, [],
-		sim.tuning.get_float("search.rescue_fit_bonus"))["fit"])
+	var fit := int(sim._rescue_fit(members, sim.quests["q1"])["fit"])
 	sim.forced_rolls.append(fit - margin)
 
 
@@ -183,3 +182,17 @@ func test_a_party_someone_went_after_draws_no_complaints() -> void:
 	sim.send_search(party_id, "news", ["a3"])
 	H.end_days_until(sim, 15)
 	assert_eq(sim.week_summary(2)["complaints"], 0)
+
+
+func test_anyone_who_would_refuse_the_job_will_not_go_after_it_either() -> void:
+	var refusals := {"refusal.morale_at": 20, "refusal.dread_morale_at": 45, "refusal.rank_gap": 2, "refusal.brave_at": 50}
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"),
+		H.adventurer("a2", "Rogue", "D", {"morale": 15, "voice": {"wont_go": ["Not today."]}})], refusals)
+	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
+	var slots := sim.calendar.slots_left
+	var result := sim.send_search(party_id, "news", ["a2"])
+	assert_false(result["ok"])
+	assert_eq(result["error"], "Adventurer a2 won't go: “Not today.”")
+	assert_eq(sim.calendar.slots_left, slots, "a refusal uses no time slot")
+	assert_false(_tracking_row(sim, party_id)["searching"])
+

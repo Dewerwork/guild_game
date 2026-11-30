@@ -19,10 +19,12 @@ func show_notice(notice: Dictionary) -> void:
 			_month(notice["summary"])
 		"campaign_summary":
 			_campaign(notice["summary"])
-		"back_from_dead":
-			_back_from_dead(notice)
 		"departure":
 			_departure(notice)
+		"story":
+			_story(notice)
+		"back_from_dead":
+			_back_from_dead(notice)
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:
@@ -48,11 +50,11 @@ func _week(week: Dictionary) -> void:
 		["Walked out", week["walked_out"]],
 		["Signed up", week["signed"]],
 		["Applicants lost", week["applicants_lost"]],
+		["Left the guild", week.get("departures", 0)],
 		["Injuries", week["injuries"]],
 		["Deaths", week["deaths"]],
 		["Complaints", week["complaints"]],
 		["Rescued", week.get("rescued", 0)],
-		["Quit or left", week.get("departures", 0)],
 		["Desk earnings", "%d copper" % week["desk_earnings"]],
 		["Desk spending", "%d copper" % week["desk_spending"]],
 		["Sold to traders", "%d copper" % week.get("sales", 0)],
@@ -126,6 +128,31 @@ func _campaign(campaign: Dictionary) -> void:
 		campaign["desk_budget"], campaign["purse"]], UiKit.INK_FAINT))
 
 
+func _departure(notice: Dictionary) -> void:
+	add_heading("Left the guild")
+	var why := "%s has packed up and left the guild." % notice["name"]
+	if notice["reason"] == "story" and not str(notice.get("why", "")).is_empty():
+		# Their story's words may already start with their name.
+		var words := str(notice["why"])
+		var first_name := str(notice["name"]).get_slice(" ", 0)
+		why = words if words.begins_with(first_name) else "%s %s" % [notice["name"], words]
+	elif notice["reason"] == "follows":
+		why = "%s has left the guild. With %s gone, there was nothing to keep them here." % [notice["name"], notice["follows"]]
+	body.add_child(UiKit.wrapped(why, UiKit.INK))
+	if not str(notice["line"]).is_empty():
+		body.add_child(UiKit.wrapped("“%s”" % notice["line"], UiKit.INK_FAINT))
+
+
+## A moment in someone's story: its title, and what was said.
+func _story(notice: Dictionary) -> void:
+	add_heading(str(notice["title"]) if not str(notice["title"]).is_empty() else str(notice["name"]))
+	for line: Dictionary in notice["lines"]:
+		if str(line["name"]).is_empty():
+			body.add_child(UiKit.wrapped(str(line["text"]), UiKit.INK_FAINT))
+		else:
+			body.add_child(UiKit.wrapped("%s: “%s”" % [line["name"], line["text"]], UiKit.INK))
+
+
 func _back_from_dead(notice: Dictionary) -> void:
 	add_heading("Back from the dead")
 	var paper := MarginContainer.new()
@@ -136,12 +163,3 @@ func _back_from_dead(notice: Dictionary) -> void:
 		"%s walked into the hall, back from \"%s\". You had marked them dead.\n\nThe desk pays %d copper in back pay." % [
 			who, notice["quest_title"], notice["back_pay"]], UiKit.INK))
 	body.add_child(paper)
-
-
-func _departure(notice: Dictionary) -> void:
-	var quit := str(notice["reason"]) == "quit"
-	add_heading("Quit adventuring" if quit else "Left the guild")
-	body.add_child(UiKit.wrapped(UiKit.speech(str(notice["line"])), UiKit.INK))
-	body.add_child(UiKit.wrapped(
-		"%s has %s. Their file is closed." % [notice["name"], "put down their arms for good" if quit else "gone to work for someone else"],
-		UiKit.INK_FAINT))

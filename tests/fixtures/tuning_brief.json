@@ -40,9 +40,12 @@
     "per_misfiled_member": 0,
     "per_high_morale_member": 0,
     "per_low_morale_member": 0,
+    "per_cohesion_point": 0,
+    "cohesion_limit": 10,
+    "per_undisciplined_member_long_job": 0,
     "min": 5,
     "max": 95,
-    "max_kit_bonus": 15
+    "max_armoury_bonus": 15
   },
   "roll": {
     "min": 1,
@@ -165,7 +168,8 @@
     "starting_purse": 0,
     "guild_fee_percent": 10,
     "commission_per_quest": 5,
-    "rank_test_cost": 20
+    "rank_test_cost": 20,
+    "courier_cost": 5
   },
   "interview": {
     "patience_min": 5,
@@ -198,16 +202,13 @@
   },
   "loyalty": {
     "default_start": 60,
-    "high_at": 70,
-    "low_at": 30,
-    "leave_below": 15
+    "leave_at": -1
   },
   "morale": {
     "default_start": 60,
     "high_at": 70,
     "low_at": 30,
-    "daily_drift": 1,
-    "quit_below": 15
+    "daily_drift": 1
   },
   "sign_up": {
     "patience_min": 6,
@@ -216,6 +217,68 @@
       "question": 1
     },
     "overnight_patience_loss": 1
+  },
+  "chemistry": {
+    "stranger_divisor": 10,
+    "per_quest_together": 1,
+    "max_from_quests": 4
+  },
+  "temperament": {
+    "default": 50,
+    "press_on_percent_per_point": 0,
+    "undisciplined_at": 40,
+    "long_job_days": 3,
+    "empathy_norm": 50,
+    "honest_at": 0
+  },
+  "work_requests": {
+    "chance_percent": 0,
+    "max_per_day": 2,
+    "cooldown_days": 5,
+    "ambitious_at": 60
+  },
+  "refusal": {
+    "morale_at": -1,
+    "dread_morale_at": -1,
+    "rank_gap": 99,
+    "brave_at": 0
+  },
+  "growth": {
+    "xp_completed": 0,
+    "xp_failed": 0,
+    "per_rank_above": 0.5,
+    "least_factor": 0.25,
+    "most_factor": 2.5,
+    "speed": {
+      "slow": 0.5,
+      "steady": 1,
+      "fast": 1.5
+    },
+    "xp_to_next": [
+      100,
+      150,
+      220,
+      320,
+      450,
+      600
+    ]
+  },
+  "attributes": {
+    "baseline": 12,
+    "loot_percent_per_strength": 0,
+    "fit_per_point": 0,
+    "max_fit": 5,
+    "hardy_at": 99,
+    "hazard_relief_per_wisdom": 0,
+    "max_wisdom_relief": 50,
+    "charisma_per_point": 0
+  },
+  "field_skills": {
+    "expert_at": 99,
+    "relief_percent": 50
+  },
+  "stories": {
+    "max_per_day": 0
   },
   "loot": {
     "extra_per_ranks": 2,
@@ -237,13 +300,6 @@
     "warm_from": 70,
     "friendly_from": 40,
     "cool_from": 20
-  },
-  "requests": {
-    "chance_percent": 25,
-    "low_morale_chance_percent": 60,
-    "most_per_day": 2,
-    "slip_percent": 50,
-    "idle_after_days": 4
   },
   "search": {
     "news_risk_ranks": 2,

@@ -31,7 +31,7 @@ func test_talk_opens_with_a_greeting_and_is_free() -> void:
 	assert_eq(view["transcript"].size(), 1)
 	assert_true(sim.find_adventurer("a01").greetings.has(view["transcript"][0]["text"]), "a greeting")
 	assert_eq(view["transcript"][0]["name"], "Bryn Ashdown")
-	assert_eq(_choice_ids(view), PackedStringArray(["how_are_you", "past_work", "the_guild", "goodbye"]))
+	assert_eq(_choice_ids(view), PackedStringArray(["how_are_you", "past_work", "goodbye"]))
 	assert_eq(sim.calendar.slots_left, 8, "talking uses no time")
 
 

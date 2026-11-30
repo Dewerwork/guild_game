@@ -1,7 +1,6 @@
 extends GutTest
-## The screens for tradespeople and the armoury, adventurers who come to the
-## counter, and sending someone after a party. Like test_ui.gd, these press
-## the real buttons.
+## The screens for tradespeople and the armoury, and sending someone after a
+## party. Like test_ui.gd, these press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -63,13 +62,6 @@ func _stock_uid(item_id: String) -> int:
 		if good["item"] == item_id:
 			return int(good["uid"])
 	return -1
-
-
-func _ask(adventurer_id: String, kind: String, extra: Dictionary = {}) -> void:
-	var adventurer := main.sim.find_adventurer(adventurer_id)
-	adventurer.request = {"kind": kind, "day": main.sim.calendar.day, "text": "I want \"Test quest q1\". Words."}
-	adventurer.request.merge(extra, true)
-	main.refresh()
 
 
 # --- Tradespeople and the armoury ----------------------------------------------
@@ -180,61 +172,7 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	assert_string_contains(_texts(dialog), "in the armoury")
 
 
-# --- Adventurers at the counter --------------------------------------------------
-
-
-func test_someone_asking_to_go_on_a_slip_is_sent_from_their_file() -> void:
-	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Rogue", "D")]))
-	H.post(main.sim, "q1", "D")
-	_ask("a1", "slip", {"quest_id": "q1"})
-	assert_not_null(_find("Request_a1", main.intake), "their request waits in the tray")
-	assert_eq(main.hall.person_for("a1").get_parent(), main.hall._front, "they come up to the counter")
-	_press("Request_a1", main.intake)
-	assert_true(main.file_dialog.visible, "See them opens their file")
-	assert_string_contains(_texts(main.file_dialog), "with a slip off the board")
-	assert_string_contains(_texts(main.file_dialog), "‘Test quest q1’", "a title they quote takes single quotes")
-	_press("Approve", main.file_dialog)
-	assert_false(main.file_dialog.visible)
-	assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
-	assert_true((main.dispatch_dialog.find_child("Tick_a1", true, false) as CheckBox).button_pressed, "with them ticked")
-	assert_false((main.dispatch_dialog.find_child("Tick_a2", true, false) as CheckBox).button_pressed)
-	_press("Stamp", main.dispatch_dialog)
-	assert_false(main.sim.find_adventurer("a1").has_request(), "sending them settles it")
-
-
-func test_someone_asking_for_work_can_be_offered_a_slip_and_answers() -> void:
-	main.use_simulation(H.quiet_sim({"claimed_rank": "D"}, [H.adventurer("a1", "Cleric", "D")]))
-	H.post(main.sim, "q1", "D")
-	_ask("a1", "work", {"tag": "undead"})
-	_press("Request_a1", main.intake)
-	_press("Offer_q1", main.file_dialog)
-	assert_eq(main.sim.find_adventurer("a1").request_kind(), "accepted", "a job at their level suits them")
-	assert_true(main.file_dialog.visible, "the file stays open")
-	assert_not_null(_find("Approve", main.file_dialog), "and now offers to send them")
-	assert_string_contains(_texts(main.file_dialog), "Said yes")
-
-
-func test_saying_no_from_the_tray_is_free_and_clears_the_request() -> void:
-	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")]))
-	_ask("a1", "talk")
-	var slots := main.sim.calendar.slots_left
-	_press("RefuseRequest_a1", main.intake)
-	assert_false(main.sim.find_adventurer("a1").has_request())
-	assert_eq(main.sim.calendar.slots_left, slots)
-	assert_null(_find("Request_a1", main.intake), "they leave the tray")
-
-
-func test_letting_someone_go_closes_their_file_and_brings_a_notice() -> void:
-	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Rogue", "D")]))
-	_ask("a1", "leaving", {"reason": "left"})
-	assert_null(_find("RefuseRequest_a1", main.intake), "leaving is not something to brush off from the tray")
-	_press("Request_a1", main.intake)
-	assert_string_contains(_texts(main.file_dialog), "handing in their papers")
-	_press("RefuseRequest", main.file_dialog)
-	assert_false(main.file_dialog.visible)
-	assert_true(main.notice_dialog.visible)
-	assert_eq((main.notice_dialog.body.get_child(0) as Label).text, "Left the guild")
-	assert_false(main.sim.find_adventurer("a1").on_roster)
+# --- Spirits ------------------------------------------------------------------
 
 
 func test_spirits_show_only_in_what_they_say() -> void:

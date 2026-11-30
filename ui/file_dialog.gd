@@ -4,17 +4,11 @@ extends "res://ui/modal.gd"
 ## past quests in words, and the player's own notes, which start with what
 ## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
 ## stamped and paid from the desk budget.
-##
-## If they have come to the counter, what they want sits above the chat, with
-## what you can do about it: send them, offer them something off the board,
-## say no and why, or talk.
 
 signal talk_requested(adventurer_id: String)
-signal approve_requested(adventurer_id: String, quest_id: String)
-signal offer_requested(adventurer_id: String, quest_id: String)
-signal refuse_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
 signal rank_test_requested(adventurer_id: String)
+signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
 
 const ConversationView := preload("res://ui/conversation_view.gd")
@@ -23,19 +17,12 @@ const Pixel := preload("res://ui/art/pixel.gd")
 
 var adventurer_id: String = ""
 var chat: ConversationView
+## The conversation the chat is showing: their chat, or their request for work.
+var chat_key: String = ""
 var _talk: Button
 var _notes: TextEdit
 var _error: Label
-var _answer: Label
 var _campaign_over: bool = false
-
-const REQUEST_HEADS := {
-	"slip": "At the counter, with a slip off the board",
-	"work": "At the counter, asking for work",
-	"accepted": "Said yes, and waiting to be sent",
-	"talk": "At the counter, wanting to talk",
-	"leaving": "At the counter, handing in their papers",
-}
 
 
 func _init() -> void:
@@ -72,9 +59,16 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		rank_text = "Rank on file: %s (claimed %s)" % [adventurer["rank_on_file"], adventurer["claimed_rank"]]
 	sheet_column.add_child(UiKit.label(rank_text, UiKit.INK))
 	if adventurer.has("tested_rank"):
+		var tested_row := UiKit.hbox(8)
 		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
 		tested.add_theme_font_override("font", UiKit.bold_font())
-		sheet_column.add_child(tested)
+		tested_row.add_child(tested)
+		# A test shows the rank on the day it was taken; people grow.
+		var when := UiKit.label("on day %d" % adventurer["tested_day"], UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+		when.name = "TestedDay"
+		when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tested_row.add_child(when)
+		sheet_column.add_child(tested_row)
 	else:
 		sheet_column.add_child(UiKit.label("Tested rank: not tested", UiKit.INK_FAINT))
 	var condition := str(adventurer["condition"])
@@ -116,15 +110,12 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var right := UiKit.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
-	_answer = null
-	if adventurer.has("request"):
-		right.add_child(_request_box(adventurer["request"], view))
 	right.add_child(_caption("Talk"))
-	# A request at the counter takes room from the chat, so the file still fits on screen.
-	chat = ConversationView.new(110.0 if adventurer.has("request") else 240.0)
+	chat = ConversationView.new(200.0)
 	chat.name = "Chat"
+	chat_key = Simulation.chat_key(adventurer_id)
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.chat_key(adventurer_id), choice_id))
+		choice_requested.emit(chat_key, choice_id))
 	chat.visible = false
 	right.add_child(chat)
 	_talk = UiKit.button("Talk", "Talk")
@@ -133,12 +124,33 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
+	right.add_child(_caption("On file"))
+	var on_file := UiKit.hbox(8)
+	on_file.add_child(UiKit.label("Class", UiKit.INK))
+	on_file.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
+	on_file.add_child(UiKit.label("Rank", UiKit.INK))
+	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
+	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
+	right.add_child(on_file)
+
+	# What they carry, on one line: anything seen to says so.
+	var kit_words := PackedStringArray()
+	for item: Dictionary in adventurer["kit"]:
+		var word := str(item["item"])
+		if not str(item["state"]).is_empty():
+			word += " (%s)" % item["state"]
+		kit_words.append(word)
+	var kit_line := UiKit.wrapped("Kit: %s" % (", ".join(kit_words) if not kit_words.is_empty() else "nothing of note"),
+		UiKit.INK, UiKit.SMALL_SIZE)
+	kit_line.name = "Kit"
+	right.add_child(kit_line)
+
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 
 	var cost := int(view["rank_test_cost"])
 	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
-	test.disabled = adventurer.has("tested_rank") or int(view["slots_left"]) <= 0 \
+	test.disabled = int(adventurer.get("tested_day", 0)) == int(view["day"]) or int(view["slots_left"]) <= 0 \
 		or int(view["desk_budget"]) < cost or view["campaign_over"]
 	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
 	var done := UiKit.button("Close", "CloseFile")
@@ -150,75 +162,20 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	open()
 
 
-## What they came to the counter about, and what you can do.
-func _request_box(request: Dictionary, view: Dictionary) -> Control:
-	var who := str(request["adventurer_id"])
-	var kind := str(request["kind"])
-	var box := PanelContainer.new()
-	var style := UiKit.style(Color(1, 1, 1, 0.3), Color(UiKit.STAMP_RED, 0.5), 10)
-	box.add_theme_stylebox_override("panel", style)
-	var column := UiKit.vbox(5)
-	box.add_child(column)
-	column.add_child(_caption(str(REQUEST_HEADS.get(kind, "At the counter"))))
-	column.add_child(UiKit.wrapped(UiKit.speech(str(request["text"])), UiKit.INK, 14))
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
-	var actions := UiKit.hbox(6)
-	actions.add_child(UiKit.spacer())
-	match kind:
-		"slip", "accepted":
-			var title := str(request["quest_title"])
-			if not request["on_board"]:
-				column.add_child(UiKit.wrapped("“%s” is no longer on the board." % title, UiKit.INK_FAINT, 13))
-			var send := UiKit.button("Send them on “%s”" % title, "Approve")
-			send.disabled = not can_stamp or not request["on_board"]
-			send.tooltip_text = "Opens the dispatch form with them ticked."
-			var quest_id := str(request["quest_id"])
-			send.pressed.connect(func() -> void: approve_requested.emit(who, quest_id))
-			actions.add_child(_refuse_button(who, "Say no, and why"))
-			actions.add_child(send)
-		"work":
-			var board: Array = view["board"]
-			if board.is_empty():
-				column.add_child(UiKit.wrapped("The board is empty.", UiKit.INK_FAINT, 13))
-			var offers: VBoxContainer = column
-			if board.size() > 3:
-				var scroll := UiKit.scroll_list(2)
-				scroll.custom_minimum_size = Vector2(0, 104)
-				column.add_child(scroll)
-				offers = scroll.get_child(0)
-			for slip: Dictionary in board:
-				var offer := UiKit.button("Offer “%s”, rated %s" % [slip["title"], slip["rating"]], "Offer_%s" % slip["id"])
-				offer.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				offer.disabled = view["campaign_over"]
-				var quest_id := str(slip["id"])
-				offer.pressed.connect(func() -> void: offer_requested.emit(who, quest_id))
-				offers.add_child(offer)
-			actions.add_child(_refuse_button(who, "Nothing today, and why"))
-		"talk":
-			column.add_child(UiKit.wrapped("Talk to them, and hear them out.", UiKit.INK_FAINT, 13))
-			actions.add_child(_refuse_button(who, "Not now"))
-		"leaving":
-			column.add_child(UiKit.wrapped("Talk to them, and you might change their mind. Once.", UiKit.INK_FAINT, 13))
-			actions.add_child(_refuse_button(who, "Let them go"))
-	column.add_child(actions)
-	_answer = UiKit.wrapped("", UiKit.INK, 14)
-	_answer.visible = false
-	column.add_child(_answer)
-	return box
-
-
-func _refuse_button(who: String, text: String) -> Button:
-	var refuse := UiKit.button(text, "RefuseRequest")
-	refuse.disabled = _campaign_over
-	refuse.pressed.connect(func() -> void: refuse_requested.emit(who))
-	return refuse
-
-
-## Shows what they said back to an offer, under their request.
-func show_answer(text: String) -> void:
-	if _answer != null:
-		_answer.text = UiKit.speech(text) if not text.is_empty() else ""
-		_answer.visible = not text.is_empty()
+## A drop-down for changing what is on file. Picking another entry asks the
+## main screen to change it; the file is redrawn from the simulation after.
+func _picker(node_name: String, options: Array, chosen: String, field: String) -> OptionButton:
+	var picker := OptionButton.new()
+	picker.name = node_name
+	picker.focus_mode = Control.FOCUS_NONE
+	for option: Variant in options:
+		picker.add_item(str(option))
+		if str(option) == chosen:
+			picker.select(picker.item_count - 1)
+	picker.disabled = _campaign_over
+	picker.item_selected.connect(func(index: int) -> void:
+		file_update_requested.emit(adventurer_id, field, picker.get_item_text(index)))
+	return picker
 
 
 ## Their likeness, drawn large in a little frame, as if clipped to the file.
@@ -240,10 +197,12 @@ func _caption(text: String) -> Label:
 	return out
 
 
-## Shows the chat. While it is open, Talk waits; once it has ended, Talk starts another.
+## Shows a conversation in the chat panel: their chat, or their request for
+## work. While it is open, Talk waits; once it has ended, Talk starts a chat.
 func show_chat(view: Dictionary) -> void:
 	if chat == null or view.is_empty():
 		return
+	chat_key = str(view["key"])
 	chat.visible = true
 	chat.show_conversation(view)
 	_talk.text = "Talk again" if view["ended"] else "Talk"

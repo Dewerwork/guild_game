@@ -27,9 +27,6 @@ func play_day(sim: Simulation) -> void:
 		if rng.randf() < 0.5 and int(sim.view()["desk_budget"]) >= int(offer["price"]):
 			sim.buy_loot(int(offer["party_id"]))
 
-	for request: Dictionary in sim.view()["requests"]:
-		_answer(sim, request)
-
 	for trader: Dictionary in sim.view()["traders"]:
 		var roll := rng.randf()
 		if roll < 0.45 and _slots(sim) > 0:
@@ -51,6 +48,16 @@ func play_day(sim: Simulation) -> void:
 		elif roll < 0.85 and _slots(sim) > 0:
 			_sign_up(sim, str(applicant["id"]))
 
+	for request: Dictionary in sim.view()["requests"]:
+		_answer_request(sim, str(request["id"]))
+
+	# Anyone wanting a word gets an answer, picked at random.
+	for story: Dictionary in sim.view()["stories"]:
+		var key := Simulation.story_key(str(story["id"]))
+		var offered: Array = sim.conversation_view(key)["choices"]
+		if not offered.is_empty() and rng.randf() < 0.9:
+			sim.choose(key, str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
+
 	for party: Dictionary in sim.view()["tracking"]:
 		if _slots(sim) == 0:
 			break
@@ -66,9 +73,23 @@ func play_day(sim: Simulation) -> void:
 		if not hall.is_empty():
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
 			sim.talk(adventurer_id)
-			for choice_id: String in ["how_are_you", "past_work", "goodbye"]:
+			for choice_id: String in ["how_are_you", "past_work", "see_to_kit", "carry_pay", "goodbye"]:
 				if rng.randf() < 0.6:
 					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
+
+	# Now and then, update someone's file: a re-rating near their claim, or
+	# filing them in the class their tested work suggests.
+	if rng.randf() < 0.1:
+		var hall_now: Array = sim.view()["hall"]
+		if not hall_now.is_empty():
+			var picked: Dictionary = hall_now[rng.randi_range(0, hall_now.size() - 1)]
+			if rng.randf() < 0.8:
+				var claimed := sim.data.rank_value(str(picked["claimed_rank"]))
+				var rating := clampi(claimed + rng.randi_range(-1, 1), 1, sim.data.ranks.size())
+				sim.set_file(str(picked["id"]), "rank", sim.data.rank_letter(rating))
+			else:
+				var classes: Array = sim.view()["classes"]
+				sim.set_file(str(picked["id"]), "class", str(classes[rng.randi_range(0, classes.size() - 1)]))
 
 	if _slots(sim) > 0 and rng.randf() < 0.15:
 		var untested: Array[String] = []
@@ -122,43 +143,6 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 		sim.choose(key, "accept_fee")
 	if _open(sim, key) and _slots(sim) > 0:
 		sim.post_quest(quest_id)
-
-
-## Answers someone at the counter: gives them work, refuses, hears them out,
-## talks them round, or leaves them waiting.
-func _answer(sim: Simulation, request: Dictionary) -> void:
-	var adventurer_id := str(request["adventurer_id"])
-	var key := Simulation.chat_key(adventurer_id)
-	var roll := rng.randf()
-	match str(request["kind"]):
-		"slip":
-			if roll < 0.5 and request["on_board"] and _slots(sim) > 0:
-				sim.dispatch(str(request["quest_id"]), [adventurer_id], _kit(sim, 1))
-			elif roll < 0.75:
-				sim.refuse_request(adventurer_id, rng.randf() < 0.5)
-		"work":
-			var board: Array = sim.view()["board"]
-			if roll < 0.6 and not board.is_empty():
-				var quest_id := str(board[rng.randi_range(0, board.size() - 1)]["id"])
-				var answer := sim.offer_work(adventurer_id, quest_id)
-				if answer["ok"] and answer["accepted"] and _slots(sim) > 0 and rng.randf() < 0.8:
-					sim.dispatch(quest_id, [adventurer_id], [])
-			elif roll < 0.8:
-				sim.refuse_request(adventurer_id, rng.randf() < 0.5)
-		"talk":
-			if roll < 0.6:
-				sim.talk(adventurer_id)
-				sim.choose(key, "hear_out")
-				sim.choose(key, "goodbye")
-			elif roll < 0.8:
-				sim.refuse_request(adventurer_id, rng.randf() < 0.5)
-		"leaving":
-			if roll < 0.5:
-				sim.talk(adventurer_id)
-				sim.choose(key, "persuade")
-				sim.choose(key, "goodbye")
-			elif roll < 0.75:
-				sim.refuse_request(adventurer_id, rng.randf() < 0.5)
 
 
 ## Signs a bill: buys a thing or two the desk can afford and sells a thing or two.
@@ -228,6 +212,26 @@ func _sign_up(sim: Simulation, adventurer_id: String) -> void:
 		sim.choose(key, "explain_rating")
 	if _open(sim, key) and _slots(sim) > 0:
 		sim.sign_up(adventurer_id)
+
+
+## Answers someone asking for work: now and then not at all, otherwise yes
+## (and sends them, if there is a slot), no with a reason, or a curt no.
+func _answer_request(sim: Simulation, adventurer_id: String) -> void:
+	var key := Simulation.request_key(adventurer_id)
+	var roll := rng.randf()
+	if roll < 0.15 or not _open(sim, key):
+		return
+	var offered: Array[String] = []
+	for choice: Dictionary in sim.conversation_view(key)["choices"]:
+		offered.append(str(choice["id"]))
+	if roll < 0.5 and offered.has("grant"):
+		var result := sim.choose(key, "grant")
+		if result.has("dispatch_quest") and _slots(sim) > 0:
+			sim.dispatch(str(result["dispatch_quest"]), [adventurer_id])
+	elif roll < 0.85:
+		sim.choose(key, "refuse_reason")
+	else:
+		sim.choose(key, "refuse_curt")
 
 
 func _open(sim: Simulation, key: String) -> bool:

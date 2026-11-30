@@ -469,3 +469,137 @@ func test_an_applicant_can_be_turned_away_from_the_desk() -> void:
 	_press("TurnAway_tamsin_ferrow")
 	assert_true(main.sim.view()["applicants"].is_empty())
 	assert_null(_find("SeeApplicant_tamsin_ferrow"), "her card has gone")
+
+
+## Posts the first client's quest through the form. Returns its id, or "" if they walked out.
+func _post_first_client() -> String:
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	if not _fill_form(quest_id, 1):
+		return ""
+	_press("PostForm", main.interview_dialog)
+	return quest_id
+
+
+func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it() -> void:
+	var quest_id := _post_first_client()
+	assert_ne(quest_id, "", "a quest is posted")
+	var bryn := main.sim.find_adventurer("a01")
+	main.sim._open_request(bryn)
+	main.sim.request_quests["a01"] = quest_id
+	main.refresh()
+	_press("AnswerRequest_a01")
+	assert_true(main.file_dialog.visible, "their file opens with the request")
+	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a01"))
+	_press("Choice_grant", main.file_dialog)
+	assert_false(main.file_dialog.visible, "the file closes")
+	assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
+	var tick := main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox
+	assert_true(tick.button_pressed, "with them already ticked")
+
+
+func test_a_curt_no_sends_them_back_to_their_seat() -> void:
+	main.sim._open_request(main.sim.find_adventurer("a02"))
+	main.refresh()
+	_press("AnswerRequest_a02")
+	_press("Choice_refuse_curt", main.file_dialog)
+	assert_true(main.sim.view()["requests"].is_empty())
+	assert_null(_find("AnswerRequest_a02"), "the card has gone")
+
+
+func test_a_refusal_shows_on_the_dispatch_form() -> void:
+	var quest_id := _post_first_client()
+	main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 20})
+	main.sim.find_adventurer("a01").morale = 5
+	main._on_dispatch_requested(quest_id)
+	(main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox).button_pressed = true
+	_press("Stamp", main.dispatch_dialog)
+	assert_true(main.dispatch_dialog.visible, "the form stays open")
+	var shown := main.dispatch_dialog.find_children("*", "Label", true, false).any(
+		func(label: Label) -> bool: return label.text.contains("won't go"))
+	assert_true(shown, "with their refusal on it")
+
+
+func test_someone_leaving_the_guild_brings_a_notice() -> void:
+	main.sim.tuning = main.sim.tuning.with_overrides({"loyalty.leave_at": 15})
+	main.sim.find_adventurer("a05").loyalty = 0
+	var headings: Array[String] = []
+	for day: int in range(7):
+		headings.append_array(_press_end_day())
+	assert_has(headings, "Left the guild")
+	assert_null(main.hall.person_for("a05"), "Wren has gone from the hall")
+
+
+func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	main.refresh()
+	_press("File_tamsin_ferrow")
+	var file := main.file_dialog
+	var texts: Array[String] = []
+	for label: Node in file.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	assert_true(texts.any(func(t: String) -> bool: return t.contains("Aldric's militia sword")), "her sword is in the kit")
+	var picker := file.find_child("FileRank", true, false) as OptionButton
+	assert_eq(picker.get_item_text(picker.selected), "F")
+	var index := -1
+	for i: int in range(picker.item_count):
+		if picker.get_item_text(i) == "E":
+			index = i
+	picker.item_selected.emit(index)
+	assert_eq(main.sim.data.rank_letter(main.sim.find_adventurer("tamsin_ferrow").rank_on_file), "E")
+	assert_true(file.visible, "the file stays open")
+	var redrawn := file.find_child("FileRank", true, false) as OptionButton
+	assert_eq(redrawn.get_item_text(redrawn.selected), "E")
+	_press("Talk", file)
+	assert_not_null(_find("Choice_see_to_kit", file), "the sword can be raised in a chat")
+
+
+func test_a_rank_test_can_be_taken_again_on_a_later_day() -> void:
+	_press("File_a01")
+	_press("RankTest", main.file_dialog)
+	assert_false(_enabled(_find("RankTest", main.file_dialog)), "not twice in a day")
+	assert_not_null(main.file_dialog.find_child("TestedDay", true, false), "the file says when")
+	_press("CloseFile", main.file_dialog)
+	_press_end_day()
+	_press("File_a01")
+	assert_true(_enabled(_find("RankTest", main.file_dialog)), "again the next day")
+
+
+func test_someone_wanting_a_word_is_heard_out_in_their_file() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
+	main.refresh()
+	_press("HearStory_tamsin_ferrow")
+	assert_true(main.file_dialog.visible, "her file opens")
+	assert_eq(main.file_dialog.chat_key, Simulation.story_key("tamsin_ferrow"))
+	_press("Choice_choice_1", main.file_dialog)
+	assert_true(main.sim.view()["stories"].is_empty(), "answered")
+	assert_null(_find("HearStory_tamsin_ferrow"), "the card has gone")
+
+
+func test_a_story_notice_shows_its_title() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	var letter := Story.beat_of(tamsin.sheet, "the_letter")
+	main.sim._fire_beat(tamsin, letter)
+	main._report({"ok": true})
+	assert_true(main.notice_dialog.visible)
+	assert_eq(_dismiss_notices()[0], str(letter["title"]))
+
+
+func test_an_ending_shows_the_scene_then_says_where_they_went_once() -> void:
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+	tamsin.funds = {"mill_fund": 3000}
+	tamsin.morale = 20
+	tamsin.fired_beats.append("the_letter")
+	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "harvest"))
+	main._report({"ok": true})
+	var shown: Array[String] = []
+	while main.notice_dialog.visible:
+		for label: Node in main.notice_dialog.body.find_children("*", "Label", true, false):
+			shown.append((label as Label).text)
+		_press("NoticeNext", main.notice_dialog)
+	assert_has(shown, "Left the guild")
+	assert_false(shown.any(func(t: String) -> bool: return t.contains("Tamsin Ferrow Tamsin")), "her name once")
+	assert_null(main.hall.person_for("tamsin_ferrow"), "she has gone from the hall")

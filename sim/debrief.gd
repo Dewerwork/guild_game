@@ -24,12 +24,16 @@ const RESULT_LINES := {
 ## outcome: {"result": one of RESULT_LINES' keys, "payment": int, "guild_fee": int,
 ## "commission": int, "share": int, "injuries": [{"name", "condition"}], "deaths": [names]}.
 ## voices: [{"name", "text"}], one line each from members with something of
-## their own to say.
+## their own to say. hazards_reported: false if nobody who came back owned up
+## to the hidden hazards. pressed_on: the name of whoever would not let the
+## party turn back, or "".
 static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameData,
-		voices: Array[Dictionary] = []) -> Dictionary:
+		voices: Array[Dictionary] = [], hazards_reported: bool = true, pressed_on: String = "") -> Dictionary:
 	var tier_id := str(party.tier["id"])
 	var lines: Array[String] = []
 	lines.append(str(OPENINGS.get(tier_id, "")))
+	if not pressed_on.is_empty():
+		lines.append("We'd have turned back, but %s wouldn't hear of it." % pressed_on)
 
 	var true_letter := data.rank_letter(quest.true_rank)
 	var claimed_letter := data.rank_letter(quest.claimed_rank)
@@ -47,9 +51,10 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		lines.append("It was a job for %d of us. You had it down for %d." % [quest.party_size, quest.recommended_party_size])
 
 	var hazard_labels: Array[String] = []
-	for hazard: String in quest.hidden_hazards:
-		hazard_labels.append(data.tag_label(hazard))
-		lines.append(str(data.hazard_lines.get(hazard, "Nobody warned us about %s." % data.tag_label(hazard))))
+	if hazards_reported:
+		for hazard: String in quest.hidden_hazards:
+			hazard_labels.append(data.tag_label(hazard))
+			lines.append(str(data.hazard_lines.get(hazard, "Nobody warned us about %s." % data.tag_label(hazard))))
 
 	var demands: Array = quest.visible_tags + quest.hidden_hazards
 	var told: Array[String] = []
@@ -112,6 +117,7 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"loot_price": party.loot_price,
 		"share": share,
 		"voices": voices.duplicate(true),
+		"hazards_reported": hazards_reported,
 	}
 
 

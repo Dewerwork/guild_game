@@ -20,16 +20,13 @@ const EVENTS: Array[String] = [
 	# Back and debriefed.
 	"first_completed_quest", "paid", "paid_less_than_slip", "hurt", "party_member_hurt",
 	"party_member_badly_hurt", "found_dread",
-	# At the counter: what they asked for, and what you did about it.
-	"refused_with_reason", "refused_no_reason", "given_work", "request_ignored", "brushed_off",
-	"heard_out", "talked_round", "idle",
+	# Asking for work, and sending money home.
+	"request_granted", "refused_with_reason", "refused_no_reason", "sent_money_home_safely",
 	# The armoury and loot.
 	"given_kit", "loot_bought",
 	# Going after a party, and coming back from the dead.
 	"searched_for", "rescued", "rescue_saved_lives", "rescue_not_needed", "back_from_dead",
 	"comrade_back_from_dead",
-	# Later: sending money home.
-	"sent_money_home_safely",
 ]
 ## Events that take the id of another adventurer after a colon.
 const NAMES_SOMEONE: Array[String] = ["paired_with"]
@@ -57,20 +54,36 @@ static func entry_for(adventurer: Adventurer, event: String, defaults: Dictionar
 	return {}
 
 
+## Events about a friend's injury, which hit an empathetic adventurer harder.
+const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt"]
+
+
 ## Applies the event to loyalty and morale, each kept between 0 and 100.
+## options, all optional:
+##   "empathy", "empathy_norm": a default reaction to a friend's injury is
+##     scaled by empathy / empathy_norm. A sheet's own numbers are used as written.
+##   "morale_cushion": percent taken off any morale loss.
 ## Returns the changes applied: {"loyalty": int, "morale": int}.
-static func fire(adventurer: Adventurer, event: String, defaults: Dictionary) -> Dictionary:
+static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, options: Dictionary = {}) -> Dictionary:
 	var entry := entry_for(adventurer, event, defaults)
 	if entry.is_empty():
 		return {"loyalty": 0, "morale": 0}
+	var own: Variant = adventurer.sheet.get("reactions", {})
+	var from_defaults := not (own is Dictionary and (own as Dictionary).has(event))
 	if entry.get("once", false):
 		if adventurer.fired_once.has(event):
 			return {"loyalty": 0, "morale": 0}
 		adventurer.fired_once.append(event)
+	var morale_change := int(entry.get("morale", 0))
+	if morale_change < 0 and from_defaults and ABOUT_OTHERS.has(event) and int(options.get("empathy_norm", 0)) > 0:
+		morale_change = roundi(float(morale_change) * float(options.get("empathy", 50)) / float(options["empathy_norm"]))
+	var cushion := int(options.get("morale_cushion", 0))
+	if morale_change < 0 and cushion > 0:
+		morale_change = -floori(float(-morale_change * (100 - cushion)) / 100.0)
 	var old_loyalty := adventurer.loyalty
 	var old_morale := adventurer.morale
 	adventurer.loyalty = clampi(adventurer.loyalty + int(entry.get("loyalty", 0)), 0, 100)
-	adventurer.morale = clampi(adventurer.morale + int(entry.get("morale", 0)), 0, 100)
+	adventurer.morale = clampi(adventurer.morale + morale_change, 0, 100)
 	return {"loyalty": adventurer.loyalty - old_loyalty, "morale": adventurer.morale - old_morale}
 
 

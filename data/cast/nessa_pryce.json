@@ -38,6 +38,7 @@
     "C": "Undead rises to 3. She starts taking her hood down in the hall.",
     "B": "Arcane rises to 3. Gains the talent Lantern Eyes: her party sees in the dark, and night work costs it nothing."
   },
+  "milestone_effects": {"C": {"skills": {"undead": 3}}, "B": {"skills": {"arcane": 3}, "talents": ["lantern_eyes"]}},
   "inventory": [
     {"item": "Grey hooded cloak", "type": "Clothing", "effect": "She keeps the hood up indoors", "value": 12},
     {"item": "Bone-handled knife", "type": "Weapon, basic", "effect": "None", "value": 8},
@@ -125,10 +126,247 @@
   },
   "dream": "To be trusted for what she does, not feared for what she is.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 21 she sits down expecting to be turned away. The first thing she asks is whether you want her to take her hood down."},
-    {"id": "back_table", "title": "The back table", "text": "For her first weeks she sits alone. In a later phase, each quest she finishes with someone eases their wariness, and her chemistry with them rises."},
-    {"id": "quiet_word", "title": "A quiet word", "when": {"completed_quests_at_least": 5}, "text": "After her fifth completed quest she tells you what the pact cost, if you have been fair to her."},
-    {"id": "the_call", "title": "The call", "text": "One night the Lady under the Fen calls in the debt. Nessa asks for leave without saying why. What you give her, and what you ask, is a scene."},
-    {"id": "trusted", "title": "Trusted", "when": {"loyalty_at_least": 80}, "text": "With loyalty of 80 or more she takes her hood down in the hall for good."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 21 she sits down expecting to be turned away. The first thing she asks is whether you want her to take her hood down."
+    },
+    {
+      "id": "back_table",
+      "title": "The back table",
+      "text": "For her first weeks she sits alone. In a later phase, each quest she finishes with someone eases their wariness, and her chemistry with them rises.",
+      "when": {
+        "days_signed_at_least": 7
+      },
+      "with": "ivo_kesh",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A week on, Nessa still takes the back table, hood up, with her back to the wall. The bench beside her stays empty."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "in_hall_with": "ivo_kesh"
+          },
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "This morning Ivo Kesh drops onto the empty bench with two mugs and starts talking about locks."
+            },
+            {
+              "speaker": "other",
+              "text": "Your eyes are brilliant, you know. You'd never lose anyone in the dark."
+            },
+            {
+              "speaker": "self",
+              "text": "That is the strangest thing anyone has said to me. Thank you."
+            }
+          ],
+          "effects": {
+            "morale": 3,
+            "chemistry": {
+              "ivo_kesh": 2
+            },
+            "other": {
+              "chemistry": {
+                "nessa_pryce": 2
+              }
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "It's fine. I'm used to the back table. It has the best wall."
+            }
+          ],
+          "effects": {
+            "morale": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet_word",
+      "title": "A quiet word",
+      "text": "After her fifth completed quest she tells you what the pact cost, if you have been fair to her.",
+      "when": {
+        "completed_quests_at_least": 5,
+        "loyalty_at_least": 55
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Have you a minute? Not about work."
+        },
+        {
+          "speaker": "self",
+          "text": "You've been fair to me. Fairer than most. I thought you should know what the pact cost, in case it matters to the guild one day."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Only if you want to tell me.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I do. The Lady under the Fen gave me the means to put the dead down. In return I owe her one night's work, whenever she asks. I don't know what it will be."
+            },
+            {
+              "speaker": "self",
+              "text": "There. Someone knows now. That's lighter than I expected."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "Is it going to bring trouble to the hall?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Perhaps. I won't lie to you. One night she'll call, and I'll have to go."
+            },
+            {
+              "speaker": "self",
+              "text": "I'd understand if you wanted me off the roster."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "Keep it to yourself. What you did before is your business.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Oh. Yes. Of course."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll be at the back table."
+            }
+          ],
+          "effects": {
+            "loyalty": -3,
+            "morale": -4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_call",
+      "title": "The call",
+      "text": "One night the Lady under the Fen calls in the debt. Nessa asks for leave without saying why. What you give her, and what you ask, is a scene.",
+      "when": {
+        "days_signed_at_least": 45
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Nessa is at the counter before the lamps are lit. Her eyes are brighter than usual, and her hands are shaking."
+        },
+        {
+          "speaker": "self",
+          "text": "I need leave. Five days. I can't tell you why. Please don't make me."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "flag": "pact_told"
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "It's the thing I told you about. She's calling it in."
+            }
+          ],
+          "effects": {}
+        }
+      ],
+      "choices": [
+        {
+          "text": "Go. Take the five days. Come back to us.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll come back. I promise you that much."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "You can have the leave, but I need to know what it is.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "The Lady under the Fen. She saved my village, and I owe her a night's work. That's all I know myself."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll come back, if I can."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": 3,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "I can't spare you. The board's too full.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go anyway, and come back if you'll have me. I'm sorry. It isn't a choice."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": -12,
+            "morale": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusted",
+      "title": "Trusted",
+      "text": "With loyalty of 80 or more she takes her hood down in the hall for good.",
+      "when": {
+        "loyalty_at_least": 80
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "This morning Nessa Pryce came into the hall with her hood down, and left it down."
+        },
+        {
+          "speaker": "self",
+          "text": "They can look. I've decided I don't mind."
+        }
+      ],
+      "effects": {
+        "masks_morale": false,
+        "temperament": {
+          "sociability": 50
+        },
+        "morale": 8
+      }
+    }
   ]
 }

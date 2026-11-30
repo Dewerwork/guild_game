@@ -43,7 +43,11 @@ var alive: bool = true
 ## False once the desk takes them off the roster: reported dead, or marked
 ## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
+## True once they have sat a rank test. The result can go stale as they grow.
 var tested: bool = false
+## The rank they tested at, and the day of the test, or 0.
+var tested_rank: int = 0
+var tested_day: int = 0
 ## The day they last came back to town. Healing starts the morning after.
 var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
@@ -90,18 +94,59 @@ var fired_once: Array[String] = []
 ## Everything in their character sheet, as loaded. Later systems read from here.
 var sheet: Dictionary = {}
 
-# --- Requests at the counter ----------------------------------------------------
-## Days in a row they have spent in the hall, fit to go, without being sent out.
-var idle_days: int = 0
-## What they have come to the counter about, or empty. Keys: "kind" ("slip",
-## "work", "accepted", "talk", "leaving"), "day", "text", and for some kinds
-## "quest_id", "tag", "reason".
-var request: Dictionary = {}
-## True once you have talked them out of leaving this month. It works once.
-var persuaded: bool = false
-## Why they are no longer on the roster, if they left alive: "quit" or "left".
-var departed: String = ""
+# --- Asking for work, and the courier -------------------------------------------
+## The day they last came to the desk asking for work.
+var last_request_day: int = -1000
+## How the clerk answered their request today: one of WorkRequest.ANSWERS, or "".
+var request_answer: String = ""
+## The month the guild last carried their pay home, or 0.
+var courier_month: int = 0
+## True between asking the guild to carry their pay and the desk paying for it.
+var courier_pending: bool = false
+## Set by the kit chat choice, for the desk to pay: the cost of seeing to an item, or 0.
+var kit_cost_pending: int = 0
 
+# --- Growth ---------------------------------------------------------------------
+## Experience towards the next rank. Hidden.
+var xp: int = 0
+## The highest rank they can reach, as a number. Hidden.
+var potential: int = 0
+## "slow", "steady" or "fast".
+var growth_speed: String = "steady"
+## Attribute name -> score, such as "strength": 15. Grows with each rank.
+var attributes: Dictionary = {}
+## What milestones have changed. These win over the sheet, which is shared
+## and never written to.
+var temperament_overrides: Dictionary = {}
+var extra_talents: Array[String] = []
+var voice_overrides: Dictionary = {}
+## Their own copy of their inventory: each item's sheet entry plus "fixed": bool.
+var kit: Array[Dictionary] = []
+
+# --- Their story ------------------------------------------------------------------
+## Ids of the story beats that have happened to them.
+var fired_beats: Array[String] = []
+## Flags their story has set, such as "solo_only".
+var story_flags: Array[String] = []
+## Completed quests, all told.
+var completed_quests: int = 0
+## What their last debrief was like, for story beats that follow one:
+## {"day", "tags", "hidden", "completed", "self_hurt", "others_hurt", "badly_hurt", "partners"}.
+var last_debrief: Dictionary = {}
+## The day they are back from rest or leave, or 0. In town, but not free to go out.
+var resting_until: int = 0
+## True while resting. Kept up to date each morning.
+var resting: bool = false
+## Other id -> points their story has added to how they feel about that person.
+var chemistry_bonus: Dictionary = {}
+## A fund their story has given them, or closed: replaces the sheet's.
+var fund_override: Dictionary = {}
+## The share of their pay sent toward their fund, if their story changed it, or -1.
+var sends_home_override: int = -1
+## The beat waiting at the desk for an answer: which branch it took, and the choice picked.
+var story_beat: String = ""
+var story_branch: int = -1
+var story_pick: int = -1
 
 
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
@@ -131,6 +176,19 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		adventurer.on_roster = false
 	else:
 		adventurer.rank_on_file = adventurer.claimed_rank
+	# Without a potential on their sheet, they stay at the rank they are.
+	adventurer.potential = data.rank_value(str(def["potential"])) if def.has("potential") else adventurer.true_rank
+	adventurer.growth_speed = str(def.get("growth", "steady"))
+	var scores: Variant = def.get("attributes", {})
+	if scores is Dictionary:
+		for attribute_name: Variant in scores:
+			var entry: Variant = scores[attribute_name]
+			adventurer.attributes[str(attribute_name)] = int((entry as Dictionary).get("score", 0)) if entry is Dictionary else int(entry)
+	for item: Variant in def.get("inventory", []):
+		if item is Dictionary:
+			var copy: Dictionary = (item as Dictionary).duplicate(true)
+			copy["fixed"] = false
+			adventurer.kit.append(copy)
 	return adventurer
 
 
@@ -141,7 +199,7 @@ func is_in_town() -> bool:
 
 ## Free to join a party: in town, debriefed, and not badly hurt.
 func is_available() -> bool:
-	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT
+	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
 
 
 ## Waiting at the front desk to be signed.
@@ -149,29 +207,54 @@ func is_applying() -> bool:
 	return place == Place.APPLYING
 
 
+## Gone from the guild for good, as far as the desk knows: left, turned away,
+## or taken off the roster after being signed.
+func is_gone() -> bool:
+	return place == Place.LEFT or (not on_roster and place != Place.APPLYING)
+
+
 func condition_name() -> String:
 	return CONDITION_NAMES[condition]
 
 
-## How they feel about the guild, for what they say: "high", "middling" or "low".
-func loyalty_band(tuning: Tuning) -> String:
-	if loyalty >= tuning.get_int("loyalty.high_at"):
-		return "high"
-	if loyalty > tuning.get_int("loyalty.low_at"):
-		return "middling"
-	return "low"
-
-
-func has_request() -> bool:
-	return not request.is_empty()
-
-
-func request_kind() -> String:
-	return str(request.get("kind", ""))
-
-
 func skill(tag: String) -> int:
 	return int(skills.get(tag, 0))
+
+
+## A temperament score, 0 to 100: as a milestone changed it, from their
+## sheet, or temperament.default for anyone whose sheet does not give one.
+func temperament(trait_name: String, tuning: Tuning) -> int:
+	if temperament_overrides.has(trait_name):
+		return int(temperament_overrides[trait_name])
+	var scores: Variant = sheet.get("temperament", {})
+	if scores is Dictionary and (scores as Dictionary).has(trait_name):
+		return int(scores[trait_name])
+	return tuning.get_int("temperament.default")
+
+
+## Every talent they have: those on their sheet, and any gained since.
+func talent_ids() -> Array[String]:
+	var out: Array[String] = []
+	for talent_id: Variant in sheet.get("talents", []):
+		out.append(str(talent_id))
+	for talent_id: String in extra_talents:
+		if not out.has(talent_id):
+			out.append(talent_id)
+	return out
+
+
+## An attribute score, or attributes.baseline for anyone whose sheet has none.
+func attribute(name_of: String, tuning: Tuning) -> int:
+	return int(attributes.get(name_of, tuning.get_int("attributes.baseline")))
+
+
+## How much their unfixed kit costs the fit, as a negative number or 0.
+func kit_fit() -> int:
+	var total := 0
+	for item: Dictionary in kit:
+		if not item.get("fixed", false):
+			total += int(item.get("fit", 0))
+	return total
 
 
 ## Filed in a class that does not suit them.
@@ -179,8 +262,11 @@ func is_misfiled() -> bool:
 	return adventurer_class != class_best
 
 
-## Lines from their own sheet's voice, such as "success", or [] if it has none.
+## Lines in their own voice, such as "success": as a milestone changed them,
+## from their sheet, or [] if they have none.
 func voice_lines(key: String) -> Array:
+	if voice_overrides.get(key) is Array:
+		return voice_overrides[key]
 	var voice: Variant = sheet.get("voice", {})
 	if voice is Dictionary and (voice as Dictionary).get(key) is Array:
 		return voice[key]
@@ -197,8 +283,15 @@ func sign_up_lines(key: String) -> Array:
 
 ## The fund their pay goes toward, such as {"id": "mill_fund", ...}, or {}.
 func fund_def() -> Dictionary:
+	if not fund_override.is_empty():
+		return {} if fund_override.get("closed", false) else fund_override
 	var fund: Variant = sheet.get("fund", {})
 	return fund if fund is Dictionary else {}
+
+
+## The share of their pay, in percent, that goes toward their fund.
+func sends_home_percent() -> int:
+	return sends_home_override if sends_home_override >= 0 else int(sheet.get("sends_home_percent", 100))
 
 
 ## Applies a new injury. A new injury restarts the healing count, and a
@@ -250,8 +343,25 @@ func snapshot() -> Dictionary:
 		"earned": earned,
 		"funds": funds.duplicate(),
 		"fired_once": fired_once.duplicate(),
-		"idle_days": idle_days,
-		"request": request.duplicate(true),
-		"persuaded": persuaded,
-		"departed": departed,
+		"last_request_day": last_request_day,
+		"courier_month": courier_month,
+		"tested_rank": tested_rank,
+		"tested_day": tested_day,
+		"true_rank_value": true_rank,
+		"xp": xp,
+		"attributes": attributes.duplicate(),
+		"temperament_overrides": temperament_overrides.duplicate(),
+		"extra_talents": extra_talents.duplicate(),
+		"voice_overrides": voice_overrides.duplicate(true),
+		"skills": skills.duplicate(),
+		"dreads": dreads.duplicate(),
+		"kit": kit.duplicate(true),
+		"fired_beats": fired_beats.duplicate(),
+		"story_flags": story_flags.duplicate(),
+		"completed_quests": completed_quests,
+		"resting_until": resting_until,
+		"chemistry_bonus": chemistry_bonus.duplicate(),
+		"fund_override": fund_override.duplicate(),
+		"sends_home_override": sends_home_override,
+		"story_beat": story_beat,
 	}

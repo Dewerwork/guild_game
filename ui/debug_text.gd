@@ -6,11 +6,13 @@ static func fit_line(fit: Dictionary) -> String:
 	if fit.is_empty():
 		return ""
 	# Adding 0.0 turns -0.0 (from 0 times a negative adjustment) into a plain 0.
-	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f, kit %+.0f, other %+.0f)" % [
+	return "fit %d  (raw %.1f: rank gap %+.1f, tags %+.0f, size %+.0f, hurt %+.0f, hazards %+.0f, misfiled %+.0f, morale %+.0f, cohesion %+.1f, talents %+.0f, discipline %+.0f, attributes %+.0f, kit %+.0f, armoury %+.0f, other %+.0f)" % [
 		fit["fit"], float(fit["raw"]) + 0.0, float(fit["rank_gap"]) + 0.0, float(fit["coverage"]) + 0.0,
 		float(fit["size"]) + 0.0, float(fit["condition"]) + 0.0, float(fit["surprise"]) + 0.0,
-		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0,
-		float(fit.get("kit", 0.0)) + 0.0, float(fit.get("extra", 0.0)) + 0.0]
+		float(fit.get("misfiled", 0.0)) + 0.0, float(fit.get("morale", 0.0)) + 0.0, float(fit.get("cohesion", 0.0)) + 0.0,
+		float(fit.get("talents", 0.0)) + 0.0, float(fit.get("discipline", 0.0)) + 0.0,
+		float(fit.get("attributes", 0.0)) + 0.0, float(fit.get("kit", 0.0)) + 0.0,
+		float(fit.get("armoury", 0.0)) + 0.0, float(fit.get("bonus", 0.0)) + 0.0]
 
 
 ## A waiting client's hidden temper, purse and beliefs.
@@ -51,9 +53,9 @@ static func overlay_text(debug: Dictionary) -> String:
 			adventurer["loyalty"], adventurer["morale"], adventurer["earned"], adventurer.get("idle_days", 0), ", ".join(skill_words)]
 		for fund: String in adventurer["funds"]:
 			spirits += ", %s %d" % [fund, adventurer["funds"][fund]]
-		var request := str(adventurer.get("request", ""))
-		if not request.is_empty():
-			spirits += ", wants: " + request
+		spirits += ", xp %d (potential %s)" % [adventurer["xp"], adventurer["potential"]]
+		if int(adventurer["kit_fit"]) != 0:
+			spirits += ", kit %+d" % adventurer["kit_fit"]
 		lines.append(spirits)
 
 	lines.append("")

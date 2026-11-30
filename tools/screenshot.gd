@@ -7,9 +7,10 @@ extends SceneTree
 ##        --wait=SECONDS to let people walk to their places first (default 4);
 ##        --dialogs also saves an interview at the desk, a sign-up at the desk
 ##        and the new recruit's file (if anyone is waiting to sign up: use
-##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief, an
-##        adventurer file, the armoury, and, when the day allows, a bill of sale,
-##        a request at the counter, and a search order.
+##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
+##        an adventurer file, a recruit's file with their kit, someone asking
+##        for work, a refused dispatch, and Tamsin's story (with --days=0), the
+##        armoury, and, when the day allows, a bill of sale and a search order.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -98,6 +99,21 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
 			main.dispatch_dialog.close()
+		# A recruit's file, with kit, a stale rank test, and their kit raised in a chat.
+		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
+		if not recruits.is_empty():
+			var recruit_id := str(recruits[0]["id"])
+			main.sim.rank_test(recruit_id)
+			var recruit := main.sim.find_adventurer(recruit_id)
+			recruit.tested_day = maxi(1, main.sim.calendar.day - 3)
+			main.refresh()
+			main._on_open_file(recruit_id)
+			main._on_talk(recruit_id)
+			main._on_choose(Simulation.chat_key(recruit_id), "see_to_kit")
+			await _settle()
+			_save(out_dir.path_join("kit_file.png"))
+			main.file_dialog.close_file()
+			view = main.sim.view()
 		if not view["hall"].is_empty():
 			var adventurer_id := str(view["hall"][0]["id"])
 			main._on_open_file(adventurer_id)
@@ -106,6 +122,45 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("file.png"))
 			main.file_dialog.close_file()
+		view = main.sim.view()
+		var free: Array = view["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+		if not free.is_empty():
+			# Someone asking for work, naming a quest if there is one on the board.
+			var asker := main.sim.find_adventurer(str(free[0]["id"]))
+			main.sim._open_request(asker)
+			if not view["board"].is_empty():
+				main.sim.request_quests[asker.id] = str(view["board"][0]["id"])
+			main.refresh()
+			await _settle()
+			_save(out_dir.path_join("request_desk.png"))
+			main._on_answer_request(asker.id)
+			await _settle()
+			_save(out_dir.path_join("request.png"))
+			main.file_dialog.close_file()
+			if not view["board"].is_empty():
+				# The same person, too low in spirits to go.
+				main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 100})
+				main._on_dispatch_requested(str(view["board"][0]["id"]))
+				(main.dispatch_dialog.find_child("Tick_%s" % asker.id, true, false) as CheckBox).button_pressed = true
+				main._on_stamp_dispatch(str(view["board"][0]["id"]), [asker.id])
+				await _settle()
+				_save(out_dir.path_join("refused.png"))
+				main.dispatch_dialog.close()
+		# A story beat: Tamsin wanting a word, and a letter from home as a notice.
+		var tamsin := main.sim.find_adventurer("tamsin_ferrow")
+		if tamsin != null and tamsin.on_roster and tamsin.is_in_town():
+			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
+			main.refresh()
+			main._on_answer_request("tamsin_ferrow")
+			await _settle()
+			_save(out_dir.path_join("story.png"))
+			main.file_dialog.close_file()
+			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "the_letter"))
+			main._report({"ok": true})
+			await _settle()
+			_save(out_dir.path_join("story_notice.png"))
+			while main.notice_dialog.visible:
+				main.notice_dialog.close()
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
 			var result: Dictionary = main.sim.debrief(int(waiting[0]["id"]))
@@ -134,11 +189,6 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("trade.png"))
 		main.trade_dialog.close()
-	if not (view["requests"] as Array).is_empty():
-		main._on_open_file(str(view["requests"][0]["adventurer_id"]))
-		await _settle()
-		_save(out_dir.path_join("request.png"))
-		main.file_dialog.close_file()
 	if not (view["tracking"] as Array).is_empty():
 		main._on_search_order(int(view["tracking"][0]["id"]))
 		var ticks := main.search_dialog.find_children("Searcher_*", "CheckBox", true, false)

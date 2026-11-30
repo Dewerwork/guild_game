@@ -154,8 +154,9 @@ func show_view(view: Dictionary) -> void:
 	if new_day:
 		_nightfall()
 
-	# Who stands where: returned parties, waiting clients, tradespeople, and
-	# adventurers who want a word at the counter; everyone else in the hall.
+	# Who stands where: returned parties, waiting clients, applicants,
+	# tradespeople, and adventurers who want a word at the counter; everyone
+	# else in the hall.
 	var waiting: Array = view["waiting_debrief"]
 	var desk: Array = view["desk"]
 	var applicants: Array = view["applicants"]
@@ -163,12 +164,20 @@ func show_view(view: Dictionary) -> void:
 	var others: Array[String] = []
 	for trader: Dictionary in traders:
 		others.append(trader_key(str(trader["id"])))
+	var at_counter := _counter_places(waiting, desk, applicants, others)
+	# Anyone asking for work, or wanting a word, comes up to the counter too,
+	# at the left of the queue.
+	var asking: Array = view["stories"] + view["requests"]
+	var queue_left := COUNTER_RIGHT
+	for x: Variant in at_counter.values():
+		queue_left = minf(queue_left, float(x))
+	for i: int in range(asking.size()):
+		var request_id := str(asking[i]["id"])
+		if not at_counter.has(request_id):
+			at_counter[request_id] = roundf(maxf(COUNTER_LEFT + 40.0, queue_left - 100.0 * (i + 1)))
 	var in_town := {}
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer
-		if not str(adventurer.get("request_kind", "")).is_empty() and not adventurer["waiting_debrief"]:
-			others.append(str(adventurer["id"]))
-	var at_counter := _counter_places(waiting, desk, applicants, others)
 
 	# Anyone gone from town walks out of the door.
 	for id: String in _people.keys():
@@ -281,8 +290,6 @@ func _tooltip(adventurer: Dictionary) -> String:
 		str(adventurer["condition"])])
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
-	elif adventurer.has("request"):
-		lines.append("At the counter: %s" % adventurer["request"]["summary"])
 	lines.append("Click to open their file")
 	return "\n".join(lines)
 

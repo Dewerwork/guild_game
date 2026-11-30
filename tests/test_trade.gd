@@ -37,21 +37,21 @@ func test_kit_that_helps_with_a_real_demand_raises_the_fit() -> void:
 	var members: Array[Adventurer] = [sim.find_adventurer("a1")]
 	var quest := sim._fit_quest(sim.quests["q1"])
 	var bare := Fit.breakdown(sim._fit_members(members), quest, sim.data)
-	var blade := Fit.breakdown(sim._fit_members(members), quest, sim.data, ["silvered_blade"])
-	var spear := Fit.breakdown(sim._fit_members(members), quest, sim.data, ["boar_spear"])
-	assert_eq(blade["kit"], 8.0, "a silvered blade helps against the undead")
+	var blade := Fit.breakdown(sim._fit_members(members), quest, sim.data, {"armoury": ["silvered_blade"]})
+	var spear := Fit.breakdown(sim._fit_members(members), quest, sim.data, {"armoury": ["boar_spear"]})
+	assert_eq(blade["armoury"], 8.0, "a silvered blade helps against the undead")
 	assert_eq(int(blade["fit"]) - int(bare["fit"]), 8)
-	assert_eq(spear["kit"], 0.0, "a boar spear does not")
+	assert_eq(spear["armoury"], 0.0, "a boar spear does not")
 	var lots := Fit.breakdown(sim._fit_members(members), quest, sim.data,
-		["silvered_blade", "blessed_amulet", "holy_water"])
-	assert_eq(lots["kit"], 15.0, "kit is capped at max_kit_bonus")
+		{"armoury": ["silvered_blade", "blessed_amulet", "holy_water"]})
+	assert_eq(lots["armoury"], 15.0, "kit from the armoury is capped at max_armoury_bonus")
 
 
 func test_kit_helps_against_a_hidden_hazard_it_happens_to_suit() -> void:
 	var sim := H.quiet_sim({"visible_tags": ["beasts"], "hidden_hazards": ["undead"]}, [H.adventurer("a1", "Fighter", "D")])
 	var members: Array[Adventurer] = [sim.find_adventurer("a1")]
-	var fit := Fit.breakdown(sim._fit_members(members), sim._fit_quest(sim.quests["q1"]), sim.data, ["holy_water"])
-	assert_eq(fit["kit"], 6.0)
+	var fit := Fit.breakdown(sim._fit_members(members), sim._fit_quest(sim.quests["q1"]), sim.data, {"armoury": ["holy_water"]})
+	assert_eq(fit["armoury"], 6.0)
 
 
 func test_each_adventurer_carries_one_thing() -> void:

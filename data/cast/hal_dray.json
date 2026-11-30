@@ -37,12 +37,13 @@
   "milestones": {
     "C": "Heavy combat rises to 3 and Traps rises to 2. If he is filed as a Monk, his Discipline rises to 60."
   },
+  "milestone_effects": {"C": {"skills": {"heavy_combat": 3, "traps": 2}, "when_filed": {"class": "Monk", "temperament": {"discipline": 60}}}},
   "inventory": [
     {"item": "Black ash staff", "type": "Weapon, good", "effect": "None", "value": 12},
     {"item": "Courier's leather vest, badge torn off", "type": "Armour, basic", "effect": "None", "value": 8},
     {"item": "Hand wraps", "type": "Clothing", "effect": "None", "value": 1},
     {"item": "Running shoes", "type": "Clothing", "effect": "None", "value": 6},
-    {"item": "A borrowed sword", "type": "Weapon, poor", "effect": "Takes 3 off his fit while he carries it. He has never learned to use it.", "value": 10, "fit": -3},
+    {"item": "A borrowed sword", "type": "Weapon, poor", "effect": "Takes 3 off his fit while he carries it. He has never learned to use it.", "value": 10, "fit": -3, "fix": {"called": "borrowed sword", "how": "left at home", "cost": 0, "willing": {"loyalty_at_least": 40}, "accept": ["Leave it? Fine. I never liked the weight of it anyway."], "refuse": ["A fighter carries a sword. That's what fighter means."]}},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 9}
   ],
   "greetings": [
@@ -125,10 +126,244 @@
   },
   "dream": "He wants to be the fastest rank-up the guild has ever seen, and to send enough home that his sister Rosie never has to run messages.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 8 he asks to be filed as a Fighter. Whether you see the Monk in him is your first call."},
-    {"id": "too_slow", "title": "Too slow", "text": "He tells Tamsin she is too slow, in front of the whole hall. Who you send out with whom after that matters."},
-    {"id": "the_sword", "title": "The sword", "text": "Someone tells him to leave the borrowed sword at home. With only a staff in his hands he is a different fighter."},
-    {"id": "brother_teague", "title": "Brother Teague", "text": "If he is filed as a Monk, he goes down to the quay to ask his old teacher what that means. He comes back quieter."},
-    {"id": "the_fast_track", "title": "The fast track", "text": "When he reaches C, he asks for work above his rank. How you answer shapes the rest of his career."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 8 he asks to be filed as a Fighter. Whether you see the Monk in him is your first call."
+    },
+    {
+      "id": "too_slow",
+      "title": "Too slow",
+      "text": "He tells Tamsin she is too slow, in front of the whole hall. Who you send out with whom after that matters.",
+      "when": {
+        "in_hall_with": "tamsin_ferrow",
+        "days_signed_at_least": 3
+      },
+      "with": "tamsin_ferrow",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hal Dray is at the counter, loud enough for the whole hall to hear."
+        },
+        {
+          "speaker": "self",
+          "text": "Don't put me on anything with Ferrow again. She's slow. She's the slowest thing in this hall after the cat."
+        },
+        {
+          "speaker": "other",
+          "text": "I'm sorry. I'll try to be quicker."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tamsin finishes her jobs. That's what counts here. Apologise.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fine. Sorry, Ferrow. You're steady. Steady isn't fast."
+            },
+            {
+              "speaker": "other",
+              "text": "Thank you. I think."
+            }
+          ],
+          "effects": {
+            "loyalty": -3,
+            "chemistry": {
+              "tamsin_ferrow": 2
+            },
+            "other": {
+              "morale": 3,
+              "chemistry": {
+                "hal_dray": 2
+              }
+            }
+          }
+        },
+        {
+          "text": "Noted. I'll send you out separately.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good."
+            },
+            {
+              "speaker": "other",
+              "text": "That's fair. You'd know best."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "other": {
+              "morale": -5
+            }
+          }
+        },
+        {
+          "text": "Say that again and you'll be on goat duty for a month.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fine."
+            },
+            {
+              "speaker": "other",
+              "text": "You didn't have to do that. But thank you."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -3,
+            "other": {
+              "loyalty": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_sword",
+      "title": "The sword",
+      "text": "Someone tells him to leave the borrowed sword at home. With only a staff in his hands he is a different fighter.",
+      "when": {
+        "days_signed_at_least": 10,
+        "kit_unfixed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hal is at the counter, holding a borrowed sword as if it might bite him."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. Fighters carry swords, right? So I carry a sword. I just don't know what to do with the pointy end."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Leave the sword at home. Fight the way you know how.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "With the staff? On a guild job?"
+            },
+            {
+              "speaker": "self",
+              "text": "Right. Yes. That's faster anyway."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "morale": 6,
+            "loyalty": 4
+          }
+        },
+        {
+          "text": "Keep it. You'll learn.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Learn. Right. Quickly, though."
+            }
+          ],
+          "effects": {
+            "morale": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "brother_teague",
+      "title": "Brother Teague",
+      "text": "If he is filed as a Monk, he goes down to the quay to ask his old teacher what that means. He comes back quieter.",
+      "when": {
+        "filed_as": "Monk"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Hal was gone from the hall all yesterday afternoon. He went down to the quay to ask Brother Teague what a monk is."
+        },
+        {
+          "speaker": "self",
+          "text": "He laughed at me for an hour. Then he made me sit on the quay and breathe. That's it. That's what a monk is, apparently."
+        },
+        {
+          "speaker": "self",
+          "text": "I felt slower when I got up. Better slower. I don't know how to explain it."
+        }
+      ],
+      "effects": {
+        "temperament": {
+          "discipline": 55
+        },
+        "morale": 5
+      }
+    },
+    {
+      "id": "the_fast_track",
+      "title": "The fast track",
+      "text": "When he reaches C, he asks for work above his rank. How you answer shapes the rest of his career.",
+      "when": {
+        "rank_at_least": "C"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. I'm better than the file says. I can feel it. I want the hard work. Above my rank. I'll prove it."
+        },
+        {
+          "speaker": "self",
+          "text": "Nobody in this guild has gone up as fast as me. I want to keep it that way."
+        }
+      ],
+      "choices": [
+        {
+          "text": "One rank at a time, Hal. Fast isn't the same as ready.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's what Brother Teague said. Fine. One at a time."
+            }
+          ],
+          "effects": {
+            "temperament": {
+              "ambition": 65
+            },
+            "loyalty": 4,
+            "morale": -2
+          }
+        },
+        {
+          "text": "You're right. I'll put you up for the hardest work on the board.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. Finally. You won't regret it."
+            }
+          ],
+          "effects": {
+            "temperament": {
+              "ambition": 90
+            },
+            "morale": 8,
+            "loyalty": 6
+          }
+        },
+        {
+          "text": "Rated or not, you'll go where I send you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then send me somewhere hard. I'll wait. Not for long."
+            }
+          ],
+          "effects": {
+            "loyalty": -6,
+            "morale": -6
+          }
+        }
+      ]
+    }
   ]
 }

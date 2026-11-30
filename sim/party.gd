@@ -37,6 +37,10 @@ var marked_dead: bool = false
 ## party was marked dead). A later debrief then changes nothing about the quest.
 var quest_settled: bool = false
 var report: Dictionary = {}
+## Everyone's talents, combined when the party set out. See Talents.combine().
+var talents: Dictionary = {}
+## The id of whoever would not let the party turn back from a Retreat, or "".
+var pressed_on_by: String = ""
 
 # --- Kit and loot ------------------------------------------------------------------
 ## Item ids of everything the party carried: gear lent and consumables handed out.
@@ -140,4 +144,6 @@ func snapshot() -> Dictionary:
 		"confirmed_lost": confirmed_lost,
 		"searched": searched,
 		"rescued_ids": rescued_ids.duplicate(),
+		"talents": talents.duplicate(true),
+		"pressed_on_by": pressed_on_by,
 	}

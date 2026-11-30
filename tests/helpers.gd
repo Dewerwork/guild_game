@@ -12,7 +12,7 @@ const CLASSES := "res://data/classes.json"
 const ONE_SLIP_A_DAY := {"intake.min_slips_per_day": 1, "intake.max_slips_per_day": 1}
 ## Overrides that keep tradespeople and adventurers away from the counter, for
 ## tests about something else.
-const QUIET := {"trade.visit_chance_percent": 0, "requests.chance_percent": 0, "requests.low_morale_chance_percent": 0}
+const QUIET := {"trade.visit_chance_percent": 0, "work_requests.chance_percent": 0}
 
 ## A tradesperson made for tests: buys salvage at full price and arms at half,
 ## and sells a silvered blade, a healing draught, and (only to friends) a longbow.
@@ -46,12 +46,14 @@ static func content_data(overrides: Dictionary = {}) -> GameData:
 	return data
 
 
-## The real classes with quests and adventurers made for one test. extras may
-## replace the items, traders, or request lines (see GameData.from_parts).
+## The real classes and talents with quests and adventurers made for one test.
+## extras may replace the items or traders (see GameData.from_parts).
 static func custom_data(quest_list: Array, adventurer_list: Array, overrides: Dictionary = {},
 		extras: Dictionary = {}) -> GameData:
 	var classes_doc: Dictionary = GameData.read_json(CLASSES)
-	return GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides), {}, extras)
+	var data := GameData.from_parts(classes_doc, quest_list, adventurer_list, brief_tuning(overrides), {}, extras)
+	data.talents = GameData.read_talents("res://data/talents.json")
+	return data
 
 
 static func quest(id: String, fields: Dictionary = {}) -> Dictionary:
@@ -181,13 +183,7 @@ static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int, k
 
 ## force_margin for a party that will carry this kit.
 static func force_margin_with_kit(sim: Simulation, quest_id: String, member_ids: Array, margin: int, kit_uids: Array) -> void:
-	var kit: Array = []
-	for uid: Variant in kit_uids:
-		kit.append(str(sim.find_stored(int(uid))["item"]))
-	var members: Array[Adventurer] = []
-	for member_id: Variant in member_ids:
-		members.append(sim.find_adventurer(str(member_id)))
-	var fit := int(Fit.breakdown(sim._fit_members(members), sim._fit_quest(sim.quests[quest_id]), sim.data, kit)["fit"])
+	var fit := int(sim.debug_fit_preview(quest_id, member_ids, kit_uids)["fit"])
 	sim.forced_rolls.append(fit - margin)
 
 

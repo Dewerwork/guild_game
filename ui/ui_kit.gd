@@ -478,7 +478,9 @@ static func known_truth(slip: Dictionary) -> String:
 		return ""
 	var hazards: Array = slip["hidden_hazards"]
 	var hazard_text := "no hidden hazard"
-	if not hazards.is_empty():
+	if not slip.get("hazards_reported", true):
+		hazard_text = "nothing said about any hazard"
+	elif not hazards.is_empty():
 		hazard_text = "hidden hazard: %s" % ", ".join(PackedStringArray(hazards))
 	return "From the debrief: really %s-rank, %s, a job for %d." % [slip["true_rank"], hazard_text, slip["true_party_size"]]
 

@@ -37,6 +37,7 @@
   "milestones": {
     "B": "Flying rises to 2. She admits, once and to one person, that she has never needed her books."
   },
+  "milestone_effects": {"B": {"skills": {"flying": 2}}},
   "inventory": [
     {"item": "Three bound grimoires", "type": "Books", "effect": "She carries them everywhere and never opens them in company", "value": 60},
     {"item": "Ash wand", "type": "Focus", "effect": "None", "value": 25},
@@ -123,10 +124,333 @@
   },
   "dream": "To be acknowledged as a scholar, which is the one thing she is not.",
   "arc": [
-    {"id": "sign_up", "title": "Sign-up", "text": "On day 34 she asks for the file to say Wizard. What you write is your first decision about her, and she will remember it."},
-    {"id": "master_pell", "title": "Master Pell", "text": "The first time she sees Odo Pell in the hall, she asks to be kept apart from him. Whether you do is a scene."},
-    {"id": "collegium_letter", "title": "The letter to the Collegium", "when": {"completed_quests_at_least": 5}, "text": "When her file shows five completed quests, she writes to the Collegium asking to be readmitted. Their reply is short."},
-    {"id": "the_treatise", "title": "The treatise", "text": "Someone reads her notes and sees what she is: Edda, Linna, or you. Whether anyone tells her is a scene."},
-    {"id": "acknowledged", "title": "Acknowledged", "when": {"loyalty_at_least": 70}, "text": "With loyalty of 70 or more and a rank of B, she lets you change the file to Sorcerer. Below that, the same suggestion sends her to Saltmarch."}
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 34 she asks for the file to say Wizard. What you write is your first decision about her, and she will remember it."
+    },
+    {
+      "id": "master_pell",
+      "title": "Master Pell",
+      "text": "The first time she sees Odo Pell in the hall, she asks to be kept apart from him. Whether you do is a scene.",
+      "when": {
+        "in_hall_with": "a04"
+      },
+      "with": "a04",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Isaura Vell stops dead in the doorway. Odo Pell is at the near table, explaining a ward to nobody in particular."
+        },
+        {
+          "speaker": "self",
+          "text": "That man is from the Collegium. I would be grateful if the guild did not send us out together. Or seat us together. Or ask me to be civil to him."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll keep you apart. You have my word.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I had not expected a guild to understand."
+            }
+          ],
+          "effects": {
+            "loyalty": 6
+          }
+        },
+        {
+          "text": "Odo's harmless. You might even get on.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "Oh, I'm sure we would. Collegium people always do. Which year were you?"
+            },
+            {
+              "speaker": "self",
+              "text": "I was there before your master was born, Master Pell. I left. Excuse me."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -4,
+            "chemistry": {
+              "a04": -3
+            },
+            "other": {
+              "chemistry": {
+                "isaura_vell": -2
+              }
+            }
+          }
+        },
+        {
+          "text": "This is a guild, not a college. You'll work with whoever I send.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I shall work with him. I shall not talk to him."
+            }
+          ],
+          "effects": {
+            "loyalty": -6,
+            "chemistry": {
+              "a04": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "collegium_letter",
+      "title": "The letter to the Collegium",
+      "text": "When her file shows five completed quests, she writes to the Collegium asking to be readmitted. Their reply is short.",
+      "when": {
+        "completed_quests_at_least": 5
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Isaura has written to the Collegium, asking to be readmitted. The reply comes back within the week. It is four lines long."
+        },
+        {
+          "speaker": "self",
+          "text": "They thank me for my interest. They note that the Collegium admits students on the strength of their reading. They wish me well."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 60
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "It does not matter. I have work here, and people who read my reports."
+            }
+          ],
+          "effects": {
+            "morale": -4
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "Four lines. After twenty years. I shall not write again."
+            }
+          ],
+          "effects": {
+            "morale": -10,
+            "loyalty": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_treatise",
+      "title": "The treatise",
+      "text": "Someone reads her notes and sees what she is: Edda, Linna, or you. Whether anyone tells her is a scene.",
+      "when": {
+        "days_signed_at_least": 30
+      },
+      "with": "edda_quill",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Isaura left her satchel of notes on the counter overnight. The cipher is easy once you see it. Forty years on the theory of fire, all written after the fact, and every page describes a sorcerer."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "in_hall_with": "edda_quill"
+          },
+          "lines": [
+            {
+              "speaker": "other",
+              "text": "I read a few pages too. I'm sorry, I couldn't help it. She doesn't know what she is, does she?"
+            }
+          ],
+          "effects": {}
+        }
+      ],
+      "choices": [
+        {
+          "text": "Isaura, your notes. You know what they describe, don't you?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "They describe the theory of fire."
+            },
+            {
+              "speaker": "self",
+              "text": "They describe me. I have known for forty years. I have never let anyone say it aloud."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 4,
+            "flag": "treatise_read"
+          }
+        },
+        {
+          "text": "Your satchel, Miss Vell. You left it on the counter.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I trust nobody read it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "You do not say that you did."
+            }
+          ],
+          "effects": {
+            "loyalty": 2
+          }
+        },
+        {
+          "text": "These notes deserve to be published.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Published? By whom? The Collegium would laugh."
+            },
+            {
+              "speaker": "self",
+              "text": "Though if the guild were to put its name to it. No. Never mind. Thank you."
+            }
+          ],
+          "effects": {
+            "morale": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "acknowledged",
+      "title": "Acknowledged",
+      "text": "With loyalty of 70 or more and a rank of B, she lets you change the file to Sorcerer. Below that, the same suggestion sends her to Saltmarch.",
+      "when": {
+        "rank_at_least": "B",
+        "loyalty_at_least": 70,
+        "not_filed_as": "Sorcerer",
+        "not_flag": "file_question"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. A word, while the hall is quiet."
+        },
+        {
+          "speaker": "self",
+          "text": "I have been thinking about my file. About the word on it. You have always been fair with me, so I will ask you plainly. What do you think I am?"
+        }
+      ],
+      "effects": {
+        "flag": "file_question"
+      },
+      "choices": [
+        {
+          "text": "A sorcerer. The best I have seen. I'd like the file to say so.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. Write it. Sorcerer."
+            },
+            {
+              "speaker": "self",
+              "text": "A century, and it takes a guild clerk to say it aloud. Thank you."
+            }
+          ],
+          "effects": {
+            "refile": "Sorcerer",
+            "loyalty": 12,
+            "morale": 10
+          }
+        },
+        {
+          "text": "A wizard, as the file says.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Of course. Thank you. That will do."
+            }
+          ],
+          "effects": {
+            "morale": -4
+          }
+        },
+        {
+          "text": "Whatever you want the file to say.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That is not an answer, Clerk. But it is a kind one."
+            }
+          ],
+          "effects": {
+            "loyalty": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_suggestion",
+      "title": "The suggestion",
+      "text": "Below loyalty 70, at rank B, suggesting she is a Sorcerer sends her to Saltmarch. Saying nothing keeps her.",
+      "when": {
+        "rank_at_least": "B",
+        "loyalty_below": 70,
+        "not_filed_as": "Sorcerer",
+        "not_flag": "file_question"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Isaura catches you looking at her file."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. Your face says you have something to tell me. Out with it."
+        }
+      ],
+      "effects": {
+        "flag": "file_question"
+      },
+      "choices": [
+        {
+          "text": "I think the file should say Sorcerer.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Do you. Do you indeed."
+            },
+            {
+              "speaker": "self",
+              "text": "Then I have been a fool to stay. Saltmarch has a library. Good day."
+            }
+          ],
+          "effects": {
+            "leave": "packed her books and went back to Saltmarch, where nobody calls her anything at all."
+          }
+        },
+        {
+          "text": "Nothing. Only that your work has been good.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Hm. I shall take that as a compliment."
+            }
+          ],
+          "effects": {
+            "morale": 2
+          }
+        }
+      ]
+    }
   ]
 }
