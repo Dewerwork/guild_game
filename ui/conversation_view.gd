@@ -1,9 +1,11 @@
 extends VBoxContainer
 ## A conversation on screen: the lines said so far, and the player's choices.
 ##
-## The other person's lines sit on paper on the left; the player's are fainter,
-## on the right. New lines fade in and the view follows them down. Choices
-## are numbered and keys 1 to 9 pick them. Reads only conversation_view().
+## Written on a darker sheet laid on the dialog's paper. The other person's
+## lines are speech bubbles on the left; the player's are tan slips on the
+## right. New lines fade in and the view follows them down. Choices are
+## numbered lines in plain ink, and keys 1 to 9 pick them. Reads only
+## conversation_view().
 
 signal choice_pressed(choice_id: String)
 
@@ -24,7 +26,10 @@ var _choices_enabled: bool = true
 func _init(transcript_height: float = 240.0) -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var frame := UiKit.panel(UiKit.BACKGROUND, UiKit.PANEL_BORDER, 6)
+	var frame := PanelContainer.new()
+	var sheet := UiKit.style(UiKit.PAPER_DARK, Color(UiKit.INK, 0.35), 8)
+	sheet.set_corner_radius_all(3)
+	frame.add_theme_stylebox_override("panel", sheet)
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(frame)
 	_scroll = UiKit.scroll_list(8)
@@ -82,11 +87,37 @@ func _show_choices(choices: Array, ended: bool) -> void:
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.disabled = not _choices_enabled
 		button.focus_mode = Control.FOCUS_NONE
+		_dialogue_look(button)
 		if i < MAX_HOTKEYS:
 			button.shortcut = _hotkey(i)
 			button.shortcut_in_tooltip = false
 		button.pressed.connect(func() -> void: choice_pressed.emit(choice_id))
 		_choices.add_child(button)
+
+
+## Choices are things to say, so they read as lines of plain ink on a light
+## ground rather than as heavy buttons, and darken when pointed at.
+func _dialogue_look(button: Button) -> void:
+	var normal := UiKit.style(Color(1, 1, 1, 0.28), Color(UiKit.INK, 0.3), 0)
+	normal.content_margin_left = 10
+	normal.content_margin_right = 10
+	normal.content_margin_top = 3
+	normal.content_margin_bottom = 4
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(UiKit.INK, 0.1)
+	hover.border_color = Color(UiKit.INK, 0.7)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(UiKit.INK, 0.85)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(1, 1, 1, 0.12)
+	disabled.border_color = Color(UiKit.INK, 0.15)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box: StyleBoxFlat = {"normal": normal, "hover": hover, "pressed": pressed,
+			"hover_pressed": pressed, "disabled": disabled}[state]
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_font_override("font", UiKit.BODY_FONT)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		button.add_theme_color_override(state, UiKit.INK)
 
 
 func _hotkey(index: int) -> Shortcut:
@@ -104,19 +135,22 @@ func _line(line: Dictionary, player: String, fade: bool) -> Control:
 	var row := UiKit.hbox(0)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if speaker == "narrator":
-		var said := UiKit.wrapped(str(line["text"]), UiKit.TEXT_FAINT, UiKit.SMALL_SIZE)
+		var said := UiKit.wrapped(str(line["text"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE)
 		said.name = "LineText"
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(said)
 	else:
 		var mine := speaker == player
-		var bubble := UiKit.panel(UiKit.ROW, UiKit.PANEL_BORDER, 8) if mine else UiKit.paper(8)
+		var bubble := PanelContainer.new()
+		bubble.add_theme_stylebox_override("panel", _bubble_style(mine))
 		bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bubble.size_flags_stretch_ratio = 3.0
-		var column := UiKit.vbox(2)
+		var column := UiKit.vbox(1)
 		bubble.add_child(column)
-		column.add_child(UiKit.label(str(line.get("name", "")), UiKit.TEXT_FAINT if mine else UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-		var said := UiKit.wrapped(str(line["text"]), UiKit.TEXT if mine else UiKit.INK)
+		var who := UiKit.label(str(line.get("name", "")), UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+		who.add_theme_font_override("font", UiKit.bold_font())
+		column.add_child(who)
+		var said := UiKit.wrapped(str(line["text"]), UiKit.INK)
 		said.name = "LineText"
 		column.add_child(said)
 		var gap := UiKit.spacer()
@@ -132,6 +166,19 @@ func _line(line: Dictionary, player: String, fade: bool) -> Control:
 		row.ready.connect(func() -> void:
 			row.create_tween().tween_property(row, "modulate:a", 1.0, fade_seconds))
 	return row
+
+
+## The other person speaks in a rounded white bubble outlined in ink, like the
+## speech in the hall; the player's own lines are on plain tan slips.
+static func _bubble_style(mine: bool) -> StyleBoxFlat:
+	if mine:
+		var slip := UiKit.style(Color(0.808, 0.741, 0.608), Color(UiKit.INK, 0.3), 8)
+		slip.set_corner_radius_all(4)
+		return slip
+	var bubble := UiKit.style(Color(1, 1, 1, 0.6), Color(UiKit.INK, 0.6), 8)
+	bubble.set_border_width_all(2)
+	bubble.set_corner_radius_all(10)
+	return bubble
 
 
 ## Keeps the newest line in sight whenever the transcript grows.

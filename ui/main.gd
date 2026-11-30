@@ -110,6 +110,7 @@ func _build() -> void:
 	hall.size = Vector2(screen.x, desk_top)
 	hall.debrief_requested.connect(_on_debrief)
 	hall.file_requested.connect(_on_open_file)
+	hall.client_requested.connect(_on_see_client)
 	add_child(hall)
 
 	board = BoardPanel.new()

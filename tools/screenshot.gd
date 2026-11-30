@@ -5,7 +5,8 @@ extends SceneTree
 ##   xvfb-run -s "-screen 0 1280x720x24" godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots
 ## Flags: --days=N random days to play first (default 3); --out=DIR (default user://shots);
 ##        --wait=SECONDS to let people walk to their places first (default 4);
-##        --dialogs also saves the dispatch form, a debrief, and an adventurer file.
+##        --dialogs also saves an interview at the desk, the dispatch form, a
+##        debrief, and an adventurer file.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -51,6 +52,18 @@ func _run() -> void:
 
 	if dialogs:
 		var view: Dictionary = main.sim.view()
+		var desk: Array = view["desk"]
+		if not desk.is_empty():
+			# A client mid-haggle, after a question.
+			var client_id := str(desk[desk.size() - 1]["id"])
+			var key := Simulation.intake_key(client_id)
+			main._on_see_client(client_id)
+			for choice_id: String in ["ask_tried", "talk_fee", "haggle_small"]:
+				main._on_choose(key, choice_id)
+			await _settle()
+			_save(out_dir.path_join("interview.png"))
+			main.interview_dialog.close_dialog()
+			view = main.sim.view()
 		if view["board"].is_empty() and not view["desk"].is_empty():
 			_post(main.sim, str(view["desk"][0]["id"]))
 			main.refresh()

@@ -20,7 +20,7 @@ paperwork on the desk below.
 | 4. The look: the hall from the desk, pixel-art adventurers and townsfolk, paper and ink, fonts | **Done** |
 | 5. Conversations: clients at the front desk, the posting form, haggling, adventurer chats | **Done** |
 
-The whole prototype is built. 131 tests pass headless.
+The whole prototype is built. 132 tests pass headless.
 
 ## What you need
 
@@ -181,8 +181,8 @@ even when it found no tests at all. The end of the output should look like this:
 Totals
 ------
 Scripts              16
-Tests               131
-Passing Tests       131
+Tests               132
+Passing Tests       132
 ...
 ---- All tests passed! ----
 ```

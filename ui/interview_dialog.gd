@@ -14,6 +14,7 @@ signal post_requested(quest_id: String)
 signal closed
 
 const ConversationView := preload("res://ui/conversation_view.gd")
+const Figures := preload("res://ui/art/figures.gd")
 
 var quest_id: String = ""
 var conversation: ConversationView
@@ -22,6 +23,7 @@ var form_panel: PanelContainer
 ## How long a newly filled line on the form glows. Tests may set 0.
 var flash_seconds: float = 0.6
 
+var _face: TextureRect
 var _name: Label
 var _about: Label
 var _mood: Label
@@ -37,19 +39,36 @@ func _init() -> void:
 	# A fixed height that fits the 720-pixel screen: the transcript takes
 	# whatever the choices leave.
 	panel.custom_minimum_size = Vector2(1180.0, 680.0)
-	var header := UiKit.hbox(10)
+	# The client, as they stand at the counter: face, name, trade, and mood.
+	var header := UiKit.hbox(14)
 	body.add_child(header)
+	var frame := PanelContainer.new()
+	var box := UiKit.style(Color(0.776, 0.690, 0.537), Color(UiKit.INK, 0.55), 3)
+	box.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", box)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(frame)
+	_face = UiKit.picture(null)
+	_face.name = "ClientFace"
+	frame.add_child(_face)
 	var who := UiKit.vbox(0)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(who)
 	_name = UiKit.heading("")
+	_name.add_theme_font_size_override("font_size", 26)
 	who.add_child(_name)
-	_about = UiKit.label("", UiKit.TEXT_FAINT)
+	_about = UiKit.label("", UiKit.INK_FAINT)
 	who.add_child(_about)
-	_mood = UiKit.label("", UiKit.TEXT_FAINT, UiKit.TITLE_SIZE)
+	_mood = UiKit.label("", UiKit.INK_FAINT, UiKit.TITLE_SIZE)
 	_mood.name = "Mood"
+	_mood.add_theme_font_override("font", UiKit.bold_font())
 	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_mood)
+	var line := UiKit.rule()
+	line.color = Color(UiKit.INK, 0.35)
+	line.custom_minimum_size = Vector2(0, 2)
+	body.add_child(line)
 
 	var columns := UiKit.hbox(14)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -61,14 +80,18 @@ func _init() -> void:
 		choice_requested.emit(Simulation.intake_key(quest_id), choice_id))
 	columns.add_child(conversation)
 
-	form_panel = UiKit.paper(12)
+	# The posting form: a printed form lying on the sheet, ruled in ink.
+	form_panel = PanelContainer.new()
+	var form_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
+	form_box.set_corner_radius_all(2)
+	form_panel.add_theme_stylebox_override("panel", form_box)
 	form_panel.name = "PostingForm"
 	form_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(form_panel)
 	_form = UiKit.vbox(5)
 	form_panel.add_child(_form)
 
-	_error = UiKit.wrapped("", UiKit.DANGER)
+	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	body.add_child(_error)
 	_buttons = UiKit.hbox(10)
 	body.add_child(_buttons)
@@ -88,11 +111,12 @@ func open_for(talk: Dictionary, view: Dictionary) -> void:
 
 func show_view(talk: Dictionary, view: Dictionary) -> void:
 	var form: Dictionary = talk["form"]
+	_face.texture = Figures.bust(Figures.townsfolk_for(quest_id), Figures.look_for(quest_id), "Healthy", 3)
 	_name.text = str(form["client_name"])
 	_about.text = str(form["client_about"])
 	var mood := str(talk.get("mood", ""))
 	_mood.text = mood
-	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood) if mood != "Patient" else UiKit.TEXT_FAINT)
+	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood))
 	conversation.show_conversation(talk)
 	conversation.set_choices_enabled(not _stamping)
 	_show_form(form, talk, view)
@@ -128,11 +152,11 @@ func close_dialog() -> void:
 
 func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	UiKit.clear(_form)
-	_form.add_child(UiKit.label("Posting form", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	_form.add_child(_caption("Posting form"))
 	if not form["open"]:
 		_form.add_child(UiKit.wrapped("Hear the client out first.", UiKit.INK_FAINT))
 		return
-	_line(UiKit.wrapped(str(form["title"]), UiKit.INK, UiKit.TITLE_SIZE), "title", form)
+	_line(UiKit.title(str(form["title"]), UiKit.INK, 17), "title", form)
 	_form.add_child(UiKit.wrapped("Client: %s, %s" % [form["client_name"], form["client_about"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	_form.add_child(UiKit.wrapped("%s each way  ·  %s of work  ·  back in about %s" % [
 		UiKit.days(int(form["distance_days"])), UiKit.days(int(form["work_days"])), UiKit.days(int(form["trip_days"]))],
@@ -141,18 +165,18 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	_form.add_child(UiKit.wrapped("Tags: %s" % ", ".join(PackedStringArray(form["visible_tags"])), UiKit.INK, UiKit.SMALL_SIZE))
 	_form.add_child(UiKit.wrapped("Client's estimate: %s-rank" % form["claimed_rank"], UiKit.INK, UiKit.SMALL_SIZE))
 
-	_form.add_child(UiKit.label("Notes", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	_form.add_child(_caption("Notes"))
 	var notes: Array = form["notes"]
 	if notes.is_empty():
 		_form.add_child(UiKit.wrapped("Nothing noted yet.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	var old_notes: Array = _last_form.get("notes", [])
 	for i: int in range(notes.size()):
-		var note := UiKit.wrapped("\"%s\"" % notes[i], UiKit.INK, UiKit.SMALL_SIZE)
+		var note := UiKit.wrapped("“%s”" % notes[i], UiKit.INK, UiKit.SMALL_SIZE)
 		_form.add_child(note)
 		if not _last_form.is_empty() and i >= old_notes.size():
 			_flash(note)
 
-	_form.add_child(HSeparator.new())
+	_form.add_child(UiKit.rule())
 	var can_edit: bool = not talk["ended"] and not view["month_over"]
 	_form.add_child(_rank_row(form, view, can_edit))
 	_form.add_child(_party_row(form, view, can_edit))
@@ -201,20 +225,18 @@ func _party_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
 	return row
 
 
-## A button that shows whether it is the one chosen. It never toggles itself:
-## the form is redrawn from the simulation after every click.
+## A small square that shows whether it is the one chosen. It never toggles
+## itself: the form is redrawn from the simulation after every click.
 func _toggle(text: String, node_name: String, chosen: bool) -> Button:
 	var button := UiKit.button(text, node_name)
-	button.custom_minimum_size = Vector2(30, 0)
-	button.focus_mode = Control.FOCUS_NONE
-	if chosen:
-		var chosen_style := UiKit.style(UiKit.INK, UiKit.WARN, 4)
-		chosen_style.set_border_width_all(2)
-		for state: String in ["normal", "hover", "pressed", "disabled"]:
-			button.add_theme_stylebox_override(state, chosen_style)
-		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
-			button.add_theme_color_override(state, UiKit.WARN)
+	UiKit.rank_box(button, chosen)
 	return button
+
+
+func _caption(text: String) -> Label:
+	var out := UiKit.label(text, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	out.add_theme_font_override("font", UiKit.bold_font())
+	return out
 
 
 func _line(control: Control, key: String, form: Dictionary) -> void:
@@ -270,13 +292,14 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 	var hint := "Ready to post." if missing.is_empty() else "The form needs %s." % _list(missing)
 	if missing.is_empty() and int(view["slots_left"]) <= 0:
 		hint = "No time slots left today to post it."
-	_buttons.add_child(UiKit.label(hint, UiKit.TEXT_FAINT))
+	_buttons.add_child(UiKit.label(hint, UiKit.INK_FAINT))
 	_buttons.add_child(UiKit.spacer())
 	var away := UiKit.button("Step away", "StepAway")
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)
 	_buttons.add_child(away)
-	var post := UiKit.button("Post", "PostForm")
+	# Posting is stamped and uses a time slot, so it is in red ink.
+	var post := UiKit.stamp_button("Post", "PostForm")
 	post.custom_minimum_size = Vector2(110, 0)
 	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["month_over"] or _stamping
 	post.pressed.connect(func() -> void: post_requested.emit(quest_id))
