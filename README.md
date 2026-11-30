@@ -9,12 +9,13 @@ shows a success chance.
 
 | Milestone | State |
 | --- | --- |
-| 1. Simulation core: data, calendar, quests, fit, outcomes, injuries, money | **Done.** 69 tests pass headless. |
-| 2. Playable loop: the main screen | Not started |
+| 1. Simulation core: data, calendar, quests, fit, outcomes, injuries, money | **Done** |
+| 2. Playable loop: the main screen, dispatch form, debrief, F3 overlay | **Done.** All 28 days can be played. |
 | 3. Files and feedback: adventurer files, summaries, stamp mark | Not started |
 
-There is no screen yet. You can run the tests and watch a random month play
-out in text (see sections 4 and 5).
+73 tests pass headless. Until milestone 3 there are no adventurer files, no
+weekly or monthly summary screens, and no way to mark a party missing or dead
+from the screen.
 
 ## What you need
 
@@ -62,8 +63,50 @@ Godot is a single program with no installer.
 
 ## 3. Run the game
 
-*Available from milestone 2.* Press **F5**, or click the ▶ play button in the
-top-right of the editor. Press **F3** in the game to toggle the debug overlay.
+In the editor, press **F5**, or click the ▶ play button in the top-right.
+Everything is played with the mouse. Press **F3** at any time to show or hide
+the debug overlay.
+
+To run it without opening the editor:
+
+```bash
+godot --path .
+```
+
+Each run picks a random seed. The F3 overlay shows it. To replay a month
+exactly, start with that seed:
+
+```bash
+godot --path . -- --seed=42
+```
+
+### How to play
+
+The screen has six areas:
+
+| Area | What it shows | What you can do |
+| --- | --- | --- |
+| Top bar | Day and week, time slots left, desk budget, purse, quests completed this week against the quota | **End Day** |
+| Hall | Parties back from quests, then every adventurer in town with their class, claimed rank, and condition | **Debrief** a returned party |
+| Intake tray | New quest slips | Pick a rating from **F** to **S**, then **Post** it. Or **Reject** it. |
+| Quest board | Posted quests with your rating | **Dispatch** a party |
+| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away or Overdue | Nothing yet (milestone 3) |
+| Day log | What happened today | Nothing |
+
+1. Each morning one or two slips arrive in the tray. Read the client's words,
+   rate the quest, and post it, or reject it for free.
+2. On the board, click **Dispatch**, tick one to four adventurers, and click
+   **Stamp**. The form gives no advice.
+3. When a party comes back it waits in the hall. Click **Debrief** to hear
+   what happened, what the quest's true rank was, and any hidden hazard.
+4. Posting, dispatching, and debriefing are stamped and use one of your eight
+   time slots each. When the slots run out, those buttons switch off until
+   you click **End Day**.
+
+The F3 overlay lists every adventurer's true rank, each party's fit score,
+roll, outcome, and real return day, and the true rank and hazards of every
+slip. While it is showing, the dispatch form also shows the fit of the party
+you have ticked.
 
 ## 4. Run the tests
 
@@ -94,9 +137,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              11
-Tests                69
-Passing Tests        69
+Scripts              12
+Tests                73
+Passing Tests        73
 ...
 ---- All tests passed! ----
 ```
@@ -170,8 +213,17 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   game_data.gd     Loads and checks the JSON files
   tuning.gd        Reads numbers from tuning.json
   sim_math.gd      Rounding rules
-ui/              The main screen, its panels and dialogs, all built in code (milestone 2)
-tests/           GUT tests for everything in sim/, plus tests/fixtures/tuning_brief.json
+ui/              The screen, all built in code. Panels only read sim.view().
+  main.tscn        The one scene: a bare Control with main.gd attached
+  main.gd          Builds the screen, sends clicks to the simulation, redraws
+  top_bar.gd, hall_panel.gd, intake_panel.gd, board_panel.gd,
+  tracking_panel.gd, day_log_panel.gd     The six areas of the screen
+  modal.gd         Base for dialogs that open over the screen
+  dispatch_dialog.gd, debrief_dialog.gd   The two dialogs
+  debug_overlay.gd, debug_text.gd         The F3 overlay
+  ui_kit.gd        Colours, font sizes, and small builders
+tests/           GUT tests for everything in sim/, a test that plays a month
+                 through the screen's buttons, and tests/fixtures/tuning_brief.json
 tools/           play_month.gd and the random player it uses
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
@@ -237,6 +289,18 @@ behaviour. Each choice is listed here.
 - The hidden hazard penalty applies even when a member's class happens to cover that tag.
 - Rating accuracy counts each debriefed quest once, comparing your rating with
   its true rank. It reports exact matches and ratings within one rank.
+
+**The screen**
+
+- Slips, the board, and the dispatch form show "Back in about N days", the
+  trip the slip itself describes (there, the work, and back). This is the same
+  date the tracking book shows as Expected.
+- Buttons for stamped actions switch off when no time slots are left. Reject
+  and End Day stay on.
+- A debriefed quest that returns to the board shows what the debrief revealed:
+  its true rank and any hidden hazard.
+- Back-from-the-dead parties are mentioned in the day log for now. The notice
+  dialog comes in milestone 3, with the summaries.
 
 **Content added beyond the brief's fields**
 

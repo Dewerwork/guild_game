@@ -397,6 +397,9 @@ func view() -> Dictionary:
 		"completed_this_week": _current_week().completed,
 		"quota": tuning.get_int("quota.completed_per_week"),
 		"month_over": month_over,
+		"ranks": data.ranks.duplicate(),
+		"party_min": tuning.get_int("party.min_size"),
+		"party_max": tuning.get_int("party.max_size"),
 		"hall": hall,
 		"intake": intake_view,
 		"board": board_view,
@@ -445,6 +448,8 @@ func quest_view(quest: Quest) -> Dictionary:
 		"deadline_day": deadline,
 		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
 		"attempts": quest.attempts,
+		# The trip the slip describes: there, the work, and back.
+		"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
 	}
 	if quest.debriefed:
 		out["true_rank"] = data.rank_letter(quest.true_rank)
@@ -515,6 +520,7 @@ func debug_view() -> Dictionary:
 			"on_roster": adventurer.on_roster,
 			"condition": adventurer.condition_name(),
 			"heal_days_left": adventurer.heal_days_left,
+			"place": ["in town", "away", "waiting for debrief"][adventurer.place],
 		})
 	var party_rows: Array[Dictionary] = []
 	for party: Party in parties:
@@ -529,16 +535,24 @@ func debug_view() -> Dictionary:
 			"tier": str(party.tier["name"]),
 			"returns": party.returns,
 			"return_day": party.return_day,
+			"expected_return_day": party.expected_return_day,
+			"waiting_debrief": party.state == Party.State.WAITING_DEBRIEF,
+			"marked_dead": party.marked_dead,
 			"fates": party.fates.duplicate(true),
 		})
 	var quest_rows: Array[Dictionary] = []
 	for quest_id: String in intake + board:
 		var quest: Quest = quests[quest_id]
+		var hazard_labels: Array[String] = []
+		for hazard: String in quest.hidden_hazards:
+			hazard_labels.append(data.tag_label(hazard))
 		quest_rows.append({
 			"id": quest.id,
 			"title": quest.title,
+			"claimed_rank": data.rank_letter(quest.claimed_rank),
 			"true_rank": data.rank_letter(quest.true_rank),
-			"hidden_hazards": quest.hidden_hazards.duplicate(),
+			"hidden_hazards": hazard_labels,
+			"in_tray": intake.has(quest_id),
 		})
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows}
 

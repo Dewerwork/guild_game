@@ -30,12 +30,13 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 
 	var true_letter := data.rank_letter(quest.true_rank)
 	var claimed_letter := data.rank_letter(quest.claimed_rank)
+	var true_job := "%s %s-rank job" % [_article(true_letter), true_letter]
 	if quest.true_rank == quest.claimed_rank:
-		lines.append("The slip had it right: a %s-rank job." % true_letter)
+		lines.append("The slip had it right: %s." % true_job)
 	elif quest.true_rank > quest.claimed_rank:
-		lines.append("The slip said %s-rank. It was a %s-rank job, and then some." % [claimed_letter, true_letter])
+		lines.append("The slip said %s-rank. It was %s, and then some." % [claimed_letter, true_job])
 	else:
-		lines.append("The slip said %s-rank. It was only ever a %s-rank job." % [claimed_letter, true_letter])
+		lines.append("The slip said %s-rank. It was only ever %s." % [claimed_letter, true_job])
 
 	var hazard_labels: Array[String] = []
 	for hazard: String in quest.hidden_hazards:
@@ -70,6 +71,11 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"guild_fee": outcome["guild_fee"],
 		"commission": outcome["commission"],
 	}
+
+
+## "an F-rank job" but "a D-rank job": the letters F, E, A, and S start with a vowel sound.
+static func _article(letter: String) -> String:
+	return "an" if "FEAS".contains(letter) else "a"
 
 
 static func _join_names(names: Array) -> String:
