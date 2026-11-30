@@ -152,3 +152,22 @@ func test_a_bubble_over_a_table_opens_what_was_overheard() -> void:
 	_press("CloseOverheard", main.overheard_dialog)
 	assert_false(main.overheard_dialog.visible)
 	assert_true(sim.view()["overheard"][0]["read"])
+
+
+func test_a_wedding_and_a_retirement_are_told_at_the_desk() -> void:
+	var sim := H.quiet_sim({}, [
+		H.adventurer("a", "Fighter", "C", {"people": "Human", "age": 30, "gender": "man", "drawn_to": ["women"], "chemistry": {"b": 6}}),
+		H.adventurer("b", "Cleric", "D", {"people": "Human", "age": 28, "gender": "woman", "drawn_to": ["men"], "chemistry": {"a": 6},
+			"temperament": {"ambition": 20}}),
+	])
+	sim.relations.pair_of("a", "b")["romance"] = "couple"
+	Romance.marry(sim, sim.find_adventurer("a"), sim.find_adventurer("b"))
+	main.use_simulation(sim)
+	main._report({"ok": true})
+	assert_true(main.notice_dialog.visible, "the wedding notice opens")
+	var words: Array = main.notice_dialog.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	assert_true(words.any(func(w: String) -> bool: return w.contains("were married today")), str(words))
+	assert_true(words.any(func(w: String) -> bool: return w.contains("hanging up their kit")), "one retires: %s" % str(words))
+	_press("NoticeNext", main.notice_dialog)
+	assert_true(sim.find_adventurer("b").retired)
+	assert_string_contains(main.hall._tooltip(sim.view()["hall"].filter(func(r: Dictionary) -> bool: return r["id"] == "b")[0]), "Retired")

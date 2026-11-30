@@ -239,7 +239,8 @@
     "morale_at": 20,
     "dread_morale_at": 45,
     "rank_gap": 2,
-    "brave_at": 50
+    "brave_at": 50,
+    "grudge_at": -60
   },
   "growth": {
     "xp_completed": 20,
@@ -401,7 +402,8 @@
       "own_badly_hurt": 20,
       "friend_died": 40,
       "came_back": 40,
-      "first_completed_quest": 15
+      "first_completed_quest": 15,
+      "broke_up": 25
     },
     "friend_at": 4,
     "backstory_strength": 50,
@@ -483,7 +485,26 @@
       "Elf": 0.2
     },
     "attraction_fade_per_week": 2,
-    "attraction_per_day": 3
+    "attraction_per_day": 3,
+    "approach_at": 50,
+    "approach_liking_at": 40,
+    "approach_percent": 20,
+    "courting_days": 21,
+    "couple_liking_at": 50,
+    "marriage_after_days": 56,
+    "proposal_percent": 15,
+    "wedding_morale": 3,
+    "jealousy_liking": -10,
+    "breakup_percent": 6,
+    "breakup_stress_percent": 5,
+    "married_breakup_percent": 25,
+    "apart_days": 14,
+    "breakup_liking": 30,
+    "bitter_below": 30,
+    "never_split_empathy_at": 80,
+    "never_split_discipline_below": 40,
+    "retire_ambition_below": 40,
+    "retire_spouse_rank": "C"
   },
   "hall": {
     "tables": 4,
@@ -510,5 +531,13 @@
     "base_percent": 30,
     "liking": 20,
     "failed_trust": -2
+  },
+  "grief": {
+    "friend_at": 40,
+    "days": 7,
+    "leave_percent": 20
+  },
+  "leave": {
+    "follow_liking_at": 60
   }
 }

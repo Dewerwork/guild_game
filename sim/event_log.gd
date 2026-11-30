@@ -46,6 +46,12 @@ const TYPES := {
 	"hall_exchange": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil",
 		"rival", "courter", "sitter", "saw"],
 	"mediated": ["asked", "about", "mediated"],
+	"courting": ["approached", "approached_by"],
+	"became_couple": ["partner"],
+	"married": ["spouse", "in_hall"],
+	"broke_up": ["left_them", "was_left"],
+	"jealous": ["jealous", "of", "with"],
+	"retired": ["retired", "spouse"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
@@ -63,7 +69,7 @@ const SEEN_PARTS: Array[String] = ["saw", "in_hall"]
 ## like that person.
 const MAIN_PART := {
 	"hurt": "hurt", "died": "died", "marked_dead": "marked_dead", "came_back": "came_back",
-	"left_guild": "left", "story_scene": "told",
+	"left_guild": "left", "story_scene": "told", "married": "spouse",
 }
 ## For events between two people: from each side, the part of the other.
 const OTHER_PART := {
@@ -74,6 +80,12 @@ const OTHER_PART := {
 		"comforter": "comforted", "comforted": "comforter", "mentor": "pupil", "pupil": "mentor", "rival": "rival",
 		"courter": "courter", "sitter": "sitter"},
 	"mediated": {"asked": "about", "about": "asked"},
+	"courting": {"approached": "approached_by", "approached_by": "approached"},
+	"became_couple": {"partner": "partner"},
+	"married": {"spouse": "spouse"},
+	"broke_up": {"left_them": "was_left", "was_left": "left_them"},
+	"jealous": {"jealous": "of", "of": "jealous", "with": "jealous"},
+	"retired": {"retired": "spouse", "spouse": "retired"},
 }
 
 var events: Array[Dictionary] = []

@@ -25,7 +25,9 @@
     "pressed_hard": "Pressed {people} harder than they liked.",
     "relation_changed": "{people} and {other}: something changed between them.",
     "hall_exchange": "{people} had a word in the hall.",
-    "mediated": "Asked {people} to make it up with {other}."
+    "mediated": "Asked {people} to make it up with {other}.",
+    "married": "{people} were married, with the hall looking on.",
+    "retired": "{people} retired from the roster, to keep house with {other}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -2138,6 +2140,521 @@
       ],
       "text": [
         "You'll remember you had a word with me about {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.courting.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You'll have heard, I expect. {person} and I have been walking out.",
+        "I asked {person} to walk out with me. They said yes."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.courting.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That business with {person}. I'd sooner not talk about it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.courting.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I have been talking, that's all. Don't make it more than it is."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.courting.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "courting"
+        }
+      ],
+      "text": [
+        "There's that between {person} and me. You'll have noticed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.courting.approached_by.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "role": "approached_by"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} asked me to walk out. I said I'd think about it. I've thought."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.became_couple.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} and I are together now. Properly, I mean.",
+        "It's {person} and me, these days. I'm glad of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.became_couple.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I. I don't know what I was thinking."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.became_couple.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I are a pair now, for what that's worth."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.became_couple.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "became_couple"
+        }
+      ],
+      "text": [
+        "{person} and I came to an understanding, a while back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.married.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Married. Me. I still can't quite credit it.",
+        "{person} and I are wed. The whole hall was there, near enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.married.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "The wedding. Everyone was so pleased. I smiled till my face hurt."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.married.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "There was a wedding in the hall. You'll have seen it from the desk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.married.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "married"
+        }
+      ],
+      "text": [
+        "You were there when {person} and I were wed, or near enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.married.in_hall.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "role": "in_hall"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "That wedding did us all good. The hall was warmer for a week."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.broke_up.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} and I have parted. It's for the best.",
+        "It's finished, {person} and me. I'm all right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.broke_up.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I are done. Don't ask me about it.",
+        "I don't want to hear {person}'s name today."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.broke_up.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I have gone our ways. These things end."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.broke_up.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "broke_up"
+        }
+      ],
+      "text": [
+        "{person} and I were together once. We're not now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.broke_up.was_left.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "role": "was_left"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} left me. I expect you knew before I did."
+      ],
+      "aside": "({name} looks at the door, not at you.)",
+      "draft": true
+    },
+    {
+      "id": "generic.opener.jealous.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} is walking out with someone. I wish them well. I do."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.jealous.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} is walking out with somebody else. I'd rather not see them together, if it's all the same."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.jealous.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "So {person} has found someone. Good for them, I suppose."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.jealous.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "jealous"
+        }
+      ],
+      "text": [
+        "{person} took up with someone else. I minded more than I should have."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.retired.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've hung up my kit, as you know. I'm not sorry.",
+        "Keeping house suits me better than I thought."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.retired.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Retired. Some days the hall still pulls at me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.retired.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I'm off the roster now, but you'll see me about."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.retired.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "retired"
+        }
+      ],
+      "text": [
+        "{person} and I settled it when we married. One of us had to stay home."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.retired.spouse.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "role": "spouse"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} has hung up their kit to keep house. I go out easier, knowing they're home."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.wont_go.grudge.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "grudge"
+        }
+      ],
+      "text": [
+        "Not with {person}.",
+        "Put {person} on it and count me out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.wont_go.never_split.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "never_split"
+        }
+      ],
+      "text": [
+        "Not without {person}. We agreed.",
+        "{person} and I go together or not at all."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.wont_go.grieving.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "grieving"
+        }
+      ],
+      "text": [
+        "Not yet. Not with {person} so lately gone.",
+        "Give me a few days. I'm not fit for it."
       ],
       "draft": true
     }

@@ -25,7 +25,7 @@ const CONDITIONS: Array[String] = [
 	"debrief_others_hurt", "debrief_badly_hurt", "debrief_with", "roster_death", "board_quest", "flag", "not_flag",
 	"kit_unfixed",
 	# How they stand with someone (see Relations): {"with": id, "kind"}, {"with", "romance"}, {"with", "value"}.
-	"kind_with", "romance_with", "liking_at_least_for", "liking_below_for", "married", "in_feud",
+	"kind_with", "romance_with", "liking_at_least_for", "liking_below_for", "married", "in_feud", "grieving",
 ]
 ## What a beat may do. See Simulation._apply_story_effects().
 const EFFECTS: Array[String] = [

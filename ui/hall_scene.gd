@@ -313,6 +313,8 @@ func _tooltip(adventurer: Dictionary) -> String:
 		str(adventurer["condition"])])
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
+	if adventurer.get("retired", false):
+		lines.append("Retired from the roster")
 	lines.append("Click to open their file")
 	return "\n".join(lines)
 

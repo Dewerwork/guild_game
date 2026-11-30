@@ -16,6 +16,7 @@ const NEVER_VISIBLE: Array[String] = [
 	"refs", "line_id", "heard_lines", "patience_left", "knowledge",
 	"relations", "pairs", "respect", "attraction", "compatibility", "liking_start",
 	"heard_exchanges", "mediated_on", "patched", "exchange_id", "interaction",
+	"grieving_until", "grieving_for", "grieving_bereaved", "away_since", "romance_since", "mode",
 	"talents", "pressed_on_by", "quests_together", "request_answer", "courier_pending",
 	"standing", "finding", "rescued_ids", "soaked", "soak", "helps", "dead_ids", "saved_ids",
 	"limit", "temper", "temper_start", "strength", "shrink_percent", "seed_text", "loot_wear", "member_bands",

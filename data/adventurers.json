@@ -133,6 +133,13 @@
     "comrade_back_from_dead": {
       "trust": -4,
       "loyalty": -1
+    },
+    "sent_with_dear": {
+      "morale": 2
+    },
+    "split_up": {
+      "morale": -2,
+      "trust": -1
     }
   },
   "adventurers": [

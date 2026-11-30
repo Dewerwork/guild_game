@@ -172,6 +172,15 @@ var last_debrief: Dictionary = {}
 var resting_until: int = 0
 ## True while resting. Kept up to date each morning.
 var resting: bool = false
+## Off the roster to keep house with their spouse, but still about the hall (Romance).
+var retired: bool = false
+## Grieving until this day (exclusive), for whom, and whether they lost a
+## spouse, partner, kin or like kin (Grief).
+var grieving_until: int = 0
+var grieving_for: String = ""
+var grieving_bereaved: bool = false
+## The day they last left town with a party.
+var away_since: int = 0
 ## How they feel about each other person on the roster: id -> {"liking",
 ## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
 var relations: Dictionary = {}
@@ -242,7 +251,13 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 
 ## In the hall: on the roster and not away on a quest.
 func is_in_town() -> bool:
-	return on_roster and alive and (place == Place.IN_TOWN or place == Place.WAITING_DEBRIEF)
+	return (on_roster or retired) and alive and (place == Place.IN_TOWN or place == Place.WAITING_DEBRIEF)
+
+
+## Free to sit in the hall: in town, debriefed, not badly hurt and not
+## resting. Someone retired sits too.
+func can_sit() -> bool:
+	return alive and (on_roster or retired) and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
 
 
 ## Free to join a party: in town, debriefed, and not badly hurt.
@@ -258,6 +273,8 @@ func is_applying() -> bool:
 ## Gone from the guild for good, as far as the desk knows: left, turned away,
 ## or taken off the roster after being signed.
 func is_gone() -> bool:
+	if retired:
+		return false
 	return place == Place.LEFT or (not on_roster and place != Place.APPLYING)
 
 
@@ -373,6 +390,11 @@ func snapshot() -> Dictionary:
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,
+		"retired": retired,
+		"grieving_until": grieving_until,
+		"grieving_for": grieving_for,
+		"grieving_bereaved": grieving_bereaved,
+		"away_since": away_since,
 		"tested": tested,
 		"returned_day": returned_day,
 		"history": history.duplicate(true),

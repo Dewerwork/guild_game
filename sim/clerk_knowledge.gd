@@ -24,9 +24,10 @@ const MAIN_PART := {
 	"marked_missing": "missing", "marked_dead": "marked_dead", "came_back": "came_back", "asked_for_work": "asked",
 	"kit_seen_to": "kit_owner", "pay_carried_home": "sender", "rank_tested": "tested", "left_guild": "left",
 	"story_scene": "told", "confided": "confided", "pressed_hard": "pressed", "relation_changed": "party",
-	"mediated": "asked",
+	"mediated": "asked", "married": "spouse", "retired": "retired",
 }
-const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about"}
+const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
+	"retired": "spouse"}
 
 var entries: Array[Dictionary] = []
 

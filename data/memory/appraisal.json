@@ -409,6 +409,81 @@
           "strength": 10
         }
       }
+    },
+    "courting": {
+      "approached": {
+        "valence": 40,
+        "strength": 50
+      },
+      "approached_by": {
+        "valence": 35,
+        "strength": 50
+      }
+    },
+    "became_couple": {
+      "partner": {
+        "valence": 50,
+        "strength": 60
+      }
+    },
+    "married": {
+      "spouse": {
+        "valence": 70,
+        "strength": 80
+      },
+      "in_hall": {
+        "valence": 15,
+        "strength": 30,
+        "half_life_percent": 50
+      }
+    },
+    "broke_up": {
+      "left_them": {
+        "by": "was",
+        "courting": {
+          "valence": -10,
+          "strength": 25
+        },
+        "default": {
+          "valence": -30,
+          "strength": 60
+        }
+      },
+      "was_left": {
+        "by": "was",
+        "courting": {
+          "valence": -20,
+          "strength": 30
+        },
+        "default": {
+          "valence": -55,
+          "strength": 75
+        }
+      }
+    },
+    "jealous": {
+      "jealous": {
+        "valence": -30,
+        "strength": 45
+      },
+      "of": {
+        "valence": 0,
+        "strength": 20
+      },
+      "with": {
+        "valence": -10,
+        "strength": 25
+      }
+    },
+    "retired": {
+      "retired": {
+        "valence": 40,
+        "strength": 60
+      },
+      "spouse": {
+        "valence": 30,
+        "strength": 50
+      }
     }
   },
   "temperament": [

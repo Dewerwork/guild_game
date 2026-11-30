@@ -410,10 +410,11 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		kit_items.append(str(entry["item"]))
 	var quest: Quest = quests[quest_id]
 	for adventurer: Adventurer in members:
-		var line := _refusal_line(adventurer, quest, members.size())
-		if not line.is_empty():
+		var refusal := _refusal(adventurer, quest, members)
+		if not refusal.is_empty():
 			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
-			return _done_refused("%s won't go: “%s”" % [adventurer.name, line], {"refused_by": adventurer.id})
+			return _done_refused("%s won't go: “%s”" % [adventurer.name, refusal["line"]],
+				{"refused_by": adventurer.id, "reason": str(refusal["reason"]), "person": str(refusal.get("person", ""))})
 	if not _stamp("dispatch"):
 		return _refuse(NO_SLOTS)
 
@@ -423,6 +424,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	_write_sent_out(party, quest, members)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
+		adventurer.away_since = calendar.day
 		if party.fates[adventurer.id] == Outcome.FATE_DEAD:
 			adventurer.alive = false
 		for tag: String in adventurer.dreads:
@@ -431,6 +433,11 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		for other: Adventurer in members:
 			if other != adventurer:
 				_react(adventurer, "paired_with:" + other.id)
+		# Going out with someone dear is a comfort; being sent apart from a partner is not.
+		if _dear_among(adventurer, members) != null:
+			_react(adventurer, "sent_with_dear")
+		elif _parted_from_partner(adventurer, members):
+			_react(adventurer, "split_up")
 		if not uids.is_empty():
 			_react(adventurer, "given_kit")
 	quest.status = Quest.Status.AWAY
@@ -1252,6 +1259,7 @@ func send_search(party_id: int, kind: String, member_ids: Array) -> Dictionary:
 	_write_sent_out(search, quest, members)
 	for adventurer: Adventurer in members:
 		adventurer.place = Adventurer.Place.AWAY
+		adventurer.away_since = calendar.day
 		if search.fates[adventurer.id] == Outcome.FATE_DEAD:
 			adventurer.alive = false
 	_log("Sent %s after the party on \"%s\", %s. Expected back on day %d." % [
@@ -1317,6 +1325,7 @@ func mark_dead(party_id: int) -> Dictionary:
 			adventurer.on_roster = false
 			week.deaths += 1
 			deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+	Grief.on_deaths(self, party.member_ids)
 	var quest: Quest = quests[party.quest_id]
 	if party.is_search():
 		_log("Marked %s, sent after the party on \"%s\", as dead." % [
@@ -1346,6 +1355,7 @@ func end_day() -> Dictionary:
 	_traders_pack_up()
 	if calendar.is_week_end():
 		_drift_relations()
+		Romance.weekly(self)
 		_departures()
 		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
 	if calendar.is_month_end():
@@ -1569,6 +1579,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
 		"company": _company_of(adventurer),
+		"retired": adventurer.retired,
 	}
 	if adventurer.tested:
 		out["tested_rank"] = data.rank_letter(adventurer.tested_rank)
@@ -2101,6 +2112,9 @@ func debug_view() -> Dictionary:
 			"patience_left": adventurer.patience_left,
 			"patience_allowance": patience_allowance(adventurer),
 			"relations": adventurer.relations.duplicate(true),
+			"grieving_days": Grief.days_left(adventurer, calendar.day),
+			"grieving_for": adventurer.grieving_for if Grief.is_grieving(adventurer, calendar.day) else "",
+			"retired": adventurer.retired,
 		})
 	var party_rows: Array[Dictionary] = []
 	for party: Party in parties:
@@ -2271,6 +2285,7 @@ func _run_morning() -> void:
 	_heal_injuries()
 	_settle_spirits()
 	_hall_life()
+	Romance.daily(self)
 	_tire_clients()
 	_tire_applicants()
 	_receive_slips()
@@ -2376,6 +2391,7 @@ func _arrive_parties() -> void:
 			for adventurer_id: String in hall:
 				people[adventurer_id] = "in_hall"
 			_write_event("came_back", 5, people, {"back_pay": back_pay}, hall, party.quest_id)
+			Grief.ended_for(self, survivors)
 			for adventurer: Adventurer in adventurers:
 				if adventurer.on_roster and adventurer.alive:
 					_react(adventurer, "comrade_back_from_dead")
@@ -2635,26 +2651,73 @@ func _ignore_requests() -> void:
 ## will. Low spirits, a dread they cannot face today, or a job far above the
 ## rank on file for someone not brave enough. Someone who never refuses always goes.
 func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) -> String:
+	var members: Array[Adventurer] = [adventurer]
+	for i: int in range(party_size - 1):
+		members.append(null)
+	return str(_refusal(adventurer, quest, members).get("line", ""))
+
+
+## Why they will not go on this quest with these people, or {} when they
+## will: {"reason": one of LineBank.REFUSAL_REASONS, "person": who it is
+## about, or "", "line": what they say}. In order: working alone, low
+## spirits, a dread, a job far above their rank, a grudge against someone
+## in the party (refusal.grudge_at), a spouse they will not go without
+## (never_split, unless the spouse is hurt, away or dead), and grief.
+func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+	var reason := ""
+	var person := ""
 	# Someone whose story has them working alone will not go out with others,
 	# even if they otherwise never refuse.
-	if adventurer.story_flags.has("solo_only") and party_size > 1:
-		return _wont_go_line(adventurer)
-	if bool(adventurer.sheet.get("never_refuses", false)):
-		return ""
-	var refuses := adventurer.morale <= tuning.get_int("refusal.morale_at")
-	if not refuses and adventurer.morale <= tuning.get_int("refusal.dread_morale_at"):
+	if adventurer.story_flags.has("solo_only") and members.size() > 1:
+		reason = "solo"
+	elif bool(adventurer.sheet.get("never_refuses", false)):
+		return {}
+	elif adventurer.morale <= tuning.get_int("refusal.morale_at"):
+		reason = "low_spirits"
+	if reason.is_empty() and adventurer.morale <= tuning.get_int("refusal.dread_morale_at"):
 		for tag: String in adventurer.dreads:
 			if quest.visible_tags.has(tag):
-				refuses = true
-	if not refuses and quest.player_rating - adventurer.rank_on_file >= tuning.get_int("refusal.rank_gap") \
+				reason = "dread"
+	if reason.is_empty() and quest.player_rating - adventurer.rank_on_file >= tuning.get_int("refusal.rank_gap") \
 			and adventurer.temperament("courage", tuning) < tuning.get_int("refusal.brave_at"):
-		refuses = true
-	if not refuses:
-		return ""
-	return _wont_go_line(adventurer)
+		reason = "rank"
+	if reason.is_empty():
+		var grudge_at := tuning.get_int("refusal.grudge_at")
+		for other: Adventurer in members:
+			if other != null and other != adventurer and _liking_for(adventurer, other.id) <= grudge_at:
+				reason = "grudge"
+				person = other.id
+				break
+	if reason.is_empty() and Romance.mode_of(self, adventurer) == "never_split":
+		var spouse := Romance.partner_of(self, adventurer, "married")
+		if spouse != null and not members.has(spouse) and spouse.is_available() and spouse.condition == Adventurer.Condition.HEALTHY:
+			reason = "never_split"
+			person = spouse.id
+	if reason.is_empty() and Grief.is_grieving(adventurer, calendar.day):
+		reason = "grieving"
+		person = adventurer.grieving_for
+	if reason.is_empty():
+		return {}
+	return {"reason": reason, "person": person, "line": _wont_go_line(adventurer, reason, person)}
 
 
-func _wont_go_line(adventurer: Adventurer) -> String:
+## What they say when they will not go. A refusal that names someone (a
+## grudge, a spouse, grief) comes from the line bank's wont_go lines, in
+## their voice where the sheet has one; the rest from the sheet's voice.
+func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "") -> String:
+	if LineBank.BANK_REASONS.has(reason):
+		var other := find_adventurer(person_id)
+		var facts := {"reason": reason, "person": person_id, "condition": adventurer.condition_name().to_lower().replace(" ", "_"),
+			"morale_band": Reactions.morale_band(adventurer.morale, tuning), "trust": adventurer.trust, "liking": adventurer.liking}
+		var query := {"speaker": adventurer.id, "kind": "wont_go", "topic": "", "approach": "", "facts": facts, "need_condition": false}
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash()
+		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
+			tuning.get_int("talk.repeat_days"), rng)
+		if picked.has("line"):
+			adventurer.heard_lines["%s#%d" % [picked["line"]["id"], int(picked["variant"])]] = calendar.day
+			return LineBank.fill(str(picked["text"]), {"name": HallTalk.short_name(adventurer.name),
+				"person": HallTalk.short_name(other.name) if other != null else "them"})
 	var lines := adventurer.voice_lines("wont_go")
 	if lines.is_empty():
 		lines = data.default_voice.get("wont_go", [])
@@ -2663,27 +2726,79 @@ func _wont_go_line(adventurer: Adventurer) -> String:
 	return str(lines[(calendar.day + adventurer.id.length()) % lines.size()])
 
 
+## Someone dear in the party with them: a spouse, a partner or a close friend.
+func _dear_among(adventurer: Adventurer, members: Array[Adventurer]) -> Adventurer:
+	for other: Adventurer in members:
+		if other == adventurer:
+			continue
+		var pair := relations.pair_of(adventurer.id, other.id)
+		if Romance.COUPLED.has(str(pair.get("romance", ""))) or str(pair.get("kind", "")) == "close_friends":
+			return other
+	return null
+
+
+## Sent out while their partner or spouse, who could have come, stays behind.
+func _parted_from_partner(adventurer: Adventurer, members: Array[Adventurer]) -> bool:
+	var partner := Romance.partner_of(self, adventurer)
+	if partner == null or members.has(partner):
+		return false
+	var romance := str(relations.pair_of(adventurer.id, partner.id).get("romance", ""))
+	return Romance.COUPLED.has(romance) and partner.is_available()
+
+
 ## At the end of each week, anyone in town whose loyalty has run out leaves
-## the guild, and so does anyone who only stayed for someone now gone.
+## the guild; so may someone grieving for a spouse, partner, kin or like
+## kin (grief.leave_percent); and so does anyone who only stayed for someone
+## now gone: their sheet's leaves_with, a spouse who has left, or a partner
+## or kin who has left whom they like leave.follow_liking_at or more. The
+## followers go in a second pass, so a couple leave in the same week.
 func _departures() -> void:
 	var leave_at := tuning.get_int("loyalty.leave_at")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("%d|departures:%d" % [rng_seed, calendar.day]).hash()
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN:
 			continue
-		var reason := ""
-		var follows := str(adventurer.sheet.get("leaves_with", ""))
-		var other := find_adventurer(follows) if not follows.is_empty() else null
-		if other != null and other.is_gone():
-			reason = "follows"
-		elif adventurer.loyalty <= leave_at:
-			reason = "loyalty"
-		if reason.is_empty():
+		if adventurer.loyalty <= leave_at:
+			_leave_guild(adventurer, "loyalty")
+		elif Grief.is_grieving(adventurer, calendar.day) and adventurer.grieving_bereaved \
+				and rng.randi_range(1, 100) <= tuning.get_int("grief.leave_percent"):
+			var lost := find_adventurer(adventurer.grieving_for)
+			_leave_guild(adventurer, "grief", "", lost.name if lost != null else "")
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN:
 			continue
-		_leave_guild(adventurer, reason, "", other.name if reason == "follows" else "")
+		var other := _gone_dear(adventurer)
+		if other != null:
+			_leave_guild(adventurer, "follows", "", other.name)
+	Romance.clear_gone(self)
+
+
+## Someone this person would leave the guild for, now gone: their sheet's
+## leaves_with, a spouse who has left, or a partner or kin who has left whom
+## they like leave.follow_liking_at or more. Null when nobody.
+func _gone_dear(adventurer: Adventurer) -> Adventurer:
+	var named := str(adventurer.sheet.get("leaves_with", ""))
+	var other := find_adventurer(named) if not named.is_empty() else null
+	if other != null and other.is_gone():
+		return other
+	var follow_at := tuning.get_int("leave.follow_liking_at")
+	for candidate: Adventurer in adventurers:
+		if candidate == adventurer or candidate.place != Adventurer.Place.LEFT:
+			continue
+		var pair := relations.pair_of(adventurer.id, candidate.id)
+		var romance := str(pair.get("romance", ""))
+		var kind := str(pair.get("kind", ""))
+		if romance == "married":
+			return candidate
+		if (romance == "couple" or kind == "kin" or kind == "like_kin") and _liking_for(adventurer, candidate.id) >= follow_at:
+			return candidate
+	return null
 
 
 ## Takes someone off the roster for good and tells the desk with a notice.
-## reason is "loyalty", "follows" or "story"; why is the story's words.
+## reason is "loyalty", "follows", "grief" or "story"; why is the story's
+## words; follows names whom they go after, or whom they lost.
 func _leave_guild(adventurer: Adventurer, reason: String, why: String = "", follows: String = "") -> void:
 	var people := {adventurer.id: "left"}
 	var hall := _in_hall(people)
@@ -2875,6 +2990,8 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 				holds = _in_romance(adventurer, "married") == bool(value)
 			"in_feud":
 				holds = _in_kind(adventurer, "feud") == bool(value)
+			"grieving":
+				holds = Grief.is_grieving(adventurer, calendar.day) == bool(value)
 			"flag":
 				holds = adventurer.story_flags.has(str(value))
 			"not_flag":
@@ -3391,7 +3508,8 @@ func _exchange_facts(a: Adventurer, b: Adventurer) -> Dictionary:
 	return {
 		"liking_ab": ab, "liking_ba": ba, "liking_min": mini(ab, ba),
 		"kind": str(pair.get("kind", "none")), "romance": str(pair.get("romance", "")),
-		"compatibility": int(pair.get("compatibility", 50)), "feud": str(pair.get("kind", "")) == "feud", "grieving": false,
+		"compatibility": int(pair.get("compatibility", 50)), "feud": str(pair.get("kind", "")) == "feud",
+		"grieving": Grief.is_grieving(a, calendar.day) or Grief.is_grieving(b, calendar.day),
 		"morale_band": Reactions.morale_band(a.morale, tuning), "condition": a.condition_name().to_lower().replace(" ", "_"),
 	}
 
@@ -3691,6 +3809,7 @@ func _write_trip_events(party: Party, quest: Quest, returned: Dictionary) -> voi
 		for adventurer_id: String in hall:
 			died_people[adventurer_id] = "in_hall"
 		_write_event("died", 5, died_people, {}, survivors + hall, quest.id)
+	Grief.on_deaths(self, party.member_ids.filter(func(id: String) -> bool: return party.fates[id] == Outcome.FATE_DEAD))
 	for member_id: String in survivors:
 		var adventurer := find_adventurer(member_id)
 		for tag: String in adventurer.dreads:

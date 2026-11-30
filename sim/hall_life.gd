@@ -23,7 +23,7 @@ const ALWAYS_NOTABLE: Array[String] = ["argument", "comfort", "courting"]
 const EFFECT_FIELDS: Array[String] = ["liking", "trust", "respect", "attraction", "morale"]
 const DEF_KEYS: Array[String] = ["about", "weight", "effects", "takes_it_well_at", "undisciplined_weight"]
 ## Memories of these, unfaded, are a grievance between the two.
-const GRIEVANCES: Array[String] = ["pressed_on", "broke_up"]
+const GRIEVANCES: Array[String] = ["pressed_on", "broke_up", "jealous"]
 const LOSSES: Array[String] = ["died", "marked_dead"]
 
 
@@ -39,7 +39,7 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	rng.seed = ("%d|hall:%d" % [sim.rng_seed, day]).hash()
 	var people: Array[Adventurer] = []
 	for adventurer: Adventurer in sim.adventurers:
-		if adventurer.is_available():
+		if adventurer.can_sit():
 			people.append(adventurer)
 	sim.relations.set_cap("hall:%d" % day, {}, tuning.get_int("hall.daily_cap"))
 	var avoid := take_sides(sim, people)
@@ -56,7 +56,14 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 				if not exchanges_today:
 					continue
 				var kind_before := sim.relations.kind_of(a.id, b.id)
-				var outcome := apply(sim, pick(sim, a, b, rng))
+				# An approach, when both are drawn and fond enough (Romance), is
+				# the day's exchange; otherwise one is drawn by weight.
+				var approach := Romance.approach(sim, a, b, rng)
+				var picked := pick(sim, a, b, rng) if approach.is_empty() \
+					else _option(sim.data.interactions, "courting", approach["approacher"], approach["approached"])
+				var outcome := apply(sim, picked)
+				if not approach.is_empty():
+					Romance.begin_courting(sim, approach["approacher"], approach["approached"])
 				_draw(sim, a, b)
 				sim._update_kind(a, b)
 				if sim.relations.kind_of(a.id, b.id) != kind_before:
@@ -320,13 +327,17 @@ static func has_grievance(sim: Simulation, a: Adventurer, b: Adventurer) -> bool
 			continue
 		if type == "pressed_on" and (event["people"][b.id] != "pressed_on" or not bool((event["facts"] as Dictionary).get("went_badly", false))):
 			continue
+		# Jealousy is the jealous one's, held against the one who won them.
+		if type == "jealous" and (str((event["people"] as Dictionary).get(a.id, "")) != "jealous" \
+				or str((event["people"] as Dictionary).get(b.id, "")) != "with"):
+			continue
 		return true
 	return false
 
 
-## Low spirits, or an unfaded loss.
+## Grieving, low spirits, or an unfaded loss.
 static func needs_comfort(sim: Simulation, who: Adventurer) -> bool:
-	if Reactions.morale_band(who.morale, sim.tuning) == "low":
+	if Grief.is_grieving(who, sim.calendar.day) or Reactions.morale_band(who.morale, sim.tuning) == "low":
 		return true
 	for memory: Dictionary in who.memories:
 		if int(memory["valence"]) < 0 and not Memory.is_faded(memory, sim.calendar.day, sim.tuning) \

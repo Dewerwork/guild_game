@@ -24,6 +24,11 @@ static func file_lines(adventurer: Dictionary, trace: Array, pairs: Dictionary =
 	out.append("    trust %d, liking %d, loyalty %d, patience %d of %d, morale %d settling at %d" % [
 		adventurer.get("trust", 0), adventurer.get("liking", 0), adventurer["loyalty"], adventurer.get("patience_left", 0),
 		adventurer.get("patience_allowance", 0), adventurer["morale"], adventurer.get("resting_point", 0)])
+	if int(adventurer.get("grieving_days", 0)) > 0:
+		out.append("GRIEVING: %d days left, for %s" % [int(adventurer["grieving_days"]),
+			names.get(str(adventurer.get("grieving_for", "")), str(adventurer.get("grieving_for", "")))])
+	if bool(adventurer.get("retired", false)):
+		out.append("RETIRED from the roster")
 	out.append("FEELINGS TOWARD OTHERS (liking, trust, respect, attraction; what the pair is)")
 	var relations: Dictionary = adventurer.get("relations", {})
 	var others := relations.keys()
@@ -36,6 +41,8 @@ static func file_lines(adventurer: Dictionary, trace: Array, pairs: Dictionary =
 		var what := str(pair.get("kind", "none"))
 		if not str(pair.get("romance", "")).is_empty():
 			what += ", " + str(pair["romance"])
+			if not str(pair.get("mode", "")).is_empty():
+				what += " (%s)" % pair["mode"]
 		if not str(pair.get("who", "")).is_empty():
 			what += " (%s)" % names.get(pair["who"], pair["who"])
 		out.append("    %s: %+d, %d, %d, %d; %s, compatibility %d" % [names.get(other_id, other_id), feelings["liking"],
