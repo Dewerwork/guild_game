@@ -1,12 +1,13 @@
 extends "res://ui/modal.gd"
-## The adventurer file: their likeness, name, class, claimed rank, tested rank
-## once tested, condition and spirits, past quests in words, and the player's
-## own notes, with a chat beside it. Talk is free; a rank test is stamped and
-## paid from the desk budget.
+## The adventurer file: their likeness, name, the class and rank on file
+## (with what they claimed), tested rank once tested, condition, pay earned,
+## past quests in words, and the player's own notes, which start with what
+## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
+## stamped and paid from the desk budget.
 ##
 ## If they have come to the counter, what they want sits above the chat, with
 ## what you can do about it: send them, offer them something off the board,
-## say no, or talk.
+## say no and why, or talk.
 
 signal talk_requested(adventurer_id: String)
 signal approve_requested(adventurer_id: String, quest_id: String)
@@ -26,7 +27,7 @@ var _talk: Button
 var _notes: TextEdit
 var _error: Label
 var _answer: Label
-var _month_over: bool = false
+var _campaign_over: bool = false
 
 const REQUEST_HEADS := {
 	"slip": "At the counter, with a slip off the board",
@@ -44,7 +45,7 @@ func _init() -> void:
 func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	UiKit.clear(body)
 	adventurer_id = str(adventurer["id"])
-	_month_over = view["month_over"]
+	_campaign_over = view["campaign_over"]
 	add_heading("Adventurer file")
 
 	var columns := UiKit.hbox(22)
@@ -62,8 +63,14 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	top.add_child(sheet_column)
 	var name_label := UiKit.title(str(adventurer["name"]), UiKit.INK, 22)
 	sheet_column.add_child(name_label)
-	sheet_column.add_child(UiKit.label("Class: %s" % adventurer["class"], UiKit.INK))
-	sheet_column.add_child(UiKit.label("Claimed rank: %s" % adventurer["claimed_rank"], UiKit.INK))
+	var class_text := "Class on file: %s" % adventurer["class"]
+	if adventurer["claimed_class"] != adventurer["class"]:
+		class_text += " (says %s)" % adventurer["claimed_class"]
+	sheet_column.add_child(UiKit.label(class_text, UiKit.INK))
+	var rank_text := "Claimed rank: %s" % adventurer["claimed_rank"]
+	if not str(adventurer["rank_on_file"]).is_empty() and adventurer["rank_on_file"] != adventurer["claimed_rank"]:
+		rank_text = "Rank on file: %s (claimed %s)" % [adventurer["rank_on_file"], adventurer["claimed_rank"]]
+	sheet_column.add_child(UiKit.label(rank_text, UiKit.INK))
 	if adventurer.has("tested_rank"):
 		var tested := UiKit.label("Tested rank: %s" % adventurer["tested_rank"], UiKit.STAMP_RED)
 		tested.add_theme_font_override("font", UiKit.bold_font())
@@ -76,12 +83,14 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		condition_text += ", back and waiting for a debrief"
 	sheet_column.add_child(UiKit.wrapped(condition_text,
 		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
-	var mood := str(adventurer.get("mood", ""))
-	if not mood.is_empty():
-		var spirits := UiKit.label("Spirits: %s" % mood, UiKit.spirits_color(mood))
-		spirits.tooltip_text = "How they feel about the work. Low spirits make for worse work, and in the end they quit."
-		spirits.mouse_filter = Control.MOUSE_FILTER_PASS
-		sheet_column.add_child(spirits)
+	var signed := int(adventurer["signed_day"])
+	var facts := "%s, aged %d" % [adventurer["people"], adventurer["age"]] if int(adventurer["age"]) > 0 else ""
+	if signed > 0:
+		facts += ("  ·  " if not facts.is_empty() else "") + "signed on day %d" % signed
+	facts += ("  ·  " if not facts.is_empty() else "") + "earned %d copper" % adventurer["earned"]
+	sheet_column.add_child(UiKit.wrapped(facts, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	if not str(adventurer["description"]).is_empty():
+		sheet_column.add_child(UiKit.wrapped(str(adventurer["description"]), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 
 	sheet_column.add_child(UiKit.rule())
 	var past := UiKit.label("Past quests", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
@@ -120,7 +129,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	right.add_child(chat)
 	_talk = UiKit.button("Talk", "Talk")
 	_talk.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_talk.disabled = _month_over
+	_talk.disabled = _campaign_over
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
@@ -130,7 +139,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var cost := int(view["rank_test_cost"])
 	var test := UiKit.stamp_button("Rank test (%d c)" % cost, "RankTest")
 	test.disabled = adventurer.has("tested_rank") or int(view["slots_left"]) <= 0 \
-		or int(view["desk_budget"]) < cost or view["month_over"]
+		or int(view["desk_budget"]) < cost or view["campaign_over"]
 	test.pressed.connect(func() -> void: rank_test_requested.emit(adventurer_id))
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)
@@ -152,7 +161,7 @@ func _request_box(request: Dictionary, view: Dictionary) -> Control:
 	box.add_child(column)
 	column.add_child(_caption(str(REQUEST_HEADS.get(kind, "At the counter"))))
 	column.add_child(UiKit.wrapped(UiKit.speech(str(request["text"])), UiKit.INK, 14))
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var actions := UiKit.hbox(6)
 	actions.add_child(UiKit.spacer())
 	match kind:
@@ -165,7 +174,7 @@ func _request_box(request: Dictionary, view: Dictionary) -> Control:
 			send.tooltip_text = "Opens the dispatch form with them ticked."
 			var quest_id := str(request["quest_id"])
 			send.pressed.connect(func() -> void: approve_requested.emit(who, quest_id))
-			actions.add_child(_refuse_button(who, "Say no"))
+			actions.add_child(_refuse_button(who, "Say no, and why"))
 			actions.add_child(send)
 		"work":
 			var board: Array = view["board"]
@@ -180,11 +189,11 @@ func _request_box(request: Dictionary, view: Dictionary) -> Control:
 			for slip: Dictionary in board:
 				var offer := UiKit.button("Offer “%s”, rated %s" % [slip["title"], slip["rating"]], "Offer_%s" % slip["id"])
 				offer.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				offer.disabled = view["month_over"]
+				offer.disabled = view["campaign_over"]
 				var quest_id := str(slip["id"])
 				offer.pressed.connect(func() -> void: offer_requested.emit(who, quest_id))
 				offers.add_child(offer)
-			actions.add_child(_refuse_button(who, "Nothing today"))
+			actions.add_child(_refuse_button(who, "Nothing today, and why"))
 		"talk":
 			column.add_child(UiKit.wrapped("Talk to them, and hear them out.", UiKit.INK_FAINT, 13))
 			actions.add_child(_refuse_button(who, "Not now"))
@@ -200,7 +209,7 @@ func _request_box(request: Dictionary, view: Dictionary) -> Control:
 
 func _refuse_button(who: String, text: String) -> Button:
 	var refuse := UiKit.button(text, "RefuseRequest")
-	refuse.disabled = _month_over
+	refuse.disabled = _campaign_over
 	refuse.pressed.connect(func() -> void: refuse_requested.emit(who))
 	return refuse
 
@@ -239,7 +248,7 @@ func show_chat(view: Dictionary) -> void:
 	chat.show_conversation(view)
 	_talk.text = "Talk again" if view["ended"] else "Talk"
 	_talk.visible = view["ended"]
-	_talk.disabled = _month_over
+	_talk.disabled = _campaign_over
 
 
 func show_error(text: String) -> void:

@@ -27,7 +27,7 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 	party_id = int(row["id"])
 	_ticks.clear()
 	_party_max = int(view["party_max"])
-	_can_stamp = int(view["slots_left"]) > 0 and not view["month_over"]
+	_can_stamp = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	add_heading("Search order")
 
 	body.add_child(UiKit.title("After %s" % ", ".join(PackedStringArray(row["members"])), UiKit.INK, 18))

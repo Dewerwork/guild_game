@@ -72,7 +72,7 @@ func _init() -> void:
 
 func show_view(view: Dictionary) -> void:
 	var posted: Array = view["board"]
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	_heading.text = "Quest board  ·  %d posted" % posted.size() if not posted.is_empty() else "Quest board"
 	UiKit.clear(_grid)
 	for slip: Dictionary in posted:

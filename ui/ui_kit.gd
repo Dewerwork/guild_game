@@ -352,36 +352,27 @@ static func condition_color(condition: String, on_paper: bool = true) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-## "claims D" or "claims D, tested E".
+## "claims D", "on file E, claims D", or either with ", tested E".
 static func rank_text(adventurer: Dictionary) -> String:
 	var out := "claims %s" % adventurer["claimed_rank"]
+	var on_file := str(adventurer.get("rank_on_file", ""))
+	if not on_file.is_empty() and on_file != adventurer["claimed_rank"]:
+		out = "on file %s, claims %s" % [on_file, adventurer["claimed_rank"]]
 	if adventurer.has("tested_rank"):
 		out += ", tested %s" % adventurer["tested_rank"]
 	return out
 
 
-## A client's mood word in a colour that shows how close they are to leaving:
+## A client's or applicant's mood word in a colour that shows how close they are to leaving:
 ## faint ink when patient, amber when restless, red when about to go.
 static func mood_color(mood: String, on_paper: bool = true) -> Color:
 	match mood:
-		"Restless":
+		"Restless", "Fidgeting":
 			return INK_WARN if on_paper else WARN
-		"Losing patience":
+		"Losing patience", "Losing heart":
 			return INK_DANGER if on_paper else DANGER
 	return INK_FAINT if on_paper else TEXT_FAINT
 
-
-## An adventurer's spirits word: dark ink when eager, faint when content,
-## amber when restless, red when low.
-static func spirits_color(mood: String, on_paper: bool = true) -> Color:
-	match mood:
-		"Eager":
-			return INK if on_paper else TEXT
-		"Restless":
-			return INK_WARN if on_paper else WARN
-		"Low":
-			return INK_DANGER if on_paper else DANGER
-	return INK_FAINT if on_paper else TEXT_FAINT
 
 
 ## How warmly a tradesperson greets you: dark ink when warm, faint when

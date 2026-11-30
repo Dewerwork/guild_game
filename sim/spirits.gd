@@ -1,12 +1,11 @@
 class_name Spirits
 extends RefCounted
-## How adventurers feel, and what they do about it.
+## What adventurers' spirits lead them to do at the counter.
 ##
-## Morale is how they feel about the adventuring life; loyalty is how they
-## feel about the guild. Both run from 0 to 100 and are never shown as
-## numbers. The file shows a mood word for morale; loyalty comes out only in
-## what they say. Too little morale and they quit adventuring; too little
-## loyalty and they leave for another guild.
+## Morale and loyalty themselves are Reactions' business: events move them,
+## as each adventurer's sheet says. This file decides what someone does about
+## how they feel: hand in their papers, take or turn down an offer, or pick a
+## slip off the board.
 ##
 ## Adventurers judge work by the rating on the slip, measured against the
 ## rank they claim, not their true rank. So someone who overstates their rank
@@ -15,19 +14,27 @@ extends RefCounted
 
 ## Why they are handing in their papers, or "" if they are not.
 static func leaving_reason(adventurer: Adventurer, tuning: Tuning) -> String:
-	if adventurer.morale < tuning.get_int("spirits.quit_below_morale"):
+	if adventurer.morale < tuning.get_int("morale.quit_below"):
 		return "quit"
-	if adventurer.loyalty < tuning.get_int("spirits.leave_below_loyalty"):
+	if adventurer.loyalty < tuning.get_int("loyalty.leave_below"):
 		return "left"
 	return ""
 
 
+## True if their spirits are high enough to reach for harder work.
+static func is_eager(adventurer: Adventurer, tuning: Tuning) -> bool:
+	return Reactions.morale_band(adventurer.morale, tuning) == "high"
+
+
 ## What they say to a quest offered at the counter: "accept", "beneath" (rated
 ## more than a rank below what they claim), or "beyond" (more than a rank
-## above, or two ranks if they are eager).
+## above, or two ranks if they are eager). Someone whose sheet says they never
+## refuse takes anything.
 static func answer_offer(adventurer: Adventurer, quest: Quest, tuning: Tuning) -> String:
+	if bool(adventurer.sheet.get("never_refuses", false)):
+		return "accept"
 	var gap := quest.player_rating - adventurer.claimed_rank
-	var reach := 2 if adventurer.morale >= tuning.get_int("requests.ambitious_from_morale") else 1
+	var reach := 2 if is_eager(adventurer, tuning) else 1
 	if gap < -1:
 		return "beneath"
 	if gap > reach:
@@ -35,27 +42,29 @@ static func answer_offer(adventurer: Adventurer, quest: Quest, tuning: Tuning) -
 	return "accept"
 
 
-## How refusing them work moves their morale: from refused_morale_at_0 at no
-## loyalty to refused_morale_at_100 at full loyalty, in a straight line.
-static func refusal_morale(adventurer: Adventurer, tuning: Tuning) -> int:
-	var at_0 := tuning.get_float("spirits.refused_morale_at_0")
-	var at_100 := tuning.get_float("spirits.refused_morale_at_100")
-	return SimMath.round_half_up(at_0 + (at_100 - at_0) * float(adventurer.loyalty) / 100.0)
+## The kinds of work they are good for: every tag they rate at least 1 in.
+static func work_tags(adventurer: Adventurer) -> Array[String]:
+	var out: Array[String] = []
+	for tag: Variant in adventurer.skills:
+		if adventurer.skill(str(tag)) >= 1:
+			out.append(str(tag))
+	out.sort()
+	return out
 
 
 ## The posted quest they take off the board: one rated at their claimed rank,
-## or a rank above if they are eager, with work their class covers. Ties are
+## or a rank above if they are eager, with work they are good at. Ties are
 ## broken at random.
 static func pick_slip(adventurer: Adventurer, board: Array[String], quests: Dictionary, data: GameData,
 		rng: RandomNumberGenerator) -> String:
-	var eager := adventurer.morale >= data.tuning.get_int("requests.ambitious_from_morale")
+	var eager := is_eager(adventurer, data.tuning)
 	var best: Array[String] = []
 	var best_score := -1000
 	for quest_id: String in board:
 		var quest: Quest = quests[quest_id]
 		var score := 0
 		for tag: String in quest.visible_tags:
-			if data.class_covers(adventurer.adventurer_class, tag):
+			if adventurer.skill(tag) >= 1:
 				score += 2
 				break
 		var gap := quest.player_rating - adventurer.claimed_rank

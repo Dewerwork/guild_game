@@ -1,17 +1,36 @@
 class_name Adventurer
 extends RefCounted
-## One adventurer on the guild's roster.
+## One adventurer: on the guild's roster, or still applying at the desk.
+##
+## Two sets of facts live here. The truth, which the player never sees
+## directly: best class, skills, true rank, loyalty, morale. And the file, which
+## holds only what the clerk recorded: the class and rank put on file at
+## sign-up, the notes from what they said, past quests, and a tested rank.
 
 enum Condition { HEALTHY, HURT, BADLY_HURT }
-enum Place { IN_TOWN, AWAY, WAITING_DEBRIEF }
+## APPLYING: at the front desk, waiting to be signed. LEFT: an applicant who
+## went away without signing, or someone who has left the guild.
+enum Place { IN_TOWN, AWAY, WAITING_DEBRIEF, APPLYING, LEFT }
 
 const CONDITION_NAMES: Array[String] = ["Healthy", "Hurt", "Badly hurt"]
 
 var id: String = ""
 var name: String = ""
+## The class on file. For an applicant, the class they say they are until signed.
 var adventurer_class: String = ""
+## The class they say they are.
+var class_claimed: String = ""
+## The class that truly suits them. Hidden.
+var class_best: String = ""
+var people: String = ""
+var age: int = 0
 var true_rank: int = 0
 var claimed_rank: int = 0
+## The rank the clerk put on file: the claim for the starting roster, the
+## clerk's rating for anyone signed at the desk, 0 for an applicant.
+var rank_on_file: int = 0
+## Tag -> rating, 0 to 3. Hidden. A tag that is missing rates 0.
+var skills: Dictionary = {}
 var greetings: Array[String] = []
 var goodbyes: Array[String] = []
 var hints: Array[String] = []
@@ -21,7 +40,8 @@ var heal_days_left: int = 0
 var place: Place = Place.IN_TOWN
 ## The truth: false once the adventurer has died, whether or not anyone knows.
 var alive: bool = true
-## False once the desk takes them off the roster: reported dead, or marked dead.
+## False once the desk takes them off the roster: reported dead, or marked
+## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
 var tested: bool = false
 ## The day they last came back to town. Healing starts the morning after.
@@ -34,11 +54,43 @@ var heard_hints: Array[int] = []
 ## How many chats you have started with them, to seed each one differently.
 var chats: int = 0
 
-# --- Spirits: hidden, shown only as a mood word and in what they say ------------
-## How they feel about the adventuring life, 0 to 100. Too low and they quit.
-var morale: int = 60
-## How they feel about the guild, 0 to 100. Too low and they leave for another.
+# --- Arrival and sign-up ---------------------------------------------------------
+## The day they walk in to sign up, or 0 for someone on the roster from the start.
+var arrives_day: int = 0
+## The day they were signed at the desk, or 0.
+var signed_day: int = 0
+## The sign-up form: true once they have given their pitch.
+var form_open: bool = false
+## The class and rank (as a number) written on the sign-up form, or "" and 0.
+var form_class: String = ""
+var form_rating: int = 0
+## What the clerk wrote down from their own words at the desk.
+var form_notes: Array[String] = []
+## True once the clerk has explained a rating below their claim.
+var rating_explained: bool = false
+## Their patience at the desk, drawn when they arrive.
+var applicant_patience: int = 0
+
+# --- Hidden: spirits and money ----------------------------------------------------
+## 0 to 100. How much they trust the desk and want to stay.
 var loyalty: int = 50
+## 0 to 100. How they feel today. Drifts back toward morale_base each morning.
+var morale: int = 50
+var morale_base: int = 50
+## Copper earned from completed quests, all told.
+var earned: int = 0
+## Fund id -> copper put toward it, such as the mill fund.
+var funds: Dictionary = {}
+## Tags they dread being sent on.
+var dreads: Array[String] = []
+## True if their answer to "How are you keeping?" never shows low spirits.
+var masks_morale: bool = false
+## Reactions marked "once" that have already happened.
+var fired_once: Array[String] = []
+## Everything in their character sheet, as loaded. Later systems read from here.
+var sheet: Dictionary = {}
+
+# --- Requests at the counter ----------------------------------------------------
 ## Days in a row they have spent in the hall, fit to go, without being sent out.
 var idle_days: int = 0
 ## What they have come to the counter about, or empty. Keys: "kind" ("slip",
@@ -51,25 +103,40 @@ var persuaded: bool = false
 var departed: String = ""
 
 
+
 static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	var adventurer := Adventurer.new()
+	adventurer.sheet = def
 	adventurer.id = str(def["id"])
 	adventurer.name = str(def["name"])
-	adventurer.adventurer_class = str(def["class"])
+	adventurer.class_claimed = str(def["class_claimed"])
+	adventurer.class_best = str(def["class_best"])
+	adventurer.adventurer_class = adventurer.class_claimed
+	adventurer.people = str(def.get("people", "Human"))
+	adventurer.age = int(def.get("age", 0))
 	adventurer.true_rank = data.rank_value(str(def["true_rank"]))
 	adventurer.claimed_rank = data.rank_value(str(def["claimed_rank"]))
+	adventurer.skills = (def["skills"] as Dictionary).duplicate()
 	adventurer.greetings.assign(def["greetings"])
 	adventurer.goodbyes.assign(def["goodbyes"])
 	adventurer.hints.assign(def["hints"])
-	var tuning := data.tuning
-	adventurer.morale = clampi(int(def.get("morale", tuning.get_int("spirits.start_morale"))), 0, 100)
-	adventurer.loyalty = clampi(int(def.get("loyalty", tuning.get_int("spirits.start_loyalty"))), 0, 100)
+	adventurer.arrives_day = int(def.get("arrives_day", 0))
+	adventurer.loyalty = int(def.get("loyalty", data.tuning.get_int("loyalty.default_start")))
+	adventurer.morale = int(def.get("morale", data.tuning.get_int("morale.default_start")))
+	adventurer.morale_base = adventurer.morale
+	adventurer.dreads.assign(def.get("dreads", []))
+	adventurer.masks_morale = bool(def.get("masks_morale", false))
+	if adventurer.arrives_day > 0:
+		adventurer.place = Place.APPLYING
+		adventurer.on_roster = false
+	else:
+		adventurer.rank_on_file = adventurer.claimed_rank
 	return adventurer
 
 
 ## In the hall: on the roster and not away on a quest.
 func is_in_town() -> bool:
-	return on_roster and alive and place != Place.AWAY
+	return on_roster and alive and (place == Place.IN_TOWN or place == Place.WAITING_DEBRIEF)
 
 
 ## Free to join a party: in town, debriefed, and not badly hurt.
@@ -77,32 +144,20 @@ func is_available() -> bool:
 	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT
 
 
+## Waiting at the front desk to be signed.
+func is_applying() -> bool:
+	return place == Place.APPLYING
+
+
 func condition_name() -> String:
 	return CONDITION_NAMES[condition]
 
 
-## Moves morale and loyalty, keeping both between 0 and 100.
-func cheer(morale_change: int, loyalty_change: int = 0) -> void:
-	morale = clampi(morale + morale_change, 0, 100)
-	loyalty = clampi(loyalty + loyalty_change, 0, 100)
-
-
-## The word the file shows for their morale: Eager, Content, Restless or Low.
-func mood_name(tuning: Tuning) -> String:
-	if morale >= tuning.get_int("spirits.eager_from"):
-		return "Eager"
-	if morale >= tuning.get_int("spirits.content_from"):
-		return "Content"
-	if morale >= tuning.get_int("spirits.restless_from"):
-		return "Restless"
-	return "Low"
-
-
 ## How they feel about the guild, for what they say: "high", "middling" or "low".
 func loyalty_band(tuning: Tuning) -> String:
-	if loyalty >= tuning.get_int("spirits.loyal_from"):
+	if loyalty >= tuning.get_int("loyalty.high_at"):
 		return "high"
-	if loyalty >= tuning.get_int("spirits.steady_from"):
+	if loyalty > tuning.get_int("loyalty.low_at"):
 		return "middling"
 	return "low"
 
@@ -113,6 +168,37 @@ func has_request() -> bool:
 
 func request_kind() -> String:
 	return str(request.get("kind", ""))
+
+
+func skill(tag: String) -> int:
+	return int(skills.get(tag, 0))
+
+
+## Filed in a class that does not suit them.
+func is_misfiled() -> bool:
+	return adventurer_class != class_best
+
+
+## Lines from their own sheet's voice, such as "success", or [] if it has none.
+func voice_lines(key: String) -> Array:
+	var voice: Variant = sheet.get("voice", {})
+	if voice is Dictionary and (voice as Dictionary).get(key) is Array:
+		return voice[key]
+	return []
+
+
+## Their own lines for the sign-up desk, such as "pitch", or [] if they have none.
+func sign_up_lines(key: String) -> Array:
+	var lines: Variant = sheet.get("sign_up", {})
+	if lines is Dictionary and (lines as Dictionary).get(key) is Array:
+		return lines[key]
+	return []
+
+
+## The fund their pay goes toward, such as {"id": "mill_fund", ...}, or {}.
+func fund_def() -> Dictionary:
+	var fund: Variant = sheet.get("fund", {})
+	return fund if fund is Dictionary else {}
 
 
 ## Applies a new injury. A new injury restarts the healing count, and a
@@ -139,6 +225,8 @@ func heal_one_day() -> void:
 func snapshot() -> Dictionary:
 	return {
 		"id": id,
+		"class": adventurer_class,
+		"rank_on_file": rank_on_file,
 		"condition": condition,
 		"heal_days_left": heal_days_left,
 		"place": place,
@@ -150,8 +238,18 @@ func snapshot() -> Dictionary:
 		"notes": notes,
 		"heard_hints": heard_hints.duplicate(),
 		"chats": chats,
-		"morale": morale,
+		"signed_day": signed_day,
+		"form_open": form_open,
+		"form_class": form_class,
+		"form_rating": form_rating,
+		"form_notes": form_notes.duplicate(),
+		"rating_explained": rating_explained,
+		"applicant_patience": applicant_patience,
 		"loyalty": loyalty,
+		"morale": morale,
+		"earned": earned,
+		"funds": funds.duplicate(),
+		"fired_once": fired_once.duplicate(),
 		"idle_days": idle_days,
 		"request": request.duplicate(true),
 		"persuaded": persuaded,

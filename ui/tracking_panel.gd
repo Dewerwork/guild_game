@@ -18,7 +18,7 @@ var _scroll: ScrollContainer
 var _list: VBoxContainer
 ## Party id -> its entry, for stamping.
 var _rows: Dictionary = {}
-var month_over: bool = false
+var campaign_over: bool = false
 
 
 func _init() -> void:
@@ -40,13 +40,13 @@ func _init() -> void:
 func show_view(view: Dictionary) -> void:
 	UiKit.clear(_list)
 	_rows.clear()
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var parties: Array = view["tracking"]
 	if parties.is_empty():
 		var none := UiKit.wrapped("No parties are away.", UiKit.INK_FAINT)
 		none.custom_minimum_size = Vector2(0, 30)
 		_list.add_child(none)
-	month_over = view["month_over"]
+	campaign_over = view["campaign_over"]
 	for party: Dictionary in parties:
 		var entry := _entry(party, can_stamp)
 		_rows[int(party["id"])] = entry
@@ -116,7 +116,7 @@ func _entry(party: Dictionary, can_stamp: bool) -> Control:
 		note = "Someone has gone after them." if news.is_empty() else "%s Someone has gone after them." % news
 	if not note.is_empty():
 		lines.add_child(UiKit.wrapped(note, UiKit.INK_WARN, 13))
-	if str(party.get("kind", "quest")) == "quest" and not searching and not month_over:
+	if str(party.get("kind", "quest")) == "quest" and not searching and not campaign_over:
 		top.add_child(UiKit.spacer())
 		var after := UiKit.button("Send after them", "Search_%d" % party_id)
 		after.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

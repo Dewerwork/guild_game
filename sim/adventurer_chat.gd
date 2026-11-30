@@ -6,14 +6,17 @@ extends RefCounted
 ## to the counter wanting to talk can be heard out, and someone handing in
 ## their papers can be talked round, once a month. Runs data/dialog/adventurer_talk.json.
 ##
+## How they say they are keeping shows their spirits, unless their sheet says
+## they hide them (masks_morale): then low spirits never show.
+##
 ## It holds no state of its own between calls. What they have already told
 ## you lives on the Adventurer; the rest lives on the Conversation.
 
 const SPEC := {
 	"public": ["condition", "has_unheard_stories", "request"],
-	"private": ["has_story", "mood", "loyalty", "staying"],
+	"private": ["has_story", "morale_band", "loyalty", "staying"],
 	"effects": ["pick_story", "hear_out", "persuade"],
-	"lookups": ["name", "greetings", "goodbyes", "hurt_lines", "badly_hurt_lines", "story"],
+	"lookups": ["name", "greetings", "goodbyes", "hurt_lines", "badly_hurt_lines", "keeping_lines", "keeping_low_lines", "story"],
 	"public_lookups": ["name"],
 	"speakers": ["clerk", "adventurer"],
 	"end_reasons": ["goodbye"],
@@ -65,9 +68,12 @@ func pred_request(arg: Variant) -> bool:
 	return adventurer.request_kind() == str(arg)
 
 
-## {"mood": "eager" | "content" | "restless" | "low"}
-func pred_mood(arg: Variant) -> bool:
-	return adventurer.mood_name(data.tuning).to_lower() == str(arg)
+## {"morale_band": "high" | "steady" | "low"}: their spirits as they let them show.
+func pred_morale_band(arg: Variant) -> bool:
+	var band := Reactions.morale_band(adventurer.morale, data.tuning)
+	if adventurer.masks_morale and band == "low":
+		band = "high"
+	return band == str(arg)
 
 
 ## {"loyalty": "high" | "middling" | "low"}
@@ -101,7 +107,7 @@ func eff_pick_story(_arg: Variant) -> void:
 func eff_hear_out(_arg: Variant) -> void:
 	if adventurer.request_kind() != "talk":
 		return
-	adventurer.cheer(data.tuning.get_int("spirits.heard_out_morale"))
+	Reactions.fire(adventurer, "heard_out", data.default_reactions)
 	adventurer.request = {}
 
 
@@ -111,7 +117,7 @@ func eff_persuade(_arg: Variant) -> void:
 	if adventurer.request_kind() != "leaving" or adventurer.persuaded:
 		return
 	adventurer.persuaded = true
-	adventurer.cheer(data.tuning.get_int("spirits.persuade_morale"), data.tuning.get_int("spirits.persuade_loyalty"))
+	Reactions.fire(adventurer, "talked_round", data.default_reactions)
 	if Spirits.leaving_reason(adventurer, data.tuning).is_empty():
 		adventurer.request = {}
 
@@ -132,11 +138,25 @@ func lookup_goodbyes() -> Array:
 
 
 func lookup_hurt_lines() -> Array:
-	return data.injury_lines.get("hurt", [])
+	return _own_or(adventurer.voice_lines("hurt"), data.injury_lines.get("hurt", []))
 
 
 func lookup_badly_hurt_lines() -> Array:
-	return data.injury_lines.get("badly_hurt", [])
+	return _own_or(adventurer.voice_lines("badly_hurt"), data.injury_lines.get("badly_hurt", []))
+
+
+func lookup_keeping_lines() -> Array:
+	return _own_or(adventurer.voice_lines("keeping"), data.default_voice.get("keeping", []))
+
+
+func lookup_keeping_low_lines() -> Array:
+	return _own_or(adventurer.voice_lines("keeping_low"), data.default_voice.get("keeping_low", []))
+
+
+static func _own_or(own: Array, fallback: Variant) -> Array:
+	if not own.is_empty():
+		return own
+	return fallback if fallback is Array else []
 
 
 func lookup_story() -> String:

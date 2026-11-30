@@ -1,10 +1,13 @@
 extends PanelContainer
 ## The front desk's tray: a card for everyone waiting at the counter. Clients
-## with a job to post, adventurers who want a word, and tradespeople come to
-## trade. The same people stand at the counter in the hall.
+## with a job to post, applicants who want to sign up, adventurers who want a
+## word, and tradespeople come to trade. See one to hear them out, or turn them
+## away. The same people stand at the counter in the hall.
 
 signal see_requested(quest_id: String)
 signal reject_requested(quest_id: String)
+signal see_applicant_requested(adventurer_id: String)
+signal turn_away_applicant_requested(adventurer_id: String)
 signal request_requested(adventurer_id: String)
 signal refuse_request_requested(adventurer_id: String)
 signal trade_requested(trader_id: String)
@@ -42,13 +45,16 @@ func _init() -> void:
 
 func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
+	var applicants: Array = view["applicants"]
 	var requests: Array = view.get("requests", [])
 	var traders: Array = view.get("traders", [])
-	var waiting := clients.size() + requests.size() + traders.size()
+	var waiting := clients.size() + applicants.size() + requests.size() + traders.size()
 	_heading.text = "Front desk  ·  %d waiting" % waiting if waiting > 0 else "Front desk"
 	UiKit.clear(_list)
 	for request: Dictionary in requests:
 		_list.add_child(_request_card(request, view))
+	for applicant: Dictionary in applicants:
+		_list.add_child(_applicant_card(applicant, view))
 	for client: Dictionary in clients:
 		_list.add_child(_client_card(client, view))
 	for trader: Dictionary in traders:
@@ -69,6 +75,41 @@ func _card(face: Texture2D) -> Array:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(column)
 	return [card, column]
+## Someone who wants to join the guild, drawn in the kit of the class they claim.
+func _applicant_card(applicant: Dictionary, view: Dictionary) -> Control:
+	var adventurer_id := str(applicant["id"])
+	var card := UiKit.paper(10)
+	var row := UiKit.hbox(10)
+	card.add_child(row)
+	var face := UiKit.picture(Figures.bust(str(applicant["looks_like"]), Figures.look_for(adventurer_id)))
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(face)
+
+	var column := UiKit.vbox(3)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(column)
+	column.add_child(UiKit.title(str(applicant["name"]), UiKit.INK, 17))
+	column.add_child(UiKit.wrapped("Wants to sign up", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	column.add_child(UiKit.rule())
+	if applicant["seen"]:
+		var mood := UiKit.label(str(applicant["mood"]), UiKit.mood_color(str(applicant["mood"])), UiKit.SMALL_SIZE)
+		mood.add_theme_font_override("font", UiKit.bold_font())
+		column.add_child(mood)
+	else:
+		column.add_child(UiKit.label("Waiting to be seen.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+
+	var actions := UiKit.hbox(6)
+	column.add_child(actions)
+	actions.add_child(UiKit.spacer())
+	var away := UiKit.button("Turn away", "TurnAway_%s" % adventurer_id)
+	away.disabled = view["campaign_over"]
+	away.pressed.connect(func() -> void: turn_away_applicant_requested.emit(adventurer_id))
+	actions.add_child(away)
+	var see := UiKit.button("Carry on" if applicant["seen"] else "See applicant", "SeeApplicant_%s" % adventurer_id)
+	see.disabled = view["campaign_over"]
+	see.pressed.connect(func() -> void: see_applicant_requested.emit(adventurer_id))
+	actions.add_child(see)
+	return card
 
 
 func _client_card(client: Dictionary, view: Dictionary) -> Control:
@@ -91,11 +132,11 @@ func _client_card(client: Dictionary, view: Dictionary) -> Control:
 	column.add_child(actions)
 	actions.add_child(UiKit.spacer())
 	var reject := UiKit.button("Turn away", "Reject_%s" % quest_id)
-	reject.disabled = view["month_over"]
+	reject.disabled = view["campaign_over"]
 	reject.pressed.connect(func() -> void: reject_requested.emit(quest_id))
 	actions.add_child(reject)
 	var see := UiKit.button("Carry on" if client["seen"] else "See client", "SeeClient_%s" % quest_id)
-	see.disabled = view["month_over"]
+	see.disabled = view["campaign_over"]
 	see.pressed.connect(func() -> void: see_requested.emit(quest_id))
 	actions.add_child(see)
 	return parts[0]
@@ -120,11 +161,11 @@ func _request_card(request: Dictionary, view: Dictionary) -> Control:
 	actions.add_child(UiKit.spacer())
 	if REFUSE_WORDS.has(kind):
 		var refuse := UiKit.button(str(REFUSE_WORDS[kind]), "RefuseRequest_%s" % adventurer_id)
-		refuse.disabled = view["month_over"]
+		refuse.disabled = view["campaign_over"]
 		refuse.pressed.connect(func() -> void: refuse_request_requested.emit(adventurer_id))
 		actions.add_child(refuse)
 	var see := UiKit.button("See them", "Request_%s" % adventurer_id)
-	see.disabled = view["month_over"]
+	see.disabled = view["campaign_over"]
 	see.pressed.connect(func() -> void: request_requested.emit(adventurer_id))
 	actions.add_child(see)
 	return parts[0]
@@ -151,11 +192,11 @@ func _trader_card(trader: Dictionary, view: Dictionary) -> Control:
 	column.add_child(actions)
 	actions.add_child(UiKit.spacer())
 	var away := UiKit.button("Send away", "SendAway_%s" % trader_id)
-	away.disabled = view["month_over"]
+	away.disabled = view["campaign_over"]
 	away.pressed.connect(func() -> void: send_away_requested.emit(trader_id))
 	actions.add_child(away)
 	var trade := UiKit.button("Trade", "Trade_%s" % trader_id)
-	trade.disabled = view["month_over"]
+	trade.disabled = view["campaign_over"]
 	trade.pressed.connect(func() -> void: trade_requested.emit(trader_id))
 	actions.add_child(trade)
 	return parts[0]

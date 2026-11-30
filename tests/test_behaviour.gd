@@ -10,21 +10,23 @@ const NEVER_VISIBLE: Array[String] = [
 	"heal_days_left", "rank_gap", "coverage", "surprise",
 	"patience", "patience_start", "client_patience", "ceiling_percent", "offer_percent", "haggle_result",
 	"belief_rumour", "belief_rumour_tag", "belief_difficulty", "belief_party", "rumour_tag", "difficulty",
-	"morale", "loyalty", "idle_days", "persuaded", "standing", "finding", "rescued_ids", "soaked", "kit", "spirits",
+	"class_best", "skills", "loyalty", "morale", "morale_base", "funds", "fired_once", "applicant_patience",
+	"temperament", "chemistry", "reactions", "dreads", "masks_morale",
+	"idle_days", "persuaded", "standing", "finding", "rescued_ids", "soaked", "kit",
 	"bonus", "soak", "helps", "dead_ids", "saved_ids",
 ]
 
 
 func _play_month(sim_seed: int, player_seed: int) -> Simulation:
 	var sim := Simulation.new(H.content_data(), sim_seed)
-	RandomPlayer.new(player_seed).play_month(sim)
+	RandomPlayer.new(player_seed).play_campaign(sim)
 	return sim
 
 
 func test_same_seed_and_same_actions_give_an_identical_end_state() -> void:
 	var first := _play_month(1234, 99)
 	var second := _play_month(1234, 99)
-	assert_true(first.month_over)
+	assert_true(first.campaign_over)
 	assert_gt(first.action_log.size(), 40, "the month had plenty of actions")
 	assert_eq(JSON.stringify(second.snapshot()), JSON.stringify(first.snapshot()), "two runs match")
 
@@ -128,7 +130,7 @@ func test_the_screen_data_holds_no_hidden_values() -> void:
 	var sim := Simulation.new(H.content_data(), 77)
 	var player := RandomPlayer.new(77)
 	var checked_parties := 0
-	while not sim.month_over:
+	while not sim.campaign_over:
 		var screen := sim.view()
 		_check_view(sim, screen)
 		checked_parties += screen["tracking"].size()
@@ -158,6 +160,13 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 			assert_false(form.has(key), "%s: no %s on the form" % [client["client_name"], key])
 	for adventurer: Dictionary in screen["hall"]:
 		_check_no_hidden_keys(sim.conversation_view(Simulation.chat_key(str(adventurer["id"]))), "chat")
+		assert_false(adventurer.has("class_best"), "%s: no best class in the hall" % adventurer["name"])
+	for applicant: Dictionary in screen["applicants"]:
+		var talk := sim.conversation_view(Simulation.sign_up_key(str(applicant["id"])))
+		_check_no_hidden_keys(talk, "sign-up")
+		var form: Dictionary = talk["form"]
+		var truth := sim.find_adventurer(str(applicant["id"]))
+		assert_eq(form.has("tested_rank"), truth.tested, "%s: rank shown only once tested" % applicant["name"])
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
 			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status",

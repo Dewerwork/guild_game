@@ -173,7 +173,7 @@ func test_a_failure_brings_nothing_back() -> void:
 
 
 func test_loot_can_be_bought_only_on_the_day_of_the_debrief() -> void:
-	var sim := H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")])
+	var sim := H.with_reactions(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")]))
 	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
 	var party := sim.find_party(party_id)
 	H.end_days_until(sim, party.return_day)

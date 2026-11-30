@@ -1,0 +1,132 @@
+{
+  "id": "isaura_vell",
+  "name": "Isaura Vell",
+  "people": "Elf",
+  "age": 140,
+  "class_claimed": "Wizard",
+  "class_best": "Sorcerer",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "potential": "B",
+  "growth": "steady",
+  "loyalty": 40,
+  "morale": 60,
+  "arrives_day": 34,
+  "about": {
+    "tagline": "A proud elf scholar who insists she is a wizard, and has spent a century not admitting that her magic was never in the books.",
+    "description": "Tall, silver-haired and very straight-backed, in a scholar's gown gone thin at the elbows. She carries three books she never opens in company and a satchel of notes in a cipher of her own. She looks thirty and speaks as if she has been disappointed for a century, which she has.",
+    "history": "Isaura entered the Collegium at sixty, an elf among humans, and set the practice hall alight in her fourth year without a book in sight. She could not learn a single spell from a page. After twenty years the Masters quietly asked her to leave. She spent the next fifty-seven years as librarian and tutor to Lady Orrin of Saltmarch, writing a treatise on the theory of fire that nobody has published. This winter Lady Orrin died, and the heirs closed the library.",
+    "motivation": "She wants money, and a public record that calls her a wizard. The second matters more.",
+    "personality": "Proud, precise, impatient with fools and generous with lectures. She corrects grammar, cites authorities nobody has heard of, and is quietly brave when there is no time to think."
+  },
+  "temperament": {"courage": 55, "honesty": 70, "ambition": 80, "discipline": 65, "empathy": 35, "sociability": 35},
+  "skills": {"arcane": 3, "flying": 1},
+  "talents": ["blood_magic", "lecturer"],
+  "attributes": {
+    "strength": {"score": 8, "growth": 20},
+    "dexterity": {"score": 13, "growth": 45},
+    "constitution": {"score": 10, "growth": 30},
+    "intelligence": {"score": 15, "growth": 50},
+    "wisdom": {"score": 12, "growth": 35},
+    "charisma": {"score": 16, "growth": 55}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 1,
+    "perception": 2, "persuasion": 1, "stealth": 1, "lore": 3, "deception": 1
+  },
+  "milestones": {
+    "B": "Flying rises to 2. She admits, once and to one person, that she has never needed her books."
+  },
+  "inventory": [
+    {"item": "Three bound grimoires", "type": "Books", "effect": "She carries them everywhere and never opens them in company", "value": 60},
+    {"item": "Ash wand", "type": "Focus", "effect": "None", "value": 25},
+    {"item": "Scholar's gown, thin at the elbows", "type": "Clothing", "effect": "None", "value": 8},
+    {"item": "Satchel of notes in her own cipher", "type": "Keepsake", "effect": "Forty years of notes on the theory of fire", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 55}
+  ],
+  "greetings": [
+    "Clerk. I trust the board has something with a little intellectual weight.",
+    "Good morning. I see the board is as thin as the lamp oil.",
+    "Clerk. Is Master Pell in? Then I shall sit on the other side."
+  ],
+  "goodbyes": [
+    "I shall be reading. Do not send Master Pell to fetch me.",
+    "Good day. Do try to file things correctly.",
+    "Send for me when there is something worth my time."
+  ],
+  "hints": [
+    "I cleared a wyvern from Lady Orrin's bell tower with a single working. I wrote up the theory afterwards. It runs to forty pages.",
+    "The cellars at Orrin House held a binding older than the house. I unpicked it in a night. The Collegium would have needed a committee and a year.",
+    "I set the Collegium practice hall alight in my fourth year. Not on purpose. The Masters were very interested in how I did it. I was not able to tell them."
+  ],
+  "voice": {
+    "keeping": ["Adequately, thank you.", "Well. Bored. The hall's library is a shelf of almanacs."],
+    "keeping_low": ["I am perfectly well. Do not ask again.", "Tired of being underestimated. Otherwise well."],
+    "hurt": ["It is a superficial wound. Do not fuss."],
+    "ask_work": ["Anything arcane. I would rather not be wasted on goats."],
+    "refused": ["A pity. The guild's loss, I imagine."],
+    "success": ["As I predicted. The theory held, you will note."],
+    "failure": ["The conditions were not as described. I shall write to the client."]
+  },
+  "sign_up": {
+    "patience": 7,
+    "pitch": [
+      "Isaura Vell. I am a wizard, of the old school, and I would put myself at C, which is modest. I wish to sign on with the guild, and I wish the file to say so properly."
+    ],
+    "experience": [
+      "Twenty years at the Collegium, and fifty-seven as librarian and tutor to Lady Orrin of Saltmarch. I cleared a wyvern from her bell tower and a curse from her cellars. I have written the standard treatise on fire, which nobody has yet had the wit to publish."
+    ],
+    "motivation": [
+      "My patron has died, and her heirs have no use for a library. A guild record is a public document. I intend mine to be accurate."
+    ],
+    "limits": [
+      "Nothing beneath me, I hope. And I will not work alongside anyone from the Collegium, if it can be arranged."
+    ],
+    "react_class_same": ["Wizard. Correct. You would be surprised how few people manage that."],
+    "react_class_other": ["Sorcerer? That is a word for people who cannot read. I am a wizard, and I would thank you to write it down."],
+    "react_rank_same": ["C. Modest, as I said. It will do for now."],
+    "react_rank_above": ["At last, someone with judgement."],
+    "react_rank_below": ["Below C? On what authority?"],
+    "explained": ["Hm. A reasoned answer. I shall hold you to it."],
+    "signed": ["Very well. I shall take the table by the window. The light is better."],
+    "leave": ["I have waited quite long enough. Saltmarch will have me."],
+    "turned_away": ["The Collegium said much the same. They were wrong, too."]
+  },
+  "reactions": {
+    "rated_above_claim": {"loyalty": 6, "morale": 5},
+    "rating_explained": {"loyalty": 3},
+    "filed_other_class": {"loyalty": -10, "morale": -8},
+    "rated_below_claim": {"loyalty": -6, "morale": -6},
+    "refused_no_reason": {"loyalty": -5},
+    "paid_less_than_slip": {"loyalty": -4},
+    "first_completed_quest": {"morale": 6, "once": true},
+    "paid": {"morale": 2},
+    "refused_with_reason": {"morale": -2}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "corvin_ashby": 4, "edda_quill": 3, "linna_kesh": 2, "tamsin_ferrow": 0, "hal_dray": 0, "bram_oxley": -1,
+    "dunmore_pike": -1, "maren_voss": -2, "ivo_kesh": -2, "hob_garrity": -3, "nessa_pryce": -4, "a04": -5
+  },
+  "relationships": {
+    "corvin_ashby": "He flatters her, and she knows it, and enjoys it anyway.",
+    "edda_quill": "A fellow reader. Edda actually listens, which Isaura finds suspicious and then delightful.",
+    "nessa_pryce": "Borrowed power, in Isaura's view, is no power at all. She has said so, at length.",
+    "a04": "Odo Pell is a Collegium man. She leaves any room he enters."
+  },
+  "preferences": {
+    "seeks": "Anything with the arcane tag, the stranger the better, and anything she might write up afterwards.",
+    "avoids": "Beasts, farms, and goats. She would rather not be wasted on goats.",
+    "dreads": "Nothing on a slip. She dreads being sent out alongside Odo Pell."
+  },
+  "dream": "To be acknowledged as a scholar, which is the one thing she is not.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 34 she asks for the file to say Wizard. What you write is your first decision about her, and she will remember it."},
+    {"id": "master_pell", "title": "Master Pell", "text": "The first time she sees Odo Pell in the hall, she asks to be kept apart from him. Whether you do is a scene."},
+    {"id": "collegium_letter", "title": "The letter to the Collegium", "when": {"completed_quests_at_least": 5}, "text": "When her file shows five completed quests, she writes to the Collegium asking to be readmitted. Their reply is short."},
+    {"id": "the_treatise", "title": "The treatise", "text": "Someone reads her notes and sees what she is: Edda, Linna, or you. Whether anyone tells her is a scene."},
+    {"id": "acknowledged", "title": "Acknowledged", "when": {"loyalty_at_least": 70}, "text": "With loyalty of 70 or more and a rank of B, she lets you change the file to Sorcerer. Below that, the same suggestion sends her to Saltmarch."}
+  ]
+}

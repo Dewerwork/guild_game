@@ -5,7 +5,9 @@ extends Control
 ## walls. Click someone to open their file. A party back from a quest waits up
 ## close at the counter, with a bubble holding its Debrief button. Clients walk
 ## in each morning and wait at the counter too, by the door; click one to see
-## them. Parties sent out, and clients dealt with, walk to the door.
+## them. Parties sent out, and clients dealt with, walk to the door. People
+## who want to sign up wait at the counter too, in the kit of the class they
+## claim; once signed, they walk on into the hall.
 ##
 ## The quest board hangs on the partition at the left; the main screen puts the
 ## board's notes into board_slot. Like every panel, this only reads sim.view().
@@ -14,6 +16,7 @@ signal debrief_requested(party_id: int)
 signal file_requested(adventurer_id: String)
 signal client_requested(quest_id: String)
 signal trader_requested(trader_id: String)
+signal applicant_requested(adventurer_id: String)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -65,6 +68,8 @@ var _waiting_cards: Dictionary = {}
 var _clients: Dictionary = {}
 ## Trader id -> the figure of a tradesperson waiting at the counter.
 var _traders: Dictionary = {}
+## Adventurer id -> the figure of an applicant, waiting at the counter.
+var _applicants: Dictionary = {}
 var _day: int = -1
 var _clock: float = 0.0
 
@@ -142,7 +147,7 @@ func _process(delta: float) -> void:
 
 
 func show_view(view: Dictionary) -> void:
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["month_over"]
+	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var first := _day < 0
 	var new_day := not first and int(view["day"]) != _day
 	_day = int(view["day"])
@@ -153,6 +158,7 @@ func show_view(view: Dictionary) -> void:
 	# adventurers who want a word at the counter; everyone else in the hall.
 	var waiting: Array = view["waiting_debrief"]
 	var desk: Array = view["desk"]
+	var applicants: Array = view["applicants"]
 	var traders: Array = view.get("traders", [])
 	var others: Array[String] = []
 	for trader: Dictionary in traders:
@@ -162,7 +168,7 @@ func show_view(view: Dictionary) -> void:
 		in_town[str(adventurer["id"])] = adventurer
 		if not str(adventurer.get("request_kind", "")).is_empty() and not adventurer["waiting_debrief"]:
 			others.append(str(adventurer["id"]))
-	var at_counter := _counter_places(waiting, desk, others)
+	var at_counter := _counter_places(waiting, desk, applicants, others)
 
 	# Anyone gone from town walks out of the door.
 	for id: String in _people.keys():
@@ -175,9 +181,18 @@ func show_view(view: Dictionary) -> void:
 		var adventurer: Dictionary = in_town[id]
 		var person: Person = _people.get(id)
 		var arriving := person == null
+		var signed_here := arriving and _applicants.has(id)
 		if arriving:
 			person = _make_person(adventurer)
 			_people[id] = person
+		if signed_here:
+			# Just signed: they step away from the counter and into the hall.
+			var old: Person = _applicants[id]
+			_applicants.erase(id)
+			person.place_at(old.feet, old.art_scale)
+			_front.add_child(person)
+			old.queue_free()
+			arriving = false
 		person.set_condition(str(adventurer["condition"]))
 		person.tooltip_text = _tooltip(adventurer)
 		person.show_tag = true
@@ -202,8 +217,9 @@ func show_view(view: Dictionary) -> void:
 			_walk(person, target, target_scale, layer)
 	_sort_back()
 
-	_show_clients(desk, at_counter, first, view["month_over"])
-	_show_traders(traders, at_counter, first, view["month_over"])
+	_show_clients(desk, at_counter, first, view["campaign_over"])
+	_show_applicants(applicants, at_counter, first, view["campaign_over"])
+	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 
 
@@ -224,6 +240,10 @@ func client_for(quest_id: String) -> Control:
 
 static func client_key(quest_id: String) -> String:
 	return "client_" + quest_id
+
+
+static func applicant_key(adventurer_id: String) -> String:
+	return "applicant_" + adventurer_id
 
 
 static func trader_key(trader_id: String) -> String:
@@ -259,8 +279,6 @@ func _tooltip(adventurer: Dictionary) -> String:
 	var lines := PackedStringArray([str(adventurer["name"]),
 		"%s  ·  %s" % [adventurer["class"], UiKit.rank_text(adventurer)],
 		str(adventurer["condition"])])
-	if adventurer.has("mood"):
-		lines.append("Spirits: %s" % adventurer["mood"])
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
 	elif adventurer.has("request"):
@@ -290,16 +308,20 @@ func _hall_feet(id: String) -> Vector2:
 
 ## Screen x of everyone at the counter. Returned parties stand together from
 ## the left; waiting clients line up from the right, by the door, the first to
-## arrive nearest it, and then everyone else waiting (keyed as given in
-## `others`). Clients are keyed by client_key(). When they cannot all fit,
-## everyone stands closer together.
-func _counter_places(waiting: Array, client_list: Array = [], others: Array = []) -> Dictionary:
+## arrive nearest it, with applicants queueing on after them, and then everyone
+## else waiting (keyed as given in `others`: tradespeople, and adventurers who
+## want a word). Clients are keyed by client_key(), applicants by
+## applicant_key(). When they cannot all fit, everyone stands closer together.
+func _counter_places(waiting: Array, clients: Array = [], applicants: Array = [], others: Array = []) -> Dictionary:
 	var out := {}
-	var clients: Array = []
-	for client: Dictionary in client_list:
-		clients.append(client_key(str(client["id"])))
-	clients.append_array(others)
-	if waiting.is_empty() and clients.is_empty():
+	var queue_keys: Array[String] = []
+	for client: Dictionary in clients:
+		queue_keys.append(client_key(str(client["id"])))
+	for applicant: Dictionary in applicants:
+		queue_keys.append(applicant_key(str(applicant["id"])))
+	for key: Variant in others:
+		queue_keys.append(str(key))
+	if waiting.is_empty() and queue_keys.is_empty():
 		return out
 	var member_gap := 84.0
 	var party_gap := 60.0
@@ -309,8 +331,8 @@ func _counter_places(waiting: Array, client_list: Array = [], others: Array = []
 	for party: Dictionary in waiting:
 		total += member_gap * ((party["member_ids"] as Array).size() - 1) + figure_width
 	total += party_gap * maxi(0, waiting.size() - 1)
-	if not clients.is_empty():
-		total += figure_width + client_gap * (clients.size() - 1)
+	if not queue_keys.is_empty():
+		total += figure_width + client_gap * (queue_keys.size() - 1)
 		if not waiting.is_empty():
 			total += party_gap
 	var room := COUNTER_RIGHT - COUNTER_LEFT
@@ -326,8 +348,8 @@ func _counter_places(waiting: Array, client_list: Array = [], others: Array = []
 		for i: int in range(ids.size()):
 			out[str(ids[i])] = roundf(x + figure_width / 2.0 + i * member_gap)
 		x += member_gap * (ids.size() - 1) + figure_width + party_gap
-	for i: int in range(clients.size()):
-		out[str(clients[i])] = roundf(COUNTER_RIGHT - figure_width / 2.0 - i * client_gap)
+	for i: int in range(queue_keys.size()):
+		out[queue_keys[i]] = roundf(COUNTER_RIGHT - figure_width / 2.0 - i * client_gap)
 	return out
 
 
@@ -444,7 +466,7 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 ## Each client waiting at the front desk stands at the counter as one of the
 ## townsfolk. New ones walk in from the door; ones whose quest is posted, or
 ## who are turned away or give up, walk back out.
-func _show_clients(desk: Array, at_counter: Dictionary, first: bool, month_over: bool) -> void:
+func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_over: bool) -> void:
 	var here := {}
 	for client: Dictionary in desk:
 		here[str(client["id"])] = client
@@ -460,8 +482,44 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, month_over:
 			person = _make_client(id)
 			_clients[id] = person
 		person.tooltip_text = _client_tooltip(client)
-		person.disabled = month_over
+		person.disabled = campaign_over
 		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
+		if arriving and first:
+			person.place_at(target, Person.NEAR)
+			_front.add_child(person)
+		elif arriving:
+			_walk_in(person, target, Person.NEAR, _front)
+		elif not person.is_bound_for(target, Person.NEAR):
+			_walk(person, target, Person.NEAR, _front)
+
+
+## Each applicant waiting to sign up stands at the counter in the kit of the
+## class they claim, with their name on a tag. Clicking them sees them.
+func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, campaign_over: bool) -> void:
+	var here := {}
+	for applicant: Dictionary in applicants:
+		here[str(applicant["id"])] = applicant
+	for id: String in _applicants.keys():
+		if not here.has(id):
+			_send_out(_applicants[id])
+			_applicants.erase(id)
+	for id: String in here:
+		var applicant: Dictionary = here[id]
+		var person: Person = _applicants.get(id)
+		var arriving := person == null
+		if arriving:
+			person = Person.new()
+			person.name = "Applicant_%s" % id
+			person.setup(applicant_key(id), str(applicant["looks_like"]), Figures.look_for(id), short_name(str(applicant["name"])))
+			person.pressed.connect(func() -> void: applicant_requested.emit(id))
+			_applicants[id] = person
+		var lines := PackedStringArray([str(applicant["name"]), "Wants to sign up"])
+		if applicant["seen"]:
+			lines.append(str(applicant["mood"]))
+		lines.append("Click to see them")
+		person.tooltip_text = "\n".join(lines)
+		person.disabled = campaign_over
+		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
 			person.place_at(target, Person.NEAR)
 			_front.add_child(person)
@@ -473,7 +531,7 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, month_over:
 
 ## Each visiting tradesperson stands at the counter as one of the townsfolk
 ## until they pack up. Clicking them opens a bill of sale.
-func _show_traders(traders: Array, at_counter: Dictionary, first: bool, month_over: bool) -> void:
+func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign_over: bool) -> void:
 	var here := {}
 	for trader: Dictionary in traders:
 		here[str(trader["id"])] = trader
@@ -493,7 +551,7 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, month_ov
 			person.pressed.connect(func() -> void: trader_requested.emit(id))
 			_traders[id] = person
 		person.tooltip_text = "%s\n%s  ·  %s\nClick to trade" % [trader["name"], str(trader["trade"]).capitalize(), trader["attitude"]]
-		person.disabled = month_over
+		person.disabled = campaign_over
 		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
 			person.place_at(target, Person.NEAR)
@@ -502,6 +560,11 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, month_ov
 			_walk_in(person, target, Person.NEAR, _front)
 		elif not person.is_bound_for(target, Person.NEAR):
 			_walk(person, target, Person.NEAR, _front)
+
+
+## The figure of an applicant waiting at the counter, or null.
+func applicant_for(adventurer_id: String) -> Control:
+	return _applicants.get(adventurer_id)
 
 
 func _make_client(quest_id: String) -> Person:

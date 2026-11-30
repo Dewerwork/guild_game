@@ -1,0 +1,138 @@
+{
+  "id": "corvin_ashby",
+  "name": "Corvin Ashby",
+  "people": "Human",
+  "age": 27,
+  "class_claimed": "Bard",
+  "class_best": "Bard",
+  "claimed_rank": "D",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 40,
+  "morale": 75,
+  "arrives_day": 3,
+  "about": {
+    "tagline": "A charming bard with a debt on his heels, who talks his way onto the roster and slowly finds someone he would rather impress than fool.",
+    "description": "Slim and dark-haired, in a good coat mended carefully in the places nobody looks. He carries a lute with a cracked back and smiles before he speaks. He remembers everyone's name. He always stands angled toward the door.",
+    "history": "The son of a tavern singer on the Saltmarch waterfront. He has sung for his supper from the coast to the hills, and done a little guild work at Saltmarch: carrying messages, and talking farmers out of feuds. Three years ago he borrowed from a Saltmarch moneylender, Mother Grell, and the debt has grown ever since.",
+    "motivation": "He owes Mother Grell 800 copper. Half of everything he earns goes to her. The other half goes on looking like a man who owes nobody anything.",
+    "personality": "Charming, quick, vain, and kinder than he lets anyone see. He talks easily and well, exaggerates by habit, and flatters without thinking. He is a coward in a stand-up fight and a hero in a negotiation."
+  },
+  "temperament": {"courage": 35, "honesty": 30, "ambition": 75, "discipline": 30, "empathy": 55, "sociability": 95},
+  "skills": {"negotiation": 2, "arcane": 1},
+  "talents": ["silver_tongue", "a_tune_for_the_road"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 25},
+    "dexterity": {"score": 13, "growth": 45},
+    "constitution": {"score": 10, "growth": 30},
+    "intelligence": {"score": 13, "growth": 40},
+    "wisdom": {"score": 10, "growth": 35},
+    "charisma": {"score": 17, "growth": 60}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 1, "locks_and_devices": 1, "survival": 0, "medicine": 0,
+    "perception": 2, "persuasion": 3, "stealth": 2, "lore": 2, "deception": 3
+  },
+  "milestones": {
+    "D": "Negotiation rises to 3. His claims at the desk begin to match the truth.",
+    "C": "Heavy combat rises to 1, and he stops dreading a stand-up fight. Other bards start writing songs about him."
+  },
+  "inventory": [
+    {"item": "Cracked lute", "type": "Instrument", "effect": "None", "value": 20},
+    {"item": "Good coat, carefully mended", "type": "Clothing", "effect": "None", "value": 25},
+    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3},
+    {"item": "Deck of marked cards", "type": "Tool", "effect": "None", "value": 3},
+    {"item": "Mother Grell's last letter", "type": "Keepsake", "effect": "He keeps it folded small and never rereads it", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 4}
+  ],
+  "greetings": [
+    "Clerk! The board looks thin, and you look tired. Let me cheer you both up.",
+    "Corvin Ashby, at your service, and in excellent voice today.",
+    "Morning. Anything with a bit of glory to it?"
+  ],
+  "goodbyes": [
+    "I'll be at the Lantern, if anyone wants a tune.",
+    "Don't give the good ones away without me.",
+    "Off to compose something. About myself, mostly."
+  ],
+  "hints": [
+    "I talked two baronies out of a border war once. Well, two villages. Over a goat. But it was a very important goat.",
+    "When the guide lost his nerve in the Gloamwood, I led the whole party out. I may have had a map. I may also have been following the river.",
+    "I once sang a troll to sleep. It had been drinking. So had I. Neither of us remembers much, but I'm still here."
+  ],
+  "voice": {
+    "keeping": ["Never better. Ask me again tomorrow and I'll be even better.", "In excellent voice, thank you."],
+    "keeping_low": ["Oh, fine. Fine. Don't mind me.", "Tired of this town, if I'm honest. Which I rarely am."],
+    "hurt": ["Not the face. Tell me it missed the face."],
+    "ask_work": ["Something with a bit of glory to it. And a party. I work best with an audience."],
+    "refused": ["Of course. Your loss, though, honestly."],
+    "success": ["Went like a song. Mostly my verse, if I'm honest."],
+    "failure": ["Nobody could have done better. Well. Nobody in that party."]
+  },
+  "sign_up": {
+    "patience": 7,
+    "pitch": [
+      "Corvin Ashby, bard, of Saltmarch and lately of every tavern worth singing in. Rank D, though I'm told I play like a C. You'll want me on your roster, I promise you."
+    ],
+    "experience": [
+      "Oh, plenty. Three years with the Saltmarch hall. I talked two baronies out of a border war, more or less, and led a party out of the Gloamwood when the guide lost his nerve."
+    ],
+    "motivation": [
+      "The money, honestly. And the stories. A bard needs something to sing about, and Saltmarch had run out of things."
+    ],
+    "limits": [
+      "Nothing at all. I'm game for anything."
+    ],
+    "react_class_same": ["Bard. Naturally."],
+    "react_class_other": ["That's an interesting choice. Wrong, but interesting."],
+    "react_rank_same": ["D. I knew you had an eye."],
+    "react_rank_above": ["Now that is a clerk who knows talent."],
+    "react_rank_below": ["You wound me. You'll see."],
+    "explained": ["No, no, I understand. You have to be careful. I'd do the same."],
+    "signed": ["Splendid. Drinks are on me, once I've been paid."],
+    "leave": ["I can see you're busy. I'll come back when you've more time for talent."],
+    "turned_away": ["Your loss, and I mean that kindly. Good day."]
+  },
+  "reactions": {
+    "sent_money_home_safely": {"loyalty": 8},
+    "rated_above_claim": {"loyalty": 6},
+    "rating_explained": {"loyalty": 2},
+    "paid_less_than_slip": {"loyalty": -6},
+    "rated_below_claim": {"loyalty": -6},
+    "paired_with:tamsin_ferrow": {"morale": 5},
+    "paid": {"morale": 4},
+    "refused_no_reason": {"morale": -5},
+    "dispatched_on_dread": {"morale": -8},
+    "found_dread": {"morale": -8},
+    "hurt": {"morale": -10}
+  },
+  "dreads": ["heavy_combat"],
+  "masks_morale": false,
+  "never_refuses": false,
+  "sends_home_percent": 50,
+  "fund": {"id": "the_debt", "label": "The debt to Mother Grell", "target": 800},
+  "chemistry": {
+    "tamsin_ferrow": 8, "maren_voss": 2, "hob_garrity": -1, "hal_dray": -3, "bram_oxley": 3, "edda_quill": 1,
+    "linna_kesh": -2, "ivo_kesh": 6, "nessa_pryce": 2, "dunmore_pike": -4, "isaura_vell": 4
+  },
+  "relationships": {
+    "tamsin_ferrow": "He flatters her toward quests above her rank, and is fonder of her than he lets on.",
+    "ivo_kesh": "A fellow joker. Together they are the loudest table in the hall.",
+    "isaura_vell": "He finds her lectures fascinating, which surprises them both.",
+    "dunmore_pike": "Dunmore has no time for him, and says so."
+  },
+  "preferences": {
+    "seeks": "Negotiation, escort, and anything with an audience and a good fee.",
+    "avoids": "Long trips through wild country, and anything that means sleeping in mud.",
+    "dreads": "Quests with the heavy combat tag. He loses 8 morale when given one, and says it is a cold."
+  },
+  "dream": "He wants to be the hero of a song, not the one singing it.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 3 he claims D with a smile. He is an E, and his answers sound better than his record."},
+    {"id": "the_collector", "title": "The collector", "text": "One of Mother Grell's men turns up in the hall asking for him. How the desk answers decides his loyalty."},
+    {"id": "flattery", "title": "Flattery", "text": "He talks Tamsin up toward harder work. If you listen, she gets hurt. If you don't, he sulks."},
+    {"id": "clear", "title": "Clear", "when": {"fund_at_least": 800}, "text": "When the debt reaches 800 copper he is free. With loyalty of 60 or more he stays. Below that he drifts back to the coast."},
+    {"id": "the_fight", "title": "The fight", "text": "One day a quest comes down to a stand-up fight with Tamsin in it. Whether he runs or stands is a scene."}
+  ]
+}

@@ -5,7 +5,7 @@ const H := preload("res://tests/helpers.gd")
 
 
 func _sim(quest_fields: Dictionary, adventurers: Array) -> Simulation:
-	return H.quiet_sim(quest_fields, adventurers)
+	return H.with_reactions(H.quiet_sim(quest_fields, adventurers))
 
 
 ## Queues the roll that gives a rescue party this margin.
@@ -118,8 +118,8 @@ func test_a_rescue_in_time_saves_those_who_would_have_died() -> void:
 	assert_eq((report["deaths"] as Array).size(), 0)
 	assert_eq((report["injuries"] as Array).size(), 2)
 	assert_string_contains(str(report["text"]), "If the rescue hadn't come")
-	# Disaster's own hit to loyalty is none, but rescued +15 and searched for +3.
-	assert_eq(sim.find_adventurer(doomed[0]).loyalty, loyalty + 18)
+	# Rescued +15 and searched for +3, less 3 for a comrade badly hurt.
+	assert_eq(sim.find_adventurer(doomed[0]).loyalty, loyalty + 15)
 
 
 func test_a_rescue_too_late_saves_nobody() -> void:

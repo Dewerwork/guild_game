@@ -20,6 +20,7 @@ const TrackingPanel := preload("res://ui/tracking_panel.gd")
 const DayLogPanel := preload("res://ui/day_log_panel.gd")
 const DispatchDialog := preload("res://ui/dispatch_dialog.gd")
 const InterviewDialog := preload("res://ui/interview_dialog.gd")
+const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
 const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
@@ -32,6 +33,9 @@ const StampMark := preload("res://ui/stamp_mark.gd")
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
 var start_seed: int = -1
+## Set before the node enters the tree to play with other data (tests do
+## this, for a one-month campaign). Otherwise the game's own files are loaded.
+var start_data: GameData = null
 ## How long a stamp mark shows before the screen moves on. Tests set 0.
 var stamp_seconds: float = 0.7
 var sim: Simulation
@@ -43,6 +47,7 @@ var board: BoardPanel
 var tracking: TrackingPanel
 var day_log: DayLogPanel
 var interview_dialog: InterviewDialog
+var sign_up_dialog: SignUpDialog
 var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
@@ -61,7 +66,7 @@ var _month_summary: Dictionary = {}
 func _ready() -> void:
 	theme = UiKit.make_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var data := GameData.load_default()
+	var data := start_data if start_data != null else GameData.load_default()
 	for problem: String in data.validate():
 		push_error(problem)
 	_build()
@@ -118,6 +123,7 @@ func _build() -> void:
 	hall.file_requested.connect(_on_open_file)
 	hall.client_requested.connect(_on_see_client)
 	hall.trader_requested.connect(_on_trade)
+	hall.applicant_requested.connect(_on_see_applicant)
 	add_child(hall)
 
 	board = BoardPanel.new()
@@ -147,6 +153,8 @@ func _build() -> void:
 	intake.refuse_request_requested.connect(_on_refuse_request)
 	intake.trade_requested.connect(_on_trade)
 	intake.send_away_requested.connect(_on_send_trader_away)
+	intake.see_applicant_requested.connect(_on_see_applicant)
+	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
 	papers.add_child(intake)
 
 	tracking = TrackingPanel.new()
@@ -173,6 +181,15 @@ func _build() -> void:
 	interview_dialog.closed.connect(refresh)
 	add_child(interview_dialog)
 
+	sign_up_dialog = SignUpDialog.new()
+	sign_up_dialog.choice_requested.connect(_on_choose)
+	sign_up_dialog.class_requested.connect(_on_sign_up_class)
+	sign_up_dialog.rating_requested.connect(_on_sign_up_rating)
+	sign_up_dialog.rank_test_requested.connect(_on_sign_up_rank_test)
+	sign_up_dialog.sign_requested.connect(_on_sign)
+	sign_up_dialog.closed.connect(refresh)
+	add_child(sign_up_dialog)
+
 	dispatch_dialog = DispatchDialog.new()
 	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
 	add_child(dispatch_dialog)
@@ -188,7 +205,8 @@ func _build() -> void:
 	file_dialog.file_closed.connect(_on_file_closed)
 	file_dialog.approve_requested.connect(_on_approve_request)
 	file_dialog.offer_requested.connect(_on_offer_work)
-	file_dialog.refuse_requested.connect(_on_refuse_request)
+	# Saying no face to face in their file gives them the reason.
+	file_dialog.refuse_requested.connect(func(adventurer_id: String) -> void: _on_refuse_request(adventurer_id, true))
 	add_child(file_dialog)
 
 	trade_dialog = TradeDialog.new()
@@ -257,6 +275,35 @@ func _on_post(quest_id: String) -> void:
 	_stamp_then(interview_dialog.form_panel, "POSTED", func() -> void:
 		interview_dialog.close()
 		_report(result))
+
+
+## Signs the applicant. They say their thanks, and the stamp lands on the
+## form before the dialog closes and they walk into the hall.
+func _on_sign(adventurer_id: String) -> void:
+	var result := sim.sign_up(adventurer_id)
+	if not result["ok"]:
+		sign_up_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	sign_up_dialog.show_view(result["conversation"], sim.view())
+	sign_up_dialog.set_stamping(true)
+	_stamp_then(sign_up_dialog.form_panel, "SIGNED", func() -> void:
+		sign_up_dialog.close()
+		_report(result))
+
+
+## A rank test at the desk, before signing. The stamp lands on the form,
+## which then shows the result.
+func _on_sign_up_rank_test(adventurer_id: String) -> void:
+	var result := sim.rank_test(adventurer_id)
+	if not result["ok"]:
+		sign_up_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	sign_up_dialog.set_stamping(true)
+	_stamp_then(sign_up_dialog.form_panel, "TESTED", func() -> void:
+		sign_up_dialog.set_stamping(false)
+		_after_sign_up(Simulation.sign_up_key(adventurer_id), result))
 
 
 func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> void:
@@ -395,6 +442,41 @@ func _on_see_client(quest_id: String) -> void:
 	refresh()
 
 
+## Calls an applicant up to the desk, or goes back to one already seen.
+func _on_see_applicant(adventurer_id: String) -> void:
+	var result := sim.see_applicant(adventurer_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	var looks_like := "Fighter"
+	for applicant: Dictionary in sim.view()["applicants"]:
+		if applicant["id"] == adventurer_id:
+			looks_like = str(applicant["looks_like"])
+	sign_up_dialog.open_for(result["conversation"], sim.view(), looks_like)
+	refresh()
+
+
+func _on_turn_away_applicant(adventurer_id: String) -> void:
+	_report(sim.turn_away_applicant(adventurer_id))
+
+
+func _on_sign_up_class(adventurer_id: String, cls: String) -> void:
+	_after_sign_up(Simulation.sign_up_key(adventurer_id), sim.set_sign_up(adventurer_id, "class", cls))
+
+
+func _on_sign_up_rating(adventurer_id: String, rating: String) -> void:
+	_after_sign_up(Simulation.sign_up_key(adventurer_id), sim.set_sign_up(adventurer_id, "rating", rating))
+
+
+## Shows the sign-up as it now stands, and the screen behind it.
+func _after_sign_up(key: String, result: Dictionary) -> void:
+	var shown := sim.conversation_view(key)
+	if sign_up_dialog.visible and not shown.is_empty():
+		sign_up_dialog.show_view(shown, sim.view())
+		sign_up_dialog.show_error("" if result["ok"] else str(result["error"]))
+	refresh()
+
+
 func _on_form_rating(quest_id: String, rating: String) -> void:
 	_after_interview(Simulation.intake_key(quest_id), sim.set_form(quest_id, "rating", rating))
 
@@ -440,11 +522,12 @@ func _on_offer_work(adventurer_id: String, quest_id: String) -> void:
 	file_dialog.show_answer(str(result["line"]))
 
 
-## Says no to whatever they came to the counter for, or lets them go.
-func _on_refuse_request(adventurer_id: String) -> void:
+## Says no to whatever they came to the counter for, or lets them go. From
+## the tray it is a plain no; from their file, you tell them why.
+func _on_refuse_request(adventurer_id: String, with_reason: bool = false) -> void:
 	if file_dialog.visible:
 		_keep_notes(adventurer_id, file_dialog.notes_text())
-	var result := sim.refuse_request(adventurer_id)
+	var result := sim.refuse_request(adventurer_id, with_reason)
 	if not result["ok"]:
 		if file_dialog.visible:
 			file_dialog.show_error(str(result["error"]))
@@ -530,6 +613,8 @@ func _on_choose(key: String, choice_id: String) -> void:
 		file_dialog.show_chat(shown)
 		if not result["ok"]:
 			file_dialog.show_error(str(result["error"]))
+	elif key.begins_with("sign_up:"):
+		_after_sign_up(key, result)
 	else:
 		_after_interview(key, result)
 
@@ -548,9 +633,10 @@ func _on_end_day() -> void:
 	_report(sim.end_day())
 
 
+## Shows the campaign summary again, or the last month's for a one-month campaign.
 func _on_month_summary() -> void:
 	if not _month_summary.is_empty() and not notice_dialog.visible:
-		notice_dialog.show_notice({"type": "month_summary", "summary": _month_summary})
+		notice_dialog.show_notice(_month_summary)
 
 
 ## Redraws, shows the reason in the top bar if the action was refused, and
@@ -558,8 +644,8 @@ func _on_month_summary() -> void:
 func _report(result: Dictionary) -> void:
 	refresh()
 	top_bar.show_message("" if result["ok"] else str(result["error"]))
-	if sim.month_over:
-		top_bar.show_message("The month is over.")
+	if sim.campaign_over:
+		top_bar.show_message("The campaign is over.")
 	_notices.append_array(sim.take_notices())
 	_show_next_notice()
 
@@ -568,6 +654,6 @@ func _show_next_notice() -> void:
 	if notice_dialog.visible or _notices.is_empty():
 		return
 	var notice: Dictionary = _notices.pop_front()
-	if notice["type"] == "month_summary":
-		_month_summary = notice["summary"]
+	if notice["type"] == "month_summary" or notice["type"] == "campaign_summary":
+		_month_summary = notice
 	notice_dialog.show_notice(notice)

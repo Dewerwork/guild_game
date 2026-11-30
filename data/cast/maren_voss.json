@@ -1,0 +1,134 @@
+{
+  "id": "maren_voss",
+  "name": "Maren Voss",
+  "people": "Human",
+  "age": 34,
+  "class_claimed": "Paladin",
+  "class_best": "Paladin",
+  "claimed_rank": "B",
+  "true_rank": "B",
+  "potential": "A",
+  "growth": "steady",
+  "loyalty": 45,
+  "morale": 65,
+  "arrives_day": 30,
+  "about": {
+    "tagline": "A famous paladin who walks in from Saltmarch expecting to be known, and slowly realises she would rather be useful than admired.",
+    "description": "Tall and square-jawed, with grey creeping early into her cropped hair. Her mail is good and well kept, and her shield is scarred from rim to boss. She stands at the counter as if she has been kept waiting. She carries her left arm a little stiffly, and she notices when anyone looks at it.",
+    "history": "Eleven years at the Saltmarch hall on the coast. She held the causeway at Gull Point against the barrow-dead, and a travelling singer made a song of it that she hates. This winter she left Saltmarch after a falling-out with its guildmaster, and she will not say what it was about.",
+    "motivation": "She wants work that matters, under a desk that does not treat her as a banner to wave. She also wants to prove that leaving Saltmarch was right.",
+    "personality": "Brave, proud, exacting, and fair. She speaks briskly, expects to be listened to, and gives credit where it is earned. She is gentler than she looks with anyone who is trying hard, and has no patience at all with anyone who is not."
+  },
+  "temperament": {"courage": 85, "honesty": 80, "ambition": 70, "discipline": 75, "empathy": 60, "sociability": 55},
+  "skills": {"undead": 3, "heavy_combat": 2, "negotiation": 1},
+  "talents": ["mentor", "hold_the_line"],
+  "attributes": {
+    "strength": {"score": 15, "growth": 40},
+    "dexterity": {"score": 12, "growth": 30},
+    "constitution": {"score": 15, "growth": 35},
+    "intelligence": {"score": 12, "growth": 30},
+    "wisdom": {"score": 14, "growth": 45},
+    "charisma": {"score": 15, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 2,
+    "perception": 3, "persuasion": 3, "stealth": 0, "lore": 3, "deception": 0
+  },
+  "milestones": {
+    "A": "Heavy combat rises to 3. Other halls start writing to ask for her, and Saltmarch asks her back."
+  },
+  "inventory": [
+    {"item": "Mail hauberk, well kept", "type": "Armour, good", "effect": "None", "value": 120},
+    {"item": "Scarred kite shield", "type": "Shield", "effect": "Two names are cut into the inside of the strap", "value": 40},
+    {"item": "Longsword of the Dawn", "type": "Weapon, fine", "effect": "None", "value": 90},
+    {"item": "Holy symbol of the Dawn", "type": "Focus", "effect": "None", "value": 10},
+    {"item": "A copy of the song, torn in half", "type": "Keepsake", "effect": "She means to burn it and never does", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 85}
+  ],
+  "greetings": [
+    "Clerk. What have you got that's worth my time?",
+    "Morning. Anything on the board with teeth?",
+    "Maren Voss. Still here, before you ask."
+  ],
+  "goodbyes": [
+    "I'll be at the drill yard.",
+    "Send for me when it's something real.",
+    "Count them out and count them back. Remember that."
+  ],
+  "hints": [
+    "The barrow-dead at Gull Point came up on the spring tide. We held the causeway till dawn. The song says five of us walked off it. Three did.",
+    "There was a lich's tower at Fennick. Everyone thinks the hard part is the lich. It's the stairs. Two hundred of them, and something waiting on every landing.",
+    "In my first year I lost my nerve in a crypt and ran. A cleric twice my age stood her ground and got us all out. I have not run since."
+  ],
+  "voice": {
+    "keeping": ["Well enough. Bored of waiting.", "Fit. The arm's fine. Why do you ask?"],
+    "keeping_low": ["I've been better. Leave it there.", "Some days I wonder what I left the coast for."],
+    "hurt": ["It's the old arm. It'll hold."],
+    "ask_work": ["Give me something hard. I didn't walk from the coast to chase goats."],
+    "refused": ["Then tell me why. I can take a reason."],
+    "success": ["Clean work. Everyone came home. That's the only part that matters."],
+    "failure": ["I misjudged it. Write that down, not their names."]
+  },
+  "sign_up": {
+    "patience": 4,
+    "pitch": [
+      "Maren Voss. Paladin of the Dawn, rank B, from the Saltmarch hall. You'll have heard of me. I'd like to be signed today, if it's all the same to you."
+    ],
+    "experience": [
+      "Eleven years at Saltmarch. Barrows, crypts, and a lich's tower at Fennick that the song gets wrong. I held the causeway at Gull Point. I expect you know that part."
+    ],
+    "motivation": [
+      "I left Saltmarch. I won't say why. I want work that matters, and a desk that doesn't treat me as a banner."
+    ],
+    "limits": [
+      "I won't leave anyone behind on a job. If that's what you want, find someone else."
+    ],
+    "react_class_same": ["Paladin. Good."],
+    "react_class_other": ["I took my vows at eighteen. Write Paladin, or tell me why not."],
+    "react_rank_same": ["B. As it should be."],
+    "react_rank_above": ["Higher than B? Not yet. But I won't argue with you."],
+    "react_rank_below": ["Below B? Then you had better have a reason."],
+    "explained": ["Fair. You haven't seen me work. You will."],
+    "signed": ["Good. Where's the drill yard?"],
+    "leave": ["I didn't walk from the coast to stand at a counter. Good day."],
+    "turned_away": ["Then Thornwick is the poorer for it. Good day."]
+  },
+  "reactions": {
+    "rated_below_claim": {"loyalty": -10, "morale": -5},
+    "rating_explained": {"loyalty": 5},
+    "refused_with_reason": {"loyalty": 5},
+    "refused_no_reason": {"loyalty": -8},
+    "party_member_badly_hurt": {"loyalty": -8},
+    "filed_other_class": {"morale": -10},
+    "paired_with:tamsin_ferrow": {"morale": 3},
+    "paid": {"morale": 3},
+    "party_member_hurt": {"morale": -8},
+    "paid_less_than_slip": {"morale": -5}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "tamsin_ferrow": 6, "hob_garrity": 5, "corvin_ashby": -3, "hal_dray": 2, "bram_oxley": 4, "edda_quill": 3,
+    "linna_kesh": 4, "ivo_kesh": -2, "nessa_pryce": -4, "dunmore_pike": 6, "isaura_vell": -2
+  },
+  "relationships": {
+    "tamsin_ferrow": "Tamsin idolises her. Maren finds her a keen pupil and, to her own surprise, enjoys teaching her.",
+    "dunmore_pike": "A steady soldier who follows a plan. She trusts him at her shoulder.",
+    "hob_garrity": "An old sergeant who has seen more than she has. She listens to him.",
+    "nessa_pryce": "A paladin of the Dawn and a warlock do not mix easily. She is wary until Nessa proves herself."
+  },
+  "preferences": {
+    "seeks": "Undead work, hard fights, and anything other halls have given up on.",
+    "avoids": "Errands below her rank. She will go, but she makes it known.",
+    "dreads": "Nothing. She has faced the worst already."
+  },
+  "dream": "She does not want to be a legend. She wants to train someone worth training, and she is too proud to say so.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 30 she walks in expecting to be known. Keep her waiting, or rate her low, and she may walk out."},
+    {"id": "the_song", "title": "The song", "text": "The first time someone sings it in the hall, she leaves. How the desk handles it decides how she sees you."},
+    {"id": "the_pupil", "title": "The pupil", "text": "Questing with Tamsin, she starts to teach. She is the one who tells Tamsin that her grandfather's sword is failing her."},
+    {"id": "the_letter", "title": "The letter from Saltmarch", "text": "The Saltmarch guildmaster writes to ask her back. She asks the desk what it thinks."},
+    {"id": "the_arm", "title": "The arm", "text": "Her old wound gives way in a bad fight. Whether she admits it, and rests, is a scene."}
+  ]
+}

@@ -22,8 +22,11 @@ const RESULT_LINES := {
 
 
 ## outcome: {"result": one of RESULT_LINES' keys, "payment": int, "guild_fee": int,
-## "commission": int, "injuries": [{"name", "condition"}], "deaths": [names]}.
-static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameData) -> Dictionary:
+## "commission": int, "share": int, "injuries": [{"name", "condition"}], "deaths": [names]}.
+## voices: [{"name", "text"}], one line each from members with something of
+## their own to say.
+static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameData,
+		voices: Array[Dictionary] = []) -> Dictionary:
 	var tier_id := str(party.tier["id"])
 	var lines: Array[String] = []
 	lines.append(str(OPENINGS.get(tier_id, "")))
@@ -71,10 +74,16 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 	if not rescued.is_empty():
 		lines.append("If the rescue hadn't come, %s would be dead." % _join_names(rescued))
 
+	var share := int(outcome.get("share", 0))
+	if share > 0:
+		lines.append("That comes to %d copper each for us." % share)
+
 	var loot_names := loot_words(party.loot, data)
 	if not loot_names.is_empty():
 		lines.append("We brought back %s. The guild can have the lot for %d copper, today." % [
 			_join_names(loot_names), party.loot_price])
+	for voice: Dictionary in voices:
+		lines.append("%s: “%s”" % [voice["name"], voice["text"]])
 
 	var result := str(outcome["result"])
 	var result_line := str(RESULT_LINES.get(result, ""))
@@ -101,6 +110,8 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"kind": Party.KIND_QUEST,
 		"loot": loot_names,
 		"loot_price": party.loot_price,
+		"share": share,
+		"voices": voices.duplicate(true),
 	}
 
 

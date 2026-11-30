@@ -1,7 +1,7 @@
 extends "res://ui/modal.gd"
-## One-off notices: the weekly summary, the monthly summary, a party coming
-## back after being marked dead, and an adventurer quitting or leaving the
-## guild. The main screen shows them one at a time.
+## One-off notices: the weekly, monthly and campaign summaries, a party
+## coming back after being marked dead, and an adventurer quitting or leaving
+## the guild. The main screen shows them one at a time.
 
 signal closed
 
@@ -17,6 +17,8 @@ func show_notice(notice: Dictionary) -> void:
 			_week(notice["summary"])
 		"month_summary":
 			_month(notice["summary"])
+		"campaign_summary":
+			_campaign(notice["summary"])
 		"back_from_dead":
 			_back_from_dead(notice)
 		"departure":
@@ -31,7 +33,7 @@ func show_notice(notice: Dictionary) -> void:
 
 
 func _week(week: Dictionary) -> void:
-	add_heading("Week %d summary" % week["week"])
+	add_heading("Month %d, week %d summary" % [week["month"], week["week_of_month"]])
 	var met: bool = week["quota_met"]
 	body.add_child(UiKit.label("Quests completed: %d of %d. %s" % [
 		week["completed"], week["quota"], "Quota met." if met else "Quota missed."],
@@ -44,6 +46,8 @@ func _week(week: Dictionary) -> void:
 		["Failed", week["failed"]],
 		["Expired", week["expired"]],
 		["Walked out", week["walked_out"]],
+		["Signed up", week["signed"]],
+		["Applicants lost", week["applicants_lost"]],
 		["Injuries", week["injuries"]],
 		["Deaths", week["deaths"]],
 		["Complaints", week["complaints"]],
@@ -60,7 +64,7 @@ func _week(week: Dictionary) -> void:
 
 
 func _month(month: Dictionary) -> void:
-	add_heading("Month summary")
+	add_heading("Month %d summary" % month["month"])
 	var weeks: Array = month["weeks"]
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], weeks.size()],
 		UiKit.INK, UiKit.TITLE_SIZE))
@@ -75,7 +79,7 @@ func _month(month: Dictionary) -> void:
 	for header: String in headers:
 		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for week: Dictionary in weeks:
-		var label := "Week %d" % week["week"]
+		var label := "Week %d" % week["week_of_month"]
 		table.add_child(UiKit.label(label, UiKit.INK if week["quota_met"] else UiKit.INK_WARN))
 		for key: String in keys:
 			table.add_child(UiKit.label(str(week.get(key, 0))))
@@ -95,6 +99,31 @@ func _month(month: Dictionary) -> void:
 				accuracy["rated"], accuracy["exact"], accuracy["percent_exact"], accuracy["within_one"]]))
 	body.add_child(UiKit.label("At month end the desk budget is %d copper and your purse holds %d copper." % [
 		month["desk_budget"], month["purse"]], UiKit.INK_FAINT))
+
+
+func _campaign(campaign: Dictionary) -> void:
+	add_heading("Campaign summary")
+	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [campaign["weeks_quota_met"], campaign["weeks"]],
+		UiKit.INK, UiKit.TITLE_SIZE))
+	var headers := ["", "Completed", "Failed", "Expired", "Walked out", "Signed up", "Injuries", "Deaths", "Earned"]
+	var keys := ["completed", "failed", "expired", "walked_out", "signed", "injuries", "deaths", "desk_earnings"]
+	var table := GridContainer.new()
+	table.columns = headers.size()
+	table.add_theme_constant_override("h_separation", 18)
+	table.add_theme_constant_override("v_separation", 4)
+	for header: String in headers:
+		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	for month: Dictionary in campaign["months"]:
+		table.add_child(UiKit.label("Month %d" % month["month"]))
+		for key: String in keys:
+			table.add_child(UiKit.label(str(month["totals"][key])))
+	var totals: Dictionary = campaign["totals"]
+	table.add_child(UiKit.title("Total"))
+	for key: String in keys:
+		table.add_child(UiKit.title(str(totals[key])))
+	body.add_child(table)
+	body.add_child(UiKit.label("At the end the desk budget is %d copper and your purse holds %d copper." % [
+		campaign["desk_budget"], campaign["purse"]], UiKit.INK_FAINT))
 
 
 func _back_from_dead(notice: Dictionary) -> void:

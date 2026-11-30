@@ -6,7 +6,7 @@ const H := preload("res://tests/helpers.gd")
 
 func _sim(adventurers: Array = [], overrides: Dictionary = {}) -> Simulation:
 	var who := adventurers if not adventurers.is_empty() else [H.adventurer("a1", "Cleric", "D")]
-	return H.quiet_sim({}, who, overrides)
+	return H.with_reactions(H.quiet_sim({}, who, overrides))
 
 
 func _ask(sim: Simulation, adventurer_id: String, kind: String, extra: Dictionary = {}) -> Adventurer:
@@ -16,19 +16,13 @@ func _ask(sim: Simulation, adventurer_id: String, kind: String, extra: Dictionar
 	return adventurer
 
 
-func test_adventurers_start_with_their_spirits_and_show_a_mood_word() -> void:
+func test_spirits_never_reach_the_screen() -> void:
 	var sim := Simulation.new(H.content_data(H.QUIET), 1)
-	var moods := {}
 	for adventurer: Dictionary in sim.view()["hall"]:
-		moods[adventurer["name"]] = adventurer["mood"]
-		assert_false(adventurer.has("morale"), "no number on screen")
-	assert_eq(moods["Tamsin Reed"], "Eager")
-	assert_eq(moods["Wren"], "Content")
+		for key: String in ["morale", "loyalty", "mood"]:
+			assert_false(adventurer.has(key), "%s is not on screen" % key)
 	assert_eq(sim.find_adventurer("a03").morale, 78)
 	assert_eq(sim.find_adventurer("a03").loyalty, 45)
-	var fresh := sim.find_adventurer("a01")
-	fresh.morale = 20
-	assert_eq(fresh.mood_name(sim.tuning), "Low")
 
 
 func test_requests_come_from_their_own_generator() -> void:
@@ -71,9 +65,11 @@ func test_offered_work_is_judged_against_the_rank_they_claim() -> void:
 	assert_eq(PackedStringArray(answers), PackedStringArray(["beneath", "accept", "accept", "accept", "beyond"]))
 	adventurer.morale = 80
 	quest.player_rating = 5
-	assert_eq(Spirits.answer_offer(adventurer, quest, tuning), "accept", "eager ones reach two ranks up")
+	assert_eq(Spirits.answer_offer(adventurer, quest, tuning), "accept", "in high spirits they reach two ranks up")
 	quest.player_rating = 6
 	assert_eq(Spirits.answer_offer(adventurer, quest, tuning), "beyond")
+	adventurer.sheet = {"never_refuses": true}
+	assert_eq(Spirits.answer_offer(adventurer, quest, tuning), "accept", "some never say no")
 
 
 func test_someone_who_claims_too_much_takes_slips_that_are_too_hard() -> void:
@@ -86,22 +82,31 @@ func test_someone_who_claims_too_much_takes_slips_that_are_too_hard() -> void:
 	assert_eq(Spirits.pick_slip(sim.find_adventurer("a1"), sim.board, sim.quests, data, rng), "hard")
 
 
-func test_refusing_work_stings_less_the_more_they_trust_the_guild() -> void:
-	var tuning := H.brief_tuning()
-	var adventurer := Adventurer.new()
-	for pair: Array in [[0, -12], [50, -4], [100, 4]]:
-		adventurer.loyalty = pair[0]
-		assert_eq(Spirits.refusal_morale(adventurer, tuning), pair[1], "at loyalty %d" % pair[0])
-
-	var sim := _sim()
+func test_a_plain_no_stings_more_than_a_no_with_a_reason() -> void:
+	var sim := _sim([H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Cleric", "D")])
 	H.post(sim, "q1", "D")
 	_ask(sim, "a1", "slip", {"quest_id": "q1"})
-	var result := sim.refuse_request("a1")
-	assert_true(result["ok"])
-	assert_eq(sim.find_adventurer("a1").morale, 56)
-	assert_eq(sim.find_adventurer("a1").loyalty, 48)
+	_ask(sim, "a2", "slip", {"quest_id": "q1"})
+	var plain := sim.refuse_request("a1")
+	assert_true(plain["ok"])
+	assert_eq(sim.find_adventurer("a1").morale, 55, "refused_no_reason, as adventurers.json has it")
+	assert_eq(sim.find_adventurer("a1").loyalty, 57)
+	assert_true(sim.refuse_request("a2", true)["ok"])
+	assert_eq(sim.find_adventurer("a2").morale, 59, "refused_with_reason")
+	assert_eq(sim.find_adventurer("a2").loyalty, 60)
 	assert_false(sim.find_adventurer("a1").has_request())
 	assert_eq(sim.calendar.slots_left, 7, "only the post was stamped")
+
+
+func test_someone_whose_sheet_says_so_takes_a_reason_as_care() -> void:
+	var kind := H.adventurer("a1", "Cleric", "D", {"reactions": {"refused_with_reason": {"loyalty": 5, "morale": 3}}})
+	var sim := _sim([kind])
+	H.post(sim, "q1", "D")
+	_ask(sim, "a1", "slip", {"quest_id": "q1"})
+	var result := sim.refuse_request("a1", true)
+	assert_eq(sim.find_adventurer("a1").morale, 63)
+	assert_eq(sim.find_adventurer("a1").loyalty, 65)
+	assert_true(sim.data.request_line_list("answers", "refused_kind").has(result["line"]), "and says so")
 
 
 func test_a_slip_request_lapses_when_its_quest_leaves_the_board() -> void:
@@ -120,8 +125,8 @@ func test_an_unanswered_request_costs_morale_and_loyalty_at_night() -> void:
 	_ask(sim, "a1", "work", {"tag": "undead"})
 	sim.end_day()
 	var adventurer := sim.find_adventurer("a1")
-	assert_eq(adventurer.morale, 56)
-	assert_eq(adventurer.loyalty, 47)
+	assert_eq(adventurer.morale, 57, "less 4 at night, and a point back toward their usual by morning")
+	assert_eq(adventurer.loyalty, 57)
 	assert_false(adventurer.has_request())
 	assert_string_contains(" ".join(PackedStringArray(sim.day_log)), "nobody answered them")
 
@@ -188,8 +193,8 @@ func test_talking_someone_round_works_once_a_month() -> void:
 	sim.end_day()
 	sim.talk("a1")
 	assert_true(sim.choose(key, "persuade")["ok"])
-	assert_eq(adventurer.morale, 25)
-	assert_eq(adventurer.loyalty, 60)
+	assert_eq(adventurer.morale, 26, "11 by the morning they gave notice, then 15 more")
+	assert_eq(adventurer.loyalty, 70)
 	assert_false(adventurer.has_request(), "they stay")
 	sim.end_day()
 	assert_true(adventurer.on_roster)
@@ -199,7 +204,7 @@ func test_talking_someone_round_works_once_a_month() -> void:
 	assert_eq(adventurer.request_kind(), "leaving")
 	sim.talk("a1")
 	assert_true(sim.choose(key, "persuade")["ok"], "you can still ask")
-	assert_eq(adventurer.morale, 5, "but it only works once a month")
+	assert_eq(adventurer.morale, 6, "but it only works once a month")
 	sim.end_day()
 	assert_eq(adventurer.departed, "quit")
 
@@ -213,44 +218,6 @@ func test_letting_someone_go_is_at_once() -> void:
 	assert_false(str(result["line"]).is_empty())
 	assert_eq(sim.find_adventurer("a1").departed, "quit")
 	assert_eq(sim.view()["hall"].size(), 0)
-
-
-func test_a_quest_moves_morale_and_loyalty_by_how_it_went() -> void:
-	var sim := _sim()
-	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
-	H.end_days_until(sim, sim.find_party(party_id).return_day)
-	sim.debrief(party_id)
-	assert_eq(sim.find_adventurer("a1").morale, 65, "a clean success")
-	assert_eq(sim.find_adventurer("a1").loyalty, 52, "a completed quest")
-
-	var bored := _sim([H.adventurer("a1", "Cleric", "B")])
-	var bored_id := H.post_and_dispatch(bored, ["a1"], 20)
-	H.end_days_until(bored, bored.find_party(bored_id).return_day)
-	bored.debrief(bored_id)
-	assert_eq(bored.find_adventurer("a1").morale, 60, "a B-rank on a D-rank job finds it beneath them")
-
-
-func test_losing_a_comrade_hits_morale_and_loyalty() -> void:
-	var sim := _sim([H.adventurer("a1", "Rogue", "F"), H.adventurer("a2", "Wizard", "F")])
-	var party_id := H.post_and_dispatch(sim, ["a1", "a2"], -50)
-	var party := sim.find_party(party_id)
-	var survivor := sim.find_adventurer(party.survivor_ids()[0])
-	H.end_days_until(sim, party.return_day)
-	sim.debrief(party_id)
-	# Disaster -15, badly hurt -5, a comrade died -10.
-	assert_eq(survivor.morale, 30)
-	assert_eq(survivor.loyalty, 45)
-
-
-func test_morale_moves_the_fit() -> void:
-	var data := H.custom_data([H.quest("q1")], [])
-	var quest := {"true_rank": 3, "party_size": 1, "visible_tags": ["undead"], "hidden_hazards": []}
-	var low := Fit.breakdown([{"class": "Cleric", "rank": 3, "morale": 20}] as Array[Dictionary], quest, data)
-	var high := Fit.breakdown([{"class": "Cleric", "rank": 3, "morale": 80}] as Array[Dictionary], quest, data)
-	var mixed := Fit.breakdown([{"class": "Cleric", "rank": 3, "morale": 20}, {"class": "Cleric", "rank": 3, "morale": 80}] as Array[Dictionary], quest, data)
-	assert_eq(low["spirits"], -5.0)
-	assert_eq(high["spirits"], 3.0)
-	assert_eq(mixed["spirits"], -1.0, "the party's mean")
 
 
 func test_idle_adventurers_grow_restless() -> void:
@@ -268,8 +235,8 @@ func test_someone_walking_back_after_being_marked_dead_costs_everyone_loyalty() 
 	sim.mark_missing(party_id)
 	sim.mark_dead(party_id)
 	H.end_days_until(sim, party.return_day)
-	assert_eq(sim.find_adventurer("a3").loyalty, 45)
-	assert_eq(sim.find_adventurer(party.survivor_ids()[0]).loyalty, 35)
+	assert_eq(sim.find_adventurer("a3").loyalty, 55)
+	assert_eq(sim.find_adventurer(party.survivor_ids()[0]).loyalty, 45, "everyone's 5, and 10 more for those who came back")
 
 
 func test_the_chat_lets_slip_how_they_feel_about_the_guild() -> void:

@@ -237,14 +237,19 @@ func test_letting_someone_go_closes_their_file_and_brings_a_notice() -> void:
 	assert_false(main.sim.find_adventurer("a1").on_roster)
 
 
-func test_the_file_and_the_hall_show_spirits_in_words() -> void:
+func test_spirits_show_only_in_what_they_say() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")]))
+	main.sim.data.default_voice = GameData.read_json("res://data/adventurers.json")["default_voice"]
 	main.sim.find_adventurer("a1").morale = 20
 	main.refresh()
-	assert_string_contains(main.hall.person_for("a1").tooltip_text, "Spirits: Low")
+	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
 	_press("File_a1")
-	assert_string_contains(_texts(main.file_dialog), "Spirits: Low")
-	assert_false(_texts(main.file_dialog).contains("20"), "never the number")
+	assert_false(_texts(main.file_dialog).contains("Spirits"), "nor does the file")
+	_press("Talk", main.file_dialog)
+	_press("Choice_how_are_you", main.file_dialog)
+	var low: Array = main.sim.data.default_voice["keeping_low"]
+	var said: Array = main.sim.conversation_view(Simulation.chat_key("a1"))["transcript"]
+	assert_true(low.has(said[said.size() - 1]["text"]), "asking how they are keeping is how you find out")
 
 
 # --- Going after a party -----------------------------------------------------------

@@ -28,7 +28,7 @@ func open_for(trader: Dictionary, view: Dictionary) -> void:
 	_buys.clear()
 	_sells.clear()
 	_budget = int(view["desk_budget"])
-	_can_stamp = int(view["slots_left"]) > 0 and not view["month_over"]
+	_can_stamp = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	add_heading("Bill of sale")
 
 	var top := UiKit.hbox(14)

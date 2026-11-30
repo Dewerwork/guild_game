@@ -21,26 +21,8 @@
       "say": [{"speaker": "adventurer", "one_of": [
         {"when": [{"condition": "badly_hurt"}], "text": "@badly_hurt_lines"},
         {"when": [{"condition": "hurt"}], "text": "@hurt_lines"},
-        {"when": [{"mood": "eager"}], "text": [
-          "Never better. Point me at something.",
-          "Fit, keen, and bored stiff. Give me a job.",
-          "I feel like I could take on the whole board."
-        ]},
-        {"when": [{"mood": "content"}], "text": [
-          "Fit as a fiddle. Ready when you are.",
-          "Never better. Bored, mostly.",
-          "Well enough. Better with a job to do."
-        ]},
-        {"when": [{"mood": "restless"}], "text": [
-          "Fine. Bit fed up, if I'm honest.",
-          "I'm alright. I've been better.",
-          "Well enough. Could do with a win."
-        ]},
-        {"text": [
-          "Honestly? Not great.",
-          "I don't sleep much any more.",
-          "Ask me tomorrow."
-        ]}
+        {"when": [{"morale_band": "low"}], "text": "@keeping_low_lines"},
+        {"text": "@keeping_lines"}
       ]}]
     },
     "guild": {
@@ -64,7 +46,7 @@
     },
     "heard": {
       "say": [{"speaker": "adventurer", "one_of": [
-        {"when": [{"mood": "low"}], "text": [
+        {"when": [{"morale_band": "low"}], "text": [
           "I keep seeing the last job when I close my eyes. I don't know if I'm any good at this.",
           "Everyone else seems to know what they're doing. I just feel lucky to come back.",
           "My family think I'm a hero. I think I'm a fool with a sword."
