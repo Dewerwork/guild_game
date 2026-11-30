@@ -11,7 +11,9 @@ extends Control
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const TopBar := preload("res://ui/top_bar.gd")
-const HallPanel := preload("res://ui/hall_panel.gd")
+const HallScene := preload("res://ui/hall_scene.gd")
+const HallArt := preload("res://ui/art/hall_art.gd")
+const Pixel := preload("res://ui/art/pixel.gd")
 const IntakePanel := preload("res://ui/intake_panel.gd")
 const BoardPanel := preload("res://ui/board_panel.gd")
 const TrackingPanel := preload("res://ui/tracking_panel.gd")
@@ -31,7 +33,7 @@ var stamp_seconds: float = 0.7
 var sim: Simulation
 
 var top_bar: TopBar
-var hall: HallPanel
+var hall: HallScene
 var intake: IntakePanel
 var board: BoardPanel
 var tracking: TrackingPanel
@@ -77,64 +79,72 @@ func _pick_seed() -> int:
 	return randi() % 1000000
 
 
+## The screen, top to bottom: the hall seen across the counter (with the
+## quest board on the partition at its left and the top bar on the ceiling
+## beam), then the desk top with the intake tray, tracking book, and day log.
 func _build() -> void:
+	var desk_top := HallScene.HEIGHT
+	var screen := Vector2(1280, 720)
 	var background := ColorRect.new()
 	background.color = UiKit.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
-	add_child(margin)
+	var desk := TextureRect.new()
+	desk.name = "Desk"
+	var desk_art := HallArt.desk(ceili(screen.x / Pixel.SCALE), ceili((screen.y - desk_top) / Pixel.SCALE))
+	desk.texture = Pixel.texture(desk_art)
+	desk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	desk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	desk.stretch_mode = TextureRect.STRETCH_SCALE
+	desk.position = Vector2(0, desk_top)
+	desk.size = Vector2(desk_art.get_size()) * Pixel.SCALE
+	desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(desk)
 
-	var rows := UiKit.vbox(8)
-	margin.add_child(rows)
-
-	top_bar = TopBar.new()
-	top_bar.end_day_pressed.connect(_on_end_day)
-	top_bar.month_summary_pressed.connect(_on_month_summary)
-	rows.add_child(top_bar)
-
-	var upper := UiKit.hbox(8)
-	upper.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	upper.size_flags_stretch_ratio = 2.6
-	rows.add_child(upper)
-
-	hall = HallPanel.new()
-	hall.custom_minimum_size = Vector2(290, 0)
+	hall = HallScene.new()
+	hall.position = Vector2.ZERO
+	hall.size = Vector2(screen.x, desk_top)
 	hall.debrief_requested.connect(_on_debrief)
 	hall.file_requested.connect(_on_open_file)
-	upper.add_child(hall)
+	add_child(hall)
+
+	board = BoardPanel.new()
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board.dispatch_requested.connect(_on_dispatch_requested)
+	hall.board_slot.add_child(board)
+
+	top_bar = TopBar.new()
+	top_bar.position = Vector2.ZERO
+	top_bar.size = Vector2(screen.x, 40)
+	top_bar.end_day_pressed.connect(_on_end_day)
+	top_bar.month_summary_pressed.connect(_on_month_summary)
+	add_child(top_bar)
+
+	var papers := UiKit.hbox(10)
+	papers.position = Vector2(10, desk_top + 10)
+	papers.size = Vector2(screen.x - 20, screen.y - desk_top - 18)
+	add_child(papers)
 
 	intake = IntakePanel.new()
 	intake.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intake.size_flags_stretch_ratio = 1.08
 	intake.post_requested.connect(_on_post)
 	intake.reject_requested.connect(_on_reject)
-	upper.add_child(intake)
-
-	board = BoardPanel.new()
-	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	board.dispatch_requested.connect(_on_dispatch_requested)
-	upper.add_child(board)
-
-	var lower := UiKit.hbox(8)
-	lower.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lower.size_flags_stretch_ratio = 1.0
-	rows.add_child(lower)
+	papers.add_child(intake)
 
 	tracking = TrackingPanel.new()
 	tracking.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tracking.size_flags_stretch_ratio = 1.4
+	tracking.size_flags_stretch_ratio = 1.0
 	tracking.mark_missing_requested.connect(_on_mark_missing)
 	tracking.mark_dead_requested.connect(_on_mark_dead)
-	lower.add_child(tracking)
+	papers.add_child(tracking)
 
 	day_log = DayLogPanel.new()
 	day_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lower.add_child(day_log)
+	day_log.size_flags_stretch_ratio = 0.56
+	papers.add_child(day_log)
 
 	debug_overlay = DebugOverlay.new()
 	add_child(debug_overlay)
@@ -215,13 +225,26 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array) -> void:
 
 func _on_debrief(party_id: int) -> void:
 	var target := hall.waiting_card_for(party_id)
+	var member_ids: Array = []
+	for party: Dictionary in sim.view()["waiting_debrief"]:
+		if int(party["id"]) == party_id:
+			member_ids = party["member_ids"]
 	var result := sim.debrief(party_id)
 	if not result["ok"]:
 		_report(result)
 		return
 	_stamp_then(target, "DEBRIEFED", func() -> void:
 		_report(result)
-		debrief_dialog.open_report(result["report"]))
+		debrief_dialog.open_report(result["report"], _members_in_hall(member_ids)))
+
+
+## The hall's entries for these adventurers, for portraits.
+func _members_in_hall(ids: Array) -> Array:
+	var out: Array = []
+	for adventurer: Dictionary in sim.view()["hall"]:
+		if ids.has(adventurer["id"]):
+			out.append(adventurer)
+	return out
 
 
 func _on_rank_test(adventurer_id: String) -> void:

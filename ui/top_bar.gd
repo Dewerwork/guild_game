@@ -1,10 +1,12 @@
 extends PanelContainer
-## Day and week, time slots left, desk budget, purse, the week's quota, and End Day.
+## Day and week, time slots left (one candle each), desk budget, purse, the
+## week's quota, and End Day. It sits on the ceiling beam over the hall.
 
 signal end_day_pressed
 signal month_summary_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
+const UiArt := preload("res://ui/art/ui_art.gd")
 
 var _day: Label
 var _slot_pips: HBoxContainer
@@ -18,60 +20,94 @@ var _month_summary: Button
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiKit.style(UiKit.PANEL, UiKit.PANEL_BORDER, 8))
-	var row := UiKit.hbox(22)
+	var bare := StyleBoxEmpty.new()
+	bare.content_margin_left = 14
+	bare.content_margin_right = 10
+	bare.content_margin_top = 3
+	bare.content_margin_bottom = 3
+	add_theme_stylebox_override("panel", bare)
+	custom_minimum_size = Vector2(0, 40)
+	var row := UiKit.hbox(20)
 	add_child(row)
 
-	_day = UiKit.label("", UiKit.TEXT, UiKit.HEADING_SIZE)
-	row.add_child(_day)
+	_day = UiKit.heading("", UiKit.TEXT)
+	_day.add_theme_font_size_override("font_size", 21)
+	row.add_child(_item("calendar", _day))
 
-	var slot_box := UiKit.hbox(6)
-	_slots = UiKit.label("")
-	slot_box.add_child(_slots)
-	_slot_pips = UiKit.hbox(3)
+	var slot_box := UiKit.hbox(8)
+	slot_box.tooltip_text = "Time slots left today. Each stamp uses one."
+	slot_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	_slot_pips = UiKit.hbox(1)
 	_slot_pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	_slot_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot_box.add_child(_slot_pips)
+	_slots = _text("")
+	slot_box.add_child(_slots)
 	row.add_child(slot_box)
 
-	_budget = UiKit.label("")
-	row.add_child(_budget)
-	_purse = UiKit.label("")
-	row.add_child(_purse)
-	_quota = UiKit.label("")
-	row.add_child(_quota)
+	_budget = _text("")
+	row.add_child(_item("chest", _budget))
+	_purse = _text("")
+	row.add_child(_item("purse", _purse))
+	_quota = _text("")
+	row.add_child(_item("quota", _quota))
 
-	_message = UiKit.label("", UiKit.WARN)
+	_message = _text("", UiKit.WARN)
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_message.clip_text = true
 	row.add_child(_message)
 
 	_month_summary = UiKit.button("Month summary", "MonthSummary")
+	_month_summary.theme_type_variation = "BrassButton"
 	_month_summary.visible = false
+	_month_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_month_summary.pressed.connect(func() -> void: month_summary_pressed.emit())
 	row.add_child(_month_summary)
 
 	_end_day = UiKit.button("End Day", "EndDay")
-	_end_day.custom_minimum_size = Vector2(110, 0)
+	_end_day.theme_type_variation = "BrassButton"
+	_end_day.icon = UiArt.icon("moon")
+	_end_day.custom_minimum_size = Vector2(124, 30)
+	_end_day.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_end_day.tooltip_text = "Close the desk for the night. Tomorrow brings new slips."
 	_end_day.pressed.connect(func() -> void: end_day_pressed.emit())
 	row.add_child(_end_day)
+
+
+func _text(text: String, color: Color = UiKit.TEXT) -> Label:
+	var out := UiKit.label(text, color)
+	out.add_theme_font_override("font", UiKit.bold_font())
+	out.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	out.add_theme_constant_override("shadow_offset_y", 1)
+	return out
+
+
+func _item(icon_name: String, text: Label) -> Control:
+	var box := UiKit.hbox(7)
+	var icon := UiKit.picture(UiArt.icon(icon_name))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(icon)
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(text)
+	return box
 
 
 func show_view(view: Dictionary) -> void:
 	_day.text = "Day %d of %d  ·  Week %d" % [view["day"], view["days_in_month"], view["week"]]
 	var left := int(view["slots_left"])
 	var total := int(view["slots_per_day"])
-	_slots.text = "Time slots %d/%d" % [left, total]
+	_slots.text = "%d/%d" % [left, total]
 	UiKit.clear(_slot_pips)
 	for i: int in range(total):
-		var pip := ColorRect.new()
-		pip.custom_minimum_size = Vector2(9, 16)
-		pip.color = UiKit.TEXT if i < left else UiKit.PANEL_BORDER
-		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_slot_pips.add_child(pip)
-	_budget.text = "Desk budget %d c" % view["desk_budget"]
+		var candle := UiKit.picture(UiArt.candle(i < left))
+		_slot_pips.add_child(candle)
+	_budget.text = "Desk %d c" % view["desk_budget"]
+	_budget.get_parent().tooltip_text = "Desk budget: guild fees come in here; rank tests and back pay go out."
 	_purse.text = "Purse %d c" % view["purse"]
-	_quota.text = "This week %d of %d quests" % [view["completed_this_week"], view["quota"]]
+	_purse.get_parent().tooltip_text = "Your own purse: your commission on completed quests."
+	_quota.text = "%d of %d this week" % [view["completed_this_week"], view["quota"]]
+	_quota.get_parent().tooltip_text = "Quests completed this week, against the quota."
 	_end_day.disabled = view["month_over"]
 	_month_summary.visible = view["month_over"]
 	if view["month_over"]:

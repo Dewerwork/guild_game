@@ -1,0 +1,214 @@
+extends Button
+## One person in the hall: an adventurer, or a townsperson bringing in a slip.
+## Drawn from the pixel-art figures at one of two sizes: small out in the hall,
+## and twice as big up close at the counter. They breathe, blink, and walk.
+## Adventurers can be clicked to open their file.
+
+const Figures := preload("res://ui/art/figures.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
+
+## Screen pixels per art pixel out in the hall, and up close at the counter.
+const FAR := 3.0
+const NEAR := 6.0
+## Screen pixels per second when walking.
+const WALK_SPEED := 190.0
+
+var person_id: String = ""
+var figure: String = "Fighter"
+var look: int = 0
+var condition: String = "Healthy"
+## Screen pixels per art pixel. Changing it keeps the feet where they are.
+var art_scale: float = FAR:
+	set(value):
+		art_scale = value
+		_place()
+## Where the person's feet are, in the hall's screen pixels.
+var feet: Vector2 = Vector2.ZERO:
+	set(value):
+		feet = value
+		_place()
+## Whether the name tag shows. It only ever shows out in the hall.
+var show_tag: bool = true:
+	set(value):
+		show_tag = value
+		_update_tag()
+
+## Where the person is standing or heading, and at what size.
+var goal: Vector2 = Vector2.ZERO
+var goal_scale: float = FAR
+
+var _sprite: TextureRect
+var _tag: Label
+var _clock: float = 0.0
+var _next_blink: float = 0.0
+var _blink_left: float = 0.0
+var _walking: bool = false
+var _tween: Tween
+var _hovered: bool = false
+
+
+func _init() -> void:
+	flat = true
+	focus_mode = Control.FOCUS_NONE
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_sprite = TextureRect.new()
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sprite.stretch_mode = TextureRect.STRETCH_SCALE
+	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sprite)
+
+	_tag = Label.new()
+	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag.add_theme_font_override("font", UiKit.bold_font())
+	_tag.add_theme_font_size_override("font_size", 12)
+	_tag.add_theme_color_override("font_color", UiKit.TEXT)
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color(0.11, 0.075, 0.05, 0.72)
+	pill.set_corner_radius_all(6)
+	pill.content_margin_left = 6
+	pill.content_margin_right = 6
+	pill.content_margin_top = 0
+	pill.content_margin_bottom = 1
+	_tag.add_theme_stylebox_override("normal", pill)
+	add_child(_tag)
+
+	mouse_entered.connect(func() -> void:
+		_hovered = true
+		_update_look())
+	mouse_exited.connect(func() -> void:
+		_hovered = false
+		_update_look())
+
+
+func setup(id: String, figure_name: String, look_number: int, tag_text: String) -> void:
+	person_id = id
+	figure = figure_name
+	look = look_number
+	_tag.text = tag_text
+	_clock = float(look % 97) / 10.0
+	_next_blink = _clock + 1.0 + float(look % 7) * 0.6
+	_show_pose()
+	_place()
+
+
+func set_condition(value: String) -> void:
+	if value == condition:
+		return
+	condition = value
+	_show_pose()
+	_update_tag()
+
+
+func is_walking() -> bool:
+	return _walking
+
+
+## Puts the person straight at a place, without walking there.
+func place_at(to: Vector2, to_scale: float) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_walking = false
+	goal = to
+	goal_scale = to_scale
+	art_scale = to_scale
+	feet = to
+
+
+## Whether the person is at, or already walking to, this place.
+func is_bound_for(to: Vector2, to_scale: float) -> bool:
+	return goal.is_equal_approx(to) and is_equal_approx(goal_scale, to_scale)
+
+
+## Walks to `to` (feet, in screen pixels), growing or shrinking to `to_scale`
+## on the way. Returns the tween so callers can wait for the arrival.
+func walk_to(to: Vector2, to_scale: float, delay: float = 0.0) -> Tween:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	goal = to
+	goal_scale = to_scale
+	var seconds := clampf(feet.distance_to(to) / WALK_SPEED, 0.35, 2.6)
+	_tween = create_tween()
+	if delay > 0.0:
+		_tween.tween_interval(delay)
+	_tween.tween_callback(func() -> void:
+		_walking = true
+		_update_tag())
+	_tween.tween_property(self, "feet", to, seconds)
+	_tween.parallel().tween_property(self, "art_scale", to_scale, seconds)
+	_tween.tween_callback(func() -> void:
+		_walking = false
+		_show_pose()
+		_update_tag())
+	return _tween
+
+
+## Fades the person out where they stand, then frees them.
+func fade_out(delay: float = 0.0) -> void:
+	var fade := create_tween()
+	if delay > 0.0:
+		fade.tween_interval(delay)
+	fade.tween_property(self, "modulate:a", 0.0, 0.35)
+	fade.tween_callback(queue_free)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _walking:
+		# Two steps a second, bobbing on each.
+		var step := int(_clock * 5.0) % 2
+		_sprite.texture = Figures.texture(figure, look, condition, "step_a" if step == 0 else "step_b")
+		_sprite.position.y = -art_scale if step == 0 else 0.0
+		return
+	# Breathe: rise one art pixel now and then.
+	var breath := sin(_clock * 1.9 + float(look % 13))
+	_sprite.position.y = -art_scale if breath > 0.82 else 0.0
+	if _blink_left > 0.0:
+		_blink_left -= delta
+		if _blink_left <= 0.0:
+			_show_pose()
+	elif _clock >= _next_blink:
+		_blink_left = 0.13
+		_next_blink = _clock + 2.5 + float((look + int(_clock)) % 5)
+		_sprite.texture = Figures.texture(figure, look, condition, "blink")
+
+
+func _show_pose() -> void:
+	if _sprite != null:
+		_sprite.texture = Figures.texture(figure, look, condition)
+
+
+func _place() -> void:
+	if _sprite == null:
+		return
+	var box := Vector2(Figures.WIDTH, Figures.HEIGHT) * art_scale
+	size = box
+	_sprite.size = box
+	position = (feet - Vector2(box.x / 2.0, box.y)).round()
+	_update_tag()
+
+
+func _update_look() -> void:
+	_sprite.modulate = Color(1.18, 1.14, 1.08) if _hovered and not disabled else Color.WHITE
+	_update_tag()
+
+
+func _update_tag() -> void:
+	if _tag == null:
+		return
+	_tag.visible = show_tag and not _walking and art_scale <= FAR + 0.01 and not _tag.text.is_empty()
+	if not _tag.visible:
+		return
+	_tag.modulate.a = 1.0 if _hovered else 0.82
+	match condition:
+		"Hurt":
+			_tag.add_theme_color_override("font_color", UiKit.WARN)
+		"Badly hurt":
+			_tag.add_theme_color_override("font_color", UiKit.DANGER)
+		_:
+			_tag.add_theme_color_override("font_color", UiKit.TEXT)
+	_tag.reset_size()
+	var tag_size := _tag.get_combined_minimum_size()
+	_tag.position = Vector2(roundf((size.x - tag_size.x) / 2.0), roundf(art_scale * 1.0 - tag_size.y))

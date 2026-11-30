@@ -1,0 +1,93 @@
+extends SceneTree
+## Saves screenshots of the main screen after a few days of random play, for
+## checking how the screen looks without clicking through it by hand.
+## It needs a real display (not --headless). On Linux without one, use xvfb-run:
+##   xvfb-run -s "-screen 0 1280x720x24" godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots
+## Flags: --days=N random days to play first (default 3); --out=DIR (default user://shots);
+##        --wait=SECONDS to let people walk to their places first (default 4);
+##        --dialogs also saves the dispatch form, a debrief, and an adventurer file.
+
+const MainScene := preload("res://ui/main.tscn")
+const RandomPlayer := preload("res://tools/random_player.gd")
+const Main := preload("res://ui/main.gd")
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var game_seed := 42
+	var day_count := 3
+	var out_dir := "user://shots"
+	var dialogs := false
+	var wait_seconds := 4.0
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--seed="):
+			game_seed = int(arg.trim_prefix("--seed="))
+		elif arg.begins_with("--days="):
+			day_count = int(arg.trim_prefix("--days="))
+		elif arg.begins_with("--out="):
+			out_dir = arg.trim_prefix("--out=")
+		elif arg == "--dialogs":
+			dialogs = true
+		elif arg.begins_with("--wait="):
+			wait_seconds = float(arg.trim_prefix("--wait="))
+	DirAccess.make_dir_recursive_absolute(out_dir)
+
+	var main: Main = MainScene.instantiate()
+	main.start_seed = game_seed
+	main.stamp_seconds = 0.0
+	root.add_child(main)
+	var player := RandomPlayer.new(game_seed)
+	for i: int in range(day_count):
+		player.play_day(main.sim)
+	# Leave something to look at: a slip rated in the tray, and the hall talking.
+	main.refresh()
+	# Let people finish walking to their places.
+	await create_timer(wait_seconds).timeout
+	await _settle()
+	_save(out_dir.path_join("main.png"))
+
+	if dialogs:
+		var view: Dictionary = main.sim.view()
+		if view["board"].is_empty() and not view["intake"].is_empty():
+			main.sim.post_quest(str(view["intake"][0]["id"]), "D")
+			main.refresh()
+			view = main.sim.view()
+		if not view["board"].is_empty():
+			main._on_dispatch_requested(str(view["board"][0]["id"]))
+			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)
+			for i: int in range(mini(2, ticks.size())):
+				(ticks[i] as CheckBox).button_pressed = true
+			await _settle()
+			_save(out_dir.path_join("dispatch.png"))
+			main.dispatch_dialog.close()
+		if not view["hall"].is_empty():
+			var adventurer_id := str(view["hall"][0]["id"])
+			main._on_open_file(adventurer_id)
+			main._on_talk(adventurer_id)
+			await _settle()
+			_save(out_dir.path_join("file.png"))
+			main.file_dialog.close_file()
+		var waiting: Array = main.sim.view()["waiting_debrief"]
+		if not waiting.is_empty():
+			var result: Dictionary = main.sim.debrief(int(waiting[0]["id"]))
+			main.refresh()
+			main.debrief_dialog.open_report(result["report"], main._members_in_hall(waiting[0]["member_ids"]))
+			await _settle()
+			_save(out_dir.path_join("debrief.png"))
+			main.debrief_dialog.close()
+	quit()
+
+
+func _settle() -> void:
+	for i: int in range(8):
+		await process_frame
+	await RenderingServer.frame_post_draw
+
+
+func _save(path: String) -> void:
+	var image := root.get_texture().get_image()
+	image.save_png(path)
+	print("saved ", ProjectSettings.globalize_path(path))
