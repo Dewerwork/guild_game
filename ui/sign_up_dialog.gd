@@ -2,8 +2,9 @@ extends "res://ui/modal.gd"
 ## Seeing an applicant at the front desk. The conversation runs down the left;
 ## the sign-up form on the right fills itself in as they talk. The clerk's own
 ## judgement, the class and the rank to put on file, goes on the form directly,
-## and the applicant reacts to each. A rank test can be paid for here. Sign is
-## stamped and needs a class and a rank; the file starts with what is on the form.
+## and the applicant reacts to each. They may sit The Mark, the F exam, here
+## (stamped, paid from the desk budget), and the clerk runs it. Sign is stamped
+## and needs a class and a rank; the file starts with what is on the form.
 ##
 ## Reads only conversation_view() and view().
 
@@ -11,6 +12,8 @@ signal choice_requested(key: String, choice_id: String)
 signal class_requested(adventurer_id: String, cls: String)
 signal rating_requested(adventurer_id: String, rating: String)
 signal sign_requested(adventurer_id: String)
+signal mark_requested(adventurer_id: String)
+signal mark_open_requested(run_id: int)
 signal closed
 
 const ConversationView := preload("res://ui/conversation_view.gd")
@@ -18,7 +21,7 @@ const Figures := preload("res://ui/art/figures.gd")
 
 var adventurer_id: String = ""
 var conversation: ConversationView
-## The sign-up form's paper, where the SIGNED and TESTED stamps land.
+## The sign-up form's paper, where the SIGNED and ORDERED stamps land.
 var form_panel: PanelContainer
 ## How long a newly filled line on the form glows. Tests may set 0.
 var flash_seconds: float = 0.6
@@ -169,6 +172,11 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	var can_edit: bool = not talk["ended"] and not view["campaign_over"]
 	_form.add_child(_class_grid(form, can_edit))
 	_form.add_child(_rank_row(form, view, can_edit))
+	if not str(form["mark_result"]).is_empty():
+		var mark := UiKit.label("The Mark: %s" % form["mark_result"], UiKit.STAMP_RED, UiKit.SMALL_SIZE)
+		mark.name = "MarkResult"
+		mark.add_theme_font_override("font", UiKit.bold_font())
+		_line(mark, "mark_result", form)
 
 
 ## The twelve classes in a small grid, the one on the form marked.
@@ -267,6 +275,17 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 		hint = "No time slots left today to sign them."
 	_buttons.add_child(UiKit.label(hint, UiKit.INK_FAINT))
 	_buttons.add_child(UiKit.spacer())
+	if int(form["mark_run"]) > 0:
+		var back := UiKit.button("Back to The Mark", "BackToMark")
+		back.pressed.connect(func() -> void: mark_open_requested.emit(int(form["mark_run"])))
+		_buttons.add_child(back)
+	elif form["open"] and str(form["mark_result"]).is_empty():
+		var cost := int(form["mark_cost"])
+		var mark := UiKit.stamp_button("The Mark (%d c)" % cost, "SitMark")
+		mark.tooltip_text = "Have them sit The Mark, the F exam, before you sign them. You run it."
+		mark.disabled = int(view["slots_left"]) <= 0 or int(view["desk_budget"]) < cost or view["campaign_over"] or _stamping
+		mark.pressed.connect(func() -> void: mark_requested.emit(adventurer_id))
+		_buttons.add_child(mark)
 	var away := UiKit.button("Step away", "StepAwaySignUp")
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)

@@ -28,6 +28,7 @@ const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
 const SearchDialog := preload("res://ui/search_dialog.gd")
+const ExamDialog := preload("res://ui/exam_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
 
@@ -57,12 +58,16 @@ var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
 var infirmary_dialog: InfirmaryDialog
 var search_dialog: SearchDialog
+var exam_dialog: ExamDialog
 var debug_overlay: DebugOverlay
 ## The top layer, where stamp marks land. Blocks clicks while a stamp shows.
 var effects: Control
 
 var _notices: Array[Dictionary] = []
 var _month_summary: Dictionary = {}
+## Where to go back to when the exam dialog closes: {"kind": "file" or
+## "sign_up", "id": the adventurer's id}, or {} for nowhere.
+var _exam_return: Dictionary = {}
 
 
 func _ready() -> void:
@@ -140,6 +145,7 @@ func _build() -> void:
 	top_bar.month_summary_pressed.connect(_on_month_summary)
 	top_bar.armoury_pressed.connect(_on_armoury)
 	top_bar.infirmary_pressed.connect(_on_infirmary)
+	top_bar.exam_pressed.connect(func(run_id: int) -> void: _open_exam(run_id, {}))
 	add_child(top_bar)
 
 	var papers := UiKit.hbox(10)
@@ -189,6 +195,11 @@ func _build() -> void:
 	sign_up_dialog.class_requested.connect(_on_sign_up_class)
 	sign_up_dialog.rating_requested.connect(_on_sign_up_rating)
 	sign_up_dialog.sign_requested.connect(_on_sign)
+	sign_up_dialog.mark_requested.connect(_on_mark)
+	sign_up_dialog.mark_open_requested.connect(func(run_id: int) -> void:
+		var applicant_id := sign_up_dialog.adventurer_id
+		sign_up_dialog.close()
+		_open_exam(run_id, {"kind": "sign_up", "id": applicant_id}))
 	sign_up_dialog.closed.connect(refresh)
 	add_child(sign_up_dialog)
 
@@ -209,6 +220,16 @@ func _build() -> void:
 	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
 	file_dialog.sign_fit_requested.connect(func(id: String) -> void: _on_file_order(id, "sign_fit"))
 	file_dialog.sit_with_requested.connect(func(id: String) -> void: _on_file_order(id, "sit_with"))
+	file_dialog.exam_order_requested.connect(_on_order_exam)
+	file_dialog.exam_open_requested.connect(func(run_id: int) -> void:
+		var adventurer_id := file_dialog.adventurer_id
+		file_dialog.close_file()
+		_open_exam(run_id, {"kind": "file", "id": adventurer_id}))
+	file_dialog.nominate_requested.connect(func(id: String, rank: String) -> void:
+		_on_examiner_order(id, sim.nominate(id, rank), "NOMINATED"))
+	file_dialog.petition_requested.connect(func(id: String) -> void:
+		_on_examiner_order(id, sim.petition(id), "PETITIONED"))
+	file_dialog.argue_requested.connect(_on_argue)
 	add_child(file_dialog)
 
 	trade_dialog = TradeDialog.new()
@@ -227,6 +248,11 @@ func _build() -> void:
 	infirmary_dialog.sit_with_requested.connect(func(id: String) -> void: _infirmary_free(sim.sit_with(id)))
 	infirmary_dialog.fit_limb_requested.connect(func(id: String, uid: int) -> void: _infirmary_free(sim.fit_limb(id, uid)))
 	add_child(infirmary_dialog)
+
+	exam_dialog = ExamDialog.new()
+	exam_dialog.move_requested.connect(_on_exam_move)
+	exam_dialog.closed.connect(_on_exam_closed)
+	add_child(exam_dialog)
 
 	search_dialog = SearchDialog.new()
 	search_dialog.search_requested.connect(_on_send_search)
@@ -336,6 +362,112 @@ func _members_in_hall(ids: Array) -> Array:
 		if ids.has(adventurer["id"]):
 			out.append(adventurer)
 	return out
+
+
+# --- Exams ----------------------------------------------------------------------
+
+
+## Orders an exam from someone's file. The stamp lands on the file, then the
+## exam opens; the file comes back when it closes.
+func _on_order_exam(adventurer_id: String, rank: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.order_exam(adventurer_id, rank)
+	if not result["ok"]:
+		_report(result)
+		_on_open_file(adventurer_id)
+		file_dialog.show_error(str(result["error"]))
+		return
+	_stamp_then(file_dialog.panel, "ORDERED", func() -> void:
+		file_dialog.close_file()
+		_report(result)
+		_exam_return = {"kind": "file", "id": adventurer_id}
+		exam_dialog.open_for(result["run"]))
+
+
+## Has an applicant sit The Mark at the desk. The stamp lands on the sign-up
+## form, then the exam opens; the sign-up comes back when it closes.
+func _on_mark(adventurer_id: String) -> void:
+	var result := sim.order_exam(adventurer_id, "F")
+	if not result["ok"]:
+		sign_up_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	sign_up_dialog.set_stamping(true)
+	_stamp_then(sign_up_dialog.form_panel, "ORDERED", func() -> void:
+		sign_up_dialog.close()
+		_report(result)
+		_exam_return = {"kind": "sign_up", "id": adventurer_id}
+		exam_dialog.open_for(result["run"]))
+
+
+## Opens an exam in the guild still open today.
+func _open_exam(run_id: int, back: Dictionary) -> void:
+	for run: Dictionary in sim.view()["open_runs"]:
+		if int(run["id"]) == run_id:
+			_exam_return = back
+			exam_dialog.open_for(run)
+			return
+	_report({"ok": false, "error": "That exam is not running."})
+
+
+## A move in the exam (free). When it ends, the result is stamped on the paper.
+func _on_exam_move(run_id: int, move: String) -> void:
+	var result := sim.test_move(run_id, move)
+	if not result["ok"]:
+		exam_dialog.show_error(str(result["error"]))
+		_report(result)
+		return
+	exam_dialog.show_error("")
+	exam_dialog.show_run(result["run"])
+	if not result.has("report"):
+		refresh()
+		return
+	exam_dialog.set_stamping(true)
+	_stamp_then(exam_dialog.result_panel, ExamDialog.stamp_word(result["run"]), func() -> void:
+		exam_dialog.set_stamping(false)
+		exam_dialog.show_run(result["run"])
+		_report(result))
+
+
+## Back to whatever the exam was opened from: their file, or the sign-up.
+func _on_exam_closed() -> void:
+	var back := _exam_return
+	_exam_return = {}
+	refresh()
+	match str(back.get("kind", "")):
+		"file":
+			_on_open_file(str(back["id"]))
+		"sign_up":
+			for applicant: Dictionary in sim.view()["applicants"]:
+				if applicant["id"] == back["id"]:
+					_on_see_applicant(str(back["id"]))
+
+
+## A nomination or a petition for the visiting examiner, from the file
+## (stamped). The stamp lands on the file, which opens again.
+func _on_examiner_order(adventurer_id: String, result: Dictionary, word: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	if not result["ok"]:
+		_report(result)
+		_on_open_file(adventurer_id)
+		file_dialog.show_error(str(result["error"]))
+		return
+	_stamp_then(file_dialog.panel, word, func() -> void:
+		_report(result)
+		_on_open_file(adventurer_id))
+
+
+## Argues an examiner's result (free). It stands; she says so.
+func _on_argue(run_id: int) -> void:
+	var adventurer_id := file_dialog.adventurer_id
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.argue_result(run_id)
+	_report(result)
+	_on_open_file(adventurer_id)
+	if not result["ok"]:
+		file_dialog.show_error(str(result["error"]))
+	elif not str(result.get("line", "")).is_empty():
+		file_dialog.show_note("%s: %s" % [sim.view()["examiner"]["name"], UiKit.speech(str(result["line"]))])
 
 
 # --- The infirmary --------------------------------------------------------------
@@ -651,7 +783,12 @@ func _on_choose(key: String, choice_id: String) -> void:
 		if not result["ok"]:
 			file_dialog.show_error(str(result["error"]))
 		refresh()
-		if result.get("dispatch_quest", "") != "":
+		if int(result.get("exam_run", 0)) > 0:
+			# A yes to sitting an exam: it opens, and the file after.
+			var asking_id := key.trim_prefix("request:")
+			file_dialog.close_file()
+			_open_exam(int(result["exam_run"]), {"kind": "file", "id": asking_id})
+		elif result.get("dispatch_quest", "") != "":
 			# A yes: the dispatch form opens with them already on it.
 			var adventurer_id := key.trim_prefix("request:")
 			file_dialog.close_file()

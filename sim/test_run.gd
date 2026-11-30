@@ -37,7 +37,7 @@ var extra_played: Array[int] = []
 ## Extra rounds a push has added, across the whole exam.
 var extra_used: int = 0
 ## What happened, in order: {"part", "round", "label", "won", "harm", "note", "speaker", "line", "extra"},
-## and for F3 "chance" and "roll".
+## and for F3 "chance", "roll" and, for a lost round that could hurt, "harm_roll".
 var log: Array[Dictionary] = []
 var state: String = "booked"
 ## The worst harm so far: 0 none, 1 hurt, 2 badly hurt, 3 dead.

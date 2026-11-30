@@ -123,6 +123,8 @@ static func overlay_text(debug: Dictionary) -> String:
 			debug.get("bed_nights", 0), debug.get("deaths_in_town", 0), debug.get("hidden_at_debrief", 0),
 			(debug.get("inquiry_record", []) as Array).size()])
 
+	lines.append_array(exam_lines(debug, names))
+
 	lines.append("")
 	lines.append("DESK AND BOARD")
 	if (debug["quests"] as Array).is_empty():
@@ -136,3 +138,68 @@ static func overlay_text(debug: Dictionary) -> String:
 		if quest["in_tray"]:
 			lines.append("    " + client_line(quest["client"]))
 	return "\n".join(PackedStringArray(lines))
+
+
+## Each exam: who sat it, where, who ran and signed it, every round's chance
+## and roll (and harm roll), and the result's margins and reasons. Then each
+## visit of the examiner: nominations with seniority, the other desks'
+## nominees, the seats, and who waits.
+static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	var runs: Array = debug.get("runs", [])
+	var visits: Dictionary = debug.get("visits", {})
+	if runs.is_empty() and visits.is_empty():
+		return lines
+	lines.append("")
+	lines.append("EXAMS")
+	for run: Dictionary in runs:
+		var who := str(names.get(str(run["candidates"][0]), run["candidates"][0])) if not (run["candidates"] as Array).is_empty() else "?"
+		lines.append("#%d %s (%s): %s, %s, run by %s, signed by %s%s" % [run["id"], run["def_id"], run["venue"], who,
+			run["state"], run["proctor"], run["signer"] if not str(run["signer"]).is_empty() else "nobody yet",
+			", paid by %s" % run["paid_by"] if run["paid_by"] != "desk" else ""])
+		var rounds := PackedStringArray()
+		for entry: Dictionary in run["log"]:
+			if not entry.has("won"):
+				continue
+			var part := str(entry["part"])
+			var text := "%s %d%s %d/%d %s" % [part.get_slice(" ", part.get_slice_count(" ") - 1), entry["round"], "+" if entry.get("extra", false) else "", entry.get("roll", 0), entry.get("chance", 0),
+				"won" if entry["won"] else "lost"]
+			if entry.has("harm_roll"):
+				text += " (harm %d%s)" % [entry["harm_roll"], ": " + str(entry["harm"]) if not str(entry["harm"]).is_empty() else ""]
+			rounds.append(text)
+		if not rounds.is_empty():
+			lines.append("    " + ", ".join(rounds))
+		var result: Dictionary = run["result"]
+		if not result.is_empty():
+			var reasons: Array = result.get("reasons", [])
+			lines.append("    margin %+d (parts %s) %s%s%s" % [result["margin"], ", ".join(PackedStringArray(
+				(result["part_margins"] as Array).map(func(m: Variant) -> String: return "%+d" % int(m)))),
+				result["band"], ", called by %s" % run["called_by"] if not str(run["called_by"]).is_empty() else "",
+				"; " + "; ".join(PackedStringArray(reasons)) if not reasons.is_empty() else ""])
+	var seniority: Dictionary = debug.get("seniority", {})
+	for start: Variant in visits:
+		var visit: Dictionary = visits[start]
+		lines.append("Visit days %d to %d%s:" % [visit["start_day"], visit["end_day"], ", over" if visit["over"] else ""])
+		var mine := PackedStringArray()
+		for entry: Dictionary in visit["nominations"]:
+			mine.append("%s %s (seniority %d, by %s)" % [entry["name"], entry["rank"],
+				int(seniority.get(str(entry["id"]), 0)), entry["by"]])
+		lines.append("    yours: " + (", ".join(mine) if not mine.is_empty() else "none"))
+		var theirs := PackedStringArray()
+		for entry: Dictionary in visit["desk_nominees"]:
+			theirs.append("%s %s (%d, %s)" % [entry["name"], entry["rank"], entry["seniority"], entry["desk"]])
+		if not theirs.is_empty():
+			lines.append("    other desks: " + ", ".join(theirs))
+		var seats: Dictionary = visit["seats"]
+		for day: Variant in seats:
+			lines.append("    day %d: %s" % [int(day), ", ".join(PackedStringArray((seats[day] as Array).map(
+				func(row: Dictionary) -> String: return "%s %s" % [row["name"], row["rank"]])))])
+		var waiting: Array = visit["waiting"]
+		if not waiting.is_empty():
+			lines.append("    waiting: " + ", ".join(PackedStringArray(waiting.map(
+				func(row: Dictionary) -> String: return "%s %s" % [row["name"], row["rank"]]))))
+	var petitions: Array = debug.get("petitions", [])
+	if not petitions.is_empty():
+		lines.append("Petitions for S: " + ", ".join(PackedStringArray(petitions.map(
+			func(id: Variant) -> String: return str(names.get(str(id), id))))))
+	return lines

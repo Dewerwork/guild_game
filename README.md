@@ -28,9 +28,10 @@ paperwork on the desk below.
 | 9. Stories: each character's story beats, scenes at the desk, letters, and endings | **Done** (phase 4 of 4) |
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Rooms stage 1: named conditions, fatigue, hidden injuries, and Sister Thole's infirmary | **Done** (stage 1 of 8 in `docs/design/rooms-build-plan.md`) |
+| 12. Rooms stage 2: rank exams, certification, and the visiting examiner | **Done** (stage 2 of 8) |
 
-386 tests pass headless. The rooms plan's stages 2 to 8 (exams, the room
-views, attribute tests, training, drills, the Magic Room, and the staff as
+449 tests pass headless. The rooms plan's stages 3 to 8 (the room views,
+attribute tests, training, drills, the Magic Room, and the staff as
 characters) come next.
 
 ## What you need
@@ -104,11 +105,11 @@ is the desk itself, with your paperwork on it.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota | **Armoury**, **Infirmary**, **End Day** |
+| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota, and the visiting examiner's days while a visit is announced | **Exam** (while an exam in the guild is open today), **Armoury**, **Infirmary**, **End Day** |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
 | Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking for work, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
-| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
+| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
 | Day log | What happened today | Nothing |
 
 The hall is alive but never tells you anything the paperwork does not.
@@ -134,7 +135,10 @@ black ink are free.
      someone filed in a class that does not suit them does a little worse on
      every quest.
    - Rate them below their claim and you can explain why. Some take that better.
-   - **Rank test** costs 20 copper and a time slot and shows their true rank.
+   - **The Mark** (5 copper from the desk, and a time slot) has them sit the
+     F exam there and then, and you run it (see exams, step 12). The result
+     goes on the form. Signed at F after passing it, their F is certified;
+     at any other rank, the rank on file is unexamined.
    - **Sign** is stamped. Their file starts with what is on the form, and they
      walk into the hall, ready to be sent out. **Turn away** sends them off for
      good, and so does keeping them waiting too long.
@@ -181,12 +185,12 @@ black ink are free.
    it is worth. **Buy it** is free, but the offer lasts only the day.
 5. Click anyone in the hall to open their file: their likeness, past quests,
    and your own notes. **Talk** costs nothing: ask how they are keeping, or
-   about their past work, which may tell you something. A **Rank test** costs
-   20 copper from the desk budget and shows their true rank as it is that
-   day. People grow with experience, so a test can go stale: the file says
-   when it was taken, and a new test can be paid for on a later day. The file
-   also lets you re-file someone in another class or re-rate them, for free,
-   and lists the kit they carry. Their health shows what is on file: each
+   about their past work, which may tell you something. The rank on file says
+   whether an exam certified it, when, and who signed it, and the Exams
+   section lists every exam they have sat. People grow with experience, so a
+   certified rank can fall behind; only another exam changes it. The file
+   lets you re-file someone in another class for free, and re-rate them while
+   their rank is unexamined, and lists the kit they carry. Their health shows what is on file: each
    condition you know of, a word for how tired they look (Rested, Tired, Worn
    out, Exhausted), whether Sister Thole is keeping them back, and her
    reports. **Assess** and **Sign fit** work from here too. How
@@ -218,7 +222,8 @@ black ink are free.
    leaving them waiting all day, or sending them away with nothing, cools
    them. A bill that sells something pays your commission. **Armoury** in the
    top bar lists everything the guild owns and where it is.
-9. Posting, signing up, dispatching, debriefing, rank tests, signing a bill,
+9. Posting, signing up, dispatching, debriefing, ordering an exam,
+   nominating or petitioning for the visiting examiner, signing a bill,
    sending someone after a party, marking missing or dead, and an
    assessment, a treatment or a signature in the infirmary are stamped.
    Each lands a stamp on its paper and uses one of your eight time slots.
@@ -255,6 +260,43 @@ black ink are free.
    - Everyone tires on the road and recovers in town, faster in a bed.
      Worn out, they are likelier to be the one hurt; exhausted, their spirits
      sink each day and they refuse work sooner.
+12. Exams certify a rank. The guild holds F, E and D itself; the visiting
+   examiner gives C, B and A, and S by petition. Everyone on the roster at
+   the start is certified at the rank on file. Anyone who signs up is not,
+   unless they passed The Mark at the desk.
+   - **Order exam** in someone's file (stamped, paid from the desk: 5, 10
+     and 20 copper for F, E and D). You run and sign the exams your rank
+     allows (F at first); above that, Hugh Tallis runs it and signs it.
+     Either way it opens as a scene: the rounds as they go on the left, won
+     or lost, any harm, and what was said; the candidate, where the exam has
+     got to, and the proctor's word on the right. No chances show.
+   - The moves are numbered (keys 1 to 9 pick them, and every move is
+     free). In an exam you run: **Next round**, **One more round** at the end
+     of a part (up to two in an exam: a won round lifts the result, a lost
+     one can hurt them), and **Call it**. Watching Hugh's, **Watch** lets him
+     decide. You may **Call it** in any exam held in the guild, whoever runs
+     it; someone who wanted to go on takes that hard, and Jory Brask minds
+     you calling a bout he would have let run. A candidate short of courage
+     may ask to stop, or refuse another round.
+   - The result is stamped on the paper with the report: a clear pass, pass
+     or narrow pass certifies the rank; a fail, or a clear fail, means 28
+     days before they may sit it again, and failing a re-examination lowers
+     the certified rank by one. **Step away** leaves it open; **Exam** in the
+     top bar goes back to it, and whoever runs it finishes it tonight. Anyone
+     hurt goes straight to the infirmary, and an exam can kill.
+   - Ambitious adventurers come to the desk asking to sit their next exam,
+     at their own cost, harm included. Saying yes opens it.
+   - Every three months the visiting examiner, Thava Sorn, comes for the last
+     five days of the month. A notice says so four weeks ahead, and the top
+     bar shows her days. Until the day before she comes, **Nominate** in a
+     file (stamped) puts someone forward for C, B or A; someone certified A
+     can be petitioned for S. When nominations close she posts a seat list:
+     three a day by seniority, with the other desks' nominees, and an A or S
+     exam alone on its day. Those not seated wait for her next visit.
+   - On their day, your candidates leave for the quarry; the tracking book
+     shows them there. You cannot play her exams. They come home with her
+     report as a notice. **Argue it** in their file tells her she was wrong,
+     once; it never changes her result, and costs her trust in you.
 
 The F3 overlay lists every adventurer's true rank, best class, skills,
 loyalty, morale and pay, each applicant's patience, each party's fit score
@@ -265,8 +307,12 @@ patience, purse, and beliefs. It also lists every condition each person
 carries, known or not (hidden, unfelt, or not yet admitted), their fatigue
 and own coin, who Sister Thole is keeping back, her own spirits and trust in
 you, and what the infirmary has seen: bed-nights, deaths in town, and
-conditions kept quiet at debriefs. While it is showing, the dispatch form also
-shows the fit of the party and armoury kit you have ticked.
+conditions kept quiet at debriefs. Under EXAMS it lists every exam: who ran
+and signed it, each round's roll against its chance and any harm roll, and the
+result's margins and reasons; and each of the examiner's visits, with your
+nominations and their seniority, the other desks' nominees, the seats, and who
+waits. While it is showing, the dispatch form also shows the fit of the party
+and armoury kit you have ticked.
 
 ## 4. Run the tests
 
@@ -297,9 +343,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              32
-Tests               316
-Passing Tests       316
+Scripts              43
+Tests               449
+Passing Tests       449
 ...
 ---- All tests passed! ----
 ```
@@ -320,7 +366,9 @@ godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=3
 Change the seed for a different campaign. The same seed always gives exactly
 the same campaign. At the end it reports the infirmary: bed-nights and beds
 taken a night, deaths in town, and how many conditions were kept quiet at
-debriefs.
+debriefs. Then the exams: how many were sat at each rank and where, passed,
+stopped, and deaths in exams; and for each of the examiner's visits, the seats
+filled, how many were yours, and who was left waiting.
 
 ### Take screenshots
 
@@ -331,7 +379,11 @@ armoury; if anyone is waiting to sign up, the sign-up form and the new
 recruit's file (`--days=0` catches Tamsin on day 1); and, when that day has
 them, a bill of sale, a request at the counter, and a search order; and the
 infirmary with a bed taken and her report, that person's file, and the
-dispatch form asking to sign them fit. It needs
+dispatch form asking to sign them fit. Then the exams: The Mark at the
+sign-up desk (with `--days=0`), a file with its exam controls, an exam Hugh
+runs, mid-way and finished, the file after, the examiner's visit announced,
+a file with **Nominate**, the seat list, the tracking book with someone at
+the quarry, F3's exams, and her report. It needs
 a display, so not `--headless`:
 
 ```bash
@@ -365,7 +417,11 @@ script again. No code needs changing.
 | `requests` | How likely someone is to do as you ask when you send them to a room, by loyalty and discipline |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
-| `money` | Starting desk budget and purse, guild fee percentage, commission, rank test cost, and what the infirmary charges |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, and what the infirmary charges |
+| `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, the highest rank the clerk signs at each clerk rank, and what an S petition needs |
+| `clerk` | The clerk's rank, which sets what they may sign |
+| `examiner` | How many months between visits, how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
+| `desks` | How many nominees each of the other desks puts forward at a visit |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
@@ -407,6 +463,10 @@ The other data files hold content:
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
+| `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
+| `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
+| `data/staff/*.json` | The staff: Sister Thole, and for exams Hugh Tallis, Jory Brask and Thava Sorn |
+| `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 
 ## Project layout
 
@@ -440,6 +500,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    on data/conditions.json
   staff.gd         One member of the guild's staff, such as Sister Thole, and how they stand
   bias.gd          Every staff bias rule, by id, as code
+  test_run.gd      One run in a room, for now an exam: its rounds, log, result and generator
+  exams.gd         A round's chance, harm rows, margins and bands, and the checks on exams.json
   requests.gd      Whether someone does as you ask when you send them to a room
   party.gd         A group sent on a quest or after another party, with its hidden outcome
   market.gd        Tradespeople: standing, how they greet you, and their prices
@@ -467,11 +529,13 @@ ui/              The screen, all built in code. Panels only read sim.view().
   sign_up_dialog.gd     Seeing an applicant: the conversation beside the sign-up form
   dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
   notice_dialog.gd The dispatch form (with kit), debrief (with loot), adventurer file
-                   (with its chat and any request), and summaries, back-from-the-dead
-                   and departure notices
+                   (with its chat, any request, and exams), and summaries,
+                   back-from-the-dead, departure and examiner notices
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
                    The bill of sale, the armoury ledger, and the search order
   infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
+  exam_dialog.gd   An exam as it happens: the round log, the candidate, numbered moves,
+                   and the result stamped with the report
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, fonts, the theme, and small builders
@@ -504,8 +568,8 @@ behaviour. Each choice is listed here.
 
 **Money**
 
-- Guild fees are paid into the desk budget. Rank tests and back pay come out of it.
-- Back pay can push the budget below zero. A rank test is refused if the budget cannot cover it.
+- Guild fees are paid into the desk budget. Exams the clerk orders or nominates for, and back pay, come out of it.
+- Back pay can push the budget below zero. An exam is refused if the budget cannot cover it.
 - Client payments and guild fees are rounded to whole copper, halves up.
 - Back pay is charged once per returning party, not per member.
 
@@ -525,7 +589,7 @@ behaviour. Each choice is listed here.
   the arrival day plus `deadline_days`. A quest that is out with a party never
   expires in the morning; its deadline is checked when the party arrives.
 - Returned adventurers wait in the hall and cannot be sent out until their
-  party is debriefed. They can still sit a rank test.
+  party is debriefed. They can still sit an exam.
 - Healing counts days in town from the morning after arrival. Someone who
   comes back Hurt on day 10 is healthy on day 13; Badly hurt, on day 17.
 - Healing pauses while an adventurer is away. A new injury restarts the count,
@@ -611,6 +675,59 @@ the numbers in its section 15. The rest are this build's.
   walk-outs and the new chances are all off, so the older tests play as they
   did. The tests for this stage turn them on.
 
+**Exams and the examiner (rooms stage 2)**
+
+The rooms plan decides most of these (D5 to D14, D22, D24 to D26, D29 to
+D32). The rest are this build's.
+
+- The rank test is gone (D5). Only an exam changes a certified rank (D6), and
+  the starting roster begins certified (D7). The clerk's rank comes from
+  `clerk.start_rank` (D8) and `exams.clerk_authority` sets what each rank may
+  sign; at rank 0 that is F, so Hugh Tallis runs E and D.
+- A round is won on a roll at or under its chance (see `sim/exams.gd`): the
+  gap between true rank and the exam's, the round's skill and best attribute,
+  conditions and fatigue, nerves (courage under 40 with ambition 60 or more),
+  a temperament the round tests, and a talent it names. A part needs half its
+  set rounds, rounded up; its margin is rounds won less that, and an exam with
+  two parts takes the lower margin (D26). A push adds a round (D24): won, it
+  adds one; lost, it only rolls for harm. The signer's bias steps move the
+  margin, each with its reason in the report.
+- Harm comes only from a lost round that can hurt, by venue and by how far
+  the exam is above their true rank. It gives named conditions everyone saw,
+  so on file at once. Anyone hurt in the guild goes straight to the
+  infirmary. A death two or more ranks above their true rank goes in the
+  inquiry record.
+- A candidate with courage under 40 asks to stop after losing two rounds of a
+  part, and will not take another round. One with courage or ambition of 60
+  or more who is called before the end takes it hard.
+- An exam left open at the end of the day is played out by whoever runs it
+  (D10); one the clerk was running, by Hugh, who signs it (D30). A booked
+  candidate is busy until the next morning, or for the exam's days (D22),
+  and cannot be dispatched or sit another exam.
+- Whoever pays for an exam pays for the harm it does (D29). Someone who asked
+  to sit one pays from their own coin, and asks only if they can.
+- Someone sent on a quest rated two or more ranks above their rank on file
+  goes in the inquiry record. A death at a rank the clerk certified goes there
+  too.
+- The other desks' nominees are names with a rank (6 in 10 for C, 3 for B,
+  1 for A) and a seniority of 10 to 60, drawn on the visit's own generator
+  (D9). Seats go to A and S first, one a day, then C and B three a day by
+  seniority, ties to the earliest nomination (D13). Someone not in town on
+  their day misses their seat.
+- A seated candidate's cost falls due on their day: the desk's for the
+  clerk's nominations, theirs for their own. The examiner plays the exam out
+  when they leave; nothing follows until they come home with her report.
+  Anyone still away at the campaign's end is settled on the last day (D32).
+- Asking to be nominated works like asking to sit an exam: saying yes puts
+  them forward, at their cost.
+- `years_adventuring` counts paid work a guild would count before joining:
+  a guild hall, a garrison or militia, or laying the dead for pay. It is
+  drafted from each cast document and listed as a warning for review.
+- Every exam and visit uses a generator of its own, so the main rolls of an
+  old campaign do not move. In the tests' fixture the examiner's visits are
+  every three months, so a one-month test campaign sees none unless a test
+  asks for one.
+
 **Deaths and the tracking book**
 
 - If every member of a party dies, it never returns, like a wipe-out. This can
@@ -687,13 +804,16 @@ the numbers in its section 15. The rest are this build's.
 - A debriefed quest that returns to the board shows what the debrief revealed:
   its true rank and any hidden hazard.
 - Every stamped action lands a stamp mark on its paper: POSTED on the posting form,
-  DISPATCHED on the form, DEBRIEFED on the returned party's bubble, TESTED on
-  the file, SIGNED on the sign-up form and on the bill of sale, SENT on the
-  search order, and MISSING or DEAD on the tracking book row. The mark shows for
+  DISPATCHED on the form, DEBRIEFED on the returned party's bubble, ORDERED on
+  the file or the sign-up form for an exam, NOMINATED and PETITIONED on the
+  file, SIGNED on the sign-up form and on the bill of sale, SENT on the search
+  order, and MISSING or DEAD on the tracking book row. An exam's result
+  (PASSED, FAILED, STOPPED or DIED) is stamped on the exam's paper, though its
+  moves are free. The mark shows for
   0.7 seconds, with clicks held, before the screen moves on.
 - A file can be opened for anyone in the hall, including those waiting for a
   debrief. Someone away cannot be looked up until they are back.
-- Notes are saved when the file is closed, and before a rank test.
+- Notes are saved when the file is closed, and before an exam is ordered.
 - Every conversation, and each client's beliefs, draw from a random number
   generator of their own, seeded from the month's seed and the conversation.
   A replayed month says the same things, and talking never changes the rolls
@@ -748,7 +868,7 @@ the numbers in its section 15. The rest are this build's.
 - Writing a class or a rank on the form is free. Signing is stamped and needs both.
 - The rank on file is the clerk's own judgement and changes nothing in the
   simulation, which always uses the true rank. It shows in the file and on
-  the hall tooltip. A rank test at the desk is the same as one in the hall.
+  the hall tooltip. The Mark at the desk is the same F exam as one ordered from a file.
 - The class on file decides how they are drawn. If it is not their best class,
   every party they join loses `fit.per_misfiled_member`.
 - Everyone on the roster from day 1 is filed in the class that suits them,
@@ -847,8 +967,8 @@ the numbers in its section 15. The rest are this build's.
   adventurer.
 - A debrief in which someone grows has them say so in their own words,
   without naming a rank. The rank on file never changes by itself.
-- A rank test shows the rank on the day it is taken. Another can be taken on
-  any later day.
+- The certified rank is the rank on the day of the exam. Growth never moves
+  it; only another exam does.
 - Attributes count above `attributes.baseline`; a sheet without them scores
   the baseline. See the tuning table for what each does. Dexterity and
   Intelligence count on a quest whose tags show or hide traps or arcane.
@@ -1035,6 +1155,9 @@ Ferrow's is the model. The JSON holds:
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
 | `last_words` | Optional: what they say if they die in a bed in the infirmary |
+| `years_adventuring` | Optional: years of paid work a guild would count before they joined, for the examiner's seniority |
+| `explains` | Optional: true if they explain a poor showing, which the visiting examiner holds against them |
+| `draft_fields` | Optional: fields drafted for review, such as `["years_adventuring"]`. The game lists each as a warning, not a problem |
 | `relationships`, `preferences`, `dream` | For writing |
 | `arc` | Their story beats (see below) |
 
@@ -1103,20 +1226,26 @@ anyone else) and `kit_willing` (they agree to have their kit seen to).
 Each member of the guild's staff is one file in `data/staff/`, named by their
 id. Sister Thole's (`margery_thole.json`) is the model; her full design sheet
 is her tab in the Guild Staff doc. Stage 1 of the rooms plan needs only the
-fields her room uses; later stages add the rest.
+fields her room uses; later stages add the rest. Stage 2 adds Hugh Tallis
+(the Testing Room), Jory Brask (the yard, who fights the D bout) and Thava
+Sorn (the visiting examiner).
 
 | Field | What it is |
 | --- | --- |
 | `id`, `name`, `short_name`, `people`, `age`, `post` | Who they are. `short_name` is how the screen names them, such as "Sister Thole" |
+| `signs_as` | Optional: how they sign an exam, such as "H. Tallis" |
 | `room` | `infirmary`, `testing`, `yard`, `magic` or `away` |
 | `start` | Their `loyalty`, `morale`, `trust` (in you) and `liking`, 0 to 100 |
-| `proctor_skills` | What they assess or treat, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking` |
+| `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c` |
 | `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |
-| `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`. `{blanks}` such as `{full}` are filled in |
+| `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`, and any others their reports call on with `@key`, such as Thava's `pass` and `fail`. `{blanks}` such as `{full}` are filled in |
 | `moves` | Event -> `{"loyalty", "morale", "trust", "liking"}`: what moves them, such as `overrule_failed` |
 
 Report templates live in `data/reports/<kind>.json`, keyed by who writes them,
-with `{blanks}` such as `{condition}`, `{place}`, `{severity}` and `{note}`.
+with `{blanks}` such as `{condition}`, `{place}`, `{severity}` and `{note}`; an
+exam report's lines may use `{name}`, `{exam}`, `{rank}`, `{part}`, `{won}`,
+`{rounds}`, `{reason}`, `{harm}`, `{wait}` and `{by}`, and a line that is
+`"@key"` is that member of staff's own voice line.
 The game checks every staff record and report when it starts.
 
 ## Writing a condition

@@ -59,7 +59,11 @@ static func harm_row(exam_rank: int, true_rank: int, venue: String, tuning: Tuni
 
 ## 0 none, 1 hurt, 2 badly hurt, 3 dead, from one roll against a harm row.
 static func roll_harm(row: Array, rng: RandomNumberGenerator) -> int:
-	var roll := rng.randi_range(1, 100)
+	return harm_for_roll(row, rng.randi_range(1, 100))
+
+
+## The harm a roll of 1 to 100 gives against a harm row.
+static func harm_for_roll(row: Array, roll: int) -> int:
 	var death := int(row[2])
 	var badly := death + int(row[1])
 	var hurt := badly + int(row[0])

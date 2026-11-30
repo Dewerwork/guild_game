@@ -180,8 +180,8 @@ static func _brass_type(theme: Theme) -> void:
 	normal.set_border_width_all(2)
 	normal.border_width_bottom = 4
 	normal.set_corner_radius_all(4)
-	normal.content_margin_left = 14
-	normal.content_margin_right = 14
+	normal.content_margin_left = 8
+	normal.content_margin_right = 8
 	normal.content_margin_top = 2
 	normal.content_margin_bottom = 2
 	var hover := normal.duplicate() as StyleBoxFlat

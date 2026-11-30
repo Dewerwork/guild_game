@@ -1,7 +1,10 @@
 extends "res://ui/modal.gd"
 ## One-off notices: the weekly, monthly and campaign summaries, a party
 ## coming back after being marked dead, an adventurer quitting or leaving
-## the guild, and a death in town. The main screen shows them one at a time.
+## the guild, a death in town, and the visiting examiner's visit, seat list
+## and reports. The main screen shows them one at a time.
+
+const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
 
 signal closed
 
@@ -27,6 +30,12 @@ func show_notice(notice: Dictionary) -> void:
 			_back_from_dead(notice)
 		"died_in_town":
 			_died_in_town(notice)
+		"examiner_visit":
+			_examiner_visit(notice)
+		"seat_list":
+			_seat_list(notice)
+		"exam_report":
+			_exam_report(notice)
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:
@@ -168,6 +177,12 @@ func _back_from_dead(notice: Dictionary) -> void:
 
 
 func _died_in_town(notice: Dictionary) -> void:
+	var exam := str(notice.get("exam", ""))
+	if not exam.is_empty():
+		add_heading("Died in an exam")
+		body.add_child(UiKit.wrapped("%s died in %s." % [notice["name"], exam], UiKit.INK, UiKit.TITLE_SIZE))
+		body.add_child(UiKit.label("They are off the roster.", UiKit.INK_FAINT))
+		return
 	add_heading("Died in the infirmary" if notice["in_bed"] else "Died in town")
 	body.add_child(UiKit.wrapped("%s died of %s." % [notice["name"], notice["cause"]], UiKit.INK, UiKit.TITLE_SIZE))
 	if not str(notice.get("last_words", "")).is_empty():
@@ -176,3 +191,39 @@ func _died_in_town(notice: Dictionary) -> void:
 		body.add_child(UiKit.wrapped("Sister Thole: %s" % UiKit.speech(str(notice["staff_line"])), UiKit.INK_FAINT))
 	body.add_child(UiKit.label("They are off the roster.", UiKit.INK_FAINT))
 
+
+
+func _examiner_visit(notice: Dictionary) -> void:
+	add_heading("The visiting examiner")
+	var per_month := int(notice["days_in_month"])
+	var first := (int(notice["start_day"]) - 1) % per_month + 1
+	var last := (int(notice["end_day"]) - 1) % per_month + 1
+	var when := "days %d to %d of month %d" % [first, last, notice["month"]]
+	if first != int(notice["start_day"]):
+		when += " (days %d to %d of the campaign)" % [notice["start_day"], notice["end_day"]]
+	body.add_child(UiKit.wrapped("%s will hold the C, B and A exams on %s." % [notice["name"], when], UiKit.INK, UiKit.TITLE_SIZE))
+	body.add_child(UiKit.wrapped("Nominate from an adventurer's file until day %d. She seats them by seniority, three a day, with the other desks' nominees. Anyone certified A may be petitioned for S." % notice["close_day"], UiKit.INK))
+
+
+func _seat_list(notice: Dictionary) -> void:
+	add_heading("The examiner's seat list")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 4)
+	for row: Dictionary in notice["days"]:
+		grid.add_child(UiKit.label("Day %d" % row["day"], UiKit.INK_FAINT))
+		var names: Array = row["names"]
+		var seated := UiKit.wrapped(", ".join(PackedStringArray(names)) if not names.is_empty() else "No one", UiKit.INK)
+		seated.custom_minimum_size = Vector2(560, 0)
+		grid.add_child(seated)
+	body.add_child(grid)
+	var waiting: Array = notice["waiting"]
+	if not waiting.is_empty():
+		body.add_child(UiKit.wrapped("Waiting for her next visit: %s." % ", ".join(PackedStringArray(waiting)), UiKit.INK_WARN))
+	body.add_child(UiKit.label("Your candidates leave for the quarry on their day.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+
+
+func _exam_report(notice: Dictionary) -> void:
+	add_heading("The examiner's report")
+	body.add_child(InfirmaryDialog.report_panel(notice["report"]))

@@ -1,12 +1,17 @@
 extends "res://ui/modal.gd"
 ## The adventurer file: their likeness, name, the class and rank on file
 ## (with what they claimed, and whether an exam certified it), condition, pay earned,
-## past quests in words, and the player's own notes, which start with what
-## they said at sign-up. A chat sits beside it. Talk is free; a rank test is
-## stamped and paid from the desk budget. Their health shows what is on file:
-## conditions, a word for how tired they look, Sister Thole's clearance, and
-## her reports. An assessment and a signature over her advice are stamped;
-## sitting with them is free.
+## past quests and exams in words, and the player's own notes, which start with
+## what they said at sign-up. A chat sits beside it. Talk is free. Their health
+## shows what is on file: conditions, a word for how tired they look, Sister
+## Thole's clearance, and her reports. An assessment and a signature over her
+## advice are stamped; sitting with them is free.
+##
+## Exams: Order exam (stamped, the desk pays) for the ranks held in the guild;
+## above the clerk's authority Hugh Tallis runs it. While the visiting
+## examiner's nominations are open, Nominate (stamped) for C, B or A. Someone
+## certified A may be petitioned for S (stamped). An examiner's result may be
+## argued once (free).
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
@@ -15,6 +20,11 @@ signal file_closed(adventurer_id: String, notes: String)
 signal assess_requested(adventurer_id: String)
 signal sign_fit_requested(adventurer_id: String)
 signal sit_with_requested(adventurer_id: String)
+signal exam_order_requested(adventurer_id: String, rank: String)
+signal exam_open_requested(run_id: int)
+signal nominate_requested(adventurer_id: String, rank: String)
+signal petition_requested(adventurer_id: String)
+signal argue_requested(run_id: int)
 
 const ConversationView := preload("res://ui/conversation_view.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
@@ -72,6 +82,10 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 		condition_text += ", back and waiting for a debrief"
 	if adventurer["in_bed"]:
 		condition_text += ", in a bed in the infirmary"
+	if int(adventurer["open_run"]) > 0:
+		condition_text += ", sitting an exam today"
+	elif adventurer["busy"]:
+		condition_text += ", busy with an exam until tomorrow"
 	sheet_column.add_child(UiKit.wrapped(condition_text,
 		UiKit.condition_color(condition) if condition != "Healthy" else UiKit.INK))
 	var conditions: Array = adventurer["conditions"]
@@ -104,6 +118,10 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	for entry: Dictionary in history:
 		sheet_column.add_child(UiKit.wrapped("Day %d  ·  %s  ·  %s, came back %s" % [
 			entry["day"], entry["quest"], entry["outcome"], entry["condition"]], UiKit.INK, 14))
+	var exams: Array = adventurer["exams"]
+	if not exams.is_empty():
+		sheet_column.add_child(_caption("Exams"))
+		sheet_column.add_child(_exam_rows(exams, view))
 
 	left.add_child(_caption("Your notes"))
 	_notes = TextEdit.new()
@@ -140,6 +158,7 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
 	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
 	right.add_child(on_file)
+	_exam_controls(right, adventurer, view)
 
 	# What they carry, on one line: anything seen to says so.
 	var kit_words := PackedStringArray()
@@ -243,6 +262,13 @@ func show_chat(view: Dictionary) -> void:
 
 
 func show_error(text: String) -> void:
+	_error.add_theme_color_override("font_color", UiKit.INK_DANGER)
+	_error.text = text
+
+
+## A word that is not a refusal, such as what the examiner said.
+func show_note(text: String) -> void:
+	_error.add_theme_color_override("font_color", UiKit.INK)
 	_error.text = text
 
 
@@ -257,3 +283,141 @@ func close_file() -> void:
 	close()
 	chat = null
 	file_closed.emit(closing_id, notes)
+
+
+# --- Exams ------------------------------------------------------------------------
+
+
+## Each exam on file: the day, the rank, the result in words, and who signed
+## it. An examiner's result not yet argued may be.
+func _exam_rows(exams: Array, view: Dictionary) -> Control:
+	var arguable := {}
+	for result: Dictionary in view["examiner"]["results"]:
+		if not result["argued"]:
+			arguable[int(result["run_id"])] = true
+	var rows := UiKit.vbox(1)
+	rows.name = "Exams"
+	for exam: Dictionary in exams:
+		var text := "Day %d  ·  %s exam%s  ·  %s  ·  signed %s" % [exam["day"], exam["rank"],
+			", re-examined" if exam.get("reexam", false) else "", exam["words"], exam["signed_by"]]
+		var row := UiKit.hbox(6)
+		var line := UiKit.wrapped(text, UiKit.INK, 14)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
+		var run_id := int(exam.get("run", 0))
+		if arguable.has(run_id) and not _campaign_over:
+			var argue := UiKit.button("Argue it", "Argue_%d" % run_id)
+			UiKit.slim(argue)
+			argue.tooltip_text = "Tell the examiner she was wrong. Free. It will not change her result."
+			argue.pressed.connect(func() -> void: argue_requested.emit(run_id))
+			row.add_child(argue)
+		rows.add_child(row)
+	return rows
+
+
+## Under "On file": order an exam held in the guild, or go back to one open
+## today; nominate them while the visiting examiner's nominations are open;
+## petition for S once they are certified A.
+func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Dictionary) -> void:
+	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	var row := UiKit.hbox(8)
+	row.name = "ExamRow"
+	column.add_child(row)
+	var hint := UiKit.wrapped("", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	hint.name = "ExamHint"
+	var open_run := int(adventurer["open_run"])
+	if open_run > 0:
+		row.add_child(UiKit.label("Exam", UiKit.INK))
+		var back := UiKit.button("Back to the exam", "BackToExam")
+		back.pressed.connect(func() -> void: exam_open_requested.emit(open_run))
+		row.add_child(back)
+	else:
+		row.add_child(UiKit.label("Exam", UiKit.INK))
+		var ranks: Array = view["guild_exams"]
+		var chosen := _rank_to_sit(adventurer, ranks, view["ranks"])
+		var picker := OptionButton.new()
+		picker.name = "ExamRank"
+		picker.focus_mode = Control.FOCUS_NONE
+		for letter: Variant in ranks:
+			picker.add_item(str(letter))
+			if str(letter) == chosen:
+				picker.select(picker.item_count - 1)
+		picker.disabled = _campaign_over
+		row.add_child(picker)
+		var order := UiKit.stamp_button("", "OrderExam")
+		row.add_child(order)
+		var describe := func(letter: String) -> void:
+			var cost := int(view["exam_costs"].get(letter, 0))
+			order.text = "Order exam (%d c)" % cost
+			order.disabled = not stampable or int(view["desk_budget"]) < cost or adventurer["busy"]
+			var authority: int = (view["ranks"] as Array).find(view["exam_authority"])
+			if (view["ranks"] as Array).find(letter) > authority:
+				hint.text = "Above your authority: Hugh Tallis will run the %s exam and sign it." % letter
+			else:
+				hint.text = "You run the %s exam and sign it." % letter
+			if adventurer["busy"]:
+				hint.text = "They have sat an exam today."
+		describe.call(chosen)
+		picker.item_selected.connect(func(index: int) -> void: describe.call(picker.get_item_text(index)))
+		order.pressed.connect(func() -> void:
+			exam_order_requested.emit(adventurer_id, picker.get_item_text(picker.selected)))
+	column.add_child(hint)
+
+	var examiner: Dictionary = view["examiner"]
+	var nominated := ""
+	for entry: Dictionary in examiner.get("nominations", []):
+		if str(entry["id"]) == adventurer_id:
+			nominated = str(entry["rank"])
+	var certified := str(adventurer["certified"])
+	var visit_row := UiKit.hbox(8)
+	visit_row.name = "ExaminerRow"
+	if examiner["open"] and nominated.is_empty():
+		visit_row.add_child(UiKit.label("Examiner", UiKit.INK))
+		var picker := OptionButton.new()
+		picker.name = "NominateRank"
+		picker.focus_mode = Control.FOCUS_NONE
+		var above := (view["ranks"] as Array).find(certified if not certified.is_empty() else str(adventurer["rank_on_file"])) + 1
+		for letter: String in ["C", "B", "A"]:
+			picker.add_item(letter)
+			if (view["ranks"] as Array).find(letter) == maxi(above, 2):
+				picker.select(picker.item_count - 1)
+		visit_row.add_child(picker)
+		var nominate := UiKit.stamp_button("Nominate", "Nominate")
+		nominate.tooltip_text = "Put them forward to the visiting examiner. The desk pays when they sit it."
+		nominate.disabled = not stampable
+		nominate.pressed.connect(func() -> void:
+			nominate_requested.emit(adventurer_id, picker.get_item_text(picker.selected)))
+		visit_row.add_child(nominate)
+	elif not nominated.is_empty():
+		visit_row.add_child(UiKit.wrapped("Nominated for the %s exam when %s comes." % [nominated, examiner["name"]],
+			UiKit.INK, UiKit.SMALL_SIZE))
+	if certified == "A":
+		if adventurer["petitioned"]:
+			visit_row.add_child(UiKit.label("Petition for S sent.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		else:
+			var petition := UiKit.stamp_button("Petition for S", "Petition")
+			petition.tooltip_text = "Ask the examiner to set them the S exam on her next visit."
+			petition.disabled = not stampable
+			petition.pressed.connect(func() -> void: petition_requested.emit(adventurer_id))
+			visit_row.add_child(petition)
+	if visit_row.get_child_count() == 0:
+		visit_row.free()
+	else:
+		column.add_child(visit_row)
+		if examiner["open"]:
+			column.add_child(UiKit.wrapped("%s comes on day %d. Nominations close on day %d." % [
+				examiner["name"], examiner["start_day"], examiner["close_day"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+
+
+## The exam to offer first: the rank above their certified one, or for the
+## unexamined the rank on file, kept within the exams the guild holds.
+static func _rank_to_sit(adventurer: Dictionary, held: Array, ranks: Array) -> String:
+	if held.is_empty():
+		return ""
+	var at := 0
+	if not str(adventurer["certified"]).is_empty():
+		at = ranks.find(adventurer["certified"]) + 1
+	elif not str(adventurer["rank_on_file"]).is_empty():
+		at = ranks.find(adventurer["rank_on_file"])
+	var letter := str(ranks[clampi(at, 0, ranks.size() - 1)])
+	return letter if held.has(letter) else str(held.back() if at > ranks.find(held.back()) else held[0])

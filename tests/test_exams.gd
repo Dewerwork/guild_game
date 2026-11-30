@@ -129,7 +129,7 @@ func test_the_danger_table_by_venue_and_gap() -> void:
 func test_hugh_runs_e_and_d_while_the_clerk_signs_only_f() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "E")])
 	var run: Dictionary = sim.order_exam("a1", "D")["run"]
-	assert_eq(run["proctor"], "H. Tallis")
+	assert_eq(run["proctor"], "Hugh Tallis")
 	assert_false(run["clerk_may_play"])
 	var refused := sim.test_move(int(run["id"]), "push")
 	assert_false(refused["ok"])
