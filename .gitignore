@@ -1,0 +1,16 @@
+# Godot 4 cache and generated files
+.godot/
+/android/
+*.translation
+
+# GUT editor settings (per-user)
+.gut_editor_config.json
+.gut_editor_shortcuts.cfg
+
+# Test result exports
+tests/results/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+*~
