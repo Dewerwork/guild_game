@@ -11,6 +11,9 @@
   "growth": "steady",
   "loyalty": 40,
   "morale": 60,
+  "years_adventuring": 0,
+  "explains": true,
+  "draft_fields": ["years_adventuring", "explains"],
   "arrives_day": 34,
   "about": {
     "tagline": "A proud elf scholar who insists she is a wizard, and has spent a century not admitting that her magic was never in the books.",

@@ -11,6 +11,8 @@
   "growth": "fast",
   "loyalty": 60,
   "morale": 70,
+  "years_adventuring": 0,
+  "draft_fields": ["years_adventuring"],
   "arrives_day": 1,
   "about": {
     "tagline": "A miller's daughter who signs up to rebuild the family mill and slowly realises she would rather not go home.",

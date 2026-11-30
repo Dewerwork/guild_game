@@ -11,6 +11,8 @@
   "growth": "steady",
   "loyalty": 45,
   "morale": 65,
+  "years_adventuring": 11,
+  "draft_fields": ["years_adventuring"],
   "conditions": [{"id": "old_shield_arm", "place": "arm", "hidden": true, "draft": true}],
   "arrives_day": 30,
   "about": {

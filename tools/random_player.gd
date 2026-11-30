@@ -93,6 +93,7 @@ func play_day(sim: Simulation) -> void:
 
 	_infirmary(sim)
 	_exam(sim)
+	_examiner(sim)
 
 	for quest: Dictionary in sim.view()["board"]:
 		if _slots(sim) == 0:
@@ -162,6 +163,29 @@ func _exam(sim: Simulation) -> void:
 	var result := sim.order_exam(str(picked["id"]), sim.data.rank_letter(rank))
 	if result["ok"]:
 		_play_exam(sim, int(result["run"]["id"]))
+
+
+## The visiting examiner: someone put forward while nominations are open, now
+## and then a result argued, and a careless clerk's petition or nomination
+## when there is nothing to petition or nominate for.
+func _examiner(sim: Simulation) -> void:
+	var examiner: Dictionary = sim.view()["examiner"]
+	var hall: Array = sim.view()["hall"]
+	if not hall.is_empty() and _slots(sim) > 0:
+		var picked: Dictionary = hall[rng.randi_range(0, hall.size() - 1)]
+		var on_file := sim.data.rank_value(str(picked["rank_on_file"])) if not str(picked["rank_on_file"]).is_empty() else 1
+		var letter := sim.data.rank_letter(clampi(on_file + 1, sim.data.rank_value("C"), sim.data.rank_value("A")))
+		if examiner.get("open", false) and rng.randf() < 0.3:
+			sim.nominate(str(picked["id"]), letter)
+		elif rng.randf() < 0.03:
+			sim.nominate(str(picked["id"]), letter)
+		if rng.randf() < 0.02:
+			sim.petition(str(picked["id"]))
+	for result: Dictionary in examiner.get("results", []):
+		if not result["argued"] and rng.randf() < 0.1:
+			sim.argue_result(int(result["run_id"]))
+	if rng.randf() < 0.02:
+		sim.argue_result(0)
 
 
 ## Plays an exam with random moves: mostly carry on, now and then push or

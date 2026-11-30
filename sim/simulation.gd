@@ -30,7 +30,7 @@ const ACTIONS: Array[String] = [
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
-	"order_exam", "test_move",
+	"order_exam", "test_move", "nominate", "argue_result", "petition",
 ]
 
 var data: GameData
@@ -101,7 +101,15 @@ var runs: Array[TestRun] = []
 var clerk_rank: int = 0
 ## Adventurer id -> the rank of the exam they came to the desk asking to sit.
 var request_exams: Dictionary = {}
+## The visiting examiner's visits, by their first day, once announced:
+## {"month", "start_day", "end_day", "close_day", "nominations": [...],
+## "desk_nominees": [...], "seats": {day: [...]}, "waiting": [...],
+## "seated": bool, "runs": [run ids], "over": bool}.
+var visits: Dictionary = {}
+## Ids of A-rank adventurers whose petition for the S exam waits for her next visit.
+var petitions: Array[String] = []
 var _next_run_id: int = 1
+var _next_nomination: int = 1
 
 var _next_party_id: int = 1
 var _carried_log: Array[String] = []
@@ -521,6 +529,7 @@ func debrief(party_id: int) -> Dictionary:
 		})
 	outcome["rescued"] = _names_of(party.rescued_ids)
 	_settle_overrules(party, outcome)
+	_certified_in_field(party, quest, outcome)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	_remember_debrief(party, quest, outcome["result"] == "completed")
@@ -1003,6 +1012,7 @@ func end_day() -> Dictionary:
 	if calendar.is_month_end():
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end():
+		_settle_away_runs(true)
 		campaign_over = true
 		if calendar.months_in_campaign > 1:
 			notices.append({"type": "campaign_summary", "summary": campaign_summary()})
@@ -1181,7 +1191,20 @@ func view() -> Dictionary:
 		"loot_offers": loot_offers,
 		"search_window_days": tuning.get_int("search.rescue_window_days"),
 		"infirmary": infirmary_view(),
+		"examiner": examiner_view(),
+		"exam_costs": tuning.value("exams.cost").duplicate(),
+		"exam_authority": _clerk_authority(),
+		"open_runs": _open_run_views(),
 	}
+
+
+## Exams in the guild still open today, for the screen to go back to.
+func _open_run_views() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for run: TestRun in runs:
+		if run.venue == "guild" and run.is_open():
+			out.append(run_view(run))
+	return out
 
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
@@ -1729,7 +1752,7 @@ func debug_view() -> Dictionary:
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
 		"traders": trader_rows, "staff": staff_rows, "beds": beds.duplicate(), "inquiry_record": inquiry_record.duplicate(true),
 		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "bed_nights": bed_nights,
-		"runs": _run_snapshots()}
+		"runs": _run_snapshots(), "visits": visits.duplicate(true), "petitions": petitions.duplicate()}
 
 
 ## Every condition, known or not, for F3 and tests.
@@ -1814,6 +1837,8 @@ func snapshot() -> Dictionary:
 		"runs": _run_snapshots(),
 		"clerk_rank": clerk_rank,
 		"request_exams": request_exams.duplicate(),
+		"visits": visits.duplicate(true),
+		"petitions": petitions.duplicate(),
 	}
 
 
@@ -1846,6 +1871,7 @@ func _run_morning() -> void:
 	for adventurer: Adventurer in adventurers:
 		if adventurer.busy_until > 0 and adventurer.busy_until <= calendar.day:
 			adventurer.busy_until = 0
+	_examiner_morning()
 	_arrive_parties()
 	_heal_injuries()
 	_settle_spirits()
@@ -2172,7 +2198,11 @@ func _exam_to_ask_for(adventurer: Adventurer) -> String:
 	if rank < 1 or rank > data.ranks.size():
 		return ""
 	var letter := data.rank_letter(rank)
-	if not _exam_problem(adventurer, letter).is_empty():
+	if str(data.exam_for_rank(letter).get("venue", "")) == "away":
+		# Above D, they ask to be put forward while nominations are open.
+		if not _nominations_open() or letter == "S" or not _nomination_problem(adventurer, letter).is_empty():
+			return ""
+	elif not _exam_problem(adventurer, letter).is_empty():
 		return ""
 	return letter if adventurer.coin >= tuning.get_int("exams.cost.%s" % letter) else ""
 
@@ -2229,6 +2259,13 @@ func _settle_request(adventurer: Adventurer) -> String:
 ## "exam:<run id>", or "" if it can no longer be booked.
 func _grant_exam(adventurer: Adventurer, exam: String) -> String:
 	var cost := tuning.get_int("exams.cost.%s" % exam)
+	if str(data.exam_for_rank(exam).get("venue", "")) == "away":
+		if not _nominations_open() or not _nomination_problem(adventurer, exam).is_empty():
+			_log("%s could not be put forward for the %s exam after all." % [adventurer.name, exam])
+			return ""
+		_add_nomination(adventurer, exam, "self")
+		_log("Put %s forward for the %s exam, at their own cost." % [adventurer.name, exam])
+		return ""
 	if not _exam_problem(adventurer, exam).is_empty() or adventurer.coin < cost:
 		_log("%s could not sit the %s exam after all." % [adventurer.name, exam])
 		return ""
@@ -2378,6 +2415,8 @@ func _remember_debrief(party: Party, quest: Quest, completed: bool) -> void:
 		var adventurer := find_adventurer(member_id)
 		if completed:
 			adventurer.completed_quests += 1
+			var letter := data.rank_letter(quest.true_rank)
+			adventurer.completed_at_rank[letter] = int(adventurer.completed_at_rank.get(letter, 0)) + 1
 		var others_hurt := false
 		for other_id: String in anyone_hurt:
 			if other_id != member_id:
@@ -4310,12 +4349,25 @@ func _call_run(run: TestRun, by: String) -> void:
 
 
 ## The result: each part's margin, the exam's (the lowest, D26), the signer's
-## bias steps with their reasons, and what follows from it.
+## bias steps with their reasons, and what follows from it. An exam at the
+## quarry is scored when it ends, but nothing follows until they come home
+## with the examiner's report.
 func _finish_run(run: TestRun) -> void:
+	if run.venue == "away" and not run.settled:
+		_score_run(run)
+		if run.state != "called":
+			run.state = "done"
+		return
+	if run.result.is_empty():
+		_score_run(run)
+	_apply_run(run)
+
+
+## Each part's margin, the exam's, and the signer's bias steps (CON-1: each
+## with its reason). Writes run.result.
+func _score_run(run: TestRun) -> void:
 	var adventurer := find_adventurer(run.candidate())
-	var def := data.exam_def(run.def_id)
 	var parts := _exam_parts(run)
-	var letter := data.rank_letter(run.rank)
 	var reasons: Array[String] = []
 	var part_margins: Array[int] = []
 	var jory := _staff("jory_brask")
@@ -4347,6 +4399,22 @@ func _finish_run(run: TestRun) -> void:
 	var band := Exams.band(margin)
 	run.result = {"margin": margin, "band": band, "passed": Exams.passed(margin) and not called and not died,
 		"reexam": reexam, "reasons": reasons, "part_margins": part_margins, "called": called, "died": died}
+
+
+## What a result does: certification or a wait, reactions, the report, the
+## infirmary for the hurt, and a death.
+func _apply_run(run: TestRun) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var def := data.exam_def(run.def_id)
+	var parts := _exam_parts(run)
+	var letter := data.rank_letter(run.rank)
+	var margin := int(run.result["margin"])
+	var band := str(run.result["band"])
+	var died := bool(run.result["died"])
+	var called := bool(run.result["called"])
+	var reexam := bool(run.result["reexam"])
+	var part_margins: Array[int] = []
+	part_margins.assign(run.result["part_margins"])
 	if not called:
 		run.state = "done"
 	var wait_day := calendar.day + tuning.get_int("exams.wait_days")
@@ -4583,3 +4651,384 @@ func run_view(run: TestRun) -> Dictionary:
 			"passed": bool(run.result["passed"]), "called": bool(run.result["called"]), "died": bool(run.result["died"])}
 		out["report"] = run.report.duplicate(true)
 	return out
+
+
+# --- The visiting examiner -----------------------------------------------------
+
+
+## The visit falling in this month, worked out from the calendar: the last
+## examiner.visit_days days of every examiner.months_between-th month
+## (EXM-19). Returns {} if this month has none.
+func _visit_in_month(month: int) -> Dictionary:
+	var between := tuning.get_int("examiner.months_between")
+	if between <= 0 or month % between != 0:
+		return {}
+	var end_day := month * calendar.days_in_month
+	var start_day := end_day - tuning.get_int("examiner.visit_days") + 1
+	return {"month": month, "start_day": start_day, "end_day": end_day, "close_day": start_day - 1,
+		"notice_day": maxi(1, start_day - tuning.get_int("examiner.notice_days"))}
+
+
+## The visit announced and not yet over, or {}.
+func _current_visit() -> Dictionary:
+	for start_day: Variant in visits:
+		var visit: Dictionary = visits[start_day]
+		if not bool(visit["over"]):
+			return visit
+	return {}
+
+
+## True while nominations are open: from the notice until the day before she comes.
+func _nominations_open() -> bool:
+	var visit := _current_visit()
+	return not visit.is_empty() and not bool(visit["seated"]) and calendar.day <= int(visit["close_day"])
+
+
+## Each morning: a visit announced, nominations closed and the seats filled,
+## today's candidates off to the quarry, and anyone due back home.
+func _examiner_morning() -> void:
+	_settle_away_runs(false)
+	for month: int in [calendar.month(), calendar.month() + 1, calendar.month() + 2]:
+		var due := _visit_in_month(month)
+		if due.is_empty() or visits.has(int(due["start_day"])):
+			continue
+		if calendar.day >= int(due["notice_day"]) and calendar.day <= int(due["end_day"]):
+			due.merge({"nominations": [], "desk_nominees": [], "seats": {}, "waiting": [], "seated": false,
+				"runs": [], "over": false}, true)
+			visits[int(due["start_day"])] = due
+			notices.append({"type": "examiner_visit", "month": month, "start_day": int(due["start_day"]),
+				"end_day": int(due["end_day"]), "close_day": int(due["close_day"])})
+			_log("The visiting examiner will come on day %d. Nominations close on day %d." % [due["start_day"], due["close_day"]])
+	var visit := _current_visit()
+	if visit.is_empty():
+		return
+	if not bool(visit["seated"]) and calendar.day >= int(visit["start_day"]):
+		_fill_seats(visit)
+	if bool(visit["seated"]) and calendar.day <= int(visit["end_day"]):
+		_sit_today(visit)
+	if calendar.day >= int(visit["end_day"]) and _visit_runs_settled(visit):
+		_end_visit(visit)
+
+
+## Puts someone forward for the visiting examiner (EXM-19). Stamped. C, B or
+## A, while nominations are open, one each per visit. The desk pays when they
+## sit it.
+func nominate(adventurer_id: String, rank_letter: String) -> Dictionary:
+	_record("nominate", [adventurer_id, rank_letter])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not _nominations_open():
+		return _refuse("Nominations are not open. The examiner's visit is announced a month ahead.")
+	if not ["C", "B", "A"].has(rank_letter):
+		return _refuse("Nominate for C, B or A. S is by petition.")
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.on_roster or not adventurer.alive:
+		return _refuse("Only someone on the roster can be nominated.")
+	var problem := _nomination_problem(adventurer, rank_letter)
+	if not problem.is_empty():
+		return _refuse(problem)
+	if not _stamp("nominate"):
+		return _refuse(NO_SLOTS)
+	_add_nomination(adventurer, rank_letter, "clerk")
+	_log("Nominated %s for the %s exam." % [adventurer.name, rank_letter])
+	return _done({"seniority": seniority(adventurer)})
+
+
+## Puts an A-rank petition for the S exam before the examiner's next visit
+## (EXM-12). Stamped. Until the threats exist, it needs an A certification
+## and exams.s_petition_quests quests completed at A or above (D14).
+func petition(adventurer_id: String) -> Dictionary:
+	_record("petition", [adventurer_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.on_roster or not adventurer.alive:
+		return _refuse("Only someone on the roster can be petitioned for.")
+	if petitions.has(adventurer_id):
+		return _refuse("Their petition is already with the examiner.")
+	if not adventurer.is_examined() or data.rank_letter(adventurer.certified_rank) != "A":
+		return _refuse("Only someone certified A can be petitioned for the S exam.")
+	if not _stamp("petition"):
+		return _refuse(NO_SLOTS)
+	petitions.append(adventurer_id)
+	_log("Sent a petition for %s to sit the S exam." % adventurer.name)
+	return _done()
+
+
+## Argues an examiner's result (Thava's rule: it costs her trust and never
+## changes the result). Free, once a result.
+func argue_result(run_id: int) -> Dictionary:
+	_record("argue_result", [run_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var run := find_run(run_id)
+	if run == null or run.venue != "away" or not run.settled:
+		return _refuse("There is no examiner's result to argue.")
+	if run.argued:
+		return _refuse("You have argued that one already.")
+	run.argued = true
+	var examiner := _staff("thava_sorn")
+	if examiner != null:
+		examiner.move("argued")
+	_log("You argued %s's result with the examiner. It stands." % find_adventurer(run.candidate()).name)
+	return _done({"line": examiner.line("overruled") if examiner != null else ""})
+
+
+## Why they cannot be nominated for this rank, or "".
+func _nomination_problem(adventurer: Adventurer, rank_letter: String) -> String:
+	var visit := _current_visit()
+	for entry: Dictionary in visit.get("nominations", []):
+		if str(entry["id"]) == adventurer.id:
+			return "%s is already nominated for this visit." % adventurer.name
+	var from := int(adventurer.exam_wait.get(rank_letter, 0))
+	if from > int(visit.get("start_day", 0)):
+		return "%s may sit the %s exam again from day %d." % [adventurer.name, rank_letter, from]
+	return ""
+
+
+func _add_nomination(adventurer: Adventurer, rank_letter: String, by: String) -> void:
+	var visit := _current_visit()
+	(visit["nominations"] as Array).append({"id": adventurer.id, "name": adventurer.name, "rank": rank_letter,
+		"day": calendar.day, "by": by, "order": _next_nomination})
+	_next_nomination += 1
+
+
+## Seniority for the seat list (EXM-20): quests completed, weeks in the guild,
+## and years adventuring before joining (from their sheet, or 0).
+func seniority(adventurer: Adventurer) -> int:
+	var weights: Dictionary = tuning.value("examiner.seniority")
+	var since := adventurer.signed_day if adventurer.signed_day > 0 else 1
+	var weeks := floori(float(calendar.day - since) / float(calendar.days_per_week))
+	return adventurer.completed_quests * int(weights["per_quest"]) + weeks * int(weights["per_week"]) \
+		+ int(adventurer.sheet.get("years_adventuring", 0)) * int(weights["per_year_before"])
+
+
+## When nominations close: the other desks' nominees, drawn on the visit's own
+## generator (D9), and the seats (EXM-20, D13). A and S exams take the first
+## days, one a day; C and B fill the rest, seats_per_day a day, by seniority,
+## ties to the earliest nomination. The seat list is posted.
+func _fill_seats(visit: Dictionary) -> void:
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|visit:%d" % [rng_seed, int(visit["start_day"])]).hash()
+	var candidates: Array[Dictionary] = []
+	var used_names := {}
+	for desk: Dictionary in data.desks.get("desks", []):
+		var count := picker.randi_range(tuning.get_int("desks.nominees_min"), tuning.get_int("desks.nominees_max"))
+		for i: int in range(count):
+			var nominee := _desk_nominee(desk, picker, used_names)
+			(visit["desk_nominees"] as Array).append(nominee)
+			candidates.append(nominee)
+	for entry: Dictionary in visit["nominations"]:
+		var adventurer := find_adventurer(str(entry["id"]))
+		var row := entry.duplicate()
+		row["desk"] = "you"
+		row["seniority"] = seniority(adventurer)
+		candidates.append(row)
+	for adventurer_id: String in petitions.duplicate():
+		var adventurer := find_adventurer(adventurer_id)
+		petitions.erase(adventurer_id)
+		var at_a := int(adventurer.completed_at_rank.get("A", 0)) + int(adventurer.completed_at_rank.get("S", 0))
+		if adventurer.alive and adventurer.on_roster and at_a >= tuning.get_int("exams.s_petition_quests"):
+			candidates.append({"id": adventurer_id, "name": adventurer.name, "rank": "S", "day": calendar.day,
+				"by": "clerk", "order": _next_nomination, "desk": "you", "seniority": seniority(adventurer)})
+			_next_nomination += 1
+		else:
+			_log("The examiner read %s's petition for the S exam, and set it aside." % adventurer.name)
+	var by_seniority := func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["seniority"]) != int(b["seniority"]):
+			return int(a["seniority"]) > int(b["seniority"])
+		return int(a["order"]) < int(b["order"])
+	var top := candidates.filter(func(row: Dictionary) -> bool: return row["rank"] == "A" or row["rank"] == "S")
+	var rest := candidates.filter(func(row: Dictionary) -> bool: return row["rank"] == "C" or row["rank"] == "B")
+	top.sort_custom(by_seniority)
+	rest.sort_custom(by_seniority)
+	var day := int(visit["start_day"])
+	var seats := {}
+	for row: Dictionary in top:
+		if day > int(visit["end_day"]):
+			(visit["waiting"] as Array).append(row)
+			continue
+		seats[day] = [row]
+		day += 1
+	while day <= int(visit["end_day"]):
+		var today: Array = []
+		while today.size() < tuning.get_int("examiner.seats_per_day") and not rest.is_empty():
+			today.append(rest.pop_front())
+		seats[day] = today
+		day += 1
+	for row: Dictionary in rest:
+		(visit["waiting"] as Array).append(row)
+	visit["seats"] = seats
+	visit["seated"] = true
+	var listed: Array[Dictionary] = []
+	for seat_day: int in seats:
+		listed.append({"day": seat_day, "names": (seats[seat_day] as Array).map(func(row: Dictionary) -> String:
+			return "%s (%s, %s)" % [row["name"], row["rank"], "your desk" if row["desk"] == "you" else row["desk"]])})
+	notices.append({"type": "seat_list", "start_day": int(visit["start_day"]), "days": listed,
+		"waiting": (visit["waiting"] as Array).map(func(row: Dictionary) -> String:
+			return "%s (%s, %s)" % [row["name"], row["rank"], "your desk" if row["desk"] == "you" else row["desk"]])})
+	_log("The examiner has posted her seat list.")
+
+
+## One of another desk's nominees: a name on the seat list, with a rank to
+## sit and a seniority, drawn on the visit's generator.
+func _desk_nominee(desk: Dictionary, picker: RandomNumberGenerator, used: Dictionary) -> Dictionary:
+	var firsts: Array = data.desks.get("first_names", ["Ash"])
+	var families: Array = data.desks.get("family_names", ["Row"])
+	var who := ""
+	for attempt: int in range(10):
+		who = "%s %s" % [firsts[picker.randi_range(0, firsts.size() - 1)], families[picker.randi_range(0, families.size() - 1)]]
+		if not used.has(who):
+			break
+	used[who] = true
+	var roll := picker.randi_range(1, 100)
+	var letter := "C" if roll <= 60 else ("B" if roll <= 90 else "A")
+	return {"id": "", "name": who, "rank": letter, "day": 0, "by": "desk", "order": 0, "desk": str(desk["name"]),
+		"seniority": picker.randi_range(10, 60)}
+
+
+## Sends today's seated candidates from the clerk's desk to the quarry: they
+## pay or the desk does, sit it under the examiner, and are away until it is
+## done. Anyone not here for their seat misses it (EXM-19, PLY-7).
+func _sit_today(visit: Dictionary) -> void:
+	for row: Dictionary in (visit["seats"] as Dictionary).get(calendar.day, []):
+		if row["desk"] != "you":
+			continue
+		var adventurer := find_adventurer(str(row["id"]))
+		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN \
+				or adventurer.in_bed or adventurer.busy_until > calendar.day:
+			_log("%s was not here for their seat with the examiner, and must wait for her next visit." % adventurer.name)
+			continue
+		var by_clerk := str(row["by"]) == "clerk"
+		var cost := tuning.get_int("exams.cost.%s" % row["rank"])
+		if by_clerk:
+			money.spend(cost)
+			_current_week().spending += cost
+		else:
+			adventurer.coin = maxi(0, adventurer.coin - cost)
+		var run := _book_exam(adventurer, str(row["rank"]), "clerk" if by_clerk else "self",
+			"desk" if by_clerk else adventurer.id)
+		run.seat_day = calendar.day
+		run.return_day = calendar.day + maxi(1, int(data.exam_def(run.def_id).get("days", 1)))
+		adventurer.place = Adventurer.Place.AWAY
+		adventurer.busy_until = run.return_day
+		(visit["runs"] as Array).append(run.id)
+		var guard := 0
+		while run.is_open() and guard < 40:
+			_step(run, false)
+			guard += 1
+		_log("%s went to the quarry to sit the %s exam. Back on day %d." % [adventurer.name, row["rank"], run.return_day])
+
+
+## Brings home anyone whose exam at the quarry is done and due back (or, at
+## the campaign's end, everyone still away: D32), with the examiner's report.
+func _settle_away_runs(everyone: bool) -> void:
+	for run: TestRun in runs:
+		if run.venue != "away" or run.settled or run.is_open() or run.return_day <= 0:
+			continue
+		if not everyone and run.return_day > calendar.day:
+			continue
+		run.settled = true
+		var adventurer := find_adventurer(run.candidate())
+		if adventurer.alive and run.worst_harm < 3:
+			adventurer.place = Adventurer.Place.IN_TOWN
+			adventurer.returned_day = calendar.day
+			adventurer.busy_until = 0
+		_apply_run(run)
+		var examiner := _staff("thava_sorn")
+		if run.ordered_by == "clerk" and examiner != null and not bool(run.result["called"]):
+			if str(run.result["band"]) == "clear_pass":
+				examiner.move("nominee_clear_pass")
+			elif str(run.result["band"]) == "clear_fail":
+				examiner.move("nominee_clear_fail")
+		notices.append({"type": "exam_report", "name": adventurer.name, "run_id": run.id, "report": run.report.duplicate(true)})
+
+
+func _visit_runs_settled(visit: Dictionary) -> bool:
+	for run_id: Variant in visit["runs"]:
+		if not find_run(int(run_id)).settled:
+			return false
+	return true
+
+
+## After her last day, with everyone home: a visit with no name added to
+## either of her lists lifts her spirits.
+func _end_visit(visit: Dictionary) -> void:
+	visit["over"] = true
+	var deaths := 0
+	for run_id: Variant in visit["runs"]:
+		if find_run(int(run_id)).worst_harm >= 3:
+			deaths += 1
+	var examiner := _staff("thava_sorn")
+	if deaths == 0 and examiner != null:
+		examiner.move("quiet_visit")
+
+
+## How certification fares in the field, at a debrief: deaths at a rank the
+## clerk certified go on record (EXM-17), and each examiner takes it as their
+## sheet says.
+func _certified_in_field(party: Party, quest: Quest, outcome: Dictionary) -> void:
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		var dead: bool = party.fates[member_id] == Outcome.FATE_DEAD
+		var at_rank := adventurer.is_examined() and quest.player_rating >= adventurer.certified_rank
+		if dead and at_rank:
+			match adventurer.certified_signer:
+				"clerk":
+					inquiry_record.append({"day": calendar.day, "kind": "certified_death", "who": [adventurer.id],
+						"detail": "Died on \"%s\" at the %s rank you certified." % [quest.title, data.rank_letter(adventurer.certified_rank)],
+						"refs": {"party": party.id, "run": _last_exam_run(adventurer)}})
+				"thava_sorn":
+					if _staff("thava_sorn") != null:
+						_staff("thava_sorn").move("passed_died_at_rank")
+		if dead and _staff("thava_sorn") != null and not adventurer.exams.is_empty():
+			var last: Dictionary = adventurer.exams.back()
+			if str(last.get("signed_by", "")) == _signer_name("thava_sorn") and not Exams.passed(int(last.get("margin", 0))):
+				_staff("thava_sorn").move("failed_died_anyway")
+		if dead and quest.player_rating == data.rank_value("D") and _staff("jory_brask") != null \
+				and adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == "D" and Exams.passed(int(exam.get("margin", -1)))):
+			_staff("jory_brask").move("passed_died_on_d_work")
+		if not dead and outcome["result"] != "completed" and at_rank and adventurer.certified_signer == "hugh_tallis" \
+				and _staff("hugh_tallis") != null:
+			_staff("hugh_tallis").move("certified_failed_in_field")
+
+
+func _last_exam_run(adventurer: Adventurer) -> int:
+	return int(adventurer.exams.back().get("run", 0)) if not adventurer.exams.is_empty() else 0
+
+
+## What the screen may show of the examiner: her next visit, whether
+## nominations are open, your nominations, who is at the quarry, and the
+## results she has sent home, which may be argued.
+func examiner_view() -> Dictionary:
+	var visit := _current_visit()
+	var away: Array[Dictionary] = []
+	var results: Array[Dictionary] = []
+	for run: TestRun in runs:
+		if run.venue != "away" or run.return_day <= 0:
+			continue
+		var adventurer := find_adventurer(run.candidate())
+		if not run.settled:
+			away.append({"id": adventurer.id, "name": adventurer.name, "exam": str(data.exam_def(run.def_id)["name"]),
+				"rank": data.rank_letter(run.rank), "return_day": run.return_day})
+		else:
+			results.append({"run_id": run.id, "name": adventurer.name, "rank": data.rank_letter(run.rank),
+				"words": Exams.BAND_WORDS.get(str(run.result["band"]), "") if not bool(run.result["called"]) else "Stopped",
+				"argued": run.argued})
+	if visit.is_empty():
+		return {"announced": false, "away": away, "results": results}
+	var mine: Array[Dictionary] = []
+	for entry: Dictionary in visit["nominations"]:
+		mine.append({"id": entry["id"], "name": entry["name"], "rank": entry["rank"], "by": entry["by"]})
+	return {
+		"announced": true,
+		"start_day": int(visit["start_day"]),
+		"end_day": int(visit["end_day"]),
+		"start_day_of_month": (int(visit["start_day"]) - 1) % calendar.days_in_month + 1,
+		"end_day_of_month": (int(visit["end_day"]) - 1) % calendar.days_in_month + 1,
+		"close_day": int(visit["close_day"]),
+		"open": _nominations_open(),
+		"nominations": mine,
+		"away": away,
+		"results": results,
+	}

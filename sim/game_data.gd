@@ -397,6 +397,11 @@ func warnings() -> Array[String]:
 		for entry: Variant in adventurer.get("conditions", []):
 			if entry is Dictionary and bool((entry as Dictionary).get("draft", false)):
 				out.append("Draft: %s starts with %s." % [adventurer.get("id", "?"), entry.get("id", "?")])
+		for field: Variant in adventurer.get("draft_fields", []):
+			var value: Variant = adventurer.get(str(field), "?")
+			if value is float and is_equal_approx(value, roundf(value)):
+				value = int(value)
+			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
 	return out
 
 
@@ -695,6 +700,13 @@ func _validate_adventurers() -> Array[String]:
 			var cond_def: Dictionary = conditions[str(entry["id"])]
 			if entry.has("place") and not (cond_def["places"] as Array).has(str(entry["place"])):
 				problems.append("Cast member %s's %s cannot be in the %s." % [label, entry["id"], entry["place"]])
+		if adventurer.has("years_adventuring") and int(adventurer["years_adventuring"]) < 0:
+			problems.append("Cast member %s has years_adventuring below 0." % label)
+		if adventurer.has("explains") and not adventurer["explains"] is bool:
+			problems.append("Cast member %s's explains should be true or false." % label)
+		for field: Variant in adventurer.get("draft_fields", []):
+			if not adventurer.has(str(field)):
+				problems.append("Cast member %s marks %s as a draft but has no %s." % [label, field, field])
 		var last_words: Variant = adventurer.get("last_words")
 		if last_words != null and (not last_words is Array or (last_words as Array).is_empty()):
 			problems.append("Cast member %s's last_words should be a list of lines." % label)

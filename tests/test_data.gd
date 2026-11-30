@@ -195,6 +195,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	assert_true(warnings.has("Draft: hob_garrity starts with old_knees."))
 	assert_true(warnings.has("Draft: maren_voss starts with old_shield_arm."))
 	assert_true(warnings.has("Draft: dunmore_pike starts with old_leg_wound."))
+	assert_true(warnings.has("Draft: hob_garrity years_adventuring is 36."))
+	assert_true(warnings.has("Draft: linna_kesh explains is true."))
 	assert_eq(data.validate().size(), 0, "a draft is not a problem")
 
 
