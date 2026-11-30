@@ -11,6 +11,13 @@ extends RefCounted
 
 const ATTITUDES: Array[String] = ["warm", "friendly", "cool", "wary"]
 const ATTITUDE_WORDS := {"warm": "Warm", "friendly": "Friendly", "cool": "Cool", "wary": "Wary"}
+## The cases the clerk can make to a tradesperson when haggling over a bill.
+const TRADE_ARGUMENTS: Array[String] = ["regular", "bulk", "elsewhere", "pressure", "halfway"]
+## How a tradesperson haggles, for any field their entry in traders.json leaves
+## out: how much they will put up with, the most they will give at standing 0
+## (percent), how much they narrow the zones on the bar (percent), and the
+## arguments they are soft on and hard on.
+const BARGAIN_DEFAULTS := {"temper": 4, "limit_percent": 10, "shrink_percent": 0, "soft_on": [], "hard_on": []}
 
 
 ## One tradesperson's visit, and their standing, which lasts all month.
@@ -60,23 +67,42 @@ static func charge(item: Dictionary, standing: int, tuning: Tuning) -> int:
 
 
 ## What a tradesperson pays for an item, in copper, or 0 if they do not buy its category.
-static func pays(item: Dictionary, trader_def: Dictionary, standing: int, tuning: Tuning) -> int:
+## wear_percent is what the piece is worth against a sound one (worn goods fetch less).
+static func pays(item: Dictionary, trader_def: Dictionary, standing: int, tuning: Tuning, wear_percent: float = 100.0) -> int:
 	var category_percent := float((trader_def.get("buys", {}) as Dictionary).get(str(item["category"]), 0))
 	if category_percent <= 0.0:
 		return 0
 	var percent := _between(tuning.get_float("trade.pay_percent_at_0"), tuning.get_float("trade.pay_percent_at_100"), standing)
-	return maxi(1, SimMath.round_half_up(float(item["value"]) * percent / 100.0 * category_percent / 100.0))
+	return maxi(1, SimMath.round_half_up(float(item["value"]) * wear_percent / 100.0 * percent / 100.0 * category_percent / 100.0))
 
 
-## What an adventurer asks the guild for an item they brought back.
-static func asking_price(item: Dictionary, tuning: Tuning) -> int:
-	return maxi(1, SimMath.round_half_up(float(item["value"]) * tuning.get_float("loot.asking_percent") / 100.0))
+## What an adventurer asks the guild for an item they brought back. wear_percent
+## is what they say the piece is worth against a sound one; extra_percent is
+## added to the asking percentage (a grasping seller asks more).
+static func asking_price(item: Dictionary, tuning: Tuning, wear_percent: float = 100.0, extra_percent: float = 0.0) -> int:
+	var percent := maxf(1.0, tuning.get_float("loot.asking_percent") + extra_percent)
+	return maxi(1, SimMath.round_half_up(float(item["value"]) * wear_percent / 100.0 * percent / 100.0))
+
+
+## What a piece in this state (worn, sound, fine) is worth against a sound one, in percent.
+static func wear_value(wear: String, tuning: Tuning) -> float:
+	var path := "loot.wear_value_percent.%s" % (wear if not wear.is_empty() else "sound")
+	return tuning.get_float(path) if tuning.has(path) else 100.0
 
 
 ## How much a signed bill lifts standing: a little for any deal, more for a big one.
 static func standing_for_bill(total_copper: int, tuning: Tuning) -> int:
 	var lift := tuning.get_int("trade.standing_per_bill") + int(total_copper / 50.0) * tuning.get_int("trade.standing_per_50_copper")
 	return mini(lift, tuning.get_int("trade.standing_most_per_bill"))
+
+
+## A tradesperson's way of haggling: their bargain profile with the defaults filled in.
+static func bargain_profile(trader_def: Dictionary) -> Dictionary:
+	var out := BARGAIN_DEFAULTS.duplicate(true)
+	var own: Variant = trader_def.get("bargain", {})
+	if own is Dictionary:
+		out.merge(own, true)
+	return out
 
 
 static func _between(at_0: float, at_100: float, standing: int) -> float:

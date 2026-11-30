@@ -30,6 +30,35 @@ static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData,
 	return out
 
 
+## The state of each piece a party brought back, in the order of roll()'s
+## list: "worn", "sound" or "fine". Drawn from a generator of its own, so the
+## pieces themselves never change.
+static func roll_wear(count: int, tuning: Tuning, seed_text: String) -> Array[String]:
+	var out: Array[String] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_text.hash()
+	var worn := tuning.get_int("loot.worn_percent")
+	var fine := tuning.get_int("loot.fine_percent")
+	for i: int in range(count):
+		var draw := rng.randi_range(1, 100)
+		if draw <= worn:
+			out.append("worn")
+		elif draw <= worn + fine:
+			out.append("fine")
+		else:
+			out.append("sound")
+	return out
+
+
+## Which of the quest's real demands a piece of loot came from: the first tag,
+## visible or hidden, whose loot table lists it, or "".
+static func source_tag(item_id: String, quest: Quest, data: GameData) -> String:
+	for tag: String in quest.visible_tags + quest.hidden_hazards:
+		if (data.loot_tables.get(tag, []) as Array).has(item_id):
+			return tag
+	return ""
+
+
 ## The fit points a party's kit earns on a quest: each item that helps with one
 ## of the quest's real demands adds its bonus, up to the tuning's cap.
 static func kit_bonus(kit: Array, demands: Array, data: GameData) -> int:

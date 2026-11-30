@@ -810,7 +810,7 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 		var entry := find_stored(uid)
 		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
 			return _refuse("That is not in the armoury to sell.")
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning)
+		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
 		if offer <= 0:
 			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
 		earned += offer
@@ -1224,7 +1224,7 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 	for entry: Dictionary in armoury:
 		if int(entry["lent"]) != 0 or entry["lost"]:
 			continue
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning)
+		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
 		if offer > 0:
 			wants.append(_item_row(entry, {"offer": offer}))
 	var categories: Array[String] = []
@@ -1266,6 +1266,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"kind": str(item.get("kind", "")),
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
+		"wear": str(entry.get("wear", "sound")),
 	}
 	row.merge(extra)
 	return row
@@ -2841,9 +2842,15 @@ func _new_uid() -> int:
 	return _next_uid - 1
 
 
-## Puts a new item in the armoury.
-func _store(item_id: String) -> void:
-	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false})
+## Puts a new item in the armoury. wear is "worn", "sound" or "fine": what
+## the piece is worth against a sound one when it is sold on.
+func _store(item_id: String, wear: String = "sound") -> void:
+	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear})
+
+
+## What an armoury entry is worth against a sound one, in percent.
+func _wear_percent(entry: Dictionary) -> float:
+	return Market.wear_value(str(entry.get("wear", "sound")), tuning)
 
 
 ## An armoury entry by uid, or an empty Dictionary.

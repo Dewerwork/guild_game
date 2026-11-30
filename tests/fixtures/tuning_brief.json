@@ -282,7 +282,15 @@
   },
   "loot": {
     "extra_per_ranks": 2,
-    "asking_percent": 50
+    "asking_percent": 50,
+    "ambition_percent_per_point": 0,
+    "worn_percent": 0,
+    "fine_percent": 0,
+    "wear_value_percent": {
+      "worn": 60,
+      "sound": 100,
+      "fine": 130
+    }
   },
   "trade": {
     "visit_chance_percent": 60,
@@ -300,6 +308,76 @@
     "warm_from": 70,
     "friendly_from": 40,
     "cool_from": 20
+  },
+  "bargain": {
+    "rounds": 3,
+    "big_terms": 15,
+    "small_terms": 7,
+    "big_zones": 1,
+    "small_zones": 2,
+    "zone_width": {
+      "strong": {
+        "big": 80,
+        "small": 160
+      },
+      "fair": {
+        "big": 55,
+        "small": 120
+      },
+      "weak": {
+        "big": 35,
+        "small": 80
+      },
+      "backfire": {
+        "big": 0,
+        "small": 50
+      }
+    },
+    "temper_cost": {
+      "miss": 2,
+      "weak": 1,
+      "backfire": 2
+    },
+    "easy_percent": 60,
+    "prickly_percent": 30,
+    "hard_bargain_percent": 25,
+    "sweep_ms_start": 1400,
+    "sweep_ms_per_round": -300,
+    "sweep_ms_min": 600
+  },
+  "loot_bargain": {
+    "floor_percent": 30,
+    "floor_per_loyalty_point": -0.1,
+    "floor_fund_percent": 5,
+    "persuasion_shrink_percent": 10,
+    "temper_start": 5,
+    "temper_loyal_bonus": 1,
+    "loyal_at": 70,
+    "guild_strong_loyalty": 70,
+    "guild_backfire_loyalty": 40,
+    "pressure_strong_courage": 40,
+    "pressure_backfire_ambition": 65,
+    "work_strong_ambition": 60,
+    "work_weak_ambition": 40
+  },
+  "trade_bargain": {
+    "limit_per_standing_point": 0.1,
+    "bulk_at": 150,
+    "standing_hard_bargain": -2,
+    "standing_walked_off": -1
+  },
+  "debrief_talk": {
+    "per_skill_point": 8,
+    "per_rank": 15,
+    "courage_per_point": 0.3,
+    "pressed_on_bonus": 10,
+    "carried_at": 25,
+    "held_at": 0,
+    "struggled_at": -20,
+    "friends_at": 3,
+    "grudge_at": -3,
+    "smooth_liar_at": 2,
+    "rumour_percent": 60
   },
   "search": {
     "news_risk_ranks": 2,

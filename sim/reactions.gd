@@ -23,7 +23,7 @@ const EVENTS: Array[String] = [
 	# Asking for work, and sending money home.
 	"request_granted", "refused_with_reason", "refused_no_reason", "sent_money_home_safely",
 	# The armoury and loot.
-	"given_kit", "loot_bought",
+	"given_kit", "loot_bought", "loot_haggled_hard", "loot_declined",
 	# Going after a party, and coming back from the dead.
 	"searched_for", "rescued", "rescue_saved_lives", "rescue_not_needed", "back_from_dead",
 	"comrade_back_from_dead",
