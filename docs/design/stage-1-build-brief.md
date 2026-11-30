@@ -102,7 +102,7 @@ Stage 1 records these events, from code that already runs. No new dice are rolle
 | `came_back` | Someone marked dead walks in | them `came_back`, clerk | 5 | Yes |
 | `asked_for_work` | Someone asks for work and is answered or ignored | them `asked`, clerk `answered`. Facts: granted, refused with a reason, refused without one, ignored | 1, or 2 when refused without a reason | Yes |
 | `kit_seen_to`, `pay_carried_home` | The Business topics are agreed | them, clerk | 1 | Yes |
-| `rank_tested` | A rank test is paid for | them `tested`, clerk `ordered_test` | 2 | Yes |
+| `sat_exam` | An exam's result is applied (the rank test became exams in rooms stage 2) | them `sat`, clerk `ordered_exam` when the clerk ordered it. Facts: rank, result | 2 | Yes |
 | `left_guild` | Someone leaves the guild | them `left` | 4 | Yes |
 | `confided` | They tell the clerk a guarded backstory fact (section 6.5) | them `confided`, clerk `heard` | 2 | Yes |
 | `pressed_hard` | A pressing approach lands badly (section 6.4) | them `pressed`, clerk `pressed_them` | 1 | Yes |

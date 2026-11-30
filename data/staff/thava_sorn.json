@@ -1,0 +1,44 @@
+{
+  "id": "thava_sorn",
+  "name": "Thava Sorn",
+  "short_name": "Thava Sorn",
+  "signs_as": "T. Sorn",
+  "people": "Dragonborn",
+  "age": 46,
+  "post": "Visiting examiner for the regional Chapter at Carrow",
+  "room": "away",
+  "start": {"loyalty": 85, "morale": 50, "trust": 40, "liking": 40},
+  "proctor_skills": {
+    "exam_c": 3,
+    "exam_b": 3,
+    "exam_a": 3,
+    "exam_s": 3,
+    "nerve": 3
+  },
+  "bias": [
+    {"rule": "nerve"},
+    {"rule": "no_excuses"},
+    {"rule": "never_calls"}
+  ],
+  "voice": {
+    "greeting": ["Clerk. Your list."],
+    "report": ["Result first. Then why."],
+    "push": ["Again."],
+    "stop": ["Enough. Get them off the ground."],
+    "overruled": ["You weren't there. I was."],
+    "death": ["The name goes on my list. Not yours."],
+    "goodbye": ["Next season. Bring me better."],
+    "signature": ["T. Sorn, for the Chapter. Result stands."],
+    "pass": ["Pass. Don't make me regret it."],
+    "fail": ["Fail. Come back when the answer's different."],
+    "excuse": ["I didn't ask."]
+  },
+  "moves": {
+    "nominee_clear_pass": {"trust": 2},
+    "nominee_clear_fail": {"trust": -2},
+    "argued": {"trust": -5},
+    "passed_died_at_rank": {"morale": -15},
+    "failed_died_anyway": {"morale": -8},
+    "quiet_visit": {"morale": 10}
+  }
+}

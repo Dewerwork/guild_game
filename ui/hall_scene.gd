@@ -223,7 +223,7 @@ func show_view(view: Dictionary) -> void:
 			_front.add_child(person)
 			old.queue_free()
 			arriving = false
-		person.set_condition(str(adventurer["condition"]))
+		person.set_condition(str(adventurer["condition"]), str(adventurer.get("look", "")))
 		person.set_word(bool(adventurer.get("has_word", false)))
 		person.tooltip_text = _tooltip(adventurer)
 		person.show_tag = true
@@ -293,6 +293,7 @@ func _make_person(adventurer: Dictionary) -> Person:
 	person.name = "File_%s" % id
 	person.setup(id, str(adventurer["class"]), Figures.look_for(id), short_name(str(adventurer["name"])))
 	person.condition = str(adventurer["condition"])
+	person.drawn = str(adventurer.get("look", ""))
 	person.pressed.connect(func() -> void: file_requested.emit(id))
 	return person
 
@@ -310,7 +311,11 @@ static func short_name(full: String) -> String:
 func _tooltip(adventurer: Dictionary) -> String:
 	var lines := PackedStringArray([str(adventurer["name"]),
 		"%s  ·  %s" % [adventurer["class"], UiKit.rank_text(adventurer)],
-		str(adventurer["condition"])])
+		str(adventurer["condition"]) + (", %s" % str(adventurer["fatigue"]).to_lower() if str(adventurer.get("fatigue", "Rested")) != "Rested" else "")])
+	if adventurer.get("in_bed", false):
+		lines.append("In a bed in the infirmary")
+	elif adventurer.get("held", false):
+		lines.append("Not yet cleared by Sister Thole")
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
 	if adventurer.get("retired", false):

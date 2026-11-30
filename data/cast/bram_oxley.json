@@ -15,6 +15,8 @@
   "growth": "steady",
   "loyalty": 65,
   "morale": 60,
+  "years_adventuring": 0,
+  "draft_fields": ["years_adventuring"],
   "arrives_day": 11,
   "about": {
     "tagline": "A shepherd everyone has always called a brute, who signs up as one because nobody ever told him he could be anything else.",

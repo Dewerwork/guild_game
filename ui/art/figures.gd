@@ -5,7 +5,9 @@ extends RefCounted
 ##
 ## A person's skin and hair come from their id, so the same adventurer always
 ## looks the same. Hurt adventurers wear a plaster and a bandaged arm; badly
-## hurt ones a head bandage and a sling.
+## hurt ones a head bandage and a sling. A known condition can choose its own
+## look instead (Conditions.LOOKS): a bandaged arm, a head bandage, a crutch,
+## an eyepatch, or a pinned-up sleeve.
 ##
 ## Letters used in the rows:
 ##   s S  skin and its shade     e  eyes        m  mouth
@@ -591,25 +593,65 @@ static func _palette(figure: String, look: int) -> Dictionary:
 	return palette
 
 
-## Plasters and bandages, drawn over the figure in image coordinates (grid + 1).
+## Plasters, bandages and the rest, drawn over the figure in image
+## coordinates (grid + 1). `condition` is "Hurt" or "Badly hurt", or one of
+## Conditions.LOOKS: "plaster" draws as Hurt does.
 static func _injuries(out: Image, condition: String) -> void:
 	var cloth := P.CREAM_2
 	var shade := P.CREAM_0
-	if condition == "Hurt":
-		# A plaster on the cheek and a wrapped forearm.
-		Pixel.px(out, 7, 11, cloth)
-		Pixel.px(out, 8, 11, shade)
-		Pixel.px(out, 4, 17, cloth)
-		Pixel.px(out, 5, 17, cloth)
-		Pixel.px(out, 4, 18, shade)
-		Pixel.px(out, 5, 18, shade)
-	elif condition == "Badly hurt":
-		# A bandage round the head and an arm in a sling.
-		for x: int in range(5, 15):
-			Pixel.px(out, x, 9, cloth if x % 3 != 0 else shade)
-		for i: int in range(5):
-			Pixel.rect(out, 7 + i, 15 + i, 4, 1, cloth)
-			Pixel.px(out, 11 + i, 15 + i, shade)
+	match condition:
+		"Hurt", "plaster":
+			# A plaster on the cheek and a wrapped forearm.
+			Pixel.px(out, 7, 11, cloth)
+			Pixel.px(out, 8, 11, shade)
+			_wrapped_forearm(out, cloth, shade)
+		"Badly hurt":
+			# A bandage round the head and an arm in a sling.
+			_head_bandage(out, cloth, shade)
+			_sling(out, cloth, shade)
+		"sling":
+			_sling(out, cloth, shade)
+		"bandaged_arm":
+			_wrapped_forearm(out, cloth, shade)
+			Pixel.px(out, 4, 16, cloth)
+			Pixel.px(out, 5, 16, cloth)
+		"head_bandage":
+			_head_bandage(out, cloth, shade)
+		"eyepatch":
+			# A strap across the brow and a patch over one eye.
+			for x: int in range(5, 15):
+				Pixel.px(out, x, 9, P.OUTLINE)
+			Pixel.rect(out, 11, 10, 3, 2, P.OUTLINE)
+		"pinned_sleeve":
+			# Nothing below the elbow on that side; the sleeve pinned up.
+			for y: int in range(17, 23):
+				for x: int in range(0, 6):
+					out.set_pixel(x, y, Color(0, 0, 0, 0))
+			Pixel.px(out, 4, 16, shade)
+			Pixel.px(out, 5, 16, P.BRASS_2)
+		"crutch":
+			# A crutch under one arm, down to the floor.
+			Pixel.rect(out, 15, 15, 4, 1, P.WOOD_5)
+			for y: int in range(16, HEIGHT - 1):
+				Pixel.px(out, 17, y, P.WOOD_4 if y % 4 != 0 else P.WOOD_3)
+
+
+static func _sling(out: Image, cloth: Color, shade: Color) -> void:
+	for i: int in range(5):
+		Pixel.rect(out, 7 + i, 15 + i, 4, 1, cloth)
+		Pixel.px(out, 11 + i, 15 + i, shade)
+
+
+static func _wrapped_forearm(out: Image, cloth: Color, shade: Color) -> void:
+	Pixel.px(out, 4, 17, cloth)
+	Pixel.px(out, 5, 17, cloth)
+	Pixel.px(out, 4, 18, shade)
+	Pixel.px(out, 5, 18, shade)
+
+
+static func _head_bandage(out: Image, cloth: Color, shade: Color) -> void:
+	for x: int in range(5, 15):
+		Pixel.px(out, x, 9, cloth if x % 3 != 0 else shade)
 
 
 ## Lifts one foot a pixel for a walking step.

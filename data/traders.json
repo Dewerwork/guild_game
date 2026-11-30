@@ -67,7 +67,10 @@
         {"item": "heavy_shield", "min_standing": 0},
         {"item": "grappling_kit", "min_standing": 0},
         {"item": "silvered_blade", "min_standing": 20},
-        {"item": "yew_longbow", "min_standing": 20}
+        {"item": "yew_longbow", "min_standing": 20},
+        {"item": "iron_hook", "min_standing": 0},
+        {"item": "wooden_hand", "min_standing": 20},
+        {"item": "wooden_leg", "min_standing": 20}
       ],
       "greetings": {
         "warm": ["Brought you the good iron. Don't let them lose it in a bog.", "Clerk! Kettle's on. Well, I am."],

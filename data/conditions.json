@@ -1,0 +1,1033 @@
+{
+  "conditions": [
+    {
+      "id": "hurt",
+      "name": "Hurt",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["body"],
+      "visible": true,
+      "heal_days": 3,
+      "effects": {"fit": -5},
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "generic": true,
+      "note": "A general hurt, from before injuries had names."
+    },
+    {
+      "id": "badly_hurt",
+      "name": "Badly hurt",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["body"],
+      "visible": true,
+      "heal_days": 7,
+      "effects": {"fit": -10},
+      "bars_dispatch": true,
+      "pain": 2,
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "care": {"days_saved": 3},
+        "temple": {"cures": true}
+      },
+      "generic": true,
+      "note": "A general bad hurt, from before injuries had names."
+    },
+    {
+      "id": "exhaustion",
+      "name": "Exhaustion",
+      "kind": "fatigue",
+      "severity": 1,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 2,
+      "effects": {"fit": -3},
+      "bars_dispatch": false,
+      "pain": 0,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 1}
+      },
+      "note": "Worked past the end of themselves. Sleep is the cure."
+    },
+    {
+      "id": "bruised_ribs",
+      "name": "Bruised ribs",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["torso"],
+      "visible": false,
+      "heal_days": 3,
+      "effects": {"fit": -2},
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["heavy_combat", "beasts"], "fates": ["hurt"]},
+      "note": "Sore to breathe deep. Nothing broken."
+    },
+    {
+      "id": "cracked_ribs",
+      "name": "Cracked ribs",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["torso"],
+      "visible": false,
+      "heal_days": 6,
+      "effects": {
+        "fit": -5,
+        "attributes": {"constitution": -2},
+        "skills": {"heavy_combat": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 3},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 4, "chance_percent": 20, "becomes": "punctured_lung"},
+      "from": {"tags": ["heavy_combat", "beasts", "traps"], "fates": ["hurt"]},
+      "note": "Every swing pulls at them."
+    },
+    {
+      "id": "sprained_ankle",
+      "name": "Sprained ankle",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["leg"],
+      "visible": false,
+      "heal_days": 3,
+      "effects": {
+        "fit": -3,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["wilderness", "traps", "flying"], "fates": ["hurt"]},
+      "note": "A limp that will pass."
+    },
+    {
+      "id": "twisted_knee",
+      "name": "Twisted knee",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["leg"],
+      "visible": false,
+      "heal_days": 5,
+      "effects": {
+        "fit": -4,
+        "attributes": {"dexterity": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 5, "chance_percent": 20, "becomes": "stiff_knee"},
+      "from": {"tags": ["wilderness", "beasts", "heavy_combat"], "fates": ["hurt"]},
+      "note": "Will not take weight on a slope."
+    },
+    {
+      "id": "deep_cut",
+      "name": "Deep cut",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["arm", "leg"],
+      "visible": true,
+      "heal_days": 4,
+      "effects": {"fit": -2},
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "bandaged_arm",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 15, "becomes": "infected_wound"},
+      "from": {"tags": ["heavy_combat", "beasts", "traps"], "fates": ["hurt"]},
+      "note": "Stitched, or should be."
+    },
+    {
+      "id": "gashed_leg",
+      "name": "Gashed leg",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["leg"],
+      "visible": true,
+      "heal_days": 6,
+      "effects": {
+        "fit": -5,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "plaster",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 20, "becomes": "infected_wound"},
+      "from": {"tags": ["beasts", "heavy_combat"], "fates": ["hurt"]},
+      "note": "Torn open to the muscle."
+    },
+    {
+      "id": "concussion",
+      "name": "Concussion",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["head"],
+      "visible": false,
+      "heal_days": 4,
+      "effects": {
+        "fit": -5,
+        "attributes": {"intelligence": -2, "wisdom": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["heavy_combat", "traps", "flying"], "fates": ["hurt"]},
+      "note": "Dizzy, and slow to answer."
+    },
+    {
+      "id": "burns",
+      "name": "Burns",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["arm", "hand", "torso"],
+      "visible": true,
+      "heal_days": 7,
+      "effects": {"fit": -4},
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "bandaged_arm",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 15, "becomes": "infected_wound"},
+      "from": {"tags": ["arcane", "traps"], "fates": ["hurt"]},
+      "note": "Blistered and weeping."
+    },
+    {
+      "id": "bite",
+      "name": "Bite",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["arm", "leg"],
+      "visible": true,
+      "heal_days": 4,
+      "effects": {"fit": -2},
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "plaster",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 25, "becomes": "infected_wound"},
+      "from": {"tags": ["beasts", "undead"], "fates": ["hurt"]},
+      "note": "Teeth marks, and whatever was on the teeth."
+    },
+    {
+      "id": "talon_gashes",
+      "name": "Talon gashes",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["torso", "arm"],
+      "visible": true,
+      "heal_days": 6,
+      "effects": {"fit": -5},
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "plaster",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 20, "becomes": "infected_wound"},
+      "from": {"tags": ["flying"], "fates": ["hurt"]},
+      "note": "Raked from above."
+    },
+    {
+      "id": "dislocated_shoulder",
+      "name": "Dislocated shoulder",
+      "kind": "wound",
+      "severity": 2,
+      "places": ["arm"],
+      "visible": true,
+      "heal_days": 5,
+      "effects": {
+        "fit": -5,
+        "attributes": {"strength": -2},
+        "skills": {"heavy_combat": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "sling",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 5, "chance_percent": 20, "becomes": "weak_shoulder"},
+      "from": {"tags": ["heavy_combat", "flying", "wilderness"], "fates": ["hurt"]},
+      "note": "Put back, and aching."
+    },
+    {
+      "id": "broken_fingers",
+      "name": "Broken fingers",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["hand"],
+      "visible": true,
+      "heal_days": 5,
+      "effects": {
+        "fit": -3,
+        "attributes": {"dexterity": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "bandaged_arm",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["traps", "heavy_combat"], "fates": ["hurt"]},
+      "note": "Splinted together."
+    },
+    {
+      "id": "frostbitten_fingers",
+      "name": "Frostbitten fingers",
+      "kind": "wound",
+      "severity": 1,
+      "places": ["hand"],
+      "visible": false,
+      "heal_days": 4,
+      "effects": {
+        "fit": -2,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["wilderness", "flying"], "fates": ["hurt"]},
+      "note": "White at the tips."
+    },
+    {
+      "id": "broken_arm",
+      "name": "Broken arm",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["arm"],
+      "visible": true,
+      "heal_days": 14,
+      "effects": {
+        "fit": -10,
+        "attributes": {"strength": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 2,
+      "look": "sling",
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "care": {"days_saved": 4},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["heavy_combat", "beasts", "flying", "traps"], "fates": ["badly_hurt"]},
+      "note": "Set and splinted."
+    },
+    {
+      "id": "broken_leg",
+      "name": "Broken leg",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["leg"],
+      "visible": true,
+      "heal_days": 18,
+      "effects": {
+        "fit": -12,
+        "attributes": {"dexterity": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 3,
+      "look": "crutch",
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "care": {"days_saved": 5},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["flying", "wilderness", "beasts", "traps"], "fates": ["badly_hurt"]},
+      "note": "Will not bear weight for weeks."
+    },
+    {
+      "id": "punctured_lung",
+      "name": "Punctured lung",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["torso"],
+      "visible": false,
+      "heal_days": 12,
+      "effects": {
+        "fit": -12,
+        "attributes": {"constitution": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 3,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 4},
+        "temple": {"cures": true},
+        "surgery": {"cures": true, "bed_days": 3}
+      },
+      "untreated": {"after_days": 2, "chance_percent": 25, "becomes": "lung_fever"},
+      "from": {"tags": ["heavy_combat", "beasts"], "fates": ["badly_hurt"]},
+      "note": "Every breath is a whistle."
+    },
+    {
+      "id": "gut_wound",
+      "name": "Gut wound",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["torso"],
+      "visible": true,
+      "heal_days": 14,
+      "effects": {"fit": -12},
+      "bars_dispatch": true,
+      "pain": 3,
+      "look": "plaster",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 4},
+        "temple": {"cures": true},
+        "surgery": {"days_saved": 5, "bed_days": 3}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 30, "becomes": "septic_wound"},
+      "from": {"tags": ["heavy_combat", "beasts", "undead"], "fates": ["badly_hurt"]},
+      "note": "The kind that kills slowly."
+    },
+    {
+      "id": "skull_fracture",
+      "name": "Cracked skull",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["head"],
+      "visible": true,
+      "heal_days": 14,
+      "effects": {
+        "fit": -10,
+        "attributes": {"intelligence": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 2,
+      "look": "head_bandage",
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "care": {"days_saved": 4},
+        "temple": {"cures": true}
+      },
+      "from": {"tags": ["heavy_combat", "traps", "flying"], "fates": ["badly_hurt"]},
+      "note": "Bandaged round, and sleepy."
+    },
+    {
+      "id": "crushed_hand",
+      "name": "Crushed hand",
+      "kind": "wound",
+      "severity": 3,
+      "places": ["hand"],
+      "visible": true,
+      "heal_days": 12,
+      "effects": {
+        "fit": -8,
+        "attributes": {"dexterity": -4}
+      },
+      "bars_dispatch": true,
+      "pain": 2,
+      "look": "bandaged_arm",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 3},
+        "temple": {"cures": true},
+        "surgery": {"days_saved": 4, "bed_days": 2}
+      },
+      "from": {"tags": ["traps", "heavy_combat"], "fates": ["badly_hurt"]},
+      "note": "Caught in something that closed."
+    },
+    {
+      "id": "septic_wound",
+      "name": "Wound gone bad",
+      "kind": "wound",
+      "severity": 4,
+      "places": ["torso", "arm", "leg"],
+      "visible": true,
+      "heal_days": 10,
+      "effects": {
+        "fit": -15,
+        "attributes": {"constitution": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 3,
+      "look": "plaster",
+      "treatments": {
+        "care": {"days_saved": 2},
+        "temple": {"cures": true},
+        "surgery": {"days_saved": 5, "bed_days": 3}
+      },
+      "untreated": {"after_days": 2, "chance_percent": 30, "becomes": "septic_wound"},
+      "note": "Red lines running from it. Fever with it."
+    },
+    {
+      "id": "infected_wound",
+      "name": "Infected wound",
+      "kind": "sickness",
+      "severity": 2,
+      "places": ["arm", "leg", "torso"],
+      "visible": true,
+      "heal_days": 6,
+      "effects": {
+        "fit": -5,
+        "attributes": {"constitution": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "plaster",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 3},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 3, "chance_percent": 25, "becomes": "septic_wound"},
+      "note": "Hot and swollen."
+    },
+    {
+      "id": "marsh_fever",
+      "name": "Marsh fever",
+      "kind": "sickness",
+      "severity": 2,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 6,
+      "effects": {
+        "fit": -5,
+        "attributes": {"constitution": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 4, "chance_percent": 15, "becomes": "lung_fever"},
+      "from": {"tags": ["wilderness"], "fates": ["hurt"]},
+      "note": "Shivers at dusk."
+    },
+    {
+      "id": "poisoning",
+      "name": "Venom in the blood",
+      "kind": "sickness",
+      "severity": 2,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 5,
+      "effects": {
+        "fit": -5,
+        "attributes": {"constitution": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 3},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 2, "chance_percent": 20, "becomes": "wasting_sickness"},
+      "from": {"tags": ["beasts", "traps"], "fates": ["hurt"]},
+      "note": "Sweats, and a grey look."
+    },
+    {
+      "id": "grave_fever",
+      "name": "Grave fever",
+      "kind": "sickness",
+      "severity": 2,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 6,
+      "effects": {
+        "fit": -5,
+        "attributes": {"constitution": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 4, "chance_percent": 20, "becomes": "wasting_sickness"},
+      "from": {"tags": ["undead"], "fates": ["hurt"]},
+      "note": "Caught from the dead, or near them."
+    },
+    {
+      "id": "wasting_sickness",
+      "name": "Wasting sickness",
+      "kind": "sickness",
+      "severity": 3,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 12,
+      "effects": {
+        "fit": -10,
+        "attributes": {"constitution": -3, "strength": -2}
+      },
+      "bars_dispatch": true,
+      "pain": 2,
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "care": {"days_saved": 4},
+        "temple": {"cures": true}
+      },
+      "note": "Off their food, and thinner by the day."
+    },
+    {
+      "id": "lung_fever",
+      "name": "Lung fever",
+      "kind": "sickness",
+      "severity": 4,
+      "places": ["torso"],
+      "visible": false,
+      "heal_days": 10,
+      "effects": {
+        "fit": -15,
+        "attributes": {"constitution": -3}
+      },
+      "bars_dispatch": true,
+      "pain": 3,
+      "treatments": {
+        "care": {"days_saved": 3},
+        "temple": {"cures": true}
+      },
+      "untreated": {"after_days": 2, "chance_percent": 30, "becomes": "lung_fever"},
+      "note": "Drowning in their own chest."
+    },
+    {
+      "id": "old_knees",
+      "name": "Bad knees",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["leg"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {
+        "fit": 0,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {},
+      "note": "Old knees that hurt on long trips. He stopped mentioning them years ago."
+    },
+    {
+      "id": "old_shield_arm",
+      "name": "Old shield-arm wound",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["arm"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {
+        "fit": 0,
+        "attributes": {"strength": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {},
+      "note": "An old wound, weaker than she lets on."
+    },
+    {
+      "id": "old_leg_wound",
+      "name": "Old leg wound",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["leg"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {
+        "fit": 0,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {},
+      "note": "A limp he does not mention."
+    },
+    {
+      "id": "weak_shoulder",
+      "name": "Weak shoulder",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["arm"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {
+        "fit": 0,
+        "attributes": {"strength": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {},
+      "note": "Never set right."
+    },
+    {
+      "id": "stiff_knee",
+      "name": "Stiff knee",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["leg"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {
+        "fit": 0,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {},
+      "note": "Never rested, never right."
+    },
+    {
+      "id": "lost_fingers",
+      "name": "Lost fingers",
+      "kind": "loss",
+      "severity": 2,
+      "places": ["hand"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -2,
+        "attributes": {"dexterity": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "fitted_limb": {"restores_percent": 50}
+      },
+      "from": {"tags": ["traps", "beasts", "heavy_combat"], "fates": ["badly_hurt"]},
+      "note": "Two fingers short."
+    },
+    {
+      "id": "lost_eye",
+      "name": "Lost eye",
+      "kind": "loss",
+      "severity": 3,
+      "places": ["eye"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -3,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "eyepatch",
+      "treatments": {},
+      "from": {"tags": ["heavy_combat", "beasts", "flying", "traps"], "fates": ["badly_hurt"]},
+      "note": "Patched."
+    },
+    {
+      "id": "lost_hand",
+      "name": "Lost hand",
+      "kind": "loss",
+      "severity": 3,
+      "places": ["hand"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -5,
+        "attributes": {"dexterity": -3, "strength": -1},
+        "skills": {"heavy_combat": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "pinned_sleeve",
+      "treatments": {
+        "fitted_limb": {"restores_percent": 50}
+      },
+      "from": {"tags": ["traps", "beasts", "heavy_combat"], "fates": ["badly_hurt"]},
+      "note": "Taken at the wrist."
+    },
+    {
+      "id": "lost_arm",
+      "name": "Lost arm",
+      "kind": "loss",
+      "severity": 3,
+      "places": ["arm"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -8,
+        "attributes": {"strength": -3, "dexterity": -2},
+        "skills": {"heavy_combat": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "pinned_sleeve",
+      "treatments": {},
+      "from": {"tags": ["heavy_combat", "beasts"], "fates": ["badly_hurt"]},
+      "note": "The sleeve pinned up."
+    },
+    {
+      "id": "lost_foot",
+      "name": "Lost foot",
+      "kind": "loss",
+      "severity": 3,
+      "places": ["foot"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -5,
+        "attributes": {"dexterity": -2},
+        "skills": {"wilderness": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "crutch",
+      "treatments": {
+        "fitted_limb": {"restores_percent": 50}
+      },
+      "from": {"tags": ["traps", "beasts"], "fates": ["badly_hurt"]},
+      "note": "Taken at the ankle."
+    },
+    {
+      "id": "lost_leg",
+      "name": "Lost leg",
+      "kind": "loss",
+      "severity": 3,
+      "places": ["leg"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": -8,
+        "attributes": {"dexterity": -4},
+        "skills": {"wilderness": -1, "heavy_combat": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "look": "crutch",
+      "treatments": {
+        "fitted_limb": {"restores_percent": 50}
+      },
+      "from": {"tags": ["beasts", "heavy_combat", "flying"], "fates": ["badly_hurt"]},
+      "note": "Taken below the knee."
+    },
+    {
+      "id": "shaken",
+      "name": "Shaken",
+      "kind": "mind",
+      "severity": 1,
+      "places": ["mind"],
+      "visible": false,
+      "heal_days": 4,
+      "effects": {"fit": -2},
+      "bars_dispatch": false,
+      "pain": 0,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "talking": {"eases": true}
+      },
+      "eases_to": "",
+      "note": "Jumpy, and quiet."
+    },
+    {
+      "id": "nightmares",
+      "name": "Nightmares",
+      "kind": "mind",
+      "severity": 2,
+      "places": ["mind"],
+      "visible": false,
+      "heal_days": 10,
+      "effects": {
+        "fit": -3,
+        "attributes": {"wisdom": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 0,
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "talking": {"eases": true}
+      },
+      "eases_to": "shaken",
+      "note": "Not sleeping."
+    },
+    {
+      "id": "battle_shock",
+      "name": "Battle shock",
+      "kind": "mind",
+      "severity": 3,
+      "places": ["mind"],
+      "visible": false,
+      "heal_days": 21,
+      "effects": {
+        "fit": -6,
+        "attributes": {"wisdom": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "rest": {"days_saved": 2},
+        "talking": {"eases": true}
+      },
+      "eases_to": "nightmares",
+      "note": "Somewhere else, some of the time."
+    },
+    {
+      "id": "grief",
+      "name": "Grief",
+      "kind": "mind",
+      "severity": 2,
+      "places": ["mind"],
+      "visible": false,
+      "heal_days": 14,
+      "effects": {
+        "fit": -3,
+        "attributes": {"charisma": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 1,
+      "treatments": {
+        "talking": {"eases": true}
+      },
+      "eases_to": "shaken",
+      "note": "Lost someone."
+    },
+    {
+      "id": "grave_cold",
+      "name": "Grave-cold",
+      "kind": "magical",
+      "severity": 2,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": 14,
+      "effects": {
+        "fit": -3,
+        "attributes": {"constitution": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 0,
+      "felt": false,
+      "treatments": {
+        "temple": {"cures": true},
+        "wardwork": {"cures": true}
+      },
+      "note": "Cold to the touch, from the dead."
+    },
+    {
+      "id": "wild_magic_burns",
+      "name": "Wild-magic burns",
+      "kind": "magical",
+      "severity": 2,
+      "places": ["hand", "arm"],
+      "visible": true,
+      "heal_days": 6,
+      "effects": {
+        "fit": -4,
+        "attributes": {"dexterity": -1}
+      },
+      "bars_dispatch": false,
+      "pain": 2,
+      "look": "bandaged_arm",
+      "treatments": {
+        "rest": {"days_saved": 1},
+        "care": {"days_saved": 2},
+        "temple": {"cures": true},
+        "wardwork": {"cures": true}
+      },
+      "from": {"tags": ["arcane"], "fates": ["hurt"]},
+      "note": "Burns that glitter."
+    },
+    {
+      "id": "curse",
+      "name": "Curse",
+      "kind": "magical",
+      "severity": 2,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {"fit": -5},
+      "bars_dispatch": false,
+      "pain": 0,
+      "felt": false,
+      "treatments": {
+        "temple": {"cures": true},
+        "wardwork": {"cures": true}
+      },
+      "note": "Something follows them."
+    },
+    {
+      "id": "bargain_mark",
+      "name": "Bargain-mark",
+      "kind": "magical",
+      "severity": 1,
+      "places": ["body"],
+      "visible": false,
+      "heal_days": null,
+      "effects": {"fit": 0},
+      "bars_dispatch": false,
+      "pain": 0,
+      "treatments": {
+        "wardwork": {"cures": true}
+      },
+      "note": "A mark from a promise."
+    },
+    {
+      "id": "fey_glamour",
+      "name": "Fey glamour",
+      "kind": "magical",
+      "severity": 1,
+      "places": ["mind"],
+      "visible": false,
+      "heal_days": 14,
+      "effects": {
+        "fit": -3,
+        "attributes": {"wisdom": -2}
+      },
+      "bars_dispatch": false,
+      "pain": 0,
+      "felt": false,
+      "treatments": {
+        "temple": {"cures": true},
+        "wardwork": {"cures": true}
+      },
+      "note": "Not quite seeing what is there."
+    }
+  ]
+}

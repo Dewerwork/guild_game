@@ -3,20 +3,21 @@ extends RefCounted
 ## The context for an adventurer who has come to the desk asking for work, or
 ## to go out with someone next time, or not to. Runs data/dialog/work_request.json.
 ##
-## Asking for work, they may name a quest on the board they would like. The
-## clerk gives them it, refuses with a reason, refuses without one, or
-## promises work soon. Asking about someone, the clerk promises it (send_with
-## or keep_apart), or refuses. The answer is written on the Adventurer
-## (request_answer) for the Simulation to act on: a reaction, a promise, and
-## for a yes, the dispatch form opened with them on it.
+## Asking for work, they may name a quest on the board they would like, or ask
+## to sit their next exam (EXM-7, EXM-8). The clerk gives them it, refuses
+## with a reason, refuses without one, or promises work soon. Asking about
+## someone, the clerk promises it (send_with or keep_apart), or refuses. The
+## answer is written on the Adventurer (request_answer) for the Simulation to
+## act on: a reaction, a promise, and for a yes, the dispatch form opened
+## with them on it.
 
 const SPEC := {
-	"public": ["names_quest", "kind", "kind_names_someone"],
+	"public": ["names_quest", "asks_exam", "kind", "kind_names_someone"],
 	"private": ["has_own_line"],
 	"effects": ["answer"],
 	"lookups": ["name", "ask_work", "ask_with", "ask_not_with", "refused", "promised", "quest_title", "quest_rating",
-		"person", "promise_words"],
-	"public_lookups": ["quest_title", "quest_rating", "person", "promise_words"],
+		"exam_rank", "exam_name", "exam_cost", "person", "promise_words"],
+	"public_lookups": ["quest_title", "quest_rating", "exam_rank", "exam_name", "exam_cost", "person", "promise_words"],
 	"speakers": ["clerk", "adventurer"],
 	"end_reasons": ["granted", "refused", "ignored"],
 	"required_choices": ["grant", "refuse_reason", "refuse_curt"],
@@ -40,10 +41,12 @@ var kind: String = "work"
 var person: Adventurer
 ## The clerk's words for the promise that fits, filled, or "".
 var promise_words: String = ""
+## The rank of the exam they asked to sit, or "".
+var exam_rank: String = ""
 
 
 func _init(game_data: GameData, who: Adventurer, talk: Conversation, wanted: Quest = null, request_kind: String = "work",
-		other: Adventurer = null, offer: String = "") -> void:
+		other: Adventurer = null, offer: String = "", exam: String = "") -> void:
 	data = game_data
 	adventurer = who
 	conversation = talk
@@ -51,6 +54,7 @@ func _init(game_data: GameData, who: Adventurer, talk: Conversation, wanted: Que
 	kind = request_kind
 	person = other
 	promise_words = offer
+	exam_rank = exam
 
 
 func spec() -> Dictionary:
@@ -74,6 +78,8 @@ func pred_kind(arg: Variant) -> bool:
 
 func pred_kind_names_someone(arg: Variant) -> bool:
 	return (kind == "with" or kind == "not_with") == bool(arg)
+func pred_asks_exam(arg: Variant) -> bool:
+	return (not exam_rank.is_empty()) == bool(arg)
 
 
 ## {"has_own_line": "ask_work"}: true if their sheet has voice lines of their own for it.
@@ -138,3 +144,16 @@ func lookup_quest_title() -> String:
 
 func lookup_quest_rating() -> String:
 	return data.rank_letter(quest.player_rating) if quest != null and quest.player_rating > 0 else ""
+
+
+func lookup_exam_rank() -> String:
+	return exam_rank
+
+
+func lookup_exam_name() -> String:
+	return str(data.exam_for_rank(exam_rank).get("name", "")) if not exam_rank.is_empty() else ""
+
+
+func lookup_exam_cost() -> String:
+	return str(data.tuning.get_int("exams.cost.%s" % exam_rank)) if not exam_rank.is_empty() else ""
+

@@ -386,5 +386,6 @@ func _faces(members: Array) -> HBoxContainer:
 static func _hurt_list(injuries: Array) -> String:
 	var parts: Array[String] = []
 	for injury: Dictionary in injuries:
-		parts.append("%s (%s)" % [injury["name"], injury["condition"]])
+		var named: Array = injury.get("conditions", [])
+		parts.append("%s (%s)" % [injury["name"], ", ".join(PackedStringArray(named)) if not named.is_empty() else injury["condition"]])
 	return ", ".join(PackedStringArray(parts))

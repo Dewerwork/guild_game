@@ -5,6 +5,10 @@ extends RefCounted
 const DATA_DIR := "res://data"
 ## One character sheet per file: the cast who come to the desk to sign up.
 const CAST_DIR := "res://data/cast"
+## One record per file: the guild's staff, such as Sister Thole.
+const STAFF_DIR := "res://data/staff"
+## Report templates, one file per kind of report, each keyed by who writes it.
+const REPORTS_DIR := "res://data/reports"
 ## Each conversation graph the game runs, by name, and the file it lives in.
 const DIALOG_FILES := {
 	"quest_intake": "res://data/dialog/quest_intake.json",
@@ -88,6 +92,21 @@ var lines_exchanges: Dictionary = {}
 var talk_promises: Dictionary = {}
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
+## Condition id -> its definition from conditions.json. See Conditions.
+var conditions: Dictionary = {}
+## Condition ids in the order the file lists them.
+var condition_order: Array[String] = []
+## Treatment id -> its definition from treatments.json.
+var treatments: Dictionary = {}
+## Every member of staff's record, from data/staff/, in file-name order.
+var staff_defs: Array[Dictionary] = []
+## Report kind -> {staff id -> templates}, from data/reports/<kind>.json.
+var reports: Dictionary = {}
+## Every rank exam, F to S, from exams.json. See Exams.
+var exams: Array[Dictionary] = []
+## The other desks in the front office, from desks.json: their clerks, and
+## the names their nominees are drawn from.
+var desks: Dictionary = {}
 
 var _quests_by_id: Dictionary = {}
 
@@ -199,7 +218,62 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	if traders_doc is Dictionary and (traders_doc as Dictionary).get("traders") is Array:
 		for trader: Variant in traders_doc["traders"]:
 			data.traders.append(trader)
+	data._load_conditions(extras.get("conditions", read_json(DATA_DIR.path_join("conditions.json"))))
+	var treatments_doc: Variant = extras.get("treatments", read_json(DATA_DIR.path_join("treatments.json")))
+	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
+		data.treatments = treatments_doc["treatments"]
+	var staff_list: Variant = extras.get("staff", read_records(STAFF_DIR))
+	for record: Variant in staff_list:
+		data.staff_defs.append(record)
+	data.reports = extras.get("reports", read_reports(REPORTS_DIR))
+	var exams_doc: Variant = extras.get("exams", read_json(DATA_DIR.path_join("exams.json")))
+	if exams_doc is Dictionary:
+		for def: Variant in (exams_doc as Dictionary).get("exams", []):
+			data.exams.append(def)
+	var desks_doc: Variant = extras.get("desks", read_json(DATA_DIR.path_join("desks.json")))
+	if desks_doc is Dictionary:
+		data.desks = desks_doc
 	return data
+
+
+func _load_conditions(doc: Variant) -> void:
+	if not doc is Dictionary:
+		return
+	for def: Variant in (doc as Dictionary).get("conditions", []):
+		var id := str((def as Dictionary).get("id", ""))
+		conditions[id] = def
+		condition_order.append(id)
+
+
+## Every record in a folder, one object per .json file, in file-name order.
+static func read_records(dir_path: String) -> Array:
+	var out: Array = []
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return out
+	var names := Array(DirAccess.get_files_at(dir_path))
+	names.sort()
+	for file_name: String in names:
+		if not file_name.ends_with(".json"):
+			continue
+		var record: Variant = read_json(dir_path.path_join(file_name))
+		if record is Dictionary:
+			out.append(record)
+		else:
+			push_error("%s should hold one record, as an object." % dir_path.path_join(file_name))
+	return out
+
+
+## Report kind -> templates, one kind per .json file in the folder.
+static func read_reports(dir_path: String) -> Dictionary:
+	var out := {}
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return out
+	for file_name: String in DirAccess.get_files_at(dir_path):
+		if file_name.ends_with(".json"):
+			var doc: Variant = read_json(dir_path.path_join(file_name))
+			if doc is Dictionary:
+				out[file_name.get_basename()] = doc
+	return out
 
 
 func _load_items(doc: Variant) -> void:
@@ -275,8 +349,16 @@ func _validate_items() -> Array[String]:
 		for field: String in item_fields:
 			if not item.has(field):
 				problems.append("Item %s is missing %s." % [id, field])
-		if not ["gear", "consumable", "loot"].has(str(item.get("kind", ""))):
+		if not ["gear", "consumable", "loot", "limb"].has(str(item.get("kind", ""))):
 			problems.append("Item %s has an unknown kind." % id)
+		if str(item.get("kind", "")) == "limb":
+			var restores: Variant = item.get("restores")
+			if not restores is Dictionary or ((restores as Dictionary).get("conditions", []) as Array).is_empty():
+				problems.append("Limb %s restores nothing." % id)
+			else:
+				for cond_id: Variant in restores["conditions"]:
+					if str(conditions.get(str(cond_id), {}).get("kind", "")) != "loss":
+						problems.append("Limb %s restores %s, which is not a loss." % [id, cond_id])
 		if not item_categories.has(str(item.get("category", ""))):
 			problems.append("Item %s has an unknown category." % id)
 		if int(item.get("value", 0)) <= 0:
@@ -292,7 +374,7 @@ func _validate_items() -> Array[String]:
 			if str(item_def(item_id).get("kind", "")) != "loot":
 				problems.append("Loot for %s lists %s, which is not a loot item." % [tag, item_id])
 	for item_id: String in starting_armoury:
-		if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot":
+		if not items.has(item_id) or not ["gear", "consumable"].has(str(item_def(item_id)["kind"])):
 			problems.append("The starting armoury lists %s, which is not gear or a consumable." % item_id)
 	return problems
 
@@ -312,7 +394,7 @@ func _validate_traders() -> Array[String]:
 		for entry: Variant in trader.get("sells", []):
 			var item_id := str((entry as Dictionary).get("item", ""))
 			if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot":
-				problems.append("Trader %s sells %s, which is not gear or a consumable." % [label, item_id])
+				problems.append("Trader %s sells %s, which is not gear, a consumable or a limb." % [label, item_id])
 		for attitude: String in Market.ATTITUDES:
 			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
 				problems.append("Trader %s has no %s greetings." % [label, attitude])
@@ -409,6 +491,56 @@ func _validate_facts(label: String, facts: Variant, seen: Dictionary) -> Array[S
 	return problems
 
 
+func _validate_desks() -> Array[String]:
+	var problems: Array[String] = []
+	var clerks: Variant = desks.get("desks", [])
+	if not clerks is Array or (clerks as Array).is_empty():
+		problems.append("desks.json lists no other desks.")
+	else:
+		for desk: Variant in clerks:
+			if not desk is Dictionary or str((desk as Dictionary).get("name", "")).is_empty() \
+					or str(desk.get("id", "")).is_empty():
+				problems.append("Every desk in desks.json needs an id and a name.")
+	for key: String in ["first_names", "family_names"]:
+		if not desks.get(key) is Array or (desks[key] as Array).size() < 4:
+			problems.append("desks.json needs at least four %s for nominees." % key)
+	return problems
+
+
+func _validate_treatments() -> Array[String]:
+	var problems: Array[String] = []
+	for id: String in ["rest", "care", "temple", "surgery", "fitted_limb", "talking", "wardwork"]:
+		if not treatments.has(id):
+			problems.append("treatments.json has no %s." % id)
+	for id: String in treatments:
+		var def: Dictionary = treatments[id]
+		if str(def.get("name", "")).is_empty():
+			problems.append("Treatment %s has no name." % id)
+		if def.has("bed") and not ["needed", "home_ok"].has(str(def["bed"])):
+			problems.append("Treatment %s has an unknown bed rule." % id)
+		var cost := str(def.get("cost", "none"))
+		if cost != "none" and not tuning.has(cost):
+			problems.append("Treatment %s costs %s, which is not a tuning value." % [id, cost])
+	return problems
+
+
+## What is not wrong but wants a look: fields drafted for David's review
+## (D21), and story beats that wait for a system not built yet (D20).
+## test_data.gd prints these and fails only on validate()'s problems.
+func warnings() -> Array[String]:
+	var out: Array[String] = []
+	for adventurer: Dictionary in adventurers:
+		for entry: Variant in adventurer.get("conditions", []):
+			if entry is Dictionary and bool((entry as Dictionary).get("draft", false)):
+				out.append("Draft: %s starts with %s." % [adventurer.get("id", "?"), entry.get("id", "?")])
+		for field: Variant in adventurer.get("draft_fields", []):
+			var value: Variant = adventurer.get(str(field), "?")
+			if value is float and is_equal_approx(value, roundf(value)):
+				value = int(value)
+			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
+	return out
+
+
 static func read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		push_error("Data file not found: %s" % path)
@@ -478,6 +610,37 @@ func item_name(id: String) -> String:
 	return str(item_def(id).get("name", id))
 
 
+func condition_def(id: String) -> Dictionary:
+	return conditions.get(id, {})
+
+
+## The exam for a rank letter, or {}.
+func exam_for_rank(letter: String) -> Dictionary:
+	for def: Dictionary in exams:
+		if str(def.get("rank", "")) == letter:
+			return def
+	return {}
+
+
+func exam_def(id: String) -> Dictionary:
+	for def: Dictionary in exams:
+		if str(def.get("id", "")) == id:
+			return def
+	return {}
+
+
+func staff_def(id: String) -> Dictionary:
+	for record: Dictionary in staff_defs:
+		if str(record.get("id", "")) == id:
+			return record
+	return {}
+
+
+## The templates a member of staff writes a kind of report with, or {}.
+func report_lines(kind: String, staff_id: String) -> Dictionary:
+	return (reports.get(kind, {}) as Dictionary).get(staff_id, {})
+
+
 func trader_def(id: String) -> Dictionary:
 	for trader: Dictionary in traders:
 		if str(trader["id"]) == id:
@@ -537,7 +700,8 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "grown"]:
+	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "grown", "refuses_room",
+			"cannot_pay", "barred", "last_words"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)
 	for event: Variant in default_reactions:
@@ -555,6 +719,11 @@ func validate() -> Array[String]:
 	problems.append_array(Talents.validate(talents))
 	problems.append_array(_validate_items())
 	problems.append_array(_validate_traders())
+	problems.append_array(Conditions.validate(self))
+	problems.append_array(_validate_treatments())
+	problems.append_array(Staff.validate(self))
+	problems.append_array(Exams.validate(self))
+	problems.append_array(_validate_desks())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)
@@ -719,6 +888,23 @@ func _validate_adventurers() -> Array[String]:
 						problems.append("Cast member %s's %s fix has unknown rule %s." % [label, what, key])
 				if (rule as Dictionary).has("or_quested_with") and not ids.has(str(rule["or_quested_with"])):
 					problems.append("Cast member %s's %s fix names unknown adventurer %s." % [label, what, rule["or_quested_with"]])
+		for entry: Variant in adventurer.get("conditions", []):
+			if not entry is Dictionary or not conditions.has(str((entry as Dictionary).get("id", ""))):
+				problems.append("Cast member %s starts with an unknown condition." % label)
+				continue
+			var cond_def: Dictionary = conditions[str(entry["id"])]
+			if entry.has("place") and not (cond_def["places"] as Array).has(str(entry["place"])):
+				problems.append("Cast member %s's %s cannot be in the %s." % [label, entry["id"], entry["place"]])
+		if adventurer.has("years_adventuring") and int(adventurer["years_adventuring"]) < 0:
+			problems.append("Cast member %s has years_adventuring below 0." % label)
+		if adventurer.has("explains") and not adventurer["explains"] is bool:
+			problems.append("Cast member %s's explains should be true or false." % label)
+		for field: Variant in adventurer.get("draft_fields", []):
+			if not adventurer.has(str(field)):
+				problems.append("Cast member %s marks %s as a draft but has no %s." % [label, field, field])
+		var last_words: Variant = adventurer.get("last_words")
+		if last_words != null and (not last_words is Array or (last_words as Array).is_empty()):
+			problems.append("Cast member %s's last_words should be a list of lines." % label)
 		var penalty: Variant = adventurer.get("trip_penalty")
 		if penalty != null and (not penalty is Dictionary or not (penalty as Dictionary).has("from_distance")
 				or not ["", "hurt"].has(str((penalty as Dictionary).get("comes_back", "")))):

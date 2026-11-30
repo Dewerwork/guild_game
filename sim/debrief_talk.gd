@@ -482,7 +482,7 @@ func eff_spirits(_arg: Variant) -> void:
 ## if they carry one, else one that shows their spirits, unless they hide low
 ## spirits (then they sound well). Their sheet's own voice first.
 static func spirits_pool(who: Adventurer, game_data: GameData) -> Array:
-	match who.condition:
+	match who.known_condition():
 		Adventurer.Condition.BADLY_HURT:
 			return _own_or(who.voice_lines("badly_hurt"), game_data.injury_lines.get("badly_hurt", []))
 		Adventurer.Condition.HURT:
@@ -685,7 +685,7 @@ func lookup_rescued_names() -> String:
 func lookup_hurt_report() -> String:
 	var lines: Array[String] = []
 	for injury: Variant in party.report.get("injuries", []):
-		lines.append("%s is %s." % [injury["name"], str(injury["condition"]).to_lower()])
+		lines.append(Debrief.injury_line(injury))
 	return " ".join(PackedStringArray(lines))
 
 

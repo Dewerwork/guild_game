@@ -35,6 +35,11 @@ const EVENTS: Array[String] = [
 	"comrade_back_from_dead",
 	# Sent out with someone dear, or apart from a partner.
 	"sent_with_dear", "split_up",
+	# The infirmary: signed fit over Sister Thole's advice, cared for at the
+	# guild's cost, and a friend dying in town.
+	"overrule_failed", "overrule_failed_party", "overrule_trusted", "cared_for", "friend_died_in_town",
+	# Exams: a pass, a fail, and being stopped when they wanted to go on.
+	"exam_passed", "exam_failed", "exam_called_against_wish",
 ]
 ## Events that take the id of another adventurer after a colon.
 const NAMES_SOMEONE: Array[String] = ["paired_with"]
@@ -62,8 +67,11 @@ static func entry_for(adventurer: Adventurer, event: String, defaults: Dictionar
 	return {}
 
 
+## Events the ambitious feel more: a default reaction is scaled by ambition / 50.
+const BY_AMBITION: Array[String] = ["exam_passed", "exam_failed"]
+
 ## Events about a friend's injury, which hit an empathetic adventurer harder.
-const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt"]
+const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt", "friend_died_in_town"]
 ## Refusals, whose morale change lands by how much they trust the clerk.
 const REFUSALS: Array[String] = ["refused_with_reason", "refused_no_reason"]
 ## The keys a reaction entry may have.
@@ -94,6 +102,8 @@ static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, op
 	var morale_change := int(entry.get("morale", 0))
 	if morale_change < 0 and from_defaults and ABOUT_OTHERS.has(event) and int(options.get("empathy_norm", 0)) > 0:
 		morale_change = roundi(float(morale_change) * float(options.get("empathy", 50)) / float(options["empathy_norm"]))
+	if from_defaults and BY_AMBITION.has(event) and options.has("ambition"):
+		morale_change = roundi(float(morale_change) * float(options["ambition"]) / 50.0)
 	if REFUSALS.has(event):
 		morale_change = refusal_morale(event, morale_change, adventurer.trust, options)
 	var cushion := int(options.get("morale_cushion", 0))

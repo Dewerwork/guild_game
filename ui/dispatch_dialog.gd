@@ -1,9 +1,12 @@
 extends "res://ui/modal.gd"
 ## The dispatch form: the chosen quest, a tick box for each available
 ## adventurer, the armoury's gear and consumables to send with them (one
-## each), and a Stamp button. It gives no advice and no warnings.
+## each), and a Stamp button. It gives no advice and no warnings, except
+## what is on file: anyone Sister Thole has not cleared is marked, and
+## ticking them asks the clerk to sign them fit over her advice.
 
 signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
+signal sign_fit_requested(adventurer_id: String)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -26,6 +29,11 @@ var _count: Label
 var _error: Label
 var _debug: Label
 var _stamp: Button
+## Ids of those ticked who are not cleared and not signed fit.
+var _uncleared: Dictionary = {}
+var _ask: HBoxContainer
+var _ask_label: Label
+var _asking_for: String = ""
 
 
 func _init() -> void:
@@ -41,6 +49,8 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 	_party_max = int(view["party_max"])
 	_ticks.clear()
 	_kit.clear()
+	_uncleared.clear()
+	_asking_for = ""
 
 	add_heading("Dispatch order")
 	var title_row := UiKit.hbox(10)
@@ -77,12 +87,22 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 		tick.name = "Tick_%s" % id
 		tick.focus_mode = Control.FOCUS_NONE
 		tick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tick.icon = Figures.bust(str(adventurer["class"]), Figures.look_for(id), str(adventurer["condition"]))
+		var drawn := str(adventurer.get("look", ""))
+		tick.icon = Figures.bust(str(adventurer["class"]), Figures.look_for(id), drawn if not drawn.is_empty() else str(adventurer["condition"]))
 		tick.text = "%s\n%s  ·  %s  ·  %s" % [adventurer["name"], adventurer["class"], UiKit.rank_text(adventurer),
 			adventurer["condition"]]
+		if adventurer.get("held", false) and not adventurer.get("signed_fit", false):
+			tick.text += "  ·  not cleared"
+			tick.tooltip_text = "Sister Thole will sign them fit on day %d." % adventurer["clear_day"]
+			_uncleared[id] = str(adventurer["name"])
+		elif adventurer.get("signed_fit", false):
+			tick.text += "  ·  signed fit by you"
 		tick.add_theme_font_size_override("font_size", 14)
 		tick.button_pressed = preselect.has(id)
-		tick.toggled.connect(func(_on: bool) -> void: _update())
+		tick.toggled.connect(func(on: bool) -> void:
+			if on and _uncleared.has(id):
+				_ask_sign(id)
+			_update())
 		roster.add_child(tick)
 		_ticks[id] = tick
 	body.add_child(roster)
@@ -91,7 +111,7 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 
 	var kit_rows: Array[Dictionary] = []
 	for entry: Dictionary in view.get("armoury", []):
-		if entry["in_store"] and entry["kind"] != "loot":
+		if entry["in_store"] and entry["kind"] != "loot" and entry["kind"] != "limb":
 			kit_rows.append(entry)
 	if not kit_rows.is_empty():
 		body.add_child(UiKit.caption("From the armoury, one each"))
@@ -112,6 +132,23 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 	_warning.name = "PromiseWarning"
 	_warning.visible = false
 	body.add_child(_warning)
+	_ask = UiKit.hbox(8)
+	_ask.name = "AskSignFit"
+	_ask.visible = false
+	_ask_label = UiKit.wrapped("", UiKit.INK_WARN)
+	_ask_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ask.add_child(_ask_label)
+	var no := UiKit.button("No", "DontSign")
+	no.pressed.connect(func() -> void:
+		if _ticks.has(_asking_for):
+			(_ticks[_asking_for] as CheckBox).button_pressed = false
+		_ask.visible = false)
+	_ask.add_child(no)
+	var yes := UiKit.stamp_button("Sign fit", "SignFitHere")
+	yes.disabled = int(view["slots_left"]) <= 0
+	yes.pressed.connect(func() -> void: sign_fit_requested.emit(_asking_for))
+	_ask.add_child(yes)
+	body.add_child(_ask)
 	_count = UiKit.label("", UiKit.INK_FAINT)
 	body.add_child(_count)
 	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
@@ -128,6 +165,17 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 
 	_update()
 	open()
+
+
+func quest_id() -> String:
+	return _quest_id
+
+
+## Asks to sign someone fit over Sister Thole's advice before they can go.
+func _ask_sign(adventurer_id: String) -> void:
+	_asking_for = adventurer_id
+	_ask_label.text = "Sign %s fit over Sister Thole's advice?" % _uncleared[adventurer_id]
+	_ask.visible = true
 
 
 func selected_ids() -> Array[String]:
@@ -162,7 +210,10 @@ func _update() -> void:
 	_count.text = "%d ticked. A party is %d to %d adventurers." % [ids.size(), _party_min, _party_max]
 	if not kit.is_empty():
 		_count.text += " %d carrying something from the armoury." % kit.size()
-	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max or kit.size() > ids.size()
+	var waiting := ids.any(func(id: String) -> bool: return _uncleared.has(id))
+	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max or kit.size() > ids.size() or waiting
+	if waiting:
+		_count.text += " Someone ticked is not cleared."
 	if kit.size() > ids.size():
 		_count.text += " That is more than they can carry."
 	# A promise this party would break, in red ink. The clerk can still stamp it.

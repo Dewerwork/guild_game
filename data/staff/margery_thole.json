@@ -1,0 +1,48 @@
+{
+  "id": "margery_thole",
+  "name": "Sister Margery Thole",
+  "short_name": "Sister Thole",
+  "people": "Human",
+  "age": 58,
+  "post": "Infirmarian",
+  "room": "infirmary",
+  "start": {"loyalty": 50, "morale": 50, "trust": 45, "liking": 50},
+  "proctor_skills": {
+    "fatigue": 3,
+    "wounds": 3,
+    "sickness": 3,
+    "lasting": 3,
+    "losses": 3,
+    "magical": 1,
+    "mind": 0,
+    "care": 3,
+    "surgery": 1,
+    "talking": 0
+  },
+  "bias": [
+    {"rule": "low_spirits"},
+    {"rule": "late_clearing"},
+    {"rule": "no_temple_healing"},
+    {"rule": "walkout_report"}
+  ],
+  "voice": {
+    "greeting": ["Clerk. Four beds, {full} full, and one of them lying to me."],
+    "report": ["Assessed, as asked. What's wrong with them is on the left. What they told me is on the right."],
+    "push": ["Bed. {days} more days. I'll not sign it sooner, so don't ask."],
+    "stop": ["Low spirits. Rest and broth. Next."],
+    "overruled": ["Then it's your name on the paper and not mine. I'll write that down too."],
+    "death": ["I've written them in the book. Sit down a moment. No. Sit."],
+    "goodbye": ["Mind you sleep. You've the look of my husband."],
+    "signature": ["M. Thole, Infirmary. The bed's theirs till I say."]
+  },
+  "moves": {
+    "let_date_stand": {"trust": 2},
+    "overrule_went_well": {"trust": -1},
+    "overrule_failed": {"morale": -5, "trust": -10},
+    "death_in_bed": {"morale": -8},
+    "cleared_died": {"morale": -10},
+    "temple_ordered": {"trust": -2},
+    "mind_named": {"trust": -1},
+    "mind_eased": {"morale": 3, "trust": 4}
+  }
+}

@@ -37,7 +37,7 @@ const TYPES := {
 	"asked_for_work": ["asked", "answered"],
 	"kit_seen_to": ["kit_owner", "saw_to_it"],
 	"pay_carried_home": ["sender", "carried_it"],
-	"rank_tested": ["tested", "ordered_test"],
+	"sat_exam": ["sat", "ordered_exam"],
 	"left_guild": ["left", "in_hall"],
 	"story_scene": ["told", "with", "heard"],
 	"confided": ["confided", "heard"],
@@ -60,7 +60,7 @@ const TYPES := {
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
-	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_test", "heard", "pressed_them", "mediated",
+	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
 	"promised_them",
 ]
 ## What happened on the road, told when someone is asked about a quest.

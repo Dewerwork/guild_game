@@ -5,7 +5,13 @@ extends RefCounted
 ## Two sets of facts live here. The truth, which the player never sees
 ## directly: best class, skills, true rank, loyalty, morale. And the file, which
 ## holds only what the clerk recorded: the class and rank put on file at
-## sign-up, the notes from what they said, past quests, and a tested rank.
+## sign-up, the notes from what they said, past quests, and the exams they
+## have sat. A certified rank is the guild's word on them: only an exam
+## changes it.
+##
+## Injuries are named conditions (see Conditions). condition and
+## heal_days_left are worked out from them, so code written before
+## conditions had names keeps working.
 
 enum Condition { HEALTHY, HURT, BADLY_HURT }
 ## APPLYING: at the front desk, waiting to be signed. LEFT: an applicant who
@@ -37,20 +43,45 @@ var goodbyes: Array[String] = []
 ## "feeling", "people", "places", "brief", "tell"}. Read from the sheet; never
 ## written to. See GameData.FACT_KINDS.
 var facts: Array[Dictionary] = []
-var condition: Condition = Condition.HEALTHY
-## Days in town left before the current injury heals.
-var heal_days_left: int = 0
+var hints: Array[String] = []
+## The worst of their healing wounds, sickness and fatigue conditions, as the
+## old three: HEALTHY, HURT (severity 1 or 2) or BADLY_HURT (3 or 4). The
+## truth, known or not. For what the clerk knows, use known_condition().
+var condition: Condition:
+	get:
+		return _condition_from(false)
+## Days in town left before the slowest of those conditions heals.
+var heal_days_left: int:
+	get:
+		var most := 0
+		for cond: Dictionary in conditions:
+			if Conditions.is_body(cond):
+				most = maxi(most, int(cond["heal_left"]))
+		return most
 var place: Place = Place.IN_TOWN
 ## The truth: false once the adventurer has died, whether or not anyone knows.
 var alive: bool = true
 ## False once the desk takes them off the roster: reported dead, or marked
 ## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
-## True once they have sat a rank test. The result can go stale as they grow.
-var tested: bool = false
-## The rank they tested at, and the day of the test, or 0.
-var tested_rank: int = 0
-var tested_day: int = 0
+## The rank an exam last certified them at, or 0 if none has. The starting
+## roster begins certified at the rank on file (D7).
+var certified_rank: int = 0
+## The rank they were first certified at, or 0, for Hugh's claim-on-file rule.
+var first_certified_rank: int = 0
+## The day and signer of their certification, or 0 and "".
+var certified_day: int = 0
+var certified_by: String = ""
+## Who signed it: "clerk", a staff id, or "" for the starting roster.
+var certified_signer: String = ""
+## Every exam they have sat: {"run", "day", "rank", "margin", "band", "signed_by", "reexam", "called"}.
+var exams: Array[Dictionary] = []
+## Rank letter -> the first day they may sit that exam again.
+var exam_wait: Dictionary = {}
+## Booked into a room until the morning of this day (D22), or 0.
+var busy_until: int = 0
+## Rank letter -> quests completed at that true rank, for an S petition.
+var completed_at_rank: Dictionary = {}
 ## The day they last came back to town. Healing starts the morning after.
 var returned_day: int = 0
 ## Past quests, in words: {"day", "quest", "outcome", "condition"}.
@@ -78,6 +109,36 @@ var rating_explained: bool = false
 ## Their patience at the desk, drawn when they arrive.
 var applicant_patience: int = 0
 
+# --- Conditions and fatigue --------------------------------------------------------
+## Every condition they carry, as made by Conditions.make(), oldest first.
+var conditions: Array[Dictionary] = []
+## The uid the next condition they gain will take.
+var next_condition_uid: int = 1
+## 0 to 100. Rises with work, falls with rest. Hidden; the file shows a word.
+var fatigue: int = 0
+## Sister Thole is keeping them back: she has assessed or treated them and
+## not yet signed them fit for duty.
+var held: bool = false
+## True if she rated anything badly hurt while keeping them back, which adds
+## a day to her clearing.
+var hold_bad: bool = false
+## The day she will sign them fit, once every known condition that heals has
+## healed; 0 until then.
+var clear_day: int = 0
+## True once the clerk has signed them fit over her advice. Lasts until they
+## next leave town.
+var signed_fit: bool = false
+## True while in a bed in the infirmary.
+var in_bed: bool = false
+## Who pays for their bed: "desk", or their own id.
+var bed_payer: String = "desk"
+## Sister Thole cleared them since they last went out.
+var cleared_by_staff: bool = false
+## Written reports about them, newest first: {"day", "kind", "by", "title", "lines"}.
+var reports: Array[Dictionary] = []
+## The day the clerk last sat with them, or 0.
+var sat_with_day: int = 0
+
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
 ## guild does to them moves it.
@@ -93,6 +154,8 @@ var trust: int = 50
 var liking: int = 50
 ## Copper earned from completed quests, all told.
 var earned: int = 0
+## Their own copper: what they pay for themselves with. Hidden.
+var coin: int = 0
 ## Fund id -> copper put toward it, such as the mill fund.
 var funds: Dictionary = {}
 ## Tags they dread being sent on.
@@ -235,6 +298,8 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		adventurer.on_roster = false
 	else:
 		adventurer.rank_on_file = adventurer.claimed_rank
+		adventurer.certified_rank = adventurer.rank_on_file
+		adventurer.first_certified_rank = adventurer.rank_on_file
 	# Without a potential on their sheet, they stay at the rank they are.
 	adventurer.potential = data.rank_value(str(def["potential"])) if def.has("potential") else adventurer.true_rank
 	adventurer.growth_speed = str(def.get("growth", "steady"))
@@ -243,11 +308,24 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		for attribute_name: Variant in scores:
 			var entry: Variant = scores[attribute_name]
 			adventurer.attributes[str(attribute_name)] = int((entry as Dictionary).get("score", 0)) if entry is Dictionary else int(entry)
+	adventurer.coin = data.tuning.get_int("coin.default_start")
 	for item: Variant in def.get("inventory", []):
 		if item is Dictionary:
 			var copy: Dictionary = (item as Dictionary).duplicate(true)
 			copy["fixed"] = false
 			adventurer.kit.append(copy)
+			if str(copy.get("item", "")) == "Coin":
+				adventurer.coin = int(copy.get("value", 0))
+	# Old harm they arrive with: they know of it, and keep it to themselves.
+	for entry: Variant in def.get("conditions", []):
+		var cond_def := data.condition_def(str((entry as Dictionary).get("id", "")))
+		if cond_def.is_empty():
+			continue
+		var place := str((entry as Dictionary).get("place", (cond_def["places"] as Array)[0]))
+		var cond := adventurer.add_condition(cond_def, place, 0, "own")
+		cond["aware"] = true
+		cond["hidden"] = bool((entry as Dictionary).get("hidden", true))
+		cond["known"] = not bool(cond["hidden"])
 	return adventurer
 
 
@@ -262,9 +340,36 @@ func can_sit() -> bool:
 	return alive and (on_roster or retired) and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
 
 
-## Free to join a party: in town, debriefed, and not badly hurt.
+## Free to join a party: in town, debriefed, out of bed, not resting, and
+## with nothing that stops them going out. The truth: an unknown condition
+## that bars dispatch counts here.
 func is_available() -> bool:
-	return on_roster and alive and place == Place.IN_TOWN and condition != Condition.BADLY_HURT and not resting
+	return is_offered() and not is_barred(false)
+
+
+## What the dispatch form offers: as is_available(), but reading only the
+## conditions the clerk knows of (D27). Nobody booked into a room today.
+func is_offered() -> bool:
+	return on_roster and alive and place == Place.IN_TOWN and not resting and not in_bed and not is_barred(true) \
+		and not is_busy()
+
+
+## Booked for a test or exam until tomorrow morning, or away sitting one.
+func is_busy() -> bool:
+	return busy_until > 0
+
+
+## True if an exam certified the rank on file: then only an exam changes it (D6).
+func is_examined() -> bool:
+	return certified_rank > 0 and certified_rank == rank_on_file
+
+
+## True if a condition stops them going out: any, or only known ones.
+func is_barred(known_only: bool) -> bool:
+	for cond: Dictionary in conditions:
+		if cond["bars_dispatch"] and (cond["known"] or not known_only):
+			return true
+	return false
 
 
 ## Waiting at the front desk to be signed.
@@ -284,8 +389,89 @@ func condition_name() -> String:
 	return CONDITION_NAMES[condition]
 
 
+## The old three, from the conditions the clerk knows of.
+func known_condition() -> Condition:
+	return _condition_from(true)
+
+
+func known_condition_name() -> String:
+	return CONDITION_NAMES[known_condition()]
+
+
+func _condition_from(known_only: bool) -> Condition:
+	var worst := 0
+	for cond: Dictionary in conditions:
+		if Conditions.is_body(cond) and (cond["known"] or not known_only):
+			worst = maxi(worst, int(cond["severity"]))
+	if worst == 0:
+		return Condition.HEALTHY
+	return Condition.HURT if worst <= 2 else Condition.BADLY_HURT
+
+
+## A tag skill, less what their conditions take off it, from 0 to 3.
 func skill(tag: String) -> int:
-	return int(skills.get(tag, 0))
+	var rating := int(skills.get(tag, 0))
+	for cond: Dictionary in conditions:
+		rating += Conditions.skill_of(cond, tag)
+	return clampi(rating, 0, 3)
+
+
+## Every tag skill, after their conditions.
+func effective_skills() -> Dictionary:
+	var out := skills.duplicate()
+	for cond: Dictionary in conditions:
+		for tag: Variant in (cond["effects"] as Dictionary).get("skills", {}):
+			out[str(tag)] = int(out.get(str(tag), 0))
+	for tag: Variant in out:
+		out[tag] = skill(str(tag))
+	return out
+
+
+## What their conditions and fatigue take off a party's fit.
+func condition_fit(tuning: Tuning) -> float:
+	var total := float(tuning.get_int("fatigue.fit.%d" % fatigue_band(tuning)))
+	for cond: Dictionary in conditions:
+		total += Conditions.fit_of(cond)
+	return total
+
+
+## 0 rested, 1 tired, 2 worn out, 3 exhausted.
+func fatigue_band(tuning: Tuning) -> int:
+	var band := 0
+	for i: int in range(3):
+		if fatigue >= tuning.get_int("fatigue.bands.%d" % i):
+			band = i + 1
+	return band
+
+
+## Adds a new condition of this definition and returns it.
+func add_condition(def: Dictionary, where: String, day: int, source: String) -> Dictionary:
+	var cond := Conditions.make(def, where, day, source, next_condition_uid)
+	next_condition_uid += 1
+	conditions.append(cond)
+	return cond
+
+
+func find_condition(uid: int) -> Dictionary:
+	for cond: Dictionary in conditions:
+		if int(cond["uid"]) == uid:
+			return cond
+	return {}
+
+
+func remove_condition(uid: int) -> void:
+	for i: int in range(conditions.size()):
+		if int(conditions[i]["uid"]) == uid:
+			conditions.remove_at(i)
+			return
+
+
+func known_conditions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cond: Dictionary in conditions:
+		if cond["known"]:
+			out.append(cond)
+	return out
 
 
 ## A temperament score, 0 to 100: as a milestone changed it, from their
@@ -310,9 +496,13 @@ func talent_ids() -> Array[String]:
 	return out
 
 
-## An attribute score, or attributes.baseline for anyone whose sheet has none.
+## An attribute score, or attributes.baseline for anyone whose sheet has
+## none, less what their conditions take off it.
 func attribute(name_of: String, tuning: Tuning) -> int:
-	return int(attributes.get(name_of, tuning.get_int("attributes.baseline")))
+	var score := int(attributes.get(name_of, tuning.get_int("attributes.baseline")))
+	for cond: Dictionary in conditions:
+		score += Conditions.attribute_of(cond, name_of)
+	return score
 
 
 ## How much their unfixed kit costs the fit, as a negative number or 0.
@@ -361,25 +551,50 @@ func sends_home_percent() -> int:
 	return sends_home_override if sends_home_override >= 0 else int(sheet.get("sends_home_percent", 100))
 
 
-## Applies a new injury. A new injury restarts the healing count, and a
-## lighter injury never replaces a worse one.
-func injure(new_condition: Condition, tuning: Tuning) -> void:
+## Applies a general injury, as before conditions had names: a known Hurt or
+## Badly hurt. A new injury restarts the healing count, and a lighter injury
+## never replaces a worse one. Returns the condition added, or {}.
+func injure(new_condition: Condition, tuning: Tuning, source: String = "", day: int = 0) -> Dictionary:
 	if new_condition == Condition.HEALTHY or new_condition < condition:
-		return
-	condition = new_condition
-	if new_condition == Condition.HURT:
-		heal_days_left = tuning.get_int("injury.hurt_heal_days")
-	else:
-		heal_days_left = tuning.get_int("injury.badly_hurt_heal_days")
+		return {}
+	for i: int in range(conditions.size() - 1, -1, -1):
+		if ["hurt", "badly_hurt"].has(str(conditions[i]["id"])):
+			conditions.remove_at(i)
+	var hurt := new_condition == Condition.HURT
+	var def := {
+		"id": "hurt" if hurt else "badly_hurt",
+		"name": "Hurt" if hurt else "Badly hurt",
+		"kind": "wound",
+		"severity": 1 if hurt else 3,
+		"heal_days": tuning.get_int("injury.hurt_heal_days" if hurt else "injury.badly_hurt_heal_days"),
+		"effects": {"fit": tuning.get_int("fit.per_hurt_member") * (1 if hurt else 2)},
+		"bars_dispatch": not hurt,
+		"visible": true,
+		"pain": 1 if hurt else 2,
+	}
+	var cond := add_condition(def, "body", day, source)
+	cond["aware"] = true
+	cond["known"] = true
+	return cond
 
 
-func heal_one_day() -> void:
-	if condition == Condition.HEALTHY:
-		return
-	heal_days_left -= 1
-	if heal_days_left <= 0:
-		heal_days_left = 0
-		condition = Condition.HEALTHY
+## A day in town: every condition that heals is a day nearer healed, two if
+## a treatment still has days to save. Returns the conditions that healed.
+func heal_one_day() -> Array[Dictionary]:
+	var healed: Array[Dictionary] = []
+	for cond: Dictionary in conditions:
+		if not Conditions.heals(cond):
+			continue
+		var step := 1
+		if int(cond["bonus_left"]) > 0:
+			cond["bonus_left"] = int(cond["bonus_left"]) - 1
+			step += 1
+		cond["heal_left"] = maxi(0, int(cond["heal_left"]) - step)
+		if int(cond["heal_left"]) == 0:
+			healed.append(cond)
+	for cond: Dictionary in healed:
+		remove_condition(int(cond["uid"]))
+	return healed
 
 
 func snapshot() -> Dictionary:
@@ -389,6 +604,18 @@ func snapshot() -> Dictionary:
 		"rank_on_file": rank_on_file,
 		"condition": condition,
 		"heal_days_left": heal_days_left,
+		"conditions": conditions.duplicate(true),
+		"fatigue": fatigue,
+		"coin": coin,
+		"held": held,
+		"hold_bad": hold_bad,
+		"clear_day": clear_day,
+		"signed_fit": signed_fit,
+		"in_bed": in_bed,
+		"bed_payer": bed_payer,
+		"cleared_by_staff": cleared_by_staff,
+		"reports": reports.duplicate(true),
+		"sat_with_day": sat_with_day,
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,
@@ -398,7 +625,15 @@ func snapshot() -> Dictionary:
 		"grieving_bereaved": grieving_bereaved,
 		"away_since": away_since,
 		"promises": promises.duplicate(true),
-		"tested": tested,
+		"certified_rank": certified_rank,
+		"first_certified_rank": first_certified_rank,
+		"certified_day": certified_day,
+		"certified_by": certified_by,
+		"certified_signer": certified_signer,
+		"exams": exams.duplicate(true),
+		"exam_wait": exam_wait.duplicate(),
+		"busy_until": busy_until,
+		"completed_at_rank": completed_at_rank.duplicate(),
 		"returned_day": returned_day,
 		"history": history.duplicate(true),
 		"notes": notes,
@@ -427,8 +662,6 @@ func snapshot() -> Dictionary:
 		"fired_once": fired_once.duplicate(),
 		"last_request_day": last_request_day,
 		"courier_month": courier_month,
-		"tested_rank": tested_rank,
-		"tested_day": tested_day,
 		"true_rank_value": true_rank,
 		"xp": xp,
 		"attributes": attributes.duplicate(),

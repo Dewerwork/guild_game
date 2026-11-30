@@ -1,0 +1,44 @@
+{
+  "id": "jory_brask",
+  "name": "Jory Brask",
+  "short_name": "Jory Brask",
+  "signs_as": "J. Brask",
+  "people": "Half-orc",
+  "age": 54,
+  "post": "Yardmaster, and the guild's veteran for the D bout",
+  "room": "yard",
+  "start": {"loyalty": 80, "morale": 65, "trust": 50, "liking": 60},
+  "proctor_skills": {
+    "strength": 3,
+    "dexterity": 2,
+    "constitution": 2,
+    "drills": 3,
+    "d_bout": 3,
+    "training_martial": 3,
+    "training_other": 1
+  },
+  "bias": [
+    {"rule": "yard_calls"},
+    {"rule": "never_call_brave"},
+    {"rule": "generous_bout"},
+    {"rule": "pushes_brave"}
+  ],
+  "voice": {
+    "greeting": ["Clerk! You look like you need a lap of the yard."],
+    "report": ["Right. Here's how they did, and here's what I think, and it's the same thing."],
+    "push": ["Let 'em go. They've legs in them yet."],
+    "stop": ["That's enough. She'll crack."],
+    "overruled": ["Your call. Your call. You'll not make a fighter that way."],
+    "death": ["Ring the bell. Ring it twice."],
+    "goodbye": ["Yard's open at dawn. Bring your own bucket."],
+    "signature": ["J. Brask, Yard. They'll do."],
+    "signature_fail": ["J. Brask, Yard. They'll do, given a winter."]
+  },
+  "moves": {
+    "let_brave_finish": {"trust": 2},
+    "called_bout_he_would_not": {"morale": -1, "trust": -2},
+    "death_in_yard": {"loyalty": -5, "morale": -15},
+    "passed_died_on_d_work": {"morale": -10},
+    "beaten_in_bout": {"morale": -10}
+  }
+}

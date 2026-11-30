@@ -17,6 +17,9 @@ var person_id: String = ""
 var figure: String = "Fighter"
 var look: int = 0
 var condition: String = "Healthy"
+## How their injury is drawn: a look from Conditions.LOOKS, or "" to draw
+## the condition itself.
+var drawn: String = ""
 ## Screen pixels per art pixel. Changing it keeps the feet where they are.
 var art_scale: float = FAR:
 	set(value):
@@ -116,12 +119,18 @@ func setup(id: String, figure_name: String, look_number: int, tag_text: String) 
 	_place()
 
 
-func set_condition(value: String) -> void:
-	if value == condition:
+func set_condition(value: String, drawn_as: String = "") -> void:
+	if value == condition and drawn_as == drawn:
 		return
 	condition = value
+	drawn = drawn_as
 	_show_pose()
 	_update_tag()
+
+
+## What the figure is drawn with: their look, or else their condition.
+func _art() -> String:
+	return drawn if not drawn.is_empty() else condition
 
 
 ## Shows or hides the mark that they have something to tell.
@@ -187,7 +196,7 @@ func _process(delta: float) -> void:
 	if _walking:
 		# Two steps a second, bobbing on each.
 		var step := int(_clock * 5.0) % 2
-		_sprite.texture = Figures.texture(figure, look, condition, "step_a" if step == 0 else "step_b")
+		_sprite.texture = Figures.texture(figure, look, _art(), "step_a" if step == 0 else "step_b")
 		_sprite.position.y = -art_scale if step == 0 else 0.0
 		return
 	# Breathe: rise one art pixel now and then.
@@ -200,12 +209,12 @@ func _process(delta: float) -> void:
 	elif _clock >= _next_blink:
 		_blink_left = 0.13
 		_next_blink = _clock + 2.5 + float((look + int(_clock)) % 5)
-		_sprite.texture = Figures.texture(figure, look, condition, "blink")
+		_sprite.texture = Figures.texture(figure, look, _art(), "blink")
 
 
 func _show_pose() -> void:
 	if _sprite != null:
-		_sprite.texture = Figures.texture(figure, look, condition)
+		_sprite.texture = Figures.texture(figure, look, _art())
 
 
 func _place() -> void:

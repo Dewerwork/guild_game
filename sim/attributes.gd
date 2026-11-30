@@ -11,6 +11,8 @@ extends RefCounted
 ##   Wisdom        hidden hazards: a percent per point off every hidden hazard
 ##   Charisma      strangers: those who do not know them warm to them (see Chemistry)
 
+const NAMES: Array[String] = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+
 
 ## The highest score in the party, or the baseline.
 static func best(members: Array[Adventurer], attribute_name: String, tuning: Tuning, needs_skill: String = "") -> int:

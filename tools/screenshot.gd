@@ -10,7 +10,14 @@ extends SceneTree
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
 ##        an adventurer file, a recruit's file with their kit, someone asking
 ##        for work, a refused dispatch, and Tamsin's story (with --days=0), the
-##        armoury, and, when the day allows, a bill of sale and a search order.
+##        armoury, the infirmary with a bed taken and her report, a file with
+##        its health and report, the dispatch form asking to sign someone fit,
+##        and, when the day allows, a bill of sale and a search order. Then
+##        the exams: The Mark at the sign-up desk (with --days=0), a file with
+##        its exam controls, an exam run by Hugh Tallis mid-way and finished,
+##        the file after, the examiner's visit announced, a file with
+##        Nominate, the seat list, the tracking book with someone at the
+##        quarry, the examiner's report, and F3 with the exams.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -80,6 +87,16 @@ func _run() -> void:
 			main._on_sign_up_rating(adventurer_id, str(form["claimed_rank"]))
 			await _settle()
 			_save(out_dir.path_join("sign_up.png"))
+			# The Mark, sat at the desk and run by the clerk, then back to the form.
+			main._on_mark(adventurer_id)
+			await _settle()
+			_save(out_dir.path_join("mark.png"))
+			_play_exam(main)
+			await _settle()
+			_save(out_dir.path_join("mark_result.png"))
+			main.exam_dialog.close_dialog()
+			await _settle()
+			_save(out_dir.path_join("sign_up_marked.png"))
 			main._on_sign(adventurer_id)
 			await create_timer(1.5).timeout
 			main._on_open_file(adventurer_id)
@@ -99,13 +116,10 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
 			main.dispatch_dialog.close()
-		# A recruit's file, with kit, a stale rank test, and their kit raised in a chat.
+		# A recruit's file, with kit, and their kit raised in a chat.
 		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
 		if not recruits.is_empty():
 			var recruit_id := str(recruits[0]["id"])
-			main.sim.rank_test(recruit_id)
-			var recruit := main.sim.find_adventurer(recruit_id)
-			recruit.tested_day = maxi(1, main.sim.calendar.day - 3)
 			main.refresh()
 			main._on_open_file(recruit_id)
 			main._on_talk(recruit_id)
@@ -183,13 +197,15 @@ func _run() -> void:
 	quit()
 
 
-## The armoury, and whichever of a tradesperson, a request at the counter,
-## and a search order the day offers.
+## The armoury, the infirmary, and whichever of a tradesperson, a request at
+## the counter, and a search order the day offers.
 func _new_screens(main: Main, out_dir: String) -> void:
 	main._on_armoury()
 	await _settle()
 	_save(out_dir.path_join("armoury.png"))
 	main.armoury_dialog.close()
+	await _infirmary_screens(main, out_dir)
+	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
 	if not (view["traders"] as Array).is_empty():
 		main._on_trade(str(view["traders"][0]["id"]))
@@ -210,6 +226,135 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("search.png"))
 		main.search_dialog.close()
+
+
+## The infirmary with someone in a bed and someone kept back, her report on
+## them, their file, and the dispatch form asking to sign them fit.
+func _infirmary_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.tuning = sim.tuning.with_overrides({"requests.follow_base": 100})
+	var hall: Array = sim.view()["hall"]
+	if hall.size() < 2:
+		return
+	var abed := sim.find_adventurer(str(hall[0]["id"]))
+	var ribs := abed.add_condition(sim.data.condition_def("cracked_ribs"), "torso", sim.calendar.day, "quest:99")
+	ribs["known"] = true
+	sim.treat(abed.id, int(ribs["uid"]), "care")
+	var kept := sim.find_adventurer(str(hall[1]["id"]))
+	var arm := kept.add_condition(sim.data.condition_def("dislocated_shoulder"), "arm", sim.calendar.day, "own")
+	arm["aware"] = true
+	arm["hidden"] = true
+	var result := sim.assess(kept.id)
+	main.refresh()
+	main.infirmary_dialog.open_for(sim.view(), result.get("report", {}))
+	await _settle()
+	_save(out_dir.path_join("infirmary.png"))
+	main.infirmary_dialog.close()
+	main._on_open_file(kept.id)
+	await _settle()
+	_save(out_dir.path_join("file_health.png"))
+	main.file_dialog.close_file()
+	var board: Array = sim.view()["board"]
+	if board.is_empty() and not (sim.view()["desk"] as Array).is_empty():
+		_post(sim, str(sim.view()["desk"][0]["id"]))
+		board = sim.view()["board"]
+	if not board.is_empty():
+		main._open_dispatch(str(board[0]["id"]), [])
+		var tick := main.dispatch_dialog.find_child("Tick_%s" % kept.id, true, false) as CheckBox
+		if tick != null:
+			tick.button_pressed = true
+		await _settle()
+		_save(out_dir.path_join("dispatch_sign_fit.png"))
+		main.dispatch_dialog.close()
+
+
+## An exam ordered from a file and run by Hugh Tallis, mid-way and done; then
+## the visiting examiner: the visit announced, a nomination, the seat list,
+## a candidate at the quarry, her report, and F3.
+func _exam_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.calendar.slots_left = maxi(sim.calendar.slots_left, 3)
+	var free: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+	if free.is_empty():
+		return
+	var candidate_id := str(free[0]["id"])
+	main.refresh()
+	main._on_open_file(candidate_id)
+	await _settle()
+	_save(out_dir.path_join("file_exams.png"))
+	main._on_order_exam(candidate_id, "E")
+	_play_exam(main, 3)
+	await _settle()
+	_save(out_dir.path_join("exam.png"))
+	_play_exam(main)
+	await _settle()
+	_save(out_dir.path_join("exam_result.png"))
+	main.exam_dialog.close_dialog()
+	await _settle()
+	_save(out_dir.path_join("file_exam_done.png"))
+	main.file_dialog.close_file()
+
+	# A visit due this month, announced at once.
+	sim.tuning = sim.tuning.with_overrides({"examiner.months_between": 1})
+	sim._examiner_morning()
+	main._report({"ok": true})
+	await _settle()
+	_save(out_dir.path_join("examiner_notice.png"))
+	while main.notice_dialog.visible:
+		main.notice_dialog.close()
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("main_examiner.png"))
+	var nominee: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool:
+		return a["available"] and a["id"] != candidate_id)
+	if nominee.is_empty():
+		return
+	var nominee_id := str(nominee[0]["id"])
+	main._on_open_file(nominee_id)
+	await _settle()
+	_save(out_dir.path_join("file_nominate.png"))
+	main.file_dialog.close_file()
+	sim.nominate(nominee_id, "C")
+	var visit: Dictionary = sim._current_visit()
+	sim._fill_seats(visit)
+	main._report({"ok": true})
+	await _settle()
+	_save(out_dir.path_join("seat_list.png"))
+	while main.notice_dialog.visible:
+		main.notice_dialog.close()
+	# Their seat brought forward to today, so they leave for the quarry now.
+	for day: Variant in visit["seats"]:
+		for row: Dictionary in visit["seats"][day]:
+			if row["id"] == nominee_id:
+				visit["seats"][sim.calendar.day] = [row]
+	sim._sit_today(visit)
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("quarry.png"))
+	main.toggle_debug()
+	await _settle()
+	# The exams are near the end of F3's text.
+	var scroll := main.debug_overlay.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	await _settle()
+	_save(out_dir.path_join("debug_exams.png"))
+	main.toggle_debug()
+	sim._settle_away_runs(true)
+	main._report({"ok": true})
+	await _settle()
+	_save(out_dir.path_join("exam_report.png"))
+	while main.notice_dialog.visible:
+		main.notice_dialog.close()
+
+
+## Plays the open exam on, a move at a time, up to `moves` moves or its end.
+func _play_exam(main: Main, moves: int = 40) -> void:
+	var run_id := main.exam_dialog.run_id
+	for i: int in range(moves):
+		var run := main.sim.find_run(run_id)
+		if run == null or not run.is_open():
+			return
+		main._on_exam_move(run_id, "hold")
 
 
 ## Sees a client and posts their quest the short way: rated at their own

@@ -18,7 +18,7 @@
     "asked_for_work": "{people} asked for work, and {answer}.",
     "kit_seen_to": "Saw to {people}'s {item}.",
     "pay_carried_home": "The guild carried {people}'s pay home.",
-    "rank_tested": "{people} sat a rank test and tested at rank {rank}.",
+    "sat_exam": "{people} sat the {rank} exam: {result}.",
     "left_guild": "{people} left the guild.",
     "story_scene": "{people}: {title}.",
     "confided": "{people} told you something private.",
@@ -1385,18 +1385,18 @@
       "draft": true
     },
     {
-      "id": "generic.opener.rank_tested_tested.1",
+      "id": "generic.opener.sat_exam_sat.1",
       "kind": "opener",
       "when": [
         {
-          "event_type": "rank_tested"
+          "event_type": "sat_exam"
         },
         {
-          "role": "tested"
+          "role": "sat"
         }
       ],
       "text": [
-        "That test. I wasn't sure what it would show."
+        "That exam. I wasn't sure how it would go."
       ],
       "draft": true
     },

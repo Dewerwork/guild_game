@@ -100,9 +100,12 @@ func test_refiling_away_from_their_own_class_is_felt_once() -> void:
 
 
 func test_rerating_reacts_only_when_it_crosses_their_claim() -> void:
-	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Fighter", "D", {"morale": 50,
+	# Someone signed at the desk is unexamined, so their rank can be changed on file.
+	var sim := H.single_quest_sim({}, [H.applicant("a1", "Fighter", "D", 1, {"morale": 50,
 		"reactions": {"rated_below_claim": {"morale": -5}, "rated_above_claim": {"morale": 3}}})])
+	H.sign(sim, "a1", "Fighter", "D")
 	var adventurer := sim.find_adventurer("a1")
+	adventurer.morale = 50
 	sim.set_file("a1", "rank", "E")
 	assert_eq(adventurer.morale, 45)
 	sim.set_file("a1", "rank", "F")

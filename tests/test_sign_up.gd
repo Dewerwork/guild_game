@@ -43,7 +43,6 @@ func test_seeing_them_opens_the_form_with_who_they_say_they_are() -> void:
 	assert_eq(form["claimed_class"], "Wizard")
 	assert_eq(form["claimed_rank"], "D")
 	assert_eq(form["class"], "", "no class on file until the clerk writes one")
-	assert_false(form.has("tested_rank"))
 	var shown := talk.duplicate(true)
 	(shown["form"] as Dictionary).erase("classes")
 	assert_false(JSON.stringify(shown).contains("Sorcerer"), "the best class never shows")
@@ -129,20 +128,6 @@ func test_explaining_a_low_rating_is_offered_only_when_it_is_below_their_claim()
 	sim.set_sign_up("n1", "rating", "F")
 	assert_true(sim.choose(KEY, "explain_rating")["ok"])
 	assert_true(sim.find_adventurer("n1").rating_explained)
-
-
-func test_a_rank_test_at_the_desk_shows_on_the_form() -> void:
-	var sim := _sim({"claimed_rank": "D", "true_rank": "E"})
-	sim.see_applicant("n1")
-	var budget := sim.money.desk_budget
-	var result := sim.rank_test("n1")
-	assert_true(result["ok"])
-	assert_eq(result["rank"], "E")
-	assert_eq(sim.money.desk_budget, budget - 20)
-	assert_eq(result["conversation"]["form"]["tested_rank"], "E")
-	assert_eq(_texts(result["conversation"])[-1], "Adventurer n1 sits the rank test, and tests at E.")
-	H.sign(sim, "n1", "Fighter", "E")
-	assert_eq(sim.adventurer_view(sim.find_adventurer("n1"))["tested_rank"], "E", "the test is on file")
 
 
 func test_turning_an_applicant_away_sends_them_off_for_good() -> void:

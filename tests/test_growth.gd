@@ -1,6 +1,6 @@
 extends GutTest
 ## Growth: experience from debriefs, rank-ups up to potential, milestones,
-## attributes, and rank tests that go stale.
+## attributes, and certified ranks that fall behind.
 
 const H := preload("res://tests/helpers.gd")
 
@@ -123,18 +123,15 @@ func test_growing_shows_in_the_debrief_without_naming_the_rank() -> void:
 	assert_string_contains(report["text"], "Adventurer a1: “That came easier than I thought.”")
 
 
-func test_a_rank_test_goes_stale_and_can_be_taken_again_another_day() -> void:
+func test_the_certified_rank_lags_behind_growth() -> void:
 	var sim := H.single_quest_sim({"true_rank": "F", "claimed_rank": "F"}, [_grower("a1", "F")], {"growth.xp_completed": 100})
-	assert_true(sim.rank_test("a1")["ok"])
-	assert_false(sim.rank_test("a1")["ok"], "not twice in one day")
 	_quest(sim, ["a1"])
-	var file := sim.adventurer_view(sim.find_adventurer("a1"))
-	assert_eq(file["tested_rank"], "F", "the old result stands")
-	assert_eq(file["tested_day"], 1)
-	var retest := sim.rank_test("a1")
-	assert_true(retest["ok"])
-	assert_eq(retest["rank"], "E")
-	assert_eq(sim.adventurer_view(sim.find_adventurer("a1"))["tested_day"], sim.calendar.day)
+	var adventurer := sim.find_adventurer("a1")
+	assert_eq(sim.data.rank_letter(adventurer.true_rank), "E", "they grew")
+	var file := sim.adventurer_view(adventurer)
+	assert_eq(file["rank_on_file"], "F", "the certificate says what it said")
+	assert_true(file["examined"])
+	assert_false(sim.set_file("a1", "rank", "E")["ok"], "only an exam changes it")
 
 
 func test_every_cast_milestone_is_valid_and_tamsin_gains_shoulder_to_the_door_at_d() -> void:
