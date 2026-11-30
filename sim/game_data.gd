@@ -12,6 +12,8 @@ const DIALOG_FILES := {
 	"sign_up": "res://data/dialog/sign_up.json",
 	"work_request": "res://data/dialog/work_request.json",
 	"story": "res://data/dialog/story.json",
+	"debrief": "res://data/dialog/debrief.json",
+	"trade_talk": "res://data/dialog/trade_talk.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -36,6 +38,9 @@ var tag_labels: Dictionary = {}
 var hazard_lines: Dictionary = {}
 ## Tag id -> Array of rumours a client may pass on about it, when the quest has none of its own.
 var rumour_lines: Dictionary = {}
+## Tag id -> where loot from that kind of job comes from, in a debriefing
+## party's words: "The grave goods came out of the barrow."
+var loot_from: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
 var quests: Array[Dictionary] = []
@@ -152,6 +157,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		var info: Dictionary = tag_doc[tag]
 		data.tag_labels[tag] = str(info.get("label", tag))
 		data.hazard_lines[tag] = str(info.get("hazard_line", ""))
+		data.loot_from[tag] = str(info.get("loot_from", ""))
 		var rumours: Variant = info.get("rumours", [])
 		data.rumour_lines[tag] = rumours if rumours is Array else []
 	var class_doc: Dictionary = classes_doc.get("classes", {})
@@ -234,6 +240,10 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return WorkRequest.SPEC
 		"story":
 			return Story.SPEC
+		"debrief":
+			return DebriefTalk.SPEC
+		"trade_talk":
+			return TradeTalk.SPEC
 	return {}
 
 
@@ -288,6 +298,17 @@ func _validate_traders() -> Array[String]:
 		for attitude: String in Market.ATTITUDES:
 			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
 				problems.append("Trader %s has no %s greetings." % [label, attitude])
+		var profile: Variant = trader.get("bargain", {})
+		if not profile is Dictionary:
+			problems.append("Trader %s has a bargain that is not an object." % label)
+			continue
+		for key: String in (profile as Dictionary):
+			if not Market.BARGAIN_DEFAULTS.has(key):
+				problems.append("Trader %s's bargain has unknown field %s." % [label, key])
+		for side: String in ["soft_on", "hard_on"]:
+			for argument: Variant in (profile as Dictionary).get(side, []):
+				if not Market.TRADE_ARGUMENTS.has(str(argument)):
+					problems.append("Trader %s is %s %s, which is not an argument." % [label, side, argument])
 	return problems
 
 

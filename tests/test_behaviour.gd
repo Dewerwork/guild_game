@@ -16,6 +16,8 @@ const NEVER_VISIBLE: Array[String] = [
 	"refs", "line_id", "heard_lines", "patience_left", "knowledge",
 	"talents", "pressed_on_by", "quests_together", "request_answer", "courier_pending",
 	"standing", "finding", "rescued_ids", "soaked", "soak", "helps", "dead_ids", "saved_ids",
+	"limit", "temper", "temper_start", "strength", "shrink_percent", "seed_text", "loot_wear", "member_bands",
+	"file_gaps", "soft_on", "hard_on", "limit_percent", "bargain_profile",
 ]
 
 
@@ -149,10 +151,18 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 		var tested := sim.find_adventurer(str(adventurer["id"])).tested
 		assert_eq(adventurer.has("tested_rank"), tested, "%s: rank shown only once tested" % adventurer["name"])
 	for slip: Dictionary in screen["board"]:
-		var debriefed := (sim.quests[slip["id"]] as Quest).debriefed
-		assert_eq(slip.has("true_rank"), debriefed, "%s: true rank only after a debrief" % slip["title"])
-		assert_eq(slip.has("hidden_hazards"), debriefed, "%s: hazards only after a debrief" % slip["title"])
-		assert_eq(slip.has("true_party_size"), debriefed, "%s: party size only after a debrief" % slip["title"])
+		var told := (sim.quests[slip["id"]] as Quest).told
+		assert_eq(slip.has("true_rank"), told.has("rank"), "%s: true rank only once a debrief told it" % slip["title"])
+		assert_eq(slip.has("hidden_hazards"), told.has("hazards"), "%s: hazards only once asked" % slip["title"])
+		assert_eq(slip.has("true_party_size"), told.has("size"), "%s: party size only once a debrief told it" % slip["title"])
+	for party: Party in sim.parties:
+		var talk := sim.conversation_view(Simulation.debrief_key(party.id))
+		if talk.is_empty():
+			continue
+		_check_no_hidden_keys(talk, "debrief")
+		var sheet: Dictionary = talk["sheet"]
+		var quest: Quest = sim.quests[party.quest_id]
+		assert_eq(sheet.has("true_rank"), quest.told.has("rank"), "%s: true rank on the sheet only once told" % quest.title)
 	for client: Dictionary in screen["desk"]:
 		assert_eq(PackedStringArray(client.keys()).has("title"), bool(client["seen"]), "the job shows once they are seen")
 		var talk := sim.conversation_view(Simulation.intake_key(str(client["id"])))

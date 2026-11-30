@@ -72,12 +72,14 @@ func test_a_party_with_nobody_honest_keeps_quiet_about_hidden_hazards() -> void:
 		var party_id := H.post_and_dispatch(sim, ["a1"], 20)
 		H.end_days_until(sim, sim.find_party(party_id).return_day)
 		sim.debrief(party_id)
-	var quiet: Dictionary = liars.find_party(1).report
+		assert_false((sim.quests["q1"] as Quest).hazards_reported, "nothing is reported until asked")
+		H.ask(sim, party_id, ["ask_rank", "ask_hazards"])
+	var quiet: Dictionary = liars.conversation_view(Simulation.debrief_key(1))["sheet"]
 	assert_eq(quiet["hidden_hazards"], [])
-	assert_false(quiet["text"].contains("magic"), "no word of the magic")
+	assert_false(H.said(liars, 1).contains("magic"), "no word of the magic")
 	assert_eq(quiet["true_rank"], "D", "the true rank still comes out")
 	assert_false((liars.quests["q1"] as Quest).hazards_reported)
-	var spoken: Dictionary = honest.find_party(1).report
+	var spoken: Dictionary = honest.conversation_view(Simulation.debrief_key(1))["sheet"]
 	assert_eq(spoken["hidden_hazards"], ["Arcane"])
 	assert_true((honest.quests["q1"] as Quest).hazards_reported)
 
@@ -88,6 +90,8 @@ func test_an_unreported_hazard_stays_off_the_slip() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
+	assert_false(sim.view()["board"][0].has("true_rank"), "nothing on the slip until they are asked")
+	H.ask(sim, party_id, ["ask_rank", "ask_hazards"])
 	var slip: Dictionary = sim.view()["board"][0]
 	assert_eq(slip["true_rank"], "D")
 	assert_eq(slip["hidden_hazards"], [])

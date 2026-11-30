@@ -107,6 +107,12 @@
     "loot_bought": {
       "loyalty": 3
     },
+    "loot_haggled_hard": {
+      "loyalty": -2
+    },
+    "loot_declined": {
+      "morale": -2
+    },
     "searched_for": {
       "loyalty": 3
     },

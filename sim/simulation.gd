@@ -20,6 +20,7 @@ const ACTIONS: Array[String] = [
 	"mark_missing", "mark_dead", "end_day", "talk", "choose", "ask", "set_notes",
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
+	"pick_loot", "haggle_strike", "end_debrief", "set_bill",
 ]
 
 var data: GameData
@@ -470,9 +471,6 @@ func debrief(party_id: int) -> Dictionary:
 			outcome["result"] = "back_on_board"
 	quest.debriefed = true
 	quest.debriefed_day = calendar.day
-	var reported := _reports_hazards(party)
-	if reported:
-		quest.hazards_reported = true
 
 	var survivors: Array[Adventurer] = []
 	for member_id: String in party.member_ids:
@@ -503,6 +501,11 @@ func debrief(party_id: int) -> Dictionary:
 	for adventurer: Adventurer in survivors:
 		if outcome["result"] == "completed" and adventurer.completed_quests == 0:
 			first_for.append(adventurer.id)
+	# How each of them did is judged before they learn from it.
+	DebriefTalk.assess(party, quest, survivors, data)
+	# Whether they would own up to a hidden hazard when asked: the most honest
+	# of them answers (see DebriefTalk).
+	var reported := DebriefTalk.is_honest(DebriefTalk.most(survivors, "honesty", tuning), tuning)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	_write_trip_events(party, quest, {
@@ -519,24 +522,79 @@ func debrief(party_id: int) -> Dictionary:
 	var voices := _party_voices(party, completed)
 	voices.append_array(_grow(party, quest, completed))
 
+	var lead := DebriefTalk.most(survivors, "sociability", tuning)
+	var seller := DebriefTalk.most(survivors, "ambition", tuning)
+	party.lead_id = lead.id if lead != null else ""
+	party.seller_id = seller.id if seller != null else ""
 	if not party.quest_settled:
 		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id])
-	party.loot_price = 0
-	for item_id: String in party.loot:
-		party.loot_price += Market.asking_price(data.item_def(item_id), tuning)
+	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id])
+	party.loot_said = DebriefTalk.claimed_wear(party.loot_wear, seller, tuning)
+	party.loot_picks.assign(range(party.loot.size()))
+	party.loot_price = DebriefTalk.asking(party, party.loot_picks, seller, data)
 	party.loot_day = calendar.day
 
 	party.state = Party.State.DEBRIEFED
-	var pressed_on := ""
-	if not party.pressed_on_by.is_empty():
-		pressed_on = find_adventurer(party.pressed_on_by).name
-	party.report = Debrief.build(quest, party, outcome, data, voices, reported, pressed_on)
+	party.report = Debrief.build(quest, party, outcome, data, voices)
+	var key := debrief_key(party.id)
+	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
+	conversations[key] = minutes_talk
+	minutes_talk.start(_debrief_context(party, minutes_talk))
+	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
 	_log("Debriefed the party back from \"%s\": %s." % [quest.title, str(party.tier["name"]).to_lower()])
-	return _done({"report": party.report.duplicate(true)})
+	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
 
 
-## Buys what a debriefed party brought back, for the armoury, at their asking
-## price. Free. The offer stands only on the day of the debrief.
+## Ticks which of a debriefed party's loot the clerk wants. Free. Only until
+## they have named their price for it. picks are indices into their loot.
+func pick_loot(party_id: int, picks: Array) -> Dictionary:
+	var chosen: Array[int] = []
+	for index: Variant in picks:
+		if not chosen.has(int(index)):
+			chosen.append(int(index))
+	chosen.sort()
+	_record("pick_loot", [party_id, chosen.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var party := find_party(party_id)
+	if party == null or party.state != Party.State.DEBRIEFED or party.loot.is_empty():
+		return _refuse("That party has nothing to sell.")
+	if not _loot_on_offer(party):
+		return _refuse("They sold it elsewhere.")
+	if party.bargain != null:
+		return _refuse("They have already named their price.")
+	for index: int in chosen:
+		if index < 0 or index >= party.loot.size():
+			return _refuse("No such thing to pick.")
+	party.loot_picks = chosen
+	party.loot_price = DebriefTalk.asking(party, chosen, find_adventurer(party.seller_id), data)
+	return _done({"asking": party.loot_price, "conversation": conversation_view(debrief_key(party.id))})
+
+
+## Stops the needle on the haggle's bar, at `at` thousandths of the way along
+## (0 to 1000). Free. key is the conversation the haggle belongs to:
+## "debrief:<party id>" or "trade:<trader id>".
+func haggle_strike(key: String, at: int) -> Dictionary:
+	_record("haggle_strike", [key, at])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var bargain := _bargain_for(key)
+	var conversation: Conversation = conversations.get(key)
+	var ctx := _context_for(key)
+	if bargain == null or not bargain.is_open() or conversation == null or not conversation.is_open() or ctx == null:
+		return _refuse("There is no haggle under way.")
+	if bargain.phase != Bargain.STRIKE:
+		return _refuse("Make your case first.")
+	var hit := bargain.strike(clampi(at, 0, Bargain.BAR), tuning)
+	_after_strike(key)
+	conversation.interject("struck", ctx)
+	_settle_bargain(key)
+	return _done({"hit": hit, "conversation": conversation_view(key)})
+
+
+## Buys the loot a debriefed party has ticked for the guild, at the price
+## haggled, or at their asking price if no price has been named. Free. The
+## offer stands only while the debrief is open, on the day of the debrief.
 func buy_loot(party_id: int) -> Dictionary:
 	_record("buy_loot", [party_id])
 	if campaign_over:
@@ -546,22 +604,72 @@ func buy_loot(party_id: int) -> Dictionary:
 		return _refuse("That party has nothing to sell.")
 	if party.loot_bought:
 		return _refuse("You have already bought it.")
-	if party.loot_day != calendar.day:
+	if party.loot_declined:
+		return _refuse("You turned it down.")
+	if not _loot_on_offer(party):
 		return _refuse("They sold it elsewhere.")
-	if not money.can_afford(party.loot_price):
+	if party.loot_picks.is_empty():
+		return _refuse("Tick something to buy first.")
+	var price := DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+	if not money.can_afford(price):
 		return _refuse("The desk budget cannot cover it.")
-	money.spend(party.loot_price)
+	_buy_lot(party, price)
+	var key := debrief_key(party.id)
+	var ctx := _context_for(key)
+	if ctx != null:
+		(conversations[key] as Conversation).interject("sold", ctx)
+	return _done({"spent": price, "conversation": conversation_view(key)})
+
+
+## Ends a debrief: the party say goodbye and go to the tables. Free. Anything
+## of theirs still unsold goes elsewhere.
+func end_debrief(party_id: int) -> Dictionary:
+	_record("end_debrief", [party_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var key := debrief_key(party_id)
+	var conversation: Conversation = conversations.get(key)
+	var ctx := _context_for(key)
+	if conversation == null or not conversation.is_open() or ctx == null:
+		return _refuse("That debrief is over.")
+	conversation.interject("goodbye_aside", ctx)
+	conversation.finish("filed")
+	_settle_bargain(key)
+	return _done({"conversation": conversation_view(key)})
+
+
+## Pays for a party's ticked loot and puts it in the armoury, each piece in
+## the state it is really in. Everyone who came back is glad of the sale; the
+## seller minds a hard bargain.
+func _buy_lot(party: Party, price: int) -> void:
+	money.spend(price)
 	var week := _current_week()
-	week.spending += party.loot_price
-	week.purchases += party.loot_price
+	week.spending += price
+	week.purchases += price
 	party.loot_bought = true
-	for item_id: String in party.loot:
-		_store(item_id)
+	party.loot_price = price
+	var bought: Array[String] = []
+	for index: int in party.loot_picks:
+		_store(party.loot[index], party.loot_wear[index] if index < party.loot_wear.size() else "sound")
+		bought.append(party.loot[index])
+	if party.bargain != null and party.bargain.is_open():
+		party.bargain.accept()
 	for member_id: String in party.survivor_ids():
 		_react(find_adventurer(member_id), "loot_bought")
-	_log("Bought %s from the party back from \"%s\" for %d copper." % [
-		_item_list(party.loot), _quest_title(party), party.loot_price])
-	return _done({"spent": party.loot_price})
+	var seller := find_adventurer(party.seller_id)
+	if seller != null and party.bargain != null \
+			and party.bargain.terms >= tuning.get_int("bargain.hard_bargain_percent"):
+		_react(seller, "loot_haggled_hard")
+	_log("Bought %s from the party back from \"%s\" for %d copper." % [_item_list(bought), _quest_title(party), price])
+
+
+## True while a debriefed party's loot can still be bought: on the day of the
+## debrief, while the talk is open, and until it is bought or turned down.
+func _loot_on_offer(party: Party) -> bool:
+	if party.loot_day != calendar.day or not DebriefTalk.loot_open(party):
+		return false
+	var debrief_talk: Conversation = conversations.get(debrief_key(party.id))
+	return debrief_talk != null and debrief_talk.is_open()
 
 
 ## Hears a news run or rescue's report. Its finding goes into the tracking book
@@ -725,14 +833,6 @@ func _pay_multiplier(party: Party) -> float:
 	return multiplier
 
 
-## True if anyone who came back is honest enough to own up to a hidden hazard.
-func _reports_hazards(party: Party) -> bool:
-	var most := -1
-	for member_id: String in party.survivor_ids():
-		most = maxi(most, find_adventurer(member_id).temperament("honesty", tuning))
-	return most >= tuning.get_int("temperament.honest_at")
-
-
 ## One line from each survivor whose sheet has something to say about how it
 ## went, picked with a generator of the party's own.
 func _party_voices(party: Party, completed: bool) -> Array[Dictionary]:
@@ -876,6 +976,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
 		_settle_story((ctx as Story).adventurer)
+	elif ctx is DebriefTalk or ctx is TradeTalk:
+		_settle_bargain(key)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 
@@ -905,38 +1007,35 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 		return _refuse("That tradesperson is not at the desk.")
 	if buys.is_empty() and sells.is_empty():
 		return _refuse("Tick something to buy or sell first.")
-	var def := data.trader_def(trader_id)
-	var spent := 0
-	var bought_items: Array[String] = []
-	for uid: int in buys:
-		var index := _stock_index(trader, uid)
-		if index < 0:
-			return _refuse("They have no such thing to sell.")
-		var item_id := str(trader.stock[index]["item"])
-		spent += Market.charge(data.item_def(item_id), trader.standing, tuning)
-		bought_items.append(item_id)
-	var earned := 0
-	var sold_items: Array[String] = []
-	for uid: int in sells:
-		var entry := find_stored(uid)
-		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
-			return _refuse("That is not in the armoury to sell.")
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning)
-		if offer <= 0:
-			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
-		earned += offer
-		sold_items.append(str(entry["item"]))
+	var priced := _price_bill(trader, buys, sells)
+	if not priced["ok"]:
+		return priced
+	# Terms talked over hold only for the bill they were talked over.
+	var terms := 0
+	var bargain := trader.bargain
+	if bargain != null and (bargain.is_open() or bargain.phase == Bargain.ACCEPTED):
+		if not _same_uids(buys, trader.bill_buys) or not _same_uids(sells, trader.bill_sells):
+			return _refuse("That isn't the bill you shook on.")
+		terms = bargain.terms
+	var spent := TradeTalk.spend_at(int(priced["spend"]), terms)
+	var earned := TradeTalk.earn_at(int(priced["earn"]), terms)
 	if money.desk_budget + earned < spent:
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("trade"):
 		return _refuse(NO_SLOTS)
 
+	var bought_items: Array[String] = []
 	for uid: int in buys:
-		trader.stock.remove_at(_stock_index(trader, uid))
+		var index := _stock_index(trader, uid)
+		bought_items.append(str(trader.stock[index]["item"]))
+		trader.stock.remove_at(index)
 	for item_id: String in bought_items:
 		_store(item_id)
+	var sold_items: Array[String] = []
 	for uid: int in sells:
-		armoury.remove_at(_stored_index(uid))
+		var index := _stored_index(uid)
+		sold_items.append(str(armoury[index]["item"]))
+		armoury.remove_at(index)
 	money.earn(earned)
 	money.spend(spent)
 	var week := _current_week()
@@ -948,8 +1047,15 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 	if not sold_items.is_empty():
 		commission = tuning.get_int("trade.commission_per_sale")
 		money.pay_commission(commission)
-	trader.standing = clampi(trader.standing + Market.standing_for_bill(earned + spent, tuning), 0, 100)
+	var lift := Market.standing_for_bill(earned + spent, tuning)
+	if terms >= tuning.get_int("bargain.hard_bargain_percent"):
+		lift += tuning.get_int("trade_bargain.standing_hard_bargain")
+	trader.standing = clampi(trader.standing + lift, 0, 100)
 	trader.bills += 1
+	# The haggle is spent on this bill; they haggle once a visit.
+	trader.bargain = null
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
 	var parts: Array[String] = []
 	if not bought_items.is_empty():
 		parts.append("bought %s for %d copper" % [_item_list(bought_items), spent])
@@ -957,6 +1063,65 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 		parts.append("sold %s for %d copper" % [_item_list(sold_items), earned])
 	_log("Signed a bill with %s: %s." % [trader.name, " and ".join(PackedStringArray(parts))])
 	return _done({"spent": spent, "earned": earned, "commission": commission})
+
+
+## Ticks the bill under discussion with a visiting tradesperson, before
+## asking them for better terms on it. Free. It cannot change while they are
+## haggling over it, or once terms are agreed and not yet signed.
+func set_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
+	var buys := _unique_uids(buy_uids)
+	var sells := _unique_uids(sell_uids)
+	_record("set_bill", [trader_id, buys.duplicate(), sells.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var trader := find_trader(trader_id)
+	if trader == null or not trader.visiting:
+		return _refuse("That tradesperson is not at the desk.")
+	if _bill_locked(trader):
+		return _refuse("The bill is already being haggled over.")
+	var priced := _price_bill(trader, buys, sells)
+	if not priced["ok"]:
+		return priced
+	trader.bill_buys = buys
+	trader.bill_sells = sells
+	return _done({"conversation": conversation_view(trade_key(trader.id))})
+
+
+## True while a tradesperson's bill is being haggled over, or agreed and not yet signed.
+func _bill_locked(trader: Market.Trader) -> bool:
+	var bargain := trader.bargain
+	return bargain != null and (bargain.is_open() or bargain.phase == Bargain.ACCEPTED) \
+		and (not trader.bill_buys.is_empty() or not trader.bill_sells.is_empty())
+
+
+## What a bill comes to at a tradesperson's prices: {"ok", "spend", "earn"}, or
+## a refusal if something on it cannot be bought or sold.
+func _price_bill(trader: Market.Trader, buys: Array[int], sells: Array[int]) -> Dictionary:
+	var def := data.trader_def(trader.id)
+	var spend := 0
+	for uid: int in buys:
+		var index := _stock_index(trader, uid)
+		if index < 0:
+			return _refuse("They have no such thing to sell.")
+		spend += Market.charge(data.item_def(str(trader.stock[index]["item"])), trader.standing, tuning)
+	var earn := 0
+	for uid: int in sells:
+		var entry := find_stored(uid)
+		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
+			return _refuse("That is not in the armoury to sell.")
+		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if offer <= 0:
+			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
+		earn += offer
+	return {"ok": true, "spend": spend, "earn": earn}
+
+
+static func _same_uids(a: Array[int], b: Array[int]) -> bool:
+	var left := a.duplicate()
+	var right := b.duplicate()
+	left.sort()
+	right.sort()
+	return left == right
 
 
 ## Sends a visiting tradesperson away without a deal. Free, but they notice.
@@ -1107,6 +1272,7 @@ func end_day() -> Dictionary:
 		return _refuse(CAMPAIGN_OVER)
 	_count_complaints()
 	_ignore_requests()
+	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
 		_departures()
@@ -1172,6 +1338,14 @@ static func sign_up_key(adventurer_id: String) -> String:
 
 static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
+
+
+static func trade_key(trader_id: String) -> String:
+	return "trade:%s" % trader_id
+
+
+static func debrief_key(party_id: int) -> String:
+	return "debrief:%d" % party_id
 
 
 static func story_key(adventurer_id: String) -> String:
@@ -1248,14 +1422,13 @@ func view() -> Dictionary:
 				"members": _names_of(party.survivor_ids()),
 				"member_ids": party.survivor_ids(),
 			})
-		elif party.state == Party.State.DEBRIEFED and not party.loot.is_empty() and not party.loot_bought \
-				and party.loot_day == calendar.day:
+		elif party.state == Party.State.DEBRIEFED and not party.is_search() and _loot_on_offer(party):
 			var loot_names := Debrief.loot_words(party.loot, data)
 			loot_offers.append({
 				"party_id": party.id,
 				"quest_title": _quest_title(party),
 				"loot": loot_names,
-				"price": party.loot_price,
+				"price": DebriefTalk.price_now(party, find_adventurer(party.seller_id), data),
 			})
 	var trader_rows: Array[Dictionary] = []
 	for trader: Market.Trader in traders:
@@ -1352,7 +1525,7 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 	for entry: Dictionary in armoury:
 		if int(entry["lent"]) != 0 or entry["lost"]:
 			continue
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning)
+		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
 		if offer > 0:
 			wants.append(_item_row(entry, {"offer": offer}))
 	var categories: Array[String] = []
@@ -1394,6 +1567,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"kind": str(item.get("kind", "")),
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
+		"wear": str(entry.get("wear", "sound")),
 	}
 	row.merge(extra)
 	return row
@@ -1474,7 +1648,139 @@ func conversation_view(key: String) -> Dictionary:
 		out["form"] = form_view(quests[key.trim_prefix("intake:")])
 	elif key.begins_with("sign_up:"):
 		out["form"] = sign_up_form_view(find_adventurer(key.trim_prefix("sign_up:")))
+	elif key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		if party != null:
+			out["sheet"] = debrief_view(party)
+			out["mood"] = party.bargain.mood(tuning) if party.bargain != null else ""
+	elif key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader != null:
+			out["bill"] = bill_view(trader)
+			out["mood"] = trader.bargain.mood(tuning) if trader.bargain != null else ""
 	return out
+
+
+## The bill under discussion with a tradesperson, at their prices and at the
+## terms talked over. Never their limit or their temper.
+func bill_view(trader: Market.Trader) -> Dictionary:
+	var priced := _price_bill(trader, trader.bill_buys, trader.bill_sells)
+	var spend := int(priced.get("spend", 0))
+	var earn := int(priced.get("earn", 0))
+	var terms := trader.bargain.terms if trader.bargain != null and trader.bargain.phase != Bargain.DECLINED else 0
+	var out := {
+		"buys": trader.bill_buys.duplicate(),
+		"sells": trader.bill_sells.duplicate(),
+		"list_spend": spend,
+		"list_earn": earn,
+		"spend": TradeTalk.spend_at(spend, terms),
+		"earn": TradeTalk.earn_at(earn, terms),
+		"terms": terms,
+		"locked": _bill_locked(trader),
+		"agreed": trader.bargain != null and trader.bargain.phase == Bargain.ACCEPTED,
+		"haggled": trader.haggled,
+		"bargain": {},
+	}
+	if trader.bargain != null:
+		out["bargain"] = trader.bargain.public_view(tuning)
+	return out
+
+
+## The debrief's paper, beside the talk: what the desk settled at the stamp,
+## and what the party has told the clerk so far. Never what they have not said.
+func debrief_view(party: Party) -> Dictionary:
+	var quest: Quest = quests[party.quest_id]
+	var report := party.report
+	var member_rows: Array[Dictionary] = []
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		var dead: bool = party.fates.get(member_id, "") == Outcome.FATE_DEAD
+		member_rows.append({
+			"id": member_id,
+			"name": adventurer.name,
+			"class": adventurer.adventurer_class,
+			"condition": "Dead" if dead else adventurer.condition_name(),
+			"lead": member_id == party.lead_id,
+			"seller": member_id == party.seller_id,
+			"said": str(party.said_bands.get(member_id, "")),
+		})
+	var kit_names: Array[String] = []
+	for item_id: String in party.kit:
+		if not kit_names.has(data.item_name(item_id)):
+			kit_names.append(data.item_name(item_id))
+	var loot_rows: Array[Dictionary] = []
+	for i: int in range(party.loot.size()):
+		var item := data.item_def(party.loot[i])
+		loot_rows.append({
+			"index": i,
+			"item": party.loot[i],
+			"name": str(item.get("name", "")),
+			"category": str(data.item_categories.get(str(item.get("category", "")), "")),
+			"said": party.loot_said[i] if party.loot_told and i < party.loot_said.size() else "",
+			"picked": party.loot_picks.has(i),
+		})
+	var loot_state := "none"
+	if party.loot.is_empty():
+		loot_state = "none"
+	elif party.loot_bought:
+		loot_state = "bought"
+	elif party.loot_declined:
+		loot_state = "declined"
+	elif not _loot_on_offer(party):
+		loot_state = "gone"
+	elif party.bargain != null:
+		loot_state = "haggling"
+	else:
+		loot_state = "offered"
+	var out := {
+		"party_id": party.id,
+		"quest_id": quest.id,
+		"quest_title": quest.title,
+		"outcome": str(report.get("outcome", "")),
+		"claimed_rank": data.rank_letter(quest.claimed_rank),
+		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
+		"recommended_party_size": quest.recommended_party_size,
+		"members": member_rows,
+		"result": str(report.get("result", "")),
+		"result_text": str(report.get("result_text", "")),
+		"payment": int(report.get("payment", 0)),
+		"guild_fee": int(report.get("guild_fee", 0)),
+		"commission": int(report.get("commission", 0)),
+		"share": int(report.get("share", 0)),
+		"injuries": (report.get("injuries", []) as Array).duplicate(true),
+		"deaths": (report.get("deaths", []) as Array).duplicate(),
+		"rescued": (report.get("rescued", []) as Array).duplicate(),
+		"notes": party.debrief_notes.duplicate(),
+		"kit": kit_names,
+		"loot": loot_rows,
+		"loot_state": loot_state,
+		"can_pick": loot_state == "offered",
+		"asking": party.loot_price,
+		"bargain": {},
+	}
+	_add_told(out, quest)
+	if party.bargain != null:
+		var haggle := party.bargain.public_view(tuning)
+		haggle["opening"] = party.loot_opening
+		haggle["price"] = DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+		out["bargain"] = haggle
+	return out
+
+
+## What a debrief has told the clerk about a quest: its true rank, the party
+## it needed, and any hidden hazard someone owned up to, each once asked.
+func _add_told(out: Dictionary, quest: Quest) -> void:
+	if quest.told.has("rank"):
+		out["true_rank"] = data.rank_letter(quest.true_rank)
+	if quest.told.has("size"):
+		out["true_party_size"] = quest.party_size
+	if quest.told.has("hazards"):
+		var hazard_labels: Array[String] = []
+		if quest.hazards_reported:
+			for hazard: String in quest.hidden_hazards:
+				hazard_labels.append(data.tag_label(hazard))
+		out["hidden_hazards"] = hazard_labels
+		out["hazards_reported"] = quest.hazards_reported
 
 
 ## A client waiting at the front desk. Until they have been seen, only who they are.
@@ -1558,16 +1864,8 @@ func quest_view(quest: Quest) -> Dictionary:
 		# The trip the slip describes: there, the work, and back.
 		"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
 	}
-	if quest.debriefed:
-		out["true_rank"] = data.rank_letter(quest.true_rank)
-		out["true_party_size"] = quest.party_size
-		# Hidden hazards show only once a debrief has owned up to them.
-		var hazard_labels: Array[String] = []
-		if quest.hazards_reported:
-			for hazard: String in quest.hidden_hazards:
-				hazard_labels.append(data.tag_label(hazard))
-		out["hidden_hazards"] = hazard_labels
-		out["hazards_reported"] = quest.hazards_reported
+	# What a debrief has told the clerk, piece by piece as they asked.
+	_add_told(out, quest)
 	return out
 
 
@@ -1739,8 +2037,22 @@ func debug_view() -> Dictionary:
 	var trader_rows: Array[Dictionary] = []
 	for trader: Market.Trader in traders:
 		trader_rows.append({"name": trader.name, "standing": trader.standing, "visiting": trader.visiting})
+	# Haggles under way, with what the screen never shows.
+	var bargain_rows: Array[Dictionary] = []
+	for party: Party in parties:
+		if party.bargain != null and party.bargain.is_open():
+			bargain_rows.append(_bargain_debug("Loot from \"%s\"" % _quest_title(party), party.bargain, party.loot_wear))
+	for trader: Market.Trader in traders:
+		if trader.bargain != null and trader.bargain.is_open():
+			bargain_rows.append(_bargain_debug(trader.name, trader.bargain, []))
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
-		"traders": trader_rows, "talk_trace": talk_traces.duplicate(true), "draft_lines": line_bank.draft_count()}
+		"traders": trader_rows, "talk_trace": talk_traces.duplicate(true), "draft_lines": line_bank.draft_count(),
+		"bargains": bargain_rows}
+
+
+func _bargain_debug(label: String, bargain: Bargain, wear: Array[String]) -> Dictionary:
+	return {"label": label, "terms": bargain.terms, "limit": bargain.limit, "temper": bargain.temper,
+		"temper_start": bargain.temper_start, "strength": bargain.strength, "wear": wear.duplicate()}
 
 
 ## Each of their memories as it sits with them today, newest first.
@@ -1885,6 +2197,15 @@ func _trader_visit() -> void:
 			trader.stock.append({"uid": _new_uid(), "item": str(entry["item"])})
 	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, tuning), [])
 	trader.greeting = _pick_line(draw, greetings)
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
+	trader.bargain = null
+	trader.haggled = false
+	trader.walk_noted = false
+	var key := trade_key(trader.id)
+	var terms_talk := Conversation.new(data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [rng_seed, trader.id, calendar.day])
+	conversations[key] = terms_talk
+	terms_talk.start(_trade_context(trader, terms_talk))
 	_log("%s, the %s, came in to trade." % [trader.name, trader.trade])
 
 ## At the end of the day, tradespeople pack up. One left waiting all day
@@ -2964,12 +3285,111 @@ func _context_for(key: String) -> Object:
 		if asking == null:
 			return null
 		return _request_context(asking, conversation)
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
+			return null
+		return _debrief_context(party, conversation)
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader == null or not trader.visiting:
+			return null
+		return _trade_context(trader, conversation)
 	if key.begins_with("story:"):
 		var teller := find_adventurer(key.trim_prefix("story:"))
 		if teller == null or teller.story_beat.is_empty():
 			return null
 		return _story_context(teller, conversation)
 	return null
+
+
+func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
+	var everyone: Array = []
+	for member_id: String in party.member_ids:
+		everyone.append(find_adventurer(member_id))
+	var others: Array = []
+	for quest_id: String in board + intake:
+		others.append(quests[quest_id])
+	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
+		"budget": money.desk_budget,
+		"quests_together": quests_together,
+		"others": others,
+		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
+	})
+
+
+func _trade_context(trader: Market.Trader, conversation: Conversation) -> TradeTalk:
+	var priced := _price_bill(trader, trader.bill_buys, trader.bill_sells)
+	return TradeTalk.new(data, trader, conversation, {
+		"list_spend": int(priced.get("spend", 0)),
+		"list_earn": int(priced.get("earn", 0)),
+		"bargain_seed": "%d|bargain:%s:%d" % [rng_seed, trade_key(trader.id), trader.visit_day],
+	})
+
+
+## The haggle a conversation is about, or null.
+func _bargain_for(key: String) -> Bargain:
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		return party.bargain if party != null else null
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		return trader.bargain if trader != null else null
+	return null
+
+
+## After a strike: the price on the table follows the terms.
+func _after_strike(key: String) -> void:
+	if key.begins_with("debrief:"):
+		var party := find_party(int(key.trim_prefix("debrief:")))
+		party.loot_price = DebriefTalk.price_now(party, find_adventurer(party.seller_id), data)
+
+
+## After anything said or done in a haggle: an agreed price is paid, and a
+## sale turned down, or left hanging when the talk ends, is noticed.
+func _settle_bargain(key: String) -> void:
+	if key.begins_with("trade:"):
+		var trader := find_trader(key.trim_prefix("trade:"))
+		if trader != null and trader.bargain != null and trader.bargain.walked and not trader.walk_noted:
+			trader.walk_noted = true
+			trader.standing = clampi(trader.standing + tuning.get_int("trade_bargain.standing_walked_off"), 0, 100)
+			_log("%s lost patience with your haggling." % trader.name)
+		return
+	if not key.begins_with("debrief:"):
+		return
+	var party := find_party(int(key.trim_prefix("debrief:")))
+	if party == null or party.loot.is_empty() or party.loot_bought:
+		return
+	var seller := find_adventurer(party.seller_id)
+	if party.bargain != null and party.bargain.phase == Bargain.ACCEPTED:
+		var price := DebriefTalk.price_now(party, seller, data)
+		if money.can_afford(price):
+			_buy_lot(party, price)
+			return
+		party.loot_declined = true
+	var debrief_talk: Conversation = conversations.get(key)
+	var ended := debrief_talk == null or not debrief_talk.is_open()
+	# Walking away from a price they named is turning it down.
+	if ended and party.bargain != null and party.bargain.is_open():
+		party.bargain.decline()
+		party.loot_declined = true
+	if party.loot_declined and party.bargain != null and party.bargain.phase != Bargain.DECLINED:
+		party.bargain.decline()
+	if party.loot_declined and not party.loot_settled:
+		party.loot_settled = true
+		if seller != null:
+			_react(seller, "loot_declined")
+		_log("Turned down what the party back from \"%s\" brought back." % _quest_title(party))
+
+
+## At the end of the day, any debrief still open is over.
+func _close_debriefs() -> void:
+	for party: Party in parties:
+		var key := debrief_key(party.id)
+		var debrief_talk: Conversation = conversations.get(key)
+		if debrief_talk != null and debrief_talk.is_open():
+			debrief_talk.finish("day_over")
+			_settle_bargain(key)
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
@@ -3418,9 +3838,15 @@ func _new_uid() -> int:
 	return _next_uid - 1
 
 
-## Puts a new item in the armoury.
-func _store(item_id: String) -> void:
-	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false})
+## Puts a new item in the armoury. wear is "worn", "sound" or "fine": what
+## the piece is worth against a sound one when it is sold on.
+func _store(item_id: String, wear: String = "sound") -> void:
+	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear})
+
+
+## What an armoury entry is worth against a sound one, in percent.
+func _wear_percent(entry: Dictionary) -> float:
+	return Market.wear_value(str(entry.get("wear", "sound")), tuning)
 
 
 ## An armoury entry by uid, or an empty Dictionary.
@@ -3451,9 +3877,15 @@ func _stock_index(trader: Market.Trader, uid: int) -> int:
 
 
 func _close_visit(trader: Market.Trader) -> void:
+	var terms_talk: Conversation = conversations.get(trade_key(trader.id))
+	if terms_talk != null and terms_talk.is_open():
+		terms_talk.finish("left")
 	trader.visiting = false
 	trader.stock.clear()
 	trader.greeting = ""
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
+	trader.bargain = null
 
 
 ## "a silvered blade and two healing draughts", in plain words.

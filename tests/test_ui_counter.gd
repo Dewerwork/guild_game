@@ -225,3 +225,77 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 			report = _texts(main.debrief_dialog)
 	assert_false(report.is_empty(), "the runner comes back to report")
 	assert_false(report.contains("True rank"), "a news run has no rank or pay to file")
+
+
+# --- The debrief talk and haggling on screen -------------------------------------
+
+
+func _debrief_on_screen() -> int:
+	main.use_simulation(H.quiet_sim({"distance_days": 1, "work_days": 1, "visible_tags": ["beasts"]},
+		[H.adventurer("a1", "Fighter", "D")]))
+	main.debrief_dialog.flash_seconds = 0.0
+	var party_id := H.post_and_dispatch(main.sim, ["a1"], 40)
+	H.end_days(main.sim, 3)
+	main.refresh()
+	_press("Debrief_%d" % party_id)
+	return party_id
+
+
+func test_the_debrief_is_a_talk_and_the_sheet_fills_in_as_they_answer() -> void:
+	_debrief_on_screen()
+	var dialog := main.debrief_dialog
+	assert_true(dialog.visible)
+	assert_not_null(dialog.conversation, "the talk is on screen")
+	var fact := dialog.find_child("Fact_true_rank", true, false) as Label
+	assert_string_contains(fact.text, "ask them", "nobody has said yet")
+	_press("Choice_about_job", dialog)
+	_press("Choice_ask_rank", dialog)
+	fact = dialog.find_child("Fact_true_rank", true, false) as Label
+	assert_eq(fact.text, "True rank: D")
+	assert_string_contains(_texts(dialog), "The slip had it right")
+	_press("CloseDebrief", dialog)
+	assert_false(dialog.visible)
+
+
+func test_haggling_for_part_of_the_haul_on_screen() -> void:
+	var party_id := _debrief_on_screen()
+	var dialog := main.debrief_dialog
+	var party := main.sim.find_party(party_id)
+	var box := dialog.find_child("Pick_0", true, false) as CheckBox
+	box.button_pressed = false
+	var rest: Array[int] = []
+	rest.assign(range(1, party.loot.size()))
+	assert_eq(party.loot_picks, rest, "the first piece is left out")
+	_press("Choice_about_loot", dialog)
+	_press("Choice_talk_price", dialog)
+	_press("Choice_arg_halfway", dialog)
+	var bar := dialog.bargain_box.bar
+	assert_true(bar.active, "the needle is moving")
+	bar.strike_at(party.bargain.middle_of("big"))
+	assert_lt(DebriefTalk.price_now(party, main.sim.find_adventurer("a1"), main.sim.data), party.loot_opening,
+		"a good strike brings the price down")
+	var stored := main.sim.armoury.size()
+	_press("Choice_accept_price", dialog)
+	assert_true(party.loot_bought)
+	assert_eq(main.sim.armoury.size(), stored + rest.size(), "only the pieces ticked")
+	assert_true(_find("BuyLoot", dialog).disabled)
+	assert_string_contains(_texts(dialog), "It is in the armoury")
+
+
+func test_haggling_over_a_bill_of_sale_on_screen() -> void:
+	main.use_simulation(_trader_sim())
+	_press("Trade_t1", main.intake)
+	var dialog := main.trade_dialog
+	var blade := _stock_uid("silvered_blade")
+	_tick("Buy_%d" % blade, dialog)
+	_press("Choice_talk_price", dialog)
+	_press("Choice_arg_halfway", dialog)
+	var trader := main.sim.find_trader("t1")
+	dialog.bargain_box.bar.strike_at(trader.bargain.middle_of("big"))
+	assert_gt(trader.bargain.terms, 0)
+	assert_true((dialog.find_child("Buy_%d" % blade, true, false) as CheckBox).disabled, "the bill holds still")
+	_press("Choice_accept_price", dialog)
+	var terms := trader.bargain.terms
+	var budget := main.sim.money.desk_budget
+	_press("SignBill", dialog)
+	assert_eq(main.sim.money.desk_budget, budget - TradeTalk.spend_at(156, terms), "the bill is written up at the terms agreed")

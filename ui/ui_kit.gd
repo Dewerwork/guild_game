@@ -367,9 +367,9 @@ static func rank_text(adventurer: Dictionary) -> String:
 ## faint ink when patient, amber when restless, red when about to go.
 static func mood_color(mood: String, on_paper: bool = true) -> Color:
 	match mood:
-		"Restless", "Fidgeting":
+		"Restless", "Fidgeting", "Prickly":
 			return INK_WARN if on_paper else WARN
-		"Losing patience", "Losing heart":
+		"Losing patience", "Losing heart", "Fed up":
 			return INK_DANGER if on_paper else DANGER
 	return INK_FAINT if on_paper else TEXT_FAINT
 
@@ -472,17 +472,25 @@ static func deadline_text(slip: Dictionary, today: int) -> String:
 	return "Due by day %d (%s left)" % [deadline, days(left)]
 
 
-## What a debrief has taught you about a quest, or "" if it has not been debriefed.
+## What a debrief has taught you about a quest, or "" if it has told you
+## nothing yet. Each fact shows once the party was asked about it.
 static func known_truth(slip: Dictionary) -> String:
-	if not slip.has("true_rank"):
+	var parts: Array[String] = []
+	if slip.has("true_rank"):
+		parts.append("really %s-rank" % slip["true_rank"])
+	if slip.has("hidden_hazards"):
+		var hazards: Array = slip["hidden_hazards"]
+		if not slip.get("hazards_reported", true):
+			parts.append("nothing said about any hazard")
+		elif hazards.is_empty():
+			parts.append("no hidden hazard")
+		else:
+			parts.append("hidden hazard: %s" % ", ".join(PackedStringArray(hazards)))
+	if slip.has("true_party_size"):
+		parts.append("a job for %d" % slip["true_party_size"])
+	if parts.is_empty():
 		return ""
-	var hazards: Array = slip["hidden_hazards"]
-	var hazard_text := "no hidden hazard"
-	if not slip.get("hazards_reported", true):
-		hazard_text = "nothing said about any hazard"
-	elif not hazards.is_empty():
-		hazard_text = "hidden hazard: %s" % ", ".join(PackedStringArray(hazards))
-	return "From the debrief: really %s-rank, %s, a job for %d." % [slip["true_rank"], hazard_text, slip["true_party_size"]]
+	return "From the debrief: %s." % ", ".join(PackedStringArray(parts))
 
 
 ## Words someone says, in curly quotes. Any title they quote inside it gets

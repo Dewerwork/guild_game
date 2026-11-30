@@ -45,6 +45,7 @@ func test_classes_match_the_brief() -> void:
 	for tag: String in data.tags:
 		assert_ne(data.tag_label(tag), "", "%s has a label" % tag)
 		assert_ne(str(data.hazard_lines.get(tag, "")), "", "%s has a hazard line" % tag)
+		assert_ne(str(data.loot_from.get(tag, "")), "", "%s says where its loot comes from" % tag)
 
 
 func test_at_least_45_quests_ranked_f_to_c() -> void:
@@ -172,6 +173,8 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 		"sign_up": SignUp.new(data, Adventurer.new(), null),
 		"work_request": WorkRequest.new(data, Adventurer.new(), null),
 		"story": Story.new(data, Adventurer.new(), {}, null),
+		"debrief": DebriefTalk.new(data, Party.new(), Quest.new(), [], null),
+		"trade_talk": TradeTalk.new(data, Market.Trader.new(), null),
 	}
 	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
 	for graph_name: String in contexts:
@@ -186,3 +189,14 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 			assert_true(ctx.has_method("lookup_%s" % item), "%s: lookup_%s" % [graph_name, item])
 		for item: Variant in spec["public_lookups"]:
 			assert_has(spec["lookups"], item, "%s: public lookup %s is a lookup" % [graph_name, item])
+
+
+func test_every_tradesperson_haggles_their_own_way() -> void:
+	var seen := {}
+	for trader: Dictionary in data.traders:
+		assert_true(trader.get("bargain") is Dictionary, "%s has a bargain profile" % trader["id"])
+		var profile := Market.bargain_profile(trader)
+		assert_gt(int(profile["temper"]), 0, "%s puts up with some haggling" % trader["id"])
+		assert_false((profile["soft_on"] as Array).is_empty(), "%s has a soft spot" % trader["id"])
+		seen[JSON.stringify([profile["soft_on"], profile["hard_on"]])] = true
+	assert_eq(seen.size(), data.traders.size(), "no two haggle alike")

@@ -59,6 +59,36 @@ var loot_day: int = 0
 var loot_bought: bool = false
 ## How many steps of harm the kit's soak took off.
 var soaked: int = 0
+## The state of each piece of loot, in loot's order: "worn", "sound" or "fine". Hidden.
+var loot_wear: Array[String] = []
+## What the seller says of each piece's state. An honest seller says the
+## truth; another calls worn pieces sound.
+var loot_said: Array[String] = []
+## True once the seller has told the clerk what state the haul is in.
+var loot_told: bool = false
+## Indices into loot of the pieces the clerk has ticked.
+var loot_picks: Array[int] = []
+## The price they named for the ticked pieces, once named; 0 before.
+var loot_opening: int = 0
+var loot_declined: bool = false
+## True once a sale turned down has been taken to heart.
+var loot_settled: bool = false
+## The haggle over the loot, once they have named their price.
+var bargain: Bargain = null
+
+# --- The debrief talk ----------------------------------------------------------------
+## Who speaks for the party, and who sells its loot. Settled at the debrief.
+var lead_id: String = ""
+var seller_id: String = ""
+## Survivor id -> how they did, judged at the debrief: "carried", "held",
+## "struggled" or "froze". Hidden; the party's words may shade it.
+var member_bands: Dictionary = {}
+## Survivor id -> their true rank against the rank on file: "above", "below" or "same". Hidden.
+var file_gaps: Dictionary = {}
+## Member id -> the band someone said they did, once asked.
+var said_bands: Dictionary = {}
+## Lines the clerk noted down during the debrief.
+var debrief_notes: Array[String] = []
 
 # --- Searches ----------------------------------------------------------------------
 ## For a news run or rescue: what it found and did, decided when it was sent and
@@ -140,6 +170,20 @@ func snapshot() -> Dictionary:
 		"loot_day": loot_day,
 		"loot_bought": loot_bought,
 		"soaked": soaked,
+		"loot_wear": loot_wear.duplicate(),
+		"loot_said": loot_said.duplicate(),
+		"loot_told": loot_told,
+		"loot_picks": loot_picks.duplicate(),
+		"loot_opening": loot_opening,
+		"loot_declined": loot_declined,
+		"loot_settled": loot_settled,
+		"bargain": bargain.snapshot() if bargain != null else {},
+		"lead_id": lead_id,
+		"seller_id": seller_id,
+		"member_bands": member_bands.duplicate(),
+		"file_gaps": file_gaps.duplicate(),
+		"said_bands": said_bands.duplicate(),
+		"debrief_notes": debrief_notes.duplicate(),
 		"finding": finding.duplicate(true),
 		"news": news,
 		"known_dead_ids": known_dead_ids.duplicate(),

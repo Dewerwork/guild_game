@@ -4,6 +4,7 @@
     "heavy_combat": {
       "label": "Heavy combat",
       "hazard_line": "Nobody told us it would come down to a stand-up fight.",
+      "loot_from": "off the ones who stood and fought",
       "rumours": [
         "My cousin says there's a gang of them up there now, with proper weapons.",
         "Someone's built a palisade out that way. You don't build a palisade for nothing.",
@@ -13,6 +14,7 @@
     "wilderness": {
       "label": "Wilderness",
       "hazard_line": "Nobody mentioned it was days of trackless country.",
+      "loot_from": "from the wild country along the way",
       "rumours": [
         "The old road's gone to bramble. You'll be finding your own way most of it.",
         "Nobody's walked that path in years. The only map is older than I am.",
@@ -22,6 +24,7 @@
     "negotiation": {
       "label": "Negotiation",
       "hazard_line": "Nobody said we would have to talk our way past anyone.",
+      "loot_from": "as a gift, once the talking was done",
       "rumours": [
         "The family out there doesn't care for strangers. Somebody will have to talk them round.",
         "There's a headman who'll want his say before anyone lifts a finger.",
@@ -31,6 +34,7 @@
     "arcane": {
       "label": "Arcane",
       "hazard_line": "Nobody warned us there was magic in it.",
+      "loot_from": "from where the magic ran thickest",
       "rumours": [
         "The lamps burn blue out there at night. Nobody can say why.",
         "An old woman lived there who knew things. She's gone, but her things aren't.",
@@ -40,6 +44,7 @@
     "undead": {
       "label": "Undead",
       "hazard_line": "Nobody warned us the dead were walking.",
+      "loot_from": "out of the barrow",
       "rumours": [
         "They buried the last lot in a hurry, during the fever. Folk say not deep enough.",
         "Someone's been seen walking in the churchyard after dark. Nobody we know.",
@@ -49,6 +54,7 @@
     "beasts": {
       "label": "Beasts",
       "hazard_line": "Nobody mentioned the beasts.",
+      "loot_from": "off the beasts we put down",
       "rumours": [
         "The charcoal burners won't go up there now. Something's been at their camp.",
         "We've found tracks. Big ones. Bigger than any dog.",
@@ -58,6 +64,7 @@
     "traps": {
       "label": "Traps",
       "hazard_line": "Nobody warned us the place was trapped.",
+      "loot_from": "out of the traps and the old works",
       "rumours": [
         "The last owner was a suspicious man. He didn't trust locks to do the job alone.",
         "Old Garn lost two fingers in there and won't say how.",
@@ -67,6 +74,7 @@
     "flying": {
       "label": "Flying",
       "hazard_line": "Nobody said anything about things coming at us from the air.",
+      "loot_from": "from the nests up high",
       "rumours": [
         "Something's been taking hens. From above, my wife says.",
         "There's a nest up on the crag. Nobody's been close enough to see what's in it.",
