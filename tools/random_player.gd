@@ -1,6 +1,6 @@
 extends RefCounted
-## Plays the month by choosing random legal actions, the way a careless clerk
-## might. Used by the headless month script and by tests.
+## Plays the campaign by choosing random legal actions, the way a careless
+## clerk might. Used by the headless month script and by tests.
 ##
 ## It has its own random number generator, so the simulation's generator only
 ## ever drives the simulation. It never uses Godot's global random functions.
@@ -12,8 +12,8 @@ func _init(player_seed: int) -> void:
 	rng.seed = player_seed
 
 
-func play_month(sim: Simulation) -> void:
-	while not sim.month_over:
+func play_campaign(sim: Simulation) -> void:
+	while not sim.campaign_over:
 		play_day(sim)
 
 
@@ -29,6 +29,13 @@ func play_day(sim: Simulation) -> void:
 			sim.reject_quest(str(client["id"]))
 		elif roll < 0.9 and _slots(sim) > 0:
 			_interview(sim, str(client["id"]))
+
+	for applicant: Dictionary in sim.view()["applicants"]:
+		var roll := rng.randf()
+		if roll < 0.1:
+			sim.turn_away_applicant(str(applicant["id"]))
+		elif roll < 0.85 and _slots(sim) > 0:
+			_sign_up(sim, str(applicant["id"]))
 
 	for party: Dictionary in sim.view()["tracking"]:
 		if _slots(sim) == 0:
@@ -99,6 +106,34 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 		sim.choose(key, "accept_fee")
 	if _open(sim, key) and _slots(sim) > 0:
 		sim.post_quest(quest_id)
+
+
+## Sees an applicant, asks a few questions, sometimes pays for a rank test,
+## files them in their own class or now and then another, rates them near
+## their claim, and signs them. They may walk out first.
+func _sign_up(sim: Simulation, adventurer_id: String) -> void:
+	var key := Simulation.sign_up_key(adventurer_id)
+	sim.see_applicant(adventurer_id)
+	for choice_id: String in ["ask_experience", "ask_motivation", "ask_limits"]:
+		if rng.randf() < 0.4 and _open(sim, key):
+			sim.choose(key, choice_id)
+	if not _open(sim, key):
+		return
+	if _slots(sim) > 1 and rng.randf() < 0.2 and sim.money.can_afford(sim.tuning.get_int("money.rank_test_cost")):
+		sim.rank_test(adventurer_id)
+	var form: Dictionary = sim.conversation_view(key)["form"]
+	var classes: Array = form["classes"]
+	var cls := str(form["claimed_class"])
+	if rng.randf() < 0.2:
+		cls = str(classes[rng.randi_range(0, classes.size() - 1)])
+	sim.set_sign_up(adventurer_id, "class", cls)
+	var claimed := sim.data.rank_value(str(form["claimed_rank"]))
+	var rating := clampi(claimed + rng.randi_range(-1, 1), 1, sim.data.ranks.size())
+	sim.set_sign_up(adventurer_id, "rating", sim.data.rank_letter(rating))
+	if _open(sim, key) and rating < claimed and rng.randf() < 0.5:
+		sim.choose(key, "explain_rating")
+	if _open(sim, key) and _slots(sim) > 0:
+		sim.sign_up(adventurer_id)
 
 
 func _open(sim: Simulation, key: String) -> bool:

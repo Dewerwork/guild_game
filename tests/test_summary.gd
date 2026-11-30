@@ -7,7 +7,7 @@ const H := preload("res://tests/helpers.gd")
 func test_a_week_summary_follows_days_7_14_21_and_28() -> void:
 	var sim := Simulation.new(H.content_data(), 2)
 	var summary_days: Array[int] = []
-	while not sim.month_over:
+	while not sim.campaign_over:
 		var day := sim.calendar.day
 		sim.end_day()
 		for notice: Dictionary in sim.take_notices():
@@ -21,9 +21,9 @@ func test_the_month_summary_comes_after_day_28_and_ends_the_game() -> void:
 	var sim := Simulation.new(H.content_data(), 2)
 	H.end_days(sim, 27)
 	sim.take_notices()
-	assert_false(sim.month_over)
+	assert_false(sim.campaign_over)
 	sim.end_day()
-	assert_true(sim.month_over)
+	assert_true(sim.campaign_over)
 	var types: Array[String] = []
 	for notice: Dictionary in sim.take_notices():
 		types.append(str(notice["type"]))

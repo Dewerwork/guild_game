@@ -5,8 +5,10 @@ extends SceneTree
 ##   xvfb-run -s "-screen 0 1280x720x24" godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots
 ## Flags: --days=N random days to play first (default 3); --out=DIR (default user://shots);
 ##        --wait=SECONDS to let people walk to their places first (default 4);
-##        --dialogs also saves an interview at the desk, the dispatch form, a
-##        debrief, and an adventurer file.
+##        --dialogs also saves an interview at the desk, a sign-up at the desk
+##        and the new recruit's file (if anyone is waiting to sign up: use
+##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
+##        and an adventurer file.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
@@ -63,6 +65,25 @@ func _run() -> void:
 			await _settle()
 			_save(out_dir.path_join("interview.png"))
 			main.interview_dialog.close_dialog()
+			view = main.sim.view()
+		var applicants: Array = view["applicants"]
+		if not applicants.is_empty():
+			# An applicant heard out, a question asked, filed and rated, not yet signed.
+			var adventurer_id := str(applicants[0]["id"])
+			var key := Simulation.sign_up_key(adventurer_id)
+			main._on_see_applicant(adventurer_id)
+			main._on_choose(key, "ask_experience")
+			var form: Dictionary = main.sim.conversation_view(key)["form"]
+			main._on_sign_up_class(adventurer_id, str(form["claimed_class"]))
+			main._on_sign_up_rating(adventurer_id, str(form["claimed_rank"]))
+			await _settle()
+			_save(out_dir.path_join("sign_up.png"))
+			main._on_sign(adventurer_id)
+			await create_timer(1.5).timeout
+			main._on_open_file(adventurer_id)
+			await _settle()
+			_save(out_dir.path_join("signed_file.png"))
+			main.file_dialog.close_file()
 			view = main.sim.view()
 		if view["board"].is_empty() and not view["desk"].is_empty():
 			_post(main.sim, str(view["desk"][0]["id"]))

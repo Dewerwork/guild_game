@@ -1,0 +1,135 @@
+{
+  "id": "edda_quill",
+  "name": "Edda Quill",
+  "people": "Human",
+  "age": 41,
+  "class_claimed": "Cleric",
+  "class_best": "Cleric",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 60,
+  "morale": 60,
+  "arrives_day": 14,
+  "about": {
+    "tagline": "The temple's archivist, pensioned off by a new bishop, who comes to the guild to see the things she has spent eighteen years reading about.",
+    "description": "Small, grey-haired and ink-stained, in temple vestments mended at the cuffs. She carries a writing case everywhere and reads the notices on the wall before she reads anything else. She looks at people as if she is deciding how to spell them.",
+    "history": "Ordained at twenty and set to the temple archive at Thornwick by old Brother Anselm, she kept the records for eighteen years. She laid restless dead in the ossuary beneath the temple and settled burial feuds with deeds nobody else could find. This spring the new bishop moved the archive to the cathedral and pensioned her off.",
+    "motivation": "Her pension will not keep her, and she wants to see the work the records describe. She is also writing a history of the guild, and she means to get it right.",
+    "personality": "Careful, exact, dry, and kind underneath. She asks for reasons, writes down the answers, and says plainly when she thinks something is wrong."
+  },
+  "temperament": {"courage": 45, "honesty": 90, "ambition": 35, "discipline": 70, "empathy": 70, "sociability": 55},
+  "skills": {"undead": 2, "negotiation": 1, "arcane": 1},
+  "talents": ["archivist", "steady_voice"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 25},
+    "dexterity": {"score": 10, "growth": 30},
+    "constitution": {"score": 11, "growth": 35},
+    "intelligence": {"score": 15, "growth": 55},
+    "wisdom": {"score": 16, "growth": 60},
+    "charisma": {"score": 12, "growth": 45}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 3,
+    "perception": 2, "persuasion": 2, "stealth": 0, "lore": 3, "deception": 0
+  },
+  "milestones": {
+    "D": "Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on.",
+    "C": "Negotiation rises to 2. Gains the talent Last Rites: once per quest on an undead quest, one ally avoids an injury."
+  },
+  "inventory": [
+    {"item": "Temple mace", "type": "Weapon, basic", "effect": "None", "value": 20},
+    {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Book of rites", "type": "Holy book", "effect": "None. She has annotated every page.", "value": 15},
+    {"item": "Writing case", "type": "Tools", "effect": "Pens, ink, and a ledger she fills every night", "value": 8},
+    {"item": "The archive keys", "type": "Keepsake", "effect": "Nobody asked her to hand them back", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 40}
+  ],
+  "greetings": [
+    "Good morning. I've brought my own pen, don't worry.",
+    "Morning. The board's been rearranged. Not by you, I think.",
+    "Good morning. Did you know this desk is older than the hall?"
+  ],
+  "goodbyes": [
+    "I'll be in the reading room, if you want me.",
+    "Thank you. Mind the ink on your cuff.",
+    "Good day. I'll write it all up tonight."
+  ],
+  "hints": [
+    "There were three of them in the old ossuary under the temple. I read the rites over them from a book I'd catalogued myself. They lay down. My hands shook for a week.",
+    "Two families in Hollin fought over a grave plot for forty years. I found the original deed in the archive, and that was the end of it. Paper wins more fights than swords.",
+    "I spent one winter cataloguing the guild's early losses. Half the names were spelled wrong. I put them right."
+  ],
+  "voice": {
+    "keeping": ["Well, thank you. I've been reading.", "Busy. Tired. Content, mostly."],
+    "keeping_low": ["I've been better. I keep writing down the names."],
+    "hurt": ["Bandage it and let me sit down. I'll be fine."],
+    "ask_work": ["Is there anything with old graves in it? Or old paper?"],
+    "refused": ["Noted. May I ask why?"],
+    "success": ["It went as the books said it would, which is rarer than you'd think."],
+    "failure": ["We should have prepared better. I should have."]
+  },
+  "sign_up": {
+    "patience": 7,
+    "pitch": [
+      "Edda Quill. I kept the temple archive here for eighteen years. I'm a Cleric, ordained, though I've spent more time with ledgers than with altars. Rank E, I think, if I understand your scale."
+    ],
+    "experience": [
+      "I've laid three restless dead in the ossuary under the temple, with the bishop's leave. I've talked two families out of a burial feud. And I've read everything the archive holds on the walking dead, which is more than is good for anyone."
+    ],
+    "motivation": [
+      "The new bishop has no use for an archivist, and my pension won't keep a cat. I'd like to see the things I've only read about. I'm also writing a history of this guild, and I'd like to get it right."
+    ],
+    "limits": [
+      "Dogs. I'd rather not, if there are dogs. I was bitten as a girl, and I've never quite got over it."
+    ],
+    "react_class_same": ["Cleric. Yes, that's accurate."],
+    "react_class_other": ["Really? I'll note your reasoning, if you'll tell me it."],
+    "react_rank_same": ["E. That matches my own estimate."],
+    "react_rank_above": ["That's generous. I'll write down that you said it."],
+    "react_rank_below": ["Hmm. I'd have said E. But you've seen more applicants than I have."],
+    "explained": ["That's a sound method. I'd have done the same."],
+    "signed": ["Thank you. Would you mind if I read the old sign-up ledgers some evening?"],
+    "leave": ["I'll come back when the desk is less busy. Or perhaps I won't."],
+    "turned_away": ["I see. I'll make a note of it."]
+  },
+  "reactions": {
+    "rating_explained": {"loyalty": 5},
+    "refused_with_reason": {"loyalty": 4},
+    "refused_no_reason": {"loyalty": -6},
+    "paid_less_than_slip": {"loyalty": -5},
+    "party_member_badly_hurt": {"loyalty": -5},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 2},
+    "paired_with:linna_kesh": {"morale": 3},
+    "dispatched_on_dread": {"morale": -8},
+    "found_dread": {"morale": -8},
+    "party_member_hurt": {"morale": -6}
+  },
+  "dreads": ["beasts"],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "linna_kesh": 5, "bram_oxley": 4, "maren_voss": 3, "hob_garrity": 3, "isaura_vell": 3, "tamsin_ferrow": 2,
+    "nessa_pryce": 2, "dunmore_pike": 2, "corvin_ashby": 0, "hal_dray": -1, "ivo_kesh": -1
+  },
+  "relationships": {
+    "linna_kesh": "Two people who read the instructions first. Edda lends her books.",
+    "bram_oxley": "She writes down what he says about the hills, and he is shy about it.",
+    "isaura_vell": "They argue about sources, and both enjoy it."
+  },
+  "preferences": {
+    "seeks": "Old graves, old houses, and anything with records or rites in it.",
+    "avoids": "Long marches in bad weather.",
+    "dreads": "Quests with the beasts tag. She loses 8 morale when given one, and will tell you why if you ask."
+  },
+  "dream": "She wants to write the guild's history properly, including the people the official record leaves out.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 14 she is the most organised applicant you will see. She asks how you rate people, and writes down the answer."},
+    {"id": "the_ledgers", "title": "The ledgers", "text": "She reads the old sign-up ledgers and finds a name the guild marked dead who walked home years ago. She asks what you want done about it."},
+    {"id": "dogs", "title": "Dogs", "text": "Her first beasts quest. Whether she goes, and what she says at the debrief, is a scene."},
+    {"id": "the_chronicle", "title": "The chronicle", "when": {"completed_quests_at_least": 10}, "text": "After ten quests she shows you her history of the guild. Your name is in it, and so are your mistakes."},
+    {"id": "the_names", "title": "The names", "text": "When someone dies on your watch, she asks whether they go in the history as they were, or as the file says."}
+  ]
+}

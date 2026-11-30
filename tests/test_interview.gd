@@ -307,7 +307,7 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 	var used := {}
 	for month_seed: int in [3, 5, 8, 13]:
 		var sim := Simulation.new(H.content_data(), month_seed)
-		RandomPlayer.new(month_seed).play_month(sim)
+		RandomPlayer.new(month_seed).play_campaign(sim)
 		for action: Dictionary in sim.action_log:
 			used[str(action["action"])] = true
 		var replay := Simulation.new(H.content_data(), month_seed)

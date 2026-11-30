@@ -94,7 +94,8 @@ func _item(icon_name: String, text: Label) -> Control:
 
 
 func show_view(view: Dictionary) -> void:
-	_day.text = "Day %d of %d  ·  Week %d" % [view["day"], view["days_in_month"], view["week"]]
+	_day.text = "Month %d  ·  Day %d of %d  ·  Week %d" % [
+		view["month"], view["day_of_month"], view["days_in_month"], view["week_of_month"]]
 	var left := int(view["slots_left"])
 	var total := int(view["slots_per_day"])
 	_slots.text = "%d/%d" % [left, total]
@@ -108,10 +109,10 @@ func show_view(view: Dictionary) -> void:
 	_purse.get_parent().tooltip_text = "Your own purse: your commission on completed quests."
 	_quota.text = "%d of %d this week" % [view["completed_this_week"], view["quota"]]
 	_quota.get_parent().tooltip_text = "Quests completed this week, against the quota."
-	_end_day.disabled = view["month_over"]
-	_month_summary.visible = view["month_over"]
-	if view["month_over"]:
-		_message.text = "The month is over."
+	_end_day.disabled = view["campaign_over"]
+	_month_summary.visible = view["campaign_over"]
+	if view["campaign_over"]:
+		_message.text = "The campaign is over."
 
 
 ## Shows a short message, such as why an action was refused. "" clears it.

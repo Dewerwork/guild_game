@@ -1,0 +1,136 @@
+{
+  "id": "linna_kesh",
+  "name": "Linna Kesh",
+  "people": "Human",
+  "age": 26,
+  "class_claimed": "Wizard",
+  "class_best": "Wizard",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "potential": "B",
+  "growth": "fast",
+  "loyalty": 55,
+  "morale": 65,
+  "arrives_day": 17,
+  "about": {
+    "tagline": "A tanner's daughter the Collegium turned away, who signs on to keep her little brother out of trouble and finds she is very good at this.",
+    "description": "Thin, sharp-eyed, and neat to the point of severity, with her hair pinned back and a pencil behind one ear. Her coat is good leather from her father's tannery, and her hands are stained from both trades. She reads the board the way other people read a menu, and frowns at it.",
+    "history": "The elder child of the Kesh tannery on Tanners' Row in Thornwick. She taught herself from second-hand books, then spent three years as assistant to Master Corran Hale, a hedge wizard in Saltmarch. She passed the Collegium's examination with the third-best mark of her year, and was refused a place because she had no patron.",
+    "motivation": "The guild pays by results, not by who your father is. And her brother Ivo needs something to do with his hands that is not other people's locks.",
+    "personality": "Clever, organised, proud, and protective. She explains the plan, expects it followed, and asks for reasons when she is overruled."
+  },
+  "temperament": {"courage": 50, "honesty": 80, "ambition": 70, "discipline": 85, "empathy": 55, "sociability": 50},
+  "skills": {"arcane": 2, "traps": 1},
+  "talents": ["the_plan", "quick_study"],
+  "attributes": {
+    "strength": {"score": 8, "growth": 20},
+    "dexterity": {"score": 12, "growth": 45},
+    "constitution": {"score": 10, "growth": 35},
+    "intelligence": {"score": 17, "growth": 65},
+    "wisdom": {"score": 13, "growth": 45},
+    "charisma": {"score": 11, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 3, "survival": 0, "medicine": 1,
+    "perception": 2, "persuasion": 1, "stealth": 1, "lore": 3, "deception": 0
+  },
+  "milestones": {
+    "D": "Arcane rises to 3. She starts writing the plan on the back of every slip.",
+    "C": "Traps rises to 2. Gains the talent Counter-ward: once per quest, a hidden arcane or traps hazard costs her party nothing.",
+    "B": "Her Ambition rises to 85. The Collegium writes to her at last, and she has to decide whether to answer."
+  },
+  "inventory": [
+    {"item": "Ash staff", "type": "Focus, basic", "effect": "None", "value": 10},
+    {"item": "Tannery leather coat", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Spellbook", "type": "Spellbook", "effect": "None. Half of it is in her own shorthand.", "value": 40},
+    {"item": "Ivo's lockpicks", "type": "Tools", "effect": "None. She keeps them so he cannot use them.", "value": 5},
+    {"item": "Master Hale's reference", "type": "Keepsake", "effect": "Proof of three years' study, read until the folds wore through", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 28}
+  ],
+  "greetings": [
+    "Morning. I've read the board. Three of those are mislabelled.",
+    "Good morning. Is Ivo here? He was meant to wait.",
+    "Morning. I have a question about the rating on the second slip."
+  ],
+  "goodbyes": [
+    "I'll be at the tannery. Send word.",
+    "Thank you. Ivo! We're going.",
+    "Good. I'll draw up a plan tonight."
+  ],
+  "hints": [
+    "Master Hale left a trapped chest in his cellar for a year because nobody would touch it. I opened it in an afternoon, with a hairpin and a counter-ward.",
+    "I kept a ward on the Saltmarch customs house for a whole winter. Nobody broke in. Nobody tried, which is the point of a good ward.",
+    "I passed the Collegium's examination with the third-best mark of the year. They told me the places went to people with patrons. That was the end of the conversation."
+  ],
+  "voice": {
+    "keeping": ["Busy. I'm working out a better way to file the hazards.", "Well. Ivo hasn't broken anything this week."],
+    "keeping_low": ["Fine. Ivo's fine. We're fine."],
+    "hurt": ["It's a burn. I know what I did wrong. It won't happen twice."],
+    "ask_work": ["Have you anything that needs thinking through first? Ideally with Ivo."],
+    "refused": ["I'd like to know why. Then I'll go."],
+    "success": ["We followed the plan. That's why it worked."],
+    "failure": ["Somebody didn't follow the plan. I'll find out who."]
+  },
+  "sign_up": {
+    "patience": 6,
+    "pitch": [
+      "Linna Kesh. Wizard, self-taught and then three years under Master Hale in Saltmarch. Rank E, I'd say, and I'd rather be rated low and proven right. This is my brother Ivo, next in line. I'd like us kept together."
+    ],
+    "experience": [
+      "Three years of wards, locks, and lights for Master Hale. I've disarmed a trapped chest that killed the last man who tried it. I've never been in a real fight. I'd rather you knew that now."
+    ],
+    "motivation": [
+      "The Collegium turned me away. I passed their examination, and they still said no. The guild pays by results, not by who your father is. And Ivo needs something to do with his hands that isn't other people's locks."
+    ],
+    "limits": [
+      "Anything without a plan. And I'd rather not go anywhere Ivo isn't."
+    ],
+    "react_class_same": ["Wizard. Good. Write it in ink."],
+    "react_class_other": ["That's wrong, but I'll let my work correct it."],
+    "react_rank_same": ["E. Fair. Watch the file."],
+    "react_rank_above": ["Thank you. I'll hold you to it."],
+    "react_rank_below": ["F? I'd like to know your reasoning."],
+    "explained": ["That's a reasonable method. I'll beat it."],
+    "signed": ["Thank you. Ivo, stop touching the stamp."],
+    "leave": ["We'll try Saltmarch. Come on, Ivo."],
+    "turned_away": ["Then the guild is poorer for it. Come on, Ivo."]
+  },
+  "reactions": {
+    "rating_explained": {"loyalty": 5},
+    "refused_with_reason": {"loyalty": 3},
+    "paired_with:ivo_kesh": {"loyalty": 2},
+    "refused_no_reason": {"loyalty": -6},
+    "party_member_badly_hurt": {"loyalty": -8},
+    "first_completed_quest": {"morale": 6, "once": true},
+    "rated_above_claim": {"morale": 4},
+    "paid": {"morale": 2},
+    "hurt": {"morale": -4},
+    "party_member_hurt": {"morale": -5},
+    "rated_below_claim": {"morale": -8}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "ivo_kesh": 6, "edda_quill": 5, "tamsin_ferrow": 4, "maren_voss": 4, "dunmore_pike": 3, "hob_garrity": 2,
+    "hal_dray": 2, "isaura_vell": 2, "bram_oxley": 1, "nessa_pryce": 1, "corvin_ashby": -3
+  },
+  "relationships": {
+    "ivo_kesh": "Her brother. She signed on to keep him out of trouble, and she would leave if he went.",
+    "edda_quill": "Edda lends her books, and is the only one who reads Linna's plans all the way through.",
+    "corvin_ashby": "She thinks Corvin is a bad influence on Ivo, and she is right."
+  },
+  "preferences": {
+    "seeks": "Arcane and trapped work, planned in advance, with Ivo in the party.",
+    "avoids": "Anything rushed, and anything Ivo is not on.",
+    "dreads": "Nothing she will name. What she dreads is Ivo getting hurt."
+  },
+  "dream": "She wants the chair at the Collegium they refused her because she is a tanner's daughter.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 17 she comes in with Ivo. As far as she is concerned, rate one and you have rated both."},
+    {"id": "the_plan", "title": "The plan", "text": "Her first quest with someone who ignores her plan, Ivo or Hal most likely. She asks to choose her own party from then on."},
+    {"id": "ivos_trouble", "title": "Ivo's trouble", "text": "The first time Ivo is badly hurt, she asks you to keep him off the board. You can, or not."},
+    {"id": "the_collegium", "title": "The Collegium", "text": "When she reaches rank C, the Collegium writes to offer her a place at last."},
+    {"id": "the_chair", "title": "The chair", "when": {"loyalty_at_least": 70}, "text": "With loyalty of 70 or more she turns the Collegium down and stays. Below that, she goes, and Ivo goes with her."}
+  ]
+}

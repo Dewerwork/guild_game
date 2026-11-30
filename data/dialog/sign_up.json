@@ -1,0 +1,121 @@
+{
+  "start": "greeting",
+  "hub": "hub",
+  "on_out_of_patience": "walk_out",
+  "player": "clerk",
+  "moods": ["Keen", "Fidgeting", "Losing heart"],
+  "nodes": {
+    "greeting": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "Next, please. Are you here to sign on?",
+          "Come in. Looking to join the guild?",
+          "Good morning. You'll be wanting a sign-up form, I expect."
+        ]},
+        {"speaker": "applicant", "note": true, "text": "@pitch"}
+      ],
+      "effects": [{"open_form": true}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "ask_experience", "text": "What work have you done before?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "experience"},
+        {"id": "ask_motivation", "text": "Why the guild?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "motivation"},
+        {"id": "ask_limits", "text": "Is there any work you won't take on?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "limits"},
+        {"id": "explain_rating", "text": "Let me explain why I've put you down as {rating}.", "once": true,
+          "requires": [{"rank_set": true}, {"rating_vs_claim": "below"}],
+          "effects": [{"explain_rating": true}], "next": "explained"},
+        {"id": "turn_away", "text": "I'm sorry. The guild can't take you on.", "next": "turn_away"}
+      ]
+    },
+    "experience": {
+      "say": [{"speaker": "applicant", "note": true, "text": "@experience"}]
+    },
+    "motivation": {
+      "say": [{"speaker": "applicant", "note": true, "text": "@motivation"}]
+    },
+    "limits": {
+      "say": [{"speaker": "applicant", "note": true, "text": "@limits"}]
+    },
+    "explained": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "We rate everyone by what we've seen, not by what they tell us. Do well, and the file changes.",
+          "It's where everyone starts until the guild has seen them work. It isn't a judgement on you."
+        ]},
+        {"speaker": "applicant", "one_of": [
+          {"when": [{"has_line": "explained"}], "text": "@explained"},
+          {"text": ["Fair enough. I'll prove it.", "I see. Thank you for telling me."]}
+        ]}
+      ]
+    },
+    "class_react": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "I'll put you down as {form_class_a} {form_class}.",
+          "{form_class}, then, on the file."
+        ]},
+        {"speaker": "applicant", "one_of": [
+          {"when": [{"class_vs_claim": "same"}, {"has_line": "react_class_same"}], "text": "@react_class_same"},
+          {"when": [{"class_vs_claim": "same"}], "text": ["That's me.", "Good. That's right."]},
+          {"when": [{"has_line": "react_class_other"}], "text": "@react_class_other"},
+          {"text": ["{form_class}? I'd have said {claimed_class}. Well, you write the files.", "Not {claimed_class}? If you say so."]}
+        ]}
+      ]
+    },
+    "rank_react": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "I'll put you down at {rating}.",
+          "{rating}-rank, by our reckoning."
+        ]},
+        {"speaker": "applicant", "one_of": [
+          {"when": [{"rating_vs_claim": "above"}, {"has_line": "react_rank_above"}], "text": "@react_rank_above"},
+          {"when": [{"rating_vs_claim": "above"}], "text": ["Higher than I said? I won't argue.", "{rating}? I'll take it."]},
+          {"when": [{"rating_vs_claim": "below"}, {"has_line": "react_rank_below"}], "text": "@react_rank_below"},
+          {"when": [{"rating_vs_claim": "below"}], "text": ["{rating}? I'm better than that.", "Only {rating}? You'll see."]},
+          {"when": [{"has_line": "react_rank_same"}], "text": "@react_rank_same"},
+          {"text": ["That's right.", "Fair."]}
+        ]}
+      ]
+    },
+    "tested": {
+      "say": [
+        {"speaker": "narrator", "text": "{name} sits the rank test, and tests at {tested_rank}."}
+      ]
+    },
+    "signed": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "Welcome to the guild. Find a seat in the hall.",
+          "That's you signed. Welcome to the guild."
+        ]},
+        {"speaker": "applicant", "one_of": [
+          {"when": [{"has_line": "signed"}], "text": "@signed"},
+          {"text": ["Thank you.", "I won't let you down."]}
+        ]}
+      ],
+      "next": "end:signed"
+    },
+    "turn_away": {
+      "say": [{"speaker": "applicant", "one_of": [
+        {"when": [{"has_line": "turned_away"}], "text": "@turned_away"},
+        {"text": ["Your loss.", "I see. I'll try Saltmarch, then.", "Right. Good day."]}
+      ]}],
+      "next": "end:turned_away"
+    },
+    "walk_out": {
+      "say": [
+        {"speaker": "applicant", "one_of": [
+          {"when": [{"has_line": "leave"}], "text": "@leave"},
+          {"text": ["I've waited long enough. There are other guilds.", "Forget it. I'll try my luck somewhere else."]}
+        ]},
+        {"speaker": "narrator", "text": "{name} walks out."}
+      ],
+      "next": "end:walked_out"
+    }
+  }
+}

@@ -13,6 +13,7 @@ var main: Main
 func before_each() -> void:
 	main = MainScene.instantiate() as Main
 	main.start_seed = 11
+	main.start_data = H.content_data()
 	main.stamp_seconds = 0.0
 	add_child_autofree(main)
 
@@ -78,10 +79,10 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var counts := {"posts": 0, "rejects": 0, "questions": 0, "walk_outs": 0, "dispatches": 0, "debriefs": 0,
-		"files": 0, "tests": 0, "marks": 0}
+		"files": 0, "tests": 0, "marks": 0, "signed": 0, "turned_away": 0}
 	var notices: Array[String] = []
 	var days := 0
-	while not main.sim.month_over and days < 40:
+	while not main.sim.campaign_over and days < 40:
 		days += 1
 		# Debrief everyone waiting in the hall.
 		while true:
@@ -139,6 +140,26 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			assert_false(dialog.visible, "the dialog closes once posted")
 			counts["posts"] += 1
 
+		# See each applicant, file them as they claim, and sign them. Or turn them away.
+		for applicant: Dictionary in main.sim.view()["applicants"]:
+			var adventurer_id := str(applicant["id"])
+			if rng.randf() < 0.15:
+				_press("TurnAway_%s" % adventurer_id)
+				counts["turned_away"] += 1
+				continue
+			_press("SeeApplicant_%s" % adventurer_id)
+			var sign_up := main.sign_up_dialog
+			assert_true(sign_up.visible, "the sign-up form opens")
+			var form: Dictionary = main.sim.conversation_view(Simulation.sign_up_key(adventurer_id))["form"]
+			_press("FormClass_%s" % form["claimed_class"], sign_up)
+			_press("FormRank_%s" % form["claimed_rank"], sign_up)
+			if not _enabled(_find("SignForm", sign_up)):
+				_press("StepAwaySignUp", sign_up)
+				break
+			_press("SignForm", sign_up)
+			assert_false(sign_up.visible, "the form closes once signed")
+			counts["signed"] += 1
+
 		# Mark long-overdue parties missing, then dead.
 		for party: Dictionary in main.sim.view()["tracking"]:
 			var overdue_by := int(main.sim.calendar.day) - int(party["expected_return_day"])
@@ -168,14 +189,15 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 
 		notices.append_array(_press_end_day())
 
-	assert_true(main.sim.month_over, "the month ended after %d days" % days)
+	assert_true(main.sim.campaign_over, "the month ended after %d days" % days)
 	assert_eq(days, 28)
 	var summaries: Array[String] = []
 	for heading: String in notices:
 		if heading.ends_with("summary"):
 			summaries.append(heading)
 	assert_eq(PackedStringArray(summaries), PackedStringArray([
-		"Week 1 summary", "Week 2 summary", "Week 3 summary", "Week 4 summary", "Month summary"]),
+		"Month 1, week 1 summary", "Month 1, week 2 summary", "Month 1, week 3 summary", "Month 1, week 4 summary",
+		"Month 1 summary"]),
 		"each week's summary, then the month's")
 	assert_true(_find("EndDay").disabled, "End Day is off once the month is over")
 	_press("MonthSummary")
@@ -186,6 +208,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	assert_gt(int(counts["rejects"]), 0, "rejects")
 	assert_gt(int(counts["tests"]), 0, "rank tests")
 	assert_gt(int(counts["marks"]), 0, "parties marked missing or dead")
+	assert_gt(int(counts["signed"]), 3, "applicants signed at the desk")
 
 
 func test_the_file_shows_talk_keeps_notes_and_runs_a_rank_test() -> void:
@@ -419,3 +442,30 @@ func test_no_debug_text_is_on_screen_without_f3() -> void:
 	for text: String in shown:
 		for pattern: RegEx in patterns:
 			assert_null(pattern.search(text), "\"%s\" matches %s" % [text, pattern.get_pattern()])
+
+
+func test_tamsin_signs_up_at_the_desk_and_walks_into_the_hall() -> void:
+	var dialog := main.sign_up_dialog
+	assert_not_null(main.hall.applicant_for("tamsin_ferrow"), "she waits at the counter")
+	_press("SeeApplicant_tamsin_ferrow")
+	assert_true(dialog.visible, "the sign-up form opens")
+	assert_false(_enabled(_find("SignForm", dialog)), "Sign waits for a class and a rank")
+	_press("Choice_ask_experience", dialog)
+	_press("FormClass_Fighter", dialog)
+	_press("FormRank_F", dialog)
+	var slots := int(main.sim.view()["slots_left"])
+	_press("SignForm", dialog)
+	assert_false(dialog.visible, "the form closes once signed")
+	assert_eq(int(main.sim.view()["slots_left"]), slots - 1, "signing used a time slot")
+	assert_null(main.hall.applicant_for("tamsin_ferrow"), "no longer waiting at the counter")
+	assert_not_null(main.hall.person_for("tamsin_ferrow"), "she is in the hall")
+	_press("File_tamsin_ferrow")
+	assert_true(main.file_dialog.visible, "her file opens")
+	var notes := main.file_dialog.notes_text()
+	assert_string_contains(notes, "Tamsin Ferrow, from Ferrow's Mill", "the file starts with what she said")
+
+
+func test_an_applicant_can_be_turned_away_from_the_desk() -> void:
+	_press("TurnAway_tamsin_ferrow")
+	assert_true(main.sim.view()["applicants"].is_empty())
+	assert_null(_find("SeeApplicant_tamsin_ferrow"), "her card has gone")

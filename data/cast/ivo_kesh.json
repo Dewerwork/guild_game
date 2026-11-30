@@ -1,0 +1,134 @@
+{
+  "id": "ivo_kesh",
+  "name": "Ivo Kesh",
+  "people": "Human",
+  "age": 19,
+  "class_claimed": "Rogue",
+  "class_best": "Rogue",
+  "claimed_rank": "E",
+  "true_rank": "F",
+  "potential": "D",
+  "growth": "steady",
+  "loyalty": 45,
+  "morale": 80,
+  "arrives_day": 17,
+  "about": {
+    "tagline": "A tanner's son with quick hands and a quicker mouth, who signs on because his sister made him and tells everyone it was his idea.",
+    "description": "Wiry and restless, with a grin that arrives before he does and a jerkin of good Kesh leather worn open at the neck. He cannot stand still at the counter. He picks things up, turns them over, and puts them back in slightly the wrong place.",
+    "history": "The younger child of the Kesh tannery on Tanners' Row. He hated the pits, ran with the lower-town crowd, ran a dice game, and learned locks from a man who owed him money. When the watch caught him in the alderman's wine cellar, his sister Linna paid them off with her Collegium savings.",
+    "motivation": "Money, he says. Underneath, he wants to prove to Linna that he is worth what she gave up for him.",
+    "personality": "Cheerful, cocky, quick, and easily bored. He boasts, teases, and jokes his way past anything that frightens him, which is more than he lets on."
+  },
+  "temperament": {"courage": 70, "honesty": 40, "ambition": 65, "discipline": 25, "empathy": 45, "sociability": 85},
+  "skills": {"traps": 1, "negotiation": 1},
+  "talents": ["quick_fingers", "patter"],
+  "attributes": {
+    "strength": {"score": 10, "growth": 35},
+    "dexterity": {"score": 15, "growth": 55},
+    "constitution": {"score": 11, "growth": 35},
+    "intelligence": {"score": 11, "growth": 40},
+    "wisdom": {"score": 8, "growth": 25},
+    "charisma": {"score": 14, "growth": 55}
+  },
+  "field_skills": {
+    "athletics": 2, "animal_handling": 0, "locks_and_devices": 2, "survival": 0, "medicine": 0,
+    "perception": 1, "persuasion": 2, "stealth": 2, "lore": 0, "deception": 3
+  },
+  "milestones": {
+    "E": "Traps rises to 2. He stops claiming locks he has not opened.",
+    "D": "Negotiation rises to 2. Gains the talent Inside Man: once per quest he finds a way in that is not on the map, and one hidden traps hazard costs the party nothing."
+  },
+  "inventory": [
+    {"item": "Long knife", "type": "Weapon, basic", "effect": "None", "value": 8},
+    {"item": "Kesh leather jerkin", "type": "Armour, basic", "effect": "None", "value": 20},
+    {"item": "Spare lockpicks", "type": "Tools", "effect": "None. Linna has his good set.", "value": 4},
+    {"item": "Loaded dice", "type": "Curio", "effect": "None. Do not play him.", "value": 1},
+    {"item": "A bottle from the alderman's cellar", "type": "Keepsake", "effect": "Unopened, for when he has earned it", "value": 30},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 3}
+  ],
+  "greetings": [
+    "Clerk! Miss me?",
+    "Morning. Anything locked that shouldn't be?",
+    "Ivo Kesh, present and handsome. What've you got?"
+  ],
+  "goodbyes": [
+    "Right, I'm off. Don't tell Linna where.",
+    "Back soon. Probably.",
+    "Keep the good one for me. You know the one."
+  ],
+  "hints": [
+    "The alderman's wine cellar. Three locks and a dog. I was in and out before the dog woke up. Linna says it was one lock and the dog was asleep the whole time. Details.",
+    "I talked a watchman into arresting his own sergeant once. Long story. Mostly true.",
+    "I can open any lock in Thornwick. I've done about half of them. I'm saving the rest."
+  ],
+  "voice": {
+    "keeping": ["Never better. Have you seen my hair today?", "Bored. Give me something with a lock on it."],
+    "keeping_low": ["Fine! Course I'm fine. Why wouldn't I be?"],
+    "hurt": ["It's a scratch. Don't tell Linna. Please don't tell Linna."],
+    "ask_work": ["Got anything with a lock on it? Or a reward on it? Either."],
+    "refused": ["Fine. Your loss."],
+    "success": ["Told you. Easy."],
+    "failure": ["That wasn't my fault. Mostly. Partly."]
+  },
+  "sign_up": {
+    "patience": 4,
+    "pitch": [
+      "Ivo Kesh. Rogue, obviously. Rank E, easy. Locks, talking, getting in and out of places. I'm with her. She worries."
+    ],
+    "experience": [
+      "Cracked a dozen strongboxes, talked my way out of the watch house twice, and got into the alderman's wine cellar, which nobody's ever done. Well. Nobody who'll admit it."
+    ],
+    "motivation": [
+      "Money, mostly. And Linna said if I didn't come she'd tell Da about the cellar."
+    ],
+    "limits": [
+      "Nothing scares me. Put me down for the worst one you've got."
+    ],
+    "react_class_same": ["Rogue. Told you."],
+    "react_class_other": ["That's not even close. Still, it's your ink."],
+    "react_rank_same": ["E. See? Easy."],
+    "react_rank_above": ["Now you're talking. Linna, did you hear that?"],
+    "react_rank_below": ["F? Come on. I'll show you."],
+    "explained": ["Fine. Fine. I'll show you anyway."],
+    "signed": ["Brilliant. Where do we get the free ale?"],
+    "leave": ["This is dull. I'm off. Linna, come on."],
+    "turned_away": ["Your loss. Seriously."]
+  },
+  "reactions": {
+    "rated_above_claim": {"loyalty": 5, "morale": 5},
+    "rating_explained": {"loyalty": 2},
+    "paid_less_than_slip": {"loyalty": -6},
+    "refused_no_reason": {"loyalty": -6},
+    "party_member_badly_hurt": {"loyalty": -4, "morale": -8},
+    "first_completed_quest": {"morale": 10, "once": true},
+    "paid": {"morale": 5},
+    "paired_with:linna_kesh": {"morale": 3},
+    "hurt": {"morale": -3},
+    "rated_below_claim": {"morale": -10}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "linna_kesh": 6, "corvin_ashby": 6, "nessa_pryce": 4, "hal_dray": 3, "hob_garrity": 2, "maren_voss": 1,
+    "bram_oxley": 0, "edda_quill": -1, "isaura_vell": -2, "tamsin_ferrow": -3, "dunmore_pike": -3
+  },
+  "relationships": {
+    "linna_kesh": "His sister. He would never say he is afraid of letting her down.",
+    "corvin_ashby": "Corvin is everything Ivo wants to be, which worries Linna.",
+    "tamsin_ferrow": "He teases her about her grandfather's sword, and does not know when to stop."
+  },
+  "preferences": {
+    "seeks": "Locks, big rewards, and anything Corvin is on.",
+    "avoids": "Waiting, and anything slow.",
+    "dreads": "Nothing he will admit to."
+  },
+  "dream": "He wants to be the one who looks after Linna, for once.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 17 he comes in with Linna. He claims E, and tells you so twice."},
+    {"id": "the_sword", "title": "The sword", "text": "He teases Tamsin about her grandfather's sword until she stops laughing. Pair them and it goes badly, until something changes."},
+    {"id": "found_out", "title": "Found out", "text": "The first time a debrief shows he was out of his depth, he asks you not to tell Linna."},
+    {"id": "corvin", "title": "Corvin", "text": "Corvin Ashby takes him under his wing. Whether that is good for him is your call, and Linna's."},
+    {"id": "looking_after_her", "title": "Looking after her", "text": "If Linna is badly hurt on a quest with him, he stops joking and asks to go out alone until he is better at this."}
+  ]
+}

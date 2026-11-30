@@ -67,6 +67,31 @@ static func adventurer(id: String, cls: String, rank: String, fields: Dictionary
 	return out
 
 
+## Someone who walks in to sign up on the given day, with just enough of a
+## character sheet for the sign-up desk.
+static func applicant(id: String, cls: String, rank: String, day: int = 1, fields: Dictionary = {}) -> Dictionary:
+	var out := adventurer(id, cls, rank, {
+		"class_claimed": cls,
+		"class_best": cls,
+		"arrives_day": day,
+		"people": "Human",
+		"age": 25,
+		"loyalty": 50,
+		"morale": 50,
+		"about": {"description": "An applicant made for a test."},
+		"sign_up": {
+			"patience": 6,
+			"pitch": ["I'm %s. I'd like to sign on." % id],
+			"experience": ["Some work here and there."],
+			"motivation": ["The pay."],
+			"limits": ["Nothing."],
+		},
+	})
+	out.erase("class")
+	out.merge(fields, true)
+	return out
+
+
 ## Queues the roll that gives the wanted margin for this party on this quest.
 static func force_margin(sim: Simulation, quest_id: String, member_ids: Array, margin: int) -> void:
 	var fit := int(sim.debug_fit_preview(quest_id, member_ids)["fit"])
@@ -82,6 +107,15 @@ static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, o
 	all_overrides.merge(overrides, true)
 	var data := custom_data([quest("q1", quest_fields)], adventurer_list, all_overrides)
 	return Simulation.new(data, 1)
+
+
+## Sees an applicant, files them as the given class and rank, and signs them:
+## the shortest way through the sign-up desk.
+static func sign(sim: Simulation, adventurer_id: String, cls: String, rating: String) -> Dictionary:
+	sim.see_applicant(adventurer_id)
+	sim.set_sign_up(adventurer_id, "class", cls)
+	sim.set_sign_up(adventurer_id, "rating", rating)
+	return sim.sign_up(adventurer_id)
 
 
 ## Sees the client, rates the quest, sets the party size, takes the client's
@@ -109,5 +143,5 @@ static func end_days(sim: Simulation, count: int) -> void:
 
 
 static func end_days_until(sim: Simulation, day: int) -> void:
-	while sim.calendar.day < day and not sim.month_over:
+	while sim.calendar.day < day and not sim.campaign_over:
 		sim.end_day()

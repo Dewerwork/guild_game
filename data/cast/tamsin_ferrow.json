@@ -1,0 +1,139 @@
+{
+  "id": "tamsin_ferrow",
+  "name": "Tamsin Ferrow",
+  "people": "Human",
+  "age": 20,
+  "class_claimed": "Fighter",
+  "class_best": "Fighter",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "potential": "B",
+  "growth": "fast",
+  "loyalty": 60,
+  "morale": 70,
+  "arrives_day": 1,
+  "about": {
+    "tagline": "A miller's daughter who signs up to rebuild the family mill and slowly realises she would rather not go home.",
+    "description": "Broad-shouldered and sunburnt, with flour still in the seams of her one good coat. She stands like someone waiting to be told where to put something heavy. She looks people in the eye and laughs easily, then goes quiet the moment she thinks she is in the way.",
+    "history": "Third generation at Ferrow's Mill, on the river Ash at Lower Wend. The spring flood took the wheel and the whole lower floor. Her father's back will not let him rebuild, and her two brothers are too young to help. She walked to Thornwick with her grandfather's militia sword.",
+    "motivation": "She needs 3,000 copper to rebuild the wheel. Every payment goes home except what she needs to eat.",
+    "personality": "Earnest, hardworking, self-effacing, and stubborn about debts. She speaks plainly, apologises too often, and asks practical questions: how far, how heavy, how many."
+  },
+  "temperament": {"courage": 65, "honesty": 95, "ambition": 40, "discipline": 80, "empathy": 85, "sociability": 70},
+  "skills": {"heavy_combat": 1, "beasts": 1, "wilderness": 1},
+  "talents": ["pack_mule", "quick_study"],
+  "attributes": {
+    "strength": {"score": 15, "growth": 60},
+    "dexterity": {"score": 11, "growth": 45},
+    "constitution": {"score": 14, "growth": 55},
+    "intelligence": {"score": 10, "growth": 30},
+    "wisdom": {"score": 11, "growth": 45},
+    "charisma": {"score": 12, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 2, "locks_and_devices": 2, "survival": 1, "medicine": 1,
+    "perception": 1, "persuasion": 1, "stealth": 0, "lore": 0, "deception": 0
+  },
+  "milestones": {
+    "E": "Heavy combat rises to 2. She stops apologising in debriefs.",
+    "D": "Gains the talent Shoulder to the Door: once per quest she holds a choke point, and one ally avoids an injury.",
+    "C": "Beasts rises to 2. She starts asking for quests herself, and her Ambition rises to 60.",
+    "B": "Heavy combat rises to 3. Newcomers begin asking to quest with her."
+  },
+  "inventory": [
+    {"item": "Aldric's militia sword", "type": "Weapon, poor", "effect": "Takes 5 off her fit. A friendly blacksmith can reforge it and remove the penalty.", "value": 15, "fit": -5},
+    {"item": "Padded jack", "type": "Armour, basic", "effect": "None", "value": 30},
+    {"item": "Hobnailed boots", "type": "Clothing", "effect": "None", "value": 10},
+    {"item": "Oatcakes from home", "type": "Rations", "effect": "Three days of food", "value": 2},
+    {"item": "Her mother's last letter", "type": "Keepsake", "effect": "She rereads it before every quest", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 12}
+  ],
+  "greetings": [
+    "Morning. Is there anything that needs doing?",
+    "Morning! I can carry, if anybody needs carrying done.",
+    "Hello. Is the board any fuller today?"
+  ],
+  "goodbyes": [
+    "Thank you. I mean it. I'll be back before the date on the slip.",
+    "Right. I'll be out of your way.",
+    "Thank you. Shout if anything heavy comes in."
+  ],
+  "hints": [
+    "I held the sluice gate at the mill for two hours the night of the flood. The wheel went anyway. All of it did.",
+    "My grandad Aldric served in the border militia. He told me about the road every night until he died. I can picture all of it, even the parts I've never seen.",
+    "I can dress a millstone. It's no use against wolves, but it's hard work, and I'm good at hard work."
+  ],
+  "voice": {
+    "keeping": ["Fine! Honestly. Is there anything that needs doing?", "Never better. I've sent my pay home already."],
+    "keeping_low": ["Fine. Honestly."],
+    "hurt": ["It's only a scratch. Don't write it down, please."],
+    "ask_work": ["I'll take whatever nobody else wants. Honestly."],
+    "refused": ["Oh. No, that's fair. You'd know better than me."],
+    "success": ["We did it. I mostly carried the rope, but we did it."],
+    "failure": ["That was my fault. I was too slow at the door."]
+  },
+  "sign_up": {
+    "patience": 12,
+    "pitch": [
+      "Tamsin Ferrow, from Ferrow's Mill at Lower Wend. I'd like to sign on, please. I've got my grandad's sword, and I can fight a bit. Fighter, I suppose. And F, if that's the bottom. I don't want to say more than I am."
+    ],
+    "experience": [
+      "No guild work. I've carried grain sacks since I was six, and I held the sluice gate on the night of the flood. Two hours. That's the closest I've come to a fight."
+    ],
+    "motivation": [
+      "The flood took our mill wheel. Rebuilding it is three thousand copper. A carter told me what the guild pays for clearing a single cellar, so I walked here."
+    ],
+    "limits": [
+      "No. Nothing. I'll take whatever nobody else wants. Honestly."
+    ],
+    "react_class_same": ["Fighter. Good. That's what Grandad was, near enough."],
+    "react_class_other": ["Oh. No, that's fair. You'd know better than me."],
+    "react_rank_same": ["F. That sounds right."],
+    "react_rank_above": ["Are you sure? I'll try to be worth it."],
+    "react_rank_below": ["Oh. No, that's fair. You'd know better than me."],
+    "explained": ["No, that makes sense. Thank you for saying it plainly."],
+    "signed": ["Thank you. I mean it. Is there anything that needs doing?"],
+    "leave": ["I'm sorry. I've taken up too much of your time. I'll try somewhere else."]
+  },
+  "reactions": {
+    "sent_money_home_safely": {"loyalty": 8},
+    "paired_with:maren_voss": {"loyalty": 5},
+    "rating_explained": {"loyalty": 5},
+    "refused_with_reason": {"loyalty": 5, "morale": 3},
+    "refused_no_reason": {"morale": -8},
+    "paid_less_than_slip": {"loyalty": -8},
+    "party_member_badly_hurt": {"loyalty": -10},
+    "first_completed_quest": {"morale": 10, "once": true},
+    "paid": {"morale": 6},
+    "party_member_hurt": {"morale": -15},
+    "dispatched_on_dread": {"morale": -5},
+    "found_dread": {"morale": -5}
+  },
+  "dreads": ["undead"],
+  "masks_morale": true,
+  "never_refuses": true,
+  "sends_home_percent": 100,
+  "fund": {"id": "mill_fund", "label": "The mill fund", "target": 3000},
+  "chemistry": {
+    "maren_voss": 10, "hob_garrity": 8, "bram_oxley": 6, "dunmore_pike": 5, "linna_kesh": 4, "corvin_ashby": 3,
+    "edda_quill": 2, "isaura_vell": 0, "nessa_pryce": -2, "ivo_kesh": -3, "hal_dray": -4
+  },
+  "relationships": {
+    "maren_voss": "Her idol. Questing with Maren speeds her growth.",
+    "hob_garrity": "He knew her grandfather and quietly looks out for her.",
+    "corvin_ashby": "He flatters her toward quests above her rank, and is fonder of her than he lets on."
+  },
+  "preferences": {
+    "seeks": "Anything that pays this week, especially hauling, escort, and farm trouble.",
+    "avoids": "Nothing that she will admit to.",
+    "dreads": "Quests with the undead tag. She loses 5 morale when given one and will not tell you why."
+  },
+  "dream": "She does not want the mill. She wants to keep adventuring, and she feels like a traitor for it.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 1 she is your first form, first rank test, and first class decision."},
+    {"id": "first_blood", "title": "First blood", "text": "The first time someone in her party is hurt, she asks for solo errands only. You talk her round or you let her."},
+    {"id": "the_letter", "title": "The letter", "when": {"fund_at_least": 1500}, "text": "When the mill fund passes 1,500 copper, her mother writes to ask when she is coming home."},
+    {"id": "the_sword", "title": "The sword", "text": "Maren or a blacksmith tells her the blade is failing her. Whether she keeps it, reforges it, or hangs it up is a scene."},
+    {"id": "harvest", "title": "Harvest", "when": {"fund_at_least": 3000}, "text": "At 3,000 copper she chooses. With morale of 60 or more she stays and tells her family the truth. Below that she goes home."}
+  ]
+}

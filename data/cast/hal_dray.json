@@ -1,0 +1,134 @@
+{
+  "id": "hal_dray",
+  "name": "Hal Dray",
+  "people": "Human",
+  "age": 24,
+  "class_claimed": "Fighter",
+  "class_best": "Monk",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "potential": "C",
+  "growth": "fast",
+  "loyalty": 50,
+  "morale": 60,
+  "arrives_day": 8,
+  "about": {
+    "tagline": "A dock-born street fighter who signs up as a Fighter, fights like a Monk, and wants to rise faster than anyone the guild has seen.",
+    "description": "Short, wiry, and never quite still. He wears a courier's leather vest with the badge torn off, and carries a staff of black ash worn smooth in two places. His knuckles are scarred. He talks fast, walks fast, and finishes other people's sentences.",
+    "history": "Hal grew up on the Thornwick docks and ran messages for the river couriers from the age of ten. He learned to fight on the quays, bare-handed and with a staff, because a courier with a sword gets robbed of it. He has never held a sword for longer than a minute.",
+    "motivation": "He wants to rise, fast. The courier house cheated him, the docks will never pay, and the guild ranks people. He means to climb those ranks quicker than anyone has.",
+    "personality": "Fast, blunt, ambitious, and restless. He says what he thinks the moment he thinks it, which is often unkind. He is braver than he is careful, and keener to prove himself than to fit in."
+  },
+  "temperament": {"courage": 75, "honesty": 70, "ambition": 80, "discipline": 40, "empathy": 30, "sociability": 45},
+  "skills": {"heavy_combat": 2, "traps": 1},
+  "talents": ["quick_hands", "first_through_the_door"],
+  "attributes": {
+    "strength": {"score": 12, "growth": 40},
+    "dexterity": {"score": 16, "growth": 65},
+    "constitution": {"score": 12, "growth": 45},
+    "intelligence": {"score": 10, "growth": 30},
+    "wisdom": {"score": 12, "growth": 50},
+    "charisma": {"score": 9, "growth": 25}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 0,
+    "perception": 2, "persuasion": 0, "stealth": 2, "lore": 0, "deception": 1
+  },
+  "milestones": {
+    "C": "Heavy combat rises to 3 and Traps rises to 2. If he is filed as a Monk, his Discipline rises to 60."
+  },
+  "inventory": [
+    {"item": "Black ash staff", "type": "Weapon, good", "effect": "None", "value": 12},
+    {"item": "Courier's leather vest, badge torn off", "type": "Armour, basic", "effect": "None", "value": 8},
+    {"item": "Hand wraps", "type": "Clothing", "effect": "None", "value": 1},
+    {"item": "Running shoes", "type": "Clothing", "effect": "None", "value": 6},
+    {"item": "A borrowed sword", "type": "Weapon, poor", "effect": "Takes 3 off his fit while he carries it. He has never learned to use it.", "value": 10, "fit": -3},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 9}
+  ],
+  "greetings": [
+    "Clerk. Anything quick?",
+    "Morning. Ran to the market and back already. What have you got?",
+    "Hal Dray. Ready. Have been for an hour."
+  ],
+  "goodbyes": [
+    "Gone. Shout when there's something worth doing.",
+    "Off for a run.",
+    "Don't give the hard ones to anyone slow."
+  ],
+  "hints": [
+    "Won the dockside prize three Saturdays running. Third one, the bloke had a cudgel. Didn't help him.",
+    "Ran a sealed box from the Lower Quay to the bishop's house in the time it takes to boil an egg. Two men tried to stop me. They're still on the quay, I expect.",
+    "Old Brother Teague taught us dock boys to breathe before a fight. I thought it was rubbish. Still do it, though."
+  ],
+  "voice": {
+    "keeping": ["Fine. Bored. When's the next job?", "Good. Fast. Ready."],
+    "keeping_low": ["Sick of waiting. That's how I am.", "Stuck. Going nowhere. Fine, though."],
+    "hurt": ["Doesn't matter. When's the next one?"],
+    "ask_work": ["Give me something hard. I'm not getting rated up chasing hens."],
+    "refused": ["Why? No, go on, tell me why."],
+    "success": ["Done. Faster than the slip said. Write that down."],
+    "failure": ["Someone was too slow. It wasn't me."]
+  },
+  "sign_up": {
+    "patience": 5,
+    "pitch": [
+      "Hal Dray. Put me down as a Fighter, rank D. I won the dockside prize three Saturdays running. Can we be quick about this?"
+    ],
+    "experience": [
+      "Fourteen years running messages for the river couriers. Plenty of fights on the quays, bare hands and a staff. No guild work. Yet."
+    ],
+    "motivation": [
+      "The courier house went bust owing me six weeks. The docks don't pay. You rank people. I mean to climb."
+    ],
+    "limits": [
+      "Waiting. I won't do waiting. Anything else, fine."
+    ],
+    "react_class_same": ["Fighter. Good. Done."],
+    "react_class_other": ["That's not what I said. If it's what the form wants, fine. Quick, then."],
+    "react_rank_same": ["D. Fine. Not for long."],
+    "react_rank_above": ["Good. Someone's paying attention."],
+    "react_rank_below": ["Lower than D? Watch me."],
+    "explained": ["Fine. I'll show you, then."],
+    "signed": ["Right. When's the first job?"],
+    "leave": ["I said quick. Forget it."],
+    "turned_away": ["Your loss. I'll find work on my own."]
+  },
+  "reactions": {
+    "rated_above_claim": {"loyalty": 6},
+    "rating_explained": {"loyalty": 4},
+    "refused_with_reason": {"loyalty": 2, "morale": -2},
+    "refused_no_reason": {"loyalty": -6, "morale": -6},
+    "paid_less_than_slip": {"loyalty": -4},
+    "rated_below_claim": {"loyalty": -8},
+    "first_completed_quest": {"morale": 10, "once": true},
+    "paid": {"morale": 3},
+    "hurt": {"morale": -4},
+    "filed_other_class": {"morale": -5}
+  },
+  "dreads": [],
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "tamsin_ferrow": -4, "maren_voss": 5, "hob_garrity": -2, "corvin_ashby": -5, "bram_oxley": -3, "edda_quill": -1,
+    "linna_kesh": 2, "ivo_kesh": 3, "nessa_pryce": 1, "dunmore_pike": -2, "isaura_vell": 0
+  },
+  "relationships": {
+    "maren_voss": "The only person in the hall he thinks is fast enough. He wants her to notice him.",
+    "ivo_kesh": "Another quick one from the streets. They race each other to the market.",
+    "tamsin_ferrow": "He finds her slow and says so. She takes it to heart.",
+    "corvin_ashby": "He calls Corvin a coward to his face, which is true, and it stings."
+  },
+  "preferences": {
+    "seeks": "Short, hard jobs with a fight at the end, and anything that might get him rated up.",
+    "avoids": "Escort work, long walks at someone else's pace, and waiting.",
+    "dreads": "Nothing. He would never admit it if he did."
+  },
+  "dream": "He wants to be the fastest rank-up the guild has ever seen, and to send enough home that his sister Rosie never has to run messages.",
+  "arc": [
+    {"id": "sign_up", "title": "Sign-up", "text": "On day 8 he asks to be filed as a Fighter. Whether you see the Monk in him is your first call."},
+    {"id": "too_slow", "title": "Too slow", "text": "He tells Tamsin she is too slow, in front of the whole hall. Who you send out with whom after that matters."},
+    {"id": "the_sword", "title": "The sword", "text": "Someone tells him to leave the borrowed sword at home. With only a staff in his hands he is a different fighter."},
+    {"id": "brother_teague", "title": "Brother Teague", "text": "If he is filed as a Monk, he goes down to the quay to ask his old teacher what that means. He comes back quieter."},
+    {"id": "the_fast_track", "title": "The fast track", "text": "When he reaches C, he asks for work above his rank. How you answer shapes the rest of his career."}
+  ]
+}

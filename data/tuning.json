@@ -2,7 +2,8 @@
   "calendar": {
     "days_in_month": 28,
     "days_per_week": 7,
-    "slots_per_day": 8
+    "slots_per_day": 8,
+    "months_in_campaign": 6
   },
   "slot_costs": {
     "post_quest": 1,
@@ -10,7 +11,8 @@
     "debrief": 1,
     "rank_test": 1,
     "mark_missing": 1,
-    "mark_dead": 1
+    "mark_dead": 1,
+    "sign_up": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -32,6 +34,10 @@
     "per_member_over": 0,
     "per_hurt_member": -5,
     "per_hidden_hazard": -10,
+    "per_extra_skill_point": 3,
+    "per_misfiled_member": -5,
+    "per_high_morale_member": 3,
+    "per_low_morale_member": -5,
     "min": 5,
     "max": 95
   },
@@ -179,5 +185,22 @@
     "big_step_percent": 25,
     "concede_percent": 50,
     "round_to": 5
+  },
+  "loyalty": {
+    "default_start": 60
+  },
+  "morale": {
+    "default_start": 60,
+    "high_at": 70,
+    "low_at": 30,
+    "daily_drift": 1
+  },
+  "sign_up": {
+    "patience_min": 6,
+    "patience_max": 9,
+    "patience_cost": {
+      "question": 1
+    },
+    "overnight_patience_loss": 1
   }
 }

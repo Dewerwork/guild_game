@@ -3,11 +3,22 @@ extends RefCounted
 ## All content and numbers, loaded from the JSON files in data/.
 
 const DATA_DIR := "res://data"
+## One character sheet per file: the cast who come to the desk to sign up.
+const CAST_DIR := "res://data/cast"
 ## Each conversation graph the game runs, by name, and the file it lives in.
 const DIALOG_FILES := {
 	"quest_intake": "res://data/dialog/quest_intake.json",
 	"adventurer_talk": "res://data/dialog/adventurer_talk.json",
+	"sign_up": "res://data/dialog/sign_up.json",
 }
+## The growth speeds a sheet may give.
+const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
+## The temperament traits every cast sheet scores from 0 to 100.
+const TEMPERAMENT: Array[String] = ["courage", "honesty", "ambition", "discipline", "empathy", "sociability"]
+## The lines every applicant needs for the sign-up desk.
+const SIGN_UP_LINES: Array[String] = ["pitch", "experience", "motivation", "limits"]
+## The thresholds a story beat may wait for, in its "when". Phase 4 reads them.
+const ARC_CONDITIONS: Array[String] = ["fund_at_least", "completed_quests_at_least", "loyalty_at_least"]
 
 ## Rank letters from weakest to strongest. A rank's number is its position + 1.
 var ranks: Array[String] = []
@@ -22,9 +33,18 @@ var rumour_lines: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
 var quests: Array[Dictionary] = []
+## Every adventurer's sheet: the starting roster from adventurers.json, then
+## the cast from data/cast/. Each has class_claimed, class_best, skills and
+## arrives_day filled in, even if its file gave only a class.
 var adventurers: Array[Dictionary] = []
 ## What an injured adventurer may say when you talk: {"hurt": [...], "badly_hurt": [...]}.
 var injury_lines: Dictionary = {}
+## What anyone says when their sheet has no voice line of its own, such as
+## {"keeping": [...], "keeping_low": [...]}.
+var default_voice: Dictionary = {}
+## Event -> {"loyalty", "morale", "once"}: how anyone whose sheet says nothing
+## takes what happens to them. See Reactions.
+var default_reactions: Dictionary = {}
 var tuning: Tuning = Tuning.new()
 ## Graph name -> DialogScript, one for each entry in DIALOG_FILES.
 var dialogs: Dictionary = {}
@@ -40,18 +60,44 @@ static func load_default() -> GameData:
 		DATA_DIR.path_join("tuning.json"))
 
 
-static func load_files(classes_path: String, quests_path: String, adventurers_path: String, tuning_path: String) -> GameData:
+## Loads every file. cast_dir holds one character sheet per .json file, read
+## in name order; "" loads no cast.
+static func load_files(classes_path: String, quests_path: String, adventurers_path: String, tuning_path: String,
+		cast_dir: String = CAST_DIR) -> GameData:
 	var classes_doc: Variant = read_json(classes_path)
 	var quests_doc: Variant = read_json(quests_path)
 	var adventurers_doc: Variant = read_json(adventurers_path)
+	var adventurer_list := _list_in(adventurers_doc, "adventurers", adventurers_path).duplicate()
+	adventurer_list.append_array(read_cast(cast_dir))
 	var data := from_parts(
 		classes_doc if classes_doc is Dictionary else {},
 		_list_in(quests_doc, "quests", quests_path),
-		_list_in(adventurers_doc, "adventurers", adventurers_path),
+		adventurer_list,
 		Tuning.from_file(tuning_path))
 	if adventurers_doc is Dictionary:
-		data.injury_lines = (adventurers_doc as Dictionary).get("injury_lines", {})
+		var doc := adventurers_doc as Dictionary
+		data.injury_lines = doc.get("injury_lines", {})
+		data.default_voice = doc.get("default_voice", {})
+		data.default_reactions = doc.get("default_reactions", {})
 	return data
+
+
+## Every character sheet in a folder, in file-name order.
+static func read_cast(cast_dir: String) -> Array:
+	var out: Array = []
+	if cast_dir.is_empty():
+		return out
+	var names := Array(DirAccess.get_files_at(cast_dir))
+	names.sort()
+	for file_name: String in names:
+		if not file_name.ends_with(".json"):
+			continue
+		var sheet: Variant = read_json(cast_dir.path_join(file_name))
+		if sheet is Dictionary:
+			out.append(sheet)
+		else:
+			push_error("%s should hold one character sheet, as an object." % cast_dir.path_join(file_name))
+	return out
 
 
 ## Builds data from already-parsed parts. Tests use this to supply their own quests.
@@ -77,10 +123,31 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		data.quests.append(quest)
 		data._quests_by_id[str(quest["id"])] = quest
 	for adventurer: Variant in adventurer_list:
-		data.adventurers.append(adventurer)
+		data.adventurers.append(_complete_sheet(adventurer, data.classes))
 	data.tuning = tuning_value
 	data.dialogs = dialog_graphs if not dialog_graphs.is_empty() else load_dialogs()
 	return data
+
+
+## Fills in what a short sheet leaves out. A starting-roster entry gives only a
+## class: that is both what they claim and what suits them, and they rate 1
+## in each of the class's tags.
+static func _complete_sheet(def: Dictionary, class_tags: Dictionary) -> Dictionary:
+	var out := def.duplicate(true)
+	if not out.has("class_claimed") and out.has("class"):
+		out["class_claimed"] = out["class"]
+	if not out.has("class_best") and out.has("class_claimed"):
+		out["class_best"] = out["class_claimed"]
+	if not out.has("class") and out.has("class_claimed"):
+		out["class"] = out["class_claimed"]
+	if not out.has("skills"):
+		var skills := {}
+		for tag: String in class_tags.get(str(out.get("class_best", "")), []):
+			skills[tag] = 1
+		out["skills"] = skills
+	if not out.has("arrives_day"):
+		out["arrives_day"] = 0
+	return out
 
 
 static func load_dialogs() -> Dictionary:
@@ -97,6 +164,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return Interview.SPEC
 		"adventurer_talk":
 			return AdventurerChat.SPEC
+		"sign_up":
+			return SignUp.SPEC
 	return {}
 
 
@@ -134,12 +203,27 @@ func rank_letter(value: int) -> String:
 	return ranks[value - 1]
 
 
+## Every class, in alphabetical order.
+func class_names() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(classes.keys())
+	out.sort()
+	return out
+
+
 func class_covers(cls: String, tag: String) -> bool:
 	return classes.has(cls) and (classes[cls] as Array).has(tag)
 
 
 func quest_def(id: String) -> Dictionary:
 	return _quests_by_id.get(id, {})
+
+
+func adventurer_def(id: String) -> Dictionary:
+	for def: Dictionary in adventurers:
+		if str(def.get("id", "")) == id:
+			return def
+	return {}
 
 
 func tag_label(tag: String) -> String:
@@ -198,20 +282,116 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	var adventurer_fields := ["id", "name", "class", "true_rank", "claimed_rank", "greetings", "goodbyes", "hints"]
-	for adventurer: Dictionary in adventurers:
-		var label := str(adventurer.get("id", "?"))
-		for field: String in adventurer_fields:
-			if not adventurer.has(field):
-				problems.append("Adventurer %s is missing %s." % [label, field])
-		if not classes.has(str(adventurer.get("class", ""))):
-			problems.append("Adventurer %s has an unknown class." % label)
-		for field: String in ["claimed_rank", "true_rank"]:
-			if not ranks.has(str(adventurer.get(field, ""))):
-				problems.append("Adventurer %s has an unknown %s." % [label, field])
+	for key: String in ["keeping", "keeping_low"]:
+		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
+			problems.append("adventurers.json has no default_voice lines for %s." % key)
+	for event: Variant in default_reactions:
+		if not Reactions.is_known(str(event)) or str(event).contains(":"):
+			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
+	problems.append_array(_validate_adventurers())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)
 			continue
 		problems.append_array((dialogs[graph_name] as DialogScript).validate(dialog_spec(graph_name), tuning))
+	return problems
+
+
+func _validate_adventurers() -> Array[String]:
+	var problems: Array[String] = []
+	var adventurer_fields := ["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills",
+		"greetings", "goodbyes", "hints"]
+	var cast_fields := ["people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament",
+		"voice", "sign_up", "reactions", "chemistry"]
+	var ids: Dictionary = {}
+	var names: Dictionary = {}
+	for adventurer: Dictionary in adventurers:
+		var label := str(adventurer.get("id", "?"))
+		if ids.has(label):
+			problems.append("Adventurer id %s is used twice." % label)
+		ids[label] = true
+		var shown_name := str(adventurer.get("name", ""))
+		if names.has(shown_name):
+			problems.append("Two adventurers are called %s." % shown_name)
+		names[shown_name] = true
+	for adventurer: Dictionary in adventurers:
+		var label := str(adventurer.get("id", "?"))
+		for field: String in adventurer_fields:
+			if not adventurer.has(field):
+				problems.append("Adventurer %s is missing %s." % [label, field])
+		for field: String in ["class_claimed", "class_best"]:
+			if not classes.has(str(adventurer.get(field, ""))):
+				problems.append("Adventurer %s has an unknown %s." % [label, field])
+		for field: String in ["claimed_rank", "true_rank"]:
+			if not ranks.has(str(adventurer.get(field, ""))):
+				problems.append("Adventurer %s has an unknown %s." % [label, field])
+		var skills: Variant = adventurer.get("skills", {})
+		if skills is Dictionary:
+			for tag: Variant in skills:
+				if not tags.has(str(tag)):
+					problems.append("Adventurer %s has a skill in unknown tag %s." % [label, tag])
+				elif int(skills[tag]) < 0 or int(skills[tag]) > 3:
+					problems.append("Adventurer %s rates %s outside 0 to 3." % [label, tag])
+		for tag: Variant in adventurer.get("dreads", []):
+			if not tags.has(str(tag)):
+				problems.append("Adventurer %s dreads unknown tag %s." % [label, tag])
+		var reactions: Variant = adventurer.get("reactions", {})
+		if reactions is Dictionary:
+			for event: Variant in reactions:
+				if not Reactions.is_known(str(event)):
+					problems.append("Adventurer %s reacts to unknown event %s." % [label, event])
+				elif str(event).contains(":") and not ids.has(str(event).get_slice(":", 1)):
+					problems.append("Adventurer %s reacts to %s, who is not in the game." % [label, event])
+		var chemistry: Variant = adventurer.get("chemistry", {})
+		if chemistry is Dictionary:
+			for other: Variant in chemistry:
+				if not ids.has(str(other)):
+					problems.append("Adventurer %s has chemistry with unknown adventurer %s." % [label, other])
+				elif str(other) == label:
+					problems.append("Adventurer %s has chemistry with themselves." % label)
+		if int(adventurer.get("arrives_day", 0)) <= 0:
+			continue
+		# Everyone who comes to the desk to sign up has a full sheet.
+		for field: String in cast_fields:
+			if not adventurer.has(field):
+				problems.append("Cast member %s is missing %s." % [label, field])
+		if not ranks.has(str(adventurer.get("potential", ""))):
+			problems.append("Cast member %s has an unknown potential." % label)
+		elif rank_value(str(adventurer.get("potential", "F"))) < rank_value(str(adventurer.get("true_rank", "F"))):
+			problems.append("Cast member %s has a potential below their true rank." % label)
+		if not GROWTH_SPEEDS.has(str(adventurer.get("growth", ""))):
+			problems.append("Cast member %s has an unknown growth speed." % label)
+		for field: String in ["loyalty", "morale"]:
+			if int(adventurer.get(field, -1)) < 0 or int(adventurer.get(field, -1)) > 100:
+				problems.append("Cast member %s has %s outside 0 to 100." % [label, field])
+		var temperament: Variant = adventurer.get("temperament", {})
+		for trait_name: String in TEMPERAMENT:
+			if not temperament is Dictionary or not (temperament as Dictionary).has(trait_name):
+				problems.append("Cast member %s has no %s score." % [label, trait_name])
+			elif int(temperament[trait_name]) < 0 or int(temperament[trait_name]) > 100:
+				problems.append("Cast member %s scores %s outside 0 to 100." % [label, trait_name])
+		var lines: Variant = adventurer.get("sign_up", {})
+		for key: String in SIGN_UP_LINES:
+			if not lines is Dictionary or not (lines as Dictionary).get(key) is Array or (lines[key] as Array).is_empty():
+				problems.append("Cast member %s has no sign-up %s lines." % [label, key])
+		for beat: Variant in adventurer.get("arc", []):
+			if not beat is Dictionary or str((beat as Dictionary).get("id", "")).is_empty():
+				problems.append("Cast member %s has a story beat with no id." % label)
+				continue
+			var when: Variant = (beat as Dictionary).get("when", {})
+			if when is Dictionary:
+				for condition: Variant in when:
+					if not ARC_CONDITIONS.has(str(condition)):
+						problems.append("Cast member %s's story beat %s waits for unknown %s." % [label, beat["id"], condition])
+		# Their own words are said as written: a {placeholder} would not be filled in.
+		for section: String in ["sign_up", "voice"]:
+			var block: Variant = adventurer.get(section, {})
+			if not block is Dictionary:
+				continue
+			for key: Variant in block:
+				if not block[key] is Array:
+					continue
+				for text: Variant in block[key]:
+					if str(text).contains("{"):
+						problems.append("Cast member %s has a %s %s line with a {placeholder} in it." % [label, section, key])
 	return problems
