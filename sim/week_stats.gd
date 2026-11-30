@@ -19,6 +19,8 @@ var walked_out: int = 0
 var signed: int = 0
 ## Applicants who left the desk without signing: out of patience, tired of waiting, or turned away.
 var applicants_lost: int = 0
+## Adventurers who left the guild: loyalty run out, or following someone gone.
+var departures: int = 0
 var earnings: int = 0
 var spending: int = 0
 
@@ -45,6 +47,7 @@ func to_dict(quota: int) -> Dictionary:
 		"walked_out": walked_out,
 		"signed": signed,
 		"applicants_lost": applicants_lost,
+		"departures": departures,
 		"desk_earnings": earnings,
 		"desk_spending": spending,
 	}

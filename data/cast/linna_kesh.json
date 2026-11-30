@@ -111,6 +111,7 @@
   "dreads": [],
   "masks_morale": false,
   "never_refuses": false,
+  "leaves_with": "ivo_kesh",
   "chemistry": {
     "ivo_kesh": 6, "edda_quill": 5, "tamsin_ferrow": 4, "maren_voss": 4, "dunmore_pike": 3, "hob_garrity": 2,
     "hal_dray": 2, "isaura_vell": 2, "bram_oxley": 1, "nessa_pryce": 1, "corvin_ashby": -3

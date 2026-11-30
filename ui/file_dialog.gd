@@ -16,6 +16,8 @@ const Pixel := preload("res://ui/art/pixel.gd")
 
 var adventurer_id: String = ""
 var chat: ConversationView
+## The conversation the chat is showing: their chat, or their request for work.
+var chat_key: String = ""
 var _talk: Button
 var _notes: TextEdit
 var _error: Label
@@ -103,8 +105,9 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	right.add_child(_caption("Talk"))
 	chat = ConversationView.new(240.0)
 	chat.name = "Chat"
+	chat_key = Simulation.chat_key(adventurer_id)
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.chat_key(adventurer_id), choice_id))
+		choice_requested.emit(chat_key, choice_id))
 	chat.visible = false
 	right.add_child(chat)
 	_talk = UiKit.button("Talk", "Talk")
@@ -149,10 +152,12 @@ func _caption(text: String) -> Label:
 	return out
 
 
-## Shows the chat. While it is open, Talk waits; once it has ended, Talk starts another.
+## Shows a conversation in the chat panel: their chat, or their request for
+## work. While it is open, Talk waits; once it has ended, Talk starts a chat.
 func show_chat(view: Dictionary) -> void:
 	if chat == null or view.is_empty():
 		return
+	chat_key = str(view["key"])
 	chat.visible = true
 	chat.show_conversation(view)
 	_talk.text = "Talk again" if view["ended"] else "Talk"

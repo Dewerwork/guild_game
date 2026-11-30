@@ -11,9 +11,9 @@ extends RefCounted
 ## you lives on the Adventurer; the rest lives on the Conversation.
 
 const SPEC := {
-	"public": ["condition", "has_unheard_stories"],
+	"public": ["condition", "has_unheard_stories", "can_carry_pay"],
 	"private": ["has_story", "morale_band"],
-	"effects": ["pick_story"],
+	"effects": ["pick_story", "carry_pay"],
 	"lookups": ["name", "greetings", "goodbyes", "hurt_lines", "badly_hurt_lines", "keeping_lines", "keeping_low_lines", "story"],
 	"public_lookups": ["name"],
 	"speakers": ["clerk", "adventurer"],
@@ -26,14 +26,17 @@ const SPEC := {
 var adventurer: Adventurer
 var data: GameData
 var conversation: Conversation
+## The month now, for the courier: the guild carries someone's pay home once a month.
+var month: int = 1
 ## The story picked by pick_story, for the line that follows it in the same call.
 var _story: String = ""
 
 
-func _init(who: Adventurer, game_data: GameData, chat: Conversation) -> void:
+func _init(who: Adventurer, game_data: GameData, chat: Conversation, month_now: int = 1) -> void:
 	adventurer = who
 	data = game_data
 	conversation = chat
+	month = month_now
 
 
 func spec() -> Dictionary:
@@ -54,6 +57,13 @@ func pred_condition(arg: Variant) -> bool:
 
 func pred_has_unheard_stories(arg: Variant) -> bool:
 	return (adventurer.heard_hints.size() < adventurer.hints.size()) == bool(arg)
+
+
+## True if they send their pay toward something at home, have earned some,
+## and the guild has not carried it for them this month.
+func pred_can_carry_pay(arg: Variant) -> bool:
+	var can := not adventurer.fund_def().is_empty() and adventurer.earned > 0 and adventurer.courier_month != month
+	return can == bool(arg)
 
 
 func pred_has_story(arg: Variant) -> bool:
@@ -83,6 +93,13 @@ func eff_pick_story(_arg: Variant) -> void:
 	var index := unheard[conversation.rng.randi_range(0, unheard.size() - 1)]
 	adventurer.heard_hints.append(index)
 	_story = adventurer.hints[index]
+
+
+## The guild will carry their pay home this month. The Simulation charges the
+## desk for the courier once the choice has been said.
+func eff_carry_pay(_arg: Variant) -> void:
+	adventurer.courier_month = month
+	adventurer.courier_pending = true
 
 
 # --- Values and lists ----------------------------------------------------------

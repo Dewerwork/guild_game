@@ -7,6 +7,7 @@ signal see_requested(quest_id: String)
 signal reject_requested(quest_id: String)
 signal see_applicant_requested(adventurer_id: String)
 signal turn_away_applicant_requested(adventurer_id: String)
+signal answer_request_requested(adventurer_id: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -31,15 +32,42 @@ func _init() -> void:
 func show_view(view: Dictionary) -> void:
 	var clients: Array = view["desk"]
 	var applicants: Array = view["applicants"]
-	var waiting := clients.size() + applicants.size()
+	var asking: Array = view["requests"]
+	var waiting := clients.size() + applicants.size() + asking.size()
 	_heading.text = "Front desk  ·  %d waiting" % waiting if waiting > 0 else "Front desk"
 	UiKit.clear(_list)
+	for request: Dictionary in asking:
+		_list.add_child(_request_card(request, view))
 	for applicant: Dictionary in applicants:
 		_list.add_child(_applicant_card(applicant, view))
 	for client: Dictionary in clients:
 		_list.add_child(_client_card(client, view))
 	if waiting == 0:
 		_list.add_child(UiKit.wrapped("Nobody is waiting. New clients come in each morning.", UiKit.TEXT_FAINT))
+
+
+## Someone from the hall who has come to ask for work. Answering is free.
+func _request_card(request: Dictionary, view: Dictionary) -> Control:
+	var adventurer_id := str(request["id"])
+	var card := UiKit.paper(10)
+	var row := UiKit.hbox(10)
+	card.add_child(row)
+	var face := UiKit.picture(Figures.bust(str(request["class"]), Figures.look_for(adventurer_id)))
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(face)
+	var column := UiKit.vbox(3)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(column)
+	column.add_child(UiKit.title(str(request["name"]), UiKit.INK, 17))
+	column.add_child(UiKit.wrapped("Wants work", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var actions := UiKit.hbox(6)
+	column.add_child(actions)
+	actions.add_child(UiKit.spacer())
+	var answer := UiKit.button("Answer", "AnswerRequest_%s" % adventurer_id)
+	answer.disabled = view["campaign_over"]
+	answer.pressed.connect(func() -> void: answer_request_requested.emit(adventurer_id))
+	actions.add_child(answer)
+	return card
 
 
 ## Someone who wants to join the guild, drawn in the kit of the class they claim.

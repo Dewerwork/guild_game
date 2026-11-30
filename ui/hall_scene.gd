@@ -157,6 +157,15 @@ func show_view(view: Dictionary) -> void:
 	var desk: Array = view["desk"]
 	var applicants: Array = view["applicants"]
 	var at_counter := _counter_places(waiting, desk, applicants)
+	# Anyone asking for work comes up to the counter too, at the left of the queue.
+	var asking: Array = view["requests"]
+	var queue_left := COUNTER_RIGHT
+	for x: Variant in at_counter.values():
+		queue_left = minf(queue_left, float(x))
+	for i: int in range(asking.size()):
+		var request_id := str(asking[i]["id"])
+		if not at_counter.has(request_id):
+			at_counter[request_id] = roundf(maxf(COUNTER_LEFT + 40.0, queue_left - 100.0 * (i + 1)))
 	var in_town := {}
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer

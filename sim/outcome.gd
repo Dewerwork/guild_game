@@ -65,6 +65,8 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 			pass
 		"one_hurt":
 			fates[member_ids[rng.randi_range(0, count - 1)]] = FATE_HURT
+		"one_badly_hurt":
+			fates[member_ids[rng.randi_range(0, count - 1)]] = FATE_BADLY_HURT
 		"all_badly_hurt":
 			for member_id: String in member_ids:
 				fates[member_id] = FATE_BADLY_HURT
