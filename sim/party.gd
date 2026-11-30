@@ -41,6 +41,9 @@ var report: Dictionary = {}
 var talents: Dictionary = {}
 ## The id of whoever would not let the party turn back from a Retreat, or "".
 var pressed_on_by: String = ""
+## Each time a talent spared someone harm on the way: {"holder": id, "spared":
+## id, "life": true if it saved a life}. Recorded as the harm is drawn.
+var spared: Array[Dictionary] = []
 
 # --- Kit and loot ------------------------------------------------------------------
 ## Item ids of everything the party carried: gear lent and consumables handed out.
@@ -190,4 +193,5 @@ func snapshot() -> Dictionary:
 		"rescued_ids": rescued_ids.duplicate(),
 		"talents": talents.duplicate(true),
 		"pressed_on_by": pressed_on_by,
+		"spared": spared.duplicate(true),
 	}

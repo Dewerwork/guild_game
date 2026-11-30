@@ -27,7 +27,7 @@ const CONDITIONS: Array[String] = [
 ]
 ## What a beat may do. See Simulation._apply_story_effects().
 const EFFECTS: Array[String] = [
-	"loyalty", "morale", "flag", "clear_flag", "rest_days", "leave", "fix_kit", "refile", "fund",
+	"loyalty", "morale", "trust", "liking", "flag", "clear_flag", "rest_days", "leave", "fix_kit", "refile", "fund",
 	"sends_home_percent", "fund_closed", "fund_add", "desk_pays", "chemistry", "temperament", "masks_morale",
 	"dreads_remove", "other",
 ]

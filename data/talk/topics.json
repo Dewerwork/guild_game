@@ -1,0 +1,55 @@
+{
+  "headings": ["Them", "Work", "Quests", "People", "Business"],
+  "topics": {
+    "keeping": {
+      "heading": "Them",
+      "label": "How are you keeping?",
+      "cost": 1,
+      "ask": {
+        "warm": ["How are you keeping?", "How are you, really?"],
+        "businesslike": ["Fit for work?", "How are you keeping? For the file."],
+        "pressing": ["You don't look yourself. What is it?", "Out with it. How are you?"]
+      }
+    },
+    "yourself": {
+      "heading": "Them",
+      "label": "Tell me about yourself.",
+      "cost": 2,
+      "ask": {
+        "warm": ["Tell me about yourself.", "Where were you before all this?"],
+        "businesslike": ["What should the file say about you?", "Your history, for the file?"],
+        "pressing": ["There's more to you than the file says. What is it?", "What aren't you telling me?"]
+      }
+    },
+    "work": {
+      "heading": "Work",
+      "label": "What work suits you?",
+      "cost": 1,
+      "ask": {
+        "warm": ["What sort of work do you like?", "What work suits you?"],
+        "businesslike": ["What work should I put you down for?", "What should I keep you off?"],
+        "pressing": ["Is there work you won't do? Tell me now, not on the road."]
+      }
+    },
+    "quest": {
+      "heading": "Quests",
+      "label": "\"{quest}\"",
+      "cost": 1,
+      "ask": {
+        "warm": ["How did you find \"{quest}\"?", "Tell me about \"{quest}\"."],
+        "businesslike": ["Your account of \"{quest}\", for the file?", "Anything the report on \"{quest}\" missed?"],
+        "pressing": ["What really happened on \"{quest}\"?", "The report on \"{quest}\" left something out. What?"]
+      }
+    },
+    "person": {
+      "heading": "People",
+      "label": "{person}",
+      "cost": 1,
+      "ask": {
+        "warm": ["How do you get on with {person}?", "What do you make of {person}?"],
+        "businesslike": ["Would you work with {person} again?", "Is {person} any good on the road?"],
+        "pressing": ["Be honest. What do you think of {person}?", "Is there trouble between you and {person}?"]
+      }
+    }
+  }
+}

@@ -385,5 +385,64 @@
     "rescue_window_days": 4,
     "rescue_fit_bonus": 10,
     "rescue_work_days": 1
+  },
+  "memory": {
+    "half_life_days": [
+      4,
+      7,
+      14,
+      28,
+      56
+    ],
+    "strong_feeling_stretch_percent": 50,
+    "faded_below": 15,
+    "volunteer_at": 40,
+    "morale_pull_percent": 20,
+    "morale_pull_cap": 15,
+    "floor": {
+      "own_badly_hurt": 20,
+      "friend_died": 40,
+      "came_back": 40,
+      "first_completed_quest": 15
+    },
+    "friend_at": 4,
+    "backstory_strength": 50,
+    "quest_size_by_tier": {
+      "triumph": 2,
+      "clean_success": 1,
+      "costly_success": 3,
+      "retreat": 2,
+      "bad_failure": 3,
+      "disaster": 4,
+      "wipe_out": 4
+    }
+  },
+  "bond": {
+    "trust_start": 50,
+    "liking_start": 50,
+    "liking_per_sociability": 5,
+    "blame_trust": -8,
+    "welcome_reason_at": 80,
+    "welcome_reason_morale": 2,
+    "confided_trust": 2
+  },
+  "talk": {
+    "patience_base": 6,
+    "patience_min": 2,
+    "patience_max": 12,
+    "patience_per_sociability": 10,
+    "patience_per_liking": 15,
+    "patience_by_morale": {
+      "low": -2,
+      "steady": 0,
+      "high": 1
+    },
+    "patience_low_at": 2,
+    "repeat_days": 7,
+    "bond_cap_per_day": 2,
+    "guarded_trust_at": 60,
+    "pressing_trust_discount": 15,
+    "dread_trust_at": 50,
+    "recent_topics_shown": 5
   }
 }

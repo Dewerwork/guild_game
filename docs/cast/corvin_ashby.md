@@ -157,9 +157,14 @@ His Lore is songs, and some of them are even true.
 | Event | Change |
 | --- | --- |
 | You help him send money to Saltmarch safely | +8 |
+| A quest pays less than the slip promised | −6 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You rate him above the D he claims | +6 |
 | You explain a rating honestly | +2 |
-| A quest pays less than the slip promised | −6 |
 | You rate him below the D he claims | −6 |
 
 ## Morale modifiers

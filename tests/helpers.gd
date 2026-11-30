@@ -84,7 +84,7 @@ static func adventurer(id: String, cls: String, rank: String, fields: Dictionary
 		"claimed_rank": rank,
 		"greetings": ["Hello."],
 		"goodbyes": ["Goodbye."],
-		"hints": ["Hm."],
+		"facts": [{"id": id + ".story", "kind": "trade", "privacy": "open", "brief": "said hm", "tell": ["Hm."]}],
 	}
 	out.merge(fields, true)
 	return out

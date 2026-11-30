@@ -471,11 +471,32 @@ func eff_voices(_arg: Variant) -> void:
 func eff_spirits(_arg: Variant) -> void:
 	for member_id: String in party.survivor_ids():
 		var who := _member(member_id)
-		var pool := AdventurerChat.spirits_pool(who, data)
+		var pool := spirits_pool(who, data)
 		var text := "I'll live." if pool.is_empty() else str(pool[conversation.rng.randi_range(0, pool.size() - 1)])
 		_voice = who.name
 		conversation.say("voice", text, self)
 	_voice = ""
+
+
+## What someone says when asked how they are holding up: a line about a wound
+## if they carry one, else one that shows their spirits, unless they hide low
+## spirits (then they sound well). Their sheet's own voice first.
+static func spirits_pool(who: Adventurer, game_data: GameData) -> Array:
+	match who.condition:
+		Adventurer.Condition.BADLY_HURT:
+			return _own_or(who.voice_lines("badly_hurt"), game_data.injury_lines.get("badly_hurt", []))
+		Adventurer.Condition.HURT:
+			return _own_or(who.voice_lines("hurt"), game_data.injury_lines.get("hurt", []))
+	var band := Reactions.morale_band(who.morale, game_data.tuning)
+	if band == "low" and not who.masks_morale:
+		return _own_or(who.voice_lines("keeping_low"), game_data.default_voice.get("keeping_low", []))
+	return _own_or(who.voice_lines("keeping"), game_data.default_voice.get("keeping", []))
+
+
+static func _own_or(own: Array, fallback: Variant) -> Array:
+	if not own.is_empty():
+		return own
+	return fallback if fallback is Array else []
 
 
 ## {"answer_by": "lead" | "seller" | "most_honest" | "most_sociable"}

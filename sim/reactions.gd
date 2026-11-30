@@ -1,12 +1,18 @@
 class_name Reactions
 extends RefCounted
-## How loyalty and morale move when something happens to an adventurer.
+## How loyalty, morale and the bond with the clerk move when something
+## happens to an adventurer.
 ##
 ## The simulation names what happened, such as "paid" or "party_member_hurt".
 ## The adventurer's own sheet says how they take it, under "reactions"; anyone
 ## whose sheet says nothing takes it the way default_reactions in
-## adventurers.json says. An entry is {"loyalty": change, "morale": change},
-## with "once": true if it only ever counts the first time.
+## adventurers.json says. An entry is {"loyalty", "morale", "trust", "liking"},
+## each a change and each optional, with "once": true if it only ever counts
+## the first time.
+##
+## What the guild does to someone moves loyalty: whether they stay with the
+## guild. What the clerk chose or said moves trust: whether they believe the
+## clerk. Liking is how much they like the clerk as a person.
 ##
 ## Some events name someone else after a colon: "paired_with:maren_voss" is
 ## being sent out in the same party as Maren Voss.
@@ -56,43 +62,70 @@ static func entry_for(adventurer: Adventurer, event: String, defaults: Dictionar
 
 ## Events about a friend's injury, which hit an empathetic adventurer harder.
 const ABOUT_OTHERS: Array[String] = ["party_member_hurt", "party_member_badly_hurt"]
+## Refusals, whose morale change lands by how much they trust the clerk.
+const REFUSALS: Array[String] = ["refused_with_reason", "refused_no_reason"]
+## The keys a reaction entry may have.
+const ENTRY_KEYS: Array[String] = ["loyalty", "morale", "trust", "liking", "once"]
+const NOTHING := {"loyalty": 0, "morale": 0, "trust": 0, "liking": 0}
 
 
-## Applies the event to loyalty and morale, each kept between 0 and 100.
-## options, all optional:
+## Applies the event to loyalty, morale, trust and liking, each kept between
+## 0 and 100. options, all optional:
 ##   "empathy", "empathy_norm": a default reaction to a friend's injury is
 ##     scaled by empathy / empathy_norm. A sheet's own numbers are used as written.
 ##   "morale_cushion": percent taken off any morale loss.
-## Returns the changes applied: {"loyalty": int, "morale": int}.
+##   "welcome_reason_at", "welcome_reason_morale": a refusal's morale change
+##     is scaled by (100 - trust) / 50, so it lands softer the more they trust
+##     the clerk; at trust of welcome_reason_at or more, a refusal with a reason
+##     gives welcome_reason_morale instead.
+## Returns the changes applied: {"loyalty", "morale", "trust", "liking"}.
 static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, options: Dictionary = {}) -> Dictionary:
 	var entry := entry_for(adventurer, event, defaults)
 	if entry.is_empty():
-		return {"loyalty": 0, "morale": 0}
+		return NOTHING.duplicate()
 	var own: Variant = adventurer.sheet.get("reactions", {})
 	var from_defaults := not (own is Dictionary and (own as Dictionary).has(event))
 	if entry.get("once", false):
 		if adventurer.fired_once.has(event):
-			return {"loyalty": 0, "morale": 0}
+			return NOTHING.duplicate()
 		adventurer.fired_once.append(event)
 	var morale_change := int(entry.get("morale", 0))
 	if morale_change < 0 and from_defaults and ABOUT_OTHERS.has(event) and int(options.get("empathy_norm", 0)) > 0:
 		morale_change = roundi(float(morale_change) * float(options.get("empathy", 50)) / float(options["empathy_norm"]))
+	if REFUSALS.has(event):
+		morale_change = refusal_morale(event, morale_change, adventurer.trust, options)
 	var cushion := int(options.get("morale_cushion", 0))
 	if morale_change < 0 and cushion > 0:
 		morale_change = -floori(float(-morale_change * (100 - cushion)) / 100.0)
-	var old_loyalty := adventurer.loyalty
-	var old_morale := adventurer.morale
+	var old := {"loyalty": adventurer.loyalty, "morale": adventurer.morale, "trust": adventurer.trust, "liking": adventurer.liking}
 	adventurer.loyalty = clampi(adventurer.loyalty + int(entry.get("loyalty", 0)), 0, 100)
 	adventurer.morale = clampi(adventurer.morale + morale_change, 0, 100)
-	return {"loyalty": adventurer.loyalty - old_loyalty, "morale": adventurer.morale - old_morale}
+	adventurer.trust = clampi(adventurer.trust + int(entry.get("trust", 0)), 0, 100)
+	adventurer.liking = clampi(adventurer.liking + int(entry.get("liking", 0)), 0, 100)
+	return {
+		"loyalty": adventurer.loyalty - int(old["loyalty"]),
+		"morale": adventurer.morale - int(old["morale"]),
+		"trust": adventurer.trust - int(old["trust"]),
+		"liking": adventurer.liking - int(old["liking"]),
+	}
 
 
-## Each morning, morale moves one step back toward where it usually sits.
-static func drift(adventurer: Adventurer, step: int) -> void:
-	if adventurer.morale < adventurer.morale_base:
-		adventurer.morale = mini(adventurer.morale + step, adventurer.morale_base)
-	elif adventurer.morale > adventurer.morale_base:
-		adventurer.morale = maxi(adventurer.morale - step, adventurer.morale_base)
+## A refusal lands by trust: its morale change is scaled by (100 - trust) / 50,
+## unchanged at trust 50, nothing at 100, doubled at 0. Someone who trusts the
+## clerk enough takes a refusal with a reason as the clerk looking out for them.
+static func refusal_morale(event: String, change: int, trust: int, options: Dictionary) -> int:
+	var welcome_at := int(options.get("welcome_reason_at", 101))
+	if event == "refused_with_reason" and trust >= welcome_at:
+		return int(options.get("welcome_reason_morale", 0))
+	return roundi(float(change) * float(100 - trust) / 50.0)
+
+
+## Each morning, morale moves one step back toward where it settles.
+static func drift(adventurer: Adventurer, step: int, settles_at: int) -> void:
+	if adventurer.morale < settles_at:
+		adventurer.morale = mini(adventurer.morale + step, settles_at)
+	elif adventurer.morale > settles_at:
+		adventurer.morale = maxi(adventurer.morale - step, settles_at)
 
 
 ## "high", "steady" or "low", by the thresholds in tuning.

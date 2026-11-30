@@ -74,9 +74,7 @@ func play_day(sim: Simulation) -> void:
 		if not hall.is_empty():
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
 			sim.talk(adventurer_id)
-			for choice_id: String in ["how_are_you", "past_work", "see_to_kit", "carry_pay", "goodbye"]:
-				if rng.randf() < 0.6:
-					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
+			_chat(sim, Simulation.chat_key(adventurer_id))
 
 	# Now and then, update someone's file: a re-rating near their claim, or
 	# filing them in the class their tested work suggests.
@@ -117,6 +115,24 @@ func play_day(sim: Simulation) -> void:
 		sim.dispatch(str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
 	sim.end_day()
+
+
+## Talks a while: raises a few topics on offer in a random approach, now
+## and then sees to their kit or carries their pay, and usually says goodbye.
+func _chat(sim: Simulation, key: String) -> void:
+	for i: int in range(rng.randi_range(0, 4)):
+		var view := sim.conversation_view(key)
+		if view.is_empty() or view["ended"]:
+			return
+		var topics: Array = (view["choices"] as Array).filter(func(c: Dictionary) -> bool: return c.get("topic", false))
+		var approaches: Array = view.get("approaches", [])
+		if topics.is_empty() or approaches.is_empty():
+			break
+		var topic: Dictionary = topics[rng.randi_range(0, topics.size() - 1)]
+		sim.ask(key, str(topic["id"]), str(approaches[rng.randi_range(0, approaches.size() - 1)]["id"]))
+	for choice_id: String in ["see_to_kit", "carry_pay", "goodbye"]:
+		if rng.randf() < 0.6 and _open(sim, key):
+			sim.choose(key, choice_id)
 
 
 ## Sees a client, asks a few questions, rates the job near their own estimate,

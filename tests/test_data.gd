@@ -131,7 +131,7 @@ func test_the_six_starting_adventurers_follow_the_rules() -> void:
 		assert_true(claim_gap == 0 or claim_gap == 1, id + " claims the truth or one higher")
 		if claim_gap == 1:
 			overclaimers += 1
-		for field: String in ["greetings", "goodbyes", "hints"]:
+		for field: String in ["greetings", "goodbyes", "facts"]:
 			assert_eq((adventurer[field] as Array).size(), 3, "%s has three %s" % [id, field])
 	assert_eq(classes_used.size(), 6, "six different classes")
 	assert_eq(covered.size(), 8, "together they cover all eight tags")
@@ -169,7 +169,7 @@ func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
 func test_every_name_a_conversation_may_use_has_its_method() -> void:
 	var contexts := {
 		"quest_intake": Interview.new(data, Quest.new(), null),
-		"adventurer_talk": AdventurerChat.new(Adventurer.new(), data, null),
+		"adventurer_talk": HallTalk.new(Simulation.new(data, 1), Adventurer.new(), null),
 		"sign_up": SignUp.new(data, Adventurer.new(), null),
 		"work_request": WorkRequest.new(data, Adventurer.new(), null),
 		"story": Story.new(data, Adventurer.new(), {}, null),

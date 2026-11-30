@@ -12,14 +12,21 @@ extends RefCounted
 ##    "nodes": {"<id>": {"say": [<line>], "effects": [<effect>],
 ##                       "next": "<id>", "choices": [<choice>]}}}
 ##
-## A line is {"speaker", "text", "note"} or {"speaker", "one_of": [{"when", "text", "note"}]}.
+## A line is {"speaker", "text", "note"}, {"speaker", "one_of": [{"when", "text", "note"}]},
+## or {"speaker", "bank": "<kind>"}: a line the context draws from its line
+## bank (see LineBank), for contexts whose SPEC lists the kind under "banks".
 ## The first one_of entry whose conditions all hold is said; if none hold, nothing is.
 ## "text" is a string or a list of variants, picked at random. A text of "@name"
 ## is a list the context looks up. "{name}" is replaced with a looked-up value.
 ## "note": true means the clerk writes the line down.
 ##
-## A choice is {"id", "text", "once", "requires", "effects", "next"}. Its text is
-## what the player says. Choice ids are unique across the whole graph.
+## A choice is {"id", "text", "once", "requires", "effects", "next", "heading"}.
+## Its text is what the player says; its optional heading groups it on screen.
+## Choice ids are unique across the whole graph.
+##
+## A hub may declare "topics": true, for a context whose SPEC allows topics.
+## Its choices then also include the context's topics, which the player
+## raises with an approach through Conversation.ask(), never choose().
 ##
 ## Conditions and effects are single-key dictionaries, such as {"asked": "ask_hands"}
 ## or {"spend_patience": "question"}.
@@ -32,10 +39,10 @@ extends RefCounted
 const BUILTIN_PREDICATES: Array[String] = ["asked", "not_asked", "flag", "not_flag"]
 ## Effects every graph may use.
 const BUILTIN_EFFECTS: Array[String] = ["flag", "spend_patience"]
-const NODE_KEYS: Array[String] = ["say", "effects", "next", "choices"]
-const LINE_KEYS: Array[String] = ["speaker", "text", "one_of", "note"]
+const NODE_KEYS: Array[String] = ["say", "effects", "next", "choices", "topics"]
+const LINE_KEYS: Array[String] = ["speaker", "text", "one_of", "note", "bank"]
 const ENTRY_KEYS: Array[String] = ["when", "text", "note"]
-const CHOICE_KEYS: Array[String] = ["id", "text", "once", "requires", "effects", "next"]
+const CHOICE_KEYS: Array[String] = ["id", "text", "once", "requires", "effects", "next", "heading"]
 
 var id: String = ""
 var start: String = ""
@@ -128,6 +135,11 @@ func validate(spec: Dictionary, tuning: Tuning = null) -> Array[String]:
 				problems.append("%s has an unknown field \"%s\"." % [here, key])
 		if node_dict.has("next") and node_dict.has("choices"):
 			problems.append("%s has both next and choices." % here)
+		if node_dict.has("topics"):
+			if not spec.get("topics", false):
+				problems.append("%s offers topics, but this kind of conversation has none." % here)
+			if not node_dict.has("choices"):
+				problems.append("%s offers topics but has no choices of its own." % here)
 		if node_dict.has("next"):
 			_check_next(str(node_dict["next"]), here, spec, problems)
 		_check_lines(node_dict.get("say", []), here, spec, problems)
@@ -151,6 +163,8 @@ func validate(spec: Dictionary, tuning: Tuning = null) -> Array[String]:
 			for key: Variant in choice_dict:
 				if not CHOICE_KEYS.has(str(key)):
 					problems.append("%s has an unknown field \"%s\"." % [at, key])
+			if choice_dict.has("heading") and not choice_dict["heading"] is String:
+				problems.append("%s has a heading that is not a string." % at)
 			if not choice_dict.get("text") is String or str(choice_dict["text"]).is_empty():
 				problems.append("%s needs its text as one string." % at)
 			else:
@@ -193,8 +207,11 @@ func _check_lines(lines: Variant, here: String, spec: Dictionary, problems: Arra
 		var speaker := str(line_dict.get("speaker", ""))
 		if not (spec.get("speakers", []) as Array).has(speaker):
 			problems.append("%s has a line for unknown speaker \"%s\"." % [here, speaker])
-		if line_dict.has("text") == line_dict.has("one_of"):
-			problems.append("%s has a line that needs exactly one of text and one_of." % here)
+		var sources := int(line_dict.has("text")) + int(line_dict.has("one_of")) + int(line_dict.has("bank"))
+		if sources != 1:
+			problems.append("%s has a line that needs exactly one of text, one_of and bank." % here)
+		if line_dict.has("bank") and not (spec.get("banks", []) as Array).has(str(line_dict["bank"])):
+			problems.append("%s draws a line from \"%s\", which this conversation's bank does not have." % [here, line_dict["bank"]])
 		if line_dict.has("note"):
 			_check_note(here, spec, problems)
 		if line_dict.has("text"):

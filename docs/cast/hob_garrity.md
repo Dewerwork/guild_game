@@ -158,10 +158,15 @@ None. At C he has reached his potential, and at sixty-one he does not expect to 
 
 | Event | Change |
 | --- | --- |
-| You rate him above the D he claims | +4 |
 | You pair him with Tamsin | +3 |
-| You explain a rating or a refusal honestly | +3 |
 | Someone in his party is badly hurt on a quest you gave him | −6 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
+| You rate him above the D he claims | +4 |
+| You explain a rating or a refusal honestly | +3 |
 
 ## Morale modifiers
 

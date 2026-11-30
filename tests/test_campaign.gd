@@ -10,7 +10,7 @@ func _campaign(months: int, quest_list: Array = [], adventurer_list: Array = [],
 	if quest_list.is_empty():
 		quest_list = [H.quest("q1"), H.quest("q2")]
 	if adventurer_list.is_empty():
-		adventurer_list = [H.adventurer("a1", "Cleric", "D", {"hints": ["One.", "Two."]})]
+		adventurer_list = [H.adventurer("a1", "Cleric", "D")]
 	return Simulation.new(H.custom_data(quest_list, adventurer_list, all), 1)
 
 
@@ -87,14 +87,13 @@ func test_a_quest_still_in_play_is_not_dealt_again() -> void:
 	assert_true(sim.board.has("q1"))
 
 
-func test_stories_can_be_told_again_each_month() -> void:
+func test_stories_once_told_stay_told_into_the_next_month() -> void:
 	var sim := _campaign(2)
 	var adventurer := sim.find_adventurer("a1")
-	adventurer.heard_hints.assign([0, 1])
-	H.end_days(sim, 27)
-	assert_eq(adventurer.heard_hints.size(), 2)
-	sim.end_day()
-	assert_true(adventurer.heard_hints.is_empty())
+	adventurer.told_facts.assign(["a1.story"])
+	H.end_days(sim, 28)
+	assert_eq(sim.calendar.month(), 2)
+	assert_eq_deep(Array(adventurer.told_facts), ["a1.story"])
 
 
 func test_each_month_rates_only_the_quests_debriefed_in_it() -> void:
