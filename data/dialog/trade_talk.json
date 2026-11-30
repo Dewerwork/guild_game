@@ -1,0 +1,61 @@
+{
+  "start": "greeting",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "greeting": {
+      "say": [{"speaker": "trader", "text": "{greeting}"}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "talk_price", "text": "Can you do better on this bill?", "requires": [{"bill_set": true}, {"price_named": false}, {"haggled_today": false}], "effects": [{"open_price": true}], "next": "price"},
+        {"id": "arg_regular", "text": "We're good customers, aren't we?", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "regular"}], "next": "argued"},
+        {"id": "arg_bulk", "text": "It's a big order. That's worth something.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "bulk"}], "next": "argued"},
+        {"id": "arg_elsewhere", "text": "The {rival} does better than that.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "elsewhere"}], "next": "argued"},
+        {"id": "arg_pressure", "text": "Take it or leave it.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "pressure"}], "next": "argued"},
+        {"id": "arg_halfway", "text": "Come now, meet me halfway.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "halfway"}], "next": "argued"},
+        {"id": "accept_price", "text": "Done. Write it up at that.", "requires": [{"bargain_open": true}], "effects": [{"accept_price": true}], "next": "agreed"},
+        {"id": "decline_price", "text": "Your prices will do.", "requires": [{"bargain_open": true}], "effects": [{"decline_price": true}], "next": "declined"}
+      ]
+    },
+    "price": {
+      "say": [
+        {"speaker": "trader", "text": ["Better? It's {price_words} as it stands.", "As it stands, {price_words}. Make your case."]},
+        {"speaker": "narrator", "text": "Make your case, then stop the needle on the bar."}
+      ]
+    },
+    "argued": {
+      "say": [
+        {"speaker": "trader", "one_of": [
+          {"when": [{"walked_off": true}], "text": ["That's enough. My prices, or nothing.", "We're done haggling. My prices stand."]},
+          {"when": [{"strength": "strong"}], "text": ["Hm. You've a point.", "All right, I'm listening."]},
+          {"when": [{"strength": "fair"}], "text": ["Go on.", "Maybe."]},
+          {"when": [{"strength": "weak"}], "text": ["That's not much of an argument.", "You'll have to do better."]},
+          {"text": ["Don't try that with me.", "That's an insult, and you know it."]}
+        ]}
+      ]
+    },
+    "struck": {
+      "say": [
+        {"speaker": "trader", "one_of": [
+          {"when": [{"strike": "walked"}], "text": ["That's enough. My prices, or nothing.", "We're done haggling. My prices stand."]},
+          {"when": [{"strike": "limit"}], "text": ["{price_words}. Not a copper better.", "{price_words}, and that's my last word."]},
+          {"when": [{"strike": "big"}], "text": ["Fine! {price_words}. You'll ruin me.", "{price_words}, then. You drive a hard bargain."]},
+          {"when": [{"strike": "small"}], "text": ["Call it {price_words}.", "All right. {price_words}."]},
+          {"text": ["No. {price_words}, still.", "Not a chance. {price_words}."]}
+        ]}
+      ]
+    },
+    "agreed": {
+      "say": [
+        {"speaker": "trader", "text": ["Done. Sign it and it's yours.", "Shake on it, then. Write it up."]}
+      ]
+    },
+    "declined": {
+      "say": [
+        {"speaker": "trader", "text": ["Suit yourself. My prices it is.", "As you like."]}
+      ]
+    }
+  }
+}

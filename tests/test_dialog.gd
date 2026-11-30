@@ -4,7 +4,7 @@ extends GutTest
 const FIXTURE := "res://tests/fixtures/dialog_test.json"
 
 
-## Stands in for a real conversation's context (Interview, AdventurerChat).
+## Stands in for a real conversation's context (Interview, HallTalk).
 class FakeContext:
 	extends RefCounted
 

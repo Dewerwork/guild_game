@@ -94,15 +94,18 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("CloseDebrief", main.debrief_dialog)
 			counts["debriefs"] += 1
 
-		# Open someone's file, talk, jot a note, and now and then pay for a rank test.
+		# Open someone's file, talk, jot a note, and now and then order an exam.
 		var hall: Array = main.sim.view()["hall"]
 		if not hall.is_empty() and rng.randf() < 0.5:
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
 			_press("File_%s" % adventurer_id)
 			assert_true(main.file_dialog.visible, "the file opens")
 			_press("Talk", main.file_dialog)
-			_press("Choice_how_are_you", main.file_dialog)
-			_press("Choice_goodbye", main.file_dialog)
+			# Someone already talked out today says so, and the chat ends.
+			if _enabled(_find("Choice_keeping", main.file_dialog)):
+				_press("Choice_keeping", main.file_dialog)
+			if _enabled(_find("Choice_goodbye", main.file_dialog)):
+				_press("Choice_goodbye", main.file_dialog)
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
 			if rng.randf() < 0.3 and _enabled(_find("Assess", main.file_dialog)):
 				_press("Assess", main.file_dialog)
@@ -222,7 +225,7 @@ func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
 	assert_true(file.chat.is_visible_in_tree(), "Talk opens the chat")
 	assert_eq(file.chat.line_texts().size(), 1, "a greeting")
 	assert_false(_find("Talk", file).is_visible_in_tree(), "Talk waits while the chat is open")
-	_press("Choice_past_work", file)
+	_press("Choice_yourself", file)
 	assert_eq(file.chat.line_texts().size(), 3, "the question and a story")
 	assert_eq(main.sim.calendar.slots_left, 8, "talking is free")
 

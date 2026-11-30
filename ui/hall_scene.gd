@@ -203,6 +203,7 @@ func show_view(view: Dictionary) -> void:
 			old.queue_free()
 			arriving = false
 		person.set_condition(str(adventurer["condition"]), str(adventurer.get("look", "")))
+		person.set_word(bool(adventurer.get("has_word", false)))
 		person.tooltip_text = _tooltip(adventurer)
 		person.show_tag = true
 

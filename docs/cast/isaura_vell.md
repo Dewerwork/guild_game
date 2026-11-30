@@ -156,12 +156,17 @@ Her Lore rating is a century of reading. Her Charisma, not her Intelligence, is 
 
 | Event | Change |
 | --- | --- |
+| A quest pays less than the slip promised | −4 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You rate her above her claim | +6 |
 | You explain a rating honestly | +3 |
 | You file her as anything but a Wizard | −10 |
 | You rate her below her claim | −6 |
 | You refuse her work with no reason | −5 |
-| A quest pays less than the slip promised | −4 |
 
 ## Morale modifiers
 

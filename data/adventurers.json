@@ -84,41 +84,53 @@
       "morale": -5
     },
     "dispatched_on_dread": {
-      "morale": -5
+      "morale": -5,
+      "trust": -3
     },
     "found_dread": {
       "morale": -5
     },
     "rated_below_claim": {
-      "morale": -5
+      "morale": -5,
+      "trust": -3
     },
     "rated_above_claim": {
-      "morale": 3
+      "morale": 3,
+      "trust": 2
     },
     "rating_explained": {
-      "loyalty": 3
+      "trust": 3
     },
     "filed_other_class": {
-      "morale": -3
+      "morale": -3,
+      "trust": -2
     },
     "refused_with_reason": {
-      "morale": -1
+      "morale": -1,
+      "trust": -1
     },
     "refused_no_reason": {
-      "loyalty": -3,
-      "morale": -5
+      "morale": -5,
+      "trust": -3
     },
     "sent_money_home_safely": {
       "loyalty": 5
     },
     "request_granted": {
-      "morale": 3
+      "morale": 3,
+      "trust": 2
     },
     "given_kit": {
       "morale": 2
     },
     "loot_bought": {
       "loyalty": 3
+    },
+    "loot_haggled_hard": {
+      "loyalty": -2
+    },
+    "loot_declined": {
+      "morale": -2
     },
     "searched_for": {
       "loyalty": 3
@@ -134,10 +146,12 @@
       "morale": -3
     },
     "back_from_dead": {
-      "loyalty": -10
+      "trust": -7,
+      "loyalty": -3
     },
     "comrade_back_from_dead": {
-      "loyalty": -5
+      "trust": -4,
+      "loyalty": -1
     },
     "overrule_failed": {
       "loyalty": -3,
@@ -185,10 +199,43 @@
         "Don't send me to herd goats again.",
         "Keep the good ones for me."
       ],
-      "hints": [
-        "Took a hill troll down on my own last spring. Wouldn't care to do it twice.",
-        "I don't brag. I just come back.",
-        "Wolves, bandits, a bear once. They all go down if you keep your shield up."
+      "facts": [
+        {
+          "id": "bryn.hill_troll",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "took down a hill troll on his own last spring",
+          "tell": [
+            "Took a hill troll down on my own last spring. Wouldn't care to do it twice."
+          ],
+          "draft": true
+        },
+        {
+          "id": "bryn.comes_back",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "does not brag, and always comes back",
+          "tell": [
+            "I don't brag. I just come back."
+          ],
+          "draft": true
+        },
+        {
+          "id": "bryn.shield_up",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has fought wolves, bandits and a bear behind a shield",
+          "tell": [
+            "Wolves, bandits, a bear once. They all go down if you keep your shield up."
+          ],
+          "draft": true
+        }
       ]
     },
     {
@@ -207,10 +254,43 @@
         "Send for me if the dead start walking.",
         "I will be at the chapel, mending."
       ],
-      "hints": [
-        "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop.",
-        "I can talk a farmer out of a feud. A baron, perhaps not.",
-        "My hands shook the first time I faced a ghoul. They shake less now."
+      "facts": [
+        {
+          "id": "maelis.restless_spirits",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has laid a few small restless spirits and leaves the big ones to the bishop",
+          "tell": [
+            "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop."
+          ],
+          "draft": true
+        },
+        {
+          "id": "maelis.farmer_feud",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can talk a farmer out of a feud, though perhaps not a baron",
+          "tell": [
+            "I can talk a farmer out of a feud. A baron, perhaps not."
+          ],
+          "draft": true
+        },
+        {
+          "id": "maelis.first_ghoul",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "her hands shook the first time she faced a ghoul, and shake less now",
+          "tell": [
+            "My hands shook the first time I faced a ghoul. They shake less now."
+          ],
+          "draft": true
+        }
       ]
     },
     {
@@ -229,10 +309,43 @@
         "Send me somewhere with trees.",
         "Don't give my griffin job to anyone else."
       ],
-      "hints": [
-        "I tracked a dire wolf for three days. Then it tracked me for one, and I came home.",
-        "My bow's new. The old one is still in that bog, with my boots.",
-        "I can find anything in the woods. Mostly my way back. Mostly."
+      "facts": [
+        {
+          "id": "kit.dire_wolf",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "tracked a dire wolf for three days, and was tracked by it for one",
+          "tell": [
+            "I tracked a dire wolf for three days. Then it tracked me for one, and I came home."
+          ],
+          "draft": true
+        },
+        {
+          "id": "kit.lost_bow",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "lost the old bow and a pair of boots in a bog",
+          "tell": [
+            "My bow's new. The old one is still in that bog, with my boots."
+          ],
+          "draft": true
+        },
+        {
+          "id": "kit.woodcraft",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can find most things in the woods, the way home included",
+          "tell": [
+            "I can find anything in the woods. Mostly my way back. Mostly."
+          ],
+          "draft": true
+        }
       ]
     },
     {
@@ -251,10 +364,43 @@
         "Do send for me before anyone more expensive.",
         "Mind the eyebrows. Mine grow back slowly."
       ],
-      "hints": [
-        "The ward I set on the north bridge held for nearly an hour.",
-        "I can open nearly any lock with a cantrip. Nearly.",
-        "My master says I have great potential. He says it every year."
+      "facts": [
+        {
+          "id": "odo.north_bridge",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "set a ward on the north bridge that held for nearly an hour",
+          "tell": [
+            "The ward I set on the north bridge held for nearly an hour."
+          ],
+          "draft": true
+        },
+        {
+          "id": "odo.cantrip_locks",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can open nearly any lock with a cantrip",
+          "tell": [
+            "I can open nearly any lock with a cantrip. Nearly."
+          ],
+          "draft": true
+        },
+        {
+          "id": "odo.great_potential",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has been told by his master every year that he has great potential",
+          "tell": [
+            "My master says I have great potential. He says it every year."
+          ],
+          "draft": true
+        }
       ]
     },
     {
@@ -273,10 +419,43 @@
         "Thanks for, um. Thanks.",
         "If anything small comes in, I'm around."
       ],
-      "hints": [
-        "I've only done a couple of jobs. Small ones. Cellars, mostly.",
-        "Locks I'm fine with. People shouting at me, less so.",
-        "I got stuck in a chimney once. Got the ring back, though."
+      "facts": [
+        {
+          "id": "wren.cellars",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has done only a couple of small jobs, mostly cellars",
+          "tell": [
+            "I've only done a couple of jobs. Small ones. Cellars, mostly."
+          ],
+          "draft": true
+        },
+        {
+          "id": "wren.shouting",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "is fine with locks but not with people shouting",
+          "tell": [
+            "Locks I'm fine with. People shouting at me, less so."
+          ],
+          "draft": true
+        },
+        {
+          "id": "wren.chimney",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "got stuck in a chimney once, and got the ring back",
+          "tell": [
+            "I got stuck in a chimney once. Got the ring back, though."
+          ],
+          "draft": true
+        }
       ]
     },
     {
@@ -295,10 +474,45 @@
         "Find Garrick a big one.",
         "Garrick will be at the river, throwing rocks."
       ],
-      "hints": [
-        "Garrick walked the Thornwood alone. Ten days. Ate a badger.",
-        "Garrick does not talk to trolls. Garrick hits trolls.",
-        "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
+      "facts": [
+        {
+          "id": "garrick.thornwood",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [
+            "Thornwood"
+          ],
+          "brief": "walked the Thornwood alone for ten days and ate a badger",
+          "tell": [
+            "Garrick walked the Thornwood alone. Ten days. Ate a badger."
+          ],
+          "draft": true
+        },
+        {
+          "id": "garrick.trolls",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "does not talk to trolls; he hits them",
+          "tell": [
+            "Garrick does not talk to trolls. Garrick hits trolls."
+          ],
+          "draft": true
+        },
+        {
+          "id": "garrick.magic",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "keeps well away from wizards, who make his teeth itch",
+          "tell": [
+            "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
+          ],
+          "draft": true
+        }
       ]
     }
   ]

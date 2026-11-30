@@ -1,0 +1,448 @@
+{
+  "base": {
+    "signed_on": {
+      "signed": {
+        "valence": 30,
+        "strength": 40
+      }
+    },
+    "turned_away": {
+      "turned_away": {
+        "valence": -40,
+        "strength": 50
+      },
+      "walked_out": {
+        "valence": -20,
+        "strength": 30
+      }
+    },
+    "filed": {
+      "filed": {
+        "by": "direction",
+        "below": {
+          "valence": -30,
+          "strength": 40
+        },
+        "below_explained": {
+          "valence": -15,
+          "strength": 30
+        },
+        "above": {
+          "valence": 25,
+          "strength": 35
+        },
+        "at": {
+          "valence": 10,
+          "strength": 20
+        },
+        "away": {
+          "valence": -25,
+          "strength": 40
+        },
+        "back": {
+          "valence": 20,
+          "strength": 30
+        },
+        "default": {
+          "valence": 0,
+          "strength": 15
+        }
+      }
+    },
+    "sent_out": {
+      "member": {
+        "valence": 5,
+        "strength": 15
+      }
+    },
+    "pressed_on": {
+      "pressed_on": {
+        "valence": 20,
+        "strength": 50
+      },
+      "member": {
+        "valence": -15,
+        "strength": 45
+      }
+    },
+    "took_the_blow": {
+      "shielded": {
+        "valence": 25,
+        "strength": 55
+      },
+      "spared": {
+        "valence": 40,
+        "strength": 60
+      }
+    },
+    "hurt": {
+      "hurt": {
+        "by": "condition",
+        "Hurt": {
+          "valence": -30,
+          "strength": 45
+        },
+        "Badly hurt": {
+          "valence": -55,
+          "strength": 70
+        },
+        "default": {
+          "valence": -40,
+          "strength": 55
+        }
+      },
+      "saw": {
+        "valence": -20,
+        "strength": 35
+      }
+    },
+    "died": {
+      "saw": {
+        "valence": -60,
+        "strength": 70
+      },
+      "in_hall": {
+        "valence": -35,
+        "strength": 45,
+        "half_life_percent": 50
+      }
+    },
+    "found_dread": {
+      "faced": {
+        "valence": -45,
+        "strength": 65
+      }
+    },
+    "rose_a_rank": {
+      "grew": {
+        "valence": 35,
+        "strength": 45
+      }
+    },
+    "quest_returned": {
+      "member": {
+        "by": "tier",
+        "triumph": {
+          "valence": 55,
+          "strength": 55
+        },
+        "clean_success": {
+          "valence": 30,
+          "strength": 35
+        },
+        "costly_success": {
+          "valence": 5,
+          "strength": 50
+        },
+        "retreat": {
+          "valence": -25,
+          "strength": 40
+        },
+        "bad_failure": {
+          "valence": -45,
+          "strength": 55
+        },
+        "disaster": {
+          "valence": -65,
+          "strength": 70
+        },
+        "wipe_out": {
+          "valence": -80,
+          "strength": 80
+        },
+        "default": {
+          "valence": 0,
+          "strength": 30
+        }
+      }
+    },
+    "rescued": {
+      "rescued": {
+        "valence": 50,
+        "strength": 75
+      },
+      "rescuer": {
+        "valence": 35,
+        "strength": 55
+      }
+    },
+    "marked_missing": {
+      "missing": {
+        "valence": -30,
+        "strength": 50
+      }
+    },
+    "marked_dead": {
+      "marked_dead": {
+        "valence": -40,
+        "strength": 70
+      },
+      "in_hall": {
+        "valence": -40,
+        "strength": 50,
+        "half_life_percent": 50
+      }
+    },
+    "came_back": {
+      "came_back": {
+        "valence": -20,
+        "strength": 75
+      },
+      "in_hall": {
+        "valence": 20,
+        "strength": 50,
+        "half_life_percent": 50
+      }
+    },
+    "asked_for_work": {
+      "asked": {
+        "by": "answer",
+        "granted": {
+          "valence": 20,
+          "strength": 25
+        },
+        "refused_with_reason": {
+          "valence": -5,
+          "strength": 20
+        },
+        "refused_no_reason": {
+          "valence": -25,
+          "strength": 35
+        },
+        "ignored": {
+          "valence": -30,
+          "strength": 40
+        },
+        "default": {
+          "valence": 0,
+          "strength": 15
+        }
+      }
+    },
+    "kit_seen_to": {
+      "kit_owner": {
+        "valence": 20,
+        "strength": 25
+      }
+    },
+    "pay_carried_home": {
+      "sender": {
+        "valence": 25,
+        "strength": 25
+      }
+    },
+    "sat_exam": {
+      "sat": {
+        "valence": 5,
+        "strength": 30
+      }
+    },
+    "left_guild": {
+      "left": {
+        "valence": -10,
+        "strength": 60
+      },
+      "in_hall": {
+        "valence": -20,
+        "strength": 35,
+        "half_life_percent": 50
+      }
+    },
+    "story_scene": {
+      "told": {
+        "by": "beat",
+        "default": {
+          "valence": 0,
+          "strength": 30
+        }
+      },
+      "with": {
+        "by": "beat",
+        "default": {
+          "valence": 0,
+          "strength": 30
+        }
+      }
+    },
+    "confided": {
+      "confided": {
+        "valence": 15,
+        "strength": 30
+      }
+    },
+    "pressed_hard": {
+      "pressed": {
+        "valence": -20,
+        "strength": 30
+      }
+    }
+  },
+  "temperament": [
+    {
+      "about": "Courage softens danger.",
+      "trait": "courage",
+      "events": {
+        "hurt": [
+          "hurt"
+        ],
+        "found_dread": [
+          "faced"
+        ],
+        "pressed_on": [
+          "member"
+        ],
+        "took_the_blow": [
+          "shielded"
+        ],
+        "sent_out": [
+          "member"
+        ]
+      },
+      "shift": 0.5
+    },
+    {
+      "about": "Courage sharpens being held back.",
+      "trait": "courage",
+      "events": {
+        "asked_for_work": [
+          "asked"
+        ]
+      },
+      "facts": {
+        "answer": [
+          "refused_with_reason",
+          "refused_no_reason",
+          "ignored"
+        ]
+      },
+      "shift": -0.4
+    },
+    {
+      "about": "Ambition makes rank matter more.",
+      "trait": "ambition",
+      "events": {
+        "filed": [
+          "filed"
+        ],
+        "rose_a_rank": [
+          "grew"
+        ],
+        "sat_exam": [
+          "sat"
+        ]
+      },
+      "amplify": 1.0,
+      "strength": 0.3
+    },
+    {
+      "about": "Ambition makes pay matter more.",
+      "trait": "ambition",
+      "events": {
+        "quest_returned": [
+          "member"
+        ]
+      },
+      "facts": {
+        "short_pay": [
+          true
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "Empathy makes others being hurt hurt more.",
+      "trait": "empathy",
+      "events": {
+        "hurt": [
+          "saw"
+        ],
+        "died": [
+          "saw",
+          "in_hall"
+        ],
+        "marked_dead": [
+          "in_hall"
+        ],
+        "took_the_blow": [
+          "spared"
+        ]
+      },
+      "amplify": 1.0,
+      "strength": 0.3
+    },
+    {
+      "about": "Honesty makes being misfiled sting more.",
+      "trait": "honesty",
+      "events": {
+        "filed": [
+          "filed"
+        ]
+      },
+      "facts": {
+        "direction": [
+          "below",
+          "away"
+        ]
+      },
+      "amplify": 1.0
+    },
+    {
+      "about": "Honesty makes being short-paid sting more.",
+      "trait": "honesty",
+      "events": {
+        "quest_returned": [
+          "member"
+        ]
+      },
+      "facts": {
+        "short_pay": [
+          true
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "The sociable feel comings and goings in the hall more.",
+      "trait": "sociability",
+      "events": {
+        "signed_on": [
+          "signed"
+        ],
+        "left_guild": [
+          "in_hall"
+        ],
+        "came_back": [
+          "in_hall"
+        ],
+        "died": [
+          "in_hall"
+        ]
+      },
+      "amplify": 0.5
+    }
+  ],
+  "tastes": {
+    "events": {
+      "sent_out": "visible",
+      "quest_returned": "all"
+    },
+    "seek": {
+      "valence": 15,
+      "strength": 10
+    },
+    "avoid": {
+      "valence": -10,
+      "strength": 5
+    },
+    "dread": {
+      "valence": -50,
+      "strength": 25
+    }
+  },
+  "closeness": {
+    "at_zero_percent": 50,
+    "percent_per_point": 15,
+    "least_percent": 25,
+    "most_percent": 200
+  }
+}

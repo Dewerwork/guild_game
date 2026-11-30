@@ -18,7 +18,7 @@ func test_a_reaction_moves_loyalty_and_morale_and_stays_between_0_and_100() -> v
 	var change := Reactions.fire(adventurer, "paid", {})
 	assert_eq(adventurer.loyalty, 100)
 	assert_eq(adventurer.morale, 0)
-	assert_eq_deep(change, {"loyalty": 10, "morale": -40})
+	assert_eq_deep(change, {"loyalty": 10, "morale": -40, "trust": 0, "liking": 0})
 
 
 func test_a_sheet_without_its_own_reaction_uses_the_default() -> void:
@@ -39,16 +39,15 @@ func test_a_once_reaction_only_counts_the_first_time() -> void:
 	assert_eq(adventurer.morale, 60)
 
 
-func test_morale_drifts_back_toward_where_it_usually_sits() -> void:
+func test_morale_drifts_back_toward_where_it_settles() -> void:
 	var adventurer := Adventurer.new()
-	adventurer.morale_base = 60
 	adventurer.morale = 57
-	Reactions.drift(adventurer, 2)
+	Reactions.drift(adventurer, 2, 60)
 	assert_eq(adventurer.morale, 59)
-	Reactions.drift(adventurer, 2)
+	Reactions.drift(adventurer, 2, 60)
 	assert_eq(adventurer.morale, 60, "never past it")
 	adventurer.morale = 70
-	Reactions.drift(adventurer, 2)
+	Reactions.drift(adventurer, 2, 60)
 	assert_eq(adventurer.morale, 68)
 
 
@@ -129,11 +128,11 @@ func test_low_spirits_show_when_you_ask_unless_they_hide_them() -> void:
 	var adventurer := sim.find_adventurer("a01")
 	adventurer.morale = 10
 	sim.talk("a01")
-	var line := str((sim.choose("adventurer:a01", "how_are_you")["conversation"]["transcript"] as Array)[-1]["text"])
+	var line := str((sim.ask("adventurer:a01", "keeping", "warm")["conversation"]["transcript"] as Array)[-1]["text"])
 	assert_has(data.default_voice["keeping_low"], line, "Bryn admits to it")
 	adventurer.masks_morale = true
 	sim.talk("a01")
-	line = str((sim.choose("adventurer:a01", "how_are_you")["conversation"]["transcript"] as Array)[-1]["text"])
+	line = str((sim.ask("adventurer:a01", "keeping", "warm")["conversation"]["transcript"] as Array)[-1]["text"])
 	assert_has(data.default_voice["keeping"], line, "someone who hides it says they are fine")
 
 

@@ -84,7 +84,7 @@ static func adventurer(id: String, cls: String, rank: String, fields: Dictionary
 		"claimed_rank": rank,
 		"greetings": ["Hello."],
 		"goodbyes": ["Goodbye."],
-		"hints": ["Hm."],
+		"facts": [{"id": id + ".story", "kind": "trade", "privacy": "open", "brief": "said hm", "tell": ["Hm."]}],
 	}
 	out.merge(fields, true)
 	return out
@@ -202,3 +202,95 @@ static func end_days_until(sim: Simulation, day: int) -> void:
 static func with_reactions(sim: Simulation) -> Simulation:
 	sim.data.default_reactions = GameData.read_json("res://data/adventurers.json")["default_reactions"]
 	return sim
+
+
+# --- Debriefs and haggles -------------------------------------------------------------
+
+
+## Says each choice in turn in a conversation, opening the debrief's menus on
+## the way: "ask_rank" goes by "about_job" first. key may be a party id.
+## Returns the last result.
+static func ask(sim: Simulation, key: Variant, choice_ids: Array) -> Dictionary:
+	var talk_key := _talk_key(key)
+	var result := {}
+	for choice_id: Variant in choice_ids:
+		_open_menu_for(sim, talk_key, str(choice_id))
+		result = sim.choose(talk_key, str(choice_id))
+	return result
+
+
+## Every line said so far in a conversation, as minutes ("Name: “words”").
+static func said(sim: Simulation, key: Variant) -> String:
+	return Debrief.minutes(sim.conversation_view(_talk_key(key)).get("transcript", []))
+
+
+## Asks a debriefed party every question on offer about the job and the
+## party, and returns everything said.
+static func ask_everything(sim: Simulation, party_id: int) -> String:
+	var key := Simulation.debrief_key(party_id)
+	for menu: String in ["about_job", "about_party"]:
+		if not _offered(sim, key, menu):
+			continue
+		sim.choose(key, menu)
+		while true:
+			var asks: Array = sim.conversation_view(key)["choices"].filter(
+				func(choice: Dictionary) -> bool: return str(choice["id"]).begins_with("ask_"))
+			if asks.is_empty():
+				break
+			sim.choose(key, str(asks[0]["id"]))
+		for back: String in ["back_job", "back_party"]:
+			if _offered(sim, key, back):
+				sim.choose(key, back)
+	return said(sim, key)
+
+
+## Makes a case in a haggle, then strikes the middle of the first zone of the
+## given kind ("big" or "small"), or a gap for "miss". Opens the debrief's
+## haul menu and names the price first if need be. Returns the strike's result.
+static func haggle(sim: Simulation, key: Variant, argument: String, kind: String) -> Dictionary:
+	var talk_key := _talk_key(key)
+	if _bargain_of(sim, talk_key) == null:
+		ask(sim, talk_key, ["talk_price"])
+	ask(sim, talk_key, ["arg_" + argument])
+	var bargain := _bargain_of(sim, talk_key)
+	if bargain == null or bargain.phase != Bargain.STRIKE:
+		return {"ok": false, "error": "no strike due"}
+	var at := bargain.gap() if kind == "miss" else bargain.middle_of(kind)
+	return sim.haggle_strike(talk_key, at)
+
+
+static func _bargain_of(sim: Simulation, key: String) -> Bargain:
+	if key.begins_with("debrief:"):
+		return sim.find_party(int(key.trim_prefix("debrief:"))).bargain
+	if key.begins_with("trade:"):
+		return sim.find_trader(key.trim_prefix("trade:")).bargain
+	return null
+
+
+static func _talk_key(key: Variant) -> String:
+	if key is int:
+		return Simulation.debrief_key(key)
+	return str(key)
+
+
+static func _offered(sim: Simulation, key: String, choice_id: String) -> bool:
+	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
+		if choice["id"] == choice_id:
+			return true
+	return false
+
+
+## In a debrief, goes to the menu a question lives in, if it is not showing.
+static func _open_menu_for(sim: Simulation, key: String, choice_id: String) -> void:
+	if not key.begins_with("debrief:") or _offered(sim, key, choice_id):
+		return
+	for back: String in ["back_job", "back_party", "back_loot"]:
+		if _offered(sim, key, back):
+			sim.choose(key, back)
+	var menu := "about_loot"
+	if DebriefTalk.JOB_QUESTIONS.has(choice_id):
+		menu = "about_job"
+	elif choice_id in ["ask_self", "ask_get_on", "ask_spirits", "ask_kit"] or choice_id.begins_with("ask_member_"):
+		menu = "about_party"
+	if _offered(sim, key, menu):
+		sim.choose(key, menu)

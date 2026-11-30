@@ -155,10 +155,15 @@ His Locks and devices rating comes from opening courier boxes without the key.
 
 | Event | Change |
 | --- | --- |
+| A quest pays less than the slip promised | −4 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You rate him above the D he claims | +6 |
 | You explain a rating honestly | +4 |
 | A refusal with a reason | +2 |
-| A quest pays less than the slip promised | −4 |
 | A refusal with no reason | −6 |
 | You rate him below the D he claims | −8 |
 

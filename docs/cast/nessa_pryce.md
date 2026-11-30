@@ -160,10 +160,15 @@ Her Lore rating is the old words for the dead, not book learning.
 | Event | Change |
 | --- | --- |
 | You sign her on | +8 |
+| Someone in her party is badly hurt | −5 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
 | You explain a rating she thinks is low | +5 |
 | You refuse her work and say why | +4 |
 | You refuse her work with no reason | −8 |
-| Someone in her party is badly hurt | −5 |
 
 ## Morale modifiers
 

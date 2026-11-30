@@ -210,11 +210,16 @@ func _build() -> void:
 
 	debrief_dialog = DebriefDialog.new()
 	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
+	debrief_dialog.choice_requested.connect(_on_choose)
+	debrief_dialog.picks_requested.connect(_on_pick_loot)
+	debrief_dialog.strike_requested.connect(_on_haggle_strike)
+	debrief_dialog.file_requested.connect(_on_file_debrief)
 	add_child(debrief_dialog)
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.talk_requested.connect(_on_talk)
 	file_dialog.choice_requested.connect(_on_choose)
+	file_dialog.recall_requested.connect(_on_recall)
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
 	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
@@ -235,6 +240,9 @@ func _build() -> void:
 	trade_dialog = TradeDialog.new()
 	trade_dialog.bill_requested.connect(_on_sign_bill)
 	trade_dialog.send_away_requested.connect(_on_send_trader_away)
+	trade_dialog.bill_changed.connect(_on_set_bill)
+	trade_dialog.choice_requested.connect(_on_choose)
+	trade_dialog.strike_requested.connect(_on_haggle_strike)
 	add_child(trade_dialog)
 
 	armoury_dialog = ArmouryDialog.new()
@@ -279,7 +287,7 @@ func refresh() -> void:
 	tracking.show_view(view)
 	day_log.show_view(view)
 	if debug_overlay.visible:
-		debug_overlay.show_debug(sim.debug_view())
+		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
 
 func toggle_debug() -> void:
@@ -352,7 +360,10 @@ func _on_debrief(party_id: int) -> void:
 		return
 	_stamp_then(target, "DEBRIEFED", func() -> void:
 		_report(result)
-		debrief_dialog.open_report(result["report"], _members_in_hall(member_ids), int(sim.view()["desk_budget"])))
+		if result.has("conversation"):
+			debrief_dialog.open_debrief(result["conversation"], sim.view())
+		else:
+			debrief_dialog.open_report(result["report"], _members_in_hall(member_ids), int(sim.view()["desk_budget"])))
 
 
 ## The hall's entries for these adventurers, for portraits.
@@ -708,7 +719,7 @@ func _on_trade(trader_id: String) -> void:
 	var view := sim.view()
 	for trader: Dictionary in view["traders"]:
 		if trader["id"] == trader_id:
-			trade_dialog.open_for(trader, view)
+			trade_dialog.open_for(trader, view, sim.conversation_view(Simulation.trade_key(trader_id)))
 			return
 	trade_dialog.close()
 
@@ -736,10 +747,52 @@ func _on_search_order(party_id: int) -> void:
 func _on_buy_loot(party_id: int) -> void:
 	var result := sim.buy_loot(party_id)
 	_report(result)
-	if result["ok"]:
-		debrief_dialog.show_loot_result(true, "Bought. It is in the armoury.")
+	_after_debrief(Simulation.debrief_key(party_id), result)
+
+
+## Ticks which of a party's loot to haggle over.
+func _on_pick_loot(party_id: int, picks: Array) -> void:
+	var result := sim.pick_loot(party_id, picks)
+	_after_debrief(Simulation.debrief_key(party_id), result)
+
+
+## Stops the needle on a haggle's bar.
+func _on_haggle_strike(key: String, at: int) -> void:
+	var result := sim.haggle_strike(key, at)
+	if key.begins_with("trade:"):
+		_after_trade_talk(key, result)
 	else:
-		debrief_dialog.show_loot_result(false, str(result["error"]))
+		_after_debrief(key, result)
+
+
+## Files a debrief: the party go to the tables, and anything unsold goes elsewhere.
+func _on_file_debrief(party_id: int) -> void:
+	var talk := sim.conversation_view(Simulation.debrief_key(party_id))
+	if not talk.is_empty() and not talk["ended"]:
+		_report(sim.end_debrief(party_id))
+	debrief_dialog.close()
+	refresh()
+
+
+func _after_debrief(key: String, result: Dictionary) -> void:
+	var shown := sim.conversation_view(key)
+	if debrief_dialog.is_talking() and not shown.is_empty():
+		debrief_dialog.show_debrief(shown, sim.view())
+		debrief_dialog.show_error("" if result["ok"] else str(result["error"]))
+	refresh()
+
+
+## Ticks the bill under discussion with a tradesperson.
+func _on_set_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> void:
+	var result := sim.set_bill(trader_id, buy_uids, sell_uids)
+	_after_trade_talk(Simulation.trade_key(trader_id), result)
+
+
+func _after_trade_talk(key: String, result: Dictionary) -> void:
+	if trade_dialog.visible and trade_dialog.trader_id == key.trim_prefix("trade:"):
+		trade_dialog.show_talk(sim.conversation_view(key))
+		trade_dialog.show_error("" if result["ok"] else str(result["error"]))
+	refresh()
 
 
 func _on_open_file(adventurer_id: String) -> void:
@@ -747,6 +800,8 @@ func _on_open_file(adventurer_id: String) -> void:
 	for adventurer: Dictionary in view["hall"]:
 		if adventurer["id"] == adventurer_id:
 			file_dialog.open_file(adventurer, view)
+			if debug_overlay.visible:
+				debug_overlay.show_debug(sim.debug_view(), adventurer_id)
 			# A word about their story comes first, then a request for work;
 			# otherwise pick up a chat left open.
 			for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
@@ -772,11 +827,24 @@ func _on_talk(adventurer_id: String) -> void:
 		file_dialog.show_chat(result["conversation"])
 	else:
 		file_dialog.show_error(str(result["error"]))
+	refresh()
 
 
-## The player says something in a conversation.
+## The clerk tries to remember what lies behind something said.
+func _on_recall(key: String, line_index: int) -> void:
+	var result := sim.recall(key, line_index)
+	if result["ok"]:
+		file_dialog.chat.show_recall(result["entries"])
+
+
+## The player says something in a conversation. A topic in a chat in the
+## hall is raised in the approach chosen in the file.
 func _on_choose(key: String, choice_id: String) -> void:
-	var result := sim.choose(key, choice_id)
+	var result := {}
+	if _is_topic(key, choice_id):
+		result = sim.ask(key, choice_id, file_dialog.approach)
+	else:
+		result = sim.choose(key, choice_id)
 	var shown := sim.conversation_view(key)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
 		file_dialog.show_chat(shown)
@@ -795,8 +863,19 @@ func _on_choose(key: String, choice_id: String) -> void:
 			_open_dispatch(str(result["dispatch_quest"]), [adventurer_id])
 	elif key.begins_with("sign_up:"):
 		_after_sign_up(key, result)
+	elif key.begins_with("debrief:"):
+		_after_debrief(key, result)
+	elif key.begins_with("trade:"):
+		_after_trade_talk(key, result)
 	else:
 		_after_interview(key, result)
+
+
+func _is_topic(key: String, choice_id: String) -> bool:
+	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
+		if choice["id"] == choice_id:
+			return bool(choice.get("topic", false))
+	return false
 
 
 ## Re-files or re-rates someone from their file, then shows the file again.

@@ -166,9 +166,14 @@ Her Locks and devices rating comes from mill machinery, not locks.
 | --- | --- |
 | You help her send money home safely | +8 |
 | You pair her with Maren | +5 |
-| You explain a rating or a refusal honestly | +5 |
 | A quest pays less than the slip promised | −8 |
 | Someone in her party is badly hurt on a quest you gave her | −10 |
+
+## Trust modifiers
+
+| Event | Change |
+| --- | --- |
+| You explain a rating or a refusal honestly | +5 |
 
 ## Morale modifiers
 

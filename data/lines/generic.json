@@ -1,0 +1,1529 @@
+{
+  "file": {
+    "signed_on": "Signed {people} on as {class}, rank {rank}.",
+    "turned_away": "{people} left the desk without signing.",
+    "filed": "Put {people} on file: {field} {filed}.",
+    "sent_out": "Sent {people} out on \"{quest}\".",
+    "pressed_on": "{people} would not let the party turn back on \"{quest}\".",
+    "took_the_blow": "{people} took a blow meant for {other} on \"{quest}\".",
+    "hurt": "{people} came back from \"{quest}\" {condition}.",
+    "died": "{people} died on \"{quest}\".",
+    "found_dread": "{people} met {tag} on \"{quest}\".",
+    "rose_a_rank": "{people} has grown.",
+    "quest_returned": "Debriefed {people} back from \"{quest}\": {tier}.",
+    "rescued": "{other} brought {people} home from \"{quest}\".",
+    "marked_missing": "Marked {people} missing on \"{quest}\".",
+    "marked_dead": "Marked {people} dead on \"{quest}\".",
+    "came_back": "{people} walked back in from \"{quest}\" after being marked dead.",
+    "asked_for_work": "{people} asked for work, and {answer}.",
+    "kit_seen_to": "Saw to {people}'s {item}.",
+    "pay_carried_home": "The guild carried {people}'s pay home.",
+    "sat_exam": "{people} sat the {rank} exam: {result}.",
+    "left_guild": "{people} left the guild.",
+    "story_scene": "{people}: {title}.",
+    "confided": "{people} told you something private.",
+    "pressed_hard": "Pressed {people} harder than they liked."
+  },
+  "answers": {
+    "granted": "the desk said yes",
+    "refused_with_reason": "the desk said no, with a reason",
+    "refused_no_reason": "the desk said no",
+    "ignored": "nobody answered"
+  },
+  "lines": [
+    {
+      "id": "generic.greeting.1",
+      "kind": "greeting",
+      "text": [
+        "Morning, clerk.",
+        "Hello again.",
+        "Clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.goodbye.1",
+      "kind": "goodbye",
+      "text": [
+        "I'll be in the hall.",
+        "Right. I'll get on.",
+        "Thanks, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.excuse.1",
+      "kind": "excuse",
+      "text": [
+        "I should be getting on, clerk.",
+        "Is that the time? I've things to see to.",
+        "That's me talked out, I think. Another day."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.excuse.low.1",
+      "kind": "excuse",
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "I'm not much company today. Another time.",
+        "I'd best go and sit somewhere quiet."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.excuse.hurt.1",
+      "kind": "excuse",
+      "when": [
+        {
+          "condition": [
+            "hurt",
+            "badly_hurt"
+          ]
+        }
+      ],
+      "text": [
+        "I need to sit down properly. Another time.",
+        "The healer said not to stand about. I'll go."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.not_today.1",
+      "kind": "not_today",
+      "text": [
+        "I've talked enough for one day, clerk. Tomorrow?",
+        "Not today, if you don't mind. I'm done in.",
+        "Ask me tomorrow. I've nothing left to say today."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.keeping.fit.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        }
+      ],
+      "text": [
+        "Fit for work.",
+        "Ready when you are."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.keeping.pressed.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "If you must know, I've been better.",
+        "Since you ask: not good."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.keeping.any.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "text": [
+        "Same as yesterday, more or less."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.yourself.reminder.1",
+      "kind": "answer",
+      "topic": "yourself.reminder",
+      "text": [
+        "You've heard my stories, clerk. I'll not bore you twice.",
+        "I've told you the most of it already."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.yourself.nothing.1",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "text": [
+        "There's not much to tell.",
+        "Nothing worth putting in a file."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.decline.yourself.1",
+      "kind": "decline",
+      "topic": "yourself",
+      "text": [
+        "I'd rather not, if it's all the same.",
+        "Maybe another time.",
+        "That's mine to keep, for now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.decline.yourself.pressed.1",
+      "kind": "decline",
+      "topic": "yourself",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "I said no, clerk.",
+        "Leave it. Please."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.seek.1",
+      "kind": "answer",
+      "topic": "work.seek",
+      "text": [
+        "Give me {tag} work and I'll do it well.",
+        "{tag} work suits me. Put me down for that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.avoid.1",
+      "kind": "answer",
+      "topic": "work.avoid",
+      "text": [
+        "I'd sooner not do {tag} work, if there's other going.",
+        "Keep me off {tag} jobs if you can."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.dread.1",
+      "kind": "answer",
+      "topic": "work.dread",
+      "text": [
+        "I'll tell you plainly: I can't abide {tag}. Don't send me if you can help it.",
+        "Not {tag}. Anything but that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.open.1",
+      "kind": "answer",
+      "topic": "work.open",
+      "text": [
+        "Whatever's going. I'm not fussy.",
+        "Anything that pays."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.good.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "It went well. I'd go again.",
+        "Good job, that one. I'm still pleased with it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.mixed.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "It got done. That's about all I'll say for it.",
+        "Could have been better. Could have been worse."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.bad.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I'd rather not go through that again.",
+        "It went badly, and I was there for all of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.faded.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "faded": true
+        }
+      ],
+      "text": [
+        "\"{quest}\"? That was {days_ago}. It's gone a bit hazy.",
+        "Can't say much about it now. It was {days_ago}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.pressed_bad.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You want the truth? It was worse than the report."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.pressed_good.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Nothing to tell. It went the way it should."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.report.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "faded": false
+        }
+      ],
+      "text": [
+        "{tier}, near enough. You have the report."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.slip.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "clerk_posted_below_true": true
+        }
+      ],
+      "text": [
+        "The slip said one thing. The job was another."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pressed_on_pressed_on.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "I wouldn't let us turn back. I'd do it again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pressed_on_member.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "We could have turned back. Someone wouldn't hear of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.took_the_blow_shielded.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a blow meant for {person}. Don't make a fuss of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.took_the_blow_spared.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow that was meant for me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.hurt_hurt.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        }
+      ],
+      "text": [
+        "I came back {condition}. It's mending."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.hurt_saw.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} got hurt. I saw it happen."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.died_saw.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "We lost {person} out there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.found_dread_faced.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "found_dread"
+        },
+        {
+          "role": "faced"
+        }
+      ],
+      "text": [
+        "There was {tag} out there. Nobody said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.rescued_rescued.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "The rescue reached us just in time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.rescued_rescuer.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "We got there in time. Just."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.good.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": 3
+        }
+      ],
+      "text": [
+        "{person}? Good to have beside you.",
+        "I'd go anywhere with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.mixed.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        }
+      ],
+      "text": [
+        "{person}'s all right.",
+        "I don't know {person} well enough to say."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.bad.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_most": -2
+        }
+      ],
+      "text": [
+        "{person} and I don't see eye to eye.",
+        "I'd rather not work with {person}, if it's all the same."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.pressed_bad.1",
+      "kind": "answer",
+      "topic": "person",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "feeling_at_most": -2
+        }
+      ],
+      "text": [
+        "Since you ask: no, I don't like {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.business.1",
+      "kind": "answer",
+      "topic": "person",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "feeling_at_least": -1
+        }
+      ],
+      "text": [
+        "{person} does the work. That's what matters."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.sent_out_quest_returned.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": [
+            "sent_out",
+            "quest_returned"
+          ]
+        }
+      ],
+      "text": [
+        "We were on \"{quest}\" together."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.took_the_blow_spared.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow for me once. I don't forget that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.took_the_blow_shielded.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a knock for {person} once."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.hurt_saw.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw {person} get hurt. That stays with you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.rescued_rescued.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "{person} came to get me when it counted."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.rescued_rescuer.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "I went out after {person} once."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pressed_on_member.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "{person} wouldn't let us turn back on \"{quest}\"."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pressed_on_pressed_on.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "I pushed us on at \"{quest}\" with {person} beside me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.story_scene.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "story_scene"
+        }
+      ],
+      "text": [
+        "{person} and I have some history."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.any.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "text": [
+        "{person} and I have been through a thing or two."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.signed_on_signed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "role": "signed"
+        }
+      ],
+      "text": [
+        "Still getting used to being on the roster. It's a good feeling."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.signed_on_signed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "role": "signed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I'm signed on, then. I hope I've done the right thing."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.filed_filed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've been thinking about what you put on my file. I don't think it's right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.filed_filed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "What you put on my file. Thank you. It meant something."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.filed_filed.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        }
+      ],
+      "text": [
+        "I saw what you put on my file."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sent_out_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_out"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I didn't like the look of that job you sent me on. I went, but I didn't like it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sent_out_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_out"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "Off again, then."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pressed_on_pressed_on.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "We'd have turned back on \"{quest}\". I wouldn't let us."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pressed_on_pressed_on.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I pushed us on at \"{quest}\". I'm not sure I was right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pressed_on_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "We could have turned back on \"{quest}\". I keep thinking about that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pressed_on_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "We pushed on at \"{quest}\" when we could have turned back. Glad we did."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_the_blow_shielded.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a knock on \"{quest}\" that was meant for {person}. I'd do it again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_the_blow_spared.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow for me on \"{quest}\". I owe a debt there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hurt_hurt.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        }
+      ],
+      "text": [
+        "I came back from \"{quest}\" {condition}. I keep going over it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hurt_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} got hurt on \"{quest}\". I was right there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.died_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I keep thinking about {person}. I was there when it happened."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.died_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "I heard about {person}. I can't quite believe it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.found_dread_faced.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "found_dread"
+        },
+        {
+          "role": "faced"
+        }
+      ],
+      "text": [
+        "There was something on \"{quest}\" the slip never mentioned. The one thing I can't abide."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.rose_a_rank_grew.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "role": "grew"
+        }
+      ],
+      "text": [
+        "I feel sharper lately. Quicker. I can't say why."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.quest_returned_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "\"{quest}\" went well, didn't it? I'm still pleased about it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.quest_returned_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "\"{quest}\". We got through it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.quest_returned_member.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I keep going over \"{quest}\". It shouldn't have gone like that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.quest_returned_member.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "About \"{quest}\"..."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.rescued_rescued.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "If the rescue hadn't come on \"{quest}\", I wouldn't be standing here."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.rescued_rescuer.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "We got them out on \"{quest}\". In time, just."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.marked_missing_missing.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_missing"
+        },
+        {
+          "role": "missing"
+        }
+      ],
+      "text": [
+        "I hear you had us down as missing. We weren't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.marked_dead_marked_dead.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "role": "marked_dead"
+        }
+      ],
+      "text": [
+        "You had me marked dead. I came back to find my name crossed out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.marked_dead_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "They've marked {person}'s party dead. I keep hoping."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.came_back_came_back.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "role": "came_back"
+        }
+      ],
+      "text": [
+        "You crossed my name out, clerk. I'm still here."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.came_back_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "{person} walked back in. I thought we'd lost them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Thank you for the work."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I asked for work and got nothing. Not even a reason."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        }
+      ],
+      "text": [
+        "I asked for work the other day."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.kit_seen_to_kit_owner.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "kit_seen_to"
+        },
+        {
+          "role": "kit_owner"
+        }
+      ],
+      "text": [
+        "Thank you for seeing to my kit."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pay_carried_home_sender.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pay_carried_home"
+        },
+        {
+          "role": "sender"
+        }
+      ],
+      "text": [
+        "Thank you for carrying my pay home."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sat_exam_sat.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "role": "sat"
+        }
+      ],
+      "text": [
+        "That exam. I wasn't sure how it would go."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.left_guild_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "{person}'s gone. Left the guild. The hall feels emptier."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.story_scene_told.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "story_scene"
+        },
+        {
+          "role": "told"
+        }
+      ],
+      "text": [
+        "About what I said the other day. Thank you for hearing me out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.story_scene_with.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "story_scene"
+        },
+        {
+          "role": "with"
+        }
+      ],
+      "text": [
+        "About what happened with {person}. I've been thinking."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.confided_confided.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "confided"
+        },
+        {
+          "role": "confided"
+        }
+      ],
+      "text": [
+        "What I told you. I'd like it kept between us."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pressed_hard_pressed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_hard"
+        },
+        {
+          "role": "pressed"
+        }
+      ],
+      "text": [
+        "You were hard on me, the other day."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.patience.1",
+      "kind": "aside",
+      "when": [
+        {
+          "patience_band": "low"
+        }
+      ],
+      "text": [
+        "({name} glances at the door.)",
+        "({name} shifts from foot to foot.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.low.1",
+      "kind": "aside",
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "({name} doesn't meet your eye.)",
+        "({name} sighs.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.hurt.1",
+      "kind": "aside",
+      "when": [
+        {
+          "condition": "hurt"
+        }
+      ],
+      "text": [
+        "({name} rubs a bandaged arm.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.badly_hurt.1",
+      "kind": "aside",
+      "when": [
+        {
+          "condition": "badly_hurt"
+        }
+      ],
+      "text": [
+        "({name} winces, sitting down.)"
+      ],
+      "draft": true
+    }
+  ]
+}

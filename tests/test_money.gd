@@ -1,5 +1,5 @@
 extends GutTest
-## Fees, commission, the desk budget, and rank tests.
+## Fees, commission, the desk budget, and what exams cost it.
 
 const H := preload("res://tests/helpers.gd")
 

@@ -132,7 +132,8 @@ func _run() -> void:
 			var adventurer_id := str(view["hall"][0]["id"])
 			main._on_open_file(adventurer_id)
 			main._on_talk(adventurer_id)
-			main._on_choose(Simulation.chat_key(adventurer_id), "past_work")
+			main._on_choose(Simulation.chat_key(adventurer_id), "yourself")
+			main._on_choose(Simulation.chat_key(adventurer_id), "keeping")
 			await _settle()
 			_save(out_dir.path_join("file.png"))
 			main.file_dialog.close_file()
@@ -177,9 +178,18 @@ func _run() -> void:
 				main.notice_dialog.close()
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
-			var result: Dictionary = main.sim.debrief(int(waiting[0]["id"]))
+			var party_id := int(waiting[0]["id"])
+			var result: Dictionary = main.sim.debrief(party_id)
 			main.refresh()
-			main.debrief_dialog.open_report(result["report"], main._members_in_hall(waiting[0]["member_ids"]))
+			if result.has("conversation"):
+				# A little back and forth: the true rank, any hazard, then the haul.
+				main.debrief_dialog.open_debrief(result["conversation"], main.sim.view())
+				var key := Simulation.debrief_key(party_id)
+				for choice_id: String in ["about_job", "ask_rank", "ask_hazards", "back_job", "about_loot", "ask_loot",
+						"talk_price", "arg_halfway"]:
+					main._on_choose(key, choice_id)
+			else:
+				main.debrief_dialog.open_report(result["report"], main._members_in_hall(waiting[0]["member_ids"]))
 			await _settle()
 			_save(out_dir.path_join("debrief.png"))
 			main.debrief_dialog.close()
@@ -202,6 +212,9 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		var ticks := main.trade_dialog.find_children("Buy_*", "CheckBox", true, false)
 		if not ticks.is_empty():
 			(ticks[0] as CheckBox).button_pressed = true
+			var key := Simulation.trade_key(str(view["traders"][0]["id"]))
+			main._on_choose(key, "talk_price")
+			main._on_choose(key, "arg_halfway")
 		await _settle()
 		_save(out_dir.path_join("trade.png"))
 		main.trade_dialog.close()

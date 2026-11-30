@@ -45,6 +45,7 @@ func test_classes_match_the_brief() -> void:
 	for tag: String in data.tags:
 		assert_ne(data.tag_label(tag), "", "%s has a label" % tag)
 		assert_ne(str(data.hazard_lines.get(tag, "")), "", "%s has a hazard line" % tag)
+		assert_ne(str(data.loot_from.get(tag, "")), "", "%s says where its loot comes from" % tag)
 
 
 func test_at_least_45_quests_ranked_f_to_c() -> void:
@@ -130,7 +131,7 @@ func test_the_six_starting_adventurers_follow_the_rules() -> void:
 		assert_true(claim_gap == 0 or claim_gap == 1, id + " claims the truth or one higher")
 		if claim_gap == 1:
 			overclaimers += 1
-		for field: String in ["greetings", "goodbyes", "hints"]:
+		for field: String in ["greetings", "goodbyes", "facts"]:
 			assert_eq((adventurer[field] as Array).size(), 3, "%s has three %s" % [id, field])
 	assert_eq(classes_used.size(), 6, "six different classes")
 	assert_eq(covered.size(), 8, "together they cover all eight tags")
@@ -168,10 +169,12 @@ func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
 func test_every_name_a_conversation_may_use_has_its_method() -> void:
 	var contexts := {
 		"quest_intake": Interview.new(data, Quest.new(), null),
-		"adventurer_talk": AdventurerChat.new(Adventurer.new(), data, null),
+		"adventurer_talk": HallTalk.new(Simulation.new(data, 1), Adventurer.new(), null),
 		"sign_up": SignUp.new(data, Adventurer.new(), null),
 		"work_request": WorkRequest.new(data, Adventurer.new(), null),
 		"story": Story.new(data, Adventurer.new(), {}, null),
+		"debrief": DebriefTalk.new(data, Party.new(), Quest.new(), [], null),
+		"trade_talk": TradeTalk.new(data, Market.Trader.new(), null),
 	}
 	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
 	for graph_name: String in contexts:
@@ -209,3 +212,14 @@ func test_the_conditions_cover_every_kind_and_the_staff_load() -> void:
 	assert_gte(data.conditions.size(), 40)
 	assert_false(data.staff_def("margery_thole").is_empty())
 	assert_false(data.report_lines("assessment", "margery_thole").is_empty())
+
+
+func test_every_tradesperson_haggles_their_own_way() -> void:
+	var seen := {}
+	for trader: Dictionary in data.traders:
+		assert_true(trader.get("bargain") is Dictionary, "%s has a bargain profile" % trader["id"])
+		var profile := Market.bargain_profile(trader)
+		assert_gt(int(profile["temper"]), 0, "%s puts up with some haggling" % trader["id"])
+		assert_false((profile["soft_on"] as Array).is_empty(), "%s has a soft spot" % trader["id"])
+		seen[JSON.stringify([profile["soft_on"], profile["hard_on"]])] = true
+	assert_eq(seen.size(), data.traders.size(), "no two haggle alike")

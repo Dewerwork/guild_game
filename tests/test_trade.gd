@@ -103,8 +103,9 @@ func test_a_healing_draught_takes_the_edge_off_a_wound() -> void:
 	assert_eq(party.fates["a1"], Outcome.FATE_NONE, "the draught undid it")
 	assert_eq(party.soaked, 1)
 	H.end_days_until(sim, party.return_day)
-	var report: Dictionary = sim.debrief(party_id)["report"]
-	assert_string_contains(str(report["text"]), "healing draught saved someone a worse wound")
+	sim.debrief(party_id)
+	H.ask(sim, party_id, ["ask_kit"])
+	assert_string_contains(H.said(sim, party_id), "healing draught saved someone a worse wound")
 
 
 func test_soak_lifts_the_worst_wound_one_step_and_never_undoes_a_death() -> void:
@@ -122,7 +123,10 @@ func test_the_debrief_says_which_kit_earned_its_keep() -> void:
 	var spear := H.stock(sim, "boar_spear")
 	var party_id := H.post_and_dispatch(sim, ["a1", "a2"], 20, [blade, spear])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
-	var text := str(sim.debrief(party_id)["report"]["text"])
+	sim.debrief(party_id)
+	assert_false(H.said(sim, party_id).contains("earned its keep"), "the kit comes up only when asked")
+	H.ask(sim, party_id, ["ask_kit"])
+	var text := H.said(sim, party_id)
 	assert_string_contains(text, "silvered blade earned its keep")
 	assert_string_contains(text, "never needed the boar spear")
 

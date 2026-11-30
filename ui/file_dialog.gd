@@ -15,6 +15,7 @@ extends "res://ui/modal.gd"
 
 signal talk_requested(adventurer_id: String)
 signal choice_requested(key: String, choice_id: String)
+signal recall_requested(key: String, line_index: int)
 signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
 signal assess_requested(adventurer_id: String)
@@ -35,6 +36,8 @@ var adventurer_id: String = ""
 var chat: ConversationView
 ## The conversation the chat is showing: their chat, or their request for work.
 var chat_key: String = ""
+## How the clerk raises topics in a chat: "warm", "businesslike" or "pressing".
+var approach: String = "warm"
 var _talk: Button
 var _notes: TextEdit
 var _error: Label
@@ -137,11 +140,15 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
 	right.add_child(_caption("Talk"))
-	chat = ConversationView.new(200.0)
+	chat = ConversationView.new(180.0, 250.0)
 	chat.name = "Chat"
 	chat_key = Simulation.chat_key(adventurer_id)
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(chat_key, choice_id))
+	# The approach stays chosen between topics, and between chats.
+	chat.approach = approach
+	chat.approach_changed.connect(func(chosen: String) -> void: approach = chosen)
+	chat.recall_requested.connect(func(line_index: int) -> void: recall_requested.emit(chat_key, line_index))
 	chat.visible = false
 	right.add_child(chat)
 	_talk = UiKit.button("Talk", "Talk")

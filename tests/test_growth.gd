@@ -1,6 +1,6 @@
 extends GutTest
 ## Growth: experience from debriefs, rank-ups up to potential, milestones,
-## attributes, and rank tests that go stale.
+## attributes, and certified ranks that fall behind.
 
 const H := preload("res://tests/helpers.gd")
 

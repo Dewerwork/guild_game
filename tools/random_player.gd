@@ -21,7 +21,8 @@ func play_campaign(sim: Simulation) -> void:
 func play_day(sim: Simulation) -> void:
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if _slots(sim) > 0 and rng.randf() < 0.9:
-			sim.debrief(int(party["id"]))
+			if sim.debrief(int(party["id"]))["ok"]:
+				_debrief_talk(sim, int(party["id"]))
 
 	for offer: Dictionary in sim.view()["loot_offers"]:
 		if rng.randf() < 0.5 and int(sim.view()["desk_budget"]) >= int(offer["price"]):
@@ -73,9 +74,7 @@ func play_day(sim: Simulation) -> void:
 		if not hall.is_empty():
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
 			sim.talk(adventurer_id)
-			for choice_id: String in ["how_are_you", "past_work", "see_to_kit", "carry_pay", "goodbye"]:
-				if rng.randf() < 0.6:
-					sim.choose(Simulation.chat_key(adventurer_id), choice_id)
+			_chat(sim, Simulation.chat_key(adventurer_id))
 
 	# Now and then, update someone's file: a re-rating near their claim, or
 	# filing them in another class.
@@ -209,6 +208,24 @@ func _play_exam(sim: Simulation, run_id: int) -> void:
 		sim.test_move(run_id, move)
 
 
+## Talks a while: raises a few topics on offer in a random approach, now
+## and then sees to their kit or carries their pay, and usually says goodbye.
+func _chat(sim: Simulation, key: String) -> void:
+	for i: int in range(rng.randi_range(0, 4)):
+		var view := sim.conversation_view(key)
+		if view.is_empty() or view["ended"]:
+			return
+		var topics: Array = (view["choices"] as Array).filter(func(c: Dictionary) -> bool: return c.get("topic", false))
+		var approaches: Array = view.get("approaches", [])
+		if topics.is_empty() or approaches.is_empty():
+			break
+		var topic: Dictionary = topics[rng.randi_range(0, topics.size() - 1)]
+		sim.ask(key, str(topic["id"]), str(approaches[rng.randi_range(0, approaches.size() - 1)]["id"]))
+	for choice_id: String in ["see_to_kit", "carry_pay", "goodbye"]:
+		if rng.randf() < 0.6 and _open(sim, key):
+			sim.choose(key, choice_id)
+
+
 ## Sees a client, asks a few questions, rates the job near their own estimate,
 ## haggles a little, shakes on the fee and posts. The client may walk out first.
 func _interview(sim: Simulation, quest_id: String) -> void:
@@ -236,6 +253,96 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 		sim.post_quest(quest_id)
 
 
+## After a debrief: asks a handful of questions, then buys the haul outright,
+## haggles for some or all of it, or lets it go, and files the debrief, or now
+## and then leaves it open until the day is out.
+func _debrief_talk(sim: Simulation, party_id: int) -> void:
+	var key := Simulation.debrief_key(party_id)
+	if sim.conversation_view(key).is_empty():
+		return
+	for i: int in range(rng.randi_range(0, 6)):
+		var asks := _choice_ids(sim, key).filter(func(id: String) -> bool:
+			return id.begins_with("ask_") or id.begins_with("back_") or id == "about_job" or id == "about_party")
+		if asks.is_empty():
+			break
+		sim.choose(key, str(asks[rng.randi_range(0, asks.size() - 1)]))
+	var roll := rng.randf()
+	if roll < 0.2:
+		sim.buy_loot(party_id)
+	elif roll < 0.8:
+		_haggle_loot(sim, party_id)
+	roll = rng.randf()
+	if roll < 0.45:
+		sim.end_debrief(party_id)
+	elif roll < 0.9:
+		_to_hub(sim, key)
+		if _choice_ids(sim, key).has("goodbye"):
+			sim.choose(key, "goodbye")
+
+
+## Haggles for a debriefed party's loot: ticks a lot, perhaps asks where it
+## came from, has them name a price, makes a case and strikes the bar each
+## round, then shakes on it or turns it down.
+func _haggle_loot(sim: Simulation, party_id: int) -> void:
+	var key := Simulation.debrief_key(party_id)
+	_to_hub(sim, key)
+	if not _choice_ids(sim, key).has("about_loot"):
+		return
+	sim.choose(key, "about_loot")
+	var loot: Array = sim.conversation_view(key)["sheet"]["loot"]
+	if loot.size() > 1 and rng.randf() < 0.5:
+		var picks: Array[int] = []
+		for row: Dictionary in loot:
+			if rng.randf() < 0.6:
+				picks.append(int(row["index"]))
+		if picks.is_empty():
+			picks.append(0)
+		sim.pick_loot(party_id, picks)
+	if rng.randf() < 0.4 and _choice_ids(sim, key).has("ask_loot"):
+		sim.choose(key, "ask_loot")
+	if not _choice_ids(sim, key).has("talk_price"):
+		return
+	sim.choose(key, "talk_price")
+	_bargain(sim, key)
+	var offered := _choice_ids(sim, key)
+	if offered.has("accept_price") and rng.randf() < 0.65:
+		sim.choose(key, "accept_price")
+	elif offered.has("decline_price"):
+		sim.choose(key, "decline_price")
+
+
+## Plays out a haggle that has opened in a conversation: a case each round,
+## chosen at random, and a strike somewhere on the bar.
+func _bargain(sim: Simulation, key: String) -> void:
+	for i: int in range(8):
+		var view := sim.conversation_view(key)
+		var haggle: Dictionary = view["sheet"]["bargain"] if view.has("sheet") else view["bill"]["bargain"]
+		match str(haggle.get("phase", "")):
+			"argue":
+				var cases := _choice_ids(sim, key).filter(func(id: String) -> bool: return id.begins_with("arg_"))
+				if cases.is_empty():
+					return
+				sim.choose(key, str(cases[rng.randi_range(0, cases.size() - 1)]))
+			"strike":
+				sim.haggle_strike(key, rng.randi_range(0, Bargain.BAR))
+			_:
+				return
+
+
+## Back to a debrief's first questions, from wherever it is.
+func _to_hub(sim: Simulation, key: String) -> void:
+	for back: String in ["back_job", "back_party", "back_loot"]:
+		if _choice_ids(sim, key).has(back):
+			sim.choose(key, back)
+
+
+func _choice_ids(sim: Simulation, key: String) -> Array:
+	var view := sim.conversation_view(key)
+	if view.is_empty() or view["ended"]:
+		return []
+	return (view["choices"] as Array).map(func(choice: Dictionary) -> String: return str(choice["id"]))
+
+
 ## Signs a bill: buys a thing or two the desk can afford and sells a thing or two.
 func _trade(sim: Simulation, trader: Dictionary) -> void:
 	var budget := int(sim.view()["desk_budget"])
@@ -249,8 +356,20 @@ func _trade(sim: Simulation, trader: Dictionary) -> void:
 		if rng.randf() < 0.3 and int(good["price"]) <= budget:
 			buys.append(int(good["uid"]))
 			budget -= int(good["price"])
-	if not buys.is_empty() or not sells.is_empty():
-		sim.trade(str(trader["id"]), buys, sells)
+	if buys.is_empty() and sells.is_empty():
+		return
+	# Now and then, haggle over the bill first.
+	if rng.randf() < 0.4 and sim.set_bill(str(trader["id"]), buys, sells)["ok"]:
+		var key := Simulation.trade_key(str(trader["id"]))
+		if _choice_ids(sim, key).has("talk_price"):
+			sim.choose(key, "talk_price")
+			_bargain(sim, key)
+			var offered := _choice_ids(sim, key)
+			if offered.has("accept_price") and rng.randf() < 0.7:
+				sim.choose(key, "accept_price")
+			elif offered.has("decline_price"):
+				sim.choose(key, "decline_price")
+	sim.trade(str(trader["id"]), buys, sells)
 
 
 ## Sends a runner for news, or a small rescue, after a party in the tracking book.

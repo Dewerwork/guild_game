@@ -5,6 +5,7 @@
       "name": "Hilde Vorn",
       "trade": "monster butcher",
       "standing": 40,
+      "bargain": {"temper": 4, "limit_percent": 10, "shrink_percent": 0, "soft_on": ["bulk"], "hard_on": ["pressure"]},
       "buys": {"hides": 100, "reagents": 40},
       "sells": [
         {"item": "smoked_rations", "min_standing": 0},
@@ -22,6 +23,7 @@
       "name": "Mistress Hesper Dunn",
       "trade": "apothecary",
       "standing": 35,
+      "bargain": {"temper": 3, "limit_percent": 8, "shrink_percent": 10, "soft_on": ["halfway"], "hard_on": ["elsewhere"]},
       "buys": {"herbs": 100, "reagents": 60, "remedies": 70},
       "sells": [
         {"item": "healing_draught", "min_standing": 0},
@@ -40,6 +42,7 @@
       "name": "Magister Ambrose Quell",
       "trade": "hedge mage",
       "standing": 30,
+      "bargain": {"temper": 3, "limit_percent": 12, "shrink_percent": 20, "soft_on": ["elsewhere"], "hard_on": ["regular"]},
       "buys": {"reagents": 100, "relics": 50},
       "sells": [
         {"item": "dispelling_chalk", "min_standing": 0},
@@ -58,6 +61,7 @@
       "name": "Doran Kettle",
       "trade": "blacksmith",
       "standing": 40,
+      "bargain": {"temper": 5, "limit_percent": 10, "shrink_percent": 0, "soft_on": ["pressure"], "hard_on": ["elsewhere"]},
       "buys": {"salvage": 100, "arms": 60},
       "sells": [
         {"item": "heavy_shield", "min_standing": 0},
@@ -80,6 +84,7 @@
       "name": "Sabine Orrel",
       "trade": "enchanter",
       "standing": 30,
+      "bargain": {"temper": 4, "limit_percent": 12, "shrink_percent": 10, "soft_on": ["regular"], "hard_on": ["bulk"]},
       "buys": {"relics": 100, "reagents": 40},
       "sells": [
         {"item": "holy_water", "min_standing": 0},
