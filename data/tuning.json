@@ -16,7 +16,10 @@
     "send_search": 1,
     "assess": 1,
     "treat": 1,
-    "sign_fit": 1
+    "sign_fit": 1,
+    "order_exam": 1,
+    "nominate": 1,
+    "petition": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -366,5 +369,97 @@
     "loyalty_weight_percent": 50,
     "discipline_weight_percent": 25,
     "follow_min": 10
+  },
+  "exams": {
+    "base": 50,
+    "per_rank_gap": 15,
+    "per_skill_point": 5,
+    "per_attribute_step": 2,
+    "nerves": 10,
+    "chance_min": 5,
+    "chance_max": 95,
+    "extra_rounds": 2,
+    "shoulder_lock_percent": 25,
+    "shoulder_lock_rise": 25,
+    "wait_days": 28,
+    "cost": {
+      "F": 5,
+      "E": 10,
+      "D": 20,
+      "C": 40,
+      "B": 80,
+      "A": 150,
+      "S": 300
+    },
+    "harm_guild": [
+      [
+        5,
+        0,
+        0
+      ],
+      [
+        25,
+        5,
+        0
+      ],
+      [
+        40,
+        20,
+        0
+      ],
+      [
+        50,
+        35,
+        3
+      ]
+    ],
+    "harm_away": [
+      [
+        15,
+        3,
+        0
+      ],
+      [
+        35,
+        12,
+        0
+      ],
+      [
+        45,
+        30,
+        4
+      ],
+      [
+        40,
+        45,
+        15
+      ]
+    ],
+    "ask_ambition_at": 65,
+    "ask_percent": 50,
+    "clerk_authority": [
+      "F",
+      "E",
+      "D"
+    ],
+    "s_petition_quests": 3
+  },
+  "clerk": {
+    "start_rank": 0
+  },
+  "examiner": {
+    "months_between": 3,
+    "visit_days": 5,
+    "notice_days": 28,
+    "seats_per_day": 3,
+    "seniority": {
+      "per_quest": 3,
+      "per_week": 1,
+      "per_year_before": 4
+    }
+  },
+  "desks": {
+    "nominees_min": 1,
+    "nominees_max": 4
   }
 }

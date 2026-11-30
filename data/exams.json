@@ -1,0 +1,191 @@
+{
+  "exams": [
+    {
+      "id": "exam_f",
+      "rank": "F",
+      "name": "The Mark",
+      "venue": "guild",
+      "room": "testing",
+      "days": 0,
+      "moves": ["hold", "push", "call"],
+      "text": "Make your mark, run the pack laps, and answer five questions.",
+      "parts": [
+        {
+          "id": "mark",
+          "name": "The Mark",
+          "tags": ["wilderness"],
+          "rounds": [
+            {"label": "Sign or make your mark", "attributes": ["intelligence"], "skill": "lore", "harm": false},
+            {"label": "The pack laps", "attributes": ["strength"], "skill": "athletics"},
+            {"label": "The last lap", "attributes": ["constitution"], "skill": "athletics"},
+            {"label": "Five questions", "attributes": ["intelligence", "wisdom"], "skill": "lore", "harm": false}
+          ],
+          "extra": {"label": "One more question", "attributes": ["wisdom"], "skill": "lore", "harm": false}
+        }
+      ]
+    },
+    {
+      "id": "exam_e",
+      "rank": "E",
+      "name": "The Cellar",
+      "venue": "guild",
+      "room": "testing",
+      "days": 0,
+      "moves": ["hold", "push", "call"],
+      "text": "Down into the guild's old cellar: find the way, mind the wire, keep your nerve, and deal with what lives there.",
+      "parts": [
+        {
+          "id": "cellar",
+          "name": "The Cellar",
+          "tags": ["traps", "beasts"],
+          "rounds": [
+            {"label": "Find the way down", "attributes": ["wisdom"], "skill": "perception"},
+            {"label": "The tripwire", "attributes": ["dexterity"], "skill": "traps"},
+            {"label": "Hold your nerve in the dark", "attributes": ["wisdom"], "temperament": "courage", "harm": false},
+            {"label": "What lives in the cellar", "attributes": ["strength", "dexterity"], "skill": "beasts"}
+          ],
+          "extra": {"label": "Another passage", "attributes": ["dexterity", "wisdom"], "skill": "traps"}
+        }
+      ]
+    },
+    {
+      "id": "exam_d",
+      "rank": "D",
+      "name": "The Bout and the Brief",
+      "venue": "guild",
+      "room": "yard",
+      "days": 0,
+      "moves": ["hold", "push", "call"],
+      "text": "A bout against the Yardmaster, then a brief to plan and defend. Both halves must pass.",
+      "parts": [
+        {
+          "id": "bout",
+          "name": "The Bout",
+          "tags": ["heavy_combat"],
+          "opponent": "jory_brask",
+          "rounds": [
+            {"label": "First exchange", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
+            {"label": "Pressed hard", "attributes": ["constitution"], "skill": "heavy_combat"},
+            {"label": "Third exchange", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
+            {"label": "The long round", "attributes": ["constitution"], "skill": "heavy_combat"}
+          ],
+          "extra": {"label": "Another round", "attributes": ["strength", "dexterity", "constitution"], "skill": "heavy_combat"}
+        },
+        {
+          "id": "brief",
+          "name": "The Brief",
+          "tags": [],
+          "rounds": [
+            {"label": "Plan the job", "attributes": ["intelligence"], "skill": "lore", "talents": ["the_plan", "old_campaigner", "archivist"], "harm": false},
+            {"label": "Defend the plan", "attributes": ["wisdom"], "skill": "perception", "harm": false}
+          ],
+          "extra": {"label": "One more question", "attributes": ["intelligence", "wisdom"], "skill": "lore", "harm": false}
+        }
+      ]
+    },
+    {
+      "id": "exam_c",
+      "rank": "C",
+      "name": "The Quarry",
+      "venue": "away",
+      "room": "away",
+      "days": 2,
+      "moves": ["hold", "call"],
+      "text": "Two days at the old quarry: the climb, the cut, the rockfall, the night camp, and what comes up out of the old workings.",
+      "parts": [
+        {
+          "id": "quarry",
+          "name": "The Quarry",
+          "tags": ["wilderness", "traps", "beasts"],
+          "rounds": [
+            {"label": "The climb", "attributes": ["strength"], "skill": "athletics"},
+            {"label": "The cut", "attributes": ["dexterity"], "skill": "traps"},
+            {"label": "The rockfall", "attributes": ["wisdom"], "skill": "perception"},
+            {"label": "The night camp", "attributes": ["constitution"], "skill": "survival"},
+            {"label": "Out of the old workings", "attributes": ["strength", "dexterity"], "skill": "beasts"}
+          ],
+          "extra": {"label": "Another pitch", "attributes": ["strength", "constitution"], "skill": "athletics"}
+        }
+      ]
+    },
+    {
+      "id": "exam_b",
+      "rank": "B",
+      "name": "The Board",
+      "venue": "away",
+      "room": "away",
+      "days": 1,
+      "moves": ["hold", "call"],
+      "text": "A day before the Chapter's board, with Thava Sorn in the chair: plans, judgements, and what they would do when it goes wrong.",
+      "parts": [
+        {
+          "id": "board",
+          "name": "The Board",
+          "tags": [],
+          "rounds": [
+            {"label": "The job as written", "attributes": ["intelligence"], "skill": "lore", "harm": false},
+            {"label": "What the slip leaves out", "attributes": ["wisdom"], "skill": "perception", "harm": false},
+            {"label": "The client who lies", "attributes": ["charisma", "wisdom"], "skill": "persuasion", "harm": false},
+            {"label": "The plan", "attributes": ["intelligence"], "skill": "lore", "talents": ["the_plan", "old_campaigner", "archivist"], "harm": false},
+            {"label": "When it goes wrong", "attributes": ["wisdom"], "temperament": "courage", "harm": false}
+          ],
+          "extra": {"label": "Another question from the chair", "attributes": ["wisdom"], "skill": "lore", "harm": false}
+        }
+      ]
+    },
+    {
+      "id": "exam_a",
+      "rank": "A",
+      "name": "The Proving Ground",
+      "venue": "away",
+      "room": "away",
+      "days": 2,
+      "moves": ["hold", "call"],
+      "text": "The old proving ground, with Thava Sorn as the opponent. She fights to the result, not to a mark.",
+      "parts": [
+        {
+          "id": "proving",
+          "name": "The Proving Ground",
+          "tags": ["heavy_combat"],
+          "opponent": "thava_sorn",
+          "rounds": [
+            {"label": "She comes in hard", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
+            {"label": "No ground given", "attributes": ["constitution"], "skill": "heavy_combat"},
+            {"label": "The feint", "attributes": ["dexterity", "wisdom"], "skill": "heavy_combat"},
+            {"label": "Still standing", "attributes": ["constitution"], "temperament": "courage"},
+            {"label": "The breath of a wyvern-killer", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
+            {"label": "To the result", "attributes": ["strength", "constitution"], "skill": "heavy_combat"}
+          ],
+          "extra": {"label": "Again", "attributes": ["strength", "dexterity", "constitution"], "skill": "heavy_combat"}
+        }
+      ]
+    },
+    {
+      "id": "exam_s",
+      "rank": "S",
+      "name": "The Second Proving",
+      "venue": "away",
+      "room": "away",
+      "days": 2,
+      "moves": ["hold", "call"],
+      "text": "The proving ground again, with Thava Sorn and a second from the Chapter. The only exam that day.",
+      "parts": [
+        {
+          "id": "second_proving",
+          "name": "The Second Proving",
+          "tags": ["heavy_combat", "flying"],
+          "opponent": "thava_sorn",
+          "rounds": [
+            {"label": "Two blades at once", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
+            {"label": "No ground given", "attributes": ["constitution"], "skill": "heavy_combat"},
+            {"label": "The second's trick", "attributes": ["wisdom", "dexterity"], "skill": "heavy_combat"},
+            {"label": "Still standing", "attributes": ["constitution"], "temperament": "courage"},
+            {"label": "From above", "attributes": ["dexterity"], "skill": "flying"},
+            {"label": "To the result", "attributes": ["strength", "constitution"], "skill": "heavy_combat"}
+          ],
+          "extra": {"label": "Again", "attributes": ["strength", "dexterity", "constitution"], "skill": "heavy_combat"}
+        }
+      ]
+    }
+  ]
+}

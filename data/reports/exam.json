@@ -1,0 +1,53 @@
+{
+  "clerk": {
+    "title": "{exam}: {name}",
+    "opening": "Examined at the front desk.",
+    "rounds": "Won {won} of {rounds} rounds.",
+    "part": "{part}: won {won} of {rounds}.",
+    "clear_pass": "A clear pass. Certified {rank}.",
+    "pass": "A pass. Certified {rank}.",
+    "narrow_pass": "A narrow pass. Certified {rank}.",
+    "fail": "A fail. They may sit it again from day {wait}.",
+    "clear_fail": "A clear fail. They may sit it again from day {wait}.",
+    "reexam_fail": "A fail at a re-examination. The certified rank drops to {rank}.",
+    "called": "Called before the end by {by}. Nothing certified; they may sit it again from day {wait}.",
+    "hurt": "Hurt during it: {harm}. Sent to the infirmary.",
+    "died": "{name} died during the exam.",
+    "reason": "{reason}",
+    "signature": "Signed at the front desk."
+  },
+  "hugh_tallis": {
+    "title": "{exam}: {name}",
+    "opening": "@report",
+    "rounds": "Won {won} of {rounds} rounds.",
+    "part": "{part}: won {won} of {rounds}.",
+    "clear_pass": "A clear pass. Certified {rank}.",
+    "pass": "A pass. Certified {rank}.",
+    "narrow_pass": "A narrow pass. Certified {rank}.",
+    "fail": "A fail. Eligible to sit again from day {wait}.",
+    "clear_fail": "A clear fail. Eligible to sit again from day {wait}.",
+    "reexam_fail": "A fail at re-examination. The certified rank is lowered to {rank}.",
+    "called": "Stopped by {by} before the end. Nothing certified. Eligible to sit again from day {wait}.",
+    "hurt": "Injured during the exam: {harm}. Sent to Sister Thole.",
+    "died": "{name} died during the exam.",
+    "reason": "Opinion: {reason}",
+    "signature": "@signature"
+  },
+  "thava_sorn": {
+    "title": "{exam}: {name}",
+    "opening": "@report",
+    "rounds": "Won {won} of {rounds} rounds.",
+    "part": "{part}: won {won} of {rounds}.",
+    "clear_pass": "Pass. Clearly. Certified {rank}. Don't make me regret it.",
+    "pass": "Pass. Certified {rank}. Don't make me regret it.",
+    "narrow_pass": "Pass, narrowly. Certified {rank}. Don't make me regret it.",
+    "fail": "Fail. Come back when the answer's different: day {wait} at the soonest.",
+    "clear_fail": "Fail, clearly. Come back when the answer's different: day {wait} at the soonest.",
+    "reexam_fail": "Fail at the rank they hold. Lowered to {rank}.",
+    "called": "Stopped by {by}. Nothing certified. Day {wait} at the soonest.",
+    "hurt": "Hurt on the ground: {harm}.",
+    "died": "{name} died on the ground. The name goes on my list. Not yours.",
+    "reason": "{reason}",
+    "signature": "@signature"
+  }
+}

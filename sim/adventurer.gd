@@ -68,6 +68,8 @@ var first_certified_rank: int = 0
 ## The day and signer of their certification, or 0 and "".
 var certified_day: int = 0
 var certified_by: String = ""
+## Who signed it: "clerk", a staff id, or "" for the starting roster.
+var certified_signer: String = ""
 ## Every exam they have sat: {"run", "day", "rank", "margin", "band", "signed_by", "reexam", "called"}.
 var exams: Array[Dictionary] = []
 ## Rank letter -> the first day they may sit that exam again.
@@ -553,6 +555,7 @@ func snapshot() -> Dictionary:
 		"first_certified_rank": first_certified_rank,
 		"certified_day": certified_day,
 		"certified_by": certified_by,
+		"certified_signer": certified_signer,
 		"exams": exams.duplicate(true),
 		"exam_wait": exam_wait.duplicate(),
 		"busy_until": busy_until,

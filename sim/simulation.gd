@@ -30,6 +30,7 @@ const ACTIONS: Array[String] = [
 	"see_applicant", "set_sign_up", "sign_up", "turn_away_applicant", "set_file",
 	"buy_loot", "trade", "send_trader_away", "send_search",
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
+	"order_exam", "test_move",
 ]
 
 var data: GameData
@@ -94,6 +95,13 @@ var inquiry_record: Array[Dictionary] = []
 var hidden_at_debrief: int = 0
 var deaths_in_town: int = 0
 var bed_nights: int = 0
+## Every exam booked, in order. See TestRun.
+var runs: Array[TestRun] = []
+## The clerk's own rank, which sets what they may sign (D8). No promotions yet.
+var clerk_rank: int = 0
+## Adventurer id -> the rank of the exam they came to the desk asking to sit.
+var request_exams: Dictionary = {}
+var _next_run_id: int = 1
 
 var _next_party_id: int = 1
 var _carried_log: Array[String] = []
@@ -124,6 +132,7 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	for record: Dictionary in data.staff_defs:
 		var member := Staff.from_def(record)
 		staff[member.id] = member
+	clerk_rank = tuning.get_int("clerk.start_rank")
 	_run_morning()
 
 
@@ -761,7 +770,9 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_sign_up((ctx as SignUp).applicant)
 	elif ctx is WorkRequest:
 		var granted := _settle_request((ctx as WorkRequest).adventurer)
-		if not granted.is_empty():
+		if granted.begins_with("exam:"):
+			extra["exam_run"] = int(granted.trim_prefix("exam:"))
+		elif not granted.is_empty():
 			extra["dispatch_quest"] = granted
 	elif ctx is AdventurerChat:
 		_settle_chat((ctx as AdventurerChat).adventurer)
@@ -982,6 +993,7 @@ func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
+	_play_out_runs()
 	_count_complaints()
 	_ignore_requests()
 	_traders_pack_up()
@@ -1290,7 +1302,10 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	out["rank_line"] = rank_line(adventurer)
 	var exams: Array[Dictionary] = []
 	for exam: Dictionary in adventurer.exams:
-		exams.append(exam.duplicate())
+		var row := exam.duplicate()
+		# The band shows; the margin behind it does not.
+		row.erase("margin")
+		exams.append(row)
 	out["exams"] = exams
 	return out
 
@@ -1713,7 +1728,8 @@ func debug_view() -> Dictionary:
 		staff_rows.append(row)
 	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
 		"traders": trader_rows, "staff": staff_rows, "beds": beds.duplicate(), "inquiry_record": inquiry_record.duplicate(true),
-		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "bed_nights": bed_nights}
+		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "bed_nights": bed_nights,
+		"runs": _run_snapshots()}
 
 
 ## Every condition, known or not, for F3 and tests.
@@ -1795,7 +1811,17 @@ func snapshot() -> Dictionary:
 		"hidden_at_debrief": hidden_at_debrief,
 		"deaths_in_town": deaths_in_town,
 		"bed_nights": bed_nights,
+		"runs": _run_snapshots(),
+		"clerk_rank": clerk_rank,
+		"request_exams": request_exams.duplicate(),
 	}
+
+
+func _run_snapshots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for run: TestRun in runs:
+		out.append(run.snapshot())
+	return out
 
 
 func _staff_snapshots() -> Array[Dictionary]:
@@ -1817,6 +1843,9 @@ func _trader_snapshots() -> Array[Dictionary]:
 
 func _run_morning() -> void:
 	_update_resting()
+	for adventurer: Adventurer in adventurers:
+		if adventurer.busy_until > 0 and adventurer.busy_until <= calendar.day:
+			adventurer.busy_until = 0
 	_arrive_parties()
 	_heal_injuries()
 	_settle_spirits()
@@ -2104,20 +2133,48 @@ func _receive_requests() -> void:
 		var chance := base + floori(float(adventurer.temperament("ambition", tuning) - 50) / 2.0)
 		if picker.randi_range(1, 100) > chance:
 			continue
+		# The ambitious, with the coin for it, may ask to sit their next exam instead.
+		var exam := _exam_to_ask_for(adventurer)
+		if not exam.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("exams.ask_percent"):
+			_open_request(adventurer, exam)
+			continue
 		_open_request(adventurer)
 
 
 ## Puts someone at the desk asking for work, with the quest they would like.
-func _open_request(adventurer: Adventurer) -> void:
+func _open_request(adventurer: Adventurer, exam: String = "") -> void:
 	adventurer.last_request_day = calendar.day
 	adventurer.request_answer = ""
 	var key := request_key(adventurer.id)
-	request_quests[adventurer.id] = _wanted_quest(adventurer)
+	request_quests[adventurer.id] = "" if not exam.is_empty() else _wanted_quest(adventurer)
+	if exam.is_empty():
+		request_exams.erase(adventurer.id)
+	else:
+		request_exams[adventurer.id] = exam
 	var asking := Conversation.new(data.dialogs["work_request"], key, "%d|%s#%d" % [rng_seed, key, calendar.day])
 	conversations[key] = asking
 	requests.append(adventurer.id)
 	asking.start(_context_for(key))
-	_log("%s came to the desk asking for work." % adventurer.name)
+	if exam.is_empty():
+		_log("%s came to the desk asking for work." % adventurer.name)
+	else:
+		_log("%s came to the desk asking to sit the %s exam." % [adventurer.name, exam])
+
+
+## The exam someone ambitious would ask to sit now, or "": the rank on file
+## to have it certified, or the next rank once it is. Only exams in the guild,
+## and only if they can pay for it themselves.
+func _exam_to_ask_for(adventurer: Adventurer) -> String:
+	if tuning.get_int("exams.ask_percent") <= 0 \
+			or adventurer.temperament("ambition", tuning) < tuning.get_int("exams.ask_ambition_at"):
+		return ""
+	var rank := adventurer.rank_on_file + (1 if adventurer.is_examined() else 0)
+	if rank < 1 or rank > data.ranks.size():
+		return ""
+	var letter := data.rank_letter(rank)
+	if not _exam_problem(adventurer, letter).is_empty():
+		return ""
+	return letter if adventurer.coin >= tuning.get_int("exams.cost.%s" % letter) else ""
 
 
 ## The quest on the board they would ask for, or "". The ambitious want the
@@ -2155,6 +2212,10 @@ func _settle_request(adventurer: Adventurer) -> String:
 	match answer:
 		"granted":
 			_react(adventurer, "request_granted")
+			var exam := str(request_exams.get(adventurer.id, ""))
+			if not exam.is_empty():
+				request_exams.erase(adventurer.id)
+				return _grant_exam(adventurer, exam)
 			var quest_id := str(request_quests.get(adventurer.id, ""))
 			_log("Told %s they could go on \"%s\"." % [adventurer.name, (quests[quest_id] as Quest).title])
 			return quest_id
@@ -2162,6 +2223,19 @@ func _settle_request(adventurer: Adventurer) -> String:
 			_react(adventurer, answer)
 			_log("Turned down %s's request for work%s." % [adventurer.name, ", with a reason" if answer == "refused_with_reason" else ""])
 	return ""
+
+
+## Books the exam someone asked to sit, at their own cost (EXM-7). Returns
+## "exam:<run id>", or "" if it can no longer be booked.
+func _grant_exam(adventurer: Adventurer, exam: String) -> String:
+	var cost := tuning.get_int("exams.cost.%s" % exam)
+	if not _exam_problem(adventurer, exam).is_empty() or adventurer.coin < cost:
+		_log("%s could not sit the %s exam after all." % [adventurer.name, exam])
+		return ""
+	adventurer.coin -= cost
+	var run := _book_exam(adventurer, exam, "self", adventurer.id)
+	_log("Told %s they could sit the %s exam, at their own cost." % [adventurer.name, exam])
+	return "exam:%d" % run.id
 
 
 ## At the end of the day, anyone still waiting for an answer takes the silence
@@ -2172,7 +2246,9 @@ func _ignore_requests() -> void:
 		(conversations[request_key(adventurer_id)] as Conversation).finish("ignored")
 		requests.erase(adventurer_id)
 		_react(adventurer, "refused_no_reason")
-		_carried_log.append("%s waited all day for an answer about work, and went home without one." % adventurer.name)
+		var asked := "about the %s exam" % request_exams[adventurer_id] if request_exams.has(adventurer_id) else "about work"
+		request_exams.erase(adventurer_id)
+		_carried_log.append("%s waited all day for an answer %s, and went home without one." % [adventurer.name, asked])
 
 
 ## Why someone will not go on this quest, in their own words, or "" if they
@@ -2588,7 +2664,7 @@ func _request_context(asking: Adventurer, conversation: Conversation) -> WorkReq
 	var quest_id := str(request_quests.get(asking.id, ""))
 	if board.has(quest_id):
 		wanted = quests[quest_id]
-	return WorkRequest.new(data, asking, conversation, wanted)
+	return WorkRequest.new(data, asking, conversation, wanted, str(request_exams.get(asking.id, "")))
 
 
 func _sign_up_context(applicant: Adventurer, key: String) -> SignUp:
@@ -2620,6 +2696,7 @@ func _react(adventurer: Adventurer, event: String, options: Dictionary = {}) -> 
 	var all := {
 		"empathy": adventurer.temperament("empathy", tuning),
 		"empathy_norm": tuning.get_int("temperament.empathy_norm"),
+		"ambition": adventurer.temperament("ambition", tuning),
 	}
 	all.merge(options, true)
 	Reactions.fire(adventurer, event, data.default_reactions, all)
@@ -3124,24 +3201,10 @@ func _conditions_from_fate(adventurer: Adventurer, fate: String, quest: Quest, p
 	var badly := fate == Outcome.FATE_BADLY_HURT
 	if fate == Outcome.FATE_HURT or badly:
 		if not named:
-			var general := adventurer.injure(Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT,
-				tuning, source, calendar.day)
-			if not general.is_empty():
-				gained.append(general)
-			return gained
+			return _harm_conditions(adventurer, fate, [], source, null)
 		var picker := RandomNumberGenerator.new()
 		picker.seed = ("%d|conditions:%d:%s" % [rng_seed, party.id, adventurer.id]).hash()
-		var tags: Array = quest.visible_tags + quest.hidden_hazards
-		var def := Conditions.pick_for_fate(fate, tags, data, picker, ["wound", "sickness", "magical"])
-		if def.is_empty():
-			def = data.condition_def(fate)
-		gained.append(adventurer.add_condition(def, Conditions.place_for(def, picker), calendar.day, source))
-		if badly and picker.randi_range(1, 100) <= tuning.get_int("conditions.loss_percent"):
-			var loss := Conditions.pick_for_fate(fate, tags, data, picker, ["loss"])
-			if not loss.is_empty():
-				gained.append(adventurer.add_condition(loss, Conditions.place_for(loss, picker), calendar.day, source))
-		if tags.has("undead") and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_cold_percent"):
-			gained.append(adventurer.add_condition(data.condition_def("grave_cold"), "body", calendar.day, source))
+		gained = _harm_conditions(adventurer, fate, quest.visible_tags + quest.hidden_hazards, source, picker)
 	if named and adventurer.fatigue >= 100 and not data.condition_def("exhaustion").is_empty():
 		gained.append(adventurer.add_condition(data.condition_def("exhaustion"), "body", calendar.day, source))
 	for cond: Dictionary in gained:
@@ -3187,6 +3250,33 @@ func _minds_after(party: Party) -> void:
 		var cond := adventurer.add_condition(def, "mind", calendar.day, "quest:%d" % party.id)
 		cond["hidden"] = adventurer.masks_morale
 		cond["known"] = false
+
+
+## The conditions a hurt or badly hurt fate brings, by the tags of the work:
+## named ones drawn on `picker`, a loss now and then on a bad hurt, and
+## grave-cold on undead work. With conditions.named at 0 (or no picker), the
+## general Hurt or Badly hurt. Nothing here decides whether they hide it.
+func _harm_conditions(adventurer: Adventurer, fate: String, tags: Array, source: String,
+		picker: RandomNumberGenerator) -> Array[Dictionary]:
+	var gained: Array[Dictionary] = []
+	var badly := fate == Outcome.FATE_BADLY_HURT
+	if picker == null or tuning.get_int("conditions.named") == 0:
+		var general := adventurer.injure(Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT,
+			tuning, source, calendar.day)
+		if not general.is_empty():
+			gained.append(general)
+		return gained
+	var def := Conditions.pick_for_fate(fate, tags, data, picker, ["wound", "sickness", "magical"])
+	if def.is_empty():
+		def = data.condition_def(fate)
+	gained.append(adventurer.add_condition(def, Conditions.place_for(def, picker), calendar.day, source))
+	if badly and picker.randi_range(1, 100) <= tuning.get_int("conditions.loss_percent"):
+		var loss := Conditions.pick_for_fate(fate, tags, data, picker, ["loss"])
+		if not loss.is_empty():
+			gained.append(adventurer.add_condition(loss, Conditions.place_for(loss, picker), calendar.day, source))
+	if tags.has("undead") and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_cold_percent"):
+		gained.append(adventurer.add_condition(data.condition_def("grave_cold"), "body", calendar.day, source))
+	return gained
 
 
 ## How likely each member is to be the one hurt when a tier hurts one: more
@@ -3604,6 +3694,10 @@ func _payer_for(adventurer: Adventurer, cond: Dictionary) -> String:
 	var source := str(cond["source"])
 	if source.begins_with("quest:"):
 		return "desk"
+	if source.begins_with("exam:"):
+		var run := find_run(int(source.trim_prefix("exam:")))
+		if run != null:
+			return run.paid_by
 	return adventurer.id
 
 
@@ -3901,3 +3995,591 @@ func _note_above_file(party: Party, quest: Quest, members: Array[Adventurer]) ->
 		"refs": {"party": party.id, "quest": quest.id},
 	})
 
+
+
+# --- Exams ---------------------------------------------------------------------
+
+
+func find_run(run_id: int) -> TestRun:
+	for run: TestRun in runs:
+		if run.id == run_id:
+			return run
+	return null
+
+
+func _staff(staff_id: String) -> Staff:
+	return staff.get(staff_id)
+
+
+## Books an exam for someone today. Stamped; the desk pays (EXM-7). The clerk
+## runs and signs it if their rank allows (EXM-15); otherwise Hugh Tallis runs
+## and signs it (EXM-16). An applicant at the desk may sit The Mark, the F
+## exam, before signing (D5). Exams above D are given by the visiting
+## examiner. Returns the run's view; the exam is then played with test_move.
+func order_exam(adventurer_id: String, rank_letter: String) -> Dictionary:
+	_record("order_exam", [adventurer_id, rank_letter])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or (not applicants.has(adventurer_id) and not adventurer.is_in_town()):
+		return _refuse("Only someone in town, or an applicant at the desk, can sit an exam.")
+	var problem := _exam_problem(adventurer, rank_letter)
+	if not problem.is_empty():
+		return _refuse(problem)
+	var cost := tuning.get_int("exams.cost.%s" % rank_letter)
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover the %s exam." % rank_letter)
+	if not _stamp("order_exam"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	if not adventurer.is_examined() and _staff("hugh_tallis") != null and not applicants.has(adventurer_id):
+		_staff("hugh_tallis").move("exam_before_rating")
+	var run := _book_exam(adventurer, rank_letter, "clerk", "desk")
+	return _done({"run": run_view(run)})
+
+
+## A move in an exam held in the guild (PLY-2, PLY-3). Free.
+##   "hold": carry on as set. The next round, or at the end of a part, on to
+##           the next part (or the result). Watching an exam someone else
+##           runs, "hold" lets them decide whether to ask for another round.
+##   "push": at the end of a part, one more round of it (D24). Only in an
+##           exam the clerk runs.
+##   "call": stop it now (DNG-3). The clerk may call any exam in the guild.
+func test_move(run_id: int, move: String, arg: String = "") -> Dictionary:
+	_record("test_move", [run_id, move, arg])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var run := find_run(run_id)
+	if run == null or run.venue != "guild" or not run.is_open():
+		return _refuse("That exam is not running.")
+	var def := data.exam_def(run.def_id)
+	if not (def.get("moves", []) as Array).has(move):
+		return _refuse("That is not a move in this exam.")
+	match move:
+		"call":
+			_call_run(run, "clerk")
+		"push":
+			if not run.clerk_may_play:
+				return _refuse("%s is running this exam. You may watch, or call it." % _signer_name(run.proctor))
+			if not _at_part_end(run):
+				return _refuse("Push at the end of a part, for one more round.")
+			if run.extra_used >= tuning.get_int("exams.extra_rounds"):
+				return _refuse("No more rounds may be added.")
+			_push(run, "clerk")
+		"hold":
+			_step(run, run.clerk_may_play)
+	var out := {"run": run_view(run)}
+	if not run.is_open():
+		out["report"] = run.report.duplicate(true)
+	return _done(out)
+
+
+## Why they cannot sit this exam now, or "".
+func _exam_problem(adventurer: Adventurer, rank_letter: String) -> String:
+	var def := data.exam_for_rank(rank_letter)
+	if def.is_empty():
+		return "There is no %s exam." % rank_letter
+	if str(def["venue"]) == "away":
+		return "The %s exam is given by the visiting examiner. Nominate them when she comes." % rank_letter
+	if applicants.has(adventurer.id):
+		if rank_letter != "F":
+			return "At the desk they can sit only The Mark, the F exam."
+		if not adventurer.exams.is_empty():
+			return "%s has already sat The Mark." % adventurer.name
+		return ""
+	if not adventurer.is_offered():
+		return "%s is not free to sit an exam today." % adventurer.name
+	var from := int(adventurer.exam_wait.get(rank_letter, 0))
+	if from > calendar.day:
+		return "%s may sit the %s exam again from day %d." % [adventurer.name, rank_letter, from]
+	return ""
+
+
+## Sets up a run of the exam for this rank, and makes them busy until the
+## morning after it (D22).
+func _book_exam(adventurer: Adventurer, rank_letter: String, ordered_by: String, paid_by: String) -> TestRun:
+	var def := data.exam_for_rank(rank_letter)
+	var run := TestRun.new()
+	run.id = _next_run_id
+	_next_run_id += 1
+	run.def_id = str(def["id"])
+	run.rank = data.rank_value(rank_letter)
+	run.venue = str(def["venue"])
+	run.day_booked = calendar.day
+	run.candidates.append(adventurer.id)
+	run.ordered_by = ordered_by
+	run.paid_by = paid_by
+	if run.venue == "away":
+		run.proctor = "thava_sorn"
+	elif run.rank <= data.rank_value(_clerk_authority()):
+		run.proctor = "clerk"
+		run.clerk_may_play = true
+	else:
+		run.proctor = "hugh_tallis"
+	run.signer = run.proctor
+	for i: int in range((def["parts"] as Array).size()):
+		run.set_won.append(0)
+		run.extra_won.append(0)
+		run.extra_played.append(0)
+	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
+	runs.append(run)
+	if run.venue == "guild" and not applicants.has(adventurer.id):
+		adventurer.busy_until = calendar.day + 1 + int(def.get("days", 0))
+	_log("Booked %s for %s, the %s exam, run by %s." % [adventurer.name, def["name"], rank_letter,
+		"you" if run.proctor == "clerk" else _signer_name(run.proctor)])
+	return run
+
+
+## The highest rank the clerk may sign at their rank (D8).
+func _clerk_authority() -> String:
+	var authority: Array = tuning.value("exams.clerk_authority")
+	return str(authority[clampi(clerk_rank, 0, authority.size() - 1)])
+
+
+## How someone signs: "you" for the clerk, else their record's signs_as.
+func _signer_name(signer: String) -> String:
+	if signer == "clerk":
+		return "you"
+	var member := _staff(signer)
+	return str(member.def.get("signs_as", member.name)) if member != null else signer
+
+
+func _exam_parts(run: TestRun) -> Array:
+	return data.exam_def(run.def_id)["parts"]
+
+
+## True at the end of the current part's set rounds: where a push may add one.
+func _at_part_end(run: TestRun) -> bool:
+	return run.in_part >= ((_exam_parts(run)[run.part] as Dictionary)["rounds"] as Array).size()
+
+
+## The margin of a part so far: set rounds won less those needed, plus extra
+## rounds won.
+func _part_margin(run: TestRun, part_index: int) -> int:
+	var set_rounds := ((_exam_parts(run)[part_index] as Dictionary)["rounds"] as Array).size()
+	return run.set_won[part_index] - Exams.needed(set_rounds) + run.extra_won[part_index]
+
+
+## Who decides for this part: its opponent if it has one (Jory in the bout),
+## else whoever runs the exam, or nobody when the clerk does.
+func _part_staff(run: TestRun, part_def: Dictionary) -> Staff:
+	var opponent := str(part_def.get("opponent", ""))
+	if not opponent.is_empty():
+		return _staff(opponent)
+	return _staff(run.proctor) if run.proctor != "clerk" else null
+
+
+## One step of a run: the next set round, or at a part's end, a push if the
+## one deciding wants one, else on to the next part or the result.
+func _step(run: TestRun, clerk_decides: bool) -> void:
+	run.state = "running"
+	var part_def: Dictionary = _exam_parts(run)[run.part]
+	if not _at_part_end(run):
+		_play_round(run, false)
+		return
+	if not clerk_decides:
+		var decider := _part_staff(run, part_def)
+		var adventurer := find_adventurer(run.candidate())
+		if run.extra_used < tuning.get_int("exams.extra_rounds") \
+				and Bias.pushes(decider, adventurer, _part_margin(run, run.part), run.extra_played[run.part], tuning):
+			_push(run, decider.id)
+			return
+	if run.part < _exam_parts(run).size() - 1:
+		run.part += 1
+		run.in_part = 0
+		_play_round(run, false)
+	else:
+		_finish_run(run)
+
+
+## One more round of the part just ended (D24). The candidate has their say:
+## someone with little courage will not go on.
+func _push(run: TestRun, by: String) -> void:
+	run.state = "running"
+	var adventurer := find_adventurer(run.candidate())
+	var member := _staff(by)
+	if member != null:
+		run.log.append({"speaker": member.short_name, "line": member.line("push")})
+	else:
+		run.log.append({"speaker": "You", "line": "One more round."})
+	if adventurer.temperament("courage", tuning) < 40:
+		run.log.append({"speaker": adventurer.name, "line": "Not another round. I've nothing left."})
+		run.asked_to_stop = true
+		return
+	_play_round(run, true)
+
+
+## Plays one round, rolls for harm if it was lost, lets the candidate ask to
+## stop, and lets whoever decides for the part call it.
+func _play_round(run: TestRun, extra: bool) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var part_def: Dictionary = _exam_parts(run)[run.part]
+	var spec: Dictionary = part_def["extra"] if extra else (part_def["rounds"] as Array)[run.in_part]
+	var round_no := run.in_part + 1
+	var entry := {"part": str(part_def["name"]), "round": round_no, "label": str(spec["label"]), "extra": extra,
+		"won": false, "harm": "", "note": ""}
+	var won := false
+	var unpulled := false
+	# Jory cannot last past the fourth round: his shoulder may lock.
+	if str(part_def.get("opponent", "")) == "jory_brask" and round_no > 4:
+		var lock := tuning.get_int("exams.shoulder_lock_percent") + tuning.get_int("exams.shoulder_lock_rise") * (round_no - 5)
+		if run.rng.randi_range(1, 100) <= lock:
+			if run.rng.randi_range(1, 2) == 1:
+				won = true
+				entry["note"] = "The Yardmaster flags, favouring his right side, and gives up the round."
+			else:
+				unpulled = true
+				entry["note"] = "The Yardmaster's shoulder locks, and he cannot pull the blow."
+	var chance := Exams.round_chance(adventurer, run.rank, spec, data)
+	var roll := run.rng.randi_range(1, 100)
+	won = won or roll <= chance
+	entry["chance"] = chance
+	entry["roll"] = roll
+	entry["won"] = won
+	run.in_part += 1
+	if extra:
+		run.extra_used += 1
+		run.extra_played[run.part] += 1
+		if won:
+			run.extra_won[run.part] += 1
+	elif won:
+		run.set_won[run.part] += 1
+	var harm := 0
+	if not won and bool(spec.get("harm", true)):
+		harm = Exams.roll_harm(Exams.harm_row(run.rank, adventurer.true_rank, run.venue, tuning), run.rng)
+		if unpulled:
+			harm = mini(3, harm + 1)
+	run.log.append(entry)
+	if harm > 0:
+		entry["harm"] = Exams.HARM_WORDS[harm]
+		_exam_harm(run, adventurer, harm, part_def)
+	if harm >= 3:
+		_finish_run(run)
+		return
+	var lost := run.in_part - run.set_won[run.part] - run.extra_won[run.part]
+	if not won and not run.asked_to_stop and adventurer.temperament("courage", tuning) < 40 and lost >= 2:
+		run.asked_to_stop = true
+		run.log.append({"speaker": adventurer.name, "line": "Can we stop? Please. I'd like to stop."})
+	var caller := _part_staff(run, part_def)
+	if caller != null and Bias.calls(caller, adventurer, run.rank, run.worst_harm, not won, run.asked_to_stop, data):
+		_call_run(run, caller.id)
+
+
+## Harm from a lost round: conditions everyone saw, so known at once, drawn on
+## the run's own generator. Paid for by whoever paid for the exam (D29).
+func _exam_harm(run: TestRun, adventurer: Adventurer, harm: int, part_def: Dictionary) -> void:
+	run.worst_harm = maxi(run.worst_harm, harm)
+	if harm >= 3:
+		return
+	var fate := Outcome.FATE_HURT if harm == 1 else Outcome.FATE_BADLY_HURT
+	for cond: Dictionary in _harm_conditions(adventurer, fate, part_def.get("tags", []), "exam:%d" % run.id, run.rng):
+		_reveal(cond)
+		run.harm_uids.append(int(cond["uid"]))
+
+
+## Stops a run before the end (DNG-3). A candidate who wanted to go on takes
+## it hard. Jory minds the clerk calling a bout he would have let run.
+func _call_run(run: TestRun, by: String) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var part_def: Dictionary = _exam_parts(run)[run.part]
+	var member := _staff(by)
+	if member != null:
+		run.log.append({"speaker": member.short_name, "line": member.line("stop")})
+	else:
+		run.log.append({"speaker": "You", "line": "That's enough. We stop here."})
+	var wanted_more := not run.asked_to_stop and (adventurer.temperament("courage", tuning) >= 60
+		or adventurer.temperament("ambition", tuning) >= 60)
+	if wanted_more:
+		run.log.append({"speaker": adventurer.name, "line": "I can finish this!"})
+		_react(adventurer, "exam_called_against_wish")
+	var jory := _staff("jory_brask")
+	if by == "clerk" and str(part_def.get("opponent", "")) == "jory_brask" and jory != null:
+		var lost_now := false
+		for i: int in range(run.log.size() - 1, -1, -1):
+			if run.log[i].has("won"):
+				lost_now = not bool(run.log[i]["won"])
+				break
+		if not Bias.calls(jory, adventurer, run.rank, run.worst_harm, lost_now, run.asked_to_stop, data):
+			jory.move("called_bout_he_would_not")
+			jory.add_count("bouts_called_by_clerk")
+			run.log.append({"speaker": jory.short_name, "line": jory.line("overruled")})
+	run.called_by = by
+	run.state = "called"
+	_finish_run(run)
+
+
+## The result: each part's margin, the exam's (the lowest, D26), the signer's
+## bias steps with their reasons, and what follows from it.
+func _finish_run(run: TestRun) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var def := data.exam_def(run.def_id)
+	var parts := _exam_parts(run)
+	var letter := data.rank_letter(run.rank)
+	var reasons: Array[String] = []
+	var part_margins: Array[int] = []
+	var jory := _staff("jory_brask")
+	for i: int in range(parts.size()):
+		var margin := _part_margin(run, i)
+		if str((parts[i] as Dictionary).get("opponent", "")) == "jory_brask" and margin == -1 \
+				and Bias.has(jory, "generous_bout") and Bias.is_brave_fighter(adventurer, tuning) and run.state != "called":
+			margin = 0
+			reasons.append("The Yardmaster called a brave fighter's narrow fail in the bout a narrow pass.")
+		part_margins.append(margin)
+	var margin: int = part_margins.min() if not part_margins.is_empty() else 0
+	var signer := _staff(run.signer)
+	if Bias.has(signer, "claim_on_file") and margin == 0:
+		var against := adventurer.first_certified_rank if adventurer.first_certified_rank > 0 else adventurer.rank_on_file
+		if against > 0 and adventurer.claimed_rank > against:
+			margin = -1
+			reasons.append("Claimed %s at sign-up; %s %s. A narrow pass, made a narrow fail." % [
+				data.rank_letter(adventurer.claimed_rank),
+				"first certified" if adventurer.first_certified_rank > 0 else "on file at", data.rank_letter(against)])
+	if Bias.has(signer, "nerve") and adventurer.temperament("courage", tuning) >= Bias.NERVE_AT:
+		margin += 1
+		reasons.append("Nerve.")
+	if Bias.has(signer, "no_excuses") and bool(adventurer.sheet.get("explains", false)):
+		margin -= 1
+		reasons.append("Explained, when nobody asked.")
+	var died := run.worst_harm >= 3
+	var called := run.state == "called"
+	var reexam := adventurer.certified_rank > 0 and run.rank <= adventurer.certified_rank
+	var band := Exams.band(margin)
+	run.result = {"margin": margin, "band": band, "passed": Exams.passed(margin) and not called and not died,
+		"reexam": reexam, "reasons": reasons, "part_margins": part_margins, "called": called, "died": died}
+	if not called:
+		run.state = "done"
+	var wait_day := calendar.day + tuning.get_int("exams.wait_days")
+	if died:
+		_exam_death(run, adventurer, def)
+	elif called or not Exams.passed(margin):
+		adventurer.exam_wait[letter] = wait_day
+		if reexam and not called:
+			adventurer.certified_rank = maxi(1, adventurer.certified_rank - 1)
+			if adventurer.on_roster:
+				adventurer.rank_on_file = adventurer.certified_rank
+		if not called:
+			_react(adventurer, "exam_failed")
+			_log("%s failed the %s exam." % [adventurer.name, letter])
+		else:
+			_log("%s's %s exam was called before the end." % [adventurer.name, letter])
+	else:
+		adventurer.certified_rank = run.rank
+		if adventurer.first_certified_rank == 0:
+			adventurer.first_certified_rank = run.rank
+		adventurer.certified_day = calendar.day
+		adventurer.certified_by = _signer_name(run.signer)
+		adventurer.certified_signer = run.signer
+		if adventurer.on_roster:
+			adventurer.rank_on_file = run.rank
+		_react(adventurer, "exam_passed")
+		_log("%s passed the %s exam." % [adventurer.name, letter])
+	adventurer.exams.append({"run": run.id, "day": calendar.day, "rank": letter, "margin": margin, "band": band,
+		"signed_by": _signer_name(run.signer), "reexam": reexam, "called": called, "died": died})
+	_jory_after(run, adventurer, parts, part_margins)
+	run.report = _exam_report(run, adventurer, def, wait_day)
+	if adventurer.alive:
+		adventurer.reports.push_front(run.report)
+		if run.worst_harm > 0 and run.venue == "guild":
+			_exam_to_infirmary(adventurer)
+	if applicants.has(adventurer.id):
+		var key := sign_up_key(adventurer.id)
+		(conversations[key] as Conversation).interject("sat_mark", _sign_up_context(adventurer, key))
+
+
+## What the Yardmaster takes from a bout: a brave fighter let finish, or
+## someone who beat him.
+func _jory_after(run: TestRun, adventurer: Adventurer, parts: Array, part_margins: Array[int]) -> void:
+	var jory := _staff("jory_brask")
+	if jory == null:
+		return
+	for i: int in range(parts.size()):
+		if str((parts[i] as Dictionary).get("opponent", "")) != "jory_brask" or run.part < i:
+			continue
+		if run.worst_harm >= 3:
+			jory.move("death_in_yard")
+		elif run.state != "called" and Bias.is_brave_fighter(adventurer, tuning):
+			jory.move("let_brave_finish")
+		if part_margins[i] >= 2:
+			jory.move("beaten_in_bout")
+			jory.add_count("beaten")
+
+
+## A death in an exam (DNG-5): as any death in town. Two ranks or more above
+## them, on an exam the clerk ordered or approved, goes in the inquiry record.
+func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
+	var cause := {"name": "Injuries in %s" % def["name"], "place": "body", "known": true, "hidden": false, "aware": true}
+	_die_in_town(adventurer, cause)
+	if run.rank - adventurer.true_rank >= 2:
+		inquiry_record.append({
+			"day": calendar.day,
+			"kind": "exam_far_above",
+			"who": [adventurer.id],
+			"detail": "Died in %s, the %s exam, %d ranks above what they were." % [def["name"],
+				data.rank_letter(run.rank), run.rank - adventurer.true_rank],
+			"refs": {"run": run.id, "ordered_by": run.ordered_by},
+		})
+	var member := _staff(run.signer)
+	if member != null:
+		run.log.append({"speaker": member.short_name, "line": member.line("death")})
+
+
+## Anyone hurt in an exam goes straight to the infirmary: into a free bed if
+## there is one, and assessed there without a stamp (DNG-6).
+func _exam_to_infirmary(adventurer: Adventurer) -> void:
+	var nurse := _thole()
+	if nurse == null:
+		return
+	_assess(adventurer, nurse, "")
+	if beds.size() >= tuning.get_int("infirmary.beds") or adventurer.in_bed:
+		return
+	for cond: Dictionary in adventurer.conditions:
+		if str(cond["source"]).begins_with("exam:") and Conditions.heals(cond) \
+				and (data.condition_def(str(cond["id"])).get("treatments", {}) as Dictionary).has("rest") \
+				and not (cond["treated"] as Array).has("rest"):
+			(cond["treated"] as Array).append("rest")
+			cond["bonus_left"] = int(cond["bonus_left"]) + int(data.condition_def(str(cond["id"]))["treatments"]["rest"].get("days_saved", 0))
+	if adventurer.conditions.any(func(cond: Dictionary) -> bool: return not (cond["treated"] as Array).is_empty()):
+		_admit(adventurer, _payer_for(adventurer, adventurer.conditions[0]))
+	_log("%s was taken to the infirmary after the exam." % adventurer.name)
+
+
+## The report on an exam, in the signer's words (data/reports/exam.json).
+func _exam_report(run: TestRun, adventurer: Adventurer, def: Dictionary, wait_day: int) -> Dictionary:
+	var words := data.report_lines("exam", run.signer)
+	var member := _staff(run.signer)
+	var fill := {"exam": str(def["name"]), "name": adventurer.name, "rank": data.rank_letter(
+		adventurer.certified_rank if adventurer.certified_rank > 0 else run.rank), "wait": wait_day,
+		"by": "you" if run.called_by == "clerk" else _signer_name(run.called_by)}
+	var lines: Array[String] = [_report_text(words, "opening", fill, member)]
+	var parts := _exam_parts(run)
+	for i: int in range(parts.size()):
+		var part_name := str((parts[i] as Dictionary)["name"])
+		var played := run.log.filter(func(entry: Dictionary) -> bool:
+			return entry.has("won") and str(entry["part"]) == part_name).size()
+		if played <= 0:
+			continue
+		var line_fill := fill.duplicate()
+		line_fill.merge({"part": str((parts[i] as Dictionary)["name"]), "won": run.set_won[i] + run.extra_won[i],
+			"rounds": played}, true)
+		lines.append(_report_text(words, "part" if parts.size() > 1 else "rounds", line_fill, member))
+	if bool(run.result["died"]):
+		lines.append(_report_text(words, "died", fill, member))
+	elif bool(run.result["called"]):
+		lines.append(_report_text(words, "called", fill, member))
+	elif not bool(run.result["passed"]) and bool(run.result["reexam"]):
+		lines.append(_report_text(words, "reexam_fail", fill, member))
+	else:
+		lines.append(_report_text(words, str(run.result["band"]), fill, member))
+	for reason: String in run.result["reasons"]:
+		var reason_fill := fill.duplicate()
+		reason_fill["reason"] = reason
+		lines.append(_report_text(words, "reason", reason_fill, member))
+	if run.worst_harm in [1, 2]:
+		var labels: Array[String] = []
+		for uid: int in run.harm_uids:
+			var cond := adventurer.find_condition(uid)
+			if not cond.is_empty():
+				labels.append(Conditions.label(cond).to_lower())
+		var harm_fill := fill.duplicate()
+		harm_fill["harm"] = _join_names(labels) if not labels.is_empty() else "hurt"
+		lines.append(_report_text(words, "hurt", harm_fill, member))
+	lines.append(_report_text(words, "signature", fill, member))
+	return {
+		"day": calendar.day,
+		"kind": "exam",
+		"by": "You" if run.signer == "clerk" else (member.short_name if member != null else run.signer),
+		"title": str(words.get("title", "{exam}: {name}")).format(fill),
+		"lines": lines.filter(func(text: String) -> bool: return not text.is_empty()),
+	}
+
+
+## A report line: "@key" means that member of staff's own voice line.
+func _report_text(words: Dictionary, key: String, fill: Dictionary, member: Staff) -> String:
+	var text := str(words.get(key, ""))
+	if text.begins_with("@"):
+		return member.line(text.substr(1)) if member != null else ""
+	return text.format(fill)
+
+
+## Any exam still open at the end of the day is played out by whoever runs
+## it (D10); one the clerk was running, by Hugh Tallis, who signs it (D30).
+func _play_out_runs() -> void:
+	for run: TestRun in runs:
+		if run.venue != "guild" or not run.is_open():
+			continue
+		if run.proctor == "clerk":
+			run.proctor = "hugh_tallis"
+			run.signer = "hugh_tallis"
+			run.clerk_may_play = false
+		var guard := 0
+		while run.is_open() and guard < 40:
+			_step(run, false)
+			guard += 1
+
+
+## What the screen may show of a run: the exam, the candidate, the rounds as
+## they went (won or lost, and any harm, never the numbers), what may be done
+## now, and the result once there is one.
+func run_view(run: TestRun) -> Dictionary:
+	var def := data.exam_def(run.def_id)
+	var adventurer := find_adventurer(run.candidate())
+	var parts := _exam_parts(run)
+	var part_def: Dictionary = parts[mini(run.part, parts.size() - 1)]
+	var set_rounds := (part_def["rounds"] as Array).size()
+	var log_rows: Array[Dictionary] = []
+	for entry: Dictionary in run.log:
+		var row := entry.duplicate()
+		row.erase("chance")
+		row.erase("roll")
+		log_rows.append(row)
+	var moves: Array[Dictionary] = []
+	var advice := ""
+	if run.is_open():
+		var at_end := _at_part_end(run)
+		var last_part := run.part >= parts.size() - 1
+		if run.clerk_may_play:
+			var hold_label := "Next round"
+			if at_end:
+				hold_label = "Finish and sign" if last_part else "On to %s" % str((parts[run.part + 1] as Dictionary)["name"]).to_lower()
+			if run.state == "booked":
+				hold_label = "Begin"
+			moves.append({"id": "hold", "label": hold_label})
+			if at_end and run.extra_used < tuning.get_int("exams.extra_rounds") and run.state != "booked":
+				moves.append({"id": "push", "label": "One more round"})
+		else:
+			moves.append({"id": "hold", "label": "Begin" if run.state == "booked" else "Watch"})
+		moves.append({"id": "call", "label": "Call it"})
+		var decider := _part_staff(run, part_def)
+		if at_end and decider != null and run.state != "booked" \
+				and Bias.pushes(decider, adventurer, _part_margin(run, run.part), run.extra_played[run.part], tuning):
+			advice = "%s: %s" % [decider.short_name, decider.line("push")]
+	var position := ""
+	if run.state == "booked":
+		position = "Not begun"
+	elif run.is_open():
+		position = "%s: round %d of %d%s" % [part_def["name"], mini(run.in_part, set_rounds), set_rounds,
+			", and %d more" % run.extra_played[run.part] if run.extra_played[run.part] > 0 else ""]
+	var out := {
+		"id": run.id,
+		"exam": str(def["name"]),
+		"rank": data.rank_letter(run.rank),
+		"text": str(def.get("text", "")),
+		"venue": run.venue,
+		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
+			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+		"proctor": "You" if run.proctor == "clerk" else _signer_name(run.proctor),
+		"clerk_may_play": run.clerk_may_play,
+		"state": run.state,
+		"position": position,
+		"log": log_rows,
+		"moves": moves,
+		"advice": advice,
+		"asked_to_stop": run.asked_to_stop,
+		"return_day": run.return_day,
+	}
+	if not run.is_open() and not run.result.is_empty() and (run.venue == "guild" or run.settled):
+		out["result"] = {"band": str(run.result["band"]), "words": Exams.BAND_WORDS.get(str(run.result["band"]), ""),
+			"passed": bool(run.result["passed"]), "called": bool(run.result["called"]), "died": bool(run.result["died"])}
+		out["report"] = run.report.duplicate(true)
+	return out

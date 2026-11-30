@@ -92,6 +92,7 @@ func play_day(sim: Simulation) -> void:
 				sim.set_file(str(picked["id"]), "class", str(classes[rng.randi_range(0, classes.size() - 1)]))
 
 	_infirmary(sim)
+	_exam(sim)
 
 	for quest: Dictionary in sim.view()["board"]:
 		if _slots(sim) == 0:
@@ -145,6 +146,43 @@ func _infirmary(sim: Simulation) -> void:
 		if entry["in_store"] and (entry["kind"] == "limb" or rng.randf() < 0.05):
 			sim.fit_limb(id, int(entry["uid"]))
 			break
+
+
+## Now and then, an exam: someone sent to sit their next rank, played with
+## random moves, or left for whoever runs it to finish at the end of the day.
+func _exam(sim: Simulation) -> void:
+	if _slots(sim) == 0 or rng.randf() > 0.12:
+		return
+	var hall: Array = sim.view()["hall"]
+	if hall.is_empty():
+		return
+	var picked: Dictionary = hall[rng.randi_range(0, hall.size() - 1)]
+	var on_file := sim.data.rank_value(str(picked["rank_on_file"])) if not str(picked["rank_on_file"]).is_empty() else 1
+	var rank := clampi(on_file + (1 if picked["examined"] else 0) + rng.randi_range(-1, 0), 1, sim.data.ranks.size())
+	var result := sim.order_exam(str(picked["id"]), sim.data.rank_letter(rank))
+	if result["ok"]:
+		_play_exam(sim, int(result["run"]["id"]))
+
+
+## Plays an exam with random moves: mostly carry on, now and then push or
+## call it, and sometimes walk away and let it be finished tonight.
+func _play_exam(sim: Simulation, run_id: int) -> void:
+	for i: int in range(20):
+		if rng.randf() < 0.1:
+			return
+		var run: Dictionary = sim.run_view(sim.find_run(run_id))
+		if (run["moves"] as Array).is_empty():
+			return
+		var ids: Array[String] = []
+		for move: Dictionary in run["moves"]:
+			ids.append(str(move["id"]))
+		var roll := rng.randf()
+		var move := "hold"
+		if roll < 0.08:
+			move = "call"
+		elif roll < 0.3 and ids.has("push"):
+			move = "push"
+		sim.test_move(run_id, move)
 
 
 ## Sees a client, asks a few questions, rates the job near their own estimate,
@@ -224,6 +262,12 @@ func _sign_up(sim: Simulation, adventurer_id: String) -> void:
 	for choice_id: String in ["ask_experience", "ask_motivation", "ask_limits"]:
 		if rng.randf() < 0.4 and _open(sim, key):
 			sim.choose(key, choice_id)
+	if not _open(sim, key):
+		return
+	if _slots(sim) > 1 and rng.randf() < 0.15:
+		var mark := sim.order_exam(adventurer_id, "F")
+		if mark["ok"]:
+			_play_exam(sim, int(mark["run"]["id"]))
 	if not _open(sim, key):
 		return
 	var form: Dictionary = sim.conversation_view(key)["form"]

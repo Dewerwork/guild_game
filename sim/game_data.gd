@@ -76,6 +76,11 @@ var treatments: Dictionary = {}
 var staff_defs: Array[Dictionary] = []
 ## Report kind -> {staff id -> templates}, from data/reports/<kind>.json.
 var reports: Dictionary = {}
+## Every rank exam, F to S, from exams.json. See Exams.
+var exams: Array[Dictionary] = []
+## The other desks in the front office, from desks.json: their clerks, and
+## the names their nominees are drawn from.
+var desks: Dictionary = {}
 
 var _quests_by_id: Dictionary = {}
 
@@ -181,6 +186,13 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for record: Variant in staff_list:
 		data.staff_defs.append(record)
 	data.reports = extras.get("reports", read_reports(REPORTS_DIR))
+	var exams_doc: Variant = extras.get("exams", read_json(DATA_DIR.path_join("exams.json")))
+	if exams_doc is Dictionary:
+		for def: Variant in (exams_doc as Dictionary).get("exams", []):
+			data.exams.append(def)
+	var desks_doc: Variant = extras.get("desks", read_json(DATA_DIR.path_join("desks.json")))
+	if desks_doc is Dictionary:
+		data.desks = desks_doc
 	return data
 
 
@@ -343,6 +355,22 @@ func _validate_traders() -> Array[String]:
 	return problems
 
 
+func _validate_desks() -> Array[String]:
+	var problems: Array[String] = []
+	var clerks: Variant = desks.get("desks", [])
+	if not clerks is Array or (clerks as Array).is_empty():
+		problems.append("desks.json lists no other desks.")
+	else:
+		for desk: Variant in clerks:
+			if not desk is Dictionary or str((desk as Dictionary).get("name", "")).is_empty() \
+					or str(desk.get("id", "")).is_empty():
+				problems.append("Every desk in desks.json needs an id and a name.")
+	for key: String in ["first_names", "family_names"]:
+		if not desks.get(key) is Array or (desks[key] as Array).size() < 4:
+			problems.append("desks.json needs at least four %s for nominees." % key)
+	return problems
+
+
 func _validate_treatments() -> Array[String]:
 	var problems: Array[String] = []
 	for id: String in ["rest", "care", "temple", "surgery", "fitted_limb", "talking", "wardwork"]:
@@ -445,6 +473,21 @@ func condition_def(id: String) -> Dictionary:
 	return conditions.get(id, {})
 
 
+## The exam for a rank letter, or {}.
+func exam_for_rank(letter: String) -> Dictionary:
+	for def: Dictionary in exams:
+		if str(def.get("rank", "")) == letter:
+			return def
+	return {}
+
+
+func exam_def(id: String) -> Dictionary:
+	for def: Dictionary in exams:
+		if str(def.get("id", "")) == id:
+			return def
+	return {}
+
+
 func staff_def(id: String) -> Dictionary:
 	for record: Dictionary in staff_defs:
 		if str(record.get("id", "")) == id:
@@ -530,6 +573,8 @@ func validate() -> Array[String]:
 	problems.append_array(Conditions.validate(self))
 	problems.append_array(_validate_treatments())
 	problems.append_array(Staff.validate(self))
+	problems.append_array(Exams.validate(self))
+	problems.append_array(_validate_desks())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)

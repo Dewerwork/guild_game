@@ -15,8 +15,38 @@ extends RefCounted
 ##                      healing only when the clerk orders it.
 ##   walkout_report     Anyone who walks out of a bed on their own is reported
 ##                      to the clerk the same day, by name.
+##
+## Exams (stage 2):
+##   calls_distress     Hugh stops an exam the moment a candidate is hurt or
+##                      asks to stop.
+##   pushes_incomplete  Hugh asks one more question when a part's answer is
+##                      incomplete: its margin at 0 or -1.
+##   claim_on_file      In an exam he runs, a candidate who claimed a higher
+##                      rank than they were first certified at (or than the
+##                      rank on file, before any certification: D31) has a
+##                      narrow pass made a narrow fail.
+##   yard_calls         Jory calls a martial candidate at hurt, and a caster
+##                      one round before: at the first round they lose.
+##   never_call_brave   ...but a martial candidate with Courage 60 or more
+##                      only at badly hurt.
+##   generous_bout      In the bout, a brave martial candidate's narrow fail
+##                      becomes a narrow pass.
+##   pushes_brave       Jory asks for another round for a brave martial
+##                      candidate who has not yet won the bout.
+##   nerve              Thava: Courage 75 or more gains a margin step.
+##   no_excuses         Thava: a candidate who explains loses a margin step.
+##   never_calls        Thava stops C and B exams only at badly hurt, and A
+##                      and S exams never.
 
-const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing", "walkout_report"]
+const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing", "walkout_report",
+	"calls_distress", "pushes_incomplete", "claim_on_file", "yard_calls", "never_call_brave", "generous_bout",
+	"pushes_brave", "nerve", "no_excuses", "never_calls"]
+## The classes Jory counts as fighters. Everyone else is "glass".
+const MARTIAL: Array[String] = ["Fighter", "Barbarian", "Paladin", "Ranger", "Monk"]
+## Courage at or above which Jory counts a fighter brave.
+const BRAVE_AT := 60
+## Courage at or above which Thava's nerve rule gains a step.
+const NERVE_AT := 75
 
 
 ## True if this rule applies to them today.
@@ -42,3 +72,43 @@ static func clearing_days(staff: Staff, bad: bool, tuning: Tuning) -> int:
 	if not has(staff, "late_clearing"):
 		return 0
 	return tuning.get_int("infirmary.late_clearing_bad_days" if bad else "infirmary.late_clearing_days")
+
+
+## Martial by the class on file, which is what Jory goes by.
+static func is_martial(adventurer: Adventurer) -> bool:
+	return MARTIAL.has(adventurer.adventurer_class)
+
+
+## A martial candidate with the courage Jory will not stop.
+static func is_brave_fighter(adventurer: Adventurer, tuning: Tuning) -> bool:
+	return is_martial(adventurer) and adventurer.temperament("courage", tuning) >= BRAVE_AT
+
+
+## True if this member of staff stops the exam now, by their rules.
+## worst: the worst harm so far in the run, 0 none, 1 hurt, 2 badly hurt.
+## lost_now: the candidate lost the round just played.
+static func calls(staff: Staff, adventurer: Adventurer, run_rank: int, worst: int, lost_now: bool,
+		asked_to_stop: bool, data: GameData) -> bool:
+	if staff == null:
+		return false
+	if has(staff, "never_calls"):
+		return run_rank <= data.rank_value("B") and worst >= 2
+	if has(staff, "yard_calls"):
+		if is_martial(adventurer):
+			if has(staff, "never_call_brave") and is_brave_fighter(adventurer, data.tuning):
+				return worst >= 2
+			return worst >= 1
+		return lost_now or worst >= 1
+	if has(staff, "calls_distress"):
+		return worst >= 1 or asked_to_stop
+	return false
+
+
+## True if this member of staff asks for another round at the end of a part.
+static func pushes(staff: Staff, adventurer: Adventurer, part_margin: int, extra_in_part: int, tuning: Tuning) -> bool:
+	if staff == null:
+		return false
+	if has(staff, "pushes_brave") and is_brave_fighter(adventurer, tuning) and part_margin <= 0:
+		return true
+	return has(staff, "pushes_incomplete") and extra_in_part == 0 and (part_margin == 0 or part_margin == -1)
+

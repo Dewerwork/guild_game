@@ -155,6 +155,17 @@
     },
     "friend_died_in_town": {
       "morale": -4
+    },
+    "exam_passed": {
+      "loyalty": 2,
+      "morale": 5
+    },
+    "exam_failed": {
+      "morale": -5
+    },
+    "exam_called_against_wish": {
+      "loyalty": -2,
+      "morale": -4
     }
   },
   "adventurers": [
