@@ -18,7 +18,12 @@
     "training_wizards": 3,
     "training_other_casters": 1
   },
-  "bias": [],
+  "bias": [
+    {"rule": "borrowed_power"},
+    {"rule": "untutored_blood"},
+    {"rule": "collegium"},
+    {"rule": "folk_working"}
+  ],
   "voice": {
     "greeting": ["Clerk. The wards are holding. You may come in. Shoes."],
     "report": ["Reading, as performed. My conclusions are in the margin, where conclusions belong."],

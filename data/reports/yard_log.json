@@ -15,5 +15,22 @@
     "strained": "{name} came in worn out and pulled something: {condition}. Sent to Sister Thole.",
     "alone": " Worked alone, mind.",
     "sparring": " Spars with {partner}."
+  },
+  "hester_lune": {
+    "strength_up": "{name} carries the reagents without complaint now.",
+    "dexterity_up": "{name}'s hands are surer in the gestures.",
+    "constitution_up": "{name} lasts longer in the circle.",
+    "intelligence_up": "{name} has understood something. It shows.",
+    "wisdom_up": "{name} listens before casting. At last.",
+    "charisma_up": "{name} speaks the words as if they meant them.",
+    "attribute_same": "{name} worked at {focus}. The slow road is slow.",
+    "skill_progress": "{name} is coming on at {focus}.",
+    "skill_up": "{name} has {focus} now, properly learned.",
+    "capped": "{name} has all of {focus} I can give.",
+    "strained": "{name} came to the chalk worn out and hurt themselves: {condition}.",
+    "accident": "The circle broke under {name}: {condition}. Sent to Sister Thole.",
+    "accident_death": "The circle broke under {name}, and the wards did not hold. They died at the chalk.",
+    "alone": " Without me, by their own choice.",
+    "sparring": ""
   }
 }

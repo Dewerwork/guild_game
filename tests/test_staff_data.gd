@@ -44,8 +44,9 @@ func test_hester_lune_keeps_the_magic_room() -> void:
 	assert_eq(int(record["age"]), 168)
 	assert_eq(int((record["proctor_skills"] as Dictionary)["font"]), 3)
 	assert_eq(int((record["proctor_skills"] as Dictionary)["training_other_casters"]), 1)
-	# Her four rules come with rooms stage 7.
-	assert_eq_deep(record["bias"], [])
+	# Her four rules came with rooms stage 7.
+	var rules: Array = (record["bias"] as Array).map(func(rule: Dictionary) -> String: return str(rule["rule"]))
+	assert_eq_deep(rules, ["borrowed_power", "untutored_blood", "collegium", "folk_working"])
 	var sim := Simulation.new(data, 3)
 	var hester: Staff = sim.staff["hester_lune"]
 	assert_eq(hester.room, "magic")

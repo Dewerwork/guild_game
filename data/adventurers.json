@@ -428,6 +428,7 @@
     {
       "id": "a04",
       "name": "Odo Pell",
+      "collegium": true,
       "people": "Human",
       "age": 45,
       "gender": "man",

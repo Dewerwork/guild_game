@@ -1,0 +1,39 @@
+{
+  "hester_lune": {
+    "title": "{reading}: {name}",
+    "opening": "@report",
+    "font_source": "The water answers to {source}.",
+    "font_class": "A {class} by the water.",
+    "font_misfiled": "A {class} by the water, whatever the file says.",
+    "font_spark": "The water stirred. There is a spark in them nobody has fanned: {source}.",
+    "font_nothing": "The water lay still. Nothing answers in them.",
+    "circle_arcane": "Arcane work: {arcane}.",
+    "circle_reserve": "Reserve: {reserve}.",
+    "circle_control": "Control: {control}.",
+    "circle_wild": "The circle flared on its own. Wild magic.",
+    "circle_short": "Stopped before I could see it all.",
+    "lantern_found": "Under the cloth: {found}.",
+    "lantern_danger": "Danger: a bargain-mark. Borrowed power always sends a bill.",
+    "lantern_clear": "Under the cloth: nothing that followed them home.",
+    "lantern_sign": "A sign of where they have been: {sign}",
+    "refused": "Would not sit for it.",
+    "reason": "{reason}",
+    "margin": "Margin: {margin}",
+    "accident": "The circle broke: {condition}. Sent to Sister Thole.",
+    "accident_death": "The circle broke, and the wards did not hold. {name} died in the Magic Room.",
+    "signature": "@signature"
+  },
+  "sources": {
+    "study": "study",
+    "devotion": "devotion",
+    "nature": "nature",
+    "blood": "blood",
+    "song": "song",
+    "bargain": "a bargain"
+  },
+  "signs": {
+    "undead": "the cold of the barrows is still on them.",
+    "arcane": "a working brushed them and left its print."
+  },
+  "arcane": ["none to speak of", "a little", "trained", "adept"]
+}

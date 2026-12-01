@@ -26,7 +26,7 @@ const CAMPAIGN_OVER := "The campaign is over."
 const ASK_FIRST := "Ask them first."
 const BOOKED := "The room is booked for today."
 ## The phases whose fixtures work now; the rest wait for theirs (R3, R4).
-const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4"]
+const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7"]
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
@@ -38,7 +38,7 @@ const ACTIONS: Array[String] = [
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
-	"tell_reading", "order_drill", "watch_supper", "order_party_exam",
+	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -559,6 +559,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 
 	var party := _resolve_party(quest, members, kit_items)
 	parties.append(party)
+	_curse_carriers(members, uids)
 	_hand_out_kit(party, uids)
 	_note_clearances(party, members)
 	_note_above_file(party, quest, members)
@@ -1606,6 +1607,7 @@ func end_day() -> Dictionary:
 	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
+		_ward_week()
 		_train_week()
 		_drift_relations()
 		Romance.weekly(self)
@@ -1819,6 +1821,7 @@ func view() -> Dictionary:
 		"fixtures": fixtures_view(),
 		"training": training_view(),
 		"charters": charters_view(),
+		"wards": wards_view(),
 		"drills_enabled": bool(tuning.value("drills.enabled")),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
@@ -1981,6 +1984,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	out["petitioned"] = petitions.has(adventurer.id)
 	out["seen"] = _seen_of(adventurer.id)
 	out["readings"] = _readings_view(adventurer)
+	out["font"] = adventurer.font_found.duplicate()
 	out["yard_log"] = adventurer.yard_log.duplicate(true)
 	out["training"] = {} if adventurer.training_focus.is_empty() else {
 		"focus": _focus_words(str(adventurer.training_focus["focus"])), "until_week": int(adventurer.training_focus["until_week"])}
@@ -2117,8 +2121,17 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	}
 	if item.get("restores") is Dictionary:
 		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
+	# Magic (R7): what a thing does, and whether it is cursed, show only once
+	# Hester has appraised it. A magical thing can be lent, like gear.
+	row["magical"] = bool(item.get("magical", false))
+	row["appraised"] = bool(entry.get("appraised", false))
+	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
+	if row["magical"]:
+		row["does"] = _appraisal_words(item) if row["appraised"] else "Unknown until appraised."
 	row.merge(extra)
 	return row
+
+
 ## An applicant waiting at the front desk. Until they have been seen, only
 ## their name, and the class whose kit they carry.
 func applicant_view(applicant: Adventurer) -> Dictionary:
@@ -2648,7 +2661,9 @@ func debug_view() -> Dictionary:
 		"runs": _run_snapshots(), "visits": visits.duplicate(true), "petitions": petitions.duplicate(),
 		"seniority": _seniority_debug(), "talk_trace": talk_traces.duplicate(true),
 		"draft_lines": line_bank.draft_count(), "bargains": bargain_rows,
-		"pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true)}
+		"pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true),
+		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "accident_percent": _accident_percent(),
+			"enabled": bool(tuning.value("magic.enabled"))}}
 
 
 func _seniority_debug() -> Dictionary:
@@ -2797,6 +2812,7 @@ func snapshot() -> Dictionary:
 		"spar_weeks": spar_weeks.duplicate(),
 		"yard_log": yard_log.duplicate(true),
 		"charters": charters.duplicate(true),
+		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "ledger": ward_ledger.duplicate(true)},
 	}
 
 
@@ -4458,7 +4474,7 @@ func _choose_rooms() -> void:
 		elif not _exam_room_of(adventurer.id).is_empty():
 			adventurer.room_today = _exam_room_of(adventurer.id)
 		elif _trains_today(adventurer):
-			adventurer.room_today = "yard"
+			adventurer.room_today = _training_room(adventurer)
 		elif daily:
 			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning)
 		else:
@@ -4492,6 +4508,8 @@ func _run_room(run: TestRun) -> String:
 		return str(data.drill_def(run.def_id).get("room", ""))
 	if run.kind == "party_exam":
 		return "yard"
+	if run.kind == "reading":
+		return "magic"
 	return str(data.exam_def(run.def_id).get("room", ""))
 
 
@@ -4535,6 +4553,8 @@ func _doing(adventurer: Adventurer, room: String) -> String:
 		return "drilling: %s" % data.drill_def(run.def_id)["name"]
 	if run != null and run.kind == "party_exam":
 		return "sitting the party exam"
+	if run != null and run.kind == "reading":
+		return {"font": "at the basin", "circle": "in the circle", "lantern": "before the mirror"}.get(run.def_id, "being read")
 	if room == "yard" and bool(tuning.value("training.enabled")):
 		for key: String in sparring:
 			var pair: Dictionary = sparring[key]
@@ -4576,6 +4596,8 @@ func _door_words(room: String, seen: Dictionary) -> Dictionary:
 	# test, if that is all.
 	if not (seen["runs"] as Array).is_empty():
 		var kinds := (seen["runs"] as Array).map(func(run_id: int) -> String: return find_run(run_id).kind)
+		if kinds.all(func(kind: String) -> bool: return kind == "reading"):
+			return {"text": "A glow under the door", "sign": "glow"}
 		var text := "Test in progress"
 		if kinds.has("exam") or kinds.has("party_exam"):
 			text = "Exam in progress"
@@ -4651,6 +4673,8 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 		return _send_to_test(adventurer_id, where, arg)
 	if purpose == "train":
 		return _send_to_train(adventurer_id, where, arg)
+	if purpose == "reading":
+		return _send_to_reading(adventurer_id, where, arg)
 	if purpose != "day":
 		return _refuse("Nobody can be sent for that yet.")
 	if not ["yard", "magic"].has(where):
@@ -5742,7 +5766,8 @@ func _hand_out_kit(party: Party, uids: Array[int]) -> void:
 	for uid: int in uids:
 		var index := _stored_index(uid)
 		var entry: Dictionary = armoury[index]
-		if str(data.item_def(str(entry["item"]))["kind"]) == "gear":
+		var item := data.item_def(str(entry["item"]))
+		if str(item["kind"]) == "gear" or bool(item.get("magical", false)):
 			entry["lent"] = party.id
 			party.gear_uids.append(uid)
 		else:
@@ -6292,6 +6317,9 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 	var nurse := _thole()
 	if treatment_id == "temple" and nurse != null:
 		nurse.move("temple_ordered")
+	if treatment_id == "wardwork" and str(cond["id"]) == "curse" and str(cond.get("found_where", "")) == "lantern" \
+			and _staff("hester_lune") != null:
+		_staff("hester_lune").move("curse_lifted_in_time")
 	if payer == "desk":
 		_react(adventurer, "cared_for")
 	_write_treated(adventurer, cond, treatment_id, payer, at_home)
@@ -6875,6 +6903,8 @@ func test_move(run_id: int, move: String, arg: String = "") -> Dictionary:
 		return _test_move(run, move, arg)
 	if run != null and (run.kind == "drill" or run.kind == "party_exam") and run.is_open():
 		return _drill_move(run, move, arg)
+	if run != null and run.kind == "reading" and run.is_open():
+		return _reading_move(run, move)
 	if run == null or run.venue != "guild" or not run.is_open():
 		return _refuse("That exam is not running.")
 	var def := data.exam_def(run.def_id)
@@ -7383,6 +7413,9 @@ func _play_out_runs() -> void:
 		if run.kind == "drill" and run.is_open():
 			_play_out_drill(run)
 			continue
+		if run.kind == "reading" and run.is_open():
+			_play_out_reading(run)
+			continue
 		if run.kind == "party_exam":
 			if run.is_open() and calendar.day >= run.day_booked + 1:
 				_play_party_exam(run)
@@ -7407,6 +7440,8 @@ func run_view(run: TestRun) -> Dictionary:
 		return _test_view(run)
 	if run.kind == "drill" or run.kind == "party_exam":
 		return _drill_view(run)
+	if run.kind == "reading":
+		return _reading_view(run)
 	var def := data.exam_def(run.def_id)
 	var adventurer := find_adventurer(run.candidate())
 	var parts := _exam_parts(run)
@@ -8434,7 +8469,7 @@ func _test_report(run: TestRun, adventurer: Adventurer, member: Staff) -> Dictio
 ## their proctor (R4.4).
 func _deliver_test_reports() -> void:
 	for run: TestRun in runs:
-		if not ["test", "drill", "party_exam"].has(run.kind) or run.report_sent or run.report_day <= 0 \
+		if not ["test", "drill", "party_exam", "reading"].has(run.kind) or run.report_sent or run.report_day <= 0 \
 				or run.report_day > calendar.day:
 			continue
 		run.report_sent = true
@@ -8636,12 +8671,19 @@ const STRAINS: Array[String] = ["bruised_ribs", "sprained_ankle", "twisted_knee"
 func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictionary:
 	if not bool(tuning.value("training.enabled")):
 		return _refuse("Nobody can be sent for that yet.")
-	if where != "yard":
+	if where != "yard" and not (where == "magic" and bool(tuning.value("magic.enabled"))):
 		return _refuse("Training is in the yard, with Jory Brask.")
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_offered():
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	var focus := arg.get_slice("|", 0)
+	if where == "magic":
+		# Caster training (MAG-6): Hester teaches casters, by the file, and no
+		# class focus; a sparring partner belongs in the yard.
+		if not Rooms.CASTERS.has(adventurer.adventurer_class):
+			return _refuse("Hester Lune trains casters. %s is on file as a %s." % [adventurer.name, adventurer.adventurer_class])
+		if focus.begins_with("class:") or arg.contains("|"):
+			return _refuse("In the Magic Room they train an attribute or a skill, alone with Hester.")
 	var partner_id := arg.get_slice("|", 1) if arg.contains("|") else ""
 	var problem := _focus_problem(adventurer, focus)
 	if not problem.is_empty():
@@ -8652,18 +8694,20 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse("Spar with someone else in town.")
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, "yard", "train", rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning)
 	if not answer["follows"]:
-		var reason := _refusal_reason(adventurer, "yard")
+		var reason := _refusal_reason(adventurer, where)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
-			{"room": "yard", "purpose": "train", "reason": reason, "words": "the yard", "title": "the yard"})
-		var refused := _refused_room(adventurer, "train in the yard")
+			{"room": where, "purpose": "train", "reason": reason, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
+		var refused := _refused_room(adventurer, "train in %s" % Rooms.NAMES[where])
 		refused["reason"] = reason
 		return refused
 	var until := calendar.week() + tuning.get_int("training.focus_weeks") - 1
-	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk"}
-	adventurer.room_today = "yard"
-	var out := {"room": "yard", "focus": focus, "partner": ""}
+	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk", "room": where}
+	adventurer.room_today = where
+	if where == "magic" and Bias.is_warlock(adventurer) and _staff("hester_lune") != null:
+		_staff("hester_lune").move("warlock_training_ordered")
+	var out := {"room": where, "focus": focus, "partner": ""}
 	if partner != null:
 		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning)
 		if partner_answer["follows"]:
@@ -8673,8 +8717,9 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 			out["partner"] = partner.id
 		else:
 			out["partner_refused"] = _refused_room(partner, "spar in the yard").get("line", "")
-	_log("Sent %s to the yard to train at %s%s, with Jory Brask, for %s." % [adventurer.name, _focus_words(focus),
-		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", _week_words(tuning.get_int("training.focus_weeks"))])
+	_log("Sent %s to %s to train at %s%s, with %s, for %s." % [adventurer.name, Rooms.NAMES[where], _focus_words(focus),
+		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", "Hester Lune" if where == "magic" else "Jory Brask",
+		_week_words(tuning.get_int("training.focus_weeks"))])
 	return _done(out)
 
 
@@ -8734,14 +8779,21 @@ func _trains_today(adventurer: Adventurer) -> bool:
 	return false
 
 
-## Each evening: everyone in town who spent the day in the yard counts it,
-## and it tires them (TRN-5).
+## The room someone trains in: their focus's, the Magic Room for a caster
+## sent to Hester (R7), else the yard.
+func _training_room(adventurer: Adventurer) -> String:
+	return str(adventurer.training_focus.get("room", "yard")) if not adventurer.training_focus.is_empty() else "yard"
+
+
+## Each evening: everyone in town who spent the day where they train (the
+## yard, or the Magic Room for Hester's casters) counts it, and it tires
+## them (TRN-5).
 func _count_yard_days() -> void:
 	if not bool(tuning.value("training.enabled")):
 		return
 	for adventurer: Adventurer in adventurers:
 		if adventurer.alive and adventurer.is_in_town() and adventurer.place == Adventurer.Place.IN_TOWN \
-				and room_of(adventurer) == "yard":
+				and room_of(adventurer) == _training_room(adventurer):
 			adventurer.yard_days += 1
 			adventurer.fatigue = mini(100, adventurer.fatigue + tuning.get_int("fatigue.per_training_day"))
 
@@ -8788,8 +8840,12 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 	var by_clerk := not adventurer.training_focus.is_empty() and str(adventurer.training_focus.get("by", "")) == "clerk"
 	var focus := str(adventurer.training_focus["focus"]) if not adventurer.training_focus.is_empty() \
 		else _enjoyed_focus(adventurer, picker)
-	var teacher := _instructor_for(adventurer, by_clerk)
-	var out := {"focus": focus, "instructor": str(teacher["id"]), "skill": int(teacher["skill"]), "result": "", "partner": ""}
+	var room := _training_room(adventurer)
+	var teacher := _instructor_for(adventurer, by_clerk, room)
+	var out := {"focus": focus, "instructor": str(teacher["id"]), "skill": int(teacher["skill"]), "result": "", "partner": "",
+		"room": room}
+	# The Magic Room's slower road (MAG-6), at training.magic_factor.
+	var slow := tuning.get_float("training.magic_factor") if room == "magic" else 1.0
 	if adventurer.fatigue_band(tuning) >= 2 and picker.randi_range(1, 100) <= tuning.get_int("training.strain_percent"):
 		var cond_def := data.condition_def(STRAINS[picker.randi_range(0, STRAINS.size() - 1)])
 		var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, "training:%d" % week)
@@ -8811,7 +8867,7 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			else:
 				var factor := tuning.get_float("training.attribute_factor_instructed" if not str(teacher["id"]).is_empty() \
 					else "training.attribute_factor")
-				var chance := roundi(float(_growth_of(adventurer, id)) * factor)
+				var chance := roundi(float(_growth_of(adventurer, id)) * factor * slow)
 				out["chance"] = chance
 				if picker.randi_range(1, 100) <= chance:
 					adventurer.attributes[id] = score + 1
@@ -8823,7 +8879,8 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			if rating >= 3:
 				out["result"] = "capped"
 			else:
-				var points := int(adventurer.training_progress.get(focus, 0)) + tuning.get_int("training.skill_points_per_week") + skill
+				var points := int(adventurer.training_progress.get(focus, 0)) \
+					+ roundi(float(tuning.get_int("training.skill_points_per_week") + skill) * slow)
 				if points >= tuning.get_int("training.skill_points_to_rise"):
 					points -= tuning.get_int("training.skill_points_to_rise")
 					if kind == "field":
@@ -8843,6 +8900,13 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 				out["result"] = "retrained"
 			else:
 				out["result"] = "class_progress"
+	if room == "magic":
+		if str(out["result"]) in ["up", "skill_up"] and str(teacher["id"]) == "hester_lune":
+			_staff("hester_lune").move("caster_improved")
+		var accident := _magic_accident(adventurer, picker, 0, "training:%d" % week)
+		if not accident.is_empty():
+			out["result"] = "accident_death" if bool(accident["died"]) else "accident"
+			out["condition"] = str(accident.get("condition", ""))
 	return out
 
 
@@ -8877,10 +8941,13 @@ func _enjoyed_focus(adventurer: Adventurer, picker: RandomNumberGenerator) -> St
 ## ambition to spend it. His skill goes by the class on file: martial at
 ## training_martial, anyone else at training_other.
 ## {"id": staff id or "", "skill": 0 to 3, "paid_by": "desk", their id, or ""}.
-func _instructor_for(adventurer: Adventurer, by_clerk: bool) -> Dictionary:
-	var jory := _staff("jory_brask")
+func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yard") -> Dictionary:
+	var jory := _staff("jory_brask" if room != "magic" else "hester_lune")
 	var none := {"id": "", "skill": 0, "paid_by": ""}
 	if jory == null:
+		return none
+	# borrowed_power: Hester trains a warlock only on a stamped request.
+	if room == "magic" and Bias.has(jory, "borrowed_power") and Bias.is_warlock(adventurer) and not by_clerk:
 		return none
 	var cost := tuning.get_int("training.instructor_cost")
 	var paid_by := ""
@@ -8895,6 +8962,10 @@ func _instructor_for(adventurer: Adventurer, by_clerk: bool) -> Dictionary:
 	if paid_by.is_empty():
 		return none
 	var skill := jory.skill("training_martial" if Bias.is_martial(adventurer) else "training_other")
+	if room == "magic":
+		skill = jory.skill("training_wizards" if adventurer.adventurer_class == "Wizard" else "training_other_casters")
+		if Bias.has(jory, "borrowed_power") and Bias.is_warlock(adventurer):
+			skill = 1
 	return {"id": jory.id, "skill": clampi(skill, 0, 3), "paid_by": paid_by}
 
 
@@ -8933,7 +9004,8 @@ func _time_together() -> Dictionary:
 ## really happened (CON-1); kept on their file and on the board, and written
 ## as trained_week.
 func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> void:
-	var words := data.report_lines("yard_log", "jory_brask")
+	var magic := str(week_out.get("room", "yard")) == "magic"
+	var words := data.report_lines("yard_log", "hester_lune" if magic else "jory_brask")
 	var focus := str(week_out["focus"])
 	var id := focus.get_slice(":", 1)
 	var fill := {"name": HallTalk.short_name(adventurer.name), "focus": _focus_words(focus), "class": id,
@@ -8945,18 +9017,19 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 	elif key == "same":
 		key = "attribute_same"
 	var line := str(words.get(key, "")).format(fill)
-	if str(week_out["instructor"]).is_empty() and key != "strained":
+	if str(week_out["instructor"]).is_empty() and not key in ["strained", "accident", "accident_death"]:
 		line += str(words.get("alone", ""))
 	var partner := find_adventurer(str(week_out.get("partner", "")))
 	if partner != null:
 		line += str(words.get("sparring", "")).format({"partner": HallTalk.short_name(partner.name)})
-	adventurer.yard_log.push_front({"week": week, "day": calendar.day, "line": line})
-	yard_log.append({"week": week, "day": calendar.day, "id": adventurer.id, "name": adventurer.name, "line": line})
+	adventurer.yard_log.push_front({"week": week, "day": calendar.day, "line": line, "room": "magic" if magic else "yard"})
+	yard_log.append({"week": week, "day": calendar.day, "id": adventurer.id, "name": adventurer.name, "line": line,
+		"room": "magic" if magic else "yard"})
 	var people := {adventurer.id: "trained"}
 	if partner != null:
 		people[partner.id] = "sparred"
 	_write_event("trained_week", 1, people, {"instructor": str(week_out["instructor"]), "focus": _focus_words(focus),
-		"result": str(week_out["result"]), "words": line})
+		"result": str(week_out["result"]), "words": line, "room": "magic" if magic else "yard"})
 
 
 ## What the screen may show of training: the foci and pairs set, and Jory's
@@ -8964,10 +9037,11 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 func training_view() -> Dictionary:
 	var latest := 0
 	for entry: Dictionary in yard_log:
-		latest = maxi(latest, int(entry["week"]))
+		if str(entry.get("room", "yard")) == "yard":
+			latest = maxi(latest, int(entry["week"]))
 	var lines: Array[Dictionary] = []
 	for entry: Dictionary in yard_log:
-		if int(entry["week"]) == latest:
+		if int(entry["week"]) == latest and str(entry.get("room", "yard")) == "yard":
 			lines.append({"id": entry["id"], "name": entry["name"], "line": entry["line"]})
 	var trainees: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
@@ -9805,4 +9879,505 @@ func drill_options() -> Array[Dictionary]:
 			"cost": int((tuning.value("drills.cost") as Dictionary).get(drill_id, 0)), "text": str(def["text"])})
 	out.append({"id": "party_exam", "name": "The party exam", "room_words": "the yard", "cost": tuning.get_int("drills.party_exam_cost"),
 		"text": "Three drills over two days, judged by Jory Brask and Hugh Tallis. A pass charters them."})
+	return out
+
+
+# --- The Magic Room (R7) ---------------------------------------------------------
+
+
+## The readings (MAG-1, MAG-2): the Font, the Circle and the Lantern.
+const READINGS: Array[String] = ["font", "circle", "lantern"]
+const READING_NAMES := {"font": "The Font", "circle": "The Circle", "lantern": "The Lantern"}
+## What each reading is, as the chit and the slate say it.
+const READING_TEXT := {"font": "A hand in the basin.", "circle": "Cast until spent, while the Warden breaks their concentration.",
+	"lantern": "The mirror under the cloth."}
+## The source the Font names for each caster class (MAG-1).
+const FONT_SOURCES := {"Wizard": "study", "Cleric": "devotion", "Druid": "nature", "Sorcerer": "blood", "Bard": "song",
+	"Warlock": "bargain"}
+
+## The wards (MAG-4, MAG-5): "held" or "lapsed", what Hester has left of her
+## own purse, the desk's weekly share, and each week's payments, oldest
+## first: {"week", "desk", "hester", "held"}.
+var ward_state: String = "held"
+var hester_purse: int = -1
+var ward_share: int = -1
+var ward_ledger: Array[Dictionary] = []
+
+
+## Sends someone for a reading (MAG-1 to MAG-3): stamped, the Magic Room's
+## booking, paid by the desk. The Font and the Lantern need their consent,
+## by trust and what they keep to themselves (refuses_font on a sheet).
+## Played in the room with test_move: "hold" to read (on the Circle, the
+## next cast, stopping when the chalk warms); "push" on the Circle, another
+## cast regardless; "call" to stop.
+func _send_to_reading(adventurer_id: String, where: String, which: String) -> Dictionary:
+	if not bool(tuning.value("magic.enabled")):
+		return _refuse("Nobody can be sent for that yet.")
+	if where != "magic":
+		return _refuse("Readings are taken in the Magic Room, by Hester Lune.")
+	if not READINGS.has(which):
+		return _refuse("Hester reads the Font, the Circle or the Lantern.")
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_offered():
+		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
+	if _open_run_for(adventurer.id) != 0:
+		return _refuse("%s is sitting something already today." % adventurer.name)
+	var cost := tuning.get_int("money.%s_cost" % which)
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover %s." % READING_NAMES[which])
+	if bookings_left("magic") <= 0:
+		return _refuse(BOOKED)
+	if not _stamp("send_to_room"):
+		return _refuse(NO_SLOTS)
+	var refused_why := ""
+	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning)["follows"]:
+		refused_why = _refusal_reason(adventurer, "magic")
+	elif which != "circle":
+		refused_why = _consent_problem(adventurer, which)
+	if not refused_why.is_empty():
+		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
+			{"room": "magic", "purpose": "reading", "reason": refused_why, "words": "the Magic Room", "title": READING_NAMES[which]})
+		var own: Dictionary = adventurer.sheet.get("refuses_font", {}) if adventurer.sheet.get("refuses_font") is Dictionary else {}
+		var refused := _refused_room(adventurer, "sit for %s" % READING_NAMES[which])
+		if refused_why == "secrets" and not str(own.get("words", "")).is_empty():
+			refused["line"] = str(own["words"])
+			refused["error"] = "%s won't sit for %s: “%s”" % [adventurer.name, READING_NAMES[which], own["words"]]
+		refused["reason"] = refused_why
+		return refused
+	money.spend(cost)
+	_current_week().spending += cost
+	var run := _book_party_run("reading", which, [adventurer.id], "magic", 1)
+	run.proctor = "hester_lune"
+	run.signer = "hester_lune"
+	run.drill = {}
+	_log("Sent %s to Hester Lune for %s." % [adventurer.name, READING_NAMES[which]])
+	return _done({"room": "magic", "run": run_view(run)})
+
+
+## Why they will not sit for the Font or the Lantern (MAG-3), or "": their
+## sheet's refuses_font below the trust it names, or little trust in the
+## clerk with something they keep to themselves.
+func _consent_problem(adventurer: Adventurer, which: String) -> String:
+	var own: Variant = adventurer.sheet.get("refuses_font")
+	if which == "font" and own is Dictionary and adventurer.trust < int((own as Dictionary).get("unless_trust_at", 101)):
+		return "secrets"
+	var hiding := adventurer.conditions.any(func(cond: Dictionary) -> bool: return _is_hiding(cond))
+	if hiding and adventurer.trust < tuning.get_int("magic.consent_trust_under"):
+		return "secrets"
+	return ""
+
+
+## A move in a reading. The Font and the Lantern are read at once; the
+## Circle cast by cast.
+func _reading_move(run: TestRun, move: String) -> Dictionary:
+	match move:
+		"hold":
+			if run.def_id == "circle":
+				_circle_cast(run, false)
+			else:
+				_finish_reading(run, "hester_lune")
+		"push":
+			if run.def_id != "circle":
+				return _refuse("Only the Circle is cast again.")
+			_circle_cast(run, true)
+		"call":
+			_finish_reading(run, "clerk")
+		_:
+			return _refuse("That is not a move in this reading.")
+	var out := {"run": run_view(run)}
+	if not run.is_open():
+		out["report"] = run.report.duplicate(true)
+	return _done(out)
+
+
+## Circle scores, before Hester's rules: {"reserve", "control", "warm"}:
+## reserve from Constitution, Wisdom and arcane work, control from
+## Intelligence, discipline and arcane work, and the cast at which the
+## chalk warms (a cast later with the wards lapsed: she stops too late).
+func _circle_scores(adventurer: Adventurer) -> Dictionary:
+	var arcane := adventurer.skill("arcane")
+	var reserve := (adventurer.attribute("constitution", tuning) + adventurer.attribute("wisdom", tuning)) / 2 + arcane * 2
+	var control := (adventurer.attribute("intelligence", tuning) + adventurer.temperament("discipline", tuning) / 10) / 2 + arcane * 2
+	var warm := clampi(reserve / 4, 2, 6) + (1 if ward_state == "lapsed" else 0)
+	return {"reserve": reserve, "control": control, "warm": warm, "arcane": arcane}
+
+
+## One cast in the Circle: another round in the chalk. Hester stops it the
+## moment the chalk warms, unless the clerk pushed.
+func _circle_cast(run: TestRun, pushed: bool) -> void:
+	run.state = "running"
+	var adventurer := find_adventurer(run.candidate())
+	var scores := _circle_scores(adventurer)
+	var hester := _staff("hester_lune")
+	if not pushed and run.step >= int(scores["warm"]):
+		_finish_reading(run, "hester_lune")
+		return
+	run.step += 1
+	var past := run.step > int(scores["warm"])
+	var entry := {"part": "The Circle", "round": run.step, "label": "Cast %d" % run.step, "won": not past, "harm": "",
+		"verdict": "Past the warm chalk" if past else "Held",
+		"note": "The chalk is warm." if run.step >= int(scores["warm"]) else ""}
+	if run.step == 2 and bool(adventurer.sheet.get("wild_magic", false)):
+		entry["note"] = "The circle flared on its own."
+	run.log.append(entry)
+	if hester != null:
+		run.log.append({"speaker": hester.short_name, "line": hester.line("stop" if run.step >= int(scores["warm"]) else "push")})
+
+
+## Ends a reading and writes it up, in Hester's words with her margin
+## (MAG-1, MAG-2): the Font's source and class, the Circle's bands, what the
+## Lantern finds. Then the accident roll (MAG-5), the event, and the paper on
+## the desk the next morning.
+func _finish_reading(run: TestRun, by: String) -> void:
+	if not run.is_open():
+		return
+	run.called_by = by
+	run.state = "done"
+	var adventurer := find_adventurer(run.candidate())
+	var hester := _staff("hester_lune")
+	var words := data.report_lines("reading", "hester_lune")
+	var doc: Dictionary = data.reports.get("reading", {})
+	var fill := {"reading": READING_NAMES[run.def_id], "name": adventurer.name}
+	var lines: Array[String] = [_report_text(words, "opening", fill, hester)]
+	var shown := PackedStringArray()
+	var reasons: Array[String] = []
+	match run.def_id:
+		"font":
+			var source := str(FONT_SOURCES.get(adventurer.class_best, ""))
+			var spark: Variant = adventurer.sheet.get("latent_spark")
+			if spark is Dictionary and not Rooms.CASTERS.has(adventurer.adventurer_class):
+				# A spark in someone who has never cast (Bram): what it answers
+				# to, and what they could be.
+				var spark_source := str(spark.get("source", source))
+				shown.append(str(words["font_spark"]).format({"source": str((doc.get("sources", {}) as Dictionary).get(spark_source, spark_source))}))
+				if not source.is_empty():
+					shown.append(str(words["font_misfiled"]).format({"class": adventurer.class_best}))
+				adventurer.font_found = {"source": spark_source, "class": adventurer.class_best if not source.is_empty() else "", "spark": true}
+			elif not source.is_empty():
+				var source_words := str((doc.get("sources", {}) as Dictionary).get(source, source))
+				shown.append(str(words["font_source"]).format({"source": source_words}))
+				shown.append(str(words["font_misfiled" if adventurer.is_misfiled() else "font_class"]).format({"class": adventurer.class_best}))
+				adventurer.font_found = {"source": source, "class": adventurer.class_best}
+			else:
+				shown.append(str(words["font_nothing"]))
+				adventurer.font_found = {"source": "", "class": ""}
+		"circle":
+			var scores := _circle_scores(adventurer)
+			var shift := Bias.circle_shift(hester, adventurer)
+			var arcane_words: Array = doc.get("arcane", [])
+			shown.append(str(words["circle_arcane"]).format({"arcane": arcane_words[clampi(int(scores["arcane"]), 0, arcane_words.size() - 1)]}))
+			if run.step >= 2:
+				shown.append(str(words["circle_reserve"]).format({"reserve": AttributeTests.band_name(
+					AttributeTests.band_index(int(scores["reserve"])) + int(shift["reserve"]))}))
+			if run.step >= tuning.get_int("magic.circle_read_rounds"):
+				shown.append(str(words["circle_control"]).format({"control": AttributeTests.band_name(
+					AttributeTests.band_index(int(scores["control"])) + int(shift["control"]))}))
+			else:
+				shown.append(str(words["circle_short"]))
+			if run.step >= 2 and bool(adventurer.sheet.get("wild_magic", false)):
+				shown.append(str(words["circle_wild"]))
+			for reason: String in shift["reasons"]:
+				if (reason.contains("Reserve") and run.step >= 2) or (reason.contains("Control") and run.step >= tuning.get_int("magic.circle_read_rounds")):
+					reasons.append(reason)
+		"lantern":
+			shown.append_array(_lantern(run, adventurer, words, doc))
+	for line: String in shown:
+		lines.append(line)
+	# What she says as she finishes, in a bubble over her head.
+	if hester != null and not shown.is_empty():
+		run.log.append({"speaker": hester.short_name, "line": shown[0]})
+	for reason: String in reasons:
+		lines.append(str(words["reason"]).format({"reason": reason}))
+	for margin: String in Bias.reading_margins(hester, adventurer, run.def_id == "font"):
+		lines.append(str(words["margin"]).format({"margin": margin}))
+	var pushed_past := maxi(0, run.step - int(_circle_scores(adventurer)["warm"])) if run.def_id == "circle" else 0
+	var accident := _magic_accident(adventurer, run.rng, pushed_past, "reading:%d" % run.id)
+	if not accident.is_empty():
+		lines.append(str(words["accident_death" if bool(accident["died"]) else "accident"]).format(
+			{"condition": str(accident.get("condition", "")), "name": adventurer.name}))
+	lines.append(_report_text(words, "signature", fill, hester))
+	run.result = {"shown": Array(shown), "reasons": reasons, "accident": accident}
+	run.report = {"day": calendar.day, "kind": "reading", "by": hester.short_name if hester != null else "Hester Lune",
+		"title": str(words.get("title", "{reading}: {name}")).format(fill), "run": run.id,
+		"lines": lines.filter(func(text: String) -> bool: return not text.is_empty())}
+	run.report_day = calendar.day + 1
+	if adventurer.alive:
+		adventurer.reports.push_front(run.report)
+	_write_event("reading_taken", 2, {adventurer.id: "read", EventLog.CLERK: "ordered_reading"},
+		{"reading": READING_NAMES[run.def_id], "words": " ".join(shown), "title": READING_NAMES[run.def_id]})
+	_log("Hester Lune read %s at %s." % [adventurer.name, str(READING_NAMES[run.def_id]).to_lower()])
+
+
+## What the Lantern finds (MAG-2): hidden magical conditions, each on its
+## chance by Hester's skill (bargain-marks at her lesser skill), made known
+## and written as found at the Lantern; and signs from the hazards of the
+## quests they have been on (R7-1).
+func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var hester := _staff("hester_lune")
+	var chances: Array = tuning.value("magic.lantern_by_skill")
+	for cond: Dictionary in adventurer.conditions.duplicate():
+		if bool(cond["known"]) or str(cond["kind"]) != "magical":
+			continue
+		var bargain := str(cond["id"]) == "bargain_mark"
+		# Her skill at it, the scrying mirror raising bargain-marks (RM-7).
+		var skill := _test_skill("hester_lune", {"id": "lantern_bargain_marks" if bargain else "lantern", "attribute": ""})
+		if run.rng.randi_range(1, 100) > int(chances[clampi(skill, 0, chances.size() - 1)]):
+			continue
+		var hiding := _is_hiding(cond)
+		_reveal(cond)
+		cond["found_where"] = "lantern"
+		_write_found(adventurer, cond, "lantern", "hester_lune", true, hiding)
+		if bargain and Bias.has(hester, "borrowed_power"):
+			out.append(str(words["lantern_danger"]))
+		else:
+			out.append(str(words["lantern_found"]).format({"found": _condition_words(cond)}))
+	if out.is_empty():
+		out.append(str(words["lantern_clear"]))
+	var signs: Dictionary = doc.get("signs", {})
+	var seen := {}
+	for party: Party in parties:
+		if not party.member_ids.has(adventurer.id) or party.state == Party.State.AWAY:
+			continue
+		var quest: Quest = quests.get(party.quest_id)
+		if quest == null:
+			continue
+		for tag: String in quest.visible_tags + quest.hidden_hazards:
+			if signs.has(tag) and not seen.has(tag):
+				seen[tag] = true
+				out.append(str(words["lantern_sign"]).format({"sign": signs[tag]}))
+	return out
+
+
+## The chance of an accident in the Magic Room (MAG-5): wards.accident_percent,
+## doubled with the wards lapsed, halved with the new chalk lines.
+func _accident_percent() -> float:
+	var percent := float(tuning.get_int("wards.accident_percent"))
+	if ward_state == "lapsed":
+		percent *= 2.0
+	for fixture_id: String in fixtures_bought:
+		var effect: Dictionary = (data.fixtures.get(fixture_id, {}) as Dictionary).get("effect", {})
+		if str(effect.get("kind", "")) == "accidents":
+			percent = percent * float(effect.get("percent", 100)) / 100.0
+	return percent
+
+
+## An accident in the Magic Room, on the generator given: wild-magic burns,
+## and with the wards lapsed it can kill (wards.lapsed_death_percent).
+## Pushing a cast past the warm chalk adds to the chance. Returns {} or
+## {"condition", "died"}.
+func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, pushed_past: int, source: String) -> Dictionary:
+	var chance := _accident_percent() + 10.0 * float(pushed_past)
+	if float(picker.randi_range(1, 100)) > chance:
+		return {}
+	var hester := _staff("hester_lune")
+	if hester != null:
+		hester.move("magic_room_accident")
+	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
+		var cause := {"name": "An accident in the Magic Room", "place": "body", "known": true, "hidden": false, "aware": true}
+		_die_in_town(adventurer, cause)
+		return {"died": true}
+	var cond_def := data.condition_def("wild_magic_burns")
+	var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, source)
+	_reveal(cond)
+	_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "magic", "condition": _condition_words(cond), "title": "the Magic Room"})
+	_exam_to_infirmary(adventurer)
+	return {"condition": _condition_words(cond), "died": false}
+
+
+## A reading left open at the end of the day is finished by Hester: the
+## Circle cast until the chalk warms.
+func _play_out_reading(run: TestRun) -> void:
+	var guard := 0
+	while run.is_open() and guard < 12:
+		guard += 1
+		if run.def_id == "circle":
+			_circle_cast(run, false)
+		else:
+			_finish_reading(run, "hester_lune")
+
+
+## Appraises a thing laid in the circle (CAR-10): stamped, paid by the desk,
+## and refused unless it lies in the Magic Room. What it does, and whether
+## it is cursed, are known from then on.
+func appraise(item_uid: int) -> Dictionary:
+	_record("appraise", [item_uid])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("magic.enabled")):
+		return _refuse("Nobody can appraise that yet.")
+	var entry := find_stored(item_uid)
+	if entry.is_empty() or int(entry["lent"]) != 0 or bool(entry["lost"]):
+		return _refuse("That is not in the guild's stores.")
+	if str(entry.get("room", "")) != "magic_room":
+		return _refuse("Lay it in the circle in the Magic Room first.")
+	if bool(entry.get("appraised", false)):
+		return _refuse("Hester has appraised that already.")
+	var cost := tuning.get_int("money.appraise_cost")
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover an appraisal.")
+	if not _stamp("appraise"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	entry["appraised"] = true
+	var item := data.item_def(str(entry["item"]))
+	var words := _appraisal_words(item)
+	_log("Hester Lune appraised %s: %s" % [str(item.get("name", "")).to_lower(), words])
+	return _done({"uid": item_uid, "words": words, "cursed": bool(item.get("cursed", false))})
+
+
+func _appraisal_words(item: Dictionary) -> String:
+	if not bool(item.get("magical", false)):
+		return "Nothing in it but what you see."
+	var out := str(item.get("does", "It holds a working."))
+	if bool(item.get("cursed", false)):
+		out += " Cursed. Do not lend it."
+	return out
+
+
+## Anyone carrying a cursed thing out takes a curse with them, unknown to
+## all (R7.3).
+func _curse_carriers(members: Array[Adventurer], uids: Array[int]) -> void:
+	for i: int in range(uids.size()):
+		var entry := find_stored(uids[i])
+		var item := data.item_def(str(entry.get("item", "")))
+		if not bool(item.get("cursed", false)) or members.is_empty():
+			continue
+		var carrier: Adventurer = members[mini(i, members.size() - 1)]
+		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % uids[i])
+		cond["known"] = false
+		cond["hidden"] = true
+		cond["aware"] = false
+
+
+## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
+## Hester the rest from her own purse while it lasts. Paid in full, they
+## hold; short, they lapse. Hester minds both.
+func _ward_week() -> void:
+	if not bool(tuning.value("magic.enabled")):
+		return
+	_ensure_wards()
+	var weekly := tuning.get_int("wards.weekly_cost")
+	var desk := mini(ward_share, weekly)
+	if not money.can_afford(desk):
+		desk = maxi(0, money.desk_budget)
+	money.spend(desk)
+	_current_week().spending += desk
+	var hers := mini(weekly - desk, hester_purse)
+	hester_purse -= hers
+	var held := desk + hers >= weekly
+	var hester := _staff("hester_lune")
+	var was := ward_state
+	ward_state = "held" if held else "lapsed"
+	var full_before := not ward_ledger.is_empty() and int(ward_ledger.back()["desk"]) >= weekly
+	ward_ledger.append({"week": calendar.week(), "desk": desk, "hester": hers, "held": held})
+	if hester != null:
+		if desk >= weekly and not full_before:
+			hester.move("desk_pays_wards")
+		if was == "held" and not held:
+			hester.move("wards_lapse")
+	if was == "held" and not held:
+		_log("The Magic Room's wards have lapsed: the chalk was not paid for.")
+
+
+func _ensure_wards() -> void:
+	if hester_purse < 0:
+		hester_purse = tuning.get_int("wards.hester_purse")
+	if ward_share < 0:
+		ward_share = tuning.get_int("wards.desk_share")
+
+
+## Sets the desk's weekly share of the wards (R7-4): free, recorded.
+func set_ward_share(copper: int) -> Dictionary:
+	_record("set_ward_share", [copper])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("magic.enabled")):
+		return _refuse("The wards are not yours to pay for yet.")
+	_ensure_wards()
+	ward_share = clampi(copper, 0, tuning.get_int("wards.weekly_cost"))
+	_log("The desk will pay %d copper a week toward the wards." % ward_share)
+	return _done({"share": ward_share})
+
+
+## What the screen may show of the wards (Hester's chalk ledger): their
+## state as the chalk shows it, the weekly cost, the desk's share, and every
+## week's payments. Hester's own purse shows only in what she has paid.
+func wards_view() -> Dictionary:
+	var share := ward_share if ward_share >= 0 else tuning.get_int("wards.desk_share")
+	var chalk := "fresh"
+	if ward_state == "lapsed":
+		chalk = "broken"
+	elif not ward_ledger.is_empty() and int(ward_ledger.back()["hester"]) > 0:
+		chalk = "worn"
+	return {"enabled": bool(tuning.value("magic.enabled")), "state": ward_state, "chalk": chalk,
+		"weekly": tuning.get_int("wards.weekly_cost"), "share": share, "ledger": ward_ledger.duplicate(true),
+		"appraise_cost": tuning.get_int("money.appraise_cost")}
+
+
+## The readings that suit someone, for the Send to chit:
+## [{"id", "name", "cost", "text", "consent"}]; consent is whether they must
+## agree to it (MAG-3).
+func reading_options(adventurer_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if find_adventurer(adventurer_id) == null or not bool(tuning.value("magic.enabled")):
+		return out
+	for which: String in READINGS:
+		out.append({"id": which, "name": str(READING_NAMES[which]), "cost": tuning.get_int("money.%s_cost" % which),
+			"text": str(READING_TEXT[which]), "consent": which != "circle"})
+	return out
+
+
+## Where someone may be sent to train (MAG-6): the yard, and for a caster
+## by file, the Magic Room with Hester Lune once magic is on.
+func training_rooms(adventurer_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not bool(tuning.value("training.enabled")):
+		return out
+	out.append("yard")
+	if bool(tuning.value("magic.enabled")) and Rooms.CASTERS.has(adventurer.adventurer_class):
+		out.append("magic")
+	return out
+
+
+## What the screen may show of a reading.
+func _reading_view(run: TestRun) -> Dictionary:
+	var adventurer := find_adventurer(run.candidate())
+	var hester := _staff("hester_lune")
+	var moves: Array[Dictionary] = []
+	if run.is_open():
+		if run.def_id == "circle":
+			moves.append({"id": "hold", "label": "Begin" if run.state == "booked" else "Again, as Hester judges", "arg": ""})
+			if run.state != "booked":
+				moves.append({"id": "push", "label": "Push: another cast", "arg": ""})
+		else:
+			moves.append({"id": "hold", "label": "Begin the reading", "arg": ""})
+		moves.append({"id": "call", "label": "Stop here", "arg": ""})
+	var out := {
+		"id": run.id,
+		"kind": "reading",
+		"exam": str(READING_NAMES[run.def_id]),
+		"attribute": "a reading",
+		"rank": "",
+		"text": str(READING_TEXT[run.def_id]),
+		"venue": run.venue,
+		"room": "magic",
+		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
+			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+		"proctor": hester.name if hester != null else "Hester Lune",
+		"clerk_may_play": true,
+		"state": run.state,
+		"position": "Not begun" if run.state == "booked" else ("Cast %d" % run.step if run.is_open() else ""),
+		"log": run.log.duplicate(true),
+		"moves": moves,
+		"advice": "",
+		"asked_to_stop": false,
+		"return_day": 0,
+	}
+	if not run.is_open() and not run.result.is_empty():
+		out["result"] = {"words": "Read", "passed": false, "called": false, "died": false, "band": "",
+			"shown": (run.result["shown"] as Array).duplicate()}
+		out["report"] = run.report.duplicate(true)
 	return out

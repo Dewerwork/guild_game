@@ -166,6 +166,8 @@ var trained_skills: Dictionary = {}
 var yard_log: Array[Dictionary] = []
 ## The day they last drilled the Wrong Map (R6; PTY-5), or 0.
 var map_drilled_day: int = 0
+## What the Font showed of them (R7): {"source", "class", "spark"}, or {}.
+var font_found: Dictionary = {}
 
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
@@ -665,6 +667,7 @@ func snapshot() -> Dictionary:
 		"trained_skills": trained_skills.duplicate(),
 		"yard_log": yard_log.duplicate(true),
 		"map_drilled_day": map_drilled_day,
+		"font_found": font_found.duplicate(),
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,

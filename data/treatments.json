@@ -38,8 +38,9 @@
     },
     "wardwork": {
       "name": "Wardwork",
-      "enabled": false,
-      "text": "The Warden's work in the Magic Room. Not until the Magic Room opens."
+      "cost": "money.wardwork_cost",
+      "bed_days": 1,
+      "text": "Hester Lune's work in the Magic Room: chalk, salt and patience, for what came home with them."
     }
   }
 }

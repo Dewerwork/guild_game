@@ -72,13 +72,15 @@ const TYPES := {
 	# Party drills and charters (R6). Jory is named in facts (G2).
 	"drill_run": ["drilled"],
 	"chartered": ["chartered"],
+	# The Magic Room (R7). Hester is named in facts (G2).
+	"reading_taken": ["read", "ordered_reading"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
 	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit", "was_refused",
-	"ordered_test",
+	"ordered_test", "ordered_reading",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]
