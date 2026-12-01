@@ -441,6 +441,10 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 		facts.erase("valence")
 	if event_facts.has("tier"):
 		facts["tier"] = str(event_facts["tier"])
+	if event_facts.has("where"):
+		facts["where"] = str(event_facts["where"])
+	elif not str(event["quest"]).is_empty():
+		facts["where"] = "quest"
 	var tags: Array = (event_facts.get("tags", []) as Array).duplicate()
 	if not EventLog.SEEN_PARTS.has(str(memory["part"])):
 		tags.append_array(event_facts.get("hidden", []))
@@ -462,6 +466,7 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 		"condition": str(event_facts.get("condition", "")).to_lower(),
 		"tag": _tag_words(str(event_facts["tag"])) if event_facts.has("tag") else "",
 		"item": str(event_facts.get("item", "")),
+		"title": str(event_facts.get("title", "")),
 	}
 	var other := sim.find_adventurer(subject) if not subject.is_empty() else null
 	if other != null:

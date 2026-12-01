@@ -44,14 +44,17 @@ const CONDITIONS: Array[String] = [
 	"reason",
 	# What the clerk has just promised them (the promise topic).
 	"promise_kind",
+	# Where the remembered event happened: its "where" fact (infirmary, exam,
+	# town, desk and so on), or "quest" for an event on a job with none.
+	"where",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until"]
+	"fact", "tag", "item", "until", "title"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
-	"item": "kit",
+	"item": "kit", "title": "the exam",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -181,7 +184,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			return facts.has("strength") and float(facts["strength"]) >= float(arg)
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
-		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind":
+		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked":

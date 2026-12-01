@@ -32,13 +32,17 @@
     "promise_kept": "Kept the promise to {people} {words}.",
     "promise_broken": "Broke the promise to {people} {words}.",
     "farewell": "{people} came to the desk to say goodbye. {words}",
-    "condition_found": "{people} has {condition}: {words}.",
-    "treated": "{people} had {words} for {condition}, and is over it.",
-    "overruled_infirmary": "Signed {people} fit over Sister Thole's advice, with {words}.",
-    "condition_worsened": "{people}'s condition got worse: {condition}.",
-    "died.infirmary": "{people} died in the infirmary, of {condition}.",
-    "died.exam": "{people} died in {words}.",
-    "died.town": "{people} died at home, of {condition}."
+    "condition_found": "{people} could not hide {condition} any longer.",
+    "treated": "{people} was given {words} for {condition}.",
+    "overruled_infirmary": "You signed {people} fit over Sister Thole's advice, with {words}.",
+    "condition_worsened": "{people}'s {words} got worse: {condition}.",
+    "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
+    "condition_found_desk": "{people} owned up to {condition} at the desk.",
+    "condition_worsened_trip": "{people}'s {words} was worse for the trip: {condition}.",
+    "died_infirmary": "{people} died in the infirmary, of {condition}.",
+    "died_town": "{people} died in town, of {condition}.",
+    "died_exam": "{people} died sitting {title}.",
+    "hurt_exam": "{people} came out of {title} {condition}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -1030,10 +1034,48 @@
         },
         {
           "role": "hurt"
+        },
+        {
+          "where": "quest"
         }
       ],
       "text": [
         "I came back from \"{quest}\" {condition}. I keep going over it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hurt_hurt.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        }
+      ],
+      "text": [
+        "I'm still feeling it. I keep going over how it happened."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hurt_hurt.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        },
+        {
+          "where": "exam"
+        }
+      ],
+      "text": [
+        "{title}. I'm still feeling it."
       ],
       "draft": true
     },
@@ -1046,10 +1088,29 @@
         },
         {
           "role": "saw"
+        },
+        {
+          "where": "quest"
         }
       ],
       "text": [
         "{person} got hurt on \"{quest}\". I was right there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hurt_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} got hurt. I was right there."
       ],
       "draft": true
     },
@@ -1066,6 +1127,25 @@
       ],
       "text": [
         "I keep thinking about {person}. I was there when it happened."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.died_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        },
+        {
+          "where": "infirmary"
+        }
+      ],
+      "text": [
+        "I was in the next bed. I heard it."
       ],
       "draft": true
     },
@@ -2937,6 +3017,47 @@
       "draft": true
     },
     {
+      "id": "generic.opener.condition_found_found.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "where": "infirmary"
+        },
+        {
+          "valence_at_most": -10
+        }
+      ],
+      "text": [
+        "Sister Thole found it. I'd hoped she wouldn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_found_found.5",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "where": "desk"
+        }
+      ],
+      "text": [
+        "I should have told you before you had me at the counter."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.opener.condition_found_found.2",
       "kind": "opener",
       "when": [
@@ -2987,8 +3108,7 @@
         }
       ],
       "text": [
-        "The {condition}'s done with. I'm back on my feet.",
-        "I'm over the {condition}, near enough."
+        "A bed and broth. I'd forgotten what sleep was."
       ],
       "draft": true
     },
@@ -3007,8 +3127,8 @@
         }
       ],
       "text": [
-        "They had me in a bed for {condition}. I could have walked it off.",
-        "All that fuss over {condition}. I lost days to it, lying there."
+        "They've had me in a bed for {condition}. I could have walked it off.",
+        "All this fuss over {condition}. I'm losing days to it, lying here."
       ],
       "draft": true
     },
@@ -3027,8 +3147,8 @@
         }
       ],
       "text": [
-        "I'm over the {condition}. Thank you for seeing to it.",
-        "Whoever saw to the {condition}, it was well done. I can feel the difference."
+        "Thank you for seeing to the {condition}. I can feel the difference already.",
+        "Whoever's seeing to the {condition}, they know their work."
       ],
       "draft": true
     },
@@ -3044,6 +3164,7 @@
         }
       ],
       "text": [
+        "You signed me out over her. I'll not forget that.",
         "You put your name on my fitness slip. Over hers."
       ],
       "draft": true
@@ -3098,7 +3219,8 @@
         }
       ],
       "text": [
-        "The {condition}'s worse than it was."
+        "It's worse. I feel it when I stand.",
+        "It's worse than it was. I can feel it."
       ],
       "draft": true
     },
@@ -3117,8 +3239,31 @@
         }
       ],
       "text": [
-        "It's got worse. The {condition}. I should have said something sooner.",
-        "The {condition}. It's worse, and I let it get that way."
+        "It's got worse. I should have said something sooner.",
+        "It's worse, and I let it get that way."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        },
+        {
+          "where": "trip"
+        },
+        {
+          "valence_at_most": -10
+        }
+      ],
+      "text": [
+        "I went out with it, and it came back worse.",
+        "The job made it worse. I knew it would."
       ],
       "draft": true
     },

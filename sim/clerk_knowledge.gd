@@ -13,7 +13,9 @@ extends RefCounted
 ## report. "heard": someone said it in a conversation. "file": it is on file.
 
 const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard"]
-## Events the clerk learns from a debrief report rather than being there.
+## Events the clerk learns from a debrief report rather than being there,
+## when they happened on a quest. The same events in the guild, such as a
+## death in a bed or a hurt in an exam, the clerk saw (A6).
 const REPORTED: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "quest_returned", "rescued"]
 ## For the file's wording: the part of whoever the event is mainly about,
 ## and of the other side, for {people} and {other}.
@@ -34,13 +36,14 @@ const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_
 var entries: Array[Dictionary] = []
 
 
-## The clerk learns of an event as it is written: being there, or from the report.
+## The clerk learns of an event as it is written: being there, or from the
+## report of a quest.
 func add_event(day: int, event: Dictionary, words: String) -> void:
 	var about: Array[String] = []
 	for id: Variant in event["people"]:
 		if str(id) != EventLog.CLERK:
 			about.append(str(id))
-	var how := "report" if REPORTED.has(str(event["type"])) else "saw"
+	var how := "report" if REPORTED.has(str(event["type"])) and not str(event["quest"]).is_empty() else "saw"
 	entries.append({"day": day, "how": how, "from": "", "events": [int(event["id"])], "facts": [],
 		"about": about, "conversation": "", "line": -1, "words": words})
 
@@ -119,14 +122,15 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 
 ## The clerk's file wording for an event, from generic.json's "file" templates.
 ## An event with a "where" fact, such as a death in the infirmary, reads the
-## template "<type>.<where>" when there is one.
+## template "<type>_<where>" when there is one, and "<type>" when not (A5).
 static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, quest_titles: Dictionary,
 		data: GameData) -> String:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
 	var templates: Dictionary = wording.get("file", {})
-	var where_key := "%s.%s" % [type, str(facts.get("where", ""))]
-	var template := str(templates.get(where_key, templates.get(type, type)))
+	var template := str(templates.get(type, type))
+	if facts.has("where") and templates.has("%s_%s" % [type, facts["where"]]):
+		template = str(templates["%s_%s" % [type, facts["where"]]])
 	var values := {
 		"people": _names_in(event, str(MAIN_PART.get(type, "")), names),
 		"other": _names_in(event, str(OTHER_PART.get(type, "")), names),
