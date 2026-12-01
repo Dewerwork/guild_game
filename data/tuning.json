@@ -420,6 +420,7 @@
     "per_quest_day": 6,
     "recover_per_day": 10,
     "recover_in_bed": 20,
+    "per_training_day": 5,
     "bands": [
       30,
       60,
@@ -753,5 +754,22 @@
     "often_days": 14,
     "lie_honesty_under": 50,
     "weakness_band_at_most": 1
+  },
+  "training": {
+    "enabled": true,
+    "days_for_week": 3,
+    "focus_weeks": 2,
+    "attribute_factor": 0.25,
+    "attribute_factor_instructed": 0.5,
+    "skill_points_to_rise": 10,
+    "skill_points_per_week": 2,
+    "retrain_weeks": 6,
+    "instructor_cost": 10,
+    "pay_ambition_at": 50,
+    "enjoy_skill_percent": 30,
+    "strain_percent": 30,
+    "spar_liking": 3,
+    "spar_respect": 4,
+    "spar_compatible_at": 45
   }
 }

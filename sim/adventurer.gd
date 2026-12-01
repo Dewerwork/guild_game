@@ -153,6 +153,17 @@ var warnings: Array[Dictionary] = []
 var test_days: Array[int] = []
 var reads_known: bool = false
 var untold_run: int = 0
+## Training (R5): the focus set for them, {"focus": "attribute:dexterity" (or
+## "field:", "skill:", "class:"), "until_week", "by": "clerk"}, or {}; days in
+## the yard this week; progress toward a skill's next rating ("field:x",
+## "skill:x") and weeks retraining toward a class ("class:x"); field skill
+## ratings gained by training; and Jory's yard log lines about them, newest
+## first: {"week", "day", "line"}.
+var training_focus: Dictionary = {}
+var yard_days: int = 0
+var training_progress: Dictionary = {}
+var trained_skills: Dictionary = {}
+var yard_log: Array[Dictionary] = []
 
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
@@ -646,6 +657,11 @@ func snapshot() -> Dictionary:
 		"test_days": test_days.duplicate(),
 		"reads_known": reads_known,
 		"untold_run": untold_run,
+		"training_focus": training_focus.duplicate(true),
+		"yard_days": yard_days,
+		"training_progress": training_progress.duplicate(),
+		"trained_skills": trained_skills.duplicate(),
+		"yard_log": yard_log.duplicate(true),
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,

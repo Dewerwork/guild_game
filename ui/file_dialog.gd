@@ -138,6 +138,18 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	if not readings.is_empty() or bool(adventurer.get("cannot_read", false)):
 		sheet_column.add_child(_caption("Readings"))
 		sheet_column.add_child(_reading_rows(readings, bool(adventurer.get("cannot_read", false))))
+	var yard_log: Array = adventurer.get("yard_log", [])
+	var training: Dictionary = adventurer.get("training", {})
+	if not yard_log.is_empty() or not training.is_empty():
+		sheet_column.add_child(_caption("Yard log"))
+		var rows := UiKit.vbox(1)
+		rows.name = "YardLog"
+		if not training.is_empty():
+			rows.add_child(UiKit.wrapped("Training at %s until the end of week %d." % [training["focus"], int(training["until_week"])],
+				UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		for entry: Dictionary in yard_log:
+			rows.add_child(UiKit.wrapped("Week %d  ·  %s" % [int(entry["week"]), entry["line"]], UiKit.INK, 14))
+		sheet_column.add_child(rows)
 
 	var company: Array = adventurer.get("company", [])
 	if not company.is_empty():

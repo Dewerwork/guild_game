@@ -39,6 +39,7 @@
     "sent_to_room": "Sent {people} to {words} for the day.",
     "refused_room": "{people} would not go to {words}.",
     "attribute_tested": "{people} sat {title}: {words} read {band}.",
+    "trained_week": "{people} trained in the yard. Jory's log: {words}",
     "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
     "condition_found_desk": "{people} owned up to {condition} at the desk.",
     "condition_found_test": "{people}'s {condition} showed in a test.",
@@ -47,7 +48,8 @@
     "died_town": "{people} died in town, of {condition}.",
     "died_exam": "{people} died sitting {title}.",
     "hurt_exam": "{people} came out of {title} {condition}.",
-    "hurt_test": "{people} was hurt in {title}: {condition}."
+    "hurt_test": "{people} was hurt in {title}: {condition}.",
+    "hurt_training": "{people} was hurt training in the yard: {condition}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -3188,6 +3190,40 @@
       "text": [
         "About {title}. Did I do all right?",
         "That business in {title}. I've been wondering what they wrote."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.trained_week_trained.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "trained_week"
+        },
+        {
+          "role": "trained"
+        }
+      ],
+      "text": [
+        "Jory's had me at it all week. I ache in places I didn't know I had.",
+        "The yard again. I think it's doing some good."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.trained_week_sparred.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "trained_week"
+        },
+        {
+          "role": "sparred"
+        }
+      ],
+      "text": [
+        "We've been at it in the yard all week, the two of us. Sore, the pair of us.",
+        "You had me sparring all week. I've learned a thing or two about who I was up against."
       ],
       "draft": true
     },

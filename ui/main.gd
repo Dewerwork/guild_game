@@ -2022,6 +2022,8 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 				return _exam.is_empty() or str(person["id"]) != _exam_candidate())
 			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people)
 	room.show_fixtures(view["fixtures"])
+	if room is YardView:
+		(room as YardView).show_log(view["training"])
 	if not _exam.is_empty() and str(_exam["room"]) == room_id:
 		var run := _open_run(int(_exam["run_id"]))
 		if not run.is_empty():
@@ -2252,7 +2254,9 @@ func open_send_chit(adventurer_id: String) -> void:
 		return
 	var here: Control = view_manager.view_of(view_manager.current())
 	_lay_paper(send_chit, here)
-	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id))
+	var partners: Array = (sim.view()["hall"] as Array).filter(func(other: Dictionary) -> bool:
+		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
+	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners)
 
 
 ## A paper laid in the view the clerk is in: on the desk under the hall, or
@@ -2281,6 +2285,8 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 	_stamp_then(send_chit.panel, "SENT" if result["ok"] else "REFUSED", func() -> void:
 		send_chit.close()
 		_report(result)
+		if result["ok"] and purpose == "train" and result.has("partner_refused"):
+			desk_view.show_message("Sent to train. The sparring partner would not: %s" % result["partner_refused"])
 		if result["ok"] and purpose == "test":
 			var run: Dictionary = result["run"]
 			if str(run["venue"]) == "guild":

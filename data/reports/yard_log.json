@@ -1,0 +1,19 @@
+{
+  "jory_brask": {
+    "strength_up": "{name}'s lifting more than last week. Arms like a mule's.",
+    "dexterity_up": "{name}'s hands are quicker. Won't thank me for saying it.",
+    "constitution_up": "{name} ran the wall twice and asked for a third. Lasting longer.",
+    "intelligence_up": "{name}'s quicker on the drills. Thinks before swinging now.",
+    "wisdom_up": "{name} saw the feint coming. Didn't fall for it once.",
+    "charisma_up": "{name} had the yard laughing and working at once. That's a gift.",
+    "attribute_same": "{name}'s working at {focus}. Nothing to show for it yet. Give it time.",
+    "skill_progress": "{name}'s coming on at {focus}. Not there yet.",
+    "skill_up": "{name}'s got {focus} now. Properly.",
+    "class_progress": "{name}'s learning to fight like a {class}. Week {weeks} of {needed}.",
+    "retrained": "{name} fights like a {class} now. The file's right at last.",
+    "capped": "{name}'s {focus} is as good as it gets. Nothing left for me to teach there.",
+    "strained": "{name} came in worn out and pulled something: {condition}. Sent to Sister Thole.",
+    "alone": " Worked alone, mind.",
+    "sparring": " Spars with {partner}."
+  }
+}

@@ -66,6 +66,9 @@ const TYPES := {
 	"condition_worsened": ["worsened"],
 	# Attribute tests (R4). The proctor is named in facts, not as people (G2).
 	"attribute_tested": ["tested", "ordered_test"],
+	# Training (R5): the trainee, and a sparring partner. The instructor is
+	# named in facts (G2).
+	"trained_week": ["trained", "sparred"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [

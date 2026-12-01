@@ -30,9 +30,10 @@ const MAIN_PART := {
 	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
 	"condition_found": "found", "treated": "treated", "overruled_infirmary": "signed_fit", "condition_worsened": "worsened",
 	"sent_to_room": "sent", "refused_room": "refused", "attribute_tested": "tested",
+	"trained_week": "trained",
 }
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
-	"retired": "spouse"}
+	"retired": "spouse", "trained_week": "sparred"}
 
 var entries: Array[Dictionary] = []
 

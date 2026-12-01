@@ -122,7 +122,8 @@ func play_day(sim: Simulation) -> void:
 			continue
 		var available: Array[String] = []
 		for adventurer: Dictionary in sim.view()["hall"]:
-			if adventurer["available"]:
+			# Anyone training at a focus is left to train (R5).
+			if adventurer["available"] and (adventurer.get("training", {}) as Dictionary).is_empty():
 				available.append(str(adventurer["id"]))
 		if available.is_empty():
 			break
@@ -424,6 +425,29 @@ func _rooms(sim: Simulation) -> void:
 	if day > 7 and _slots(sim) > 1 and not sim.fixtures_bought.has("two_more_beds") and int(sim.view()["desk_budget"]) >= 90:
 		sim.buy_fixture("two_more_beds")
 	_tests(sim, day)
+	_training(sim, day)
+
+
+## Training (R5): every fourth day someone free is sent to train at a focus
+## that suits them, now and then with a sparring partner, and is then left
+## out of parties while the focus runs.
+func _training(sim: Simulation, day: int) -> void:
+	if day % 4 != 2 or _slots(sim) <= 1:
+		return
+	var free: Array = (sim.view()["hall"] as Array).filter(func(row: Dictionary) -> bool: return row["available"])
+	if free.is_empty():
+		return
+	var id := str(free[rng.randi_range(0, free.size() - 1)]["id"])
+	var options := sim.training_options(id)
+	if options.is_empty():
+		return
+	var focus := str(options[rng.randi_range(0, options.size() - 1)]["focus"])
+	var partner := ""
+	if free.size() > 1 and rng.randf() < 0.5:
+		var other := str(free[rng.randi_range(0, free.size() - 1)]["id"])
+		if other != id:
+			partner = other
+	sim.send_to_room(id, "yard", "train", focus if partner.is_empty() else "%s|%s" % [focus, partner])
 
 
 ## Attribute tests (R4): every third day someone free sits a test that suits
