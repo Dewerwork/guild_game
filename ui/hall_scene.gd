@@ -594,11 +594,15 @@ func head_of(person: Control) -> Vector2:
 
 
 ## The top of the head of the adventurer with this full name, if they are in
-## the hall; otherwise `fallback`.
+## the hall away from the counter; otherwise `fallback`.
 func head_of_named(full_name: String, fallback: Vector2) -> Vector2:
 	for id: String in _full_names:
 		if _full_names[id] == full_name and _people.has(id):
-			return head_of(_people[id])
+			var person: Person = _people[id]
+			# Someone gone up to the counter since is heard from the table.
+			if is_equal_approx(person.goal_scale, Person.NEAR):
+				return fallback
+			return head_of(person)
 	return fallback
 
 

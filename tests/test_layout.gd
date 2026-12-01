@@ -1,0 +1,60 @@
+extends GutTest
+## The layout record (SIM-1, SIM-2): where things are put is looks only. A
+## month played twice, once with every layout entry shuffled each day, ends
+## in the same simulation. Each phase that adds a key to the layout adds it
+## to the shuffle here.
+
+const MainScene := preload("res://ui/main.tscn")
+const Main := preload("res://ui/main.gd")
+const H := preload("res://tests/helpers.gd")
+const RandomPlayer := preload("res://tools/random_player.gd")
+const Layout := preload("res://ui/layout.gd")
+
+
+func _play(shuffle: bool) -> Dictionary:
+	var main := MainScene.instantiate() as Main
+	main.start_seed = 23
+	main.start_data = H.content_data()
+	main.stamp_seconds = 0.0
+	main.use_settings = false
+	main.skip_moves = true
+	add_child(main)
+	var player := RandomPlayer.new(23)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	for day: int in range(28):
+		if main.sim.campaign_over:
+			break
+		if shuffle:
+			for section: String in ["roster", "away", "closed"]:
+				var ids: Array = main.sim.files_view().filter(func(r: Dictionary) -> bool: return r["section"] == section).map(
+					func(r: Dictionary) -> String: return str(r["id"]))
+				for i: int in range(ids.size() - 1, 0, -1):
+					var j := rng.randi_range(0, i)
+					var kept: Variant = ids[i]
+					ids[i] = ids[j]
+					ids[j] = kept
+				main.layout.folders[section] = ids
+			await main.go_to_shelf()
+			main.view_manager.back()
+		player.play_day(main.sim)
+		main.refresh()
+	var snapshot := main.sim.snapshot()
+	main.queue_free()
+	return snapshot
+
+
+func test_shuffling_the_layout_changes_nothing_in_the_simulation() -> void:
+	var plain := await _play(false)
+	var shuffled := await _play(true)
+	assert_eq(shuffled, plain, "the same month, whatever the layout")
+
+
+func test_the_layout_record_round_trips() -> void:
+	var layout := Layout.new()
+	layout.move_folder("roster", ["a", "b", "c"], "c", 0)
+	var copy := Layout.new()
+	copy.from_dict(layout.to_dict())
+	assert_eq(copy.folder_order("roster", ["a", "b", "c"]), ["c", "a", "b"] as Array[String])
+	assert_eq(copy.folder_order("roster", ["a", "b", "c", "d"]), ["c", "a", "b", "d"] as Array[String],
+		"a new file joins at the end")

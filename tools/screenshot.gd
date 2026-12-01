@@ -216,8 +216,8 @@ func _run() -> void:
 	quit()
 
 
-## The books on the desk, someone with their option tags open, and talk
-## overheard at a table.
+## The books on the desk, someone with their option tags open, the shelf of
+## files, and talk overheard at a table.
 func _desk_screens(main: Main, out_dir: String) -> void:
 	main._on_tracking_book()
 	await _settle()
@@ -234,6 +234,12 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("tags.png"))
 		main.option_tags.close()
+	# The shelf of files under the desk.
+	await main.go_to_shelf()
+	await _settle()
+	_save(out_dir.path_join("shelf.png"))
+	main.view_manager.back()
+	await _settle()
 	# Talk overheard at a table, in bubbles over the two speakers.
 	var overheard: Array = main.sim.view().get("overheard", [])
 	if not overheard.is_empty():

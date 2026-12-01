@@ -20,6 +20,7 @@ func before_each() -> void:
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 

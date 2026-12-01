@@ -21,6 +21,7 @@ const HallScene := preload("res://ui/hall_scene.gd")
 const BoardPanel := preload("res://ui/board_panel.gd")
 const ViewManager := preload("res://ui/views/view_manager.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
+const ShelfView := preload("res://ui/views/shelf_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -61,6 +62,8 @@ var sim: Simulation
 
 var view_manager: ViewManager
 var desk_view: DeskView
+## The shelf of files under the desk.
+var shelf_view: ShelfView
 var hall: HallScene
 var board: BoardPanel
 var tracking_book: TrackingBook
@@ -108,6 +111,11 @@ var _arrived: bool = false
 var _round: int = 0
 ## The overheard exchange playing over a table, by its key, or "".
 var _overheard_key: String = ""
+## Each file's shelf when last looked at, for showing a file arrive, close or
+## come back (FIL-6, FIL-7). Empty until the first redraw.
+var _shelf_sections: Dictionary = {}
+## Changes to the shelf not yet shown: {"id", "from", "to"}.
+var _shelf_changes: Array[Dictionary] = []
 ## Moves skipped (SCR-7): walks to the counter are a step, and overheard
 ## talk shows at once. From the views/skip_moves setting; tests set it.
 var skip_moves: bool = false:
@@ -140,6 +148,8 @@ func use_simulation(new_sim: Simulation) -> void:
 	_notices.clear()
 	_month_summary = {}
 	_kept_papers.clear()
+	_shelf_sections = {}
+	_shelf_changes.clear()
 	refresh()
 
 
@@ -206,6 +216,10 @@ func _build() -> void:
 	add_child(view_manager)
 	desk_view = DeskView.new()
 	view_manager.register("desk", desk_view)
+	shelf_view = ShelfView.new()
+	shelf_view.layout = layout
+	shelf_view.folder_pulled.connect(_on_folder_pulled)
+	view_manager.register("shelf", shelf_view)
 	view_manager.go("desk")
 	hall = desk_view.hall
 	board = desk_view.board
@@ -349,6 +363,9 @@ func refresh() -> void:
 		tracking_book.show_view(view)
 	if day_book.visible:
 		day_book.show_view(view)
+	_note_shelf_changes()
+	if view_manager.current() == "shelf":
+		shelf_view.show_files(sim.files_view())
 	if notepad.is_open() and not _counter.is_empty():
 		var talk := sim.conversation_view(str(_counter["key"]))
 		if not talk.is_empty():
@@ -375,13 +392,25 @@ func _input(event: InputEvent) -> void:
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not _any_dialog_open() \
 			and not option_tags.is_open():
 		get_viewport().set_input_as_handled()
-		if not _counter.is_empty():
+		if view_manager.current() != "desk":
+			# Esc steps back toward the desk (SCR-5).
+			view_manager.back()
+		elif not _counter.is_empty():
 			# Esc at the counter ends the talk, or puts the dealing aside (CTR-9).
 			leave_counter()
 		elif _top_desk_paper() != null:
 			_close_desk_paper(_top_desk_paper())
 		else:
 			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
+			view_manager.back()
+	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
+			and not option_tags.is_open() and not _typing():
+		# The down arrow tilts the view to the shelf under the desk; up comes back.
+		if key.keycode == KEY_DOWN and view_manager.current() == "desk":
+			get_viewport().set_input_as_handled()
+			go_to_shelf()
+		elif key.keycode == KEY_UP and view_manager.current() == "shelf":
+			get_viewport().set_input_as_handled()
 			view_manager.back()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_TAB and not _any_dialog_open() \
 			and _top_desk_paper() != null:
@@ -748,7 +777,7 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 		"talk":
 			_on_talk(id)
 		"file":
-			_on_open_file(id)
+			pull_file(id)
 		"answer", "hear":
 			_on_answer_request(id)
 		"debrief":
@@ -1154,6 +1183,82 @@ func _on_tray() -> void:
 
 func _on_tracking_book() -> void:
 	tracking_book.open_book(sim.view())
+
+
+# --- The shelf ---------------------------------------------------------------------
+
+
+## Tilts down to the shelf under the desk, with nothing chosen.
+func go_to_shelf() -> void:
+	if view_manager.is_moving() or view_manager.current() == "shelf":
+		return
+	shelf_view.show_files(sim.files_view())
+	await view_manager.go("shelf", "tilt_down")
+
+
+## File on a person: the view tilts down, their folder slides out, and the
+## view tilts back with the file open on the desk. With moves skipped it
+## simply opens.
+func pull_file(adventurer_id: String) -> void:
+	if skip_moves or view_manager.current() != "desk" or view_manager.is_moving():
+		_on_open_file(adventurer_id)
+		return
+	shelf_view.show_files(sim.files_view())
+	await view_manager.go("shelf", "tilt_down")
+	await shelf_view.pull(adventurer_id)
+	await view_manager.go("desk", "tilt_up")
+	_on_open_file(adventurer_id)
+
+
+## A folder clicked on the shelf: it slides out, and the file lies open on
+## the desk.
+func _on_folder_pulled(adventurer_id: String) -> void:
+	if not skip_moves:
+		await shelf_view.pull(adventurer_id)
+	await view_manager.go("desk", "tilt_up")
+	_on_open_file(adventurer_id)
+
+
+## Notes any file that has arrived on the roster, been closed, or come back
+## since the last redraw. Moving between the roster and away happens every
+## day and is not shown.
+func _note_shelf_changes() -> void:
+	var first := _shelf_sections.is_empty()
+	var now := {}
+	for row: Dictionary in sim.files_view():
+		now[str(row["id"])] = str(row["section"])
+	if not first and not skip_moves:
+		for id: String in now:
+			var was := str(_shelf_sections.get(id, ""))
+			var is_now := str(now[id])
+			if was == is_now or (was in ["roster", "away"] and is_now in ["roster", "away"]):
+				continue
+			_shelf_changes.append({"id": id, "from": was, "to": is_now})
+	_shelf_sections = now
+	if not _shelf_changes.is_empty():
+		_show_shelf_changes.call_deferred()
+
+
+## Shows what happened on the shelf, once, when the desk is clear: the view
+## tilts down, the folders slide to their places, and it tilts back.
+func _show_shelf_changes() -> void:
+	if _shelf_changes.is_empty() or skip_moves or view_manager.is_moving() or view_manager.current() != "desk" \
+			or _any_dialog_open() or effects.mouse_filter == Control.MOUSE_FILTER_STOP:
+		return
+	var changes := _shelf_changes.duplicate()
+	_shelf_changes.clear()
+	shelf_view.show_files(sim.files_view())
+	await view_manager.go("shelf", "tilt_down")
+	await shelf_view.play_changes(changes)
+	if is_inside_tree():
+		await get_tree().create_timer(0.4).timeout
+	await view_manager.go("desk", "tilt_up")
+
+
+## Whether a text box has the keyboard.
+func _typing() -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused is TextEdit or focused is LineEdit
 
 
 # --- The counter -------------------------------------------------------------------

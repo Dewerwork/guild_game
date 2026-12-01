@@ -233,7 +233,8 @@ func _picker(node_name: String, options: Array, chosen: String, field: String) -
 		picker.add_item(str(option))
 		if str(option) == chosen:
 			picker.select(picker.item_count - 1)
-	picker.disabled = _campaign_over
+	# Only the file of someone in town can be changed.
+	picker.disabled = _campaign_over or not in_town
 	picker.item_selected.connect(func(index: int) -> void:
 		file_update_requested.emit(adventurer_id, field, picker.get_item_text(index)))
 	return picker

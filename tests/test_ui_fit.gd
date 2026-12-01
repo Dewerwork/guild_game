@@ -256,6 +256,22 @@ func test_the_search_order_with_twenty_in_town() -> void:
 	await _check(main.search_dialog, "the search order")
 
 
+func test_the_shelf_at_its_fullest() -> void:
+	var people: Array = []
+	for i: int in range(40):
+		people.append(H.adventurer("a%02d" % i, ["Fighter", "Cleric", "Rogue", "Wizard"][i % 4], "D",
+			{"name": "Bartholomew Ashdown-Pell the %dth" % (i + 3)}))
+	var sim := H.quiet_sim({}, people)
+	main.use_simulation(sim)
+	for i: int in range(30, 40):
+		sim._leave_guild(sim.find_adventurer("a%02d" % i), "quit")
+	main.refresh()
+	await main.go_to_shelf()
+	await _check(main.shelf_view, "the shelf")
+	var roster := main.shelf_view.find_child("Shelf_roster", true, false) as ScrollContainer
+	assert_true(roster.get_h_scroll_bar().visible, "a full shelf scrolls sideways")
+
+
 func test_the_stock_ledger_with_everything() -> void:
 	var view := main.sim.view()
 	view["armoury"] = H.every_item(main.sim.data)

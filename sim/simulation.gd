@@ -1751,6 +1751,34 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	return out
 
 
+## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
+## {id, name, section, class_on_file, rank_on_file, examined}, sorted by
+## name. `section` is "roster" for someone in town or back waiting for a
+## debrief, "away" for someone out on a job (missing or not), and "closed"
+## for anyone gone: left, retired, or known to be dead. Only what the file
+## itself shows: someone dead whom nobody has reported is still away. An
+## applicant has no file until signed. Everyone keeps their Adventurer, so a
+## closed file still opens through adventurer_view().
+func files_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if adventurer.arrives_day > 0 and adventurer.signed_day <= 0:
+			continue
+		var section := "closed"
+		if adventurer.on_roster:
+			section = "away" if adventurer.place == Adventurer.Place.AWAY else "roster"
+		out.append({
+			"id": adventurer.id,
+			"name": adventurer.name,
+			"section": section,
+			"class_on_file": adventurer.adventurer_class,
+			"rank_on_file": data.rank_letter(adventurer.rank_on_file) if adventurer.rank_on_file > 0 else "",
+			"examined": adventurer.is_examined(),
+		})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
+	return out
+
+
 ## A result in words: "Clear pass" to "Clear fail", or "Stopped" if called.
 func _exam_words(exam: Dictionary) -> String:
 	if bool(exam.get("called", false)):
