@@ -195,8 +195,8 @@ func test_spirits_show_only_in_what_they_say() -> void:
 	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
 	_tag("File_a1", "OpenFile_a1")
 	assert_false(_texts(main.file_dialog).contains("Spirits"), "nor does the file")
-	_press("Talk", main.file_dialog)
-	_press("Choice_keeping", main.file_dialog)
+	_tag("File_a1", "Talk_a1")
+	_press("Choice_keeping", main.notepad)
 	var low: Array = main.sim.data.default_voice["keeping_low"]
 	var said: Array = main.sim.conversation_view(Simulation.chat_key("a1"))["transcript"]
 	assert_true(low.has(said[said.size() - 1]["text"]), "asking how they are keeping is how you find out")

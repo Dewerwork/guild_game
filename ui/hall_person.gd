@@ -184,6 +184,10 @@ func walk_to(to: Vector2, to_scale: float, delay: float = 0.0) -> Tween:
 	_tween = create_tween()
 	if delay > 0.0:
 		_tween.tween_interval(delay)
+	else:
+		# Walking from now, not from the next frame, so whoever asks at once
+		# hears that they are on their way.
+		_walking = true
 	_tween.tween_callback(func() -> void:
 		_walking = true
 		_update_tag())

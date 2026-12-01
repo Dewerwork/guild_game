@@ -1,8 +1,12 @@
-extends "res://ui/modal.gd"
-## The adventurer file: their likeness, name, the class and rank on file
-## (with what they claimed, and whether an exam certified it), condition, pay earned,
-## past quests and exams in words, and the player's own notes, which start with
-## what they said at sign-up. The file scrolls on the left; a chat sits beside it. Talk is free. Their health
+extends "res://ui/desk/desk_paper.gd"
+## The adventurer file, lying open on the desk (L2): their likeness, name, the
+## class and rank on file (with what they claimed, and whether an exam
+## certified it), condition, pay earned, past quests and exams in words, and
+## the player's own notes, which start with what they said at sign-up. It
+## can lie beside a form, or beside a talk at the counter (CTR-6); talking is
+## done on the notepad, never in the file. Typing in the notes box never picks
+## a choice on the pad. A file pulled from the shelf for someone away or gone
+## shows what is on file, without the orders. Their health
 ## shows what is on file: conditions, a word for how tired they look, Sister
 ## Thole's clearance, and her reports. An assessment and a signature over her
 ## advice are stamped; sitting with them is free.
@@ -13,9 +17,6 @@ extends "res://ui/modal.gd"
 ## certified A may be petitioned for S (stamped). An examiner's result may be
 ## argued once (free).
 
-signal talk_requested(adventurer_id: String)
-signal choice_requested(key: String, choice_id: String)
-signal recall_requested(key: String, line_index: int)
 signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
 signal assess_requested(adventurer_id: String)
@@ -27,37 +28,34 @@ signal nominate_requested(adventurer_id: String, rank: String)
 signal petition_requested(adventurer_id: String)
 signal argue_requested(run_id: int)
 
-const ConversationView := preload("res://ui/conversation_view.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 
 var adventurer_id: String = ""
-var chat: ConversationView
-## The conversation the chat is showing: their chat, or their request for work.
-var chat_key: String = ""
-## How the clerk raises topics in a chat: "warm", "businesslike" or "pressing".
-var approach: String = "warm"
-var _talk: Button
+## Whether the file is of someone in town, who can be given orders.
+var in_town: bool = true
 var _notes: TextEdit
 var _error: Label
 var _campaign_over: bool = false
 
 
 func _init() -> void:
-	super(1040.0)
+	super(1000.0)
+	name = "AdventurerFile"
 
 
-func open_file(adventurer: Dictionary, view: Dictionary) -> void:
+## Opens the file. `here` is false for someone away or gone: the file shows
+## what is on file, without the orders.
+func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> void:
 	clear_sheet()
 	adventurer_id = str(adventurer["id"])
+	in_town = here
 	_campaign_over = view["campaign_over"]
 	add_heading("Adventurer file")
 
-	# The file on the left scrolls on its own, orders and all (D16); the chat
-	# on the right keeps its own scrolling transcript.
-	var parts := add_columns([{"scroll": true, "ratio": 1.3, "min_width": 560.0}, {"scroll": false, "ratio": 1.0}])
-	var left := parts[0]
+	# The file scrolls as one, orders and all (D16).
+	var left := body
 
 	var top := UiKit.hbox(18)
 	left.add_child(top)
@@ -151,26 +149,6 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_notes.scroll_fit_content_height = true
 	left.add_child(_notes)
 
-	var right := parts[1]
-	right.add_child(_caption("Talk"))
-	chat = ConversationView.new(150.0, 250.0)
-	chat.name = "Chat"
-	chat.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	chat_key = Simulation.chat_key(adventurer_id)
-	chat.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(chat_key, choice_id))
-	# The approach stays chosen between topics, and between chats.
-	chat.approach = approach
-	chat.approach_changed.connect(func(chosen: String) -> void: approach = chosen)
-	chat.recall_requested.connect(func(line_index: int) -> void: recall_requested.emit(chat_key, line_index))
-	chat.visible = false
-	right.add_child(chat)
-	_talk = UiKit.button("Talk", "Talk")
-	_talk.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_talk.disabled = _campaign_over
-	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
-	right.add_child(_talk)
-
 	left.add_child(_caption("On file"))
 	var on_file := UiKit.hbox(8)
 	on_file.add_child(UiKit.label("Class", UiKit.INK))
@@ -179,7 +157,8 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
 	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
 	left.add_child(on_file)
-	_exam_controls(left, adventurer, view)
+	if in_town:
+		_exam_controls(left, adventurer, view)
 
 	# What they carry, on one line: anything seen to says so.
 	var kit_words := PackedStringArray()
@@ -208,6 +187,9 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	done.custom_minimum_size = Vector2(100, 0)
 	done.pressed.connect(close_file)
 	var row := add_buttons([done])
+	if not in_town:
+		open()
+		return
 	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var assess_cost := int(view["infirmary"]["assess_cost"])
 	var assess := UiKit.stamp_button("Assess (%d c)" % assess_cost, "Assess")
@@ -269,19 +251,6 @@ func _caption(text: String) -> Label:
 	return out
 
 
-## Shows a conversation in the chat panel: their chat, or their request for
-## work. While it is open, Talk waits; once it has ended, Talk starts a chat.
-func show_chat(view: Dictionary) -> void:
-	if chat == null or view.is_empty():
-		return
-	chat_key = str(view["key"])
-	chat.visible = true
-	chat.show_conversation(view)
-	_talk.text = "Talk again" if view["ended"] else "Talk"
-	_talk.visible = view["ended"]
-	_talk.disabled = _campaign_over
-
-
 func show_error(text: String) -> void:
 	_error.add_theme_color_override("font_color", UiKit.INK_DANGER)
 	_error.text = text
@@ -302,7 +271,6 @@ func close_file() -> void:
 	var notes := notes_text()
 	var closing_id := adventurer_id
 	close()
-	chat = null
 	file_closed.emit(closing_id, notes)
 
 

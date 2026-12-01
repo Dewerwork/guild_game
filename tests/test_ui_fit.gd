@@ -30,6 +30,7 @@ func before_each() -> void:
 	main.start_data = H.content_data({"examiner.months_between": 1})
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 
@@ -152,15 +153,40 @@ func test_the_adventurer_file_at_its_longest() -> void:
 		assert_not_null(main.file_dialog.find_child(order, true, false), "%s shows" % order)
 
 
-func test_the_file_chat_at_its_longest_and_f3_over_it() -> void:
+func test_the_file_beside_a_talk_at_its_longest_and_f3_over_it() -> void:
 	var view := H.worst_file_view(main.sim.view())
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main._on_talk(str(entry["id"]))
+	var talk := main.sim.conversation_view(Simulation.chat_key(str(entry["id"])))
+	main.notepad.show_conversation(H.padded_talk(talk, 60, 40))
 	main.file_dialog.open_file(entry, view)
-	var talk := main.sim.talk(str(entry["id"]))["conversation"] as Dictionary
-	main.file_dialog.show_chat(H.padded_talk(talk, 60, 40))
-	await _check(main.file_dialog, "the file's chat")
+	await _check(main.notepad, "the notepad's first page")
+	await _check(main.file_dialog, "the file beside the talk")
+	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.notepad.pad.get_global_rect()),
+		"the file lies clear of the notepad")
+	main.notepad.show_page(2)
+	await _check(main.notepad, "the notepad's transcript")
 	main.toggle_debug()
 	await _check(main.debug_overlay, "the F3 overlay over the file")
+
+
+func test_speech_bubbles_at_their_longest_at_every_counter_place() -> void:
+	var id := str(_first_in_hall()["id"])
+	main._on_talk(id)
+	var long_line := {"speaker": "adventurer", "name": "Someone", "text": H.LONG_WORDS + " " + H.LONG_WORDS,
+		"aside": "(they look at the door, then back at you, and say nothing more)", "index": 0, "can_recall": true}
+	for x: float in [24.0, 300.0, main.hall.TALK_X, 1100.0, 1270.0]:
+		main.bubbles.clear()
+		for i: int in range(3):
+			line_at(long_line, i)
+			main.bubbles.say(long_line, Vector2(x, 150))
+			main.bubbles.say(long_line, main.clerk_anchor(), true)
+		await _check(main.bubbles, "the bubbles beside someone at %d" % x)
+		assert_eq(main.bubbles.shown().size(), 3, "three stay")
+
+
+func line_at(line: Dictionary, index: int) -> void:
+	line["index"] = index
 
 
 func test_the_posting_form_at_its_longest() -> void:
@@ -308,7 +334,7 @@ func test_an_exam_at_its_longest() -> void:
 	await _check(main.exam_dialog, "the exam")
 
 
-func test_the_overheard_note_at_its_longest() -> void:
+func test_overheard_talk_at_its_longest() -> void:
 	var doc: Dictionary = GameData.read_json("res://data/lines/exchanges.json")
 	var longest: Array = []
 	var length := -1
@@ -324,9 +350,9 @@ func test_the_overheard_note_at_its_longest() -> void:
 	for line: Variant in longest:
 		transcript.append({"can_recall": true, "index": transcript.size(), "name": "Bartholomew Ashdown-Pell",
 			"speaker": "adventurer", "text": str((line as Dictionary).get("text", ""))})
-	main.overheard_dialog.show_exchange({"key": "overheard:1:0", "heading": "Overheard at the long table by the hearth",
-		"transcript": transcript, "choices": [], "ended": true})
-	await _check(main.overheard_dialog, "the overheard note")
+	for table: int in range(4):
+		main._play_overheard({"key": "overheard:1:0", "transcript": transcript, "choices": [], "ended": true}, table)
+		await _check(main.bubbles, "talk overheard at table %d" % table)
 
 
 func test_the_notices_at_their_longest() -> void:

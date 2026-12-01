@@ -106,12 +106,13 @@ func test_number_keys_pick_a_tag_and_esc_closes_them() -> void:
 	assert_false(main.file_dialog.visible)
 
 
-func test_talk_opens_the_file_with_the_chat_started() -> void:
+func test_talk_calls_them_to_the_counter_with_the_chat_on_the_notepad() -> void:
 	var id := str(main.sim.view()["hall"][0]["id"])
 	(main.hall.person_for(id) as BaseButton).pressed.emit()
 	(main.option_tags.find_child("Talk_%s" % id, true, false) as BaseButton).pressed.emit()
-	assert_true(main.file_dialog.visible, "Talk opens the file (D2)")
-	assert_true(main.file_dialog.chat.is_visible_in_tree(), "with the chat started")
+	assert_true(main.notepad.is_open(), "Talk opens the notepad")
+	assert_eq(main.counter()["id"], id, "with them at the counter")
+	assert_false(main.file_dialog.visible, "the file stays shut until asked for")
 
 
 func test_tags_stay_inside_the_picture_at_every_edge() -> void:

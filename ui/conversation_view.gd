@@ -1,5 +1,7 @@
 extends VBoxContainer
 ## A conversation on screen: the lines said so far, and the player's choices.
+## The notepad on the desk shows it in two pages (CTR-3, CTR-5): the choices
+## on page one, the whole transcript on page two.
 ##
 ## Written on a darker sheet laid on the dialog's paper. The other person's
 ## lines are speech bubbles on the left, with any aside under them in lighter
@@ -21,8 +23,13 @@ const MAX_HOTKEYS := 9
 var fade_seconds: float = 0.18
 
 var _scroll: ScrollContainer
+var _frame: PanelContainer
 ## The choices' own scrolling area, when the conversation has one.
 var choice_scroll: ScrollContainer
+## Whether the choices and the transcript are two pages, one shown at a time.
+var paged: bool = false
+## The note recall() fills. In two pages, whoever holds the view places it.
+var recall_note: PanelContainer
 var _lines: VBoxContainer
 var _choices: VBoxContainer
 var _key: String = ""
@@ -42,16 +49,21 @@ var _recall_rows: VBoxContainer
 ## choices_height above 0 puts the choices (and the recall note) in a
 ## scrolling area as tall as they are, up to that, for a chat whose topics
 ## can run long. The transcript takes the rest of the height it is given, at
-## least transcript_height.
-func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> void:
+## least transcript_height. With `two_pages`, the choices and the transcript
+## each fill the height given, one at a time, and the recall note is left for
+## the holder to place.
+func _init(transcript_height: float = 240.0, choices_height: float = 0.0, two_pages: bool = false) -> void:
+	paged = two_pages
 	add_theme_constant_override("separation", 8)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var frame := PanelContainer.new()
+	frame.name = "TranscriptPage"
 	var sheet := UiKit.style(UiKit.PAPER_DARK, Color(UiKit.INK, 0.35), 8)
 	sheet.set_corner_radius_all(3)
 	frame.add_theme_stylebox_override("panel", sheet)
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(frame)
+	_frame = frame
 	_scroll = UiKit.paper_scroll(8)
 	_scroll.name = "Transcript"
 	# The dialog centres its panel at its smallest size, so a scroll area
@@ -64,16 +76,21 @@ func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> voi
 	if choices_height > 0.0:
 		var choices := UiKit.paper_scroll(6)
 		choices.name = "ChoiceScroll"
-		choices.size_flags_vertical = Control.SIZE_SHRINK_END
+		choices.size_flags_vertical = Control.SIZE_EXPAND_FILL if paged else Control.SIZE_SHRINK_END
 		add_child(choices)
-		choices.fit_to_content(choices_height)
+		if paged:
+			choices.custom_minimum_size.y = choices_height
+		else:
+			choices.fit_to_content(choices_height)
 		choice_scroll = choices
 		holder = choices.list
 	_recall_note = PanelContainer.new()
 	_recall_note.name = "RecallNote"
 	_recall_note.add_theme_stylebox_override("panel", UiKit.paper_style(10))
 	_recall_note.visible = false
-	holder.add_child(_recall_note)
+	recall_note = _recall_note
+	if not paged:
+		holder.add_child(_recall_note)
 	_recall_rows = UiKit.vbox(4)
 	_recall_note.add_child(_recall_rows)
 	_choices = UiKit.vbox(4)
@@ -99,6 +116,22 @@ func show_conversation(view: Dictionary) -> void:
 	_last_ended = bool(view.get("ended", false))
 	_last_approaches = view.get("approaches", [])
 	_show_choices(_last_choices, _last_ended)
+
+
+## Shows page one (the choices) or page two (the transcript), in two pages.
+func show_page(page: int) -> void:
+	if not paged:
+		return
+	_frame.visible = page == 2
+	if choice_scroll != null:
+		choice_scroll.visible = page == 1
+	if page == 2:
+		_follow_down.call_deferred()
+
+
+## The page showing: 1 for the choices, 2 for the transcript.
+func page() -> int:
+	return 2 if paged and _frame.visible else 1
 
 
 ## Switches the choices off while a stamp shows, and back on after.

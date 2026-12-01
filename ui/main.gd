@@ -1,7 +1,13 @@
 extends Control
 ## The screen. Builds the view manager with its views (the desk, for now),
-## the dialogs over them and the F3 overlay, sends the player's clicks to the
-## simulation, and redraws from sim.view() afterwards.
+## the papers on the desk, the dialogs over them and the F3 overlay, sends the
+## player's clicks to the simulation, and redraws from sim.view() afterwards.
+##
+## Dealings at the counter (L2): whoever the clerk deals with walks to the
+## talking spot and speaks in bubbles, while the clerk picks what to say on
+## the notepad on the desk. Their form, sheet, bill or file lies on the desk
+## beside it, as a desk paper. One dealing at a time: starting another puts
+## the last aside, and they go back to their place to wait.
 ##
 ## Views and dialogs only ever see sim.view(), so they cannot show a hidden
 ## value. The F3 overlay alone reads sim.debug_view().
@@ -24,7 +30,6 @@ const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
 const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
-const OverheardDialog := preload("res://ui/overheard_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
@@ -34,6 +39,10 @@ const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
 const Settings := preload("res://ui/settings.gd")
 const WindowFit := preload("res://ui/window_fit.gd")
+const Notepad := preload("res://ui/desk/notepad.gd")
+const Bubbles := preload("res://ui/bubbles.gd")
+const DeskPaper := preload("res://ui/desk/desk_paper.gd")
+const Layout := preload("res://ui/layout.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
@@ -63,7 +72,12 @@ var sign_up_dialog: SignUpDialog
 var dispatch_dialog: DispatchDialog
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
-var overheard_dialog: OverheardDialog
+## The clerk's side of a conversation at the counter, on the desk.
+var notepad: Notepad
+## What is said at the counter and at the tables, in speech bubbles.
+var bubbles: Bubbles
+## Where things are put, which the simulation never reads (SIM-1).
+var layout: Layout = Layout.new()
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
@@ -82,6 +96,27 @@ var _kept_papers: Array[Dictionary] = []
 ## Where to go back to when the exam dialog closes: {"kind": "file" or
 ## "sign_up", "id": the adventurer's id}, or {} for nowhere.
 var _exam_return: Dictionary = {}
+## The dealing at the counter: {"kind", "id", "key"}, or {} for none.
+var _counter: Dictionary = {}
+## How many of the counter conversation's lines have been said in bubbles.
+var _bubbled: int = 0
+## Whether whoever was called to the counter has got there, so their words
+## can show.
+var _arrived: bool = false
+## Counts each dealing and each overheard exchange, so a timer started for
+## an old one does nothing.
+var _round: int = 0
+## The overheard exchange playing over a table, by its key, or "".
+var _overheard_key: String = ""
+## Moves skipped (SCR-7): walks to the counter are a step, and overheard
+## talk shows at once. From the views/skip_moves setting; tests set it.
+var skip_moves: bool = false:
+	set(value):
+		skip_moves = value
+		if view_manager != null:
+			view_manager.skip_moves = value
+		if hall != null:
+			hall.skip_moves = value
 
 
 func _ready() -> void:
@@ -168,7 +203,6 @@ func _build() -> void:
 
 	view_manager = ViewManager.new()
 	view_manager.name = "Views"
-	view_manager.skip_moves = bool(settings.get_value("views/skip_moves", false))
 	add_child(view_manager)
 	desk_view = DeskView.new()
 	view_manager.register("desk", desk_view)
@@ -177,6 +211,15 @@ func _build() -> void:
 	board = desk_view.board
 	hall.person_clicked.connect(_on_person_clicked)
 	hall.overheard_requested.connect(_on_overhear)
+	hall.talker_arrived.connect(_on_talker_arrived)
+	skip_moves = skip_moves or bool(settings.get_value("views/skip_moves", false))
+
+	# What is said in bubbles over the hall, the papers on the desk under
+	# them, and the notepad on its left.
+	bubbles = Bubbles.new()
+	bubbles.recall_requested.connect(func(line_index: int) -> void:
+		_on_recall(_overheard_key if not _overheard_key.is_empty() else str(_counter.get("key", "")), line_index))
+	desk_view.add_child(bubbles)
 	board.dispatch_requested.connect(_on_dispatch_requested)
 	desk_view.end_day_pressed.connect(_on_end_day)
 	desk_view.tray_pressed.connect(_on_tray)
@@ -229,9 +272,6 @@ func _build() -> void:
 	add_child(debrief_dialog)
 
 	file_dialog = AdventurerFile.new()
-	file_dialog.talk_requested.connect(_on_talk)
-	file_dialog.choice_requested.connect(_on_choose)
-	file_dialog.recall_requested.connect(_on_recall)
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
 	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
@@ -247,10 +287,7 @@ func _build() -> void:
 	file_dialog.petition_requested.connect(func(id: String) -> void:
 		_on_examiner_order(id, sim.petition(id), "PETITIONED"))
 	file_dialog.argue_requested.connect(_on_argue)
-	add_child(file_dialog)
-	overheard_dialog = OverheardDialog.new()
-	overheard_dialog.recall_requested.connect(_on_overheard_recall)
-	add_child(overheard_dialog)
+	_add_desk_paper(file_dialog)
 
 	trade_dialog = TradeDialog.new()
 	trade_dialog.bill_requested.connect(_on_sign_bill)
@@ -294,6 +331,11 @@ func _build() -> void:
 	notice_dialog.closed.connect(_show_next_notice)
 	add_child(notice_dialog)
 
+	notepad = Notepad.new()
+	notepad.choice_pressed.connect(func(choice_id: String) -> void: _on_choose(notepad.key, choice_id))
+	notepad.recall_requested.connect(func(line_index: int) -> void: _on_recall(notepad.key, line_index))
+	desk_view.add_child(notepad)
+
 	effects = Control.new()
 	effects.name = "Effects"
 	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -311,6 +353,10 @@ func refresh() -> void:
 		tracking_book.show_view(view)
 	if day_book.visible:
 		day_book.show_view(view)
+	if notepad.is_open() and not _counter.is_empty():
+		var talk := sim.conversation_view(str(_counter["key"]))
+		if not talk.is_empty():
+			notepad.show_conversation(talk)
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
@@ -332,8 +378,25 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not _any_dialog_open() \
 			and not option_tags.is_open():
-		# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
-		view_manager.back()
+		get_viewport().set_input_as_handled()
+		if not _counter.is_empty():
+			# Esc at the counter ends the talk, or puts the dealing aside (CTR-9).
+			leave_counter()
+		elif _top_desk_paper() != null:
+			_close_desk_paper(_top_desk_paper())
+		else:
+			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
+			view_manager.back()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_TAB and not _any_dialog_open() \
+			and _top_desk_paper() != null:
+		var focused := get_viewport().gui_get_focus_owner()
+		if not (focused is TextEdit or focused is LineEdit):
+			# Tab lifts the papers on the desk over the hall, and puts them back (L2-3).
+			var up := not _top_desk_paper().lifted
+			for paper: DeskPaper in _desk_papers():
+				if paper.visible:
+					paper.lift(up)
+			get_viewport().set_input_as_handled()
 
 
 # --- Stamped actions ---------------------------------------------------------
@@ -684,8 +747,6 @@ func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 	match option_id:
 		"talk":
-			# Talk opens the file with the chat started; File opens it without (D2).
-			_on_open_file(id)
 			_on_talk(id)
 		"file":
 			_on_open_file(id)
@@ -871,85 +932,120 @@ func _after_trade_talk(key: String, result: Dictionary) -> void:
 	refresh()
 
 
+## Lays someone's file open on the desk. With someone at the counter it lies
+## beside the talk, which goes on (CTR-6). The file of someone away or gone
+## is pulled from the shelf, and shows no orders.
 func _on_open_file(adventurer_id: String) -> void:
 	var view := sim.view()
-	for adventurer: Dictionary in view["hall"]:
-		if adventurer["id"] == adventurer_id:
-			file_dialog.open_file(adventurer, view)
-			if debug_overlay.visible:
-				debug_overlay.show_debug(sim.debug_view(), adventurer_id)
-			# A word about their story comes first, then a request for work;
-			# otherwise pick up a chat left open.
-			for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
-				var waiting := sim.conversation_view(key)
-				if not waiting.is_empty() and not waiting["ended"]:
-					file_dialog.show_chat(waiting)
-					return
-			var chat := sim.conversation_view(Simulation.chat_key(adventurer_id))
-			if not chat.is_empty() and not chat["ended"]:
-				file_dialog.show_chat(chat)
+	var adventurer := {}
+	var here := false
+	for row: Dictionary in view["hall"]:
+		if row["id"] == adventurer_id:
+			adventurer = row
+			here = true
+	if adventurer.is_empty():
+		var found := sim.find_adventurer(adventurer_id)
+		if found == null:
 			return
+		adventurer = sim.adventurer_view(found)
+	file_dialog.open_file(adventurer, view, here)
+	_arrange_papers()
+	if debug_overlay.visible:
+		debug_overlay.show_debug(sim.debug_view(), adventurer_id)
 
 
-## Opens the file of someone at the desk asking for work or wanting a word,
-## with what they want in the chat.
+## Someone at the counter asking for work, or to go out with someone, or come
+## to say goodbye, or wanting a word: they step up to the talking spot and say
+## it, a word about their story first.
 func _on_answer_request(adventurer_id: String) -> void:
-	_on_open_file(adventurer_id)
+	for key: String in [Simulation.story_key(adventurer_id), Simulation.request_key(adventurer_id)]:
+		var waiting := sim.conversation_view(key)
+		if not waiting.is_empty() and not waiting["ended"]:
+			_begin_counter("adventurer", adventurer_id, key, _name_of(adventurer_id))
+			refresh()
+			return
+	_on_talk(adventurer_id)
 
 
+## Talk: they walk over to the counter, and the chat starts on the notepad.
 func _on_talk(adventurer_id: String) -> void:
 	var result := sim.talk(adventurer_id)
-	if result["ok"]:
-		file_dialog.show_chat(result["conversation"])
-	else:
-		file_dialog.show_error(str(result["error"]))
+	if not result["ok"]:
+		_report(result)
+		return
+	_begin_counter("adventurer", adventurer_id, str(result["conversation"]["key"]), _name_of(adventurer_id))
 	refresh()
 
 
-## The clerk listens in on a table, and reads what was said.
+## The clerk listens in on a table: the exchange plays in bubbles over the
+## two of them, one line at a time (CTR-13).
 func _on_overhear(day: int, index: int) -> void:
+	var table := -1
+	for row: Dictionary in sim.view().get("overheard", []):
+		if int(row["day"]) == day and int(row["index"]) == index:
+			table = int(row["table"])
 	var result := sim.overhear(day, index)
 	if result["ok"]:
-		overheard_dialog.show_exchange(result["conversation"])
+		_play_overheard(result["conversation"], table)
 	refresh()
 
 
-func _on_overheard_recall(key: String, line_index: int) -> void:
-	var result := sim.recall(key, line_index)
-	if result["ok"]:
-		overheard_dialog.chat.show_recall(result["entries"])
+func _play_overheard(view: Dictionary, table: int) -> void:
+	_round += 1
+	var round := _round
+	_overheard_key = str(view["key"])
+	bubbles.clear()
+	var fallback := hall.table_top(table)
+	for line: Dictionary in view.get("transcript", []):
+		if round != _round:
+			return
+		bubbles.say(line, hall.head_of_named(str(line.get("name", "")), fallback), false, true)
+		if not skip_moves and is_inside_tree():
+			await get_tree().create_timer(1.6).timeout
+	if not skip_moves and is_inside_tree():
+		await get_tree().create_timer(3.0).timeout
+		if round == _round:
+			bubbles.clear()
+			_overheard_key = ""
 
 
-## The clerk tries to remember what lies behind something said.
+## The clerk tries to remember what lies behind something said: the note lies
+## beside the notepad.
 func _on_recall(key: String, line_index: int) -> void:
+	if key.is_empty():
+		return
 	var result := sim.recall(key, line_index)
 	if result["ok"]:
-		file_dialog.chat.show_recall(result["entries"])
+		notepad.show_recall(result["entries"])
 
 
-## The player says something in a conversation. A topic in a chat in the
-## hall is raised in the approach chosen in the file.
+## The player says something in a conversation. A topic in a chat at the
+## counter is raised in the approach chosen on the notepad.
 func _on_choose(key: String, choice_id: String) -> void:
 	var result := {}
 	if _is_topic(key, choice_id):
-		result = sim.ask(key, choice_id, file_dialog.approach)
+		result = sim.ask(key, choice_id, notepad.approach)
 	else:
 		result = sim.choose(key, choice_id)
-	var shown := sim.conversation_view(key)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
-		file_dialog.show_chat(shown)
 		if not result["ok"]:
-			file_dialog.show_error(str(result["error"]))
+			desk_view.show_message(str(result["error"]))
 		refresh()
+		if str(_counter.get("key", "")) == key:
+			_show_counter_talk()
 		if int(result.get("exam_run", 0)) > 0:
 			# A yes to sitting an exam: it opens, and the file after.
 			var asking_id := key.trim_prefix("request:")
-			file_dialog.close_file()
+			_end_counter()
+			if file_dialog.visible:
+				file_dialog.close_file()
 			_open_exam(int(result["exam_run"]), {"kind": "file", "id": asking_id})
 		elif result.get("dispatch_quest", "") != "":
 			# A yes: the dispatch form opens with them already on it.
 			var adventurer_id := key.trim_prefix("request:")
-			file_dialog.close_file()
+			_end_counter()
+			if file_dialog.visible:
+				file_dialog.close_file()
 			_open_dispatch(str(result["dispatch_quest"]), [adventurer_id])
 	elif key.begins_with("sign_up:"):
 		_after_sign_up(key, result)
@@ -1048,10 +1144,200 @@ func _on_tracking_book() -> void:
 	tracking_book.open_book(sim.view())
 
 
+# --- The counter -------------------------------------------------------------------
+
+
+## Starts a dealing at the counter: `kind` is "adventurer", "client",
+## "applicant", "trader" or "party" (with its members' ids). They walk to the
+## talking spot, the notepad opens with the conversation, and what they say
+## shows in bubbles once they are there. Another dealing going on is put aside.
+func _begin_counter(kind: String, id: String, key: String, title: String, members: Array = []) -> void:
+	if not _counter.is_empty() and str(_counter["key"]) != key:
+		_put_aside()
+	_round += 1
+	_overheard_key = ""
+	var view := sim.conversation_view(key)
+	var said := (view.get("transcript", []) as Array).size()
+	# A dealing taken up again shows only its last two lines afresh.
+	_bubbled = 0 if said <= 3 else said - 2
+	_counter = {"kind": kind, "id": id, "key": key}
+	bubbles.clear()
+	hall.set_talking(kind, id, members)
+	_arrived = hall.is_talker_here()
+	notepad.open_for(title, view)
+	_arrange_papers()
+	_bubble_lines()
+
+
+## Whoever was called to the counter is there: what they have said shows.
+func _on_talker_arrived() -> void:
+	if _counter.is_empty():
+		return
+	_arrived = true
+	_bubble_lines()
+
+
+## Says in bubbles every line of the counter conversation not yet shown: the
+## clerk's from the desk edge, theirs beside them, a party's from whichever
+## member says it.
+func _bubble_lines() -> void:
+	if _counter.is_empty() or not _arrived:
+		return
+	var view := sim.conversation_view(str(_counter["key"]))
+	var lines: Array = view.get("transcript", [])
+	var player := str(view.get("player", "clerk"))
+	for i: int in range(_bubbled, lines.size()):
+		var line: Dictionary = lines[i]
+		var speaker := str(line.get("speaker", ""))
+		if speaker == player:
+			bubbles.say(line, clerk_anchor(), true)
+		elif speaker == "narrator":
+			bubbles.say(line, Vector2(HallScene.TALK_X, 120))
+		else:
+			bubbles.say(line, hall.anchor_for(str(line.get("name", ""))))
+	_bubbled = lines.size()
+
+
+## Where the clerk's own words rise from: the desk edge, left of the talking spot.
+static func clerk_anchor() -> Vector2:
+	return Vector2(HallScene.TALK_X - 230.0, HallScene.HEIGHT)
+
+
+## The counter conversation as it now stands, on the pad and in bubbles. Once
+## it has ended, they go back to their place.
+func _show_counter_talk() -> void:
+	if _counter.is_empty():
+		return
+	var view := sim.conversation_view(str(_counter["key"]))
+	if view.is_empty():
+		_end_counter()
+		return
+	notepad.show_conversation(view)
+	_bubble_lines()
+	if view["ended"]:
+		_end_counter()
+
+
+## The dealing is over: they go back to their place, and the notepad is put
+## away. Their last words stay in a bubble a little while (CTR-9).
+func _end_counter() -> void:
+	if _counter.is_empty():
+		return
+	_round += 1
+	var round := _round
+	_counter = {}
+	hall.end_talking()
+	notepad.close()
+	_arrange_papers()
+	if not is_inside_tree():
+		bubbles.clear()
+		return
+	await get_tree().create_timer(3.0).timeout
+	if round == _round:
+		bubbles.clear()
+
+
+## Puts the dealing at the counter aside for now: they go back to wait, and
+## the conversation stays open to take up again.
+func _put_aside() -> void:
+	if _counter.is_empty():
+		return
+	_round += 1
+	_counter = {}
+	hall.end_talking()
+	notepad.close()
+	bubbles.clear()
+	_arrange_papers()
+
+
+## Esc at the counter: a chat ends with a goodbye if one can be said;
+## anything else is put aside.
+func leave_counter() -> void:
+	if _counter.is_empty():
+		return
+	var key := str(_counter["key"])
+	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
+		if str(choice["id"]) == "goodbye":
+			_on_choose(key, "goodbye")
+			return
+	_put_aside()
+
+
+## Who is at the counter: {"kind", "id", "key"}, or {} for nobody.
+func counter() -> Dictionary:
+	return _counter.duplicate()
+
+
+func _name_of(adventurer_id: String) -> String:
+	var adventurer := sim.find_adventurer(adventurer_id)
+	return adventurer.name if adventurer != null else adventurer_id
+
+
+# --- Papers on the desk ------------------------------------------------------------
+
+
+## Puts a desk paper on the desk, under the notepad.
+func _add_desk_paper(paper: DeskPaper) -> void:
+	desk_view.add_child(paper)
+	paper.visibility_changed.connect(func() -> void:
+		if paper.visible:
+			# The newest paper is the one on top, and the one Esc puts away
+			# first; the notepad stays above them all.
+			desk_view.move_child(paper, -1)
+			if notepad != null:
+				desk_view.move_child(notepad, -1)
+		_arrange_papers.call_deferred())
+
+
+## Every desk paper, open or not, lowest first.
+func _desk_papers() -> Array[DeskPaper]:
+	var out: Array[DeskPaper] = []
+	for child: Node in desk_view.get_children():
+		if child is DeskPaper:
+			out.append(child)
+	return out
+
+
+## The paper on top of the desk, or null.
+func _top_desk_paper() -> DeskPaper:
+	var papers := _desk_papers().filter(func(paper: DeskPaper) -> bool: return paper.visible)
+	return papers.back() if not papers.is_empty() else null
+
+
+func _close_desk_paper(paper: DeskPaper) -> void:
+	if paper == file_dialog:
+		file_dialog.close_file()
+	else:
+		paper.close()
+
+
+## Lays the open papers on the desk: in the clear middle, right of the notepad
+## when it is out; a file and a form side by side, each taking half.
+func _arrange_papers() -> void:
+	if notepad == null:
+		return
+	var top := HallScene.HEIGHT + DeskPaper.EDGE
+	var height := 720.0 - top - DeskPaper.EDGE
+	var area := Rect2(140, top, DeskPaper.MAX_WIDTH, height)
+	if notepad.is_open():
+		var left := Notepad.RECT.end.x + 16.0
+		area = Rect2(left, top, 1280.0 - 16.0 - left, height)
+	var open := _desk_papers().filter(func(paper: DeskPaper) -> bool: return paper.visible)
+	# A file lies to the right of the form beside it.
+	open.sort_custom(func(a: DeskPaper, b: DeskPaper) -> bool: return a != file_dialog and b == file_dialog)
+	if open.size() <= 1:
+		for paper: DeskPaper in open:
+			paper.set_place(area)
+		return
+	var half := (area.size.x - 8.0) / open.size()
+	for i: int in range(open.size()):
+		(open[i] as DeskPaper).set_place(Rect2(area.position.x + i * (half + 8.0), top, half, height))
+
+
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [interview_dialog, sign_up_dialog, dispatch_dialog, debrief_dialog, file_dialog,
-			overheard_dialog, notice_dialog, trade_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+	for dialog: Control in [interview_dialog, sign_up_dialog, dispatch_dialog, debrief_dialog,
+			notice_dialog, trade_dialog, armoury_dialog, infirmary_dialog, search_dialog,
 			exam_dialog, tracking_book, day_book]:
 		if dialog.visible:
 			return true

@@ -105,18 +105,21 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("CloseDebrief", main.debrief_dialog)
 			counts["debriefs"] += 1
 
-		# Open someone's file, talk, jot a note, and now and then order an exam.
+		# Talk to someone at the counter, open their file beside the talk, jot a
+		# note, and now and then order an assessment.
 		var hall: Array = main.sim.view()["hall"]
 		if not hall.is_empty() and rng.randf() < 0.5:
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
+			_tag("File_%s" % adventurer_id, "Talk_%s" % adventurer_id)
+			assert_true(main.notepad.is_open(), "the notepad opens for the talk")
 			_tag("File_%s" % adventurer_id, "OpenFile_%s" % adventurer_id)
-			assert_true(main.file_dialog.visible, "the file opens")
-			_press("Talk", main.file_dialog)
+			assert_true(main.file_dialog.visible, "the file lies beside the talk")
 			# Someone already talked out today says so, and the chat ends.
-			if _enabled(_find("Choice_keeping", main.file_dialog)):
-				_press("Choice_keeping", main.file_dialog)
-			if _enabled(_find("Choice_goodbye", main.file_dialog)):
-				_press("Choice_goodbye", main.file_dialog)
+			if _enabled(_find("Choice_keeping", main.notepad)):
+				_press("Choice_keeping", main.notepad)
+			if _enabled(_find("Choice_goodbye", main.notepad)):
+				_press("Choice_goodbye", main.notepad)
+			assert_false(main.notepad.is_open(), "the talk is over")
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
 			if rng.randf() < 0.3 and _enabled(_find("Assess", main.file_dialog)):
 				_press("Assess", main.file_dialog)
@@ -229,19 +232,20 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 	assert_gt(int(counts["signed"]), 3, "applicants signed at the desk")
 
 
-func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
-	_tag("File_a03", "OpenFile_a03")
-	var file := main.file_dialog
-	assert_true(file.visible)
-	assert_false(file.chat.is_visible_in_tree(), "no chat before talking")
-	_press("Talk", file)
-	assert_true(file.chat.is_visible_in_tree(), "Talk opens the chat")
-	assert_eq(file.chat.line_texts().size(), 1, "a greeting")
-	assert_false(_find("Talk", file).is_visible_in_tree(), "Talk waits while the chat is open")
-	_press("Choice_yourself", file)
-	assert_eq(file.chat.line_texts().size(), 3, "the question and a story")
+func test_talk_is_at_the_counter_and_the_file_beside_it_keeps_notes() -> void:
+	_tag("File_a03", "Talk_a03")
+	assert_true(main.notepad.is_open(), "Talk opens the notepad")
+	assert_eq(main.counter()["id"], "a03", "and calls them to the counter")
+	assert_eq(main.notepad.conversation.line_texts().size(), 1, "a greeting")
+	_press("Choice_yourself", main.notepad)
+	assert_eq(main.notepad.conversation.line_texts().size(), 3, "the question and a story")
 	assert_eq(main.sim.calendar.slots_left, 8, "talking is free")
 
+	_tag("File_a03", "OpenFile_a03")
+	var file := main.file_dialog
+	assert_true(file.visible, "the file lies beside the talk")
+	assert_true(main.notepad.is_open(), "and the talk goes on")
+	assert_null(file.find_child("Chat", true, false), "the file has no chat of its own")
 	(file.find_child("Notes", true, false) as TextEdit).text = "Brags about griffins."
 	_press("CloseFile", file)
 	assert_false(file.visible)
@@ -253,9 +257,7 @@ func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
 
 
 func test_number_keys_pick_choices_in_a_chat() -> void:
-	_tag("File_a01", "OpenFile_a01")
-	var file := main.file_dialog
-	_press("Talk", file)
+	_tag("File_a01", "Talk_a01")
 	var choices: Array = main.sim.conversation_view("adventurer:a01")["choices"]
 	assert_eq(str(choices[choices.size() - 1]["id"]), "goodbye", "goodbye is last")
 	var key := InputEventKey.new()
@@ -266,8 +268,8 @@ func test_number_keys_pick_choices_in_a_chat() -> void:
 	release.pressed = false
 	get_viewport().push_input(release)
 	assert_true(main.sim.conversation_view("adventurer:a01")["ended"], "the last number said goodbye")
-	assert_true(_find("Talk", file).is_visible_in_tree(), "Talk is back for another chat")
-	_press("CloseFile", file)
+	assert_false(main.notepad.is_open(), "the notepad is put away")
+	assert_true(main.counter().is_empty(), "and they go back to their place")
 
 
 func test_the_form_fills_in_as_the_client_talks() -> void:
@@ -410,8 +412,10 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 		_press("StepAway", main.interview_dialog)
 	_tag("File_a01", "OpenFile_a01")
 	assert_true(_find("Assess", main.file_dialog).disabled, "Assess")
-	assert_false(_find("Talk", main.file_dialog).disabled, "Talk is free")
 	_press("CloseFile", main.file_dialog)
+	_press("File_a01")
+	assert_false(_find("Talk_a01", main.option_tags).disabled, "Talk is free")
+	main.option_tags.close()
 	assert_false(_find("EndDay").disabled)
 
 
@@ -507,10 +511,10 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 	main.sim.request_quests["a01"] = quest_id
 	main.refresh()
 	_tag("File_a01", "AnswerRequest_a01")
-	assert_true(main.file_dialog.visible, "their file opens with the request")
-	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a01"))
-	_press("Choice_grant", main.file_dialog)
-	assert_false(main.file_dialog.visible, "the file closes")
+	assert_true(main.notepad.is_open(), "they ask at the counter")
+	assert_eq(main.notepad.key, Simulation.request_key("a01"))
+	_press("Choice_grant", main.notepad)
+	assert_false(main.notepad.is_open(), "the talk is over")
 	assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
 	var tick := main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox
 	assert_true(tick.button_pressed, "with them already ticked")
@@ -520,7 +524,7 @@ func test_a_curt_no_sends_them_back_to_their_seat() -> void:
 	main.sim._open_request(main.sim.find_adventurer("a02"))
 	main.refresh()
 	_tag("File_a02", "AnswerRequest_a02")
-	_press("Choice_refuse_curt", main.file_dialog)
+	_press("Choice_refuse_curt", main.notepad)
 	assert_true(main.sim.view()["requests"].is_empty())
 	assert_eq(str(OptionTags.options_for("adventurer", "a02", main.sim.view())[0]["id"]), "talk",
 		"nothing left to answer: clicking them offers a talk")
@@ -569,19 +573,19 @@ func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
 	assert_true(file.visible, "the file stays open")
 	var redrawn := file.find_child("FileRank", true, false) as OptionButton
 	assert_eq(redrawn.get_item_text(redrawn.selected), "E")
-	_press("Talk", file)
-	assert_not_null(_find("Choice_see_to_kit", file), "the sword can be raised in a chat")
+	_tag("File_tamsin_ferrow", "Talk_tamsin_ferrow")
+	assert_not_null(_find("Choice_see_to_kit", main.notepad), "the sword can be raised in a chat")
 
 
-func test_someone_wanting_a_word_is_heard_out_in_their_file() -> void:
+func test_someone_wanting_a_word_is_heard_out_at_the_counter() -> void:
 	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
 	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
 	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
 	main.refresh()
 	_tag("File_tamsin_ferrow", "HearStory_tamsin_ferrow")
-	assert_true(main.file_dialog.visible, "her file opens")
-	assert_eq(main.file_dialog.chat_key, Simulation.story_key("tamsin_ferrow"))
-	_press("Choice_choice_1", main.file_dialog)
+	assert_true(main.notepad.is_open(), "she steps up to the counter")
+	assert_eq(main.notepad.key, Simulation.story_key("tamsin_ferrow"))
+	_press("Choice_choice_1", main.notepad)
 	assert_true(main.sim.view()["stories"].is_empty(), "answered")
 	assert_eq(str(OptionTags.options_for("adventurer", "tamsin_ferrow", main.sim.view())[0]["id"]), "talk",
 		"nothing left to hear: clicking her offers a talk")

@@ -2,18 +2,20 @@ extends Control
 ## Holds the views and shows one at a time (SCR-1, SIM-7). Main owns it, with
 ## the dialogs and the F3 overlay above it.
 ##
-## go() takes the name of a move: "cut", "tilt_down", "push_in", "swing",
-## "walk" or "door". Only "cut" is built so far; any other falls back to it
-## until its stage builds it. A move is a function of the old view, the new
+## go() takes the name of a move: "cut", "tilt_down", "tilt_up", "push_in",
+## "swing", "walk" or "door". "cut" is built in, and moves.gd builds the
+## others as their phases need them; one not built yet falls back to a cut. A move is a function of the old view, the new
 ## view and a duration that returns once it is done; clicks are blocked while
 ## it runs (SCR-6). With skip_moves on, every move is a cut (SCR-7).
 
 signal moved(from_id: String, to_id: String)
 
 const View := preload("res://ui/views/view.gd")
+const Moves := preload("res://ui/views/moves.gd")
 
 ## How long each move takes, in seconds. None is over half a second (SCR-6).
-const DURATIONS := {"cut": 0.0, "tilt_down": 0.4, "push_in": 0.45, "swing": 0.45, "walk": 0.4, "door": 0.3}
+const DURATIONS := {"cut": 0.0, "tilt_down": 0.4, "tilt_up": 0.4, "push_in": 0.45, "swing": 0.45, "walk": 0.4,
+	"door": 0.3}
 
 ## Every move is a cut when set (the views/skip_moves setting, or Shift held).
 var skip_moves: bool = false
@@ -37,6 +39,7 @@ func _init() -> void:
 	_blocker.visible = false
 	add_child(_blocker)
 	moves["cut"] = _cut
+	moves.merge(Moves.all())
 
 
 func register(id: String, view: View) -> void:
@@ -84,11 +87,12 @@ func go(id: String, how: String = "cut") -> void:
 	moved.emit(from, id)
 
 
-## Steps back toward the desk (SCR-5): to the view this one names, if any.
+## Steps back toward the desk (SCR-5): to the view this one names, if any,
+## by the view's own way back.
 func back() -> void:
 	var view: View = _views.get(_current)
 	if view != null and not view.back_to.is_empty():
-		go(view.back_to)
+		go(view.back_to, view.back_move)
 
 
 ## Passes the simulation's view to the view on screen.

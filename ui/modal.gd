@@ -22,6 +22,9 @@ const MARGIN_BOTTOM := 20.0
 const GAP := 10
 
 var panel: PanelContainer
+## The tallest the whole sheet may be: MAX_HEIGHT, or less for a paper
+## lying on the desk.
+var max_height: float = MAX_HEIGHT
 var head: VBoxContainer
 ## The scrolling middle, which holds `body`.
 var middle: PaperScroll
@@ -31,6 +34,8 @@ var foot: VBoxContainer
 var columns: HBoxContainer
 
 var _frame: VBoxContainer
+var _dim: ColorRect
+var _center: CenterContainer
 var _column_parts: Array[Control] = []
 var _fitting: bool = false
 ## Whether the columns take all the height the sheet allows.
@@ -44,16 +49,16 @@ func _init(width: float = 620.0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
-	var dim := ColorRect.new()
-	dim.color = Color(0.06, 0.035, 0.02, 0.66)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(dim)
+	_dim = ColorRect.new()
+	_dim.color = Color(0.06, 0.035, 0.02, 0.66)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dim)
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
+	_center = CenterContainer.new()
+	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_center)
 
 	panel = PanelContainer.new()
 	var sheet := UiKit.paper_style(0, Color(0.949, 0.910, 0.816))
@@ -68,7 +73,7 @@ func _init(width: float = 620.0) -> void:
 	sheet.shadow_offset = Vector2(3, 6)
 	panel.add_theme_stylebox_override("panel", sheet)
 	panel.custom_minimum_size = Vector2(width, 0)
-	center.add_child(panel)
+	_center.add_child(panel)
 
 	_frame = UiKit.vbox(GAP)
 	panel.add_child(_frame)
@@ -198,14 +203,14 @@ func add_columns(specs: Array, fill: bool = true) -> Array[VBoxContainer]:
 	return out
 
 
-## The height the middle may take: what is left of MAX_HEIGHT once the head,
+## The height the middle may take: what is left of max_height once the head,
 ## the foot and the margins have theirs.
 func middle_limit() -> float:
 	var used := MARGIN_TOP + MARGIN_BOTTOM
 	for part: Control in [head, foot]:
 		if part.visible:
 			used += part.get_combined_minimum_size().y + GAP
-	return maxf(MAX_HEIGHT - used, 120.0)
+	return maxf(max_height - used, 60.0)
 
 
 func _queue_fit() -> void:
