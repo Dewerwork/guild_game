@@ -12,6 +12,8 @@ signal bill_requested(trader_id: String, buy_uids: Array, sell_uids: Array)
 signal send_away_requested(trader_id: String)
 signal bill_changed(trader_id: String, buy_uids: Array, sell_uids: Array)
 signal strike_requested(key: String, at: int)
+## A furnishing for your own room, bought from your purse (L7).
+signal furnishing_requested(trader_id: String, furnishing_id: String)
 
 const Figures := preload("res://ui/art/figures.gd")
 const BargainBox := preload("res://ui/bargain_box.gd")
@@ -79,6 +81,30 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	lists.name = "Bill"
 	lists.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bill.add_child(lists)
+	# For your own room, from your own purse: not on the guild's bill (L7).
+	var own: Array = trader.get("furnishings", [])
+	if not own.is_empty():
+		bill.add_child(UiKit.rule())
+		bill.add_child(UiKit.caption("For your own room, from your purse (%d c in it)" % int(view.get("purse", 0))))
+		for row: Dictionary in own:
+			var line := UiKit.hbox(8)
+			line.name = "Furnishing_%s" % row["id"]
+			var named := UiKit.label(str(row["name"]), UiKit.INK, 14)
+			named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			named.tooltip_text = str(row["description"])
+			named.mouse_filter = Control.MOUSE_FILTER_PASS
+			line.add_child(named)
+			var price := UiKit.label("%d c" % int(row["price"]), UiKit.INK, 14)
+			price.add_theme_font_override("font", UiKit.bold_font())
+			line.add_child(price)
+			var buy := UiKit.button("Buy", "BuyFurnishing_%s" % row["id"])
+			buy.disabled = _campaign_over or not bool(row.get("affordable", false))
+			buy.tooltip_text = "From your own purse; it takes no time." if not buy.disabled else "Your purse cannot cover it."
+			var furnishing_id := str(row["id"])
+			buy.pressed.connect(func() -> void: furnishing_requested.emit(trader_id, furnishing_id))
+			line.add_child(buy)
+			bill.add_child(line)
+			bill.add_child(UiKit.wrapped(str(row["description"]), UiKit.INK_FAINT, 12))
 	bill.add_child(UiKit.rule())
 	_totals = UiKit.wrapped("", UiKit.INK)
 	_totals.name = "Totals"

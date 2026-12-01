@@ -296,6 +296,46 @@ static func magic_room() -> Texture2D:
 	return _cache["magic"]
 
 
+## Your room upstairs (L7): a sloped ceiling, the door on the left with the
+## strongbox by it, a window on the back wall (its glass left blank: the view
+## paints the season into it), a shelf, and the bed on the right.
+static func own_room() -> Texture2D:
+	if not _cache.has("own_room"):
+		var img := Pixel.blank(W, H)
+		Pixel.rect(img, 0, 0, W, FLOOR_Y, P.PLASTER_1)
+		# The slope of the roof, and its beams.
+		for x: int in range(W):
+			var low := 30 - absi(x - W / 2) / 8
+			Pixel.rect(img, x, 0, 1, maxi(4, low), P.WOOD_2)
+		for x: int in [60, 150, 276, 366]:
+			Pixel.rect(img, x, 0, 6, 40 - absi(x - W / 2) / 8, P.WOOD_1)
+		Pixel.rect(img, 0, FLOOR_Y, W, H - FLOOR_Y, P.WOOD_3)
+		for y: int in range(FLOOR_Y, H, 6):
+			Pixel.hline(img, 0, y, W, P.WOOD_2)
+		Pixel.hline(img, 0, FLOOR_Y, W, P.WOOD_1)
+		# The door, on the left.
+		Pixel.rect(img, 12, 70, 44, 120, P.WOOD_1)
+		Pixel.rect(img, 15, 73, 38, 117, P.WOOD_3)
+		Pixel.rect(img, 47, 130, 3, 3, P.BRASS_1)
+		# The window: frame and sill; the glass is the view's.
+		Pixel.rect(img, 146, 46, 78, 66, P.WOOD_1)
+		Pixel.rect(img, 140, 110, 90, 5, P.WOOD_4)
+		# The shelf, with its brackets.
+		Pixel.rect(img, 250, 66, 80, 3, P.WOOD_4)
+		Pixel.rect(img, 254, 69, 2, 6, P.WOOD_1)
+		Pixel.rect(img, 324, 69, 2, 6, P.WOOD_1)
+		# The bed.
+		_shadow_box(img, 292, 196, 116, 6)
+		Pixel.rect(img, 290, 150, 6, 48, P.WOOD_1)
+		Pixel.rect(img, 404, 162, 6, 36, P.WOOD_1)
+		Pixel.rect(img, 296, 166, 108, 22, P.CREAM_2)
+		Pixel.rect(img, 296, 172, 108, 16, P.BLUE_1)
+		Pixel.rect(img, 298, 160, 22, 8, Color.WHITE)
+		Pixel.rect(img, 296, 188, 108, 4, P.WOOD_2)
+		_cache["own_room"] = Pixel.texture(Pixel.scaled(img))
+	return _cache["own_room"]
+
+
 static func _shadow_box(img: Image, x: int, y: int, w: int, h: int) -> void:
 	for yy: int in range(y, y + h):
 		for xx: int in range(x, x + w):

@@ -35,6 +35,8 @@ class Trader:
 	var bills: int = 0
 	## Their goods this visit: [{"uid": int, "item": String}].
 	var stock: Array[Dictionary] = []
+	## Furnishings for the clerk's own room this visit, by id (L7).
+	var furnishings: Array[String] = []
 	## The greeting they opened this visit with.
 	var greeting: String = ""
 	## The bill under discussion: stock uids to buy, armoury uids to sell.
@@ -55,6 +57,7 @@ class Trader:
 			"visit_day": visit_day,
 			"bills": bills,
 			"stock": stock.duplicate(true),
+			"furnishings": furnishings.duplicate(),
 			"greeting": greeting,
 			"bill_buys": bill_buys.duplicate(),
 			"bill_sells": bill_sells.duplicate(),

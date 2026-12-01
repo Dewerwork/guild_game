@@ -437,6 +437,26 @@ func _rooms(sim: Simulation) -> void:
 	_magic(sim, day)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
+	_living(sim)
+
+
+## Your room (L7): now and then the week's room and board is paid early;
+## now and then a furnishing a tradesperson brings is bought from the
+## purse, and anything bought is carried up to the room.
+func _living(sim: Simulation) -> void:
+	if not bool(sim.tuning.value("living.enabled")):
+		return
+	var living: Dictionary = sim.view()["living"]
+	if int(living["due"]) > 0 and int(living["purse"]) >= int(living["due"]) and rng.randf() < 0.3:
+		sim.pay_living()
+	for trader: Dictionary in sim.view()["traders"]:
+		for row: Dictionary in trader.get("furnishings", []):
+			if bool(row["affordable"]) and rng.randf() < 0.3:
+				sim.buy_furnishing(str(trader["id"]), str(row["id"]))
+				break
+	for row: Dictionary in sim.view()["furnishings"]:
+		if str(row["room"]) == "desk" and rng.randf() < 0.5:
+			sim.move_item(int(row["uid"]), "own_room")
 
 
 ## The D bout (R8): every tenth day someone martial and free sits the D exam,

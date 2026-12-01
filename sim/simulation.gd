@@ -39,7 +39,7 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff",
+	"talk_staff", "pay_living", "buy_furnishing",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -599,6 +599,13 @@ func move_item(uid: int, room: String) -> Dictionary:
 	_record("move_item", [uid, room])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
+	var owned := _find_furnishing(uid)
+	if not owned.is_empty():
+		# The clerk's own furnishings go where the clerk carries them (L7).
+		if not ITEM_ROOMS.has(room):
+			return _refuse("There is no room called %s." % room)
+		owned["room"] = room
+		return _done()
 	var entry := find_stored(uid)
 	if entry.is_empty():
 		return _refuse("The guild has no such thing.")
@@ -1607,6 +1614,7 @@ func end_day() -> Dictionary:
 	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
+		_living_week()
 		_ward_week()
 		_train_week()
 		_drift_relations()
@@ -1826,6 +1834,8 @@ func view() -> Dictionary:
 		"training": training_view(),
 		"charters": charters_view(),
 		"wards": wards_view(),
+		"living": living_view(),
+		"furnishings": furnishings_view(),
 		"drills_enabled": bool(tuning.value("drills.enabled")),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
@@ -2094,6 +2104,7 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 		"buys": categories,
 		"stock": stock,
 		"wants": wants,
+		"furnishings": _trader_furnishings_view(trader),
 	}
 
 
@@ -2818,6 +2829,7 @@ func snapshot() -> Dictionary:
 		"charters": charters.duplicate(true),
 		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "ledger": ward_ledger.duplicate(true)},
 		"staff_examined": staff_examined.duplicate(true), "successors": successors.duplicate(true),
+		"living": {"paid_week": living_paid_week, "arrears": arrears}, "furnishings": furnishings.duplicate(true),
 	}
 
 
@@ -2899,6 +2911,7 @@ func _trader_visit() -> void:
 			continue
 		for i: int in range(draw.randi_range(1, tuning.get_int("trade.stock_most_of_each"))):
 			trader.stock.append({"uid": _new_uid(), "item": str(entry["item"])})
+	_stock_furnishings(trader)
 	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, tuning), [])
 	trader.greeting = _pick_line(draw, greetings)
 	trader.bill_buys.clear()
@@ -10688,3 +10701,146 @@ func _refile(adventurer: Adventurer, cls: String) -> void:
 			jory.move("hal_or_bram_refiled")
 	if adventurer.id == "isaura_vell" and cls == "Sorcerer" and _staff("hester_lune") != null:
 		_staff("hester_lune").move("isaura_filed_sorcerer")
+
+
+# --- Your room: living costs and furnishings (L7) -------------------------------
+
+
+## The last week the clerk's rent and food were paid for, and what is owed
+## from weeks that went unpaid (L7-1, L7-2).
+var living_paid_week: int = 0
+var arrears: int = 0
+## The furnishings the clerk owns (L7-3): [{"uid", "id", "room"}], each
+## carried like any item, starting on the desk.
+var furnishings: Array[Dictionary] = []
+
+
+## What a week's rent and food cost (L7-1).
+func _living_weekly() -> int:
+	return tuning.get_int("living.rent_per_week") + tuning.get_int("living.food_per_week")
+
+
+## What is due now: this week's rent and food if not yet paid, and arrears.
+func living_due() -> int:
+	if not bool(tuning.value("living.enabled")):
+		return 0
+	return arrears + (_living_weekly() if living_paid_week < calendar.week() else 0)
+
+
+## Pays what is due from the purse: this week's rent and food, early if
+## wished, and any arrears (L7-1). Free, recorded. Refused if nothing is due
+## or the purse cannot cover it.
+func pay_living() -> Dictionary:
+	_record("pay_living", [])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("living.enabled")):
+		return _refuse("Nothing is owed for your room.")
+	var due := living_due()
+	if due <= 0:
+		return _refuse("Nothing is due. The week is paid for.")
+	if money.purse < due:
+		return _refuse("Your purse holds %d copper; %d is due." % [money.purse, due])
+	money.purse -= due
+	living_paid_week = calendar.week()
+	arrears = 0
+	_log("Paid %d copper for your room and board." % due)
+	return _done({"paid": due, "purse": money.purse})
+
+
+## At the end of the due day: anything unpaid is taken from the purse if it
+## covers it; if not, the purse goes to nothing and the rest is owed (L7-1).
+func _living_week() -> void:
+	if not bool(tuning.value("living.enabled")) or living_paid_week >= calendar.week():
+		return
+	var due := _living_weekly()
+	living_paid_week = calendar.week()
+	if money.purse >= due:
+		money.purse -= due
+		_log("Your landlady took %d copper for the week's room and board." % due)
+		return
+	var short := due - money.purse
+	money.purse = 0
+	arrears += short
+	notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
+	_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+
+
+## What the screen may show of the clerk's living costs: what is due, the
+## day it is due, and arrears.
+func living_view() -> Dictionary:
+	var month_end := calendar.month() * calendar.days_in_month
+	var week_end := mini(calendar.day + calendar.days_per_week - calendar.day_of_week(), month_end)
+	return {"enabled": bool(tuning.value("living.enabled")), "due": living_due(), "due_day": week_end,
+		"weekly": _living_weekly(), "rent": tuning.get_int("living.rent_per_week"),
+		"food": tuning.get_int("living.food_per_week"), "arrears": arrears,
+		"paid": living_paid_week >= calendar.week(), "purse": money.purse}
+
+
+## A visiting tradesperson's furnishings: up to living.furnishings_per_visit
+## of the pieces they sell that the clerk does not own, on a generator of the
+## visit's own.
+func _stock_furnishings(trader: Market.Trader) -> void:
+	trader.furnishings.clear()
+	if not bool(tuning.value("living.enabled")):
+		return
+	var theirs: Array[String] = []
+	for id: String in data.furnishing_order:
+		var def: Dictionary = data.furnishings[id]
+		if str(def["sold_by"]) == trader.id and not furnishings.any(func(owned: Dictionary) -> bool: return owned["id"] == id):
+			theirs.append(id)
+	var draw := RandomNumberGenerator.new()
+	draw.seed = ("%d|furnishings:%s:%d" % [rng_seed, trader.id, calendar.day]).hash()
+	for i: int in range(mini(tuning.get_int("living.furnishings_per_visit"), theirs.size())):
+		trader.furnishings.append(theirs.pop_at(draw.randi_range(0, theirs.size() - 1)))
+
+
+func _trader_furnishings_view(trader: Market.Trader) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in trader.furnishings:
+		var def: Dictionary = data.furnishings[id]
+		out.append({"id": id, "name": str(def["name"]), "price": int(def["price"]), "size": str(def["size"]),
+			"description": str(def["description"]), "affordable": money.purse >= int(def["price"])})
+	return out
+
+
+## Buys a furnishing from a visiting tradesperson, from the purse (L7-3). It
+## is the clerk's own shopping: recorded, and it uses no time slot. It lands
+## on the desk.
+func buy_furnishing(trader_id: String, furnishing_id: String) -> Dictionary:
+	_record("buy_furnishing", [trader_id, furnishing_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var trader := find_trader(trader_id)
+	if trader == null or not trader.visiting:
+		return _refuse("Nobody is selling that today.")
+	if not trader.furnishings.has(furnishing_id):
+		return _refuse("%s has no such thing to sell." % trader.name)
+	var def: Dictionary = data.furnishings[furnishing_id]
+	var price := int(def["price"])
+	if money.purse < price:
+		return _refuse("Your purse holds %d copper; %s costs %d." % [money.purse, str(def["name"]).to_lower(), price])
+	money.purse -= price
+	trader.furnishings.erase(furnishing_id)
+	var owned := {"uid": _new_uid(), "id": furnishing_id, "room": "desk"}
+	furnishings.append(owned)
+	_log("Bought %s from %s for %d copper, from your own purse." % [str(def["name"]).to_lower(), trader.name, price])
+	return _done({"uid": int(owned["uid"]), "purse": money.purse})
+
+
+func _find_furnishing(uid: int) -> Dictionary:
+	for owned: Dictionary in furnishings:
+		if int(owned["uid"]) == uid:
+			return owned
+	return {}
+
+
+## The clerk's furnishings, for the screen: {"uid", "id", "name", "size",
+## "description", "room"}.
+func furnishings_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for owned: Dictionary in furnishings:
+		var def: Dictionary = data.furnishings.get(str(owned["id"]), {})
+		out.append({"uid": int(owned["uid"]), "id": str(owned["id"]), "name": str(def.get("name", "")),
+			"size": str(def.get("size", "small")), "description": str(def.get("description", "")), "room": str(owned["room"])})
+	return out

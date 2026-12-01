@@ -818,5 +818,11 @@
     "hester_purse": 240,
     "accident_percent": 5,
     "lapsed_death_percent": 5
+  },
+  "living": {
+    "enabled": true,
+    "rent_per_week": 6,
+    "food_per_week": 4,
+    "furnishings_per_visit": 2
   }
 }

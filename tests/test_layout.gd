@@ -1,8 +1,9 @@
 extends GutTest
 ## The layout record (SIM-1, SIM-2): where things are put is looks only. A
 ## month played twice, once with every layout entry (folder order, stamp
-## marks, slips on the board, things' places in the stores and the stores'
-## labels) shuffled each day, ends in the same simulation. Each phase that
+## marks, slips on the board, things' places in the stores, the stores'
+## labels, and furnishings' spots in your room) shuffled each day, ends in
+## the same simulation. Each phase that
 ## adds a key to the layout adds it to the shuffle here.
 
 const MainScene := preload("res://ui/main.tscn")
@@ -11,12 +12,13 @@ const H := preload("res://tests/helpers.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
 const Layout := preload("res://ui/layout.gd")
+const OwnRoomView := preload("res://ui/views/own_room_view.gd")
 
 
 func _play(shuffle: bool) -> Dictionary:
 	var main := MainScene.instantiate() as Main
 	main.start_seed = 23
-	main.start_data = H.content_data()
+	main.start_data = H.content_data({"living.enabled": true})
 	main.stamp_seconds = 0.0
 	main.use_settings = false
 	main.skip_moves = true
@@ -62,12 +64,16 @@ func _play(shuffle: bool) -> Dictionary:
 			for store: String in ["armoury", "cellar"]:
 				for spot: Dictionary in StoreView.spots_of(store):
 					main.layout.set_label(str(spot["key"]), "Label %d" % rng.randi_range(0, 999))
+			# Every furnishing in your room, on some other spot (L7).
+			var spots: Array = OwnRoomView.SPOTS.keys()
+			for owned: Dictionary in main.sim.furnishings:
+				main.layout.place_furnishing(int(owned["uid"]), str(spots[rng.randi_range(0, spots.size() - 1)]))
 			await main.go_to_shelf()
 			main.view_manager.back()
 		# Both runs walk into a store each day: looking in is the simulation's
 		# business, and the same either way.
 		await main.go_to_hallway(true)
-		await main.enter_room(["armoury", "cellar"][day % 2])
+		await main.enter_room(["armoury", "cellar", "stairs"][day % 3])
 		main.view_manager.back()
 		main.view_manager.back()
 		player.play_day(main.sim)
