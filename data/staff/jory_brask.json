@@ -23,7 +23,8 @@
     {"rule": "never_call_brave"},
     {"rule": "generous_bout"},
     {"rule": "pushes_brave"},
-    {"rule": "glass"}
+    {"rule": "glass"},
+    {"rule": "fighter_led"}
   ],
   "voice": {
     "greeting": ["Clerk! You look like you need a lap of the yard."],

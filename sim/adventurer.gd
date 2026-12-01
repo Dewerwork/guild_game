@@ -164,6 +164,8 @@ var yard_days: int = 0
 var training_progress: Dictionary = {}
 var trained_skills: Dictionary = {}
 var yard_log: Array[Dictionary] = []
+## The day they last drilled the Wrong Map (R6; PTY-5), or 0.
+var map_drilled_day: int = 0
 
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
@@ -662,6 +664,7 @@ func snapshot() -> Dictionary:
 		"training_progress": training_progress.duplicate(),
 		"trained_skills": trained_skills.duplicate(),
 		"yard_log": yard_log.duplicate(true),
+		"map_drilled_day": map_drilled_day,
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,

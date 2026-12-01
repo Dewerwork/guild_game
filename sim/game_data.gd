@@ -118,6 +118,14 @@ var tests: Dictionary = {}
 var test_order: Array[String] = []
 ## The rest of tests.json: catch_by_skill and weakness_tags.
 var tests_meta: Dictionary = {}
+## Party drills (R6), by id, from drills.json; the twists by id; and the
+## rest of it: headings, words, report, supper_lines. See Drills.
+var drills: Dictionary = {}
+var drill_order: Array[String] = []
+var drill_twists: Dictionary = {}
+var drills_meta: Dictionary = {}
+## The names a chartered party can take, from charter_names.json (R6-2).
+var charter_names: Array[String] = []
 
 var _quests_by_id: Dictionary = {}
 
@@ -257,6 +265,20 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		for key: String in (tests_doc as Dictionary):
 			if key != "formats" and key != "about":
 				data.tests_meta[key] = tests_doc[key]
+	var drills_doc: Variant = extras.get("drills", read_json(DATA_DIR.path_join("drills.json")))
+	if drills_doc is Dictionary:
+		for def: Variant in (drills_doc as Dictionary).get("drills", []):
+			data.drills[str((def as Dictionary).get("id", ""))] = def
+			data.drill_order.append(str((def as Dictionary).get("id", "")))
+		for twist: Variant in (drills_doc as Dictionary).get("twists", []):
+			data.drill_twists[str((twist as Dictionary).get("id", ""))] = twist
+		for key: String in (drills_doc as Dictionary):
+			if not ["drills", "twists", "about"].has(key):
+				data.drills_meta[key] = drills_doc[key]
+	var names_doc: Variant = extras.get("charter_names", read_json(DATA_DIR.path_join("charter_names.json")))
+	if names_doc is Dictionary:
+		for name: Variant in (names_doc as Dictionary).get("names", []):
+			data.charter_names.append(str(name))
 	return data
 
 
@@ -658,6 +680,11 @@ func test_format(id: String) -> Dictionary:
 	return tests.get(id, {})
 
 
+## A drill by id, or {}.
+func drill_def(id: String) -> Dictionary:
+	return drills.get(id, {})
+
+
 func staff_def(id: String) -> Dictionary:
 	for record: Dictionary in staff_defs:
 		if str(record.get("id", "")) == id:
@@ -760,12 +787,47 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Exams.validate(self))
 	problems.append_array(AttributeTests.validate(self))
+	problems.append_array(_validate_drills())
 	problems.append_array(_validate_desks())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)
 			continue
 		problems.append_array((dialogs[graph_name] as DialogScript).validate(dialog_spec(graph_name), tuning))
+	return problems
+
+
+## Checks drills.json and charter_names.json.
+func _validate_drills() -> Array[String]:
+	var problems: Array[String] = []
+	var words: Dictionary = drills_meta.get("words", {})
+	for drill_id: String in drill_order:
+		var def: Dictionary = drills[drill_id]
+		for key: String in ["name", "room", "text", "beats"]:
+			if not def.has(key):
+				problems.append("Drill %s has no %s." % [drill_id, key])
+		if not ["yard", "cellar", "hall"].has(str(def.get("room", ""))):
+			problems.append("Drill %s is in a room drills cannot use: %s." % [drill_id, def.get("room", "")])
+		for beat: Variant in def.get("beats", []):
+			for read: Variant in (beat as Dictionary).get("reads", []):
+				if not words.keys().any(func(key: Variant) -> bool: return str(key) == str(read) or str(key).begins_with("%s_" % read)):
+					problems.append("Drill %s reads %s, which has no words." % [drill_id, read])
+		var jory: Variant = def.get("jory_twist", {})
+		if jory is Dictionary and not (jory as Dictionary).is_empty():
+			if not drill_twists.has(str(jory.get("twist", ""))):
+				problems.append("Drill %s's Jory twist is unknown: %s." % [drill_id, jory.get("twist", "")])
+			if int(jory.get("beat", 0)) >= (def.get("beats", []) as Array).size():
+				problems.append("Drill %s's Jory twist comes after its last beat." % drill_id)
+		for cond_id: Variant in def.get("harm", []):
+			if condition_def(str(cond_id)).is_empty():
+				problems.append("Drill %s can leave an unknown condition: %s." % [drill_id, cond_id])
+		if drill_id != "supper" and not (tuning.value("drills.cost") as Dictionary).has(drill_id):
+			problems.append("Drill %s has no cost in drills.cost." % drill_id)
+	for twist_id: String in drill_twists:
+		if not words.has("twist_%s" % twist_id):
+			problems.append("Twist %s has no words." % twist_id)
+	if charter_names.size() < 10:
+		problems.append("charter_names.json needs at least ten names.")
 	return problems
 
 

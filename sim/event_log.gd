@@ -69,6 +69,9 @@ const TYPES := {
 	# Training (R5): the trainee, and a sparring partner. The instructor is
 	# named in facts (G2).
 	"trained_week": ["trained", "sparred"],
+	# Party drills and charters (R6). Jory is named in facts (G2).
+	"drill_run": ["drilled"],
+	"chartered": ["chartered"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [

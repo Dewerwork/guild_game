@@ -38,7 +38,7 @@ const ACTIONS: Array[String] = [
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
-	"tell_reading",
+	"tell_reading", "order_drill", "watch_supper", "order_party_exam",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -582,6 +582,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 			_react(adventurer, "split_up")
 		if not uids.is_empty():
 			_react(adventurer, "given_kit")
+	_split_charters(ids)
 	quest.status = Quest.Status.AWAY
 	quest.attempts += 1
 	board.erase(quest_id)
@@ -1817,6 +1818,8 @@ func view() -> Dictionary:
 		"rooms": rooms_view(),
 		"fixtures": fixtures_view(),
 		"training": training_view(),
+		"charters": charters_view(),
+		"drills_enabled": bool(tuning.value("drills.enabled")),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -2793,6 +2796,7 @@ func snapshot() -> Dictionary:
 		"sparring": sparring.duplicate(true),
 		"spar_weeks": spar_weeks.duplicate(),
 		"yard_log": yard_log.duplicate(true),
+		"charters": charters.duplicate(true),
 	}
 
 
@@ -4484,6 +4488,10 @@ func _exam_room_of(adventurer_id: String) -> String:
 func _run_room(run: TestRun) -> String:
 	if run.kind == "test":
 		return str(data.test_format(run.format_id).get("room", ""))
+	if run.kind == "drill":
+		return str(data.drill_def(run.def_id).get("room", ""))
+	if run.kind == "party_exam":
+		return "yard"
 	return str(data.exam_def(run.def_id).get("room", ""))
 
 
@@ -4523,6 +4531,10 @@ func _doing(adventurer: Adventurer, room: String) -> String:
 	var run := find_run(_open_run_for(adventurer.id))
 	if run != null and run.kind == "test":
 		return "sitting %s" % data.test_format(run.format_id)["name"]
+	if run != null and run.kind == "drill":
+		return "drilling: %s" % data.drill_def(run.def_id)["name"]
+	if run != null and run.kind == "party_exam":
+		return "sitting the party exam"
 	if room == "yard" and bool(tuning.value("training.enabled")):
 		for key: String in sparring:
 			var pair: Dictionary = sparring[key]
@@ -4563,8 +4575,13 @@ func _door_words(room: String, seen: Dictionary) -> Dictionary:
 	# Any exam under way shows on its door, the yard's D exam included; a
 	# test, if that is all.
 	if not (seen["runs"] as Array).is_empty():
-		var exam := (seen["runs"] as Array).any(func(run_id: int) -> bool: return find_run(run_id).kind != "test")
-		return {"text": "Exam in progress" if exam else "Test in progress", "sign": "exam"}
+		var kinds := (seen["runs"] as Array).map(func(run_id: int) -> String: return find_run(run_id).kind)
+		var text := "Test in progress"
+		if kinds.has("exam") or kinds.has("party_exam"):
+			text = "Exam in progress"
+		elif kinds.has("drill"):
+			text = "Drill in progress"
+		return {"text": text, "sign": "exam"}
 	match room:
 		"testing":
 			if _examiner_here():
@@ -5635,7 +5652,7 @@ func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary)
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
 	return {
-		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit"),
+		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + _drilled_fit(members, quest),
 		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
 		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
@@ -6856,6 +6873,8 @@ func test_move(run_id: int, move: String, arg: String = "") -> Dictionary:
 	var run := find_run(run_id)
 	if run != null and run.kind == "test" and run.is_open():
 		return _test_move(run, move, arg)
+	if run != null and (run.kind == "drill" or run.kind == "party_exam") and run.is_open():
+		return _drill_move(run, move, arg)
 	if run == null or run.venue != "guild" or not run.is_open():
 		return _refuse("That exam is not running.")
 	var def := data.exam_def(run.def_id)
@@ -7361,6 +7380,13 @@ func _play_out_runs() -> void:
 		if run.kind == "test" and run.is_open():
 			_play_out_test(run)
 			continue
+		if run.kind == "drill" and run.is_open():
+			_play_out_drill(run)
+			continue
+		if run.kind == "party_exam":
+			if run.is_open() and calendar.day >= run.day_booked + 1:
+				_play_party_exam(run)
+			continue
 		if run.venue != "guild" or not run.is_open():
 			continue
 		if run.proctor == "clerk":
@@ -7379,6 +7405,8 @@ func _play_out_runs() -> void:
 func run_view(run: TestRun) -> Dictionary:
 	if run.kind == "test":
 		return _test_view(run)
+	if run.kind == "drill" or run.kind == "party_exam":
+		return _drill_view(run)
 	var def := data.exam_def(run.def_id)
 	var adventurer := find_adventurer(run.candidate())
 	var parts := _exam_parts(run)
@@ -8406,12 +8434,13 @@ func _test_report(run: TestRun, adventurer: Adventurer, member: Staff) -> Dictio
 ## their proctor (R4.4).
 func _deliver_test_reports() -> void:
 	for run: TestRun in runs:
-		if run.kind != "test" or run.report_sent or run.report_day <= 0 or run.report_day > calendar.day:
+		if not ["test", "drill", "party_exam"].has(run.kind) or run.report_sent or run.report_day <= 0 \
+				or run.report_day > calendar.day:
 			continue
 		run.report_sent = true
 		var adventurer := find_adventurer(run.candidate())
-		notices.append({"type": "test_report", "name": adventurer.name, "adventurer_id": adventurer.id, "run_id": run.id,
-			"report": run.report.duplicate(true)})
+		notices.append({"type": "test_report", "name": adventurer.name if run.kind == "test" else _join_names(_names_of_ids(run.candidates)),
+			"adventurer_id": adventurer.id, "run_id": run.id, "report": run.report.duplicate(true)})
 
 
 ## A quest that failed, for anyone a test report had warned about on work
@@ -8973,4 +9002,807 @@ func training_options(adventurer_id: String) -> Array[Dictionary]:
 	if adventurer.is_misfiled():
 		out.append({"focus": "class:%s" % adventurer.adventurer_class, "words": "Retrain as a %s" % adventurer.adventurer_class,
 			"group": "Class"})
+	return out
+
+
+# --- Party drills, the party exam and charters (R6) -----------------------------
+
+
+## The drills the party exam plays, in order (PTY-6).
+const PARTY_EXAM_DRILLS: Array[String] = ["carry", "wrong_map", "long_watch"]
+## Incidents that rub the others up the wrong way (PTY-5).
+const FRICTION: Array[String] = ["complains", "opens_chest", "splits_greedy", "splits_debt", "sleeps", "follows"]
+## Incidents that count for a party, and against it, in the party exam.
+const GOOD_MARKS: Array[String] = ["carries", "notices", "trusted", "listens", "leads"]
+const BAD_MARKS: Array[String] = ["complains", "sleeps", "opens_chest", "nobody_notices", "startles", "rubs"]
+
+## Chartered parties (PTY-6): {"id", "name", "rank" (a value), "members", "day"}.
+var charters: Array[Dictionary] = []
+var _next_charter_id: int = 1
+
+
+## Orders a drill for a party (PTY-1, PTY-2): stamped, a booking in its room
+## (the Long Watch's in the Cellar is the Testing Room's), paid by the desk.
+## Played in its room with test_move: "hold" for the next beat, "twist" to
+## set one off, "call" to stop. Supper is watch_supper, free.
+func order_drill(drill_id: String, member_ids: Array) -> Dictionary:
+	_record("order_drill", [drill_id, member_ids])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("drills.enabled")):
+		return _refuse("Nobody can be sent for that yet.")
+	var def := data.drill_def(drill_id)
+	if def.is_empty():
+		return _refuse("There is no such drill.")
+	if drill_id == "supper":
+		return _refuse("Supper is watched in the hall, for nothing.")
+	var problem := _party_problem(member_ids)
+	if not problem.is_empty():
+		return _refuse(problem)
+	var cost := int((tuning.value("drills.cost") as Dictionary).get(drill_id, 0))
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover %s." % def["name"])
+	if bookings_left(str(def["room"])) <= 0:
+		return _refuse(BOOKED)
+	if not _stamp("order_drill"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	var run := _book_party_run("drill", drill_id, member_ids, str(def["room"]), 1)
+	_log("Ordered %s for %s, with Jory Brask." % [def["name"], _join_names(_names_of_ids(member_ids))])
+	return _done({"run": run_view(run)})
+
+
+## Why these people cannot drill together now, or "".
+func _party_problem(member_ids: Array) -> String:
+	if member_ids.size() < 2 or member_ids.size() > tuning.get_int("party.max_size"):
+		return "A drill takes two to %d people." % tuning.get_int("party.max_size")
+	var seen := {}
+	for member_id: Variant in member_ids:
+		var adventurer := find_adventurer(str(member_id))
+		if adventurer == null or seen.has(str(member_id)):
+			return "Name each of them once."
+		seen[str(member_id)] = true
+		if not adventurer.is_offered() or _open_run_for(adventurer.id) != 0:
+			return "%s is not free today." % adventurer.name
+	return ""
+
+
+## Sets up a drill or the party exam, makes everyone busy until it is over,
+## and puts them in its room.
+func _book_party_run(kind: String, def_id: String, member_ids: Array, room: String, days: int) -> TestRun:
+	var run := TestRun.new()
+	run.id = _next_run_id
+	_next_run_id += 1
+	run.kind = kind
+	run.def_id = def_id
+	run.venue = "guild"
+	run.day_booked = calendar.day
+	for member_id: Variant in member_ids:
+		run.candidates.append(str(member_id))
+	run.proctor = "jory_brask"
+	run.signer = "jory_brask"
+	run.clerk_may_play = kind == "drill"
+	run.drill = {"present": run.candidates.duplicate(), "twists": [], "pulled": {}, "incidents": [], "rushed": false}
+	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
+	runs.append(run)
+	_take_booking(room)
+	for member_id: String in run.candidates:
+		var adventurer := find_adventurer(member_id)
+		adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + days)
+		adventurer.room_today = room
+	return run
+
+
+func _members_of(ids: Array) -> Array[Adventurer]:
+	var out: Array[Adventurer] = []
+	for id: Variant in ids:
+		var adventurer := find_adventurer(str(id))
+		if adventurer != null:
+			out.append(adventurer)
+	return out
+
+
+## A move in a drill (PTY-3). Free.
+##   "hold":  the next beat (or "Begin").
+##   "twist": arg is a twist's id: set it off now.
+##   "call":  stop here; the report is written from what has been seen.
+func _drill_move(run: TestRun, move: String, arg: String) -> Dictionary:
+	if run.kind == "party_exam":
+		return _refuse("Jory Brask and Hugh Tallis judge the party exam. Their report will come to the desk.")
+	match move:
+		"hold":
+			_drill_beat(run)
+		"twist":
+			var problem := _twist_problem(run, arg)
+			if not problem.is_empty():
+				return _refuse(problem)
+			_drill_twist(run, arg, "clerk")
+		"call":
+			_finish_drill(run, "clerk")
+		_:
+			return _refuse("That is not a move in this drill.")
+	var out := {"run": run_view(run)}
+	if not run.is_open():
+		out["report"] = run.report.duplicate(true)
+	return _done(out)
+
+
+func _twist_problem(run: TestRun, twist_id: String) -> String:
+	if not data.drill_twists.has(twist_id):
+		return "There is no such twist."
+	if (run.drill["twists"] as Array).has(twist_id):
+		return "That has been done already."
+	if run.state == "booked":
+		return "Begin the drill first."
+	if twist_id in ["lose_leader", "pull_healer"] and (run.drill["present"] as Array).size() <= 1:
+		return "There would be nobody left."
+	return ""
+
+
+## One beat of a drill: Jory's twist if it is his beat and the clerk has set
+## none, then what the beat reads, said by Jory; the report after the last.
+func _drill_beat(run: TestRun) -> void:
+	run.state = "running"
+	var def := data.drill_def(run.def_id)
+	var beats: Array = def["beats"]
+	if run.step >= beats.size():
+		_finish_drill(run, "jory_brask")
+		return
+	var jory_twist: Dictionary = def.get("jory_twist", {})
+	if not jory_twist.is_empty() and int(jory_twist["beat"]) == run.step and (run.drill["twists"] as Array).is_empty():
+		_drill_twist(run, str(jory_twist["twist"]), "jory_brask")
+	var beat: Dictionary = beats[run.step]
+	var said := PackedStringArray()
+	for read: Variant in beat["reads"]:
+		for incident: Dictionary in _read(run, str(read)):
+			incident["beat"] = str(beat["id"])
+			(run.drill["incidents"] as Array).append(incident)
+			said.append(str(incident["words"]))
+	run.log.append({"part": str(def["name"]), "round": run.step + 1, "label": str(beat["label"]), "beat": str(beat["id"]),
+		"incidents": Array(said)})
+	var jory := _staff("jory_brask")
+	run.log.append({"speaker": jory.short_name if jory != null else "Jory Brask",
+		"line": " ".join(said) if not said.is_empty() else "Nothing worth writing down."})
+	run.step += 1
+	if run.step >= beats.size():
+		_finish_drill(run, "jory_brask")
+
+
+## What one read finds among those still in the drill: incidents
+## {"kind", "a", "b", "words"}.
+func _read(run: TestRun, read: String) -> Array[Dictionary]:
+	var present := _members_of(run.drill["present"])
+	var words: Dictionary = data.drills_meta.get("words", {})
+	var out: Array[Dictionary] = []
+	var say := func(kind: String, a: Adventurer, b: Adventurer = null, key: String = "") -> void:
+		out.append({"kind": kind, "a": a.id if a != null else "", "b": b.id if b != null else "",
+			"words": str(words.get(key if not key.is_empty() else kind, "")).format({
+				"a": HallTalk.short_name(a.name) if a != null else "", "b": HallTalk.short_name(b.name) if b != null else ""})})
+	match read:
+		"carries":
+			var both := Drills.carriers(present, tuning)
+			if both.size() >= 2:
+				say.call("carries", both[0], both[1])
+			elif both.size() == 1:
+				say.call("carries", both[0], null, "carries_one")
+		"complains":
+			var who := Drills.complainer(present, tuning)
+			if who != null:
+				say.call("complains", who)
+		"pace":
+			var who := Drills.pace_setter(present, tuning)
+			if who != null:
+				say.call("pace", who)
+		"leads":
+			var who := Drills.leader(present, tuning)
+			if who != null:
+				say.call("leads", who)
+		"trusted":
+			var who := Drills.trusted(present)
+			if who != null:
+				say.call("trusted", who)
+		"sleeps":
+			var who := Drills.sleeper(present, tuning)
+			if who != null:
+				say.call("sleeps", who)
+		"startles":
+			var who := Drills.startler(present, tuning)
+			if who != null:
+				say.call("startles", who)
+		"notices":
+			var who := Drills.noticer(present, tuning)
+			if who != null:
+				say.call("notices", who)
+			else:
+				out.append({"kind": "nobody_notices", "a": "", "b": "", "words": str(words.get("nobody_notices", ""))})
+		"follows":
+			var spotted: Adventurer = null
+			for incident: Dictionary in run.drill["incidents"]:
+				if str(incident["kind"]) == "notices":
+					spotted = find_adventurer(str(incident["a"]))
+			for who: Adventurer in Drills.followers(present, spotted, tuning):
+				say.call("follows", who)
+		"opens_chest":
+			var who := Drills.chest_opener(present, tuning)
+			if who != null:
+				say.call("opens_chest", who)
+		"listens":
+			var who := Drills.listened_to(present, tuning)
+			if who != null:
+				say.call("listens", who)
+		"splits":
+			var purse := int(data.drill_def(run.def_id).get("purse", 0))
+			var shared := Drills.split(present, purse, tuning)
+			for member_id: Variant in shared["shares"]:
+				find_adventurer(str(member_id)).coin += int(shared["shares"][member_id])
+			if str(shared["kind"]) == "even":
+				out.append({"kind": "splits_even", "a": "", "b": "", "words": str(words.get("splits_even", ""))})
+			else:
+				say.call("splits_%s" % shared["kind"], find_adventurer(str(shared["who"])))
+		"sits_with":
+			var seats := Drills.seating(present)
+			var best := {}
+			for pair: Array in seats:
+				best[(pair[0] as Adventurer).id] = pair[1]
+			var told := {}
+			for pair: Array in seats:
+				var a: Adventurer = pair[0]
+				var b: Adventurer = pair[1]
+				if told.has(a.id):
+					continue
+				if b == null:
+					say.call("eats_alone", a)
+				elif best.get(b.id) == a:
+					say.call("sits_with", a, b, "sits_together")
+					told[b.id] = true
+				else:
+					say.call("sits_with", a, b)
+		"talks":
+			var loud := Drills.talker(present, tuning)
+			var quiet := Drills.quietest(present, tuning)
+			if loud != null and quiet != null and loud != quiet:
+				say.call("talks", loud, quiet)
+	return out
+
+
+## Sets off a twist (PTY-3): by the clerk, or by Jory at his beat.
+func _drill_twist(run: TestRun, twist_id: String, by: String) -> void:
+	run.state = "running"
+	(run.drill["twists"] as Array).append(twist_id)
+	var present := _members_of(run.drill["present"])
+	var words: Dictionary = data.drills_meta.get("words", {})
+	var short := func(a: Adventurer) -> String: return HallTalk.short_name(a.name) if a != null else ""
+	var text := ""
+	var kind := "twist_%s" % twist_id
+	var a: Adventurer = null
+	var b: Adventurer = null
+	match twist_id:
+		"lose_leader", "pull_healer":
+			a = Drills.leader(present, tuning) if twist_id == "lose_leader" else Drills.healer(present)
+			if a == null:
+				a = Drills._top(present, func(x: Adventurer) -> int: return Drills.lead_score(x, tuning))
+			(run.drill["present"] as Array).erase(a.id)
+			(run.drill["pulled"] as Dictionary)["leader" if twist_id == "lose_leader" else "healer"] = a.id
+			if twist_id == "lose_leader":
+				b = Drills.leader(_members_of(run.drill["present"]), tuning)
+				if b == null:
+					kind = "twist_lose_leader_none"
+		"add_stranger":
+			a = Drills.welcomer(present, tuning)
+			b = Drills.distruster(present, tuning)
+		"rush_it":
+			run.drill["rushed"] = true
+			a = Drills.cracker(present, tuning)
+			if a == null:
+				kind = "twist_rush_it_none"
+		"lights_out":
+			a = Drills.keeper(present, tuning)
+			b = Drills.startler(present, tuning)
+			if b == null or b == a:
+				b = Drills._top(present, func(x: Adventurer) -> int: return -x.temperament("courage", tuning))
+	text = str(words.get(kind, "")).format({"a": short.call(a), "b": short.call(b)})
+	(run.drill["incidents"] as Array).append({"kind": kind, "a": a.id if a != null else "", "b": b.id if b != null else "",
+		"words": text, "beat": "twist"})
+	var speaker := "You" if by == "clerk" else (_staff(by).short_name if _staff(by) != null else by)
+	run.log.append({"speaker": speaker, "line": str((data.drill_twists[twist_id] as Dictionary)["text"])})
+	var jory := _staff("jory_brask")
+	run.log.append({"speaker": jory.short_name if jory != null else "Jory Brask", "line": text, "twist": twist_id})
+
+
+## Ends a drill: the report under its headings (PTY-4), harm (never a
+## death, PTY-7), what it does to the people in it (PTY-5), the event, and
+## the paper on the desk the next morning.
+func _finish_drill(run: TestRun, by: String) -> void:
+	if not run.is_open():
+		return
+	if by == "clerk":
+		run.log.append({"speaker": "You", "line": "That will do. Thank you."})
+	run.called_by = by
+	run.state = "done"
+	var def := data.drill_def(run.def_id)
+	var everyone := _members_of(run.candidates)
+	_drill_harm(run, def)
+	var report := _drill_report(run, everyone, run.drill["incidents"], _staff("jory_brask"), str(def["name"]))
+	run.result = {"headings": report["headings"], "verdict_rank": report["verdict_rank"]}
+	_drill_changes(run, everyone)
+	if run.def_id == "wrong_map":
+		for adventurer: Adventurer in everyone:
+			adventurer.map_drilled_day = calendar.day
+	run.report = report["paper"]
+	run.report_day = calendar.day + 1
+	var people := {}
+	for adventurer: Adventurer in everyone:
+		people[adventurer.id] = "drilled"
+		adventurer.reports.push_front(run.report)
+	_write_event("drill_run", 1, people, {"drill": str(def["name"]), "headings": (report["headings"] as Dictionary).duplicate(),
+		"title": str(def["name"])})
+	_log("%s drilled %s." % [_join_names(_names_of_ids(run.candidates)), def["name"]])
+
+
+## Harm in a drill (PTY-7): on its chance (more when rushed), the one whose
+## pace sets the march takes a condition from the drill's list. Never worse.
+func _drill_harm(run: TestRun, def: Dictionary) -> void:
+	var harm: Array = def.get("harm", [])
+	if harm.is_empty():
+		return
+	var chance := tuning.get_int("drills.rush_harm_percent" if bool(run.drill.get("rushed", false)) else "drills.harm_percent")
+	if run.rng.randi_range(1, 100) > chance:
+		return
+	var who := Drills.pace_setter(_members_of(run.drill["present"]), tuning)
+	if who == null:
+		return
+	var cond_def := data.condition_def(str(harm[run.rng.randi_range(0, harm.size() - 1)]))
+	var cond := who.add_condition(cond_def, Conditions.place_for(cond_def, run.rng), calendar.day, "drill:%d" % run.id)
+	_reveal(cond)
+	run.worst_harm = 1
+	run.harm_uids.append(int(cond["uid"]))
+	var words: Dictionary = data.drills_meta.get("words", {})
+	(run.drill["incidents"] as Array).append({"kind": "hurt", "a": who.id, "b": "", "beat": "end",
+		"words": str(words.get("hurt", "")).format({"a": HallTalk.short_name(who.name), "b": _condition_words(cond)})})
+	_write_event("hurt", 2, {who.id: "hurt"}, {"where": "drill", "condition": _condition_words(cond), "title": str(def["name"])})
+	_exam_to_infirmary(who)
+
+
+## The report on a drill, in words only, under its fixed headings (PTY-4):
+## {"headings": {heading: words}, "verdict_rank", "paper"}.
+func _drill_report(run: TestRun, everyone: Array[Adventurer], incidents: Array, judge: Staff, title: String) -> Dictionary:
+	var words: Dictionary = data.drills_meta.get("report", {})
+	var present := _members_of(run.drill["present"])
+	var short := func(id: String) -> String:
+		var who := find_adventurer(id)
+		return HallTalk.short_name(who.name) if who != null else ""
+	var first := func(kind: String) -> Dictionary:
+		for incident: Dictionary in incidents:
+			if str(incident["kind"]) == kind:
+				return incident
+		return {}
+	var headings := {}
+	# Who leads, in practice, against who they say leads.
+	var practice := find_adventurer(str(first.call("leads").get("a", "")))
+	if practice == null:
+		practice = Drills.leader(everyone, tuning)
+	var said := Drills.said_leader(everyone)
+	if practice == null:
+		headings["Who leads"] = str(words["leads_none"])
+	elif said == practice:
+		headings["Who leads"] = str(words["leads_same"]).format({"a": short.call(practice.id)})
+	else:
+		headings["Who leads"] = str(words["leads_differ"]).format({"a": short.call(practice.id), "b": short.call(said.id)})
+	var heard := find_adventurer(str(first.call("listens").get("a", "")))
+	if heard == null:
+		heard = Drills.listened_to(everyone, tuning)
+	headings["Who they listen to"] = str(words["listens"]).format({"a": short.call(heard.id)}) if heard != null \
+		else str(words["listens_none"])
+	var pair := Drills.rub(everyone, tuning)
+	if pair.is_empty():
+		# No pair dislike each other yet: where it rubs is whoever caused
+		# friction, and whoever likes them least for it.
+		for incident: Dictionary in incidents:
+			var culprit := find_adventurer(str(incident["a"]))
+			if not FRICTION.has(str(incident["kind"])) or culprit == null:
+				continue
+			var others := everyone.filter(func(x: Adventurer) -> bool: return x != culprit)
+			var other: Adventurer = Drills._top(others, func(x: Adventurer) -> int:
+				return -int((x.relations.get(culprit.id, {}) as Dictionary).get("liking", 0)))
+			if other != null:
+				pair = [culprit, other]
+				break
+	if pair.is_empty():
+		headings["Where it rubs"] = str(words["rubs_none"])
+	else:
+		var because := ""
+		for incident: Dictionary in incidents:
+			if FRICTION.has(str(incident["kind"])) and (str(incident["a"]) == (pair[0] as Adventurer).id or str(incident["a"]) == (pair[1] as Adventurer).id):
+				because = str(incident["words"])
+		headings["Where it rubs"] = str(words["rubs"]).format({"a": short.call((pair[0] as Adventurer).id),
+			"b": short.call((pair[1] as Adventurer).id), "incident": because}).strip_edges()
+	headings["What is missing"] = _missing(run, everyone, incidents, words, short)
+	var pace := find_adventurer(str(first.call("pace").get("a", "")))
+	if pace == null:
+		pace = Drills.pace_setter(present if not present.is_empty() else everyone, tuning)
+	headings["Pace"] = str(words["pace"]).format({"a": short.call(pace.id)}) if pace != null else ""
+	var judged := Drills.verdict(everyone, incidents, judge, practice, tuning, data.ranks.size())
+	var rank := int(judged["rank"])
+	if rank <= 0:
+		headings["Verdict"] = str(words["verdict_none"])
+	else:
+		headings["Verdict"] = str(words["verdict_fighter" if bool(judged["fighter"]) else "verdict"]).format(
+			{"rank": data.rank_letter(rank)})
+	var lines: Array[String] = []
+	var jory := _staff("jory_brask")
+	lines.append(jory.line("report") if jory != null else "")
+	for heading: String in data.drills_meta.get("headings", []):
+		lines.append("%s: %s" % [heading, headings.get(heading, "")])
+	for incident: Dictionary in incidents:
+		if str(incident["kind"]) == "hurt":
+			lines.append(str(incident["words"]))
+	lines.append(jory.line("signature") if jory != null else "")
+	var names: Array[String] = []
+	for full: String in _names_of_ids(run.candidates):
+		names.append(HallTalk.short_name(full))
+	return {"headings": headings, "verdict_rank": rank, "fighter": bool(judged["fighter"]),
+		"paper": {"day": calendar.day, "kind": "drill", "by": jory.short_name if jory != null else "Jory Brask",
+			"title": "%s: %s" % [title, _join_names(names)],
+			"lines": lines.filter(func(text: String) -> bool: return not text.is_empty()), "headings": headings.duplicate(),
+			"run": run.id}}
+
+
+## What is missing (PTY-4): first what a twist took away, then what the
+## party never had.
+func _missing(run: TestRun, everyone: Array[Adventurer], incidents: Array, words: Dictionary, short: Callable) -> String:
+	var pulled: Dictionary = run.drill["pulled"]
+	var kinds := incidents.map(func(incident: Dictionary) -> String: return str(incident["kind"]))
+	for role: String in ["leader", "healer"]:
+		if not pulled.has(role):
+			continue
+		var who := find_adventurer(str(pulled[role]))
+		if run.def_id == "wrong_map" and Drills.noticer(everyone, tuning) == who:
+			return str(words["missing_map"]).format({"a": short.call(who.id)})
+		if role == "healer":
+			return str(words["missing_healer"]).format({"a": short.call(who.id)})
+		if kinds.has("twist_lose_leader_none"):
+			return str(words["missing_leader"]).format({"a": short.call(who.id)})
+	if kinds.has("nobody_notices"):
+		return str(words["missing_noticer"])
+	if not everyone.any(func(a: Adventurer) -> bool: return FieldSkills.rating(a, "medicine") >= 2):
+		return str(words["missing_medic"])
+	if not everyone.any(func(a: Adventurer) -> bool: return a.attribute("strength", tuning) >= 12):
+		return str(words["missing_strength"])
+	return str(words["missing_none"])
+
+
+## What a drill does to the people in it (PTY-5): carrying together warms
+## both; friction cools everyone else toward whoever caused it; then what
+## each pair is to each other is looked at again (a grudge may start).
+func _drill_changes(run: TestRun, everyone: Array[Adventurer]) -> void:
+	for adventurer: Adventurer in everyone:
+		_ensure_relations(adventurer)
+	for incident: Dictionary in run.drill["incidents"]:
+		var a := find_adventurer(str(incident["a"]))
+		var b := find_adventurer(str(incident["b"]))
+		if str(incident["kind"]) == "carries" and a != null and b != null:
+			var warm := {"liking": tuning.get_int("drills.carry_liking"), "respect": tuning.get_int("drills.carry_respect")}
+			relations.change(a, b, warm, tuning)
+			relations.change(b, a, warm, tuning)
+		elif FRICTION.has(str(incident["kind"])) and a != null:
+			for other: Adventurer in everyone:
+				if other != a:
+					relations.change(other, a, {"liking": tuning.get_int("drills.friction_liking")}, tuning)
+	for i: int in range(everyone.size()):
+		for j: int in range(i + 1, everyone.size()):
+			_update_kind(everyone[i], everyone[j])
+
+
+## A drill left open at the end of the day is played out by Jory (D10).
+func _play_out_drill(run: TestRun) -> void:
+	var guard := 0
+	while run.is_open() and guard < 20:
+		guard += 1
+		_drill_beat(run)
+
+
+## Watches a party at supper in the hall (PTY-2, WAT-1): free, and not
+## stamped. Who sits with whom and who talks to whom, written up as a drill
+## and said in bubbles. Returns {"report", "lines": [{"speaker", "name", "text"}]}.
+func watch_supper(member_ids: Array) -> Dictionary:
+	_record("watch_supper", [member_ids])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("drills.enabled")):
+		return _refuse("Nobody can be watched like that yet.")
+	if member_ids.size() < 2:
+		return _refuse("Supper takes two or more.")
+	var members := _members_of(member_ids)
+	for adventurer: Adventurer in members:
+		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN or room_of(adventurer) != "hall":
+			return _refuse("%s is not at supper in the hall." % adventurer.name)
+	if members.size() != member_ids.size():
+		return _refuse("Name everyone at the table.")
+	var run := TestRun.new()
+	run.id = 0
+	run.kind = "drill"
+	run.def_id = "supper"
+	for adventurer: Adventurer in members:
+		run.candidates.append(adventurer.id)
+		_ensure_relations(adventurer)
+	run.drill = {"present": run.candidates.duplicate(), "twists": [], "pulled": {}, "incidents": [], "rushed": false}
+	var supper_words: Dictionary = data.drills_meta.get("words", {})
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|supper:%d:%s" % [rng_seed, calendar.day, ",".join(PackedStringArray(run.candidates))]).hash()
+	var incidents: Array[Dictionary] = []
+	for read: String in ["sits_with", "talks"]:
+		incidents.append_array(_read(run, read))
+	var said := PackedStringArray(incidents.map(func(incident: Dictionary) -> String: return str(incident["words"])))
+	var seats := PackedStringArray()
+	var talk := PackedStringArray()
+	for incident: Dictionary in incidents:
+		(talk if str(incident["kind"]) == "talks" else seats).append(str(incident["words"]))
+	var report := {"day": calendar.day, "kind": "supper", "by": "You", "title": "Supper: %s" % _join_names(_names_of_ids(run.candidates)),
+		"lines": Array(said), "headings": {"Who sits with whom": " ".join(seats),
+			"Who talks to whom": " ".join(talk) if not talk.is_empty() else "Nobody said much."}}
+	var lines: Array[Dictionary] = []
+	var pool: Array = data.drills_meta.get("supper_lines", [])
+	var loud := Drills.talker(members, tuning)
+	for adventurer: Adventurer in [loud] + members.filter(func(a: Adventurer) -> bool: return a != loud):
+		if pool.is_empty() or (adventurer != loud and adventurer.temperament("sociability", tuning) < 40):
+			continue
+		lines.append({"speaker": adventurer.id, "name": adventurer.name, "text": str(pool[picker.randi_range(0, pool.size() - 1)])})
+	var people := {}
+	for adventurer: Adventurer in members:
+		people[adventurer.id] = "drilled"
+	_write_event("drill_run", 1, people, {"drill": "Supper", "headings": (report["headings"] as Dictionary).duplicate(),
+		"title": "supper"})
+	return _done({"report": report, "lines": lines})
+
+
+## Orders the party exam (PTY-6): stamped, the Carry, the Wrong Map and the
+## Long Watch over two days, judged by Jory Brask and Hugh Tallis, for
+## drills.party_exam_cost. They are busy both days; the result comes the
+## morning after. A pass charters them.
+func order_party_exam(member_ids: Array) -> Dictionary:
+	_record("order_party_exam", [member_ids])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not bool(tuning.value("drills.enabled")):
+		return _refuse("Nobody can be sent for that yet.")
+	var problem := _party_problem(member_ids)
+	if not problem.is_empty():
+		return _refuse(problem)
+	for charter: Dictionary in charters:
+		if member_ids.all(func(id: Variant) -> bool: return (charter["members"] as Array).has(str(id))) \
+				and (charter["members"] as Array).size() == member_ids.size():
+			return _refuse("They are chartered already, as %s." % charter["name"])
+	var cost := tuning.get_int("drills.party_exam_cost")
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover the party exam.")
+	if bookings_left("yard") <= 0:
+		return _refuse(BOOKED)
+	if not _stamp("order_party_exam"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	var run := _book_party_run("party_exam", "party_exam", member_ids, "yard", 2)
+	run.signer = "hugh_tallis"
+	_log("Ordered the party exam for %s, judged by Jory Brask and Hugh Tallis." % _join_names(_names_of_ids(member_ids)))
+	return _done({"run": run_view(run)})
+
+
+## The party exam, played out at the end of its second day: three drills,
+## each with Jory's twist, marked for what counts for a party and against
+## it. A pass at drills.party_exam_pass_marks charters them at the lower of
+## Jory's verdict and Hugh's, who has no time for a fighter's lean.
+func _play_party_exam(run: TestRun) -> void:
+	run.state = "running"
+	var everyone := _members_of(run.candidates)
+	var all_incidents: Array[Dictionary] = []
+	for drill_id: String in PARTY_EXAM_DRILLS:
+		var def := data.drill_def(drill_id)
+		run.drill["present"] = run.candidates.duplicate()
+		run.drill["pulled"] = {}
+		run.drill["twists"] = []
+		run.drill["incidents"] = []
+		var saved_def := run.def_id
+		run.def_id = drill_id
+		for i: int in range((def["beats"] as Array).size()):
+			run.step = i
+			var jory_twist: Dictionary = def.get("jory_twist", {})
+			if not jory_twist.is_empty() and int(jory_twist["beat"]) == i:
+				_drill_twist(run, str(jory_twist["twist"]), "jory_brask")
+			for read: Variant in (def["beats"] as Array)[i]["reads"]:
+				for incident: Dictionary in _read(run, str(read)):
+					incident["beat"] = "%s:%s" % [drill_id, (def["beats"] as Array)[i]["id"]]
+					(run.drill["incidents"] as Array).append(incident)
+		_drill_harm(run, def)
+		all_incidents.append_array(run.drill["incidents"])
+		run.def_id = saved_def
+	run.drill["incidents"] = all_incidents
+	run.drill["present"] = run.candidates.duplicate()
+	var marks := 0
+	for incident: Dictionary in all_incidents:
+		if GOOD_MARKS.has(str(incident["kind"])):
+			marks += 1
+		elif BAD_MARKS.has(str(incident["kind"])):
+			marks -= 1
+	if not Drills.rub(everyone, tuning).is_empty():
+		marks -= 1
+	var jory_report := _drill_report(run, everyone, all_incidents, _staff("jory_brask"), "The party exam")
+	var hugh_rank := int(Drills.verdict(everyone, all_incidents, _staff("hugh_tallis"),
+		Drills.leader(everyone, tuning), tuning, data.ranks.size())["rank"])
+	var rank := mini(int(jory_report["verdict_rank"]), hugh_rank)
+	var passed := marks >= tuning.get_int("drills.party_exam_pass_marks") and rank > 0
+	run.state = "done"
+	run.called_by = "jory_brask"
+	run.result = {"headings": jory_report["headings"], "marks": marks, "passed": passed, "rank": rank}
+	_drill_changes(run, everyone)
+	for adventurer: Adventurer in everyone:
+		adventurer.map_drilled_day = calendar.day
+	var paper: Dictionary = jory_report["paper"]
+	var lines: Array = (paper["lines"] as Array).duplicate()
+	var hugh := _staff("hugh_tallis")
+	lines.insert(lines.size() - 1, "Passed, at %s. Chartered." % data.rank_letter(rank) if passed else "Not passed. They may sit it again.")
+	if hugh != null:
+		lines.append(hugh.line("signature"))
+	paper["lines"] = lines
+	run.report = paper
+	run.report_day = calendar.day + 1
+	var people := {}
+	for adventurer: Adventurer in everyone:
+		people[adventurer.id] = "drilled"
+		adventurer.reports.push_front(run.report)
+	_write_event("drill_run", 1, people, {"drill": "The party exam", "headings": (jory_report["headings"] as Dictionary).duplicate(),
+		"title": "the party exam"})
+	if passed:
+		_charter(run, everyone, rank)
+	_log("%s %s the party exam." % [_join_names(_names_of_ids(run.candidates)), "passed" if passed else "did not pass"])
+
+
+## Charters a party that passed (PTY-6, R6-2): a name from the list, on the
+## run's own generator, and a notice for the board's corner.
+func _charter(run: TestRun, everyone: Array[Adventurer], rank: int) -> void:
+	var taken := charters.map(func(charter: Dictionary) -> String: return str(charter["name"]))
+	var free := data.charter_names.filter(func(name: String) -> bool: return not taken.has(name))
+	var name := str(free[run.rng.randi_range(0, free.size() - 1)]) if not free.is_empty() else "Company %d" % _next_charter_id
+	var charter := {"id": _next_charter_id, "name": name, "rank": rank, "members": run.candidates.duplicate(), "day": calendar.day}
+	_next_charter_id += 1
+	charters.append(charter)
+	run.result["charter"] = name
+	var people := {}
+	for adventurer: Adventurer in everyone:
+		people[adventurer.id] = "chartered"
+	_write_event("chartered", 3, people, {"name": name, "rank": data.rank_letter(rank), "title": name})
+	notices.append({"type": "chartered", "charter_id": int(charter["id"]), "name": name, "rank": data.rank_letter(rank),
+		"members": _names_of_ids(run.candidates)})
+
+
+## What the screen may show of the chartered parties: name, rank, members,
+## and whether all of them could be called over today.
+func charters_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for charter: Dictionary in charters:
+		var members: Array[Dictionary] = []
+		var all_free := true
+		for member_id: String in charter["members"]:
+			var adventurer := find_adventurer(member_id)
+			members.append({"id": member_id, "name": adventurer.name, "alive": adventurer.alive, "available": adventurer.is_offered()})
+			all_free = all_free and adventurer.is_offered()
+		out.append({"id": int(charter["id"]), "name": str(charter["name"]), "rank": data.rank_letter(int(charter["rank"])),
+			"members": members, "all_free": all_free})
+	return out
+
+
+## The morale a dispatch of these people would cost, by charter (R6-1):
+## [{"charter", "morale", "called": [ids], "left": [ids]}] for each charter
+## they split, unless those left out are hurt or dead.
+func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for charter: Dictionary in charters:
+		var called: Array[String] = []
+		var left: Array[String] = []
+		for member_id: String in charter["members"]:
+			if member_ids.has(member_id):
+				called.append(member_id)
+			else:
+				left.append(member_id)
+		if called.is_empty() or left.is_empty():
+			continue
+		var excused := left.all(func(id: String) -> bool:
+			var adventurer := find_adventurer(id)
+			return (adventurer == null or not adventurer.alive or adventurer.known_condition() != Adventurer.Condition.HEALTHY
+				or adventurer.in_bed))
+		if excused:
+			continue
+		out.append({"charter": str(charter["name"]), "morale": tuning.get_int("charters.split_morale"), "called": called, "left": left})
+	return out
+
+
+## Sending part of a chartered party costs those sent morale (R6-1).
+func _split_charters(member_ids: Array) -> void:
+	for split: Dictionary in charter_split_cost(member_ids):
+		for member_id: String in split["called"]:
+			var adventurer := find_adventurer(member_id)
+			adventurer.morale = clampi(adventurer.morale + int(split["morale"]), 0, 100)
+		_log("Sent part of %s without the rest." % split["charter"])
+
+
+## The fit a recent Wrong Map adds on a long job (PTY-5, R6-3): for each
+## member who drilled it in the last drills.map_days days, fit.per_drilled_member
+## on a quest of drills.long_job_days work days or more.
+func _drilled_fit(members: Array[Adventurer], quest: Quest) -> float:
+	if quest.work_days < tuning.get_int("drills.long_job_days"):
+		return 0.0
+	var drilled := 0
+	for adventurer: Adventurer in members:
+		if adventurer.map_drilled_day > 0 and calendar.day - adventurer.map_drilled_day <= tuning.get_int("drills.map_days"):
+			drilled += 1
+	return float(drilled) * tuning.get_float("fit.per_drilled_member")
+
+
+## What the screen may show of a drill or the party exam: the drill, the
+## party, the beats as they went (what was seen, in words), the twists that
+## may be set off, and the report once it is over.
+func _drill_view(run: TestRun) -> Dictionary:
+	var def := data.drill_def(run.def_id) if run.kind == "drill" else {"name": "The party exam", "room": "yard",
+		"text": "The Carry, the Wrong Map and the Long Watch, over two days.", "beats": []}
+	var members: Array[Dictionary] = []
+	for member_id: String in run.candidates:
+		var adventurer := find_adventurer(member_id)
+		members.append({"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
+			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer),
+			"present": (run.drill.get("present", []) as Array).has(member_id)})
+	var moves: Array[Dictionary] = []
+	if run.is_open() and run.clerk_may_play:
+		moves.append({"id": "hold", "label": "Begin" if run.state == "booked" else "Next", "arg": ""})
+		if run.state != "booked":
+			for twist_id: String in data.drill_twists:
+				if _twist_problem(run, twist_id).is_empty():
+					moves.append({"id": "twist", "label": "Twist: %s" % (data.drill_twists[twist_id] as Dictionary)["name"],
+						"arg": twist_id})
+		moves.append({"id": "call", "label": "Stop here", "arg": ""})
+	var beats: Array = def.get("beats", [])
+	var out := {
+		"id": run.id,
+		"kind": run.kind,
+		"exam": str(def["name"]),
+		"attribute": "a drill" if run.kind == "drill" else "judged by Jory Brask and Hugh Tallis",
+		"rank": "",
+		"text": str(def.get("text", "")),
+		"venue": run.venue,
+		"room": str(def["room"]),
+		"candidate": members[0] if not members.is_empty() else {},
+		"members": members,
+		"proctor": "Jory Brask",
+		"clerk_may_play": run.clerk_may_play,
+		"state": run.state,
+		"position": "Not begun" if run.state == "booked" else ("Beat %d of %d" % [mini(run.step + 1, beats.size()), beats.size()]
+			if run.is_open() and not beats.is_empty() else ""),
+		"log": run.log.duplicate(true),
+		"moves": moves,
+		"advice": "",
+		"asked_to_stop": false,
+		"return_day": 0,
+	}
+	if not run.is_open() and not run.result.is_empty():
+		out["result"] = {"words": "Report written" if run.kind == "drill" else ("Chartered" if bool(run.result.get("passed", false))
+			else "Not passed"), "passed": bool(run.result.get("passed", false)), "called": false, "died": false, "band": "",
+			"headings": (run.result["headings"] as Dictionary).duplicate()}
+		out["report"] = run.report.duplicate(true)
+	return out
+
+
+## The drills the Send to chit can order (R6.4): each drill but supper, and
+## the party exam: [{"id", "name", "room_words", "cost", "text"}]. Empty
+## while drills are off.
+func drill_options() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not bool(tuning.value("drills.enabled")):
+		return out
+	for drill_id: String in data.drill_order:
+		if drill_id == "supper":
+			continue
+		var def := data.drill_def(drill_id)
+		out.append({"id": drill_id, "name": str(def["name"]), "room_words": str(Rooms.NAMES.get(str(def["room"]), def["room"])),
+			"cost": int((tuning.value("drills.cost") as Dictionary).get(drill_id, 0)), "text": str(def["text"])})
+	out.append({"id": "party_exam", "name": "The party exam", "room_words": "the yard", "cost": tuning.get_int("drills.party_exam_cost"),
+		"text": "Three drills over two days, judged by Jory Brask and Hugh Tallis. A pass charters them."})
 	return out

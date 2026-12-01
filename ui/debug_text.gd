@@ -279,6 +279,16 @@ static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 		if str(run.get("kind", "")) == "test":
 			lines.append_array(_test_lines(run))
 			continue
+		if str(run.get("kind", "")) in ["drill", "party_exam"]:
+			var drill: Dictionary = run.get("drill", {})
+			var seen := PackedStringArray((drill.get("incidents", []) as Array).map(func(incident: Dictionary) -> String:
+				return "%s %s%s" % [incident["kind"], incident["a"], " " + str(incident["b"]) if not str(incident["b"]).is_empty() else ""]))
+			lines.append("    twists %s; %s" % [", ".join(PackedStringArray(drill.get("twists", []))) if not (drill.get("twists", []) as Array).is_empty() else "none",
+				", ".join(seen) if not seen.is_empty() else "nothing yet"])
+			var drilled: Dictionary = run["result"]
+			if drilled.has("marks"):
+				lines.append("    marks %d, %s at %d" % [int(drilled["marks"]), "passed" if bool(drilled["passed"]) else "not passed", int(drilled["rank"])])
+			continue
 		var rounds := PackedStringArray()
 		for entry: Dictionary in run["log"]:
 			if not entry.has("won"):

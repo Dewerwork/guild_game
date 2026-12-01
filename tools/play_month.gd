@@ -119,6 +119,8 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 			if run.worst_harm > 0:
 				tests_hurt += 1
 			continue
+		if run.kind != "exam":
+			continue
 		exams += 1
 		var key := "%s %s" % [sim.data.rank_letter(run.rank), run.venue]
 		by_rank[key] = int(by_rank.get(key, 0)) + 1
@@ -162,6 +164,24 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 				retrained += 1
 	lines.append("Training: %d trainee-weeks, %d gains, %d strains, %d retrained, %d sparring pairs." % [weeks, gains,
 		strains, retrained, sim.spar_weeks.size()])
+	var drills := 0
+	var party_exams := 0
+	var suppers := 0
+	var drill_hurt := 0
+	for run: TestRun in sim.runs:
+		if run.kind == "drill":
+			drills += 1
+		elif run.kind == "party_exam":
+			party_exams += 1
+		if run.kind in ["drill", "party_exam"] and run.worst_harm > 0:
+			drill_hurt += 1
+	for event: Dictionary in sim.events.events:
+		if event["type"] == "drill_run" and str(event["facts"].get("drill", "")) == "Supper":
+			suppers += 1
+	lines.append("Drills: %d drilled, %d hurt in them, %d suppers watched, %d party exams, %d chartered%s." % [drills,
+		drill_hurt, suppers, party_exams, sim.charters.size(),
+		" (%s)" % ", ".join(PackedStringArray(sim.charters.map(func(charter: Dictionary) -> String: return str(charter["name"]))))
+			if not sim.charters.is_empty() else ""])
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0
