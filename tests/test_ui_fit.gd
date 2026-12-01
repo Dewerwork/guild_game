@@ -279,6 +279,38 @@ func test_the_stamp_rack_and_the_drawer() -> void:
 	await _check(main.shelf_view.find_child("DrawerStamps", true, false), "the open drawer")
 
 
+func test_the_board_with_many_slips_and_notices() -> void:
+	var quests: Array = []
+	for i: int in range(14):
+		quests.append(H.quest("q%02d" % i, {"title": "The Long Business of the %dth Drowned Bell at Sallow Fen" % (i + 3)}))
+	var data := H.custom_data(quests, [H.adventurer("a1", "Fighter", "D")],
+		{"intake.min_slips_per_day": 14, "intake.max_slips_per_day": 14})
+	var sim := Simulation.new(data, 1)
+	main.use_simulation(sim)
+	for client: Dictionary in sim.view()["desk"]:
+		H.post_and_pin(sim, str(client["id"]), "D")
+	main._pin_notice({"type": "examiner_visit", "name": "Thava Sorn", "start_day": 24})
+	main.refresh()
+	await main.go_to_board()
+	await _check(main.board_view, "the board")
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "the hands fit the picture")
+
+
+func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
+	var data := H.custom_data([H.quest("q1"), H.quest("q2"), H.quest("q3"), H.quest("q4"), H.quest("q5")],
+		[H.adventurer("a1", "Fighter", "D")], {"intake.min_slips_per_day": 5, "intake.max_slips_per_day": 5})
+	var sim := Simulation.new(data, 1)
+	main.use_simulation(sim)
+	for client: Dictionary in sim.view()["desk"]:
+		H.post(sim, str(client["id"]), "D")
+	main.refresh()
+	main.take_slip(str(sim.desk_slips[0]))
+	await _check(main.desk_view.slip_tray, "the slip tray")
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "a slip in hand fits the picture")
+
+
 func test_the_stock_ledger_with_everything() -> void:
 	var view := main.sim.view()
 	view["armoury"] = H.every_item(main.sim.data)

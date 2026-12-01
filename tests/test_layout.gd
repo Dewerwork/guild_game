@@ -1,7 +1,7 @@
 extends GutTest
 ## The layout record (SIM-1, SIM-2): where things are put is looks only. A
 ## month played twice, once with every layout entry (folder order, stamp
-## marks) shuffled each day, ends in the same simulation. Each phase that adds a key to the layout adds it
+## marks, slips on the board) shuffled each day, ends in the same simulation. Each phase that adds a key to the layout adds it
 ## to the shuffle here.
 
 const MainScene := preload("res://ui/main.tscn")
@@ -42,6 +42,14 @@ func _play(shuffle: bool) -> Dictionary:
 					mark["y"] = rng.randf_range(0.0, 300.0)
 					mark["tilt"] = rng.randf_range(-10.0, 10.0)
 			main.layout.add_stamp("file:%d" % day, "D", Vector2(rng.randf_range(0, 300), rng.randf_range(0, 300)))
+			# Every slip and notice on the board, moved, re-pinned and re-piled.
+			main.refresh()
+			for id: String in main.layout.slips:
+				var entry: Dictionary = main.layout.slips[id]
+				entry["x"] = rng.randf_range(0.0, 800.0)
+				entry["y"] = rng.randf_range(0.0, 400.0)
+				entry["order"] = rng.randi_range(-50, 50)
+				entry["pin"] = rng.randi_range(0, 4)
 			await main.go_to_shelf()
 			main.view_manager.back()
 		player.play_day(main.sim)

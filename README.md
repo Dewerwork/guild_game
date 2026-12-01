@@ -36,9 +36,10 @@ paperwork on the desk below.
 | 17. The desk: the window, scroll bars, desk objects and option tags (layout stage 1, step L1 of `docs/design/next-build-plan.md`) | **Done.** The window opens at the largest size that fits the screen, can be resized and put full screen (F11), and remembers itself. Every long paper scrolls on a paper frame with its heading and buttons fixed, and a fit test opens each at its fullest. The top bar and the side panels are gone: their figures and buttons are things on the desk (calendar, candles, slate, cash box, pouch, tray, bed board, exam slips, books). Clicking a person in the hall opens numbered tags with what you can do; the front desk's cards are gone. Nothing in `sim/` changed |
 | 18. The counter and the shelf (layout phase L2 of `docs/design/full-build-plan.md`) | **Done.** Whoever you deal with walks to the talking spot at the counter and speaks in speech bubbles, while you pick what to say on a notepad on the desk; a returned party stands side by side, and each answer comes from whoever gives it. The posting form, sign-up form, debrief sheet, bill of sale and file lie on the desk with the hall in view, and lift over it on Tab. Overheard talk plays in bubbles over the table. The down arrow tilts to a shelf of every file kept (on the roster, away, closed), whose order you arrange. The simulation gained one view function, `files_view()` |
 | 19. Stamping by hand (layout phase L3 of `docs/design/full-build-plan.md`) | **Done.** Every red button is gone. The guild seal and the rank stamps stand in a rack at the front of the desk; Missing and Deceased are in the drawer under it. A stamp is picked up and pressed on the paper, in the faint box where it is expected, and does what the button did; the mark stays where it was pressed, and on a file or a tracking book entry it is there again next time. The ink pad goes dry with no time slot left. Enter can seal the open paper. Nothing in `sim/` changed |
+| 20. The quest board (layout phase L4 of `docs/design/full-build-plan.md`) | **Done.** A sealed posting form becomes a slip in the slip tray; the clerk carries it to the board and pins it where they like. Slips overlap, move, go to the back, lift on hover, change pin colour, and come down again; lapsed ones go grey and into the basket. The hall's board shows the same slips small. Someone asking for a quest takes its slip to the counter and pins it back if refused. Dispatched slips are clipped in the tracking book; filed ones go on the spike. The simulation gained `desk_slips`, `pin_quest` and `take_down`; adventurers ask only for what is pinned |
 
-805 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the layout's phases L4 to L6, then the rooms' phases R3 to R8 on the layout,
+825 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the layout's phases L5 and L6, then the rooms' phases R3 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -129,10 +130,11 @@ scroll it, and its buttons stay put at its foot.
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | The desk, along the back | The calendar: the day and the week, and the visiting examiner's days ringed in red while her visit is announced. A candle for each time slot, lit while it is left, which burns down when a stamp uses it. The tally slate: quests completed this week against the quota. The cash box: the desk budget. The coin pouch: your own purse. Hover over any of them for what it is. | **End Day**: the snuffer at the end of the candles |
-| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam |
+| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
 | The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store | Click a book to open it |
 | The desk, along the front | The message slip: why something was refused | Click it to put it aside |
-| Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party. The form warns in red ink when the party would break a promise; you can still stamp it |
+| Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form warns in red ink when the party would break a promise; you can still stamp it |
+| Your hands, at the bottom right | What you are carrying: a slip in each, from view to view | Click a hand to use its slip next |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
 | The counter | The talking spot in the middle, where whoever you deal with stands; a party you debrief stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
 | The notepad, on the left of the desk while someone is at the counter | Page one (**Say**): the topics under their headings, **Others...**, the **Warm**, **Businesslike** and **Pressing** tabs, and the numbered lines you can say. Page two (**Said**): everything said so far. What they say shows in bubbles over the counter, your own words in tan bubbles over the desk edge | Pick a line, or press its number. Click one of their lines or bubbles to remember what you know about it, on a note beside the pad. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
@@ -201,11 +203,15 @@ book entry it is still there next time. Buttons are free, in black ink.
    - Every question and every push tries their patience, shown as a mood word
      (Patient, Restless, Losing patience). Run it out and they walk out.
    - When the form has a rank, a party size and an agreed fee, press the
-     guild seal on it to **post** it.
+     guild seal on it to **post** it. The form folds into a slip in the slip
+     tray on the desk. Take it in hand, click the board in the hall to go up
+     to it, and click the cork where you want it pinned. Adventurers only ask
+     for what is on the board.
      **Step away** leaves them waiting; **Turn away** sends them off for free.
    - Number keys 1 to 9 pick the numbered lines on the notepad, but never
      while you are typing in a file's notes.
-3. On the board, click **Dispatch**, tick one to four adventurers, and press
+3. Click a slip, on the board or in the slip tray, and choose **Dispatch**;
+   tick one to four adventurers, and press
    the guild seal on the form. The form gives no advice. Below the roster you can tick gear
    and consumables from the guild's armoury to send with them, one each. Gear
    is lent and comes back with the party; a consumable is used up. Who you
@@ -218,8 +224,10 @@ book entry it is still there next time. Buttons are free, in black ink.
    slip for them, "Against advice", and the seal on it signs them fit over
    her advice (see the infirmary, below).
    - Some mornings someone from the hall comes to the desk asking for work,
-     sometimes for a particular quest. Click them and choose **Answer**: they
-     step up and ask, and you answer on the notepad. Say yes and the dispatch
+     sometimes for a particular quest; then they go to the board first and
+     take its slip down to bring it to you. Click them and choose **Answer**:
+     they step up and ask, and you answer on the notepad. Say no, and they
+     pin the slip back where it was. Say yes and the dispatch
      form opens with them on it; say no with
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
@@ -707,9 +715,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   main.gd          Builds the view manager, the papers on the desk, the dialogs and
                    F3, runs the dealings at the counter, sends clicks to the
                    simulation, redraws
-  layout.gd        The layout record: where things are put (folder order, and the
-                   marks pressed on files and tracking entries), which the
-                   simulation never reads
+  layout.gd        The layout record: where things are put (folder order, the marks
+                   pressed on files and tracking entries, and every slip on the
+                   board), which the simulation never reads
   stamp_hand.gd    The stamp in the clerk's hand: picked up, pressed, put back
   window_fit.gd    The window's size on start: the largest that fits the screen
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
@@ -717,21 +725,24 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    moves.gd (the moves: tilt down to the shelf and up again),
                    view.gd (the base for a view), desk_view.gd (the base screen: the
                    hall above, the desk top below, with the things on it),
-                   shelf_view.gd (the shelf of files under the desk)
+                   shelf_view.gd (the shelf of files under the desk), board_view.gd
+                   (the quest board close up: the cork, the pins, notices, basket)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
                    click), desk_paper.gd (a paper lying on the desk, which lifts
                    over the hall), notepad.gd (the clerk's side of a conversation),
                    tracking_book.gd and day_book.gd (the two books, opened as papers),
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
-                   stamp_holder.gd (a lasting paper with its marks)
+                   stamp_holder.gd (a lasting paper with its marks), quest_slip.gd
+                   (a posted quest's slip, on the board, in the tray or in hand)
   bubbles.gd       Speech bubbles at the counter and over the tables
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
                    spot, the returned parties' bubbles, clients, and the word under
                    each name at the counter
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
-  board_panel.gd   The quest board's notes, on the partition
+  small_board.gd   The quest board on the partition, drawn small from the layout record
+  hands.gd         The clerk's two hands, which carry slips from view to view
   modal.gd         Base for dialogs that open over the screen: a fixed head, a
                    middle that scrolls, a fixed foot, or columns that scroll each
   paper_scroll.gd  A scrolling area on paper: the bar, its keys, marks for more
@@ -768,7 +779,8 @@ ui/              The screen, all built in code. Views and papers only read sim.v
 tests/           GUT tests for everything in sim/, a test that plays a month
                  through the screen's tags and buttons, tests for the hall and its
                  art, the desk, the views, the tags, the window, the counter, the
-                 notepad, speech bubbles, the shelf, stamping and the layout record, the fit
+                 notepad, speech bubbles, the shelf, stamping, pinning and the board,
+                 and the layout record, the fit
                  test (every paper at its fullest, inside the picture), and
                  tests/fixtures/ (the brief's tuning, and a small conversation
                  graph for the engine's tests)
@@ -1049,6 +1061,9 @@ D32). The rest are this build's.
 - The hidden hazard penalty applies even when a member's class happens to cover that tag.
 - Rating accuracy counts each debriefed quest once, comparing your rating with
   its true rank. It reports exact matches and ratings within one rank.
+- A posted quest lies on the desk as a slip until it is pinned to the board
+  (`pin_quest`), and can be taken down again (`take_down`). Both are free.
+  Adventurers ask only for quests on the board; you can dispatch from either.
 
 **Clients at the front desk**
 
@@ -1276,6 +1291,39 @@ Where the plan was silent:
 - Enter is the fast path, with the `stamps/key` setting on: it presses the
   seal in the open paper's box that stands for the whole paper, or in its
   only seal box, and does nothing where two boxes would leave it unclear.
+
+**The quest board (layout phase L4)**
+
+`docs/design/full-build-plan.md` takes this as a default, and the build
+keeps it:
+
+- A quest can be dispatched from the desk or the board, but asked for by
+  adventurers only from the board (L4-1).
+
+Where the plan was silent:
+
+- `pin_quest` and `take_down` are free, and log nothing in the day book.
+- A slip lying on the desk lapses on its deadline as one on the board does,
+  but it is simply gone; only a slip left on the board turns grey and goes
+  in the basket.
+- A slip in a hand still counts as lying in the tray (or on the board) until
+  it is put down; both hands full, nothing more can be picked up.
+- A slip nobody has placed by hand (one the random player pinned, or one
+  pinned back by someone refused) sits where its id puts it: a place, a
+  tilt and a pin colour from a hash, never a random draw.
+- Someone asking for a named quest takes its slip from the board, keeping
+  its place, while they ask; the board says how many are taken to the
+  counter. When they no longer ask, the slip goes back where it was.
+- A dispatched quest's slip is clipped to its party's entry in the tracking
+  book; a filed debrief's goes on the spike, which the week's summary
+  clears.
+- The examiner's visit and seat list are pinned in the notices corner the
+  first time their notices are read, and stay; they move like slips.
+- The random player pins every slip straight after posting, and once a
+  week takes the last slip down and puts it straight back, so the board's
+  order, and so every campaign, is as before; only the count of actions
+  taken goes up, since pinning and taking down are actions.
+- The hands sit at the bottom right of every view, clear of the stamp rack.
 
 **The hall**
 

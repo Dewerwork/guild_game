@@ -221,7 +221,8 @@ func _run() -> void:
 
 
 ## The books on the desk, someone with their option tags open, the shelf of
-## files and its drawer, the seal in hand, and talk overheard at a table.
+## files and its drawer, the quest board, the seal in hand, and talk
+## overheard at a table.
 func _desk_screens(main: Main, out_dir: String) -> void:
 	main._on_tracking_book()
 	await _settle()
@@ -248,6 +249,13 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 	_save(out_dir.path_join("drawer.png"))
 	main.view_manager.back()
 	await _settle()
+	# The quest board close up, with whatever is pinned there.
+	if not main.sim.view()["board"].is_empty():
+		await main.go_to_board()
+		await _settle()
+		_save(out_dir.path_join("board.png"))
+		main.view_manager.back()
+		await _settle()
 	# The guild seal picked up from the rack, held over the desk.
 	main.stamp_hand.pick_up("seal")
 	main.stamp_hand.get_node("HeldStamp").position = Vector2(620, 420)

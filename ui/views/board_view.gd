@@ -67,7 +67,7 @@ func _init() -> void:
 	add_child(_title)
 	var hint := UiKit.label("Pin a slip from your hand with a click. Drag to move, right click to send to the back. Esc: back to the desk.",
 		UiKit.TEXT_FAINT, 12)
-	hint.position = Vector2(CORK.position.x + 300, 18)
+	hint.position = Vector2(CORK.position.x, CORK.end.y + 14)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
 
@@ -140,7 +140,10 @@ func show_view(view: Dictionary) -> void:
 	for row: Dictionary in view.get("board", []):
 		slip_rows[str(row["id"])] = row
 	var posted: Array = view.get("board", [])
+	var taken := layout.slips_in("taken").size()
 	_title.text = "Quest board  ·  %d posted" % posted.size() if not posted.is_empty() else "Quest board"
+	if taken > 0:
+		_title.text += "  ·  %d taken to the counter" % taken
 	redraw()
 
 
