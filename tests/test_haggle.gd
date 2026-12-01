@@ -61,7 +61,6 @@ func test_their_price_follows_the_pieces_their_state_and_their_ambition() -> voi
 	assert_lt(first, whole)
 	seller.temperament_overrides = {"ambition": 100}
 	sim.tuning = sim.tuning.with_overrides({"loot.ambition_percent_per_point": 0.2})
-	sim.data.tuning = sim.tuning
 	assert_eq(DebriefTalk.asking(party, [0], seller, sim.data),
 		Market.asking_price(sim.data.item_def(party.loot[0]), sim.tuning, 60.0, 10.0), "a grasping seller asks more")
 

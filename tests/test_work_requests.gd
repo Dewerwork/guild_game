@@ -16,7 +16,6 @@ func _sim(sheet: Dictionary = {}, asking: bool = true) -> Simulation:
 	H.post_and_pin(sim, "q2", "C")
 	if asking:
 		sim.tuning = sim.tuning.with_overrides({"work_requests.chance_percent": 100})
-		sim.data.tuning = sim.tuning
 	sim.end_day()
 	return sim
 
@@ -117,7 +116,6 @@ func _pair_sim(a1_fields: Dictionary, a2_fields: Dictionary = {}, overrides: Dic
 	H.post_and_pin(sim, "q1", "D")
 	H.post_and_pin(sim, "q2", "C")
 	sim.tuning = sim.tuning.with_overrides(all)
-	sim.data.tuning = sim.tuning
 	return sim
 
 

@@ -180,7 +180,6 @@ func _with_tamsin() -> Simulation:
 	var sim := Simulation.new(H.content_data(), 5)
 	H.sign(sim, "tamsin_ferrow", "Fighter", "F")
 	sim.tuning = sim.tuning.with_overrides(TELLING)
-	sim.data.tuning = sim.tuning
 	return sim
 
 

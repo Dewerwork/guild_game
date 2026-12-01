@@ -47,7 +47,15 @@ const ACTIONS: Array[String] = [
 const ITEM_ROOMS: Array[String] = ["desk", "counter", "armoury", "cellar", "magic_room", "infirmary", "own_room"]
 
 var data: GameData
-var tuning: Tuning
+## The numbers every rule reads. Setting it sets data.tuning too, so the
+## classes that read the data's numbers (DebriefTalk, Loot, Growth and the
+## like) see the same ones. Calendar and Money copy theirs when the
+## simulation is made, so change those through the data before then.
+var tuning: Tuning:
+	set(value):
+		tuning = value
+		if data != null:
+			data.tuning = value
 var rng := RandomNumberGenerator.new()
 var rng_seed: int = 0
 var calendar: Calendar

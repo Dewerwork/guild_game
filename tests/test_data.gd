@@ -147,6 +147,14 @@ func test_tuning_has_the_same_keys_as_the_brief_fixture() -> void:
 	assert_eq(PackedStringArray(live), PackedStringArray(brief), "data/tuning.json and tests/fixtures/tuning_brief.json have the same keys")
 
 
+func test_setting_the_simulations_tuning_reaches_the_classes_that_read_the_data() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	assert_same(sim.data.tuning, sim.tuning, "one set of numbers from the start")
+	sim.tuning = sim.tuning.with_overrides({"loot.ambition_percent_per_point": 0.5})
+	assert_same(sim.data.tuning, sim.tuning, "an override reaches DebriefTalk, Loot, Growth and the rest")
+	assert_eq(sim.data.tuning.get_float("loot.ambition_percent_per_point"), 0.5)
+
+
 func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
 	var tiers := H.brief_tuning().tiers()
 	for i: int in range(tiers.size() - 1):

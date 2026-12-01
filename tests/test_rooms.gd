@@ -14,7 +14,6 @@ const DAILY := {"rooms.daily_places": true}
 func _month(seed_value: int) -> Simulation:
 	var sim := Simulation.new(H.content_data(), seed_value)
 	sim.tuning = sim.tuning.with_overrides(DAILY)
-	sim.data.tuning = sim.tuning
 	return sim
 
 
@@ -97,7 +96,6 @@ func test_nobody_is_in_the_testing_room_or_the_cellar_unbooked() -> void:
 	var sim := _month(13)
 	var player := RandomPlayer.new(13)
 	sim.tuning = sim.tuning.with_overrides({"rooms.testing.bookings_per_day": 99, "rooms.yard.bookings_per_day": 99})
-	sim.data.tuning = sim.tuning
 	var in_exams := 0
 	for day: int in range(20):
 		# Someone free sits an exam now and then, so the exam rooms are used.
