@@ -702,11 +702,18 @@ failing, and that no `ERROR` or `WARNING` lines appear above the results.
 
 ### The golden master
 
-`tests/test_golden_campaigns.gd` plays three whole campaigns with every
-feature on and checks they end exactly as recorded in
+`tests/test_golden_campaigns.gd` plays three two-month campaigns with every
+feature on and checks they play out exactly as recorded in
 `tests/fixtures/golden_campaigns.json`. It is what makes a refactor safe: a
-refactor rearranges the code and must leave it passing. When it fails it
-names the parts of the game that ended differently.
+refactor rearranges the code and must leave it passing. It checks two things:
+
+- **How each campaign ended**, part by part. A failure names the parts of the
+  game that ended differently.
+- **Each day's trace:** every action's result and the view at the day's end,
+  replayed. A failure names the first day that went differently. The trace
+  does not depend on how the simulation stores its state, so it still holds
+  when a refactor changes the snapshot's layout. Then record again, in the
+  same commit as the change, and say so.
 
 If you meant to change what the game does (a rule, the content in `data/`,
 or the random player), record it again and say so in your commit:
@@ -718,6 +725,40 @@ godot --headless -s tools/record_golden.gd --path .
 Never record again just to make a refactor's test pass. The campaigns and
 their settings are in `tools/golden.gd`. They use the tests' fixed tuning,
 so changing numbers in `data/tuning.json` does not touch them.
+
+### The slow test: a full year at scale
+
+`tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
+about 100 people (`tools/scale_world.gd`, version 1's planned scale). It
+takes minutes, so it is not in the everyday suite. Run it before merging
+anything that restructures the simulation:
+
+```bash
+godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
+```
+
+Record it again with:
+
+```bash
+godot --headless -s tools/record_golden.gd --path . -- --scale
+```
+
+### Measuring speed
+
+`tools/bench.gd` measures each night and morning step, each kind of action,
+each `view()`, memory, and how big a save would be. It replays the campaign
+with measuring on, so the random player's own work is not counted.
+
+```bash
+godot --headless -s tools/bench.gd --path .
+```
+
+```bash
+godot --headless -s tools/bench.gd --path . -- --scale
+```
+
+The first plays today's content for two months; the second the full year at
+scale. `--out=PATH` also writes the figures as JSON.
 
 ## 5. Watch a random campaign
 
@@ -1109,9 +1150,12 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
-                 numbers over many campaigns), screenshot.gd, and golden.gd with
+                 numbers over many campaigns), screenshot.gd, golden.gd with
                  record_golden.gd (the golden master's campaigns, and the script
-                 that records them)
+                 that records them), bench.gd (measures speed, memory and save
+                 size) and scale_world.gd (a world of about 100 people for a year)
+tests_slow/      The slow tests, outside the everyday suite: the full year at scale
+                 (run with .gutconfig_slow.json)
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
