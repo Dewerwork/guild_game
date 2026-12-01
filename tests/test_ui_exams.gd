@@ -3,7 +3,8 @@ extends GutTest
 ## the result stamped, stepping away and going back, The Mark at the sign-up
 ## desk, the visiting examiner in the top bar, nominating, the quarry in the
 ## tracking book, her notices, arguing a result, and F3. They press the real
-## buttons.
+## buttons: the exam slips on the desk stand in for the top bar's Exam
+## button, and the calendar shows the examiner's days (D12, D13).
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -28,6 +29,7 @@ func _start(overrides: Dictionary = {}) -> void:
 	main.start_seed = 11
 	main.start_data = H.content_data(all)
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -130,7 +132,12 @@ func test_calling_it_stops_it() -> void:
 	assert_null(_find("Move_hold", main.exam_dialog))
 
 
-func test_stepping_away_leaves_it_open_and_the_top_bar_goes_back_to_it() -> void:
+## The open run today, for its slip on the desk.
+func _open_run_id() -> int:
+	return int(main.sim.view()["open_runs"][0]["id"])
+
+
+func test_stepping_away_leaves_it_open_and_its_slip_goes_back_to_it() -> void:
 	_start(WIN)
 	_order_from_file()
 	_press("Move_hold", main.exam_dialog)
@@ -138,21 +145,23 @@ func test_stepping_away_leaves_it_open_and_the_top_bar_goes_back_to_it() -> void
 	_press("CloseExam", main.exam_dialog)
 	assert_false(main.exam_dialog.visible)
 	main.file_dialog.close_file()
-	_press("OpenExam", main.top_bar)
+	_press("OpenExam_%d" % _open_run_id(), main.desk_view)
 	assert_true(main.exam_dialog.visible)
 	assert_eq(main.exam_dialog.log_texts().size(), lines, "the rounds so far are still there")
 
 
-func test_an_exam_left_open_is_finished_overnight_and_the_button_goes() -> void:
+func test_an_exam_left_open_is_finished_overnight_and_its_slip_goes() -> void:
 	_start(WIN)
 	_order_from_file()
 	_press("CloseExam", main.exam_dialog)
 	main.file_dialog.close_file()
-	assert_true(_find("OpenExam", main.top_bar).visible)
+	var slip_name := "OpenExam_%d" % _open_run_id()
+	assert_true(_find(slip_name, main.desk_view).visible)
 	main._on_end_day()
 	while main.notice_dialog.visible:
 		main.notice_dialog.close()
-	assert_false(_find("OpenExam", main.top_bar).visible)
+	await wait_process_frames(2)
+	assert_null(_find(slip_name, main.desk_view), "no slip once the run has ended")
 
 
 func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
@@ -175,9 +184,9 @@ func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
 	assert_null(_find("SitMark", main.sign_up_dialog), "The Mark is sat once")
 
 
-func test_the_examiner_shows_in_the_top_bar_and_her_visit_is_a_notice() -> void:
+func test_the_examiner_shows_on_the_calendar_and_her_visit_is_a_notice() -> void:
 	_start(VISIT)
-	var label := main.top_bar.find_child("Examiner", true, false) as Label
+	var label := main.desk_view.calendar.find_child("Examiner", true, false) as Label
 	assert_true(label.visible)
 	assert_string_contains(label.text, "days 24 to 28")
 	main._report({"ok": true})
@@ -222,7 +231,8 @@ func test_the_seat_list_names_every_desk_and_the_quarry_is_in_the_tracking_book(
 	assert_string_contains(text, "(C, your desk)")
 	assert_string_contains(text, "Odo Fenn's desk")
 	main.notice_dialog.close()
-	var entry := main.tracking.find_child("Quarry_%s" % id, true, false)
+	_press("TrackingBook")
+	var entry := main.tracking_book.find_child("Quarry_%s" % id, true, false)
 	assert_not_null(entry)
 	assert_string_contains(_text_under(entry), "At the quarry")
 
@@ -270,6 +280,6 @@ func test_end_day_stays_on_screen_with_the_examiner_and_an_exam_open() -> void:
 	_press("CloseExam", main.exam_dialog)
 	main.file_dialog.close_file()
 	await wait_process_frames(3)
-	var end_day := _find("EndDay", main.top_bar)
-	assert_true(_find("OpenExam", main.top_bar).visible)
+	var end_day := _find("EndDay", main.desk_view)
+	assert_true(_find("OpenExam_%d" % _open_run_id(), main.desk_view).visible)
 	assert_lte(end_day.get_global_rect().end.x, 1280.0)

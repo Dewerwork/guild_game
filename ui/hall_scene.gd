@@ -2,21 +2,24 @@ extends Control
 ## The guild hall, seen from behind the front desk.
 ##
 ## Everyone in town is somewhere in the hall: at a table, or standing by the
-## walls. Click someone to open their file. A party back from a quest waits up
-## close at the counter, with a bubble holding its Debrief button. Clients walk
-## in each morning and wait at the counter too, by the door; click one to see
-## them. Parties sent out, and clients dealt with, walk to the door. People
-## who want to sign up wait at the counter too, in the kit of the class they
-## claim; once signed, they walk on into the hall.
+## walls. A party back from a quest waits up close at the counter, with a
+## bubble holding its one Debrief tag (D5). Clients walk in each morning and
+## wait at the counter too, by the door, as do people who want to sign up, in
+## the kit of the class they claim, tradespeople, and anyone asking for work
+## or wanting a word. Nobody waiting shares a spot (D18). Parties sent out,
+## and clients dealt with, walk to the door; once signed, an applicant walks
+## on into the hall.
+##
+## Clicking a person asks for their option tags (person_clicked); the screen
+## decides what they are offered (MNU-1). At the counter, a small word under
+## the name says why they are there (Wants work; a mood once seen).
 ##
 ## The quest board hangs on the partition at the left; the main screen puts the
 ## board's notes into board_slot. Like every panel, this only reads sim.view().
 
-signal debrief_requested(party_id: int)
-signal file_requested(adventurer_id: String)
-signal client_requested(quest_id: String)
-signal trader_requested(trader_id: String)
-signal applicant_requested(adventurer_id: String)
+## Someone was clicked. kind is "adventurer", "party", "client", "applicant"
+## or "trader"; at is the centre of what was clicked, on screen.
+signal person_clicked(kind: String, id: String, at: Vector2)
 signal overheard_requested(day: int, index: int)
 
 const HallArt := preload("res://ui/art/hall_art.gd")
@@ -63,6 +66,9 @@ var _cat_frames: Array[Texture2D] = []
 var _back: Control
 var _front: Control
 var _bubbles: Control
+## The words under the names of those waiting at the counter, drawn above
+## everyone there so no neighbour covers them.
+var _words: Control
 var _night: ColorRect
 
 ## Adventurer id -> their figure in the hall.
@@ -84,7 +90,8 @@ var _clock: float = 0.0
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(HallArt.WIDTH * S, HEIGHT)
+	# The art is a pixel wider than the picture; the hall clips it.
+	custom_minimum_size = Vector2(minf(HallArt.WIDTH * S, 1280.0), HEIGHT)
 
 	add_child(_layer(HallArt.backdrop()))
 	_glow = _layer(HallArt.hearth_glow(), Vector2(HallArt.FIREBOX.get_center().x - 55, HallArt.FLOOR_TOP))
@@ -112,6 +119,8 @@ func _init() -> void:
 	board_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(board_slot)
 
+	_words = _plain_layer("Words")
+	add_child(_words)
 	_bubbles = _plain_layer("Bubbles")
 	add_child(_bubbles)
 
@@ -171,17 +180,17 @@ func show_view(view: Dictionary) -> void:
 	var others: Array[String] = []
 	for trader: Dictionary in traders:
 		others.append(trader_key(str(trader["id"])))
+	# Anyone asking for work, or wanting a word, queues with everyone else, so
+	# nobody waiting shares a spot (D18).
+	var stories: Array = view["stories"]
+	var reasons := {}
+	for row: Dictionary in stories + view["requests"]:
+		var request_id := str(row["id"])
+		if not others.has(request_id):
+			others.append(request_id)
+		if not reasons.has(request_id):
+			reasons[request_id] = reason_for(row, stories.has(row))
 	var at_counter := _counter_places(waiting, desk, applicants, others)
-	# Anyone asking for work, or wanting a word, comes up to the counter too,
-	# at the left of the queue.
-	var asking: Array = view["stories"] + view["requests"]
-	var queue_left := COUNTER_RIGHT
-	for x: Variant in at_counter.values():
-		queue_left = minf(queue_left, float(x))
-	for i: int in range(asking.size()):
-		var request_id := str(asking[i]["id"])
-		if not at_counter.has(request_id):
-			at_counter[request_id] = roundf(maxf(COUNTER_LEFT + 40.0, queue_left - 100.0 * (i + 1)))
 	var in_town := {}
 	for adventurer: Dictionary in view["hall"]:
 		in_town[str(adventurer["id"])] = adventurer
@@ -225,10 +234,11 @@ func show_view(view: Dictionary) -> void:
 			arriving = false
 		person.set_condition(str(adventurer["condition"]), str(adventurer.get("look", "")))
 		person.set_word(bool(adventurer.get("has_word", false)))
-		person.tooltip_text = _tooltip(adventurer)
+		person.tooltip_text = _tooltip(adventurer, str(reasons.get(id, "")))
 		person.show_tag = true
 
 		var close := at_counter.has(id)
+		person.set_counter_word(str(reasons.get(id, "")) if close else "")
 		var target: Vector2
 		var target_scale := Person.FAR
 		if close:
@@ -253,6 +263,7 @@ func show_view(view: Dictionary) -> void:
 	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 	_show_overheard(view.get("overheard", []))
+	show_words()
 
 
 ## A returned party's bubble, for stamping, or null if it is not shown.
@@ -294,8 +305,44 @@ func _make_person(adventurer: Dictionary) -> Person:
 	person.setup(id, str(adventurer["class"]), Figures.look_for(id), short_name(str(adventurer["name"])))
 	person.condition = str(adventurer["condition"])
 	person.drawn = str(adventurer.get("look", ""))
-	person.pressed.connect(func() -> void: file_requested.emit(id))
+	person.pressed.connect(func() -> void: _clicked("adventurer", id, person))
 	return person
+
+
+func _clicked(kind: String, id: String, figure: Control) -> void:
+	person_clicked.emit(kind, id, figure.get_global_rect().get_center())
+
+
+## What was clicked for this person, for placing their tags beside it.
+func figure_for(kind: String, id: String) -> Control:
+	match kind:
+		"adventurer":
+			return _people.get(id)
+		"client":
+			return _clients.get(id)
+		"applicant":
+			return _applicants.get(id)
+		"trader":
+			return _traders.get(id)
+		"party":
+			return _waiting_cards.get(int(id))
+	return null
+
+
+## Why someone asking at the counter is there, as the front-desk card said:
+## "Wants work", "Would like to go out with Ivo", "Would rather not go out
+## with Ivo", "Has come to say goodbye", or "Would like a word".
+static func reason_for(row: Dictionary, wants_a_word: bool) -> String:
+	if wants_a_word:
+		return "Would like a word"
+	match str(row.get("kind", "work")):
+		"with":
+			return "Would like to go out with %s" % row.get("about", "someone")
+		"not_with":
+			return "Would rather not go out with %s" % row.get("about", "someone")
+		"farewell":
+			return "Has come to say goodbye"
+	return "Wants work"
 
 
 ## The name on someone's tag: their first name, or a title and name.
@@ -308,7 +355,7 @@ static func short_name(full: String) -> String:
 	return words[0]
 
 
-func _tooltip(adventurer: Dictionary) -> String:
+func _tooltip(adventurer: Dictionary, reason: String = "") -> String:
 	var lines := PackedStringArray([str(adventurer["name"]),
 		"%s  ·  %s" % [adventurer["class"], UiKit.rank_text(adventurer)],
 		str(adventurer["condition"]) + (", %s" % str(adventurer["fatigue"]).to_lower() if str(adventurer.get("fatigue", "Rested")) != "Rested" else "")])
@@ -320,7 +367,9 @@ func _tooltip(adventurer: Dictionary) -> String:
 		lines.append("Waiting for a debrief")
 	if adventurer.get("retired", false):
 		lines.append("Retired from the roster")
-	lines.append("Click to open their file")
+	if not reason.is_empty():
+		lines.append(reason)
+	lines.append("Click for what you can do")
 	return "\n".join(lines)
 
 
@@ -417,6 +466,7 @@ func _settle(person: Person, layer: Control) -> void:
 	if person.get_parent() != layer:
 		person.reparent(layer)
 	_sort_back()
+	show_words()
 
 
 ## Draws people further back first, so nearer people stand in front.
@@ -443,6 +493,55 @@ func _send_out(person: Person) -> void:
 # --- The counter -----------------------------------------------------------------
 
 
+## The small word under each name at the counter (why they are there, or a
+## mood once seen), for everyone standing there, not walking. Neighbours'
+## words are staggered so they never sit on top of each other.
+func show_words() -> void:
+	UiKit.clear(_words)
+	var standing: Array[Person] = []
+	for group: Dictionary in [_people, _clients, _applicants, _traders]:
+		for person: Person in group.values():
+			if is_instance_valid(person) and not person.is_walking() and not person.counter_word.is_empty() \
+					and is_equal_approx(person.goal_scale, Person.NEAR):
+				standing.append(person)
+	standing.sort_custom(func(a: Person, b: Person) -> bool: return a.goal.x < b.goal.x)
+	for i: int in range(standing.size()):
+		var person := standing[i]
+		var slip := PanelContainer.new()
+		slip.name = "Word_%s" % person.person_id
+		slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.11, 0.075, 0.05, 0.82)
+		box.set_corner_radius_all(5)
+		box.content_margin_left = 5
+		box.content_margin_right = 5
+		box.content_margin_bottom = 1
+		slip.add_theme_stylebox_override("panel", box)
+		var lines := VBoxContainer.new()
+		lines.add_theme_constant_override("separation", -3)
+		lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slip.add_child(lines)
+		if person.show_tag and not person.name_on_tag.is_empty():
+			var name_label := UiKit.label(person.name_on_tag, UiKit.TEXT, 12)
+			name_label.add_theme_font_override("font", UiKit.bold_font())
+			name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lines.add_child(name_label)
+		var word := UiKit.label(person.counter_word, person.counter_color, 11)
+		word.name = "CounterWord"
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(word)
+		_words.add_child(slip)
+		var slip_size := slip.get_combined_minimum_size()
+		var head_top := person.goal.y - Figures.HEIGHT * Person.NEAR
+		var x := clampf(person.goal.x - slip_size.x / 2.0, 4.0, size.x - slip_size.x - 4.0)
+		slip.position = Vector2(roundf(x), roundf(head_top - slip_size.y + 6.0 - (i % 2) * (slip_size.y + 2.0)))
+
+
+## The word slip over someone at the counter, or null.
+func word_for(id: String) -> Control:
+	return _words.get_node_or_null("Word_%s" % id) as Control
+
+
 func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> void:
 	UiKit.clear(_bubbles)
 	_waiting_cards.clear()
@@ -456,7 +555,7 @@ func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> v
 			for id: Variant in ids:
 				centre += float(at_counter.get(str(id), COUNTER_LEFT))
 			centre /= ids.size()
-		var left := clampf(centre - BUBBLE_WIDTH / 2.0, 516.0, size.x - BUBBLE_WIDTH - 8.0)
+		var left := clampf(centre - BUBBLE_WIDTH / 2.0, 516.0, size.x - BUBBLE_WIDTH - 16.0)
 		# Raise a bubble that would overlap its neighbour.
 		row = (row + 1) % 2 if left < previous_right + 8.0 else 0
 		previous_right = left + BUBBLE_WIDTH
@@ -528,9 +627,10 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	var debrief := UiKit.stamp_button("Debrief", "Debrief_%d" % party["id"])
 	debrief.disabled = not can_stamp
+	debrief.tooltip_text = "" if can_stamp else "No time slots are left today."
 	debrief.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var party_id := int(party["id"])
-	debrief.pressed.connect(func() -> void: debrief_requested.emit(party_id))
+	debrief.pressed.connect(func() -> void: _clicked("party", str(party_id), debrief))
 	column.add_child(debrief)
 	return bubble
 
@@ -557,6 +657,7 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_ov
 			person = _make_client(id)
 			_clients[id] = person
 		person.tooltip_text = _client_tooltip(client)
+		person.set_counter_word(str(client.get("mood", "")) if client["seen"] else "", UiKit.mood_color(str(client.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
@@ -586,13 +687,14 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 			person = Person.new()
 			person.name = "Applicant_%s" % id
 			person.setup(applicant_key(id), str(applicant["looks_like"]), Figures.look_for(id), short_name(str(applicant["name"])))
-			person.pressed.connect(func() -> void: applicant_requested.emit(id))
+			person.pressed.connect(func() -> void: _clicked("applicant", id, person))
 			_applicants[id] = person
 		var lines := PackedStringArray([str(applicant["name"]), "Wants to sign up"])
 		if applicant["seen"]:
 			lines.append(str(applicant["mood"]))
-		lines.append("Click to see them")
+		lines.append("Click for what you can do")
 		person.tooltip_text = "\n".join(lines)
+		person.set_counter_word(str(applicant.get("mood", "")) if applicant["seen"] else "", UiKit.mood_color(str(applicant.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
@@ -623,9 +725,12 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 			person.name = "Trader_%s" % id
 			person.setup(trader_key(id), Figures.townsfolk_for(id), Figures.look_for(id), "")
 			person.show_tag = false
-			person.pressed.connect(func() -> void: trader_requested.emit(id))
+			person.pressed.connect(func() -> void: _clicked("trader", id, person))
 			_traders[id] = person
-		person.tooltip_text = "%s\n%s  ·  %s\nClick to trade" % [trader["name"], str(trader["trade"]).capitalize(), trader["attitude"]]
+		person.tooltip_text = "%s\n%s  ·  %s\n%s\nBuys: %s\nClick for what you can do" % [trader["name"],
+			str(trader["trade"]).capitalize(), trader["attitude"], UiKit.speech(str(trader["greeting"])),
+			", ".join(PackedStringArray(trader["buys"])).to_lower()]
+		person.set_counter_word(str(trader["attitude"]), UiKit.attitude_color(str(trader["attitude"])))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
@@ -647,7 +752,7 @@ func _make_client(quest_id: String) -> Person:
 	person.name = "Client_%s" % quest_id
 	person.setup(client_key(quest_id), Figures.townsfolk_for(quest_id), Figures.look_for(quest_id), "")
 	person.show_tag = false
-	person.pressed.connect(func() -> void: client_requested.emit(quest_id))
+	person.pressed.connect(func() -> void: _clicked("client", quest_id, person))
 	return person
 
 
@@ -655,10 +760,10 @@ func _client_tooltip(client: Dictionary) -> String:
 	var lines := PackedStringArray([str(client["client_name"]), str(client["client_about"])])
 	if client["seen"]:
 		lines.append("“%s”  ·  %s" % [client["title"], client["mood"]])
-		lines.append("Click to carry on")
+		lines.append("Click for what you can do")
 	else:
 		lines.append("Waiting to be seen")
-		lines.append("Click to see them")
+		lines.append("Click for what you can do")
 	return "\n".join(lines)
 
 

@@ -26,7 +26,9 @@ Merged on `claude/pensive-gauss-91me3q` (the repository's default branch) at `50
 - Debriefs you can question, and haggling.
 - 62 test scripts, 659 tests passing headless.
 
-Not started: layout stages 1 to 7, rooms stages 3 to 8, conversation stages 3 to 8.
+Since then, Step A is done: pull request #13, merged at `94cdca6`, with 65 test scripts and 684 tests. Pull request #14, merged at `a4aabb1`, brought it in line with its brief, with 700 tests.
+
+Not started: layout stages 1 to 7, rooms stages 3 to 8, conversation stages 3 to 8. Next is L1, whose brief (revision 2) is checked against `a4aabb1`.
 
 `origin/main` is still at pull request #1. Ignore it and work from `claude/pensive-gauss-91me3q`.
 
@@ -93,6 +95,8 @@ Every rule in section 3 of the rooms plan and section 3 of the layout plan holds
 
 **Simulation and data only.** No screen work.
 
+**Done** in pull requests #13 and #14. Where the code and this section differ, the code wins: for one, `condition_found` records where a condition came to light in a `where` fact (`infirmary`, `desk` or `town`), and `treated` is written when a treatment begins.
+
 **Brief:** `docs/design/step-a-build-brief.md`. It names the functions to change and drafts Hester's record. It also fixes something this section missed: a death in the Infirmary or an exam never starts grief, widows a spouse or ends promises about the dead. Where the brief and this section differ, the brief wins.
 
 ### 4.1 What it delivers
@@ -129,7 +133,7 @@ The rooms plan (section 14) listed these events for when the event log existed. 
 
 | Event | Written when | Parts | Facts | Size | Clerk knows |
 | --- | --- | --- | --- | --- | --- |
-| `condition_found` | A condition becomes known: by assessment, by a refusal at dispatch (D27), or later by a test | `found` (them), `had_them_seen` (clerk, when the clerk ordered it) | `condition`, `severity`, `how`, `by` (staff id or "") | 1 to 3, by severity | Yes |
+| `condition_found` | A condition becomes known: by assessment, by a refusal at dispatch (D27), or later by a test | `found` (them), `had_them_seen` (clerk, when the clerk ordered it) | `condition`, `severity`, `where`, `by` (staff id or "") | 1 to 3, by severity | Yes |
 | `treated` | A treatment ends | `treated`, `had_them_treated` (clerk, when ordered) | `condition`, `treatment`, `by`, `paid_by` (`guild` or `self`) | 1 | Yes |
 | `overruled_infirmary` | The clerk signs someone fit against Sister Thole's advice | `signed_fit`, `signed_them` (clerk) | `conditions`, `advised_by` | 2 | Yes |
 | `condition_worsened` | A condition rises in severity | `worsened` | `condition`, `from`, `to` | 2, or 3 at severity 4 and above | Only once the condition is known |
@@ -186,35 +190,25 @@ Build them as `claude/layout-build-plan.md` and `claude/layout-stage-1-build-bri
 
 ### 5.1 For every layout stage
 
-- **Base and counts.** Read `5029832`, 62 test scripts and 659 tests wherever the layout documents say `333cc0b`, 44 and 448. "Keep every simulation test untouched" now covers the rooms and conversation tests too.
+- **Base and counts.** The stage 1 brief (revision 2) is checked against `a4aabb1`, with 65 test scripts and 700 tests. Pull request #14 added only simulation tests, no screen code. Wherever the layout build plan still says `333cc0b`, 44 and 448, read the newest merge and its counts. "Keep every simulation test untouched" now covers the rooms and conversation tests too.
 - **The campaign check.** `tools/play_month.gd` now reports Infirmary and exam figures. For L1 to L3, those must match the run before the change as well.
 - **Stand-ins to move.** Section 12 of the layout plan said that if a rooms or conversation stage landed first, it would use a stand-in for the layout stage to move later. Several did. Each stage below says which stand-ins it moves.
 
 ### 5.2 Layout stage 1
 
-The brief stands, with these additions. They are all things the rooms and conversation work put on the screen after the brief was written.
+Folded into revision 2 of `docs/design/layout-stage-1-build-brief.md`, which is checked against `a4aabb1`. Its decisions D11 to D18 cover what this section listed:
 
-| On the screen today | After L1 |
-| --- | --- |
-| Top bar: **Infirmary** button | A **bed board** on the desk: a small slate with one peg per bed, pushed in when a bed is taken, from `infirmary_view()`'s `beds` and `bed_count`. Click opens `InfirmaryDialog`. Hover names who is in each bed |
-| Top bar: the **examiner's days** line, while a visit is announced | Written on the **calendar**: the visit's days ringed in red, and a line under the month naming the days, from `examiner_view()` |
-| Top bar: **Exam** button, while an exam is open today | An **exam slip** propped on the desk for each run open today, naming the candidate and the exam. Click opens `ExamDialog` through the existing `exam_pressed(run_id)` handler |
-| Front-desk card for a request, with its reason ("Wants work", "Would like to go out with...", "Would rather not go out with...", "Has come to say goodbye") | Option tags on the person. The reason goes as a small word line under their name tag and in their hover text. The tags are **Answer** (or **Hear them out** for a farewell) and **File** |
-| The "..." mark over a table with an overheard exchange | Unchanged in L1. It is a click in the hall, not a card. The note it opens takes the new paper frame |
+- the bed board, exam slips and the examiner on the calendar (N5);
+- the new kinds of request as option tags;
+- the overheard marks left as they are;
+- the paper frame for the Infirmary, exam and overheard dialogs;
+- the new worst cases for the fit test;
+- the two extra screen tests to rewrite.
 
-These stand-ins (N5) last until R3. The bed board and exam slips go on the left of the desk with the morning tray. Positions are the session's to tune.
+The brief also adds two things this section missed:
 
-**Paper frame and fit test.** `InfirmaryDialog`, `ExamDialog` and `OverheardDialog` take the new `Modal` shape. Their stamping buttons go in the fixed foot. Add these rows to the fit test's worst cases in section 5.3 of the brief:
-
-| Paper | Worst case |
-| --- | --- |
-| Infirmary | Every bed full, each patient with the most conditions the data allows, a visitor at each bed, every treatment offered |
-| Exam | The D exam with both parts, every round played, both extra rounds pushed, the longest proctor lines in the data |
-| Overheard note | The longest exchange in `data/lines/exchanges.json` |
-| Debrief | Add every question asked and the haggle bar open to the brief's row |
-| Adventurer file | Add the most conditions, a certification history and an unexamined rank to the brief's row |
-
-**Tests.** Add `tests/test_ui_exams.gd` and `tests/test_ui_infirmary.gd` to the brief's list of tests to rewrite. Both press top-bar buttons today. Every case they cover must still be covered.
+- node names kept for the tests;
+- no two people waiting at the counter on one spot, so everyone the cards listed can still be clicked.
 
 ### 5.3 Layout stage 2
 
@@ -259,7 +253,7 @@ The layout plan's section 9 stands, with these additions:
 
 - **Conditions come through `offer()`.**
   - Someone with a known condition that bars dispatch is shown greyed at the counter with the condition named, and is not asked.
-  - Someone with an unknown barring condition refuses when offered the job, and the refusal makes it known (rooms D27). It writes `condition_found` with `where: "desk"` (from A).
+  - Someone with an unknown barring condition refuses when offered the job, and the refusal makes it known (rooms D27). It writes `condition_found` with `where: "desk"`, as Step A built it.
 - **Signing fit moves to the counter.** Signing fit from the dispatch form (`_on_dispatch_sign_fit` today) becomes the fitness slip, sealed with the person at the counter, before the offer.
 - **Relationship refusals come through `offer()` too.** Not going with someone they hold a grudge against, and not being split from a partner, both arrive as bubbles. Add them to `test_offer.gd`'s check that offers answer as `dispatch` used to.
 - **Sending above the rank on file** is still allowed and still noted in the inquiry record (rooms D15).
@@ -351,7 +345,7 @@ The rules for each stage come from sections 8 to 13 of `docs/design/rooms-build-
 
 **Simulation half.** As section 9 of the rooms plan, with these changes:
 
-- **Test catches write events.** A condition caught by a test writes `condition_found` with `where: "test"` (from A), and a `condition_found_test` file template. Every finished test writes `attribute_tested`.
+- **Test catches write events.** A condition caught by a test writes `condition_found` with `where: "test"`, and a `condition_found_test` file template, since the file reads `<type>_<where>` first. Every finished test writes `attribute_tested`.
 - **Telling them (SOC-2) becomes talk topics.** After a report, the person's next talk offers it on the notepad under their name: "Tell them straight", "Soften it" or "Keep it on file". These fire the same reactions as the plan says.
 - **"Ask" keeps fixed question lists** (rooms D11). Using the conversation topics for exam questions is a later change, not part of this plan.
 - **Flag:** `tests.enabled`.

@@ -15,6 +15,7 @@ func before_each() -> void:
 	main = MainScene.instantiate() as Main
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -36,6 +37,12 @@ func _press(node_name: String, root: Node = null) -> void:
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if _enabled(button):
 		button.pressed.emit()
+
+
+## Clicks someone in the hall or at the counter, then presses one of their tags.
+func _tag(person: String, tag: String) -> void:
+	_press(person)
+	_press(tag, main.option_tags)
 
 
 func _tick(node_name: String, root: Node) -> void:
@@ -70,8 +77,9 @@ func _stock_uid(item_id: String) -> int:
 func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_stamp() -> void:
 	main.use_simulation(_trader_sim())
 	assert_not_null(main.hall.trader_for("t1"), "they stand at the counter")
-	assert_not_null(_find("Trade_t1", main.intake), "and wait in the intake tray")
-	_press("Trade_t1", main.intake)
+	_press("Trader_t1")
+	assert_not_null(_find("Trade_t1", main.option_tags), "clicking them offers a trade")
+	_press("Trade_t1", main.option_tags)
 	var dialog := main.trade_dialog
 	assert_true(dialog.visible, "the bill of sale opens")
 	assert_string_contains(_texts(dialog), "Friendly hello.", "they greet you by how they feel about the guild")
@@ -101,31 +109,34 @@ func test_a_bill_the_desk_cannot_cover_cannot_be_signed() -> void:
 	main.use_simulation(_trader_sim())
 	main.sim.money.desk_budget = 10
 	main.refresh()
-	_press("Trade_t1", main.intake)
+	_tag("Trader_t1", "Trade_t1")
 	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog)
 	assert_true(_find("SignBill", main.trade_dialog).disabled)
 	assert_string_contains(_texts(main.trade_dialog), "The desk would hold -", "the totals say why")
 
 
-func test_clicking_a_tradesperson_in_the_hall_opens_the_bill() -> void:
+func test_clicking_a_tradesperson_offers_trade_and_send_away() -> void:
 	main.use_simulation(_trader_sim())
 	(main.hall.trader_for("t1") as BaseButton).pressed.emit()
+	assert_true(main.option_tags.is_open(), "their tags open")
+	assert_false(main.trade_dialog.visible, "nothing happens until a tag is picked")
+	_press("Trade_t1", main.option_tags)
 	assert_true(main.trade_dialog.visible)
 	_press("CloseTrade", main.trade_dialog)
-	_press("SendAway_t1", main.intake)
+	_tag("Trader_t1", "SendAway_t1")
 	assert_null(main.hall.trader_for("t1"), "sent away, they leave the counter")
 
 
 func test_the_armoury_lists_everything_and_where_it_is() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")]))
-	_press("Armoury", main.top_bar)
+	_press("Armoury", main.desk_view)
 	assert_true(main.armoury_dialog.visible)
 	var text := _texts(main.armoury_dialog)
 	assert_string_contains(text, "Old guild shield")
 	assert_string_contains(text, "3 in store, 0 out.")
 	_press("CloseArmoury", main.armoury_dialog)
 	H.post_and_dispatch(main.sim, ["a1"], 10, [H.stored_uid(main.sim, "guild_shield")])
-	_press("Armoury", main.top_bar)
+	_press("Armoury", main.desk_view)
 	assert_string_contains(_texts(main.armoury_dialog), "With the party on \"Test quest q1\"")
 
 
@@ -182,7 +193,7 @@ func test_spirits_show_only_in_what_they_say() -> void:
 	main.sim.find_adventurer("a1").morale = 20
 	main.refresh()
 	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
-	_press("File_a1")
+	_tag("File_a1", "OpenFile_a1")
 	assert_false(_texts(main.file_dialog).contains("Spirits"), "nor does the file")
 	_press("Talk", main.file_dialog)
 	_press("Choice_keeping", main.file_dialog)
@@ -199,7 +210,8 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 		[H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Rogue", "D"), H.adventurer("a3", "Fighter", "D")]))
 	var party_id := H.post_and_dispatch(main.sim, ["a1"], 10)
 	main.refresh()
-	_press("Search_%d" % party_id, main.tracking)
+	_press("TrackingBook")
+	_press("Search_%d" % party_id, main.tracking_book)
 	var dialog := main.search_dialog
 	assert_true(dialog.visible)
 	assert_true(_find("SendNews", dialog).disabled, "nobody ticked yet")
@@ -212,9 +224,10 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	_press("SendNews", dialog)
 	assert_false(dialog.visible)
 	assert_eq(main.sim.calendar.slots_left, slots - 1, "the order is stamped")
-	assert_null(_find("Search_%d" % party_id, main.tracking), "nobody else goes while someone is out")
-	assert_string_contains(_texts(main.tracking), "Someone has gone after them.")
-	assert_string_contains(_texts(main.tracking), "News run after the party on")
+	assert_null(_find("Search_%d" % party_id, main.tracking_book), "nobody else goes while someone is out")
+	assert_string_contains(_texts(main.tracking_book), "Someone has gone after them.")
+	assert_string_contains(_texts(main.tracking_book), "News run after the party on")
+	_press("CloseTrackingBook", main.tracking_book)
 
 	H.end_days_until(main.sim, 5)
 	main.refresh()
@@ -284,7 +297,7 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 
 func test_haggling_over_a_bill_of_sale_on_screen() -> void:
 	main.use_simulation(_trader_sim())
-	_press("Trade_t1", main.intake)
+	_tag("Trader_t1", "Trade_t1")
 	var dialog := main.trade_dialog
 	var blade := _stock_uid("silvered_blade")
 	_tick("Buy_%d" % blade, dialog)

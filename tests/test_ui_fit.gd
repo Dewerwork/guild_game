@@ -1,0 +1,398 @@
+extends GutTest
+## The fit test (SCL-8, with WIN-5, WIN-6 and SCL-4). Each paper is opened
+## through the screen with the most the data allows on it, and every control
+## on it is walked once the layout settles:
+## - it lies inside the 1280 by 720 picture, or inside a scrolling area whose
+##   own frame does;
+## - nothing that can be clicked is within 16 pixels of the picture's edge;
+## - no label clips or shortens its text, and none is narrower than its text;
+## - so everything in a sheet's head and foot is on screen without scrolling.
+## The picture is always laid out at 1280 by 720 and scaled to the window, so
+## there is no second size to lay out (D6): the stretch settings are checked
+## instead, in test_window_fit.gd.
+
+const MainScene := preload("res://ui/main.tscn")
+const Main := preload("res://ui/main.gd")
+const H := preload("res://tests/helpers.gd")
+const RandomPlayer := preload("res://tools/random_player.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
+const OptionTags := preload("res://ui/option_tags.gd")
+
+## Nothing that can be clicked sits this close to the picture's edge.
+const EDGE := 16.0
+
+var main: Main
+
+
+func before_each() -> void:
+	main = MainScene.instantiate() as Main
+	main.start_seed = 11
+	main.start_data = H.content_data({"examiner.months_between": 1})
+	main.stamp_seconds = 0.0
+	main.use_settings = false
+	add_child_autofree(main)
+
+
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
+## Waits for the layout to settle, then walks every visible control under root.
+func _check(root: Control, what: String) -> void:
+	await wait_process_frames(5)
+	assert_true(root.is_visible_in_tree(), "%s is open" % what)
+	var walked := root.find_children("*", "Control", true, false).filter(
+		func(node: Node) -> bool: return (node as Control).is_visible_in_tree())
+	assert_gt(walked.size(), 2, "%s has controls to walk" % what)
+	gut.p("%s: %d controls walked" % [what, walked.size()])
+	var problems := _problems(root)
+	assert_eq(problems.size(), 0, "%s fits the picture:\n%s" % [what, "\n".join(PackedStringArray(problems.slice(0, 15)))])
+
+
+func _problems(root: Control) -> Array[String]:
+	var picture := main.get_global_rect().grow(0.5)
+	var safe := main.get_global_rect().grow(-EDGE + 0.5)
+	var out: Array[String] = []
+	var nodes: Array[Node] = [root]
+	nodes.append_array(root.find_children("*", "Control", true, false))
+	for node: Node in nodes:
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree() or not control.get_global_rect().has_area():
+			continue
+		var rect := control.get_global_rect()
+		var frame := _scroll_frame(control, root)
+		var where := "%s (%s)" % [str(root.get_path_to(control)), control.get_class()]
+		if frame.has_area():
+			if not picture.encloses(frame):
+				out.append("%s scrolls in a frame off the picture: %s" % [where, frame])
+		elif not picture.encloses(rect):
+			out.append("%s is off the picture: %s" % [where, rect])
+		var shown := rect.intersection(frame) if frame.has_area() else rect
+		if _clickable(control) and shown.has_area() and not safe.encloses(shown):
+			out.append("%s is within %d pixels of the edge: %s" % [where, EDGE, shown])
+		if control is Label:
+			out.append_array(_label_problems(control as Label, where))
+		if control is Button and (control as Button).clip_text:
+			out.append("%s clips its text" % where)
+	return out
+
+
+## The frame of the nearest scrolling area this control sits in, or of a
+## control that clips what is in it (as the hall clips its art), or an empty
+## rect if it sits in neither.
+func _scroll_frame(control: Control, root: Control) -> Rect2:
+	var up := control.get_parent()
+	while up != null and up != root.get_parent():
+		if up is ScrollContainer or (up is Control and (up as Control).clip_contents):
+			return (up as Control).get_global_rect()
+		up = up.get_parent()
+	return Rect2()
+
+
+func _clickable(control: Control) -> bool:
+	return control is BaseButton or control is TextEdit or control is LineEdit
+
+
+func _label_problems(label: Label, where: String) -> Array[String]:
+	var out: Array[String] = []
+	if label.clip_text:
+		out.append("%s clips its text" % where)
+	if label.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+		out.append("%s shortens its text" % where)
+	if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		var font := label.get_theme_font("font")
+		var font_size := label.get_theme_font_size("font_size")
+		for line: String in label.text.split("\n"):
+			var width := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			if width > label.size.x + 1.0:
+				out.append("%s: \"%s\" is %d wide in a box %d wide" % [where, line, width, label.size.x])
+	return out
+
+
+func _first_in_hall() -> Dictionary:
+	return main.sim.view()["hall"][0]
+
+
+# --- The papers ---------------------------------------------------------------------
+
+
+func test_the_picture_is_1280_by_720() -> void:
+	assert_eq(main.size, Vector2(1280, 720))
+
+
+func test_the_walk_finds_what_does_not_fit() -> void:
+	var holder := Control.new()
+	holder.size = Vector2(1280, 720)
+	main.add_child(holder)
+	var off := UiKit.label("Off the picture")
+	off.position = Vector2(1260, 700)
+	holder.add_child(off)
+	var cut := UiKit.label("A label much longer than its box")
+	cut.clip_text = true
+	cut.position = Vector2(400, 300)
+	cut.size = Vector2(40, 20)
+	holder.add_child(cut)
+	var edge := UiKit.button("Too near", "TooNear")
+	edge.position = Vector2(4, 300)
+	holder.add_child(edge)
+	await wait_process_frames(2)
+	var problems := _problems(holder)
+	assert_true(problems.any(func(p: String) -> bool: return p.contains("off the picture")), str(problems))
+	assert_true(problems.any(func(p: String) -> bool: return p.contains("clips its text")), str(problems))
+	assert_true(problems.any(func(p: String) -> bool: return p.contains("pixels of the edge")), str(problems))
+	holder.queue_free()
+
+
+func test_the_adventurer_file_at_its_longest() -> void:
+	var view := H.worst_file_view(main.sim.view())
+	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main.file_dialog.open_file(entry, view)
+	await _check(main.file_dialog, "the adventurer file")
+	for order: String in ["Assess", "SignFit", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
+		assert_not_null(main.file_dialog.find_child(order, true, false), "%s shows" % order)
+
+
+func test_the_file_chat_at_its_longest_and_f3_over_it() -> void:
+	var view := H.worst_file_view(main.sim.view())
+	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main.file_dialog.open_file(entry, view)
+	var talk := main.sim.talk(str(entry["id"]))["conversation"] as Dictionary
+	main.file_dialog.show_chat(H.padded_talk(talk, 60, 40))
+	await _check(main.file_dialog, "the file's chat")
+	main.toggle_debug()
+	await _check(main.debug_overlay, "the F3 overlay over the file")
+
+
+func test_the_posting_form_at_its_longest() -> void:
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	main._on_see_client(quest_id)
+	var key := Simulation.intake_key(quest_id)
+	for round: int in range(6):
+		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
+			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
+				main._on_choose(key, str(choice["id"]))
+	main.interview_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	await _check(main.interview_dialog, "the posting form")
+
+
+func test_the_sign_up_form_at_its_longest() -> void:
+	main._on_see_applicant("tamsin_ferrow")
+	var key := Simulation.sign_up_key("tamsin_ferrow")
+	for round: int in range(6):
+		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
+			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
+				main._on_choose(key, str(choice["id"]))
+	main.sign_up_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	await _check(main.sign_up_dialog, "the sign-up form")
+
+
+## Twenty in town and everything the data knows in the armoury.
+func _crowded() -> Simulation:
+	var people: Array = []
+	for i: int in range(20):
+		people.append(H.adventurer("a%02d" % i, ["Fighter", "Cleric", "Rogue", "Wizard"][i % 4], "D",
+			{"name": "Bartholomew Ashdown-Pell the %dth" % (i + 3)}))
+	var sim := H.quiet_sim({"visible_tags": ["beasts"]}, people)
+	var ids: Array = main.sim.data.items.keys()
+	ids.sort()
+	for id: Variant in ids:
+		sim._store(str(id))
+	main.use_simulation(sim)
+	return sim
+
+
+func test_the_dispatch_form_with_twenty_in_town_and_every_item() -> void:
+	var sim := _crowded()
+	H.post(sim, "q1", "D")
+	main.refresh()
+	main._open_dispatch("q1", [])
+	await _check(main.dispatch_dialog, "the dispatch form")
+
+
+func test_the_search_order_with_twenty_in_town() -> void:
+	var sim := _crowded()
+	var party_id := H.post_and_dispatch(sim, ["a00"], 10)
+	main.refresh()
+	main._on_search_order(party_id)
+	await _check(main.search_dialog, "the search order")
+
+
+func test_the_stock_ledger_with_everything() -> void:
+	var view := main.sim.view()
+	view["armoury"] = H.every_item(main.sim.data)
+	main.armoury_dialog.open_for(view)
+	await _check(main.armoury_dialog, "the stock ledger")
+
+
+func test_a_debrief_at_its_longest() -> void:
+	var people: Array = []
+	for i: int in range(4):
+		people.append(H.adventurer("a%d" % i, ["Fighter", "Cleric", "Rogue", "Wizard"][i], "D",
+			{"name": "Bartholomew Ashdown-Pell the %dth" % (i + 3)}))
+	var sim := H.quiet_sim({"distance_days": 1, "work_days": 1, "visible_tags": ["beasts"]}, people)
+	main.use_simulation(sim)
+	main.debrief_dialog.flash_seconds = 0.0
+	var party_id := H.post_and_dispatch(sim, ["a0", "a1", "a2", "a3"], 40)
+	H.end_days(sim, 3)
+	main.refresh()
+	main._on_debrief(party_id)
+	H.ask_everything(sim, party_id)
+	var key := Simulation.debrief_key(party_id)
+	var talk := H.padded_talk(sim.conversation_view(key), 60, 0)
+	var sheet: Dictionary = talk["sheet"]
+	var loot: Array = sheet.get("loot", [])
+	while not loot.is_empty() and loot.size() < 6:
+		loot.append((loot[0] as Dictionary).duplicate(true))
+	sheet["loot_state"] = "haggling"
+	sheet["bargain"] = {"price": 240, "opening": 300, "phase": "strike", "needle": 50, "bands": []}
+	main.debrief_dialog.show_debrief(talk, sim.view())
+	await _check(main.debrief_dialog, "the debrief")
+
+
+func test_a_bill_of_sale_at_its_longest() -> void:
+	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")],
+		{"trade.visit_chance_percent": 100}, {"traders": {"traders": [H.TEST_TRADER]}}))
+	var view := main.sim.view()
+	var trader: Dictionary = (view["traders"][0] as Dictionary).duplicate(true)
+	trader["stock"] = H.every_item(main.sim.data)
+	trader["wants"] = H.every_item(main.sim.data)
+	main.trade_dialog.open_for(trader, view, H.padded_talk(main.sim.conversation_view(Simulation.trade_key("t1")), 60, 0))
+	await _check(main.trade_dialog, "the bill of sale")
+
+
+func test_the_infirmary_full() -> void:
+	var view := main.sim.view()
+	var room: Dictionary = view["infirmary"]
+	var beds: Array = []
+	var held: Array = []
+	for adventurer: Dictionary in view["hall"]:
+		var worst := H.worst_file_entry(adventurer, main.sim.data)
+		if beds.size() < int(room["bed_count"]):
+			beds.append(worst)
+		else:
+			worst["in_bed"] = false
+			held.append(worst)
+	room["beds"] = beds
+	room["held"] = held
+	for treatment: Dictionary in room["treatments"]:
+		treatment["enabled"] = true
+	main.infirmary_dialog.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
+	await _check(main.infirmary_dialog, "the infirmary")
+
+
+func test_an_exam_at_its_longest() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"requests.follow_base": 100}), 11))
+	var candidate := ""
+	for adventurer: Dictionary in main.sim.view()["hall"]:
+		if adventurer["available"]:
+			candidate = str(adventurer["id"])
+	var run: Dictionary = main.sim.order_exam(candidate, "D")["run"]
+	var longest := ""
+	for record: Dictionary in main.sim.data.staff_defs:
+		for lines: Variant in (record["voice"] as Dictionary).values():
+			for line: Variant in lines:
+				if str(line).length() > longest.length():
+					longest = str(line)
+	for i: int in range(40):
+		var moved := main.sim.test_move(int(run["id"]), "push" if i < 2 else "hold")
+		if not moved["ok"]:
+			moved = main.sim.test_move(int(run["id"]), "hold")
+		if not moved.get("run", {}).is_empty():
+			run = moved["run"]
+		if run.get("result") != null:
+			break
+	for entry: Dictionary in run["log"]:
+		if entry.has("line"):
+			entry["line"] = longest
+	main.exam_dialog.open_for(run)
+	await _check(main.exam_dialog, "the exam")
+
+
+func test_the_overheard_note_at_its_longest() -> void:
+	var doc: Dictionary = GameData.read_json("res://data/lines/exchanges.json")
+	var longest: Array = []
+	var length := -1
+	for exchange: Variant in doc.get("exchanges", []):
+		var lines: Array = (exchange as Dictionary).get("lines", [])
+		var total := 0
+		for line: Variant in lines:
+			total += str((line as Dictionary).get("text", "")).length()
+		if total > length:
+			length = total
+			longest = lines
+	var transcript: Array = []
+	for line: Variant in longest:
+		transcript.append({"can_recall": true, "index": transcript.size(), "name": "Bartholomew Ashdown-Pell",
+			"speaker": "adventurer", "text": str((line as Dictionary).get("text", ""))})
+	main.overheard_dialog.show_exchange({"key": "overheard:1:0", "heading": "Overheard at the long table by the hearth",
+		"transcript": transcript, "choices": [], "ended": true})
+	await _check(main.overheard_dialog, "the overheard note")
+
+
+func test_the_notices_at_their_longest() -> void:
+	# Two months, so there is a campaign summary as well as the months'.
+	main.use_simulation(Simulation.new(H.content_data({"examiner.months_between": 1, "calendar.months_in_campaign": 2}), 11))
+	var player := RandomPlayer.new(5)
+	var notices: Array[Dictionary] = []
+	while not main.sim.campaign_over:
+		player.play_day(main.sim)
+		notices.append_array(main.sim.take_notices())
+	var wanted := {"campaign_summary": false, "seat_list": false}
+	for notice: Dictionary in notices:
+		if wanted.has(str(notice["type"])):
+			wanted[str(notice["type"])] = true
+			if str(notice["type"]) == "seat_list":
+				for row: Dictionary in notice["days"]:
+					while (row["names"] as Array).size() < 3:
+						(row["names"] as Array).append("Bartholomew Ashdown-Pell")
+			main.notice_dialog.show_notice(notice)
+			await _check(main.notice_dialog, "the %s notice" % notice["type"])
+			main.notice_dialog.close()
+	assert_true(wanted["campaign_summary"], "the campaign summary came")
+	main.notice_dialog.show_notice({"type": "died_in_town", "id": "a01", "name": "Bartholomew Ashdown-Pell",
+		"cause": "a wound gone bad", "in_bed": true, "exam": "", "last_words": H.long_text(300),
+		"staff_line": H.long_text(200)})
+	await _check(main.notice_dialog, "a death in town")
+	main.notice_dialog.close()
+	main.notice_dialog.show_notice(H.longest_story_notice(main.sim.data))
+	await _check(main.notice_dialog, "the longest story scene")
+
+
+func test_the_tracking_book_at_its_fullest() -> void:
+	var view := main.sim.view()
+	view["tracking"] = H.worst_tracking()
+	main.tracking_book.open_book(view)
+	await _check(main.tracking_book, "the tracking book")
+
+
+func test_the_day_book_with_sixty_lines() -> void:
+	var view := main.sim.view()
+	var lines: Array = []
+	for i: int in range(60):
+		lines.append("%d. %s" % [i + 1, H.LONG_WORDS])
+	view["log"] = lines
+	main.day_book.open_book(view)
+	await _check(main.day_book, "the day book")
+
+
+func test_option_tags_at_every_edge() -> void:
+	var options := OptionTags.options_for("adventurer", "a01", {"requests": [{"id": "a01", "kind": "farewell"}],
+		"stories": [], "campaign_over": false, "slots_left": 8})
+	for around: Rect2 in [Rect2(0, 300, 30, 80), Rect2(1250, 300, 30, 80), Rect2(600, 0, 30, 40), Rect2(600, 690, 30, 30)]:
+		main.option_tags.open_for("adventurer", "a01", options, around)
+		await _check(main.option_tags, "tags beside %s" % around)
+		main.option_tags.close()
+
+
+func test_the_desk_with_everything_on_it() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"examiner.months_between": 1}), 11))
+	var view := main.sim.view()
+	view["tracking"] = H.worst_tracking()
+	var lines: Array = []
+	for i: int in range(60):
+		lines.append(H.LONG_WORDS)
+	view["log"] = lines
+	main.desk_view.tray_papers = 9
+	main.desk_view.show_view(view)
+	main.desk_view.show_message(H.long_text(150))
+	await _check(main.desk_view, "the desk")

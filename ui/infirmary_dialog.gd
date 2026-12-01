@@ -30,19 +30,16 @@ func _init() -> void:
 ## Opens the room. A report just written, such as an assessment, shows first,
 ## above the beds; the beds and everyone kept back scroll beneath it.
 func open_for(view: Dictionary, report: Dictionary = {}) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	var room: Dictionary = view["infirmary"]
 	_stampable = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	add_heading("Infirmary")
 	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK)
 	greeting.name = "Greeting"
-	body.add_child(greeting)
+	head.add_child(greeting)
 
-	var scroll := UiKit.scroll_list(8)
-	scroll.name = "Room"
-	scroll.custom_minimum_size = Vector2(0, 360)
-	body.add_child(scroll)
-	var list: VBoxContainer = scroll.get_child(0)
+	# The beds and everyone kept back are the sheet's scrolling middle.
+	var list := body
 	if not report.is_empty():
 		list.add_child(_report(report))
 	var beds: Array = room["beds"]
@@ -62,14 +59,14 @@ func open_for(view: Dictionary, report: Dictionary = {}) -> void:
 			cards.add_child(_card(adventurer, view, false))
 		list.add_child(cards)
 
-	body.add_child(_assess_row(view, room))
+	foot.add_child(_assess_row(view, room))
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 	var costs := PackedStringArray(["A bed is %d c a night" % room["bed_cost"]])
 	for treatment: Dictionary in room["treatments"]:
 		if treatment["enabled"]:
 			costs.append("%s %s" % [str(treatment["name"]).to_lower(), treatment["cost"]])
-	body.add_child(UiKit.wrapped(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.",
+	foot.add_child(UiKit.wrapped(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.",
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	var done := UiKit.button("Close", "CloseInfirmary")
 	done.custom_minimum_size = Vector2(100, 0)

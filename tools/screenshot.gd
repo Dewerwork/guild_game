@@ -1,11 +1,13 @@
 extends SceneTree
-## Saves screenshots of the main screen after a few days of random play, for
-## checking how the screen looks without clicking through it by hand.
+## Saves screenshots of the desk after a few days of random play, for checking
+## how the screen looks without clicking through it by hand. It never reads or
+## writes the player's settings file.
 ## It needs a real display (not --headless). On Linux without one, use xvfb-run:
 ##   xvfb-run -s "-screen 0 1280x720x24" godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots
 ## Flags: --days=N random days to play first (default 3); --out=DIR (default user://shots);
 ##        --wait=SECONDS to let people walk to their places first (default 4);
-##        --dialogs also saves an interview at the desk, a sign-up at the desk
+##        --dialogs also saves the tracking book, the day book, the stock
+##        ledger, a person with their tags open, an interview at the desk, a sign-up at the desk
 ##        and the new recruit's file (if anyone is waiting to sign up: use
 ##        --days=0 to catch Tamsin on day 1), the dispatch form, a debrief,
 ##        an adventurer file, a recruit's file with their kit, someone asking
@@ -50,6 +52,7 @@ func _run() -> void:
 	var main: Main = MainScene.instantiate()
 	main.start_seed = game_seed
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	root.add_child(main)
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
@@ -59,9 +62,10 @@ func _run() -> void:
 	# Let people finish walking to their places.
 	await create_timer(wait_seconds).timeout
 	await _settle()
-	_save(out_dir.path_join("main.png"))
+	_save(out_dir.path_join("desk.png"))
 
 	if dialogs:
+		await _desk_screens(main, out_dir)
 		var view: Dictionary = main.sim.view()
 		var desk: Array = view["desk"]
 		if not desk.is_empty():
@@ -197,12 +201,31 @@ func _run() -> void:
 	quit()
 
 
-## The armoury, the infirmary, and whichever of a tradesperson, a request at
+## The books on the desk, and someone with their option tags open.
+func _desk_screens(main: Main, out_dir: String) -> void:
+	main._on_tracking_book()
+	await _settle()
+	_save(out_dir.path_join("tracking_book.png"))
+	main.tracking_book.close()
+	main.day_book.open_book(main.sim.view())
+	await _settle()
+	_save(out_dir.path_join("day_book.png"))
+	main.day_book.close()
+	var hall: Array = main.sim.view()["hall"]
+	if not hall.is_empty():
+		var id := str(hall[0]["id"])
+		main._on_person_clicked("adventurer", id, main.hall.person_for(id).get_global_rect().get_center())
+		await _settle()
+		_save(out_dir.path_join("tags.png"))
+		main.option_tags.close()
+
+
+## The stock ledger, the infirmary, and whichever of a tradesperson, a request at
 ## the counter, and a search order the day offers.
 func _new_screens(main: Main, out_dir: String) -> void:
 	main._on_armoury()
 	await _settle()
-	_save(out_dir.path_join("armoury.png"))
+	_save(out_dir.path_join("stock_ledger.png"))
 	main.armoury_dialog.close()
 	await _infirmary_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
@@ -304,7 +327,7 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 		main.notice_dialog.close()
 	main.refresh()
 	await _settle()
-	_save(out_dir.path_join("main_examiner.png"))
+	_save(out_dir.path_join("desk_examiner.png"))
 	var nominee: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool:
 		return a["available"] and a["id"] != candidate_id)
 	if nominee.is_empty():
@@ -329,8 +352,10 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 				visit["seats"][sim.calendar.day] = [row]
 	sim._sit_today(visit)
 	main.refresh()
+	main._on_tracking_book()
 	await _settle()
 	_save(out_dir.path_join("quarry.png"))
+	main.tracking_book.close()
 	main.toggle_debug()
 	await _settle()
 	# The exams are near the end of F3's text.

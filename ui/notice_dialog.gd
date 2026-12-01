@@ -14,7 +14,7 @@ func _init() -> void:
 
 
 func show_notice(notice: Dictionary) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	match str(notice["type"]):
 		"week_summary":
 			_week(notice["summary"])

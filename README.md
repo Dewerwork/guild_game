@@ -33,9 +33,10 @@ paperwork on the desk below.
 | 14. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
 | 15. Relationships and the hall: stage 2 of the conversation system | **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
 | 16. Rooms loose ends: step A of `docs/design/next-build-plan.md`, as `docs/design/step-a-build-brief.md` decides it | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (A1), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust (A2). Being assessed, treated, signed fit against advice, getting worse, being hurt in an exam and dying in town are events people remember, the clerk's file words, and talk can bring up. A death in town or in an exam is grieved like a death on a quest: friends grieve, a spouse is widowed, promises about the dead end. Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals, file wording and last words are drafts for review |
+| 17. The desk: the window, scroll bars, desk objects and option tags (layout stage 1, step L1 of `docs/design/next-build-plan.md`) | **Done.** The window opens at the largest size that fits the screen, can be resized and put full screen (F11), and remembers itself. Every long paper scrolls on a paper frame with its heading and buttons fixed, and a fit test opens each at its fullest. The top bar and the side panels are gone: their figures and buttons are things on the desk (calendar, candles, slate, cash box, pouch, tray, bed board, exam slips, books). Clicking a person in the hall opens numbered tags with what you can do; the front desk's cards are gone. Nothing in `sim/` changed |
 
-700 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
-the layout's stages 1 to 6, then the rooms plan's stages 3 to 8 on the
+756 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
+the layout's stages 2 to 6, then the rooms plan's stages 3 to 8 on the
 layout, then your room.
 
 ## What you need
@@ -105,16 +106,32 @@ godot --path . -- --seed=42
 
 The top half of the screen is the view from the desk: the quest board on the
 partition at the left, and the guild hall across the counter. The bottom half
-is the desk itself, with your paperwork on it.
+is the desk itself, with the things you work with lying on it. There is no
+top bar and there are no panels: everything is something on the desk, and
+people are clicked for what you can do with them.
+
+The window opens at the largest size that fits your screen, title bar and
+taskbar included, and can be dragged to any size down to 960 by 540; the
+picture scales to fit. F11 switches to full screen and back. The size is
+remembered for next time. Any paper with more on it than fits has a scroll
+bar: the mouse wheel, the bar, Page Up and Page Down, and the arrow keys all
+scroll it, and its buttons stay put at its foot.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| Top bar, on the ceiling beam | Day and week, a candle for each time slot (lit while it is left), desk budget, purse, quests completed this week against the quota, and the visiting examiner's days while a visit is announced | **Exam** (while an exam in the guild is open today), **Armoury**, **Infirmary**, **End Day** |
+| The desk, along the back | The calendar: the day and the week, and the visiting examiner's days ringed in red while her visit is announced. A candle for each time slot, lit while it is left, which burns down when a stamp uses it. The tally slate: quests completed this week against the quota. The cash box: the desk budget. The coin pouch: your own purse. Hover over any of them for what it is. | **End Day**: the snuffer at the end of the candles |
+| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam |
+| The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store | Click a book to open it |
+| The desk, along the front | The message slip: why something was refused | Click it to put it aside |
 | Quest board | A note for each posted quest: its tags, agreed fee, deadline, and your rating stamped in red. Hover over a note for the whole slip, with your recommended party and what the client told you. | **Dispatch** a party. The form warns in red ink when the party would break a promise; you can still stamp it |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. A party back from a quest stands up close at the counter under a bubble. Clients waiting to be seen, applicants, anyone asking for work, and a visiting tradesperson stand at the counter too. | Click someone to open their **File**. Click a "..." to **listen in**: the exchange opens as a short note, and clicking a line recalls what you know about it. Click **Debrief** in a party's bubble. Click a client to see them, or a tradesperson to trade. |
-| Front desk | A card for each client waiting to be seen, each applicant who wants to sign up, anyone from the hall asking for work (or to go out with someone next time, or not to), anyone who has come to say goodbye, and any tradesperson, with how warmly they speak and what they buy | **See client** to interview them and fill in their posting form, **See applicant** to fill in their sign-up form, **Answer** someone asking (a yes, a promise, or a no), **Hear out** someone saying goodbye, or **Turn away**. **Trade** with a tradesperson, or **Send away** |
-| Tracking book | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
-| Day log | What happened today | Nothing |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** opens their file with a chat started, **File** opens it without. Click a "..." to **listen in**: the exchange opens as a short note, and clicking a line recalls what you know about it |
+| The counter | A party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
+| Tracking book, opened from the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. | **Send after them**. **Mark missing** an overdue party, then **Mark dead** |
+| Day book, opened from the desk | What happened today | Nothing |
+
+Tags open beside the person, numbered: the number keys pick one, and Esc or
+a click anywhere else closes them. A tag that is stamped is in red ink and
+greys out, with the reason on hover, when no time slot is left.
 
 The hall is alive but never tells you anything the paperwork does not.
 People breathe and blink, the fire burns, and the cat sleeps by the hearth.
@@ -127,8 +144,8 @@ black ink are free.
 
 1. Now and then someone walks in to sign up with the guild. Tamsin Ferrow is
    the first, on day 1; eleven more follow over the first two months. They
-   wait at the counter, in the kit of the class they say they are. Click one,
-   or **See applicant** on their card.
+   wait at the counter, in the kit of the class they say they are. Click one
+   and choose **See applicant**.
    - They tell you who they are, the class they say suits them, and the rank
      they put themselves at. That goes on the sign-up form.
    - Ask what work they have done, why they want the guild, and whether there
@@ -146,8 +163,8 @@ black ink are free.
    - **Sign** is stamped. Their file starts with what is on the form, and they
      walk into the hall, ready to be sent out. **Turn away** sends them off for
      good, and so does keeping them waiting too long.
-2. Each morning one or two clients come in and wait at the counter. Click one,
-   or **See client** on their card at the front desk. They tell you what they
+2. Each morning one or two clients come in and wait at the counter. Click one
+   and choose **See client**. They tell you what they
    want, and the basics (distance, work, deadline, what it involves, and their
    own guess at the rank) go straight onto the posting form on the right.
    - Ask questions if you like: how many hands it will take, whether anyone
@@ -174,8 +191,8 @@ black ink are free.
    keeping back is marked "not cleared"; ticking them asks whether to sign
    them fit over her advice (see the infirmary, below).
    - Some mornings someone from the hall comes to the desk asking for work,
-     sometimes for a particular quest. **Answer** opens their file with the
-     request. Say yes and the dispatch form opens with them on it; say no with
+     sometimes for a particular quest. Click them and choose **Answer**: their
+     file opens with the request. Say yes and the dispatch form opens with them on it; say no with
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
@@ -237,7 +254,8 @@ black ink are free.
    say so in a chat, and if they are willing the guild sees to it, sometimes
    at a cost to the desk.
    Each of the cast has a story. As it unfolds, they come to the desk wanting
-   a word (a card says so, and they wait at the counter), or a notice tells
+   a word (they wait at the counter, and the word under their name says so),
+   or a notice tells
    you what happened. Answer a word in their file's chat. What you say, and
    how they stand with the guild when the moment comes, decides how their
    story goes, and whether they stay.
@@ -252,7 +270,7 @@ black ink are free.
    died. Late, it finds the dead; too weak, it can come to grief itself. A
    party the news says is lost can be marked dead straight away.
 8. Most mornings a tradesperson comes in and waits at the desk all day. Click
-   **Trade** to open a bill of sale: tick their goods to buy and anything in
+   them and choose **Trade** to open a bill of sale: tick their goods to buy and anything in
    the armoury they would buy from you, check the totals, and **Sign the
    bill**. Prices follow how they feel about the guild, which shows only in
    how they greet you (Warm, Friendly, Cool, Wary). Once something is ticked
@@ -262,19 +280,21 @@ black ink are free.
    and hard on others, and gives more to a guild they like. Every bill warms
    them, a hard bargain less so; leaving them waiting all day, sending them
    away with nothing, or haggling until they lose patience, cools them. A bill
-   that sells something pays your commission. Worn goods fetch less. **Armoury**
-   in the top bar lists everything the guild owns, its state, and where it is.
+   that sells something pays your commission. Worn goods fetch less. The stock
+   ledger on the desk lists everything the guild owns, its state, and where it is.
 9. Posting, signing up, dispatching, debriefing, ordering an exam,
    nominating or petitioning for the visiting examiner, signing a bill,
    sending someone after a party, marking missing or dead, and an
    assessment, a treatment or a signature in the infirmary are stamped.
    Each lands a stamp on its paper and uses one of your eight time slots.
-   When the slots run out, those buttons switch off until you click **End Day**.
+   Each spent slot burns a candle down. When the slots run out, those buttons
+   and tags switch off until you end the day with the snuffer.
 10. After the last day of each week a summary of the week appears, and after
    the last day of each month, the month's. The campaign lasts six months
    (`calendar.months_in_campaign`); after its last day the campaign summary
-   follows, and the **Month summary** button in the top bar brings it back.
-11. **Infirmary** in the top bar opens Sister Thole's room: four beds, who is
+   follows. The morning tray keeps the last week's and month's summaries to
+   read again, and once the campaign is over, its summary.
+11. The bed board on the desk opens Sister Thole's room: four beds, who is
    in them, who she is keeping back at home, and anyone else with something
    on file.
    - **Assess** someone (5 copper, stamped) and she examines them: her report
@@ -323,14 +343,14 @@ black ink are free.
    - The result is stamped on the paper with the report: a clear pass, pass
      or narrow pass certifies the rank; a fail, or a clear fail, means 28
      days before they may sit it again, and failing a re-examination lowers
-     the certified rank by one. **Step away** leaves it open; **Exam** in the
-     top bar goes back to it, and whoever runs it finishes it tonight. Anyone
+     the certified rank by one. **Step away** leaves it open; its slip on the
+     desk goes back to it, and whoever runs it finishes it tonight. Anyone
      hurt goes straight to the infirmary, and an exam can kill.
    - Ambitious adventurers come to the desk asking to sit their next exam,
      at their own cost, harm included. Saying yes opens it.
    - Every three months the visiting examiner, Thava Sorn, comes for the last
-     five days of the month. A notice says so four weeks ahead, and the top
-     bar shows her days. Until the day before she comes, **Nominate** in a
+     five days of the month. A notice says so four weeks ahead, and the
+     calendar rings her days in red. Until the day before she comes, **Nominate** in a
      file (stamped) puts someone forward for C, B or A; someone certified A
      can be petitioned for S. When nominations close she posts a seat list:
      three a day by seniority, with the other desks' nominees, and an A or S
@@ -637,14 +657,26 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   game_data.gd     Loads and checks the JSON files
   tuning.gd        Reads numbers from tuning.json
   sim_math.gd      Rounding rules
-ui/              The screen, all built in code. Panels only read sim.view().
+ui/              The screen, all built in code. Views and papers only read sim.view().
   main.tscn        The one scene: a bare Control with main.gd attached
-  main.gd          Builds the screen, sends clicks to the simulation, redraws
-  hall_scene.gd    The hall seen from the desk: people, the counter, bubbles, clients
+  main.gd          Builds the view manager, the dialogs and F3, sends clicks to the
+                   simulation, redraws
+  window_fit.gd    The window's size on start: the largest that fits the screen
+  settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
+  views/           view_manager.gd (shows one view at a time, moves between them),
+                   view.gd (the base for a view), desk_view.gd (the base screen: the
+                   hall above, the desk top below, with the things on it)
+  desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
+                   click), tracking_book.gd and day_book.gd (the two books, opened
+                   as papers)
+  option_tags.gd   The numbered tags beside a clicked person, and what each is offered
+  hall_scene.gd    The hall seen from the desk: people, the counter, bubbles, clients,
+                   and the word under each name at the counter
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
-  top_bar.gd, board_panel.gd, intake_panel.gd (the front desk),
-  tracking_panel.gd, day_log_panel.gd     The other areas of the screen
-  modal.gd         Base for dialogs that open over the screen
+  board_panel.gd   The quest board's notes, on the partition
+  modal.gd         Base for dialogs that open over the screen: a fixed head, a
+                   middle that scrolls, a fixed foot, or columns that scroll each
+  paper_scroll.gd  A scrolling area on paper: the bar, its keys, marks for more
   conversation_view.gd  A conversation on screen: lines, numbered choices, keys 1 to 9
   interview_dialog.gd   Seeing a client: the conversation beside the posting form
   sign_up_dialog.gd     Seeing an applicant: the conversation beside the sign-up form
@@ -656,7 +688,7 @@ ui/              The screen, all built in code. Panels only read sim.view().
                    back-from-the-dead, departure, examiner, wedding and farewell notices
   overheard_dialog.gd  The note that opens on an overheard exchange
   trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
-                   The bill of sale, the armoury ledger, and the search order
+                   The bill of sale, the stock ledger, and the search order
   infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
   exam_dialog.gd   An exam as it happens: the round log, the candidate, numbered moves,
                    and the result stamped with the report
@@ -668,19 +700,24 @@ ui/              The screen, all built in code. Panels only read sim.view().
     palette.gd       The colours the art uses
     figures.gd       A figure for each class and for townsfolk, drawn as rows of letters
     hall_art.gd      The hall, the tables, the counter, the desk top, the fire, the cat
-    ui_art.gd        The tray, ledger, and notepad frames, top-bar icons, pins, tick boxes
+    desk_art.gd      The things on the desk: calendar, candles and snuffer, slate, cash
+                     box, pouch, tray, bed board, exam slip, books, message slip
+    ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
   fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
                    SIL Open Font License files
 tests/           GUT tests for everything in sim/, a test that plays a month
-                 through the screen's buttons, tests for the hall and its art,
-                 and tests/fixtures/ (the brief's tuning, and a small
-                 conversation graph for the engine's tests)
+                 through the screen's tags and buttons, tests for the hall and its
+                 art, the desk, the views, the tags and the window, the fit test
+                 (every paper at its fullest, inside the picture), and
+                 tests/fixtures/ (the brief's tuning, and a small conversation
+                 graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
 docs/design/     Build plans: next-build-plan.md (the order from here: rooms loose ends,
                  the layout, then rooms stages 3 to 8), step-a-build-brief.md (the rooms
-                 loose ends in detail), rooms-build-plan.md (the eight
-                 stages of rooms and testing), and the conversation system's
-                 requirements and stage 1 build brief
+                 loose ends in detail), layout-requirements.md, layout-build-plan.md
+                 (the layout's seven stages) and layout-stage-1-build-brief.md,
+                 rooms-build-plan.md (the eight stages of rooms and testing), and
+                 the conversation system's requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
                  numbers over many campaigns), and screenshot.gd
@@ -708,7 +745,7 @@ behaviour. Each choice is listed here.
 - A party's results count when you stamp its debrief, not when it walks in.
   That covers pay, commission, the weekly quota, completed, failed, and
   expired counts, injuries, deaths, and rating accuracy. Counting on arrival
-  would give away the outcome in the top bar before the debrief.
+  would give away the outcome on the desk before the debrief.
 - The deadline check for a success uses the day the party arrived, not the debrief day.
 - A failed quest goes back on the board at its debrief. If its deadline has
   passed by then, it counts as failed only, not as expired as well.
@@ -1024,7 +1061,63 @@ D32). The rest are this build's.
   of their past (an open backstory fact) is told once; once told, it stays
   told, and asking again brings a reminder that they have told you.
 - Each summary, and each back-from-the-dead notice, shows once in its own
-  dialog. The month summary can be opened again from the top bar.
+  dialog. The morning tray keeps the last week's and month's summaries to
+  read again.
+
+**The window, the desk and the tags (layout stage 1)**
+
+The stage 1 brief (`docs/design/layout-stage-1-build-brief.md`) takes these
+as defaults, and the build keeps them:
+
+- Papers still open as dialogs over the screen, dimming it (D1). Talk and
+  File both open the file: Talk with the chat started, File without (D2).
+- The calendar stands on the desk, not on the wall (D3). The examiner's visit
+  is shown on it, her days ringed in red, while it is announced (D12).
+- The cash box and the coin pouch show their figures and do nothing when
+  clicked (D4).
+- A returned party is debriefed from its bubble, which shows the one Debrief
+  tag (D5). Members' files open from the hall once the debrief is filed.
+- The fit test lays everything out once, at 1280 by 720, and checks the
+  stretch settings in place of a second size (D6).
+- If no listed size fits the screen, the window opens at the largest 16:9
+  size that does, never smaller than 480 by 270, and the picture is scaled
+  down (D7).
+- Notices still open by themselves (D8). The tray holds those waiting and
+  keeps the last week's and month's summaries; once the campaign is over it
+  opens the campaign's summary.
+- The day ends with a click on the candle snuffer (D9).
+- A sheet is at most 680 pixels tall (D10).
+- The Infirmary opens from the bed board on the desk (D11). An exam open
+  today is a slip propped on the desk, one per run (D13).
+- Desk objects and tags keep the node names of the buttons they replace
+  (D14): `EndDay`, `OpenFile_<id>`, `SeeClient_<id>`, `Debrief_<id>`, and the
+  rest.
+- No scroll inside a scroll (D15). A paper with one long list scrolls that
+  list as its middle; a two-column paper scrolls each column on its own.
+- The file's room orders stay in the file (D16), and the overheard marks over
+  the tables stay as they are (D17).
+- No two people waiting at the counter share a spot (D18).
+
+Where the brief was silent:
+
+- The window's size, place and full screen are kept in `user://settings.cfg`
+  when the window changes size and when the game closes. A saved size is used
+  only if it still fits on one of the screens; otherwise the window is
+  chosen afresh. Tests and the screenshot tool use no settings file.
+- Page Up and Page Down scroll the area under the pointer. The up and down
+  arrows do too, unless the cursor is in a text box. A paper reopened while
+  it is open keeps its places; a paper opened fresh starts at the top.
+- Tags open to the person's right, or to their left near the right edge, and
+  always 16 pixels or more inside the picture. A click anywhere else closes
+  them and still reaches what it was on.
+- The word under a name at the counter (what they ask, a client's or
+  applicant's mood once seen, a tradesperson's manner) is written on a slip
+  over the hall, staggered so no two slips cover each other.
+- Each candle is a slot: lit for each left today, burnt down for each used,
+  with a puff of smoke when one goes out.
+- The tracking book's spine says how many parties are away, in red once one
+  is overdue. The day book's spine shows the day and today's last line.
+- A refusal is written on a message slip on the desk; a click puts it aside.
 
 **The hall**
 
@@ -1041,10 +1134,10 @@ D32). The rest are this build's.
   debriefed. Its bubble lists everyone in it.
 - Each client waiting at the front desk stands at the counter as one of the
   townsfolk, to the right of any returned parties, until their quest is
-  posted or they leave. Clicking them is the same as See client. A client's
-  face comes from their quest's id, so their figure, their card on the desk,
-  and the interview all show the same person. When the counter is crowded,
-  everyone there stands closer together.
+  posted or they leave. Clicking them offers See client and Turn away. A
+  client's face comes from their quest's id, so their figure and the
+  interview show the same person. When the counter is crowded, everyone
+  there stands closer together, and nobody shares a spot.
 - The art, people's breathing and blinking, and where they stand use none of
   the simulation's random numbers, so a seeded month plays out the same.
 
@@ -1052,7 +1145,7 @@ D32). The rest are this build's.
 
 - `calendar.day` counts across the whole campaign: day 29 is the first day of
   month 2. Weeks are counted within each month, so a week never runs across two
-  months; the top bar and the summaries say "Month 2, week 1".
+  months; the calendar and the summaries say "Month 2, week 1".
 - Each month starts with every quest back in the pool, except those at the
   desk, on the board, or away. A quest that comes in again gets a new id
   (`q001-m2`), and its client is drawn afresh. Each story of past work can be

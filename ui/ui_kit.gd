@@ -4,6 +4,7 @@ extends RefCounted
 ## time slot are inked in stamp red; free ones in plain ink.
 
 const UiArt := preload("res://ui/art/ui_art.gd")
+const PaperScroll := preload("res://ui/paper_scroll.gd")
 
 const BODY_FONT := preload("res://ui/fonts/Vollkorn.ttf")
 const HEADING_FONT := preload("res://ui/fonts/IMFellEnglishSC.ttf")
@@ -83,7 +84,7 @@ static func make_theme() -> Theme:
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = Color(INK, 0.35)
 	grabber.set_corner_radius_all(3)
-	grabber.set_content_margin_all(3)
+	grabber.set_content_margin_all(5)
 	var grabber_hot := grabber.duplicate() as StyleBoxFlat
 	grabber_hot.bg_color = Color(INK, 0.55)
 	var track := StyleBoxFlat.new()
@@ -320,16 +321,11 @@ static func rule() -> Control:
 	return line
 
 
-## A vertical scroll area whose single child is a VBoxContainer that fills its width.
-static func scroll_list(separation: int = 6) -> ScrollContainer:
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var list := vbox(separation)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	return scroll
+## A scrolling area on paper (see paper_scroll.gd): never sideways, its bar in
+## ink, answering to the wheel, the bar, Page Up and Page Down and the arrows.
+## Its single child, `list`, is a VBoxContainer that fills its width.
+static func paper_scroll(separation: int = 6) -> PaperScroll:
+	return PaperScroll.new(separation)
 
 
 ## Removes and frees every child straight away, so rebuilt content never overlaps old.

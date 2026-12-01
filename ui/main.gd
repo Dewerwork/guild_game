@@ -1,8 +1,9 @@
 extends Control
-## The one screen of the prototype. Builds every panel in code, sends the
-## player's clicks to the simulation, and redraws from sim.view() afterwards.
+## The screen. Builds the view manager with its views (the desk, for now),
+## the dialogs over them and the F3 overlay, sends the player's clicks to the
+## simulation, and redraws from sim.view() afterwards.
 ##
-## Panels and dialogs only ever see sim.view(), so they cannot show a hidden
+## Views and dialogs only ever see sim.view(), so they cannot show a hidden
 ## value. The F3 overlay alone reads sim.debug_view().
 ##
 ## Every stamped action lands a stamp mark on its paper before the screen
@@ -10,14 +11,13 @@ extends Control
 ##   godot --path . -- --seed=42
 
 const UiKit := preload("res://ui/ui_kit.gd")
-const TopBar := preload("res://ui/top_bar.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
-const HallArt := preload("res://ui/art/hall_art.gd")
-const Pixel := preload("res://ui/art/pixel.gd")
-const IntakePanel := preload("res://ui/intake_panel.gd")
 const BoardPanel := preload("res://ui/board_panel.gd")
-const TrackingPanel := preload("res://ui/tracking_panel.gd")
-const DayLogPanel := preload("res://ui/day_log_panel.gd")
+const ViewManager := preload("res://ui/views/view_manager.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
+const TrackingBook := preload("res://ui/desk/tracking_book.gd")
+const DayBook := preload("res://ui/desk/day_book.gd")
+const OptionTags := preload("res://ui/option_tags.gd")
 const DispatchDialog := preload("res://ui/dispatch_dialog.gd")
 const InterviewDialog := preload("res://ui/interview_dialog.gd")
 const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
@@ -32,6 +32,8 @@ const SearchDialog := preload("res://ui/search_dialog.gd")
 const ExamDialog := preload("res://ui/exam_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
+const Settings := preload("res://ui/settings.gd")
+const WindowFit := preload("res://ui/window_fit.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
@@ -41,14 +43,21 @@ var start_seed: int = -1
 var start_data: GameData = null
 ## How long a stamp mark shows before the screen moves on. Tests set 0.
 var stamp_seconds: float = 0.7
+## Whether to read and write the player's settings file (window size and the
+## like). Tests and tools set false, so they never touch it.
+var use_settings: bool = true
+## The player's settings, or settings kept in memory when use_settings is off.
+var settings: Settings
 var sim: Simulation
 
-var top_bar: TopBar
+var view_manager: ViewManager
+var desk_view: DeskView
 var hall: HallScene
-var intake: IntakePanel
 var board: BoardPanel
-var tracking: TrackingPanel
-var day_log: DayLogPanel
+var tracking_book: TrackingBook
+var day_book: DayBook
+## The tags beside a clicked person.
+var option_tags: OptionTags
 var interview_dialog: InterviewDialog
 var sign_up_dialog: SignUpDialog
 var dispatch_dialog: DispatchDialog
@@ -67,12 +76,17 @@ var effects: Control
 
 var _notices: Array[Dictionary] = []
 var _month_summary: Dictionary = {}
+## The last week's and month's summaries, kept in the morning tray to read
+## again (D8), newest last.
+var _kept_papers: Array[Dictionary] = []
 ## Where to go back to when the exam dialog closes: {"kind": "file" or
 ## "sign_up", "id": the adventurer's id}, or {} for nowhere.
 var _exam_return: Dictionary = {}
 
 
 func _ready() -> void:
+	settings = Settings.new() if use_settings else Settings.new("")
+	_open_window()
 	theme = UiKit.make_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var data := start_data if start_data != null else GameData.load_default()
@@ -90,7 +104,47 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_dialog.warnings_for = sim.promise_warnings
 	_notices.clear()
 	_month_summary = {}
+	_kept_papers.clear()
 	refresh()
+
+
+## The window opens fully on the screen at a size that fits it, or as it was
+## left last time if that still fits (WIN-3, WIN-4). Headless, and in tests and
+## tools, the window is left alone.
+func _open_window() -> void:
+	if not use_settings or DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	WindowFit.open(window, settings.get_value("window/size", Vector2i.ZERO),
+		settings.get_value("window/position", Vector2i.ZERO), bool(settings.get_value("window/fullscreen", false)))
+	window.size_changed.connect(_save_window)
+
+
+## Remembers the window's size, place and full screen for next time.
+func _save_window() -> void:
+	if not use_settings or DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	var fullscreen := window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+	settings.set_value("window/fullscreen", fullscreen)
+	if not fullscreen:
+		settings.set_value("window/size", window.size)
+		settings.set_value("window/position", window.position)
+
+
+## F11: full screen and back.
+func toggle_fullscreen() -> void:
+	var window := get_window()
+	if window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
+		window.mode = Window.MODE_WINDOWED
+	else:
+		window.mode = Window.MODE_FULLSCREEN
+	_save_window()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_window()
 
 
 func _pick_seed() -> int:
@@ -102,86 +156,40 @@ func _pick_seed() -> int:
 	return randi() % 1000000
 
 
-## The screen, top to bottom: the hall seen across the counter (with the
-## quest board on the partition at its left and the top bar on the ceiling
-## beam), then the desk top with the intake tray, tracking book, and day log.
+## The view manager with the desk view (the hall across the counter above,
+## the desk top below with the things on it), then the dialogs and the F3
+## overlay over it, then the layer stamp marks land on.
 func _build() -> void:
-	var desk_top := HallScene.HEIGHT
-	var screen := Vector2(1280, 720)
 	var background := ColorRect.new()
 	background.color = UiKit.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
-	var desk := TextureRect.new()
-	desk.name = "Desk"
-	var desk_art := HallArt.desk(ceili(screen.x / Pixel.SCALE), ceili((screen.y - desk_top) / Pixel.SCALE))
-	desk.texture = Pixel.texture(desk_art)
-	desk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	desk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	desk.stretch_mode = TextureRect.STRETCH_SCALE
-	desk.position = Vector2(0, desk_top)
-	desk.size = Vector2(desk_art.get_size()) * Pixel.SCALE
-	desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(desk)
-
-	hall = HallScene.new()
-	hall.position = Vector2.ZERO
-	hall.size = Vector2(screen.x, desk_top)
-	hall.debrief_requested.connect(_on_debrief)
-	hall.file_requested.connect(_on_open_file)
+	view_manager = ViewManager.new()
+	view_manager.name = "Views"
+	view_manager.skip_moves = bool(settings.get_value("views/skip_moves", false))
+	add_child(view_manager)
+	desk_view = DeskView.new()
+	view_manager.register("desk", desk_view)
+	view_manager.go("desk")
+	hall = desk_view.hall
+	board = desk_view.board
+	hall.person_clicked.connect(_on_person_clicked)
 	hall.overheard_requested.connect(_on_overhear)
-	hall.client_requested.connect(_on_see_client)
-	hall.trader_requested.connect(_on_trade)
-	hall.applicant_requested.connect(_on_see_applicant)
-	add_child(hall)
-
-	board = BoardPanel.new()
-	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	board.dispatch_requested.connect(_on_dispatch_requested)
-	hall.board_slot.add_child(board)
+	desk_view.end_day_pressed.connect(_on_end_day)
+	desk_view.tray_pressed.connect(_on_tray)
+	desk_view.month_summary_pressed.connect(_on_month_summary)
+	desk_view.armoury_pressed.connect(_on_armoury)
+	desk_view.infirmary_pressed.connect(_on_infirmary)
+	desk_view.exam_pressed.connect(func(run_id: int) -> void: _open_exam(run_id, {}))
+	desk_view.tracking_pressed.connect(_on_tracking_book)
+	desk_view.day_book_pressed.connect(func() -> void: day_book.open_book(sim.view()))
 
-	top_bar = TopBar.new()
-	top_bar.position = Vector2.ZERO
-	top_bar.size = Vector2(screen.x, 40)
-	top_bar.end_day_pressed.connect(_on_end_day)
-	top_bar.month_summary_pressed.connect(_on_month_summary)
-	top_bar.armoury_pressed.connect(_on_armoury)
-	top_bar.infirmary_pressed.connect(_on_infirmary)
-	top_bar.exam_pressed.connect(func(run_id: int) -> void: _open_exam(run_id, {}))
-	add_child(top_bar)
-
-	var papers := UiKit.hbox(10)
-	papers.position = Vector2(10, desk_top + 10)
-	papers.size = Vector2(screen.x - 20, screen.y - desk_top - 18)
-	add_child(papers)
-
-	intake = IntakePanel.new()
-	intake.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	intake.size_flags_stretch_ratio = 1.08
-	intake.see_requested.connect(_on_see_client)
-	intake.reject_requested.connect(_on_reject)
-	intake.trade_requested.connect(_on_trade)
-	intake.send_away_requested.connect(_on_send_trader_away)
-	intake.see_applicant_requested.connect(_on_see_applicant)
-	intake.turn_away_applicant_requested.connect(_on_turn_away_applicant)
-	intake.answer_request_requested.connect(_on_answer_request)
-	intake.hear_story_requested.connect(_on_answer_request)
-	papers.add_child(intake)
-
-	tracking = TrackingPanel.new()
-	tracking.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tracking.size_flags_stretch_ratio = 1.0
-	tracking.mark_missing_requested.connect(_on_mark_missing)
-	tracking.mark_dead_requested.connect(_on_mark_dead)
-	tracking.search_requested.connect(_on_search_order)
-	papers.add_child(tracking)
-
-	day_log = DayLogPanel.new()
-	day_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	day_log.size_flags_stretch_ratio = 0.56
-	papers.add_child(day_log)
+	option_tags = OptionTags.new()
+	option_tags.chosen.connect(_on_tag_chosen)
+	add_child(option_tags)
 
 	debug_overlay = DebugOverlay.new()
 	add_child(debug_overlay)
@@ -273,6 +281,15 @@ func _build() -> void:
 	search_dialog.search_requested.connect(_on_send_search)
 	add_child(search_dialog)
 
+	tracking_book = TrackingBook.new()
+	tracking_book.mark_missing_requested.connect(_on_mark_missing)
+	tracking_book.mark_dead_requested.connect(_on_mark_dead)
+	tracking_book.search_requested.connect(_on_search_order)
+	add_child(tracking_book)
+
+	day_book = DayBook.new()
+	add_child(day_book)
+
 	notice_dialog = NoticeDialog.new()
 	notice_dialog.closed.connect(_show_next_notice)
 	add_child(notice_dialog)
@@ -284,15 +301,16 @@ func _build() -> void:
 	add_child(effects)
 
 
-## Redraws every panel from the simulation's public view.
+## Redraws the view on screen and any book open on the desk from the
+## simulation's public view.
 func refresh() -> void:
 	var view := sim.view()
-	top_bar.show_view(view)
-	hall.show_view(view)
-	intake.show_view(view)
-	board.show_view(view)
-	tracking.show_view(view)
-	day_log.show_view(view)
+	desk_view.tray_papers = _notices.size() + _kept_papers.size()
+	view_manager.show_view(view)
+	if tracking_book.visible:
+		tracking_book.show_view(view)
+	if day_book.visible:
+		day_book.show_view(view)
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
@@ -309,6 +327,13 @@ func _input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
 		toggle_debug()
 		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not _any_dialog_open() \
+			and not option_tags.is_open():
+		# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
+		view_manager.back()
 
 
 # --- Stamped actions ---------------------------------------------------------
@@ -569,7 +594,7 @@ func _on_dispatch_sign_fit(adventurer_id: String) -> void:
 
 
 func _on_mark_missing(party_id: int) -> void:
-	var target := tracking.row_for(party_id)
+	var target := tracking_book.row_for(party_id)
 	var result := sim.mark_missing(party_id)
 	if not result["ok"]:
 		_report(result)
@@ -578,7 +603,7 @@ func _on_mark_missing(party_id: int) -> void:
 
 
 func _on_mark_dead(party_id: int) -> void:
-	var target := tracking.row_for(party_id)
+	var target := tracking_book.row_for(party_id)
 	var result := sim.mark_dead(party_id)
 	if not result["ok"]:
 		_report(result)
@@ -611,10 +636,10 @@ func _on_send_search(party_id: int, kind: String, member_ids: Array) -> void:
 
 
 ## Lands a stamp mark on the paper `target`, holds it for stamp_seconds with
-## clicks blocked, then carries on. The top bar updates straight away so the
-## time slot is seen to go.
+## clicks blocked, then carries on. The candles update straight away, so the
+## time slot is seen to go: the candle that burns down gives a puff of smoke.
 func _stamp_then(target: Control, word: String, then: Callable) -> void:
-	top_bar.show_view(sim.view())
+	desk_view.show_slots(sim.view())
 	if stamp_seconds <= 0.0:
 		then.call()
 		return
@@ -627,7 +652,7 @@ func _stamp_then(target: Control, word: String, then: Callable) -> void:
 		if target == null or not is_instance_valid(target) or not target.is_inside_tree():
 			area = get_global_rect()
 			break
-		var settled := target.get_global_rect()
+		var settled := _visible_rect(target)
 		if settled == area:
 			break
 		area = settled
@@ -638,6 +663,50 @@ func _stamp_then(target: Control, word: String, then: Callable) -> void:
 	mark.queue_free()
 	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	then.call()
+
+
+# --- People in the hall and at the counter ------------------------------------------
+
+
+## Someone was clicked: their tags open beside them (MNU-1). A returned
+## party's bubble holds its one Debrief tag, so pressing it debriefs (D5).
+func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
+	if kind == "party":
+		_on_debrief(int(id))
+		return
+	var options := OptionTags.options_for(kind, id, sim.view())
+	var figure := hall.figure_for(kind, id)
+	var around := figure.get_global_rect() if figure != null else Rect2(at - Vector2(20, 40), Vector2(40, 80))
+	option_tags.open_for(kind, id, options, around)
+
+
+## A tag was picked: the handler the card's button had.
+func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
+	match option_id:
+		"talk":
+			# Talk opens the file with the chat started; File opens it without (D2).
+			_on_open_file(id)
+			_on_talk(id)
+		"file":
+			_on_open_file(id)
+		"answer", "hear":
+			_on_answer_request(id)
+		"debrief":
+			_on_debrief(int(id))
+		"see_client":
+			_on_see_client(id)
+		"turn_away_client":
+			_on_reject(id)
+		"see_applicant":
+			_on_see_applicant(id)
+		"turn_away_applicant":
+			_on_turn_away_applicant(id)
+		"trade":
+			_on_trade(id)
+		"send_away":
+			_on_send_trader_away(id)
+		_:
+			push_warning("No handler for the %s tag on %s %s." % [option_id, kind, id])
 
 
 # --- Free actions --------------------------------------------------------------
@@ -929,21 +998,76 @@ func _on_month_summary() -> void:
 		notice_dialog.show_notice(_month_summary)
 
 
-## Redraws, shows the reason in the top bar if the action was refused, and
-## shows any new notices: summaries and back-from-the-dead.
+## Redraws, shows the reason on the message slip if the action was refused,
+## and shows any new notices: summaries and back-from-the-dead.
 func _report(result: Dictionary) -> void:
-	refresh()
-	top_bar.show_message("" if result["ok"] else str(result["error"]))
-	if sim.campaign_over:
-		top_bar.show_message("The campaign is over.")
 	_notices.append_array(sim.take_notices())
+	refresh()
+	desk_view.show_message("" if result["ok"] else str(result["error"]))
+	if sim.campaign_over:
+		desk_view.show_message("The campaign is over.")
 	_show_next_notice()
 
 
+## Notices open by themselves, one after another (D8). The week's and the
+## month's summaries are kept in the tray to read again.
 func _show_next_notice() -> void:
 	if notice_dialog.visible or _notices.is_empty():
+		refresh_tray()
 		return
 	var notice: Dictionary = _notices.pop_front()
 	if notice["type"] == "month_summary" or notice["type"] == "campaign_summary":
 		_month_summary = notice
+	if str(notice["type"]).ends_with("_summary"):
+		_kept_papers.assign(_kept_papers.filter(func(kept: Dictionary) -> bool: return kept["type"] != notice["type"]))
+		_kept_papers.append(notice)
 	notice_dialog.show_notice(notice)
+	refresh_tray()
+
+
+## The tray's count of papers, which changes as notices are read.
+func refresh_tray() -> void:
+	desk_view.tray_papers = _notices.size() + _kept_papers.size()
+	desk_view.show_tray(sim.view())
+
+
+## The morning tray: the next notice waiting, or the newest summary kept in
+## it. Once the campaign is over, its summary.
+func _on_tray() -> void:
+	if notice_dialog.visible:
+		return
+	if not _notices.is_empty():
+		_show_next_notice()
+	elif sim.campaign_over:
+		_on_month_summary()
+	elif not _kept_papers.is_empty():
+		notice_dialog.show_notice(_kept_papers.back())
+
+
+func _on_tracking_book() -> void:
+	tracking_book.open_book(sim.view())
+
+
+## True while a dialog is open over the views.
+func _any_dialog_open() -> bool:
+	for dialog: Control in [interview_dialog, sign_up_dialog, dispatch_dialog, debrief_dialog, file_dialog,
+			overheard_dialog, notice_dialog, trade_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+			exam_dialog, tracking_book, day_book]:
+		if dialog.visible:
+			return true
+	return false
+
+
+## The part of a paper that is on screen: inside the scrolling area it sits
+## in, if any, so a stamp lands where it can be seen.
+func _visible_rect(target: Control) -> Rect2:
+	var rect := target.get_global_rect()
+	var up := target.get_parent()
+	while up != null and up is Control:
+		if up is ScrollContainer:
+			var frame := (up as ScrollContainer).get_global_rect()
+			if frame.intersects(rect):
+				rect = rect.intersection(frame)
+			break
+		up = up.get_parent()
+	return rect

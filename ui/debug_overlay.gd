@@ -20,12 +20,11 @@ func _init() -> void:
 	offset_right = -8
 	offset_top = 70
 	offset_bottom = -8
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := UiKit.paper_scroll(0)
 	add_child(scroll)
 	_text = UiKit.wrapped("", UiKit.WARN, UiKit.SMALL_SIZE)
 	_text.name = "DebugText"
-	scroll.add_child(_text)
+	scroll.list.add_child(_text)
 
 
 ## focus_id: the person whose file is open, whose memories and chosen

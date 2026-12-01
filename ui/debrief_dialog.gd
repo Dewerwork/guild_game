@@ -43,14 +43,14 @@ func _init() -> void:
 
 ## Opens on a quest party's debrief, just stamped.
 func open_debrief(talk: Dictionary, view: Dictionary) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	var sheet: Dictionary = talk["sheet"]
 	party_id = int(sheet["party_id"])
 	_last_sheet = {}
-	panel.custom_minimum_size = Vector2(1180.0, 680.0)
+	panel.custom_minimum_size = Vector2(1180.0, 0.0)
 
 	var header := UiKit.hbox(14)
-	body.add_child(header)
+	head.add_child(header)
 	header.add_child(_faces(sheet["members"]))
 	var titles := UiKit.vbox(0)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -65,20 +65,16 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	_mood.add_theme_font_override("font", UiKit.bold_font())
 	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_mood)
-	var line := UiKit.rule()
-	line.color = Color(UiKit.INK, 0.35)
-	line.custom_minimum_size = Vector2(0, 2)
-	body.add_child(line)
+	head.add_child(heading_rule())
 
-	var columns := UiKit.hbox(14)
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(columns)
-	conversation = ConversationView.new(180.0)
+	# The talk on the left and the sheet on the right, each scrolling on its own.
+	var parts := add_columns([{"scroll": false, "ratio": 1.15}, {"scroll": false, "ratio": 1.0}])
+	conversation = ConversationView.new(150.0, 230.0)
 	conversation.name = "Conversation"
-	conversation.size_flags_stretch_ratio = 1.15
+	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	conversation.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(Simulation.debrief_key(party_id), choice_id))
-	columns.add_child(conversation)
+	parts[0].add_child(conversation)
 
 	var paper := PanelContainer.new()
 	var paper_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
@@ -86,25 +82,24 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	paper.add_theme_stylebox_override("panel", paper_box)
 	paper.name = "DebriefSheet"
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(paper)
+	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parts[1].add_child(paper)
 	var right := UiKit.vbox(8)
 	paper.add_child(right)
-	_sheet_scroll = UiKit.scroll_list(4)
-	_sheet_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_sheet_scroll.custom_minimum_size = Vector2(0, 300)
-	_sheet = _sheet_scroll.get_child(0)
-	right.add_child(_sheet_scroll)
+	var sheet_scroll := UiKit.paper_scroll(4)
+	_sheet_scroll = sheet_scroll
+	_sheet = sheet_scroll.list
+	right.add_child(sheet_scroll)
 	bargain_box = BargainBox.new()
 	bargain_box.struck.connect(func(at: int) -> void: strike_requested.emit(Simulation.debrief_key(party_id), at))
 	right.add_child(bargain_box)
 
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 	var buttons := UiKit.hbox(10)
-	body.add_child(buttons)
-	buttons.add_child(UiKit.label("Questions are free. Anything you have not bought goes elsewhere once you file it.",
+	foot.add_child(buttons)
+	buttons.add_child(UiKit.wrapped("Questions are free. Anything you have not bought goes elsewhere once you file it.",
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-	buttons.add_child(UiKit.spacer())
 	var done := UiKit.button("File it", "CloseDebrief")
 	done.custom_minimum_size = Vector2(110, 0)
 	done.pressed.connect(func() -> void: file_requested.emit(party_id))
@@ -152,7 +147,7 @@ func show_loot_result(ok: bool, text: String) -> void:
 
 ## Opens on a news run's or a rescue's report.
 func open_report(report: Dictionary, members: Array = [], _budget: int = 0) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	conversation = null
 	bargain_box = null
 	_loot_button = null

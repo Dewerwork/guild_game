@@ -39,9 +39,9 @@ var _stamping: bool = false
 
 func _init() -> void:
 	super(1180.0)
-	panel.custom_minimum_size = Vector2(1180.0, 680.0)
+	panel.custom_minimum_size = Vector2(1180.0, 0.0)
 	var header := UiKit.hbox(14)
-	body.add_child(header)
+	head.add_child(header)
 	var frame := PanelContainer.new()
 	var box := UiKit.style(Color(0.776, 0.690, 0.537), Color(UiKit.INK, 0.55), 3)
 	box.set_border_width_all(2)
@@ -65,20 +65,16 @@ func _init() -> void:
 	_mood.add_theme_font_override("font", UiKit.bold_font())
 	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_mood)
-	var line := UiKit.rule()
-	line.color = Color(UiKit.INK, 0.35)
-	line.custom_minimum_size = Vector2(0, 2)
-	body.add_child(line)
+	head.add_child(heading_rule())
 
-	var columns := UiKit.hbox(14)
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(columns)
-	conversation = ConversationView.new(180.0)
+	# The talk on the left; the form on the right, scrolling on its own.
+	var parts := add_columns([{"scroll": false, "ratio": 1.2}, {"scroll": true, "ratio": 1.0}])
+	conversation = ConversationView.new(150.0, 230.0)
 	conversation.name = "Conversation"
-	conversation.size_flags_stretch_ratio = 1.2
+	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	conversation.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(Simulation.sign_up_key(adventurer_id), choice_id))
-	columns.add_child(conversation)
+	parts[0].add_child(conversation)
 
 	form_panel = PanelContainer.new()
 	var form_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
@@ -86,14 +82,14 @@ func _init() -> void:
 	form_panel.add_theme_stylebox_override("panel", form_box)
 	form_panel.name = "SignUpForm"
 	form_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(form_panel)
+	parts[1].add_child(form_panel)
 	_form = UiKit.vbox(5)
 	form_panel.add_child(_form)
 
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 	_buttons = UiKit.hbox(10)
-	body.add_child(_buttons)
+	foot.add_child(_buttons)
 
 
 ## Opens on an applicant. The dialog keeps its parts between applicants.

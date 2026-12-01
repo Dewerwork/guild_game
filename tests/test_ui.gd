@@ -1,11 +1,14 @@
 extends GutTest
-## Smoke tests for the main screen. They press the real buttons, so they check
-## that a whole month can be played with the mouse alone.
+## Smoke tests for the main screen. They press the real buttons and tags, so
+## they check that a whole month can be played with the mouse alone: people
+## are clicked for their option tags, and the desk's objects stand in for the
+## top bar and the panels.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
+const OptionTags := preload("res://ui/option_tags.gd")
 
 var main: Main
 
@@ -15,6 +18,7 @@ func before_each() -> void:
 	main.start_seed = 11
 	main.start_data = H.content_data()
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -40,11 +44,18 @@ func _press(node_name: String, root: Node = null) -> void:
 		button.pressed.emit()
 
 
+## Clicks someone in the hall or at the counter, then presses one of their
+## option tags, by the name the front-desk card's button had (D14).
+func _tag(person: String, tag: String) -> void:
+	_press(person)
+	_press(tag, main.option_tags)
+
+
 ## Closes every notice that is showing. Returns the notice headings seen.
 func _dismiss_notices() -> Array[String]:
 	var seen: Array[String] = []
 	while main.notice_dialog.visible:
-		seen.append((main.notice_dialog.body.get_child(0) as Label).text)
+		seen.append((main.notice_dialog.head.get_child(0) as Label).text)
 		_press("NoticeNext", main.notice_dialog)
 	return seen
 
@@ -63,7 +74,7 @@ func _interview_over(quest_id: String) -> bool:
 ## false if they walked out on the way.
 func _fill_form(quest_id: String, party_size: int = 1) -> bool:
 	var dialog := main.interview_dialog
-	_press("SeeClient_%s" % quest_id)
+	_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
 	assert_true(dialog.visible, "the interview opens")
 	var form: Dictionary = main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]
 	_press("FormRank_%s" % form["claimed_rank"], dialog)
@@ -98,7 +109,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 		var hall: Array = main.sim.view()["hall"]
 		if not hall.is_empty() and rng.randf() < 0.5:
 			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
-			_press("File_%s" % adventurer_id)
+			_tag("File_%s" % adventurer_id, "OpenFile_%s" % adventurer_id)
 			assert_true(main.file_dialog.visible, "the file opens")
 			_press("Talk", main.file_dialog)
 			# Someone already talked out today says so, and the chat ends.
@@ -118,10 +129,10 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 		for client: Dictionary in main.sim.view()["desk"]:
 			var quest_id := str(client["id"])
 			if rng.randf() < 0.2:
-				_press("Reject_%s" % quest_id)
+				_tag("Client_%s" % quest_id, "Reject_%s" % quest_id)
 				counts["rejects"] += 1
 				continue
-			_press("SeeClient_%s" % quest_id)
+			_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
 			var dialog := main.interview_dialog
 			assert_true(_find("PostForm", dialog).disabled, "Post waits for the form")
 			for question: String in ["ask_hands", "ask_tried", "ask_else"]:
@@ -147,10 +158,10 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 		for applicant: Dictionary in main.sim.view()["applicants"]:
 			var adventurer_id := str(applicant["id"])
 			if rng.randf() < 0.15:
-				_press("TurnAway_%s" % adventurer_id)
+				_tag("Applicant_%s" % adventurer_id, "TurnAway_%s" % adventurer_id)
 				counts["turned_away"] += 1
 				continue
-			_press("SeeApplicant_%s" % adventurer_id)
+			_tag("Applicant_%s" % adventurer_id, "SeeApplicant_%s" % adventurer_id)
 			var sign_up := main.sign_up_dialog
 			assert_true(sign_up.visible, "the sign-up form opens")
 			var form: Dictionary = main.sim.conversation_view(Simulation.sign_up_key(adventurer_id))["form"]
@@ -163,7 +174,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			assert_false(sign_up.visible, "the form closes once signed")
 			counts["signed"] += 1
 
-		# Mark long-overdue parties missing, then dead.
+		# Mark long-overdue parties missing, then dead, in the tracking book.
+		_press("TrackingBook")
 		for party: Dictionary in main.sim.view()["tracking"]:
 			var overdue_by := int(main.sim.calendar.day) - int(party["expected_return_day"])
 			if party["status"] == "Overdue" and overdue_by >= 4 and _enabled(_find("Missing_%d" % party["id"])):
@@ -172,6 +184,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			elif party["status"] == "Missing" and overdue_by >= 6 and _enabled(_find("Dead_%d" % party["id"])):
 				_press("Dead_%d" % party["id"])
 				counts["marks"] += 1
+		_press("CloseTrackingBook", main.tracking_book)
 
 		# Send a party out on each posted quest while anyone is free.
 		for slip: Dictionary in main.sim.view()["board"]:
@@ -217,7 +230,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 
 
 func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
-	_press("File_a03")
+	_tag("File_a03", "OpenFile_a03")
 	var file := main.file_dialog
 	assert_true(file.visible)
 	assert_false(file.chat.is_visible_in_tree(), "no chat before talking")
@@ -232,7 +245,7 @@ func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
 	(file.find_child("Notes", true, false) as TextEdit).text = "Brags about griffins."
 	_press("CloseFile", file)
 	assert_false(file.visible)
-	_press("File_a03")
+	_tag("File_a03", "OpenFile_a03")
 	assert_eq((file.find_child("Notes", true, false) as TextEdit).text, "Brags about griffins.", "notes are kept")
 
 	var rank_line := file.find_child("RankLine", true, false) as Label
@@ -240,7 +253,7 @@ func test_the_file_shows_talk_keeps_notes_and_the_certified_rank() -> void:
 
 
 func test_number_keys_pick_choices_in_a_chat() -> void:
-	_press("File_a01")
+	_tag("File_a01", "OpenFile_a01")
 	var file := main.file_dialog
 	_press("Talk", file)
 	var choices: Array = main.sim.conversation_view("adventurer:a01")["choices"]
@@ -260,7 +273,7 @@ func test_number_keys_pick_choices_in_a_chat() -> void:
 func test_the_form_fills_in_as_the_client_talks() -> void:
 	var quest_id := str(main.sim.view()["desk"][0]["id"])
 	var dialog := main.interview_dialog
-	_press("SeeClient_%s" % quest_id)
+	_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
 	assert_eq(dialog.conversation.line_texts().size(), 3, "the opener, the pitch and the logistics")
 	var form_text := _texts(dialog.form_panel)
 	var title := str(main.sim.quests[quest_id].title)
@@ -272,14 +285,15 @@ func test_the_form_fills_in_as_the_client_talks() -> void:
 	assert_string_contains(dialog.conversation.line_texts()[-1], str(offer), "the client names the figure")
 	_press("StepAway", dialog)
 	assert_false(dialog.visible)
-	assert_eq(_find("SeeClient_%s" % quest_id).text, "Carry on", "the desk remembers the conversation")
-	_press("SeeClient_%s" % quest_id)
+	_press("Client_%s" % quest_id)
+	assert_eq(_find("SeeClient_%s" % quest_id, main.option_tags).text, "1. Carry on", "the desk remembers the conversation")
+	_press("SeeClient_%s" % quest_id, main.option_tags)
 	assert_eq(dialog.conversation.line_texts().size(), 5, "it picks up where it left off")
 
 
 func test_a_number_key_says_a_line_at_the_desk() -> void:
 	var quest_id := str(main.sim.view()["desk"][0]["id"])
-	_press("SeeClient_%s" % quest_id)
+	_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
 	var choices: Array = main.sim.conversation_view(Simulation.intake_key(quest_id))["choices"]
 	var index := -1
 	for i: int in range(choices.size()):
@@ -297,14 +311,14 @@ func test_a_client_who_walks_out_leaves_only_close() -> void:
 	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")],
 		{"interview.patience_min": 1, "interview.patience_max": 1})
 	main.use_simulation(sim)
-	_press("SeeClient_q1")
+	_tag("Client_q1", "SeeClient_q1")
 	_press("Choice_ask_hands", main.interview_dialog)
 	assert_eq(main.interview_dialog.conversation.line_texts()[-1], "A client walks out.")
 	assert_null(_find("PostForm", main.interview_dialog), "nothing left to post")
 	assert_null(_find("Choice_ask_tried", main.interview_dialog), "nothing left to say")
 	_press("CloseInterview", main.interview_dialog)
 	assert_false(main.interview_dialog.visible)
-	assert_null(_find("SeeClient_q1"), "gone from the desk")
+	assert_null(main.hall.client_for("q1"), "gone from the counter")
 
 
 func _texts(root: Node) -> Array[String]:
@@ -319,9 +333,13 @@ func test_overdue_parties_can_be_marked_missing_then_dead_from_the_tracking_book
 	main.use_simulation(sim)
 	var party_id := H.post_and_dispatch(sim, ["a1", "a2"], -70)
 	main.refresh()
-	assert_null(_find("Missing_%d" % party_id), "no button while the party is only away")
+	_press("TrackingBook")
+	assert_true(main.tracking_book.visible, "the book opens from the desk")
+	assert_null(_find("Missing_%d" % party_id, main.tracking_book), "no button while the party is only away")
+	_press("CloseTrackingBook", main.tracking_book)
 	for i: int in range(4):
 		_press_end_day()
+	_press("TrackingBook")
 	_press("Missing_%d" % party_id)
 	assert_eq(main.sim.view()["tracking"][0]["status"], "Missing")
 	_press("Dead_%d" % party_id)
@@ -336,8 +354,10 @@ func test_a_party_marked_dead_that_walks_back_in_brings_a_notice() -> void:
 	main.refresh()
 	for i: int in range(5):
 		_press_end_day()
+	_press("TrackingBook")
 	_press("Missing_%d" % party_id)
 	_press("Dead_%d" % party_id)
+	_press("CloseTrackingBook", main.tracking_book)
 	var seen := _press_end_day()
 	assert_eq(PackedStringArray(seen), PackedStringArray(["Back from the dead"]))
 	assert_eq(main.sim.money.desk_budget, 150, "back pay")
@@ -382,11 +402,13 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 	main.sim.calendar.slots_left = 0
 	main.refresh()
 	for client: Dictionary in main.sim.view()["desk"]:
-		assert_false(_find("Reject_%s" % client["id"]).disabled, "turning away is free")
+		_press("Client_%s" % client["id"])
+		assert_false(_find("Reject_%s" % client["id"], main.option_tags).disabled, "turning away is free")
+		main.option_tags.close()
 		assert_true(_fill_form(str(client["id"])), "talking is free")
 		assert_true(_find("PostForm", main.interview_dialog).disabled, "Post")
 		_press("StepAway", main.interview_dialog)
-	_press("File_a01")
+	_tag("File_a01", "OpenFile_a01")
 	assert_true(_find("Assess", main.file_dialog).disabled, "Assess")
 	assert_false(_find("Talk", main.file_dialog).disabled, "Talk is free")
 	_press("CloseFile", main.file_dialog)
@@ -444,7 +466,7 @@ func test_no_debug_text_is_on_screen_without_f3() -> void:
 func test_tamsin_signs_up_at_the_desk_and_walks_into_the_hall() -> void:
 	var dialog := main.sign_up_dialog
 	assert_not_null(main.hall.applicant_for("tamsin_ferrow"), "she waits at the counter")
-	_press("SeeApplicant_tamsin_ferrow")
+	_tag("Applicant_tamsin_ferrow", "SeeApplicant_tamsin_ferrow")
 	assert_true(dialog.visible, "the sign-up form opens")
 	assert_false(_enabled(_find("SignForm", dialog)), "Sign waits for a class and a rank")
 	_press("Choice_ask_experience", dialog)
@@ -456,16 +478,16 @@ func test_tamsin_signs_up_at_the_desk_and_walks_into_the_hall() -> void:
 	assert_eq(int(main.sim.view()["slots_left"]), slots - 1, "signing used a time slot")
 	assert_null(main.hall.applicant_for("tamsin_ferrow"), "no longer waiting at the counter")
 	assert_not_null(main.hall.person_for("tamsin_ferrow"), "she is in the hall")
-	_press("File_tamsin_ferrow")
+	_tag("File_tamsin_ferrow", "OpenFile_tamsin_ferrow")
 	assert_true(main.file_dialog.visible, "her file opens")
 	var notes := main.file_dialog.notes_text()
 	assert_string_contains(notes, "Tamsin Ferrow, from Ferrow's Mill", "the file starts with what she said")
 
 
 func test_an_applicant_can_be_turned_away_from_the_desk() -> void:
-	_press("TurnAway_tamsin_ferrow")
+	_tag("Applicant_tamsin_ferrow", "TurnAway_tamsin_ferrow")
 	assert_true(main.sim.view()["applicants"].is_empty())
-	assert_null(_find("SeeApplicant_tamsin_ferrow"), "her card has gone")
+	assert_null(main.hall.applicant_for("tamsin_ferrow"), "she has left the counter")
 
 
 ## Posts the first client's quest through the form. Returns its id, or "" if they walked out.
@@ -484,7 +506,7 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 	main.sim._open_request(bryn)
 	main.sim.request_quests["a01"] = quest_id
 	main.refresh()
-	_press("AnswerRequest_a01")
+	_tag("File_a01", "AnswerRequest_a01")
 	assert_true(main.file_dialog.visible, "their file opens with the request")
 	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a01"))
 	_press("Choice_grant", main.file_dialog)
@@ -497,10 +519,11 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 func test_a_curt_no_sends_them_back_to_their_seat() -> void:
 	main.sim._open_request(main.sim.find_adventurer("a02"))
 	main.refresh()
-	_press("AnswerRequest_a02")
+	_tag("File_a02", "AnswerRequest_a02")
 	_press("Choice_refuse_curt", main.file_dialog)
 	assert_true(main.sim.view()["requests"].is_empty())
-	assert_null(_find("AnswerRequest_a02"), "the card has gone")
+	assert_eq(str(OptionTags.options_for("adventurer", "a02", main.sim.view())[0]["id"]), "talk",
+		"nothing left to answer: clicking them offers a talk")
 
 
 func test_a_refusal_shows_on_the_dispatch_form() -> void:
@@ -529,7 +552,7 @@ func test_someone_leaving_the_guild_brings_a_notice() -> void:
 func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
 	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
 	main.refresh()
-	_press("File_tamsin_ferrow")
+	_tag("File_tamsin_ferrow", "OpenFile_tamsin_ferrow")
 	var file := main.file_dialog
 	var texts: Array[String] = []
 	for label: Node in file.find_children("*", "Label", true, false):
@@ -555,12 +578,13 @@ func test_someone_wanting_a_word_is_heard_out_in_their_file() -> void:
 	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
 	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
 	main.refresh()
-	_press("HearStory_tamsin_ferrow")
+	_tag("File_tamsin_ferrow", "HearStory_tamsin_ferrow")
 	assert_true(main.file_dialog.visible, "her file opens")
 	assert_eq(main.file_dialog.chat_key, Simulation.story_key("tamsin_ferrow"))
 	_press("Choice_choice_1", main.file_dialog)
 	assert_true(main.sim.view()["stories"].is_empty(), "answered")
-	assert_null(_find("HearStory_tamsin_ferrow"), "the card has gone")
+	assert_eq(str(OptionTags.options_for("adventurer", "tamsin_ferrow", main.sim.view())[0]["id"]), "talk",
+		"nothing left to hear: clicking her offers a talk")
 
 
 func test_a_story_notice_shows_its_title() -> void:
@@ -583,7 +607,7 @@ func test_an_ending_shows_the_scene_then_says_where_they_went_once() -> void:
 	main._report({"ok": true})
 	var shown: Array[String] = []
 	while main.notice_dialog.visible:
-		for label: Node in main.notice_dialog.body.find_children("*", "Label", true, false):
+		for label: Node in main.notice_dialog.find_children("*", "Label", true, false):
 			shown.append((label as Label).text)
 		_press("NoticeNext", main.notice_dialog)
 	assert_has(shown, "Left the guild")

@@ -1,0 +1,105 @@
+extends Control
+## Holds the views and shows one at a time (SCR-1, SIM-7). Main owns it, with
+## the dialogs and the F3 overlay above it.
+##
+## go() takes the name of a move: "cut", "tilt_down", "push_in", "swing",
+## "walk" or "door". Only "cut" is built so far; any other falls back to it
+## until its stage builds it. A move is a function of the old view, the new
+## view and a duration that returns once it is done; clicks are blocked while
+## it runs (SCR-6). With skip_moves on, every move is a cut (SCR-7).
+
+signal moved(from_id: String, to_id: String)
+
+const View := preload("res://ui/views/view.gd")
+
+## How long each move takes, in seconds. None is over half a second (SCR-6).
+const DURATIONS := {"cut": 0.0, "tilt_down": 0.4, "push_in": 0.45, "swing": 0.45, "walk": 0.4, "door": 0.3}
+
+## Every move is a cut when set (the views/skip_moves setting, or Shift held).
+var skip_moves: bool = false
+## Move name -> Callable(old: View, new: View, seconds: float), awaited.
+var moves: Dictionary = {}
+
+var _views: Dictionary = {}
+var _current: String = ""
+var _moving: bool = false
+var _last_view: Dictionary = {}
+var _blocker: Control
+
+
+func _init() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blocker = Control.new()
+	_blocker.name = "MoveBlocker"
+	_blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	_blocker.visible = false
+	add_child(_blocker)
+	moves["cut"] = _cut
+
+
+func register(id: String, view: View) -> void:
+	view.name = view.name if not view.name.is_empty() else id.capitalize()
+	view.visible = false
+	add_child(view)
+	move_child(_blocker, get_child_count() - 1)
+	_views[id] = view
+
+
+## The id of the view on screen, or "".
+func current() -> String:
+	return _current
+
+
+func view_of(id: String) -> View:
+	return _views.get(id)
+
+
+func is_moving() -> bool:
+	return _moving
+
+
+## Moves to a view by the named move. Returns once it is there.
+func go(id: String, how: String = "cut") -> void:
+	if not _views.has(id) or _moving or id == _current:
+		return
+	var old: View = _views.get(_current)
+	var new: View = _views[id]
+	var move: Callable = moves.get(how, moves["cut"])
+	if skip_moves or Input.is_key_pressed(KEY_SHIFT):
+		move = moves["cut"]
+	_moving = true
+	_blocker.visible = true
+	if old != null:
+		old.left()
+	if not _last_view.is_empty():
+		new.show_view(_last_view)
+	await move.call(old, new, float(DURATIONS.get(how, 0.0)))
+	var from := _current
+	_current = id
+	_moving = false
+	_blocker.visible = false
+	new.entered()
+	moved.emit(from, id)
+
+
+## Steps back toward the desk (SCR-5): to the view this one names, if any.
+func back() -> void:
+	var view: View = _views.get(_current)
+	if view != null and not view.back_to.is_empty():
+		go(view.back_to)
+
+
+## Passes the simulation's view to the view on screen.
+func show_view(view: Dictionary) -> void:
+	_last_view = view
+	var shown: View = _views.get(_current)
+	if shown != null:
+		shown.show_view(view)
+
+
+func _cut(old: View, new: View, _seconds: float) -> void:
+	if old != null:
+		old.visible = false
+	new.visible = true
