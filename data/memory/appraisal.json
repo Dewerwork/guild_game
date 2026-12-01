@@ -522,22 +522,18 @@
     },
     "condition_found": {
       "found": {
-        "by": "how",
-        "assessment": {
-          "valence": -10,
+        "by": "hiding",
+        "true": {
+          "valence": -20,
           "strength": 40
         },
-        "refused at the desk": {
-          "valence": -25,
-          "strength": 45
-        },
-        "test": {
-          "valence": -15,
-          "strength": 40
+        "false": {
+          "valence": 10,
+          "strength": 25
         },
         "default": {
-          "valence": -15,
-          "strength": 40
+          "valence": 0,
+          "strength": 25
         }
       }
     },
@@ -546,22 +542,22 @@
         "by": "paid_by",
         "guild": {
           "valence": 20,
-          "strength": 45
+          "strength": 30
         },
         "self": {
-          "valence": -20,
+          "valence": -5,
           "strength": 50
         },
         "default": {
-          "valence": 10,
-          "strength": 45
+          "valence": 5,
+          "strength": 30
         }
       }
     },
     "overruled_infirmary": {
       "signed_fit": {
-        "valence": 20,
-        "strength": 45
+        "valence": 15,
+        "strength": 35
       }
     },
     "condition_worsened": {

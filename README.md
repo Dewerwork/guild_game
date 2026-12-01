@@ -32,9 +32,9 @@ paperwork on the desk below.
 | 13. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 14. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
 | 15. Relationships and the hall: stage 2 of the conversation system | **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
-| 16. Rooms loose ends: step A of `docs/design/next-build-plan.md` | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (N2), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust. Conditions found, treatments ended, signatures over Sister Thole's advice, conditions getting worse, and deaths in town are events people remember and bring up (a death in town is the `died` event, with where it happened, and is grieved). Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals and last words are marked `draft` for review |
+| 16. Rooms loose ends: step A of `docs/design/next-build-plan.md`, as `docs/design/step-a-build-brief.md` decides it | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (A1), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust (A2). Being assessed, treated, signed fit against advice, getting worse, being hurt in an exam and dying in town are events people remember, the clerk's file words, and talk can bring up. A death in town or in an exam is grieved like a death on a quest: friends grieve, a spouse is widowed, promises about the dead end. Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals, file wording and last words are drafts for review |
 
-684 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
+700 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
 the layout's stages 1 to 6, then the rooms plan's stages 3 to 8 on the
 layout, then your room.
 
@@ -416,7 +416,11 @@ the same campaign. At the end it reports the infirmary: bed-nights and beds
 taken a night, deaths in town, and how many conditions were kept quiet at
 debriefs. Then the exams: how many were sat at each rank and where, passed,
 stopped, and deaths in exams; and for each of the examiner's visits, the seats
-filled, how many were yours, and who was left waiting.
+filled, how many were yours, and who was left waiting. Last, the events of
+step A: conditions found (by where), treatments, signatures over Sister
+Thole's advice, conditions getting worse (by where), how many of those you do
+not know of, deaths in town by where and how many someone grieved, and hurts
+in exams.
 
 Add `--lines` for the line report: how many lines were said in chats, the
 share of each of the cast's answers that came from the generic fallbacks
@@ -566,7 +570,7 @@ The other data files hold content:
 | `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, for the Magic Room when it opens |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
-| `docs/design/*.md` | The next build plan, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
+| `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
 
@@ -673,7 +677,8 @@ tests/           GUT tests for everything in sim/, a test that plays a month
                  conversation graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
 docs/design/     Build plans: next-build-plan.md (the order from here: rooms loose ends,
-                 the layout, then rooms stages 3 to 8), rooms-build-plan.md (the eight
+                 the layout, then rooms stages 3 to 8), step-a-build-brief.md (the rooms
+                 loose ends in detail), rooms-build-plan.md (the eight
                  stages of rooms and testing), and the conversation system's
                  requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
@@ -804,52 +809,71 @@ the numbers in its section 15. The rest are this build's.
   walk-outs and the new chances are all off, so the older tests play as they
   did. The tests for this stage turn them on.
 
-**The Infirmary in the event log (next build plan, step A)**
+**The Infirmary and exams in the event log (step A)**
 
-`docs/design/next-build-plan.md` decides most of these, by the numbers in its
-section 9 (N2 to N4). The rest are this build's.
+`docs/design/step-a-build-brief.md` decides these (A1 to A11, in its section
+9), and wins where `docs/design/next-build-plan.md` section 4 differs. The
+rest are this build's.
 
-| Event | Written when | Size |
-| --- | --- | --- |
-| `condition_found` | A condition becomes known: at an assessment (`how` is `assessment`, `by` Sister Thole), or when someone you send out says at the desk that they cannot go (`refused at the desk`). Never for one already on file | 1 to 3, by severity |
-| `treated` | A treated condition heals or is cured. One event per condition, with its last treatment, who gave it, and who paid (`guild` or `self`) | 1 |
-| `overruled_infirmary` | You sign someone fit over Sister Thole's advice | 2 |
-| `condition_worsened` | A condition turns into something worse: left untreated, or after a quest under your signature | 2, or 3 at severity 4 and above |
-| `died` | A death in a bed, at home or in an exam, with `where`: `infirmary`, `town` or `exam` (N3) | 5 |
+| Event | Written when | People | Size |
+| --- | --- | --- | --- |
+| `condition_found` | A condition becomes known, the first time only (A8): at an assessment (`where` is `infirmary`, `by` Sister Thole), when someone you send out owns up at the desk (`desk`, rooms D27), or when one they were hiding gets too bad to hide (`town`). `hiding` is true when they knew of it and kept it quiet | Them (`found`); the clerk (`had_them_seen`) when the clerk ordered the assessment | 1 at severity 1 or 2, 2 at 3, 3 at 4 |
+| `treated` | A treatment you order is accepted and paid for: when it begins, not when it ends (A7). `words` names it, `paid_by` is `guild` or `self`, `at_home` says it is bed rest at home. A refusal, or not being able to pay, writes nothing | Them (`treated`); the clerk (`had_them_treated`) | 1 |
+| `overruled_infirmary` | You sign someone fit over Sister Thole's advice, beside the inquiry record's entry. `words` lists the conditions as the record does | Them (`signed_fit`); the clerk (`signed_them_fit`) | 2 |
+| `condition_worsened` | A condition gets worse: left untreated (`where` is `untreated`) or after a quest under your signature (`trip`), whether it turns into something worse or opens again. `condition` is what it is now, `words` what it was | Them (`worsened`) | 2, or 3 at severity 4 |
+| `died` | A death in a bed, at home or in an exam, with `where` (`infirmary`, `town` or `exam`) and, in an exam, its `title` (N3) | Them; the others in a bed (`saw`); the rest of town (`in_hall`) | 5 |
+| `hurt` | Someone comes out of an exam hurt or badly hurt, once for the run, after `sat_exam`, with `where` `exam` and the exam's `title` (A4) | Them | 2, or 3 badly hurt |
 
 - Everyone in these events remembers them, by the drafts in
   `data/memory/appraisal.json`, and can open a chat with them, by the draft
-  openers in `data/lines/generic.json`.
-- The clerk takes part (`had_them_seen`, `had_them_treated`, `signed_them`)
-  only in what the clerk ordered. A walk-in, and bed rest after an exam, are
-  nobody's order.
-- Staff are named in facts (`by`, `advised_by`), not among the people, until
-  staff join the social simulation (N4). Sister Thole gives rest and care in
-  her beds; the temple's priest, the surgeon and rest at home are by nobody.
-- A condition that gets worse in a way its holder can still hide stays
-  hidden: they remember it, and the clerk does not learn of it. One the clerk
-  knew of, or that can no longer be hidden, is known.
-- A condition reopened after a quest under your signature, rather than
-  turned into something worse, writes no event.
+  openers in `data/lines/generic.json`. An exam injury uses the quest's
+  condition names, `Hurt` and `Badly hurt`, so the quest's appraisals and the
+  floor for a bad injury apply.
+- The clerk knows every one of them except a condition that got worse and
+  can still be hidden: they remember it, and the clerk does not learn of it.
+- How the clerk learned it (A6): an event the clerk would hear of at a
+  debrief (`ClerkKnowledge.REPORTED`) is "by report" only when it happened on
+  a quest. A death in a bed or a hurt in an exam happened in the guild, and
+  the clerk saw it.
+- The file's wording (A5) looks first for a template named
+  `<type>_<where>`, such as `died_infirmary` or `condition_found_desk`, then
+  for `<type>`.
+- Lines can ask where the remembered event happened with the `where`
+  condition. An event on a quest with no `where` counts as `quest`, so the
+  openers that name the quest keep to quests. `{title}` fills with the exam.
+- Staff are named in facts (`by`), not among the people, until staff join
+  the social simulation (A9).
+- A death in town is a `died` event like a death on a quest, and starts
+  grief the same way (`Grief.on_deaths`): friends grieve and refuse work for
+  the days it lasts, a spouse or partner is widowed, and promises about the
+  dead end. Before this step a death in town did none of these. The notice
+  and the `friend_died_in_town` reaction are kept (A3).
+- Appraisals as drafted in the brief: a condition found is -20 when they
+  were hiding it (caught out) and +10 when they were not (someone noticed);
+  a treatment is +20 when the guild pays and -5 when they pay; being signed
+  fit is +15; getting worse is -35. One change from the brief: a treatment
+  they pay for themselves sits at strength 50, not 30, so that someone made
+  to pay for a bed still has it on their mind the next day (40 is where a
+  memory is strong enough to bring up). The ambitious mind being kept in a
+  bed: half a point less for every point of ambition above 50, and it sits
+  stronger. Ambition makes a condition put on file sting a little and makes
+  being signed fit welcome; discipline is uneasy going against advice.
+  Courage softens a condition getting worse, as it softens being hurt.
+- Bed rest after a walk-in or an exam is nobody's order and writes no
+  `treated` event.
 - In lines, `{condition}` is the condition's name, such as "cracked ribs", or
-  "something cold to the touch" for one Sister Thole could not name. Where it
-  is goes in the `place` fact.
-- Being treated feels good when the guild paid and bad when they paid
-  themselves. The ambitious mind being kept in a bed: half a point less for
-  every point of ambition above 50, and it sits stronger. Ambition makes a
-  condition put on file sting a little and makes being signed fit welcome;
-  discipline is uneasy going against advice. Courage softens a condition
-  getting worse, as it softens being hurt.
-- A death in town is a `died` event like a death on a quest. Whoever else
-  was in a bed, or sat the exam with them, saw it; everyone else in town
-  hears of it. Those fond of them grieve, as for a death on a quest. Before
-  this step nobody grieved a death in town.
+  "something cold to the touch" for one Sister Thole could not name. One that
+  opened again reads "sprained ankle, opened again", so the openers for
+  getting worse do not name it.
 - The twelve have drafted `last_words`, marked in their `draft_fields`.
-- Hester Lune has a staff record, for the Magic Room in rooms stage 7. Her
-  four bias rules (`borrowed_power`, `untutored_blood`, `collegium`,
-  `folk_working`) come with that stage: the game refuses a rule that
-  `sim/bias.gd` does not know, so her `bias` is empty until then. Her
-  `proctor_skills` and `moves` keys are named for that stage to read.
+- Hester Lune has a staff record, for the Magic Room in rooms stage 7. Its
+  figures match her tab in the Guild Staff doc. Her four bias rules
+  (`borrowed_power`, `untutored_blood`, `collegium`, `folk_working`) come with
+  that stage: the game refuses a rule that `sim/bias.gd` does not know, so
+  her `bias` is empty until then (A10). Her `proctor_skills` and `moves` keys
+  are named for that stage to read; nothing reads them yet.
+- File templates cannot carry a `draft` mark; the new ones are drafts all
+  the same (A11), as are the openers and appraisals.
 
 **Exams and the examiner (rooms stage 2)**
 
@@ -1826,7 +1850,9 @@ them) and in each sheet's `lines` (theirs alone):
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
   part), `event_type`, `incident`, `days_since_at_most`,
-  `clerk_posted_below_true`. About someone: `person`, `feeling_at_least`,
+  `clerk_posted_below_true`, `where` (the event's `where` fact, such as
+  `infirmary`, `exam`, `town` or `desk`; `quest` for an event on a job that
+  has none). About someone: `person`, `feeling_at_least`,
   `feeling_at_most`. About themselves: `morale_band`, `condition`,
   `trust_at_least`, `liking_at_least`, `patience_band`. About a fact:
   `fact_kind`, `told_before`. About what they are to the person asked about:
@@ -1835,7 +1861,8 @@ them) and in each sheet's `lines` (theirs alone):
   `reason`; about a promise just made: `promise_kind`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
-  `{until}` (the day a promise runs to).
+  `{until}` (the day a promise runs to), `{title}` (the exam an event happened
+  in).
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.

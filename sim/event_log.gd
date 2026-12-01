@@ -56,19 +56,18 @@ const TYPES := {
 	"promise_kept": ["promised", "promised_them"],
 	"promise_broken": ["promised", "promised_them"],
 	"farewell": ["leaving", "heard"],
-	# The Infirmary (rooms plan section 14, next build plan 4.3). Staff are
-	# named in facts ("by", "advised_by"), not as people, until staff join the
-	# social simulation (N4).
+	# The Infirmary (step A brief, section 5). Staff are named in facts ("by"),
+	# not as people, until staff join the social simulation (A9).
 	"condition_found": ["found", "had_them_seen"],
 	"treated": ["treated", "had_them_treated"],
-	"overruled_infirmary": ["signed_fit", "signed_them"],
+	"overruled_infirmary": ["signed_fit", "signed_them_fit"],
 	"condition_worsened": ["worsened"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
-	"promised_them", "had_them_seen", "had_them_treated",
+	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]

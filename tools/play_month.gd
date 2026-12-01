@@ -9,7 +9,9 @@ extends SceneTree
 ## lines heard again too soon, and how much of the cast's talk came from the
 ## fallbacks. The same seed always prints the same campaign. After the
 ## summaries come the infirmary's figures and the exams: sat by rank and
-## where, passed, deaths in exams, and the examiner's seats filled.
+## where, passed, deaths in exams, and the examiner's seats filled. Then the
+## Infirmary's and the exams' events (step A): how many of each the campaign
+## wrote, and how many deaths in town someone grieved.
 
 const RandomPlayer := preload("res://tools/random_player.gd")
 const LineReport := preload("res://tools/line_report.gd")
@@ -55,11 +57,48 @@ func _init() -> void:
 		int(debug["deaths_in_town"]), int(debug["hidden_at_debrief"])])
 	for line: String in exam_lines(sim):
 		print(line)
+	for line: String in event_lines(sim):
+		print(line)
 	print("Actions taken: %d" % sim.action_log.size())
 	if lines:
 		print("")
 		print("\n".join(PackedStringArray(LineReport.build(sim))))
 	quit(0 if problems.is_empty() else 1)
+
+
+## The events of the Infirmary and exams: each new type by where it
+## happened, how many the clerk does not know of, the deaths in town by where,
+## the hurts in exams, and how many deaths in town left someone grieving.
+static func event_lines(sim: Simulation) -> Array[String]:
+	var counts := {}
+	var unknown := 0
+	for event: Dictionary in sim.events.events:
+		var type := str(event["type"])
+		var where := str((event["facts"] as Dictionary).get("where", ""))
+		if ["condition_found", "treated", "overruled_infirmary", "condition_worsened"].has(type) \
+				or (["died", "hurt"].has(type) and not where.is_empty()):
+			var key := "%s|%s" % [type, where]
+			counts[key] = int(counts.get(key, 0)) + 1
+			if not bool(event["clerk_knows"]):
+				unknown += 1
+	var by_where := func(type: String) -> String:
+		var total := 0
+		var parts := PackedStringArray()
+		for key: Variant in counts:
+			if str(key).get_slice("|", 0) == type:
+				total += int(counts[key])
+				if not str(key).get_slice("|", 1).is_empty():
+					parts.append("%s %d" % [str(key).get_slice("|", 1), int(counts[key])])
+		parts.sort()
+		return "%d%s" % [total, " (%s)" % ", ".join(parts) if not parts.is_empty() else ""]
+	var debug := sim.debug_view()
+	var lines: Array[String] = []
+	lines.append("Events: %s conditions found, %s treated, %s signed fit over her advice, %s worse, %d of them unknown to you." % [
+		by_where.call("condition_found"), by_where.call("treated"), by_where.call("overruled_infirmary"),
+		by_where.call("condition_worsened"), unknown])
+	lines.append("Deaths in town: %s, %d of them grieved. Hurt in exams: %s." % [by_where.call("died"),
+		int(debug.get("grieved_in_town", 0)), by_where.call("hurt")])
+	return lines
 
 
 ## The exams sat by rank and venue, how many passed and died, and for each of

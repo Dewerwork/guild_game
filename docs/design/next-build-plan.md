@@ -34,7 +34,7 @@ Not started: layout stages 1 to 7, rooms stages 3 to 8, conversation stages 3 to
 
 | Step | What it delivers | Changes `sim/` | Needs |
 | --- | --- | --- | --- |
-| A | Rooms loose ends: trust in place of loyalty, Infirmary events in the event log, Hester Lune's staff record | Yes, small | Nothing |
+| A | Rooms loose ends: trust in place of loyalty, Infirmary events in the event log, grief for deaths in town, Hester Lune's staff record | Yes, small | Nothing |
 | L1 | The window, scrolling, desk objects and option tags | No | Nothing (A first is tidier) |
 | L2 | Talking at the counter in bubbles, the notepad, the file shelf | One view function | L1 |
 | L3 | Stamping by hand with the seal | No | L2 |
@@ -92,6 +92,8 @@ Every rule in section 3 of the rooms plan and section 3 of the layout plan holds
 ## 4. Step A: Rooms loose ends
 
 **Simulation and data only.** No screen work.
+
+**Brief:** `docs/design/step-a-build-brief.md`. It names the functions to change and drafts Hester's record. It also fixes something this section missed: a death in the Infirmary or an exam never starts grief, widows a spouse or ends promises about the dead. Where the brief and this section differ, the brief wins.
 
 ### 4.1 What it delivers
 
@@ -173,7 +175,7 @@ No cast sheet has `last_words`, so the `died_in_town` notice falls back to gener
 ### 4.7 Done when
 
 - Every test passes headless.
-- A random six-month campaign reports the same figures as before for the same seed, except how often people follow requests to the Infirmary.
+- A random six-month campaign runs without errors. Its figures move, because the new memories pull morale, grief follows deaths in town and requests read trust. The pull request says which moved.
 - Played by hand, someone you had treated against their wish brings it up the next time you talk.
 
 ---
@@ -257,7 +259,7 @@ The layout plan's section 9 stands, with these additions:
 
 - **Conditions come through `offer()`.**
   - Someone with a known condition that bars dispatch is shown greyed at the counter with the condition named, and is not asked.
-  - Someone with an unknown barring condition refuses when offered the job, and the refusal makes it known (rooms D27). It writes `condition_found` with `how: "refused at the desk"` (from A).
+  - Someone with an unknown barring condition refuses when offered the job, and the refusal makes it known (rooms D27). It writes `condition_found` with `where: "desk"` (from A).
 - **Signing fit moves to the counter.** Signing fit from the dispatch form (`_on_dispatch_sign_fit` today) becomes the fitness slip, sealed with the person at the counter, before the offer.
 - **Relationship refusals come through `offer()` too.** Not going with someone they hold a grudge against, and not being split from a partner, both arrive as bubbles. Add them to `test_offer.gd`'s check that offers answer as `dispatch` used to.
 - **Sending above the rank on file** is still allowed and still noted in the inquiry record (rooms D15).
@@ -349,7 +351,7 @@ The rules for each stage come from sections 8 to 13 of `docs/design/rooms-build-
 
 **Simulation half.** As section 9 of the rooms plan, with these changes:
 
-- **Test catches write events.** A condition caught by a test writes `condition_found` with `how: "test"` (from A). Every finished test writes `attribute_tested`.
+- **Test catches write events.** A condition caught by a test writes `condition_found` with `where: "test"` (from A), and a `condition_found_test` file template. Every finished test writes `attribute_tested`.
 - **Telling them (SOC-2) becomes talk topics.** After a report, the person's next talk offers it on the notepad under their name: "Tell them straight", "Soften it" or "Keep it on file". These fire the same reactions as the plan says.
 - **"Ask" keeps fixed question lists** (rooms D11). Using the conversation topics for exam questions is a later change, not part of this plan.
 - **Flag:** `tests.enabled`.
@@ -482,5 +484,5 @@ Each is a default for the build. David can change any of them.
 ## 12. Done when
 
 - Every step is merged, every test passes headless, and the README's status table lists them.
-- A random six-month campaign runs without errors. Through L3 its report matches the one from `5029832` for the same seed, apart from Step A's request figures. After that it differs only where a plan changes a rule.
+- A random six-month campaign runs without errors. Step A moves its figures. From then through L3, the report matches the one taken after A for the same seed. After that it differs only where a plan changes a rule.
 - Played by hand: a day can be played from the desk to the rooms and back without opening a top bar, a front-desk card or a dialog that floats over the hall. In that day you post a job, examine someone in the Cellar, sit with someone in the Infirmary, send someone to the yard and watch them train, and go to bed.

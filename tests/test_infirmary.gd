@@ -419,15 +419,22 @@ func test_a_fitted_limb_cannot_be_sent_out_as_kit() -> void:
 
 
 func test_a_friend_visits_someone_in_a_bed() -> void:
-	var sim := _sim([{}, {"chemistry": {"a1": 8}}])
-	var ribs := from_quest(sim, "a1", "cracked_ribs")
-	sim.treat("a1", int(ribs["uid"]), "care")
-	var patient := sim.find_adventurer("a1")
-	patient.morale_base = 40
-	patient.morale = 40
-	sim.end_day()
-	assert_eq(patient.morale, 42)
+	# The same night with and without a friend fond enough to visit: the
+	# visit is the difference (the treatment's own memory moves both alike).
+	var night := func(chemistry: int) -> Simulation:
+		var made := _sim([{}, {"chemistry": {"a1": chemistry}}])
+		var ribs := from_quest(made, "a1", "cracked_ribs")
+		made.treat("a1", int(ribs["uid"]), "care")
+		var patient := made.find_adventurer("a1")
+		patient.morale_base = 40
+		patient.morale = 40
+		made.end_day()
+		return made
+	var sim: Simulation = night.call(8)
+	var alone: Simulation = night.call(0)
+	assert_eq(sim.find_adventurer("a1").morale, alone.find_adventurer("a1").morale + 2)
 	assert_true(sim.day_log.any(func(line: String) -> bool: return line.contains("Adventurer a2 visited Adventurer a1")))
+	assert_false(alone.day_log.any(func(line: String) -> bool: return line.contains("visited Adventurer a1")))
 
 
 func test_someone_restless_walks_out_and_she_reports_it_by_name() -> void:

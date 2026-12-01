@@ -9,9 +9,12 @@ extends RefCounted
 ## has a floor and pulls where their morale settles.
 
 
-## Called when deaths are known: at a debrief that reports them, or when a
-## party is marked dead. Also ends their romances (Romance.widowed).
-static func on_deaths(sim: Simulation, dead_ids: Array) -> void:
+## Called when deaths are known: at a debrief that reports them, when a
+## party is marked dead, or when someone dies in town. Also ends their
+## romances (Romance.widowed) and promises about them. Returns how many
+## people took it hard enough to grieve.
+static func on_deaths(sim: Simulation, dead_ids: Array) -> int:
+	var mourners := 0
 	var tuning := sim.tuning
 	var day := sim.calendar.day
 	var friend_at := tuning.get_int("grief.friend_at")
@@ -26,6 +29,7 @@ static func on_deaths(sim: Simulation, dead_ids: Array) -> void:
 			if Romance.feeling(mourner, dead.id, "liking") < friend_at:
 				continue
 			var close := is_close(sim, mourner, dead)
+			mourners += 1
 			var until := day + (days * 2 if close else days)
 			if until > mourner.grieving_until:
 				mourner.grieving_until = until
@@ -33,6 +37,7 @@ static func on_deaths(sim: Simulation, dead_ids: Array) -> void:
 				mourner.grieving_bereaved = is_bereaved(sim, mourner, dead)
 		Romance.widowed(sim, dead, not dead.alive)
 		sim._end_promises_about(dead.id)
+	return mourners
 
 
 ## A close friend, kin, like kin, a partner or a spouse.
