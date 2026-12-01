@@ -311,7 +311,9 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 	# as in the game (off in the fixture).
 	var on := {"tests.enabled": true, "training.enabled": true, "drills.enabled": true, "magic.enabled": true,
 		"living.enabled": true}
-	for month_seed: int in [3, 5, 8, 13, 2]:
+	# Seed 1 brings an appraisal: bed rest for drill and reading injuries, and
+	# billing a bed by the injury just taken, moved the other months past one.
+	for month_seed: int in [3, 5, 8, 13, 2, 1]:
 		var sim := Simulation.new(H.content_data(on), month_seed)
 		RandomPlayer.new(month_seed).play_campaign(sim)
 		for action: Dictionary in sim.action_log:

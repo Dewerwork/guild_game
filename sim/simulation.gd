@@ -45,6 +45,9 @@ const ACTIONS: Array[String] = [
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
 ## yet (CAR-3, L6-3).
 const ITEM_ROOMS: Array[String] = ["desk", "counter", "armoury", "cellar", "magic_room", "infirmary", "own_room"]
+## The sources an injury taken in one of the guild's rooms is written with:
+## each gets bed rest when they are carried to the infirmary.
+const ROOM_INJURY_SOURCES: Array[String] = ["exam:", "test:", "training:", "drill:", "reading:"]
 
 var data: GameData
 ## The numbers every rule reads. Setting it sets data.tuning too, so the
@@ -2287,7 +2290,7 @@ func debrief_view(party: Party) -> Dictionary:
 			"id": member_id,
 			"name": adventurer.name,
 			"class": adventurer.adventurer_class,
-			"condition": "Dead" if dead else adventurer.condition_name(),
+			"condition": "Dead" if dead else adventurer.known_condition_name(),
 			"lead": member_id == party.lead_id,
 			"seller": member_id == party.seller_id,
 			"said": str(party.said_bands.get(member_id, "")),
@@ -6608,6 +6611,9 @@ func _report_line(words: Dictionary, cond: Dictionary, named_mind: bool) -> Stri
 
 ## Who pays to treat this: the desk for anything a guild quest did (INF-17),
 ## and for an exam whoever paid for it (D29); the adventurer for the rest.
+## That includes an attribute test, drill, Magic Room reading or training the
+## desk ordered: a decision, not an oversight (README, "Rules the brief left
+## open"), so only quests and exams ever bill the desk.
 func _payer_for(adventurer: Adventurer, cond: Dictionary) -> String:
 	var source := str(cond["source"])
 	if source.begins_with("quest:"):
@@ -7361,7 +7367,7 @@ func _apply_run(run: TestRun) -> void:
 	if adventurer.alive:
 		adventurer.reports.push_front(run.report)
 		if run.worst_harm > 0 and run.venue == "guild":
-			_exam_to_infirmary(adventurer)
+			_exam_to_infirmary(adventurer, _last_injury(run, adventurer))
 	if applicants.has(adventurer.id):
 		var key := sign_up_key(adventurer.id)
 		(conversations[key] as Conversation).interject("sat_mark", _sign_up_context(adventurer, key))
@@ -7412,9 +7418,11 @@ func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
 		run.log.append({"speaker": member.short_name, "line": member.line("death")})
 
 
-## Anyone hurt in an exam goes straight to the infirmary: into a free bed if
-## there is one, and assessed there without a stamp (DNG-6).
-func _exam_to_infirmary(adventurer: Adventurer) -> void:
+## Anyone hurt in one of the guild's rooms goes straight to the infirmary:
+## into a free bed if there is one, and assessed there without a stamp
+## (DNG-6). Every room's injuries get bed rest, and the bed is billed by the
+## injury just taken, never by an older one.
+func _exam_to_infirmary(adventurer: Adventurer, injury: Dictionary) -> void:
 	var nurse := _thole()
 	if nurse == null:
 		return
@@ -7422,15 +7430,29 @@ func _exam_to_infirmary(adventurer: Adventurer) -> void:
 	if beds.size() >= _bed_count() or adventurer.in_bed:
 		return
 	for cond: Dictionary in adventurer.conditions:
-		if (str(cond["source"]).begins_with("exam:") or str(cond["source"]).begins_with("test:")
-				or str(cond["source"]).begins_with("training:")) and Conditions.heals(cond) \
+		if _from_a_room(cond) and Conditions.heals(cond) \
 				and (data.condition_def(str(cond["id"])).get("treatments", {}) as Dictionary).has("rest") \
 				and not (cond["treated"] as Array).has("rest"):
 			(cond["treated"] as Array).append("rest")
 			cond["bonus_left"] = int(cond["bonus_left"]) + int(data.condition_def(str(cond["id"]))["treatments"]["rest"].get("days_saved", 0))
 	if adventurer.conditions.any(func(cond: Dictionary) -> bool: return not (cond["treated"] as Array).is_empty()):
-		_admit(adventurer, _payer_for(adventurer, adventurer.conditions[0]))
+		_admit(adventurer, _payer_for(adventurer, injury) if not injury.is_empty() else adventurer.id)
 	_log("%s was taken to the infirmary." % adventurer.name)
+
+
+## The latest injury a run gave them that they still carry, or {} if none.
+func _last_injury(run: TestRun, adventurer: Adventurer) -> Dictionary:
+	for i: int in range(run.harm_uids.size() - 1, -1, -1):
+		var cond := adventurer.find_condition(int(run.harm_uids[i]))
+		if not cond.is_empty():
+			return cond
+	return {}
+
+
+## True for an injury taken in one of the guild's rooms, by its source.
+static func _from_a_room(cond: Dictionary) -> bool:
+	var source := str(cond["source"])
+	return ROOM_INJURY_SOURCES.any(func(prefix: String) -> bool: return source.begins_with(prefix))
 
 
 ## The report on an exam, in the signer's words (data/reports/exam.json).
@@ -8518,7 +8540,7 @@ func _apply_test(run: TestRun) -> void:
 		_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "test", "condition": _join_names(labels),
 			"title": str(def["name"])})
 		if run.venue == "guild":
-			_exam_to_infirmary(adventurer)
+			_exam_to_infirmary(adventurer, _last_injury(run, adventurer))
 	run.report = _test_report(run, adventurer, member)
 	adventurer.reports.push_front(run.report)
 	adventurer.untold_run = run.id
@@ -8969,7 +8991,7 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 		out["condition"] = Conditions.label(cond).to_lower()
 		_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "training", "condition": _condition_words(cond),
 			"title": "the yard"})
-		_exam_to_infirmary(adventurer)
+		_exam_to_infirmary(adventurer, cond)
 		return out
 	var kind := focus.get_slice(":", 0)
 	var id := focus.get_slice(":", 1)
@@ -9550,7 +9572,7 @@ func _drill_harm(run: TestRun, def: Dictionary) -> void:
 	(run.drill["incidents"] as Array).append({"kind": "hurt", "a": who.id, "b": "", "beat": "end",
 		"words": str(words.get("hurt", "")).format({"a": HallTalk.short_name(who.name), "b": _condition_words(cond)})})
 	_write_event("hurt", 2, {who.id: "hurt"}, {"where": "drill", "condition": _condition_words(cond), "title": str(def["name"])})
-	_exam_to_infirmary(who)
+	_exam_to_infirmary(who, cond)
 
 
 ## The report on a drill, in words only, under its fixed headings (PTY-4):
@@ -10299,7 +10321,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, source)
 	_reveal(cond)
 	_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "magic", "condition": _condition_words(cond), "title": "the Magic Room"})
-	_exam_to_infirmary(adventurer)
+	_exam_to_infirmary(adventurer, cond)
 	return {"condition": _condition_words(cond), "died": false}
 
 

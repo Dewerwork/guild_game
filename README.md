@@ -1185,6 +1185,12 @@ the numbers in its section 15. The rest are this build's.
   20 copper, plus their share of each completed quest less what they send
   home. The desk pays for assessments you order and for treating anything a
   guild quest did; they pay for the rest, and may refuse for the cost.
+- An injury from an attribute test, a drill, a Magic Room reading or training
+  is theirs to pay for, even when the desk ordered it. Only quests, and exams
+  the desk paid for, bill the desk. This is a decision, not an oversight.
+- Anyone hurt in one of the guild's rooms (an exam, a test, a drill, a reading
+  or training) is carried to the infirmary and gets bed rest if a bed is free.
+  The bed is billed by that injury, not by any older one they carry.
 - A bed is paid for each night by whoever pays for the treatment. They go
   home when nothing being treated is left; temple healing cures the next
   morning, surgery after its bed days. With no bed free, bed rest happens at
