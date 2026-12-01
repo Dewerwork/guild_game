@@ -1,8 +1,9 @@
 extends "res://ui/desk/desk_paper.gd"
-## The chit that sends someone to a room (R3; WAT-2, R3-6; R4-1): it names
-## them, the room and the purpose, and the guild seal on it sends them. The
-## purpose is a day in the yard or the Magic Room, or an attribute test: the
-## formats that suit them, by attribute, each with its cost and time. Laid
+## The chit that sends someone to a room (R3; WAT-2, R3-6; R4-1; R5): it
+## names them, the room and the purpose, and the guild seal on it sends them.
+## The purpose is a day in the yard or the Magic Room; an attribute test, from
+## the formats that suit them, each with its cost and time; or training in the
+## yard with Jory Brask, with a focus and perhaps a sparring partner. Laid
 ## where the clerk is: on the desk, or in a room.
 
 signal send_requested(adventurer_id: String, room: String, purpose: String, arg: String)
@@ -20,6 +21,8 @@ var _picks: Dictionary = {}
 var _tests: Dictionary = {}
 var _test_rows: Dictionary = {}
 var _detail: Label
+var _focus_pick: OptionButton
+var _partner_pick: OptionButton
 var _seal: StampBox
 var _error: Label
 
@@ -29,8 +32,11 @@ func _init() -> void:
 	name = "SendChit"
 
 
-## tests: the formats that suit them (Simulation.tests_for).
-func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = []) -> void:
+## tests: the formats that suit them (Simulation.tests_for). training: the
+## foci they could train (Simulation.training_options); partners: others in
+## town, {id, name}, to spar with.
+func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], training: Array = [],
+		partners: Array = []) -> void:
 	clear_sheet()
 	adventurer_id = str(adventurer["id"])
 	_picks.clear()
@@ -57,6 +63,41 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = []) ->
 		row.add_child(pick)
 		_picks[room] = pick
 	body.add_child(row)
+	_focus_pick = null
+	_partner_pick = null
+	if not training.is_empty():
+		body.add_child(UiKit.label("Or training, with Jory Brask", UiKit.INK, UiKit.SMALL_SIZE))
+		var line := UiKit.hbox(6)
+		_focus_pick = OptionButton.new()
+		_focus_pick.name = "TrainFocus"
+		_focus_pick.add_item("Choose a focus")
+		_focus_pick.set_item_metadata(0, "")
+		var group := ""
+		for option: Dictionary in training:
+			if str(option["group"]) != group:
+				group = str(option["group"])
+				_focus_pick.add_separator(group)
+			_focus_pick.add_item(str(option["words"]))
+			_focus_pick.set_item_metadata(_focus_pick.item_count - 1, str(option["focus"]))
+		_focus_pick.item_selected.connect(func(index: int) -> void:
+			var focus := str(_focus_pick.get_item_metadata(index))
+			if not focus.is_empty():
+				_choose("train", focus))
+		line.add_child(_focus_pick)
+		_partner_pick = OptionButton.new()
+		_partner_pick.name = "SparPartner"
+		_partner_pick.add_item("No sparring partner")
+		_partner_pick.set_item_metadata(0, "")
+		for partner: Dictionary in partners:
+			if str(partner["id"]) == adventurer_id:
+				continue
+			_partner_pick.add_item("Spar with %s" % str(partner["name"]).get_slice(" ", 0))
+			_partner_pick.set_item_metadata(_partner_pick.item_count - 1, str(partner["id"]))
+		_partner_pick.item_selected.connect(func(_index: int) -> void:
+			if _purpose == "train":
+				_choose("train", _arg.get_slice("|", 0)))
+		line.add_child(_partner_pick)
+		body.add_child(line)
 	if not tests.is_empty():
 		body.add_child(UiKit.label("Or a test", UiKit.INK, UiKit.SMALL_SIZE))
 		var by_attribute := {}
@@ -86,7 +127,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = []) ->
 				_tests[id] = test
 			body.add_child(line)
 			_test_rows[attribute] = line
-	_detail = UiKit.wrapped("For the day, or a test. They may refuse.", UiKit.INK, UiKit.SMALL_SIZE)
+	_detail = UiKit.wrapped("For the day, training, or a test. They may refuse.", UiKit.INK, UiKit.SMALL_SIZE)
 	_detail.name = "ChitDetail"
 	body.add_child(_detail)
 	_error = UiKit.wrapped("", UiKit.INK_DANGER, UiKit.SMALL_SIZE)
@@ -121,13 +162,46 @@ func test_ids() -> Array:
 	return _tests.keys()
 
 
+## Chooses a training focus on the chit, and a sparring partner or nobody.
+func choose_training(focus: String, partner_id: String = "") -> void:
+	if _focus_pick == null:
+		return
+	if _partner_pick != null:
+		for i: int in range(_partner_pick.item_count):
+			if str(_partner_pick.get_item_metadata(i)) == partner_id:
+				_partner_pick.select(i)
+	for i: int in range(_focus_pick.item_count):
+		if str(_focus_pick.get_item_metadata(i)) == focus:
+			_focus_pick.select(i)
+			_choose("train", focus)
+
+
+## The foci the chit offers, for tests.
+func training_foci() -> Array:
+	var out := []
+	if _focus_pick != null:
+		for i: int in range(_focus_pick.item_count):
+			if not _focus_pick.is_item_separator(i) and not str(_focus_pick.get_item_metadata(i)).is_empty():
+				out.append(str(_focus_pick.get_item_metadata(i)))
+	return out
+
+
 func _choose(purpose: String, what: String) -> void:
 	var key := what if purpose == "room" else "test:%s" % what
 	for other: String in _picks:
 		if other != key:
 			(_picks[other] as Button).set_pressed_no_signal(false)
-	_purpose = "day" if purpose == "room" else "test"
-	if purpose == "room":
+	if purpose != "train" and _focus_pick != null:
+		_focus_pick.select(0)
+	_purpose = {"room": "day", "test": "test", "train": "train"}[purpose]
+	if purpose == "train":
+		var partner_id := str(_partner_pick.get_item_metadata(_partner_pick.selected)) if _partner_pick != null else ""
+		_room = "yard"
+		_arg = what if partner_id.is_empty() else "%s|%s" % [what, partner_id]
+		_detail.text = "Train at %s in the yard with Jory Brask%s, for a few weeks; the desk pays for him. They may refuse." % [
+			_focus_pick.get_item_text(_focus_pick.selected).to_lower(),
+			"" if partner_id.is_empty() else ", sparring with %s" % _partner_pick.get_item_text(_partner_pick.selected).trim_prefix("Spar with ")]
+	elif purpose == "room":
 		_room = what
 		_arg = ""
 		_detail.text = "For the day in %s. They may refuse." % ROOMS[what]

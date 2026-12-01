@@ -21,7 +21,8 @@ extends SceneTree
 ##        Nominate, the seat list, the tracking book with someone at the
 ##        quarry, the examiner's report, and F3 with the exams. Before the
 ##        exams, the attribute tests: the Send to chit with its tests, and a
-##        Lift in the yard part way and read.
+##        Lift in the yard part way and read; and training: the chit with a
+##        focus and a partner, and the yard with its log board.
 
 const MainScene := preload("res://ui/main.tscn")
 const StoreView := preload("res://ui/views/store_view.gd")
@@ -240,7 +241,9 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 	await _settle()
 	_save(out_dir.path_join("day_book.png"))
 	main.day_book.close()
-	var hall: Array = main.sim.view()["hall"]
+	# Someone drawn in the hall: since R3 others may be in a room.
+	var hall: Array = (main.sim.view()["hall"] as Array).filter(func(row: Dictionary) -> bool:
+		return main.hall.person_for(str(row["id"])) != null)
 	if not hall.is_empty():
 		var id := str(hall[0]["id"])
 		main._on_person_clicked("adventurer", id, main.hall.person_for(id).get_global_rect().get_center())
@@ -326,6 +329,7 @@ func _new_screens(main: Main, out_dir: String) -> void:
 	_save(out_dir.path_join("stock_ledger.png"))
 	main.armoury_dialog.close()
 	await _infirmary_screens(main, out_dir)
+	await _training_screens(main, out_dir)
 	await _test_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
@@ -507,6 +511,33 @@ func _test_screens(main: Main, out_dir: String) -> void:
 	await _settle()
 	_save(out_dir.path_join("attribute_test_result.png"))
 	main._close_exam()
+	await _settle()
+
+
+## Training (R5): the Send to chit with a focus and a sparring partner, and
+## the yard with its trainees and Jory's yard log on the wall.
+func _training_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.calendar.slots_left = maxi(sim.calendar.slots_left, 3)
+	var free: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+	if free.is_empty() or not bool(sim.tuning.value("training.enabled")):
+		return
+	var id := str(free[0]["id"])
+	var others: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return str(a["id"]) != id and not a["in_bed"])
+	var partner := str(others[0]["id"]) if not others.is_empty() else ""
+	main.refresh()
+	main.open_send_chit(id)
+	main.send_chit.choose_training("attribute:dexterity", partner)
+	await _settle()
+	_save(out_dir.path_join("send_chit_training.png"))
+	main.send_chit.close()
+	sim.send_to_room(id, "yard", "train", "attribute:dexterity" if partner.is_empty() else "attribute:dexterity|%s" % partner)
+	main.refresh()
+	await main.go_to_hallway(true)
+	await main.enter_room("training_yard")
+	await _settle()
+	_save(out_dir.path_join("yard_training.png"))
+	await main.view_manager.go("desk", "cut")
 	await _settle()
 
 

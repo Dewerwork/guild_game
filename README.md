@@ -41,9 +41,10 @@ paperwork on the desk below.
 | 22. The hallway, the stores and carrying (layout phase L6 of `docs/design/full-build-plan.md`) | **Done.** The left or right arrow turns to a hallway of doors with signs; the Armoury and the Cellar open, the other doors are shut and say why, and a number key goes back to a room once its door is opened. Both stores have furniture with slots, brass plates to label, outlines for things lent out, and bays when full. Goods bought land on the desk and kit brought back on the counter; the clerk carries them in two hands or the crate, and puts each where they like. A party sent out goes by the hallway for its kit. The bell rings for someone at the counter while the clerk is away. A base room view is ready for the rooms. The simulation gained a room on each item and `move_item` |
 | 23. Walking into the rooms (rooms phase R3 of `docs/design/full-build-plan.md`) | **Done.** Each morning everyone in town goes to the hall, the yard, the Magic Room or a bed, and the hall seats only those in it. Every door opens on its room: walking in looks in for free, and what is seen goes into each file. The Infirmary is a room with beds, bedside tags and Sister Thole's order book; limbs are fitted once on her table. Exams are played in their rooms, with the moves on the notepad and the margin on a slate; the E exam is in the Cellar. Anyone can be sent to the yard or the Magic Room for the day with a sealed chit, and may refuse in their own words. Talk happens where people stand, and Come to the desk brings them up. Rooms take a few bookings a day, and fixtures can be bought. The bed board, exam slips, Infirmary dialog and exam dialog are gone |
 | 24. Attribute tests, readings and reports (rooms phase R4 of `docs/design/full-build-plan.md`) | **Done.** Eighteen tests, two or three for each attribute, in the yard with Jory Brask, the Testing Room with Hugh Tallis, or the market. The Send to chit lists the ones that suit someone, with their costs and times; sealed, they go and the test opens in its room. Push climbs a ladder of steps, Hold tries a step again, Change tack moves to another test of the same attribute, Ask puts a question in the Oral, the Panel and the Angry Client, and Stop ends it; the proctor advises in bubbles. Pushing past someone's true score can hurt them but never kills. The reading is a word band, or a floor if stopped early, with a reason for anything that pulled it: the proctors' biases, nerves, a format's fit. Tests catch hidden conditions, dreads, a misfiled class and talents, and a report that finds a weakness files a warning that the inquiry record remembers if ignored. The report comes to the desk the next morning, the file has a Readings table, and the next talk offers to tell them straight, soften it or keep it on file |
+| 25. Training and growth (rooms phase R5 of `docs/design/full-build-plan.md`) | **Done.** Anyone with three days in the yard in a week trains once at the week's end: what they enjoy, or a focus the clerk sets on the Send to chit, with an optional sparring partner. Jory Brask teaches when someone pays him (the desk, for a focus you set; otherwise their own coin, if they will spend it). Attributes rise by chance from their growth, faster with Jory, up to 20; skills gain points toward their next rating, up to 3; training never gives experience. Six weeks retraining toward the class on file makes it their best class. Training worn out risks a strain. Sparring moves how two people feel about each other and can start a mentorship or a rivalry. Jory's yard log, a line per trainee, is chalked on a board in the yard and copied to each file |
 
-970 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phases R5 to R8 on the layout,
+987 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phases R6 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -483,6 +484,30 @@ book entry it is still there next time. Buttons are free, in black ink.
      times in two weeks is taken as care by the disciplined and as distrust
      by the ambitious and wayward.
 
+14. The Training Yard is where people get better. Anyone who spends three
+   days there in a week trains once at the week's end, at what they enjoy,
+   usually their best attribute. **Send to...** also offers training with
+   Jory Brask: choose a focus (an attribute, a field skill, a quest skill, or
+   the class on file, for someone misfiled) and, if you like, a sparring
+   partner. The seal sends them, if they will go, and for two weeks they
+   spend enough days in the yard to train.
+   - Jory costs 10 copper a week: the desk pays for a focus you set; anyone
+     training on their own pays from their own coin if they are ambitious
+     enough, or trains alone. He teaches fighters better than casters.
+   - An attribute rises a point, now and then, by how much it can grow (up to
+     20); a skill gains a little each week toward its next rating (up to 3).
+     Training never makes anyone a higher rank. Six weeks training toward the
+     class on file makes someone misfiled into what the file says.
+   - Every day in the yard tires them a little, and training worn out can
+     strain something, which Jory sends to Sister Thole.
+   - Two people sparring week after week come to like each other more, or
+     less if they are ill-suited, and respect each other more; an older hand
+     with patience may become the other's mentor, and two ambitious people
+     close in rank may become rivals.
+   - At each week's end Jory chalks his yard log on the board on the yard's
+     wall, a line per trainee in his own words, and copies each line to their
+     file.
+
 With a file open, the F3 overlay starts with that person: their trust,
 liking, patience and where their morale settles, each memory as it sits
 today, and, for the last lines they said, every line that could have been
@@ -634,11 +659,12 @@ script again. No code needs changing.
 | `duration` | Fewest work days, and the extra day for coming back hurt |
 | `injury` | Days in town to heal from the general Hurt and Badly hurt |
 | `conditions` | Whether fates give named conditions (`named`) and whether people hide them (`hiding`, `hide_at`, `hide_pain_weight`), the chances of a loss, grave-cold and a hurt of the mind, and of dying of a grave condition left untreated |
-| `fatigue` | How much a day away tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
+| `fatigue` | How much a day away (and, from R5, a day in the yard) tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
 | `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
 | `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
 | `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
+| `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
@@ -724,6 +750,7 @@ The other data files hold content:
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
+| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
@@ -1650,6 +1677,65 @@ G6):
   they sit 11, 6 and 15 tests, 3 hurt in them in all, and complete 53, 26
   and 41 quests (36, 42 and 36 before) with 14, 17 and 15 deaths (17, 14
   and 17 before).
+
+**Training and growth (rooms phase R5)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- Retraining makes the class on file their best class after six weeks of a
+  class focus (R5-1).
+- Training moves attributes and skills, never experience, so it never lifts
+  a true rank (R5-2).
+
+Where the plan was silent, or the code had it otherwise (the code wins,
+G6):
+
+- The focus is the `send_to_room` argument: `attribute:dexterity`,
+  `field:athletics`, `skill:beasts` (a quest skill) or `class:<the class on
+  file>`, with `|` and a partner's id to spar. A class focus must be the
+  class on file. The partner is asked too, and may refuse; the trainee goes
+  anyway.
+- A focus holds for `training.focus_weeks` weeks from the week it is set,
+  and sends them to the yard each morning until they have
+  `training.days_for_week` days there that week. Sending someone to train
+  does not make them busy: they can still be offered a job.
+- A yard day counts whenever someone ends the day in the yard, sent or by
+  their own choice, and adds `fatigue.per_training_day`. Both happen only
+  with training on.
+- Left alone, someone trains their best attribute short of 20, or, now and
+  then (`training.enjoy_skill_percent`), their best field skill short of 3.
+- With Jory, an attribute's chance is its growth times
+  `training.attribute_factor_instructed` (0.5) for anyone; his skill with
+  them (3 for fighters by the class on file, 1 for anyone else) adds to the
+  points a skill gains each week, on top of `training.skill_points_per_week`
+  (2). Ten points make a rating. Field skills gained by training count
+  wherever field skills do.
+- Someone training on their own pays Jory from their own coin when they
+  have it and Ambition `training.pay_ambition_at` or more; the desk pays only
+  for a focus the clerk set, and if it cannot, they work alone.
+- Worn out (fatigue band 2 or more) at the week's end, a trainee strains
+  something on `training.strain_percent`: bruised ribs, a sprained ankle or
+  a twisted knee, seen by all, written as `hurt` with `where: "training"`,
+  and taken to the Infirmary. No gain that week.
+- Sparring: each week both trained, each moves the other's liking by
+  `training.spar_liking`, up when their compatibility is
+  `training.spar_compatible_at` or more and down when it is not, and respect
+  up by `training.spar_respect`. Weeks sparring count as time together for
+  a mentorship, alongside quests, so the existing mentor and rival tests
+  apply.
+- `trained_week` is written for each trainee each week, with the partner as
+  `sparred`, the instructor and the result in facts, and Jory's line as the
+  file's words. The yard board shows the latest week's lines.
+- `training.enabled` is on in `data/tuning.json` and off in the tests'
+  fixture.
+- The random player sends someone to train every fourth day, at a focus
+  that suits them and now and then with a partner, and leaves anyone
+  training out of parties. Six-month campaigns for seeds 42, 7 and 1234
+  differ from before throughout: they log 18, 26 and 26 trainee-weeks with
+  1, 3 and 2 gains, one strain and three sparring pairs, and complete 25, 49
+  and 25 quests (53, 26 and 41 before) with 12, 14 and 19 deaths (14, 17 and
+  15 before).
 
 **The hall**
 

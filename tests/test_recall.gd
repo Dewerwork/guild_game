@@ -69,7 +69,9 @@ func test_the_clerks_knowledge_holds_only_events_the_clerk_was_told_of() -> void
 	var sim := Simulation.new(H.content_data(), 4)
 	RandomPlayer.new(4).play_campaign(sim)
 	for entry: Dictionary in sim.knowledge.entries:
-		if entry["how"] == "heard":
+		# What was heard or overheard links an event written before the clerk
+		# listened; events never change, so the knowledge is the entry itself.
+		if entry["how"] == "heard" or entry["how"] == "overheard":
 			continue
 		for event_id: Variant in entry["events"]:
 			assert_true(sim.events.find(int(event_id))["clerk_knows"], "entry %s" % entry)
