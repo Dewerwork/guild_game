@@ -42,6 +42,14 @@ func play_day(sim: Simulation) -> void:
 		elif roll < 0.9 and _slots(sim) > 0:
 			_interview(sim, str(client["id"]))
 
+	# Once a week the last slip comes down and goes straight back up, last on
+	# the board as before, so the board's order never changes (L4). No roll.
+	var board: Array = sim.view()["board"]
+	if not board.is_empty() and int(sim.view()["day_of_month"]) % 7 == 0:
+		var last := str(board[board.size() - 1]["id"])
+		if sim.take_down(last)["ok"]:
+			sim.pin_quest(last)
+
 	for applicant: Dictionary in sim.view()["applicants"]:
 		var roll := rng.randf()
 		if roll < 0.1:
@@ -254,7 +262,9 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 	if _open(sim, key) and int(sim.conversation_view(key)["form"]["agreed_reward"]) == 0:
 		sim.choose(key, "accept_fee")
 	if _open(sim, key) and _slots(sim) > 0:
-		sim.post_quest(quest_id)
+		# Posted, the slip goes straight up on the board (SIM-6).
+		if sim.post_quest(quest_id)["ok"]:
+			sim.pin_quest(quest_id)
 
 
 ## After a debrief: asks a handful of questions, then buys the haul outright,

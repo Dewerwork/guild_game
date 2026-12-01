@@ -13,7 +13,7 @@ func _refusing(sheet: Dictionary, quest_fields: Dictionary = {}) -> Simulation:
 
 func test_someone_in_low_spirits_refuses_any_job_for_free() -> void:
 	var sim := _refusing({"morale": 15, "voice": {"wont_go": ["Not today."]}})
-	H.post(sim, "q1", "D")
+	H.post_and_pin(sim, "q1", "D")
 	var slots := sim.calendar.slots_left
 	var result := sim.dispatch("q1", ["a1"])
 	assert_false(result["ok"])

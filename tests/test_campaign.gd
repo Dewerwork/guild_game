@@ -80,7 +80,7 @@ func test_a_quest_can_come_in_again_the_next_month_under_a_new_id() -> void:
 
 func test_a_quest_still_in_play_is_not_dealt_again() -> void:
 	var sim := _campaign(2, [H.quest("q1", {"deadline_days": null})], [], {"intake.min_slips_per_day": 1, "intake.max_slips_per_day": 1})
-	H.post(sim, "q1", "D")
+	H.post_and_pin(sim, "q1", "D")
 	H.end_days(sim, 28)
 	assert_eq(sim.calendar.month(), 2)
 	assert_false(sim.quests.has("q1-m2"), "still on the board, so it does not come in twice")

@@ -20,7 +20,7 @@ func test_posting_costs_a_slot_and_rejecting_is_free() -> void:
 	var sim := Simulation.new(data, 1)
 	assert_true(H.post(sim, "q1", "E")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
-	assert_eq(sim.view()["board"][0]["rating"], "E", "the board shows the player's own rating")
+	assert_eq(sim.view()["desk_slips"][0]["rating"], "E", "the slip shows the player's own rating")
 	assert_true(sim.reject_quest("q2")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
 	assert_eq((sim.quests["q2"] as Quest).status, Quest.Status.REJECTED)

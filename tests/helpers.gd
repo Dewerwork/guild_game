@@ -174,6 +174,15 @@ static func post(sim: Simulation, quest_id: String, rating: String, party_size: 
 	return sim.post_quest(quest_id)
 
 
+## Posts a quest and pins its slip to the board, where adventurers can ask
+## for it (L4).
+static func post_and_pin(sim: Simulation, quest_id: String, rating: String, party_size: int = 1) -> Dictionary:
+	var result := post(sim, quest_id, rating, party_size)
+	if result["ok"]:
+		sim.pin_quest(quest_id)
+	return result
+
+
 ## Posts q1, forces the margin, and dispatches the party. Returns the party id.
 static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int, kit_uids: Array = []) -> int:
 	post(sim, "q1", "D")

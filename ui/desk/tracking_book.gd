@@ -133,6 +133,12 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 		note = "Someone has gone after them." if news.is_empty() else "%s Someone has gone after them." % news
 	if not note.is_empty():
 		lines.add_child(UiKit.wrapped(note, UiKit.INK_WARN, 13))
+	if str(party.get("kind", "quest")) == "quest":
+		# The quest's slip, clipped to the entry once it is dispatched (L4).
+		var clip := UiKit.label("Slip clipped: %s" % party["quest_title"], UiKit.INK_FAINT, 12)
+		clip.name = "Clip_%d" % party_id
+		clip.tooltip_text = "The quest's slip, clipped here while the party is away."
+		lines.add_child(clip)
 	if str(party.get("kind", "quest")) == "quest" and not searching and not campaign_over:
 		top.add_child(UiKit.spacer())
 		var after := UiKit.button("Send after them", "Search_%d" % party_id)

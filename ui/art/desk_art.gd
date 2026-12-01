@@ -317,3 +317,19 @@ static func stamp_rack(w: int) -> Texture2D:
 		Pixel.frame(img, 0, 1, w - 1, 4, P.WOOD_0)
 		return img)
 
+
+## The spike filed debriefs' slips go on: a nail in a round wooden foot.
+static func spike(slips: int) -> Texture2D:
+	return _kept("spike_%d" % mini(slips, 6), func() -> Image:
+		var img := Pixel.blank(14, 30)
+		_shadow(img, 1, 24, 12, 5)
+		Pixel.ellipse(img, 7.0, 26.0, 6.5, 3.0, P.WOOD_4)
+		Pixel.hline(img, 2, 25, 10, P.WOOD_5)
+		Pixel.vline(img, 7, 2, 23, P.IRON_2)
+		Pixel.px(img, 7, 1, P.IRON_1)
+		for i: int in range(mini(slips, 6)):
+			var y := 21 - i * 3
+			Pixel.rect(img, 2 + (i % 2), y, 10, 2, PAPER)
+			Pixel.hline(img, 2 + (i % 2), y + 1, 10, PAPER_SHADE)
+		return img)
+

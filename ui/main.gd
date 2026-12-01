@@ -18,7 +18,8 @@ extends Control
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
-const BoardPanel := preload("res://ui/board_panel.gd")
+const BoardView := preload("res://ui/views/board_view.gd")
+const Hands := preload("res://ui/hands.gd")
 const ViewManager := preload("res://ui/views/view_manager.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const ShelfView := preload("res://ui/views/shelf_view.gd")
@@ -68,7 +69,10 @@ var desk_view: DeskView
 ## The shelf of files under the desk.
 var shelf_view: ShelfView
 var hall: HallScene
-var board: BoardPanel
+## The quest board close up (L4).
+var board_view: BoardView
+## The clerk's two hands, which carry slips (L4).
+var hands: Hands
 var tracking_book: TrackingBook
 var day_book: DayBook
 ## The tags beside a clicked person.
@@ -125,6 +129,15 @@ var _overheard_key: String = ""
 var _shelf_sections: Dictionary = {}
 ## Changes to the shelf not yet shown: {"id", "from", "to"}.
 var _shelf_changes: Array[Dictionary] = []
+## Every slip's row as last seen on the board or the desk: a lapsed or
+## spiked slip still shows what it said (L4). Shared with the board view.
+var _slip_rows: Dictionary = {}
+## Quest id -> the adventurer who has taken its slip from the board to ask
+## for it (BRD-12).
+var _taken_by: Dictionary = {}
+## Party id -> its quest, noted when its debrief sheet is laid out, so the
+## slip can go on the spike when it is filed.
+var _debrief_quest: Dictionary = {}
 ## Moves skipped (SCR-7): walks to the counter are a step, and overheard
 ## talk shows at once. From the views/skip_moves setting; tests set it.
 var skip_moves: bool = false:
@@ -159,6 +172,11 @@ func use_simulation(new_sim: Simulation) -> void:
 	_kept_papers.clear()
 	_shelf_sections = {}
 	_shelf_changes.clear()
+	_slip_rows.clear()
+	_taken_by.clear()
+	layout.slips.clear()
+	if hands != null:
+		hands.keep_only([])
 	refresh()
 
 
@@ -229,11 +247,20 @@ func _build() -> void:
 	shelf_view.layout = layout
 	shelf_view.folder_pulled.connect(_on_folder_pulled)
 	shelf_view.drawer_stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
+	board_view = BoardView.new()
+	board_view.layout = layout
+	board_view.slip_rows = _slip_rows
+	board_view.pin_requested.connect(_on_pin_requested)
+	board_view.slip_clicked.connect(_on_board_slip_clicked)
+	board_view.changed.connect(func() -> void: desk_view.board.show_board(layout, int(sim.view()["board"].size())))
+	view_manager.register("board", board_view)
 	view_manager.register("shelf", shelf_view)
 	view_manager.go("desk")
 	hall = desk_view.hall
-	board = desk_view.board
 	hall.person_clicked.connect(_on_person_clicked)
+	desk_view.board_pressed.connect(go_to_board)
+	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
+	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
 	hall.talker_arrived.connect(_on_talker_arrived)
 	skip_moves = skip_moves or bool(settings.get_value("views/skip_moves", false))
@@ -244,7 +271,6 @@ func _build() -> void:
 	bubbles.recall_requested.connect(func(line_index: int) -> void:
 		_on_recall(_overheard_key if not _overheard_key.is_empty() else str(_counter.get("key", "")), line_index))
 	desk_view.add_child(bubbles)
-	board.dispatch_requested.connect(_on_dispatch_requested)
 	desk_view.end_day_pressed.connect(_on_end_day)
 	desk_view.tray_pressed.connect(_on_tray)
 	desk_view.month_summary_pressed.connect(_on_month_summary)
@@ -361,6 +387,9 @@ func _build() -> void:
 	stamp_rack = StampRack.new()
 	stamp_rack.stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
 	add_child(stamp_rack)
+	hands = Hands.new()
+	hands.changed.connect(func() -> void: _show_slips(sim.view()))
+	add_child(hands)
 	stamp_hand = StampHand.new()
 	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not sim.campaign_over
 	stamp_hand.cover = top_dialog
@@ -381,7 +410,9 @@ func _build() -> void:
 func refresh() -> void:
 	var view := sim.view()
 	desk_view.tray_papers = _notices.size() + _kept_papers.size()
+	_keep_slips_in_step(view)
 	view_manager.show_view(view)
+	_show_slips(view)
 	stamp_rack.show_slots(int(view["slots_left"]) if not view["campaign_over"] else 0)
 	if tracking_book.visible:
 		tracking_book.show_view(view)
@@ -505,6 +536,7 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = [
 func open_blank_debrief(party_id: int) -> void:
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if int(party["id"]) == party_id:
+			_debrief_quest[party_id] = str(party.get("quest_id", ""))
 			debrief_dialog.open_blank(party, sim.campaign_over)
 			return
 
@@ -852,6 +884,15 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 			_on_trade(id)
 		"send_away":
 			_on_send_trader_away(id)
+		"pick_up":
+			take_slip(id)
+		"dispatch_slip":
+			_open_dispatch(id, [])
+		"take_down":
+			take_down_slip(id)
+		"bin":
+			layout.slip(id)["state"] = "binned"
+			refresh()
 		_:
 			push_warning("No handler for the %s tag on %s %s." % [option_id, kind, id])
 
@@ -937,7 +978,8 @@ func _on_dispatch_requested(quest_id: String) -> void:
 
 func _open_dispatch(quest_id: String, preselect: Array) -> void:
 	var view := sim.view()
-	for slip: Dictionary in view["board"]:
+	# From the board or from the slip tray (L4-1).
+	for slip: Dictionary in view["board"] + view["desk_slips"]:
 		if slip["id"] == quest_id:
 			dispatch_dialog.open_for(slip, view, preselect)
 			return
@@ -1002,9 +1044,12 @@ func _on_file_debrief(party_id: int) -> void:
 	var talk := sim.conversation_view(Simulation.debrief_key(party_id))
 	if not talk.is_empty() and not talk["ended"]:
 		_report(sim.end_debrief(party_id))
-	# The party go to the tables.
+	# The party go to the tables, and the slip goes on the spike (L4).
 	_end_counter()
 	debrief_dialog.close()
+	var quest_id := str(_debrief_quest.get(party_id, ""))
+	if not quest_id.is_empty() and layout.slips.has(quest_id):
+		layout.slip(quest_id)["state"] = "spiked"
 	refresh()
 
 
@@ -1216,6 +1261,11 @@ func _show_next_notice() -> void:
 		refresh_tray()
 		return
 	var notice: Dictionary = _notices.pop_front()
+	_pin_notice(notice)
+	if str(notice["type"]) == "week_summary":
+		# The week's summary clears the spike (L4).
+		for id: String in layout.slips_in("spiked"):
+			layout.slips.erase(id)
 	if notice["type"] == "month_summary" or notice["type"] == "campaign_summary":
 		_month_summary = notice
 	if str(notice["type"]).ends_with("_summary"):
@@ -1246,6 +1296,139 @@ func _on_tray() -> void:
 
 func _on_tracking_book() -> void:
 	tracking_book.open_book(sim.view())
+
+
+# --- The board and the slips (L4) ----------------------------------------------------
+
+
+## Goes up to the quest board from the desk.
+func go_to_board() -> void:
+	if view_manager.is_moving() or view_manager.current() == "board":
+		return
+	board_view.show_view(sim.view())
+	await view_manager.go("board", "push_in")
+
+
+## A click on the cork: the slip in hand is pinned there (BRD-4). `at` is in
+## the cork's own pixels.
+func _on_pin_requested(at: Vector2) -> void:
+	var item := hands.next_item()
+	if item.is_empty() or str(item.get("kind", "")) != "slip":
+		return
+	var id := str(item["id"])
+	var result := sim.pin_quest(id)
+	if not result["ok"]:
+		_report(result)
+		return
+	layout.pin_slip(id, at)
+	hands.release(id)
+	refresh()
+	board_view.show_view(sim.view())
+
+
+## Takes a slip from the tray into a free hand.
+func take_slip(quest_id: String) -> void:
+	var row: Dictionary = _slip_rows.get(quest_id, {})
+	if not hands.hold({"kind": "slip", "id": quest_id, "title": str(row.get("title", quest_id))}):
+		desk_view.show_message("Both hands are full.")
+
+
+## Takes a slip down from the board into a hand (BRD-10).
+func take_down_slip(quest_id: String) -> void:
+	if hands.is_full():
+		desk_view.show_message("Both hands are full.")
+		return
+	var result := sim.take_down(quest_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	layout.slip(quest_id)["state"] = "desk"
+	take_slip(quest_id)
+	refresh()
+	if view_manager.current() == "board":
+		board_view.show_view(sim.view())
+
+
+## A click on the slip tray with a slip in hand lays it down there.
+func _on_slip_tray_pressed() -> void:
+	var item := hands.next_item()
+	if not item.is_empty():
+		hands.release(str(item["id"]))
+
+
+## The tags for a slip: in the tray, on the board, or lapsed.
+func open_slip_tags(quest_id: String, around: Rect2) -> void:
+	var state := str(layout.slip(quest_id)["state"])
+	var kind := "lapsed_slip" if state == "lapsed" else "board_slip" if state == "live" else "desk_slip"
+	option_tags.open_for(kind, quest_id, OptionTags.options_for(kind, quest_id, sim.view()), around)
+
+
+func _on_board_slip_clicked(id: String, around: Rect2) -> void:
+	if id.begins_with("notice:"):
+		return
+	open_slip_tags(id, around)
+
+
+## Keeps the layout's slips in step with the simulation: posted slips lie in
+## the tray, pinned ones are live, one taken by someone asking for it is
+## off the board with its place kept, a dispatched one is clipped in the
+## tracking book, and one gone from the board otherwise has lapsed (BRD-11).
+func _keep_slips_in_step(view: Dictionary) -> void:
+	var on_board := {}
+	var on_desk := {}
+	for row: Dictionary in view["board"]:
+		on_board[str(row["id"])] = true
+		_slip_rows[str(row["id"])] = row
+	for row: Dictionary in view["desk_slips"]:
+		on_desk[str(row["id"])] = true
+		_slip_rows[str(row["id"])] = row
+	var away := {}
+	for party: Dictionary in view["tracking"]:
+		away[str(party.get("quest_id", ""))] = true
+	# Someone asking for a quest on the board has walked over and taken its
+	# slip (BRD-12); when they no longer ask, they pin it back where it was.
+	var asked := {}
+	for request: Dictionary in view["requests"]:
+		var quest_id := str(request.get("quest_id", ""))
+		if quest_id.is_empty() or not on_board.has(quest_id):
+			continue
+		asked[quest_id] = str(request["id"])
+		if not _taken_by.has(quest_id):
+			_taken_by[quest_id] = str(request["id"])
+			hall.visit_board(str(request["id"]))
+	for quest_id: String in _taken_by.keys():
+		if not asked.has(quest_id):
+			if on_board.has(quest_id):
+				hall.visit_board(str(_taken_by[quest_id]))
+			_taken_by.erase(quest_id)
+	for id: String in on_desk:
+		layout.slip(id)["state"] = "desk"
+	for id: String in on_board:
+		layout.slip(id)["state"] = "taken" if asked.has(id) else "live"
+	for id: String in layout.slips.keys():
+		if id.begins_with("notice:") or on_board.has(id) or on_desk.has(id):
+			continue
+		var state := str(layout.slips[id]["state"])
+		if away.has(id):
+			layout.slips[id]["state"] = "clipped"
+		elif state in ["live", "taken"]:
+			layout.slips[id]["state"] = "lapsed"
+		elif state == "desk":
+			layout.slips.erase(id)
+	hands.keep_only(on_desk.keys())
+
+
+## The slips on the desk and the small board, as they now stand.
+func _show_slips(view: Dictionary) -> void:
+	var held := hands.held_ids()
+	desk_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
+		return not held.has(str(row["id"]))))
+	var spiked: Array = layout.slips_in("spiked").map(func(id: String) -> String:
+		return str((_slip_rows.get(id, {}) as Dictionary).get("title", id)))
+	desk_view.show_spike(spiked)
+	desk_view.board.show_board(layout, (view["board"] as Array).size())
+	if view_manager.current() == "board":
+		board_view.show_view(view)
 
 
 # --- The shelf ---------------------------------------------------------------------
@@ -1546,6 +1729,19 @@ func _arrange_papers() -> void:
 	var half := (area.size.x - 8.0) / open.size()
 	for i: int in range(open.size()):
 		(open[i] as DeskPaper).set_place(Rect2(area.position.x + i * (half + 8.0), top, half, height))
+
+
+## The examiner's visit and her seat list are also pinned in the board's
+## notices corner (BRD-13), while their notices still open as before.
+func _pin_notice(notice: Dictionary) -> void:
+	match str(notice["type"]):
+		"examiner_visit":
+			board_view.add_notice("examiner_visit", "The visiting examiner",
+				"%s comes on day %d. Nominations close the day before." % [notice.get("name", "The examiner"),
+					int(notice.get("start_day", 0))])
+		"seat_list":
+			board_view.add_notice("seat_list", "The examiner's seat list",
+				"Seats from day %d. See the notice for who sits when." % int(notice.get("start_day", 0)))
 
 
 ## Keeps a mark pressed on a lasting paper (a file, a tracking book entry) in

@@ -39,7 +39,9 @@ func _init() -> void:
 
 ## The options for a clicked person, from the public view only. kind is
 ## "adventurer" (in the hall, or at the counter asking for work or a word),
-## "party" (a returned party's bubble), "client", "applicant" or "trader".
+## "party" (a returned party's bubble), "client", "applicant" or "trader";
+## or a slip: "desk_slip" (in the slip tray), "board_slip" (pinned) or
+## "lapsed_slip" (grey on the board).
 ## Each is {"id", "label", "stamps", "enabled", "why", "node"}.
 static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -67,6 +69,17 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 		"trader":
 			out.append(_option("trade", "Trade", "Trade_%s" % id))
 			out.append(_option("send_away", "Send away", "SendAway_%s" % id))
+		"desk_slip":
+			# A posted slip in the slip tray (L4).
+			out.append(_option("pick_up", "Take in hand", "PickUp_%s" % id))
+			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"board_slip":
+			# A slip pinned on the board (BRD-10).
+			out.append(_option("take_down", "Take down", "TakeDown_%s" % id))
+			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"lapsed_slip":
+			# A lapsed slip, grey on the board (BRD-11).
+			out.append(_option("bin", "Into the basket", "Bin_%s" % id))
 	var over: bool = view["campaign_over"]
 	var slots := int(view["slots_left"])
 	for option: Dictionary in out:

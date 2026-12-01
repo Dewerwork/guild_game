@@ -435,6 +435,7 @@ func _post(sim: Simulation, quest_id: String) -> void:
 	sim.choose(key, "talk_fee")
 	sim.choose(key, "accept_fee")
 	sim.post_quest(quest_id)
+	sim.pin_quest(quest_id)
 
 
 func _settle() -> void:

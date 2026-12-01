@@ -55,6 +55,8 @@ const TABLE_SPOTS := [[0, 9, 3], [5, 10, 1], [11, 6, 2], [7, 4, 8]]
 ## Where people stand when they sit at no table: by the walls.
 const WALL_SPOTS := [Vector2(176, 82), Vector2(386, 84), Vector2(174, 96), Vector2(388, 97)]
 const DOOR := Vector2(397, 62)
+## In front of the quest board, where someone stands to take a slip down.
+const BOARD_SPOT := Vector2(172, 94)
 ## Feet of someone at the counter, up close: hidden below the waist.
 const COUNTER_FEET_Y := 117.0
 const COUNTER_LEFT := 560.0
@@ -112,6 +114,9 @@ var _last_view: Dictionary = {}
 var _full_names: Dictionary = {}
 ## Walks to and from the talking spot become a step when set (moves skipped).
 var skip_moves: bool = false
+## People who go by the quest board on their next walk: to take a slip down,
+## or to pin one back (BRD-12).
+var _via_board: Dictionary = {}
 
 
 func _init() -> void:
@@ -538,6 +543,16 @@ func set_talking(kind: String, id: String, members: Array = []) -> void:
 	_replace()
 
 
+## Sends someone by the quest board on their next walk: to take down the slip
+## they want, or to pin it back (BRD-12).
+func visit_board(adventurer_id: String) -> void:
+	_via_board[adventurer_id] = true
+
+
+func is_visiting_board(adventurer_id: String) -> bool:
+	return _via_board.has(adventurer_id)
+
+
 ## Sends whoever is at the talking spot back to where they were.
 func end_talking() -> void:
 	if _talking.is_empty():
@@ -657,6 +672,14 @@ func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Contr
 func _walk(person: Person, target: Vector2, target_scale: float, layer: Control) -> void:
 	if person.get_parent() != _front:
 		person.reparent(_front)
+	if _via_board.has(person.person_id):
+		# By way of the quest board: there first, then on to where they go.
+		_via_board.erase(person.person_id)
+		var first := person.walk_to(BOARD_SPOT * S, Person.FAR)
+		first.tween_callback(func() -> void:
+			if is_instance_valid(person) and person.is_inside_tree():
+				_walk(person, target, target_scale, layer))
+		return
 	var walk := person.walk_to(target, target_scale)
 	walk.tween_callback(func() -> void: _settle(person, layer))
 

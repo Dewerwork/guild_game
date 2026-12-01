@@ -152,7 +152,7 @@ func test_kit_ticked_on_the_dispatch_form_goes_with_the_party() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Fighter", "D")]))
 	H.post(main.sim, "q1", "D")
 	main.refresh()
-	_press("Dispatch_q1")
+	main._on_dispatch_requested("q1")
 	var form := main.dispatch_dialog
 	var shield := H.stored_uid(main.sim, "guild_shield")
 	var draughts: Array[int] = []

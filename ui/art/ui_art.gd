@@ -164,6 +164,21 @@ static func pin() -> Texture2D:
 		return Pixel.scaled(img))
 
 
+## A drawing pin in one of the tin's five colours (BRD-8).
+static func pin_coloured(colour: int) -> Texture2D:
+	var heads := [[P.RED_1, P.RED_2, P.RED_0], [Color("2f5d8a"), Color("5a8bbd"), Color("1d3a57")],
+		[Color("3f7a3a"), Color("6aa860"), Color("244a22")], [P.BRASS_1, P.BRASS_2, P.BRASS_0],
+		[Color("e8e2d4"), Color("ffffff"), Color("a8a090")]]
+	var head: Array = heads[clampi(colour, 0, heads.size() - 1)]
+	return _kept("pin_%d" % colour, func() -> Image:
+		var img := Pixel.blank(5, 5)
+		Pixel.ellipse(img, 2.5, 2.0, 2.5, 2.0, head[0])
+		Pixel.px(img, 1, 1, head[1])
+		Pixel.px(img, 2, 4, P.STEEL_0)
+		Pixel.px(img, 3, 3, head[2])
+		return Pixel.scaled(img))
+
+
 ## A tick box drawn in ink, empty or crossed.
 static func tick_box(ticked: bool, faded: bool = false) -> Texture2D:
 	return _kept("tick_%s_%s" % [ticked, faded], func() -> Image:

@@ -58,6 +58,17 @@ func _tag(person: String, tag: String) -> void:
 	_press(tag, main.option_tags)
 
 
+## Takes a posted slip from the tray into a hand and pins it to the board (L4).
+func _pin(quest_id: String) -> void:
+	_press("DeskSlip_%s" % quest_id, main.desk_view)
+	_press("PickUp_%s" % quest_id, main.option_tags)
+	assert_true(main.hands.holding(quest_id), "the slip is in hand")
+	_press("QuestBoard", main.desk_view)
+	main._on_pin_requested(Vector2(300, 200))
+	assert_true(main.sim.board.has(quest_id), "pinned to the board")
+	main.view_manager.back()
+
+
 ## Closes every notice that is showing. Returns the notice headings seen.
 func _dismiss_notices() -> Array[String]:
 	var seen: Array[String] = []
@@ -171,6 +182,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("PostForm", dialog)
 			assert_false(dialog.visible, "the dialog closes once posted")
 			counts["posts"] += 1
+			# The slip lies in the tray; take it in hand and pin it to the board (L4).
+			_pin(quest_id)
 
 		# See each applicant, file them as they claim, and sign them. Or turn them away.
 		for applicant: Dictionary in main.sim.view()["applicants"]:
@@ -206,9 +219,11 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 
 		# Send a party out on each posted quest while anyone is free.
 		for slip: Dictionary in main.sim.view()["board"]:
-			if not _enabled(_find("Dispatch_%s" % slip["id"])) or main.sim.calendar.slots_left <= 0:
+			if main.sim.calendar.slots_left <= 0:
 				break
-			_press("Dispatch_%s" % slip["id"])
+			# Click the slip on the board, and choose Dispatch.
+			main.open_slip_tags(str(slip["id"]), Rect2(400, 300, 20, 20))
+			_press("Dispatch_%s" % slip["id"], main.option_tags)
 			assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
 			# Anyone Sister Thole has not cleared would need signing fit first; leave them.
 			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false).filter(
@@ -394,13 +409,13 @@ func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 	if posted != null:
 		assert_true(main.interview_dialog.form_panel.get_global_rect().has_point(posted.get_global_rect().get_center()),
 			"the mark lands on the posting form")
-	assert_eq(main.sim.view()["board"].size(), 1, "the post itself has happened")
+	assert_eq(main.sim.view()["desk_slips"].size(), 1, "the post itself has happened: the slip is in the tray")
 	assert_true(main.interview_dialog.visible, "the dialog stays open while the stamp shows")
 	await wait_seconds(0.4)
 	assert_null(main.effects.find_child("StampMark", true, false), "the mark lifts")
 	assert_false(main.interview_dialog.visible, "then it closes")
 
-	_press("Dispatch_%s" % slip_id)
+	main._on_dispatch_requested(slip_id)
 	(main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)[0] as CheckBox).button_pressed = true
 	_press("Stamp", main.dispatch_dialog)
 	await wait_process_frames(6)
@@ -426,7 +441,7 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 		var post: Variant = _find("PostForm", main.interview_dialog)
 		assert_eq(main.press_stamp("seal", post), "dry", "the seal on a ready form leaves only a faint ring")
 		assert_true(main.stamp_rack.is_dry(), "the ink pad is dry")
-		assert_false(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == client["id"]), "nothing posted")
+		assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == client["id"]), "nothing posted")
 		_press("StepAway", main.interview_dialog)
 	_press("Infirmary")
 	assert_eq(main.press_stamp("seal", _find("Assess", main.infirmary_dialog)), "dry", "Assess")
@@ -518,6 +533,7 @@ func _post_first_client() -> String:
 	if not _fill_form(quest_id, 1):
 		return ""
 	_press("PostForm", main.interview_dialog)
+	_pin(quest_id)
 	return quest_id
 
 

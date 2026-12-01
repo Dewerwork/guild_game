@@ -89,7 +89,7 @@ func test_a_rank_stamp_anywhere_on_the_posting_form_rates_it_and_the_seal_posts_
 	_pick("seal")
 	assert_eq(await _press_on(_box("PostForm", main.interview_dialog)), "done")
 	assert_eq(main.sim.calendar.slots_left, slots - 1, "posting is stamped")
-	assert_true(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "posted")
+	assert_true(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "posted")
 
 
 func test_a_wrong_stamp_or_a_press_off_the_paper_does_nothing() -> void:
@@ -198,7 +198,7 @@ func test_with_no_slot_left_the_pad_is_dry_and_the_seal_leaves_a_faint_ring() ->
 	_pick("seal")
 	assert_eq(await _press_on(_box("PostForm", main.interview_dialog)), "dry")
 	assert_not_null(main.stamp_hand.find_child("DryRing", true, false), "a faint ring")
-	assert_false(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "nothing posted")
+	assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "nothing posted")
 	assert_string_contains((main.desk_view.find_child("MessageText", true, false) as Label).text, "dry",
 		"the message slip says why")
 	main.stamp_hand.put_back()
@@ -214,10 +214,10 @@ func test_enter_is_the_fast_path_when_it_is_turned_on() -> void:
 	enter.keycode = KEY_ENTER
 	enter.pressed = true
 	main._input(enter)
-	assert_false(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "off by default")
+	assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "off by default")
 	main.stamps_key = true
 	main._input(enter)
-	assert_true(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id),
+	assert_true(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id),
 		"Enter presses the seal in the form's box")
 
 

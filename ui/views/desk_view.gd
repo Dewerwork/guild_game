@@ -7,7 +7,9 @@ extends "res://ui/views/view.gd"
 ##   a candle for each time slot and the snuffer that ends the day, the tally
 ##   slate, the cash box and the coin pouch;
 ## - on the left, the morning tray, and in front of it the Infirmary's bed
-##   board and a slip for each exam open today;
+##   board and a slip for each exam open today; beside them the slip tray,
+##   with the slips posted and not pinned (L4), and the spike, with this
+##   week's filed slips;
 ## - on the right, the tracking book, the day book and the stock ledger;
 ## - along the front edge, the message slip.
 ## The middle is kept clear for the papers later stages lay there.
@@ -22,10 +24,16 @@ signal exam_pressed(run_id: int)
 signal tracking_pressed
 signal day_book_pressed
 signal armoury_pressed
+## A slip in the slip tray was clicked.
+signal slip_clicked(quest_id: String, around: Rect2)
+## The slip tray itself was clicked: a slip in hand is laid down in it.
+signal slip_tray_pressed
+## The board in the hall was clicked: go up to it.
+signal board_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
-const BoardPanel := preload("res://ui/board_panel.gd")
+const SmallBoard := preload("res://ui/small_board.gd")
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
@@ -41,7 +49,12 @@ const CHALK := Color("e9e6dc")
 const CREAM := Color(0.957, 0.918, 0.835)
 
 var hall: HallScene
-var board: BoardPanel
+var board: SmallBoard
+var slip_tray: DeskObject
+var spike: DeskObject
+var _tray_slips: HBoxContainer
+var _tray_count: Label
+var _spike_count: Label
 ## The things on the desk, by their node names.
 var calendar: DeskObject
 var candles: Control
@@ -69,7 +82,7 @@ var _tally: Control
 var _quota_text: Label
 var _budget_text: Label
 var _purse_text: Label
-var _tray_count: Label
+var _slip_count: Label
 var _pegs: Control
 var _ticks: Control
 var _tracking_count: Label
@@ -101,12 +114,13 @@ func _init() -> void:
 	hall.position = Vector2.ZERO
 	hall.size = Vector2(1280, DESK_TOP)
 	add_child(hall)
-	board = BoardPanel.new()
-	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board = SmallBoard.new()
+	board.pressed.connect(func() -> void: board_pressed.emit())
 	hall.board_slot.add_child(board)
 
 	_build_back_edge()
 	_build_left()
+	_build_slips()
 	_build_right()
 	_build_message()
 
@@ -249,12 +263,53 @@ func _build_message() -> void:
 	message.visible = false
 
 
+## The slip tray, where a posted slip lies until it is pinned, and the spike
+## the week's filed slips go on (L4).
+func _build_slips() -> void:
+	slip_tray = _object("SlipTray", Vector2(190, DESK_TOP + 176), Vector2i(50, 30), DeskArt.tray(50, 30, 0),
+		"The slip tray: posted slips, not yet pinned to the board.")
+	slip_tray.pressed.connect(func() -> void: slip_tray_pressed.emit())
+	_tray_slips = UiKit.hbox(2)
+	_tray_slips.name = "TraySlips"
+	_tray_slips.position = Vector2(10, 12)
+	slip_tray.add_child(_tray_slips)
+	_slip_count = slip_tray.ink("SlipCount", Vector2(10, 66), 130, 12, CREAM)
+	spike = _object("Spike", Vector2(356, DESK_TOP + 176), Vector2i(14, 30), DeskArt.spike(0),
+		"The spike: this week's filed slips.")
+	_spike_count = spike.ink("SpikeCount", Vector2(-6, 92), 60, 11, CREAM)
+
+
+## The slips lying in the tray, not held: each a small slip to click.
+func show_desk_slips(rows: Array) -> void:
+	UiKit.clear(_tray_slips)
+	for row: Dictionary in rows.slice(0, 4):
+		var id := str(row["id"])
+		var slip := UiKit.button("%s  %s" % [row["rating"], str(row["title"]).left(10)], "DeskSlip_%s" % id)
+		slip.add_theme_font_size_override("font_size", 10)
+		slip.custom_minimum_size = Vector2(30, 40)
+		slip.clip_text = false
+		slip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		slip.text = str(row["rating"])
+		slip.tooltip_text = "%s\nClick for what to do with the slip." % row["title"]
+		slip.focus_mode = Control.FOCUS_NONE
+		slip.pressed.connect(func() -> void: slip_clicked.emit(id, slip.get_global_rect()))
+		_tray_slips.add_child(slip)
+	_slip_count.text = "No slips" if rows.is_empty() else "%d slip%s" % [rows.size(), "" if rows.size() == 1 else "s"]
+	slip_tray.set_picture(DeskArt.tray(50, 30, 0))
+
+
+## The slips on the spike: this week's filed debriefs.
+func show_spike(titles: Array) -> void:
+	spike.set_picture(DeskArt.spike(titles.size()))
+	_spike_count.text = str(titles.size()) if not titles.is_empty() else ""
+	spike.tooltip_text = "The spike: this week's filed slips." + ("" if titles.is_empty() else "\n" + "\n".join(PackedStringArray(titles)))
+
+
 # --- Showing the view ---------------------------------------------------------------
 
 
 func show_view(view: Dictionary) -> void:
 	hall.show_view(view)
-	board.show_view(view)
 	_show_calendar(view)
 	show_slots(view)
 	_show_quota(view)

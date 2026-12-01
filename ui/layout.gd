@@ -8,6 +8,13 @@ extends RefCounted
 ## - `stamps`: a lasting paper's key ("file:<id>", "tracking:<party id>") to
 ##   the marks pressed on it, each {stamp, x, y, tilt}, x and y in the
 ##   paper's own pixels. They are drawn again when the paper is opened.
+## - `slips`: a quest's slip, or a notice on the board ("notice:<id>"), to
+##   {x, y, tilt, pin, order, state}: where it is pinned on the cork (x and y
+##   from the cork's corner), its tilt, its pin's colour, its place in the
+##   pile, and its state: "desk" (posted, not pinned), "live" (pinned),
+##   "taken" (an adventurer has it, its place kept), "lapsed" (grey, left on
+##   the board), "clipped" (dispatched, clipped in the tracking book) or
+##   "spiked" (debriefed this week, on the spike).
 ##
 ## Anything without an entry gets a place worked out from what it is, never a
 ## random draw: a folder nobody has moved sits in the order the shelf gives
@@ -17,6 +24,12 @@ extends RefCounted
 
 var folders: Dictionary = {}
 var stamps: Dictionary = {}
+var slips: Dictionary = {}
+
+## The cork's size, in pixels, and a slip's: what default places fit.
+const CORK_SIZE := Vector2(1100, 590)
+const SLIP_SIZE := Vector2(210, 128)
+const PIN_COLOURS := 5
 
 
 ## The ids in a section, in the clerk's order: those placed by hand first, in
@@ -59,10 +72,79 @@ func stamps_on(paper: String) -> Array:
 	return (stamps.get(paper, []) as Array).duplicate(true)
 
 
+## A slip's entry, made from its id if it has none: a place on the cork, a
+## tilt of up to four degrees either way and a pin colour, all from a hash of
+## the id, never a random draw. It starts on top of the pile.
+func slip(id: String) -> Dictionary:
+	if not slips.has(id):
+		var h := id.hash() & 0x7fffffff
+		var room := CORK_SIZE - SLIP_SIZE
+		slips[id] = {"x": float(h % int(room.x)), "y": float((h / 7) % int(room.y)), "tilt": tilt_of(id),
+			"pin": (h / 13) % PIN_COLOURS, "order": top_order() + 1, "state": "desk"}
+	return slips[id]
+
+
+## The tilt a slip gets from its id: up to four degrees either way.
+static func tilt_of(id: String) -> float:
+	return float(((id + "#tilt").hash() & 0xffff) % 81) / 10.0 - 4.0
+
+
+## Pins a slip at a place on the cork (its middle), kept wholly on the cork,
+## and puts it on top of the pile.
+func pin_slip(id: String, centre: Vector2) -> Dictionary:
+	var entry := slip(id)
+	var at := centre - SLIP_SIZE / 2.0
+	entry["x"] = clampf(at.x, 0.0, CORK_SIZE.x - SLIP_SIZE.x)
+	entry["y"] = clampf(at.y, 0.0, CORK_SIZE.y - SLIP_SIZE.y)
+	entry["order"] = top_order() + 1
+	entry["state"] = "live"
+	return entry
+
+
+## Moves a slip already on the cork, keeping it wholly on it, to the top.
+func move_slip(id: String, corner: Vector2) -> void:
+	var entry := slip(id)
+	entry["x"] = clampf(corner.x, 0.0, CORK_SIZE.x - SLIP_SIZE.x)
+	entry["y"] = clampf(corner.y, 0.0, CORK_SIZE.y - SLIP_SIZE.y)
+	entry["order"] = top_order() + 1
+
+
+## Sends a slip to the back of the pile.
+func send_to_back(id: String) -> void:
+	var bottom := 0
+	for other: Dictionary in slips.values():
+		bottom = mini(bottom, int(other["order"]))
+	slip(id)["order"] = bottom - 1
+
+
+## Steps a slip's pin to the next colour.
+func next_pin(id: String) -> void:
+	var entry := slip(id)
+	entry["pin"] = (int(entry["pin"]) + 1) % PIN_COLOURS
+
+
+func top_order() -> int:
+	var top := 0
+	for other: Dictionary in slips.values():
+		top = maxi(top, int(other["order"]))
+	return top
+
+
+## The ids of the slips in a state, bottom of the pile first.
+func slips_in(state: String) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in slips:
+		if str(slips[id]["state"]) == state:
+			out.append(id)
+	out.sort_custom(func(a: String, b: String) -> bool: return int(slips[a]["order"]) < int(slips[b]["order"]))
+	return out
+
+
 func to_dict() -> Dictionary:
-	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true)}
+	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true)}
 
 
 func from_dict(data: Dictionary) -> void:
 	folders = (data.get("folders", {}) as Dictionary).duplicate(true)
 	stamps = (data.get("stamps", {}) as Dictionary).duplicate(true)
+	slips = (data.get("slips", {}) as Dictionary).duplicate(true)

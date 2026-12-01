@@ -33,6 +33,7 @@ const ACTIONS: Array[String] = [
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
+	"pin_quest", "take_down",
 ]
 
 var data: GameData
@@ -58,6 +59,10 @@ var stories: Array[String] = []
 ## Every death the desk has learned of: {"day", "id"}.
 var deaths_seen: Array[Dictionary] = []
 var board: Array[String] = []
+## Quests posted but not pinned to the board (L4): their slips lie on the
+## desk. Adventurers ask only for what is on the board; a slip on the desk
+## can still be dispatched (L4-1).
+var desk_slips: Array[String] = []
 var parties: Array[Party] = []
 ## One entry per week so far, across the whole campaign.
 var weeks: Array[WeekStats] = []
@@ -245,8 +250,9 @@ func set_form(quest_id: String, field: String, value: Variant) -> Dictionary:
 	return _done({"conversation": conversation_view(key)})
 
 
-## Posts a client's quest to the board with the form as it stands. Stamped.
-## The form needs a rank, a recommended party size, and a fee shaken on.
+## Posts a client's quest with the form as it stands. Stamped. The form
+## needs a rank, a recommended party size, and a fee shaken on. The posted
+## slip lies on the desk until it is pinned to the board (pin_quest).
 func post_quest(quest_id: String) -> Dictionary:
 	_record("post_quest", [quest_id])
 	if campaign_over:
@@ -267,12 +273,41 @@ func post_quest(quest_id: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	quest.status = Quest.Status.POSTED
 	intake.erase(quest_id)
-	board.append(quest_id)
+	desk_slips.append(quest_id)
 	var key := intake_key(quest_id)
 	(conversations[key] as Conversation).interject("posted", _context_for(key))
-	_log("Posted \"%s\" to the board, rated %s, for a fee of %d copper." % [
+	_log("Posted \"%s\", rated %s, for a fee of %d copper." % [
 		quest.title, data.rank_letter(quest.player_rating), quest.agreed_reward])
 	return _done({"conversation": conversation_view(key)})
+
+
+## Pins a posted slip from the desk to the board (BRD-4), where adventurers
+## can see it and ask for it. Free. Where it goes on the board is looks
+## only, and kept by the screen, never here (SIM-1).
+func pin_quest(quest_id: String) -> Dictionary:
+	_record("pin_quest", [quest_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if board.has(quest_id):
+		return _refuse("That slip is already on the board.")
+	if not desk_slips.has(quest_id):
+		return _refuse("That slip is not on the desk.")
+	desk_slips.erase(quest_id)
+	board.append(quest_id)
+	return _done()
+
+
+## Takes a slip down from the board to the desk (BRD-10). Free. Nobody can
+## ask for it while it is down, though it can still be dispatched.
+func take_down(quest_id: String) -> Dictionary:
+	_record("take_down", [quest_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not board.has(quest_id):
+		return _refuse("That slip is not on the board.")
+	board.erase(quest_id)
+	desk_slips.append(quest_id)
+	return _done()
 
 
 ## Turns a waiting client away without hearing any more. Free. Saying so in
@@ -454,8 +489,9 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	_record("dispatch", [quest_id, ids.duplicate(), uids.duplicate()])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
-	if not board.has(quest_id):
-		return _refuse("That quest is not on the board.")
+	# From the board or the desk (L4-1).
+	if not board.has(quest_id) and not desk_slips.has(quest_id):
+		return _refuse("That quest is not posted.")
 	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
@@ -514,6 +550,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	quest.status = Quest.Status.AWAY
 	quest.attempts += 1
 	board.erase(quest_id)
+	desk_slips.erase(quest_id)
 	_log("Sent %s to \"%s\"%s. Expected back on day %d." % [
 		_join_names(_names_of(ids)), quest.title,
 		" with %s" % _item_list(kit_items) if not kit_items.is_empty() else "", party.expected_return_day])
@@ -1515,10 +1552,15 @@ func view() -> Dictionary:
 		var about_name := about.name if about != null else ""
 		if kind == "farewell":
 			about_name = str((farewell_reasons.get(adventurer_id, {}) as Dictionary).get("follows", ""))
-		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class, "kind": kind, "about": about_name})
+		# The quest they name, if any: they say it aloud, so it is no secret.
+		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class, "kind": kind, "about": about_name,
+			"quest_id": str(request_quests.get(adventurer_id, ""))})
 	var board_view: Array[Dictionary] = []
 	for quest_id: String in board:
 		board_view.append(quest_view(quests[quest_id]))
+	var desk_slip_view: Array[Dictionary] = []
+	for quest_id: String in desk_slips:
+		desk_slip_view.append(quest_view(quests[quest_id]))
 	var tracking: Array[Dictionary] = []
 	var waiting: Array[Dictionary] = []
 	var searching := {}
@@ -1591,6 +1633,7 @@ func view() -> Dictionary:
 		"requests": request_rows,
 		"stories": story_rows,
 		"board": board_view,
+		"desk_slips": desk_slip_view,
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -2370,7 +2413,7 @@ func debug_view() -> Dictionary:
 			"rescued_ids": party.rescued_ids.duplicate(),
 		})
 	var quest_rows: Array[Dictionary] = []
-	for quest_id: String in intake + board:
+	for quest_id: String in intake + board + desk_slips:
 		var quest: Quest = quests[quest_id]
 		var hazard_labels: Array[String] = []
 		for hazard: String in quest.hidden_hazards:
@@ -2510,6 +2553,7 @@ func snapshot() -> Dictionary:
 		"deaths_seen": deaths_seen.duplicate(true),
 		"request_quests": request_quests.duplicate(),
 		"board": board.duplicate(),
+		"desk_slips": desk_slips.duplicate(),
 		"parties": party_rows,
 		"weeks": week_rows,
 		"log": day_log.duplicate(),
@@ -2797,7 +2841,8 @@ func _settle_spirits() -> void:
 
 
 func _expire_quests() -> void:
-	for quest_id: String in intake + board:
+	# A slip on the desk lapses just as one on the board does.
+	for quest_id: String in intake + board + desk_slips:
 		var quest: Quest = quests[quest_id]
 		if not quest.is_past_deadline(calendar.day):
 			continue
@@ -2805,6 +2850,7 @@ func _expire_quests() -> void:
 			(conversations[intake_key(quest_id)] as Conversation).finish("expired")
 		intake.erase(quest_id)
 		board.erase(quest_id)
+		desk_slips.erase(quest_id)
 		quest.status = Quest.Status.EXPIRED
 		_current_week().expired += 1
 		_log("\"%s\" passed its deadline and expired." % quest.title)
@@ -4614,7 +4660,7 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 	for member_id: String in party.member_ids:
 		everyone.append(find_adventurer(member_id))
 	var others: Array = []
-	for quest_id: String in board + intake:
+	for quest_id: String in board + desk_slips + intake:
 		others.append(quests[quest_id])
 	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
 		"budget": money.desk_budget,
