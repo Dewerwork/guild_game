@@ -65,3 +65,23 @@ func test_the_clerks_judgement_moves_trust_not_loyalty() -> void:
 	assert_eq(int(defaults["overrule_trusted"]["trust"]), 3)
 	assert_eq(int(defaults["exam_called_against_wish"]["trust"]), -2)
 	assert_eq(int(defaults["exam_passed"]["loyalty"]), 2, "passing is pride in the guild")
+
+
+func test_the_floor_holds_at_no_trust_at_all() -> void:
+	var adventurer := _person({"temperament": {"discipline": 0}})
+	adventurer.trust = 0
+	assert_eq(_chance(adventurer), 42, "80, less 25 for trust and 13 for discipline")
+	assert_eq(_chance(adventurer, {"requests.follow_base": 20}), 10, "never below requests.follow_min")
+
+
+func test_the_same_person_room_purpose_and_day_get_the_same_answer() -> void:
+	var adventurer := _person()
+	adventurer.trust = 30
+	var tuning := H.brief_tuning()
+	var first := Requests.follows(adventurer, "infirmary", "treat", 7, 3, tuning)
+	for i: int in range(5):
+		assert_eq_deep(Requests.follows(adventurer, "infirmary", "treat", 7, 3, tuning), first)
+	var answers := {}
+	for day: int in range(40):
+		answers[Requests.follows(adventurer, "infirmary", "treat", 7, day, tuning)["follows"]] = true
+	assert_eq(answers.size(), 2, "another day may answer otherwise")

@@ -23,6 +23,13 @@ func test_every_staff_record_loads_and_validates() -> void:
 	assert_eq_deep(Staff.validate(data), [] as Array[String])
 
 
+func test_every_record_has_every_voice_line_staff_need() -> void:
+	for record: Dictionary in data.staff_defs:
+		var voice: Dictionary = record["voice"]
+		for key: String in Staff.VOICE_KEYS:
+			assert_true(voice.has(key) and not (voice[key] as Array).is_empty(), "%s has a %s line" % [record["id"], key])
+
+
 func test_each_works_in_their_own_room() -> void:
 	var rooms := {"hester_lune": "magic", "hugh_tallis": "testing", "jory_brask": "yard", "margery_thole": "infirmary",
 		"thava_sorn": "away"}
