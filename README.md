@@ -1104,7 +1104,9 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  loose ends in detail), layout-requirements.md, layout-build-plan.md
                  (the layout's seven stages) and layout-stage-1-build-brief.md,
                  rooms-build-plan.md (the eight stages of rooms and testing), and
-                 the conversation system's requirements and stage 1 build brief
+                 the conversation system's requirements and stage 1 build brief;
+                 and architecture.md (proposed: how the simulation should be
+                 structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
                  numbers over many campaigns), screenshot.gd, and golden.gd with
