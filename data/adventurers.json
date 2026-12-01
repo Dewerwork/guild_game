@@ -201,14 +201,14 @@
       "trust": -1
     },
     "overrule_failed": {
-      "loyalty": -3,
+      "trust": -3,
       "morale": -6
     },
     "overrule_failed_party": {
       "morale": -3
     },
     "overrule_trusted": {
-      "loyalty": 3,
+      "trust": 3,
       "morale": 2
     },
     "cared_for": {
@@ -225,7 +225,7 @@
       "morale": -5
     },
     "exam_called_against_wish": {
-      "loyalty": -2,
+      "trust": -2,
       "morale": -4
     }
   },

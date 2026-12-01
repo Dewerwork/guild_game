@@ -519,6 +519,56 @@
           "strength": 40
         }
       }
+    },
+    "condition_found": {
+      "found": {
+        "by": "how",
+        "assessment": {
+          "valence": -10,
+          "strength": 40
+        },
+        "refused at the desk": {
+          "valence": -25,
+          "strength": 45
+        },
+        "test": {
+          "valence": -15,
+          "strength": 40
+        },
+        "default": {
+          "valence": -15,
+          "strength": 40
+        }
+      }
+    },
+    "treated": {
+      "treated": {
+        "by": "paid_by",
+        "guild": {
+          "valence": 20,
+          "strength": 45
+        },
+        "self": {
+          "valence": -20,
+          "strength": 50
+        },
+        "default": {
+          "valence": 10,
+          "strength": 45
+        }
+      }
+    },
+    "overruled_infirmary": {
+      "signed_fit": {
+        "valence": 20,
+        "strength": 45
+      }
+    },
+    "condition_worsened": {
+      "worsened": {
+        "valence": -35,
+        "strength": 50
+      }
     }
   },
   "temperament": [
@@ -540,6 +590,9 @@
         ],
         "sent_out": [
           "member"
+        ],
+        "condition_worsened": [
+          "worsened"
         ]
       },
       "shift": 0.5
@@ -663,6 +716,47 @@
         ]
       },
       "amplify": 0.5
+    },
+    {
+      "about": "Ambition chafes at a sickbed.",
+      "trait": "ambition",
+      "events": {
+        "treated": [
+          "treated"
+        ]
+      },
+      "shift": -0.5,
+      "strength": 0.3
+    },
+    {
+      "about": "Ambition minds a condition on file.",
+      "trait": "ambition",
+      "events": {
+        "condition_found": [
+          "found"
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "Ambition welcomes being signed fit.",
+      "trait": "ambition",
+      "events": {
+        "overruled_infirmary": [
+          "signed_fit"
+        ]
+      },
+      "shift": 0.4
+    },
+    {
+      "about": "Discipline is uneasy going against advice.",
+      "trait": "discipline",
+      "events": {
+        "overruled_infirmary": [
+          "signed_fit"
+        ]
+      },
+      "shift": -0.4
     }
   ],
   "tastes": {

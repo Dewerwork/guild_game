@@ -17,7 +17,8 @@
   "morale": 65,
   "years_adventuring": 0,
   "explains": true,
-  "draft_fields": ["years_adventuring", "explains"],
+  "draft_fields": ["years_adventuring", "explains", "last_words"],
+  "last_words": ["Keep Ivo off the board for a week. He won't listen. Make him."],
   "arrives_day": 17,
   "about": {
     "tagline": "A tanner's daughter the Collegium turned away, who signs on to keep her little brother out of trouble and finds she is very good at this.",

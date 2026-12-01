@@ -15,7 +15,8 @@
   "loyalty": 50,
   "morale": 45,
   "years_adventuring": 6,
-  "draft_fields": ["years_adventuring"],
+  "draft_fields": ["years_adventuring", "last_words"],
+  "last_words": ["Tell Cray's Fen it held. That's all they need to know."],
   "arrives_day": 21,
   "about": {
     "tagline": "A warlock with silver eyes who has spent six years being feared for the work that saved her village, and would like, just once, to be judged by it.",

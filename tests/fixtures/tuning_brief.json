@@ -445,7 +445,7 @@
   },
   "requests": {
     "follow_base": 80,
-    "loyalty_weight_percent": 50,
+    "trust_weight_percent": 50,
     "discipline_weight_percent": 25,
     "follow_min": 10
   },

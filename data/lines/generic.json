@@ -31,7 +31,14 @@
     "promise_made": "Promised {people} {words}.",
     "promise_kept": "Kept the promise to {people} {words}.",
     "promise_broken": "Broke the promise to {people} {words}.",
-    "farewell": "{people} came to the desk to say goodbye. {words}"
+    "farewell": "{people} came to the desk to say goodbye. {words}",
+    "condition_found": "{people} has {condition}: {words}.",
+    "treated": "{people} had {words} for {condition}, and is over it.",
+    "overruled_infirmary": "Signed {people} fit over Sister Thole's advice, with {words}.",
+    "condition_worsened": "{people}'s condition got worse: {condition}.",
+    "died.infirmary": "{people} died in the infirmary, of {condition}.",
+    "died.exam": "{people} died in {words}.",
+    "died.town": "{people} died at home, of {condition}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -2909,6 +2916,209 @@
       ],
       "text": [
         "I came to the desk to say goodbye once. You'll remember."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_found_found.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        }
+      ],
+      "text": [
+        "You'll have seen it on my file. The {condition}.",
+        "So the {condition}'s on my file now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_found_found.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "The {condition}. I'd have managed. I always manage.",
+        "Now everyone knows about the {condition}. I'd rather they didn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_found_found.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I'm glad someone found the {condition}. I'd been telling myself it was nothing."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.treated_treated.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        }
+      ],
+      "text": [
+        "The {condition}'s done with. I'm back on my feet.",
+        "I'm over the {condition}, near enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.treated_treated.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "They had me in a bed for {condition}. I could have walked it off.",
+        "All that fuss over {condition}. I lost days to it, lying there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.treated_treated.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I'm over the {condition}. Thank you for seeing to it.",
+        "Whoever saw to the {condition}, it was well done. I can feel the difference."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        }
+      ],
+      "text": [
+        "You put your name on my fitness slip. Over hers."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You signed me fit when she wouldn't. I won't make you sorry."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You signed me fit. Sister Thole says you shouldn't have. I don't know which of you is right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        }
+      ],
+      "text": [
+        "The {condition}'s worse than it was."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "It's got worse. The {condition}. I should have said something sooner.",
+        "The {condition}. It's worse, and I let it get that way."
       ],
       "draft": true
     },

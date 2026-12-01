@@ -1,0 +1,45 @@
+{
+  "id": "hester_lune",
+  "name": "Magister Hester Lune",
+  "short_name": "Hester Lune",
+  "signs_as": "H. Lune",
+  "people": "Gnome",
+  "age": 168,
+  "post": "Warden",
+  "room": "magic",
+  "start": {"loyalty": 75, "morale": 55, "trust": 50, "liking": 40},
+  "proctor_skills": {
+    "font": 3,
+    "circle": 3,
+    "lantern": 3,
+    "lantern_bargain_marks": 2,
+    "appraisal": 3,
+    "ward_upkeep": 3,
+    "training_wizards": 3,
+    "training_other_casters": 1
+  },
+  "bias": [],
+  "voice": {
+    "greeting": ["Clerk. The wards are holding. You may come in. Shoes."],
+    "report": ["Reading, as performed. My conclusions are in the margin, where conclusions belong."],
+    "push": ["Again. Slower. I want to see where it comes from."],
+    "stop": ["Enough. The circle is warming."],
+    "overruled": ["As you wish. Stand outside the chalk."],
+    "death": ["The wards did not fail. I did."],
+    "goodbye": ["Mind the line on your way out. Do not step on it."],
+    "signature": ["H. Lune, Warden. Read, not guessed."],
+    "warlocks": ["Borrowed power always sends a bill."]
+  },
+  "moves": {
+    "desk_pays_wards": {"loyalty": 5, "morale": 3, "trust": 4},
+    "wards_lapse": {"morale": -8, "trust": -3},
+    "magic_room_accident": {"morale": -10},
+    "caster_improved": {"morale": 3},
+    "warlock_training_ordered": {"morale": -2, "trust": -2},
+    "isaura_filed_sorcerer": {"morale": -3, "trust": 2},
+    "linna_passed_exam": {"morale": 2},
+    "curse_lifted_in_time": {"morale": 3},
+    "note_kept_quiet": {"trust": 4},
+    "note_told_to_isaura": {"loyalty": -5, "morale": -10, "trust": -10}
+  }
+}

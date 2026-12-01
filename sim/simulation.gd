@@ -2688,13 +2688,16 @@ func _heal_injuries() -> void:
 		var recover := tuning.get_int("fatigue.recover_in_bed" if adventurer.in_bed else "fatigue.recover_per_day")
 		adventurer.fatigue = maxi(0, adventurer.fatigue - recover)
 		var was := adventurer.known_condition()
-		adventurer.heal_one_day()
+		var ended := adventurer.heal_one_day()
 		if was != Adventurer.Condition.HEALTHY and adventurer.known_condition() == Adventurer.Condition.HEALTHY:
 			_log("%s has recovered." % adventurer.name)
 		# Temple healing and surgery that cure do it on the day they finish.
 		for cond: Dictionary in adventurer.conditions.duplicate():
 			if int(cond.get("cure_day", 0)) > 0 and int(cond["cure_day"]) <= calendar.day:
 				adventurer.remove_condition(int(cond["uid"]))
+				ended.append(cond)
+		for cond: Dictionary in ended:
+			_write_treated(adventurer, cond)
 	_worsen_conditions()
 	_update_holds()
 
@@ -3316,9 +3319,12 @@ func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) 
 		# say so at the desk, and now the clerk knows (D27).
 		for cond: Dictionary in adventurer.conditions:
 			if cond["bars_dispatch"]:
+				var was_known := bool(cond["known"])
 				cond["known"] = true
 				cond["hidden"] = false
 				cond["aware"] = true
+				if not was_known:
+					_write_found(adventurer, cond, "refused at the desk", "", false)
 		return {"reason": "barred", "person": "", "tag": "", "line": _voice_line(adventurer, "barred")}
 	elif bool(adventurer.sheet.get("never_refuses", false)):
 		return {}
@@ -5353,6 +5359,8 @@ func _worsen_conditions() -> void:
 			if becomes == str(cond["id"]) or picker.randi_range(1, 100) > int(untreated["chance_percent"]):
 				continue
 			var was := Conditions.label(cond).to_lower()
+			var was_words := _condition_words(cond)
+			var was_severity := int(cond["severity"])
 			var was_known := bool(cond["known"])
 			Conditions.become(cond, data.condition_def(becomes), calendar.day)
 			if was_known:
@@ -5360,12 +5368,89 @@ func _worsen_conditions() -> void:
 			elif not Conditions.can_hide(cond):
 				_reveal(cond)
 				_log("%s can no longer hide it: %s." % [adventurer.name, Conditions.label(cond).to_lower()])
+			_write_worsened(adventurer, cond, was_words, was_severity)
 
 
 func _reveal(cond: Dictionary) -> void:
 	cond["known"] = true
 	cond["hidden"] = false
 	cond["aware"] = true
+
+
+## How a condition is written in an event, so that it reads in a line such as
+## "They had me in a bed for {condition}": its name, or, for one Sister Thole
+## found but could not name, something cold to the touch. Where it is goes in
+## the event's "place" fact.
+func _condition_words(cond: Dictionary) -> String:
+	if not bool(cond.get("named", true)):
+		return "something cold to the touch"
+	return str(cond["name"]).to_lower()
+
+
+## A condition has just become known. how is "assessment", "refused at the
+## desk" or, from rooms stage 4, "test"; by is the staff member who found it,
+## or "". ordered is true when the clerk sent them to be seen.
+func _write_found(adventurer: Adventurer, cond: Dictionary, how: String, by: String, ordered: bool) -> void:
+	var people := {adventurer.id: "found"}
+	if ordered:
+		people[EventLog.CLERK] = "had_them_seen"
+	var words := {"assessment": "found at an assessment", "refused at the desk": "said so at the desk", "test": "found in a test"}
+	_write_event("condition_found", clampi(int(cond["severity"]), 1, 3), people,
+		{"condition": _condition_words(cond), "place": str(cond["place"]), "severity": int(cond["severity"]), "how": how,
+			"by": by, "uid": int(cond["uid"]), "words": str(words.get(how, how))})
+
+
+## A condition has just become something worse. The clerk learns of it only
+## if the condition is known by now.
+func _write_worsened(adventurer: Adventurer, cond: Dictionary, was_words: String, was_severity: int) -> void:
+	var severity := int(cond["severity"])
+	_write_event("condition_worsened", 3 if severity >= 4 else 2, {adventurer.id: "worsened"},
+		{"condition": _condition_words(cond), "place": str(cond["place"]), "from": was_severity, "to": severity,
+			"was": was_words, "uid": int(cond["uid"])}, [], "", bool(cond["known"]))
+
+
+## Notes a treatment begun on a condition, for the treated event written when
+## the condition heals or is cured. by is who gives it (a staff id, or "");
+## payer is "desk" or the adventurer's id; ordered is true when the clerk
+## ordered it.
+func _note_course(cond: Dictionary, treatment_id: String, by: String, payer: String, ordered: bool) -> void:
+	if not cond.has("courses"):
+		cond["courses"] = []
+	(cond["courses"] as Array).append({"treatment": treatment_id, "by": by, "paid_by": "guild" if payer == "desk" else "self",
+		"ordered": ordered, "day": calendar.day})
+
+
+## Who gives a treatment: Sister Thole for rest and care in her beds; a
+## priest of the temple or the visiting surgeon, who are not staff, for the
+## rest; nobody for rest at home.
+func _healer_for(treatment_id: String, at_home: bool) -> String:
+	var nurse := _thole()
+	if at_home or nurse == null or not ["rest", "care"].has(treatment_id):
+		return ""
+	return nurse.id
+
+
+## A treated condition has healed or been cured: the treatment has ended.
+## The last course names the treatment, who gave it and who paid; the clerk
+## takes part if any course was the clerk's order.
+func _write_treated(adventurer: Adventurer, cond: Dictionary) -> void:
+	var courses: Array = cond.get("courses", [])
+	if courses.is_empty():
+		return
+	var last: Dictionary = courses.back()
+	var people := {adventurer.id: "treated"}
+	var treatments: Array[String] = []
+	for course: Dictionary in courses:
+		if bool(course["ordered"]):
+			people[EventLog.CLERK] = "had_them_treated"
+		if not treatments.has(str(course["treatment"])):
+			treatments.append(str(course["treatment"]))
+	var how: Dictionary = data.treatments.get(str(last["treatment"]), {})
+	_write_event("treated", 1, people, {"condition": _condition_words(cond), "place": str(cond["place"]),
+		"treatment": str(last["treatment"]),
+		"treatments": treatments, "by": str(last["by"]), "paid_by": str(last["paid_by"]), "uid": int(cond["uid"]),
+		"days": calendar.day - int((courses[0] as Dictionary)["day"]),
+		"words": str(how.get("name", last["treatment"])).to_lower()})
 
 
 ## The worst known condition that heals gets worse by a step: into what it
@@ -5378,9 +5463,12 @@ func _worsen_one(adventurer: Adventurer) -> void:
 	if worst.is_empty():
 		return
 	var was := Conditions.label(worst).to_lower()
+	var was_words := _condition_words(worst)
+	var was_severity := int(worst["severity"])
 	var untreated: Variant = data.condition_def(str(worst["id"])).get("untreated")
 	if untreated is Dictionary and str(untreated["becomes"]) != str(worst["id"]):
 		Conditions.become(worst, data.condition_def(str(untreated["becomes"])), calendar.day)
+		_write_worsened(adventurer, worst, was_words, was_severity)
 	else:
 		var def := data.condition_def(str(worst["id"]))
 		var days: Variant = def.get("heal_days")
@@ -5390,9 +5478,10 @@ func _worsen_one(adventurer: Adventurer) -> void:
 
 
 ## Someone dies in town, of a condition: in a bed or at home, or in an exam
-## (`exam` names it). As a death at a debrief does: off the roster, counted, a
-## notice, and their friends take it hard.
-func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "") -> void:
+## (`exam` names it, and `others` are who sat it with them). As a death at a
+## debrief does: off the roster, counted, a notice, a died event, grief, and
+## their friends take it hard.
+func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", others: Array[String] = []) -> void:
 	var nurse := _thole()
 	var was_in_bed := adventurer.in_bed
 	adventurer.alive = false
@@ -5429,6 +5518,21 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "") 
 		if other != adventurer and other.on_roster and other.alive \
 				and Chemistry.feeling(other, adventurer, tuning) >= tuning.get_float("infirmary.visit_feeling_at"):
 			_react(other, "friend_died_in_town")
+	# The same event as a death on a quest, with where it happened (N3): whoever
+	# else was in a bed, or sat the exam with them, saw it; the hall hears.
+	var people := {adventurer.id: "died"}
+	var saw: Array[String] = []
+	for id: Variant in (beds if was_in_bed else others):
+		if str(id) != adventurer.id and not saw.has(str(id)):
+			saw.append(str(id))
+			people[str(id)] = "saw"
+	var hall := _in_hall(people)
+	for id: String in hall:
+		people[id] = "in_hall"
+	var where := "exam" if not exam.is_empty() else ("infirmary" if was_in_bed else "town")
+	_write_event("died", 5, people, {"where": where, "condition": _condition_words(cause), "words": exam},
+		saw + hall)
+	Grief.on_deaths(self, [adventurer.id])
 
 
 ## A line in their own voice for this key, the default voice's, or a plain
@@ -5474,7 +5578,7 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 		return _refused_room(adventurer, "be assessed")
 	money.spend(cost)
 	_current_week().spending += cost
-	var report := _assess(adventurer, nurse, look_for)
+	var report := _assess(adventurer, nurse, look_for, true)
 	_log("Sister Thole assessed %s." % adventurer.name)
 	return _done({"report": report.duplicate(true), "adventurer": adventurer_view(adventurer)})
 
@@ -5531,6 +5635,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		cond["bonus_left"] = int(cond["bonus_left"]) + saved
 	if bed_rule != "none" and not at_home and not adventurer.in_bed:
 		_admit(adventurer, payer)
+	_note_course(cond, treatment_id, _healer_for(treatment_id, at_home), payer, true)
 	adventurer.held = true
 	var nurse := _thole()
 	if treatment_id == "temple" and nurse != null:
@@ -5573,6 +5678,12 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 		"detail": "Signed fit over Sister Thole's advice, with %s." % (", ".join(PackedStringArray(labels)) if not labels.is_empty() else "nothing on file"),
 		"refs": {"clear_day": _clearance_estimate(adventurer)},
 	})
+	var words: Array[String] = []
+	for cond: Dictionary in adventurer.known_conditions():
+		words.append(_condition_words(cond))
+	_write_event("overruled_infirmary", 2, {adventurer.id: "signed_fit", EventLog.CLERK: "signed_them"},
+		{"conditions": words, "advised_by": nurse.id if nurse != null else "",
+			"words": ", ".join(PackedStringArray(words)) if not words.is_empty() else "nothing on file"})
 	_log("You signed %s fit for duty over Sister Thole's advice." % adventurer.name)
 	return _done({"line": nurse.line("overruled") if nurse != null else "", "adventurer": adventurer_view(adventurer)})
 
@@ -5655,7 +5766,9 @@ func sit_with(adventurer_id: String) -> Dictionary:
 
 
 ## Sister Thole's examination and her written report, which goes in their file.
-func _assess(adventurer: Adventurer, nurse: Staff, look_for: String) -> Dictionary:
+## Each condition she finds that was not known before writes condition_found;
+## ordered is true when the clerk sent them.
+func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bool = false) -> Dictionary:
 	var words := data.report_lines("assessment", nurse.id)
 	var lines: Array[String] = [nurse.line("report")]
 	var found_any := false
@@ -5684,9 +5797,12 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String) -> Dictiona
 				cond["looked"] = 1
 				continue
 			hidden_found = true
-		if not bool(cond["known"]) or not bool(cond["named"]) or skill >= 2:
+		var was_known := bool(cond["known"])
+		if not was_known or not bool(cond["named"]) or skill >= 2:
 			cond["named"] = skill >= 2
 		_reveal(cond)
+		if not was_known:
+			_write_found(adventurer, cond, "assessment", nurse.id, ordered)
 		found_any = true
 		lines.append(_report_line(words, cond, kind == "mind" and names_mind))
 	if low_spirits:
@@ -5923,6 +6039,7 @@ func _walk_ins(nurse: Staff) -> void:
 			(worst["treated"] as Array).append("rest")
 			worst["bonus_left"] = int(worst["bonus_left"]) + int(rest.get("days_saved", 0))
 			_admit(adventurer, _payer_for(adventurer, worst))
+			_note_course(worst, "rest", nurse.id, _payer_for(adventurer, worst), false)
 
 
 ## Anyone in a bed may be visited by someone in town who is fond of them,
@@ -6491,7 +6608,7 @@ func _jory_after(run: TestRun, adventurer: Adventurer, parts: Array, part_margin
 ## them, on an exam the clerk ordered or approved, goes in the inquiry record.
 func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
 	var cause := {"name": "Injuries in %s" % def["name"], "place": "body", "known": true, "hidden": false, "aware": true}
-	_die_in_town(adventurer, cause, "%s, the %s exam" % [def["name"], data.rank_letter(run.rank)])
+	_die_in_town(adventurer, cause, "%s, the %s exam" % [def["name"], data.rank_letter(run.rank)], run.candidates)
 	if run.rank - adventurer.true_rank >= 2:
 		inquiry_record.append({
 			"day": calendar.day,
@@ -6521,6 +6638,7 @@ func _exam_to_infirmary(adventurer: Adventurer) -> void:
 				and not (cond["treated"] as Array).has("rest"):
 			(cond["treated"] as Array).append("rest")
 			cond["bonus_left"] = int(cond["bonus_left"]) + int(data.condition_def(str(cond["id"]))["treatments"]["rest"].get("days_saved", 0))
+			_note_course(cond, "rest", nurse.id, _payer_for(adventurer, cond), false)
 	if adventurer.conditions.any(func(cond: Dictionary) -> bool: return not (cond["treated"] as Array).is_empty()):
 		_admit(adventurer, _payer_for(adventurer, adventurer.conditions[0]))
 	_log("%s was taken to the infirmary after the exam." % adventurer.name)

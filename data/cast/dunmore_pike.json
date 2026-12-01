@@ -16,7 +16,8 @@
   "loyalty": 75,
   "morale": 55,
   "years_adventuring": 20,
-  "draft_fields": ["years_adventuring"],
+  "draft_fields": ["years_adventuring", "last_words"],
+  "last_words": ["Pike, stood down. Tell the next one where to stand."],
   "conditions": [{"id": "old_leg_wound", "place": "leg", "hidden": true, "draft": true}],
   "arrives_day": 25,
   "about": {

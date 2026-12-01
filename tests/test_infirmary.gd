@@ -227,7 +227,7 @@ func test_nobody_signs_fit_someone_she_is_not_keeping_or_who_cannot_go() -> void
 
 func test_an_overruled_quest_that_fails_costs_them_her_and_the_ribs() -> void:
 	var sim := _sim([
-		{"temperament": {"ambition": 80}, "reactions": {"overrule_failed": {"loyalty": -17}}},
+		{"temperament": {"ambition": 80}, "reactions": {"overrule_failed": {"trust": -17}}},
 		{"reactions": {"overrule_failed_party": {"loyalty": -11}}},
 	])
 	H.post(sim, "q1", "D", 2)
@@ -241,10 +241,10 @@ func test_an_overruled_quest_that_fails_costs_them_her_and_the_ribs() -> void:
 	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
 	assert_eq(sim.find_party(party_id).tier["id"], "retreat")
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
-	var loyalty1 := sim.find_adventurer("a1").loyalty
+	var trust1 := sim.find_adventurer("a1").trust
 	var loyalty2 := sim.find_adventurer("a2").loyalty
 	sim.debrief(party_id)
-	assert_eq(sim.find_adventurer("a1").loyalty, loyalty1 - 17)
+	assert_eq(sim.find_adventurer("a1").trust, trust1 - 17, "the clerk's judgement failed them")
 	assert_eq(sim.find_adventurer("a2").loyalty, loyalty2 - 11, "the ribs cost the party five, so they feel it too")
 	assert_eq(ribs["id"], "punctured_lung", "worse for the trip")
 	assert_eq(nurse.trust, trust - 10)
@@ -252,7 +252,7 @@ func test_an_overruled_quest_that_fails_costs_them_her_and_the_ribs() -> void:
 
 
 func test_an_overruled_quest_that_goes_well_is_taken_as_trust_by_the_ambitious() -> void:
-	var sim := _sim([{"temperament": {"ambition": 80}, "reactions": {"overrule_trusted": {"loyalty": 7}}}])
+	var sim := _sim([{"temperament": {"ambition": 80}, "reactions": {"overrule_trusted": {"trust": 7}}}])
 	H.post(sim, "q1", "D")
 	C.give(sim, "a1", "deep_cut")
 	sim.assess("a1")
@@ -261,9 +261,9 @@ func test_an_overruled_quest_that_goes_well_is_taken_as_trust_by_the_ambitious()
 	H.force_margin(sim, "q1", ["a1"], 20)
 	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
-	var loyalty := sim.find_adventurer("a1").loyalty
+	var bond := sim.find_adventurer("a1").trust
 	sim.debrief(party_id)
-	assert_eq(sim.find_adventurer("a1").loyalty, loyalty + 7)
+	assert_eq(sim.find_adventurer("a1").trust, bond + 7)
 	assert_eq(_thole(sim).trust, trust - 1)
 
 
