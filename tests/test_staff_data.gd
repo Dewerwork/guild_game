@@ -52,3 +52,5 @@ func test_hester_lune_keeps_the_magic_room() -> void:
 	assert_eq(hester.loyalty, 75)
 	assert_eq(hester.trust, 50)
 	assert_eq(hester.line("signature"), "H. Lune, Warden. Read, not guessed.")
+	var listed: Array = sim.debug_view()["staff"].map(func(row: Dictionary) -> String: return str(row.get("name", "")))
+	assert_true(listed.has("Magister Hester Lune"), "she shows in F3's staff list: %s" % str(listed))
