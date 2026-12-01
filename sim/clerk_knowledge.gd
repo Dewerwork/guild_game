@@ -26,6 +26,7 @@ const MAIN_PART := {
 	"story_scene": "told", "confided": "confided", "pressed_hard": "pressed", "relation_changed": "party",
 	"mediated": "asked", "married": "spouse", "retired": "retired",
 	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
+	"condition_found": "found", "treated": "treated", "overruled_infirmary": "signed_fit", "condition_worsened": "worsened",
 }
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
 	"retired": "spouse"}
@@ -117,11 +118,15 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 
 
 ## The clerk's file wording for an event, from generic.json's "file" templates.
+## An event with a "where" fact, such as a death in the infirmary, reads the
+## template "<type>.<where>" when there is one.
 static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, quest_titles: Dictionary,
 		data: GameData) -> String:
 	var type := str(event["type"])
-	var template := str((wording.get("file", {}) as Dictionary).get(type, type))
 	var facts: Dictionary = event["facts"]
+	var templates: Dictionary = wording.get("file", {})
+	var where_key := "%s.%s" % [type, str(facts.get("where", ""))]
+	var template := str(templates.get(where_key, templates.get(type, type)))
 	var values := {
 		"people": _names_in(event, str(MAIN_PART.get(type, "")), names),
 		"other": _names_in(event, str(OTHER_PART.get(type, "")), names),
