@@ -51,11 +51,13 @@ func play_day(sim: Simulation) -> void:
 			sim.pin_quest(last)
 
 	# Whatever lies on the desk or the counter is carried away: loot to the
-	# Cellar, the rest to the Armoury (L6). No roll, and no rule reads where a
-	# thing is, so this changes nothing else in the campaign.
+	# Cellar, fitted limbs to Sister Thole's table, the rest to the Armoury
+	# (L6, R3). No roll.
 	for row: Dictionary in sim.armoury_view():
 		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
-			sim.move_item(int(row["uid"]), "cellar" if str(row["kind"]) == "loot" else "armoury")
+			var kind := str(row["kind"])
+			sim.move_item(int(row["uid"]), "cellar" if kind == "loot" else ("infirmary" if kind == "limb" else "armoury"))
+	_rooms(sim)
 
 	for applicant: Dictionary in sim.view()["applicants"]:
 		var roll := rng.randf()
@@ -406,6 +408,21 @@ func _search(sim: Simulation, party_id: int) -> void:
 		sim.send_search(party_id, "news", available.slice(0, 1))
 	else:
 		sim.send_search(party_id, "rescue", available.slice(0, rng.randi_range(1, mini(3, available.size()))))
+
+
+## The rooms (R3), with no roll: a look in on one room a day, in turn;
+## every fifth day someone from the hall sent to the yard; and two more beds
+## bought once the desk can spare it, after the first week.
+func _rooms(sim: Simulation) -> void:
+	var day := int(sim.view()["day"])
+	sim.look_in(["yard", "magic", "infirmary", "testing"][day % 4])
+	if day % 5 == 2 and _slots(sim) > 1:
+		for row: Dictionary in sim.view()["hall"]:
+			if row["available"] and str(row["room"]) == "hall":
+				sim.send_to_room(str(row["id"]), "yard", "day", "")
+				break
+	if day > 7 and _slots(sim) > 1 and not sim.fixtures_bought.has("two_more_beds") and int(sim.view()["desk_budget"]) >= 90:
+		sim.buy_fixture("two_more_beds")
 
 
 ## Offers the job, and sends the party if everyone agrees (L5).

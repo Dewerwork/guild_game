@@ -64,10 +64,12 @@ func _play(shuffle: bool) -> Dictionary:
 					main.layout.set_label(str(spot["key"]), "Label %d" % rng.randi_range(0, 999))
 			await main.go_to_shelf()
 			main.view_manager.back()
-			await main.go_to_hallway(true)
-			await main.enter_room(["armoury", "cellar"][day % 2])
-			main.view_manager.back()
-			main.view_manager.back()
+		# Both runs walk into a store each day: looking in is the simulation's
+		# business, and the same either way.
+		await main.go_to_hallway(true)
+		await main.enter_room(["armoury", "cellar"][day % 2])
+		main.view_manager.back()
+		main.view_manager.back()
 		player.play_day(main.sim)
 		main.refresh()
 	var snapshot := main.sim.snapshot()

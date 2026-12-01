@@ -26,6 +26,8 @@ const PEOPLE_PLACES: Array[Vector2] = [Vector2(700, 600), Vector2(800, 610), Vec
 var room_id: String = ""
 ## The simulation, for look_in() on entering. Set by Main.
 var simulation: Object = null
+## Whether walking in is a look in (ROM-2). The Armoury is only a store.
+var looks: bool = true
 
 var _backdrop: TextureRect
 var _title: Label
@@ -71,7 +73,7 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 
 ## Walking in is looking in (ROM-2), if the simulation can.
 func entered() -> void:
-	if simulation != null and simulation.has_method("look_in"):
+	if looks and simulation != null and simulation.has_method("look_in"):
 		simulation.call("look_in", room_id)
 
 

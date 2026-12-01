@@ -19,7 +19,9 @@
     "sign_fit": 1,
     "order_exam": 1,
     "nominate": 1,
-    "petition": 1
+    "petition": 1,
+    "send_to_room": 1,
+    "buy_fixture": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -447,7 +449,8 @@
     "follow_base": 80,
     "trust_weight_percent": 50,
     "discipline_weight_percent": 25,
-    "follow_min": 10
+    "follow_min": 10,
+    "regard_weight_percent": 0
   },
   "exams": {
     "base": 50,
@@ -539,7 +542,8 @@
   },
   "desks": {
     "nominees_min": 1,
-    "nominees_max": 4
+    "nominees_max": 4,
+    "bookings_per_day": [0, 0]
   },
   "memory": {
     "half_life_days": [
@@ -707,5 +711,33 @@
     "appeal_percent": 30,
     "promise_percent": 60,
     "stay_loyalty": 30
+  },
+  "rooms": {
+    "daily_places": false,
+    "testing": {
+      "bookings_per_day": 99
+    },
+    "yard": {
+      "bookings_per_day": 99
+    },
+    "magic": {
+      "bookings_per_day": 99
+    },
+    "weights": {
+      "hall": 50,
+      "yard": 20,
+      "magic": 15,
+      "class_lean": 30,
+      "tired_hall": 30,
+      "hurt_hall": 40,
+      "sociable_hall": 30,
+      "discipline_rooms": 20,
+      "regard": 20
+    }
+  },
+  "watch": {
+    "care_discipline_at": 75,
+    "distrust_ambition_at": 65,
+    "distrust_discipline_below": 40
   }
 }

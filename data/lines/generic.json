@@ -36,6 +36,8 @@
     "treated": "{people} was given {words} for {condition}.",
     "overruled_infirmary": "You signed {people} fit over Sister Thole's advice, with {words}.",
     "condition_worsened": "{people}'s {words} got worse: {condition}.",
+    "sent_to_room": "Sent {people} to {words} for the day.",
+    "refused_room": "{people} would not go to {words}.",
     "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
     "condition_found_desk": "{people} owned up to {condition} at the desk.",
     "condition_worsened_trip": "{people}'s {words} was worse for the trip: {condition}.",
@@ -3149,6 +3151,40 @@
       "text": [
         "Thank you for seeing to the {condition}. I can feel the difference already.",
         "Whoever's seeing to the {condition}, they know their work."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sent_to_room_sent.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_to_room"
+        },
+        {
+          "role": "sent"
+        }
+      ],
+      "text": [
+        "You had me spend the day in {title}. I did.",
+        "A day in {title}, on your say-so. Fair enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.refused_room_refused.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "refused_room"
+        },
+        {
+          "role": "refused"
+        }
+      ],
+      "text": [
+        "About {title}. I'd my reasons for not going.",
+        "I know I didn't go where you sent me. Don't take it to heart."
       ],
       "draft": true
     },

@@ -61,13 +61,15 @@ const TYPES := {
 	"condition_found": ["found", "had_them_seen"],
 	"treated": ["treated", "had_them_treated"],
 	"overruled_infirmary": ["signed_fit", "signed_them_fit"],
+	"sent_to_room": ["sent", "sent_them"],
+	"refused_room": ["refused", "was_refused"],
 	"condition_worsened": ["worsened"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
-	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit",
+	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit", "was_refused",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]

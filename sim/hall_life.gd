@@ -38,8 +38,11 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d|hall:%d" % [sim.rng_seed, day]).hash()
 	var people: Array[Adventurer] = []
+	# Only those spending the day in the hall sit there (R3): the tables and
+	# the rooms never disagree.
+	var daily := bool(tuning.value("rooms.daily_places"))
 	for adventurer: Adventurer in sim.adventurers:
-		if adventurer.can_sit():
+		if adventurer.can_sit() and (not daily or adventurer.room_today == "hall"):
 			people.append(adventurer)
 	sim.relations.set_cap("hall:%d" % day, {}, tuning.get_int("hall.daily_cap"))
 	var avoid := take_sides(sim, people)

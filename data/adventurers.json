@@ -220,6 +220,9 @@
     "cared_for": {
       "loyalty": 2
     },
+    "sent_to_infirmary_unasked": {
+      "trust": 2
+    },
     "friend_died_in_town": {
       "morale": -4
     },

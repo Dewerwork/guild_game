@@ -78,6 +78,9 @@ var _ghost: TextureRect
 func _init(store: String = "armoury") -> void:
 	_spots = spots_of(store)
 	super(store, RoomArt.store(store, _spots), str(STORES[store]["title"]))
+	# The Cellar is where the E exam is held, so walking in looks in; the
+	# Armoury is only a store.
+	looks = store == "cellar"
 	_slot_layer = _layer("Slots")
 	_thing_layer = _layer("Things")
 	_plate_layer = _layer("Plates")

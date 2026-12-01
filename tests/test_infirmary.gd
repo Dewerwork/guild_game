@@ -402,12 +402,18 @@ func test_a_fitted_limb_gives_back_half_of_what_a_loss_took() -> void:
 	var hand := C.give(sim, "a1", "lost_hand")
 	assert_eq(adventurer.attribute("dexterity", sim.tuning), dexterity - 3)
 	var uid := H.stock(sim, "iron_hook")
+	var away := sim.fit_limb("a1", uid)
+	assert_false(away["ok"], "not until it lies on Sister Thole's table (CAR-10)")
+	assert_string_contains(str(away["error"]), "on the desk")
+	assert_true(sim.move_item(uid, "infirmary")["ok"])
 	assert_true(sim.fit_limb("a1", uid)["ok"])
 	assert_eq(hand["fitted"], "iron_hook")
 	assert_eq(adventurer.attribute("dexterity", sim.tuning), dexterity - 2, "half of three, rounded")
 	assert_almost_eq(Conditions.fit_of(hand), -2.5, 0.001)
 	assert_eq(H.stored_uid(sim, "iron_hook"), -1, "the hook has left the armoury")
-	assert_false(sim.fit_limb("a1", H.stock(sim, "wooden_leg"))["ok"], "a leg does nothing for a hand")
+	var leg := H.stock(sim, "wooden_leg")
+	sim.move_item(leg, "infirmary")
+	assert_false(sim.fit_limb("a1", leg)["ok"], "a leg does nothing for a hand")
 
 
 func test_a_fitted_limb_cannot_be_sent_out_as_kit() -> void:

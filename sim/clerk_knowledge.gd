@@ -29,6 +29,7 @@ const MAIN_PART := {
 	"mediated": "asked", "married": "spouse", "retired": "retired",
 	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
 	"condition_found": "found", "treated": "treated", "overruled_infirmary": "signed_fit", "condition_worsened": "worsened",
+	"sent_to_room": "sent", "refused_room": "refused",
 }
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
 	"retired": "spouse"}
@@ -55,6 +56,16 @@ func add_seen(day: int, words: String, about: Array) -> void:
 	for id: Variant in about:
 		ids.append(str(id))
 	entries.append({"day": day, "how": "saw", "from": "", "events": [], "facts": [], "about": ids,
+		"conversation": "", "line": -1, "words": words})
+
+
+## The clerk looked in on a room and saw someone at something (WAT-4). The
+## words are the clerk's own, built from the truth; "from" is the room.
+func add_watched(day: int, room: String, words: String, about: Array) -> void:
+	var ids: Array = []
+	for id: Variant in about:
+		ids.append(str(id))
+	entries.append({"day": day, "how": "watched", "from": room, "events": [], "facts": [], "about": ids,
 		"conversation": "", "line": -1, "words": words})
 
 
