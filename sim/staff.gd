@@ -129,6 +129,7 @@ func snapshot() -> Dictionary:
 		"bias_off_for": bias_off_for.duplicate(true),
 		"skill_overrides": skill_overrides.duplicate(),
 		"scene": scene.duplicate(true),
+		"scene_pick": scene_pick,
 		"gone": gone,
 		"notes": notes.duplicate(),
 	}

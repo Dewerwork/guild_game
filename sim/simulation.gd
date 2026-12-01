@@ -2835,6 +2835,7 @@ func snapshot() -> Dictionary:
 		"charters": charters.duplicate(true),
 		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "ledger": ward_ledger.duplicate(true)},
 		"staff_examined": staff_examined.duplicate(true), "successors": successors.duplicate(true),
+		"staff_talk_days": staff_talk_days.duplicate(),
 		"living": {"paid_week": living_paid_week, "arrears": arrears}, "furnishings": furnishings.duplicate(true),
 	}
 

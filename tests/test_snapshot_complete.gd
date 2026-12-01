@@ -30,6 +30,8 @@ const SAVED_AS := {
 		"hester_purse": "wards",
 		"ward_share": "wards",
 		"ward_ledger": "wards",
+		"living_paid_week": "living",
+		"arrears": "living",
 	},
 	"Adventurer": {"adventurer_class": "class", "true_rank": "true_rank_value"},
 	"Conversation": {"rng": "rng_state"},
