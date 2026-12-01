@@ -267,6 +267,13 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 			if not sim.charters.is_empty() else ""])
 	lines.append_array(magic_lines(sim))
 	lines.append_array(staff_lines(sim))
+	if bool(sim.tuning.value("living.enabled")):
+		# Your room (L7): the purse at the end, what is owed, and what was bought.
+		var bought := PackedStringArray(sim.furnishings.map(func(owned: Dictionary) -> String:
+			var name := str(sim.data.furnishings[str(owned["id"])]["name"])
+			return name.left(1).to_lower() + name.substr(1)))
+		lines.append("Your room: purse %d copper at the end, %d owed in arrears; furnishings: %s." % [sim.money.purse,
+			sim.arrears, ", ".join(bought) if not bought.is_empty() else "none"])
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0
