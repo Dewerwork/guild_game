@@ -50,6 +50,10 @@ var _doors: Dictionary = {}
 var _signs: Dictionary = {}
 var _note: Label
 var _walkers: Control
+## The doors with a glow under them today (a reading in the Magic Room, R7),
+## and where it is drawn.
+var _glowing: Array[String] = []
+var _glow: Control
 
 
 func _init() -> void:
@@ -69,6 +73,14 @@ func _init() -> void:
 	_walkers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_walkers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_walkers)
+	_glow = Control.new()
+	_glow.name = "DoorGlow"
+	_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
+	# Drawn when the hallway is next seen: a hidden control does not draw.
+	visibility_changed.connect(_glow.queue_redraw)
 	for i: int in range(ROOMS.size()):
 		var room := ROOMS[i]
 		var door := Button.new()
@@ -116,7 +128,8 @@ const SIM_ROOMS := {"infirmary": "infirmary", "testing_room": "testing", "traini
 ## What a door shows anyone walking past today (HAL-7): {"text", "sign"}, or
 ## {} for nothing. Read from the simulation's rooms view only: an exam in
 ## progress on the Testing Room or the Cellar, the lamp lit outside the
-## Infirmary while a bed is taken, sounds from the yard.
+## Infirmary while a bed is taken, sounds from the yard, a glow under the
+## Magic Room's door during a reading (R7).
 static func door_state(room: String, view: Dictionary) -> Dictionary:
 	var rooms: Dictionary = view.get("rooms", {})
 	var row: Dictionary = rooms.get(str(SIM_ROOMS.get(room, "")), {})
@@ -158,6 +171,7 @@ func _place_sign(index: int) -> void:
 
 
 func _update_tips(view: Dictionary) -> void:
+	var glowing: Array[String] = []
 	for room: String in ROOMS:
 		var lines: Array[String] = [str(NAMES[room])]
 		var shut := shut_reason(room)
@@ -166,7 +180,37 @@ func _update_tips(view: Dictionary) -> void:
 		var state: Dictionary = state_of.call(room, view) if state_of.is_valid() and not view.is_empty() else {}
 		if not str(state.get("text", "")).is_empty():
 			lines.append(str(state["text"]))
+		if str(state.get("sign", "")) == "glow":
+			glowing.append(room)
 		(_doors[room] as Button).tooltip_text = "\n".join(PackedStringArray(lines))
+	if glowing != _glowing:
+		_glowing = glowing
+		_glow.queue_redraw()
+
+
+## The doors glowing underneath today, for tests.
+func glowing_doors() -> Array[String]:
+	return _glowing
+
+
+## A line of light along the foot of each glowing door.
+func _draw_glow() -> void:
+	for room: String in _glowing:
+		var index := ROOMS.find(room)
+		var door: Dictionary = HallwayArt.DOORS[index]
+		var a: Vector2
+		var b: Vector2
+		if int(door["side"]) == 0:
+			var rect := HallwayArt.door_rect(index)
+			a = Vector2(rect.position.x, rect.end.y)
+			b = rect.end
+		else:
+			var za: float = door["z"][0]
+			var zb: float = door["z"][1]
+			a = Vector2(HallwayArt.wall_x(int(door["side"]), za), HallwayArt.floor_y(za)) * Pixel.SCALE
+			b = Vector2(HallwayArt.wall_x(int(door["side"]), zb), HallwayArt.floor_y(zb)) * Pixel.SCALE
+		_glow.draw_line(a, b, Color(0.72, 0.5, 1.0, 0.3), 12.0)
+		_glow.draw_line(a + Vector2(0, -2), b + Vector2(0, -2), Color(0.85, 0.7, 1.0, 0.9), 3.0)
 
 
 func _on_door(room: String) -> void:

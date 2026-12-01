@@ -79,7 +79,8 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_marks.clear()
 	_kit_rows.clear()
 	for entry: Dictionary in view.get("armoury", []):
-		if entry["in_store"] and entry["kind"] != "loot" and entry["kind"] != "limb":
+		# Gear and consumables, and a magical thing, lent like gear (R7).
+		if entry["in_store"] and entry["kind"] != "limb" and (entry["kind"] != "loot" or bool(entry.get("lendable", false))):
 			_kit_rows.append(entry)
 
 	add_heading("Dispatch order")
@@ -374,10 +375,10 @@ func _kit_picker(id: String) -> OptionButton:
 	picker.select(0)
 	for entry: Dictionary in _kit_rows:
 		var uid := int(entry["uid"])
-		picker.add_item("%s (%s)" % [entry["name"], "lent" if entry["kind"] == "gear" else "used up"])
+		picker.add_item("%s (%s)" % [entry["name"], "lent" if entry["kind"] == "gear" or bool(entry.get("lendable", false)) else "used up"])
 		var index := picker.item_count - 1
 		picker.set_item_metadata(index, uid)
-		picker.set_item_tooltip(index, str(entry["description"]))
+		picker.set_item_tooltip(index, str(entry["description"]) + ("\n" + str(entry["does"]) if entry.has("does") else ""))
 		if uid == chosen:
 			picker.select(index)
 	picker.item_selected.connect(func(index: int) -> void:

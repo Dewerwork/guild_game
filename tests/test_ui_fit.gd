@@ -468,6 +468,41 @@ func test_an_exam_at_its_longest() -> void:
 	await _check(main.notepad, "its moves on the notepad")
 
 
+func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"requests.follow_base": 100, "magic.enabled": true}), 11))
+	var sim := main.sim
+	sim.money.desk_budget = 2000
+	var candidate := ""
+	for adventurer: Dictionary in sim.view()["hall"]:
+		if adventurer["available"]:
+			candidate = str(adventurer["id"])
+	var run: Dictionary = sim.send_to_room(candidate, "magic", "reading", "circle")["run"]
+	for i: int in range(12):
+		var moved := sim.test_move(int(run["id"]), "push" if i < 4 else "hold")
+		if not moved.get("run", {}).is_empty():
+			run = moved["run"]
+		if run.get("result") != null:
+			break
+	for item_id: String in ["wight_ring", "grave_goods", "spell_scrolls", "silver_trinkets", "wight_ring", "grave_goods",
+			"spell_scrolls", "silver_trinkets", "wolf_pelts"]:
+		sim._store(item_id)
+		sim.move_item(int(sim.armoury.back()["uid"]), "magic_room")
+	for week: int in range(1, 31):
+		sim.ward_ledger.append({"week": week, "desk": 10, "hester": 10 if week < 25 else 0, "held": week < 25})
+	sim.ward_state = "lapsed"
+	main.refresh()
+	await main.view_manager.go("magic_room")
+	var room: RoomView = main.rooms["magic_room"]
+	room.show_exam(run)
+	await _check(room, "a reading in the Magic Room, things in the circle")
+	room.clear_exam()
+	main.open_appraisal_order(int(sim.armoury.back()["uid"]))
+	await _check(main.appraisal_order, "the appraisal order")
+	main.appraisal_order.close()
+	main.open_ward_ledger()
+	await _check(main.ward_ledger, "Hester's ledger after thirty weeks")
+
+
 func test_overheard_talk_at_its_longest() -> void:
 	var doc: Dictionary = GameData.read_json("res://data/lines/exchanges.json")
 	var longest: Array = []

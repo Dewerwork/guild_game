@@ -43,9 +43,10 @@ paperwork on the desk below.
 | 24. Attribute tests, readings and reports (rooms phase R4 of `docs/design/full-build-plan.md`) | **Done.** Eighteen tests, two or three for each attribute, in the yard with Jory Brask, the Testing Room with Hugh Tallis, or the market. The Send to chit lists the ones that suit someone, with their costs and times; sealed, they go and the test opens in its room. Push climbs a ladder of steps, Hold tries a step again, Change tack moves to another test of the same attribute, Ask puts a question in the Oral, the Panel and the Angry Client, and Stop ends it; the proctor advises in bubbles. Pushing past someone's true score can hurt them but never kills. The reading is a word band, or a floor if stopped early, with a reason for anything that pulled it: the proctors' biases, nerves, a format's fit. Tests catch hidden conditions, dreads, a misfiled class and talents, and a report that finds a weakness files a warning that the inquiry record remembers if ignored. The report comes to the desk the next morning, the file has a Readings table, and the next talk offers to tell them straight, soften it or keep it on file |
 | 25. Training and growth (rooms phase R5 of `docs/design/full-build-plan.md`) | **Done.** Anyone with three days in the yard in a week trains once at the week's end: what they enjoy, or a focus the clerk sets on the Send to chit, with an optional sparring partner. Jory Brask teaches when someone pays him (the desk, for a focus you set; otherwise their own coin, if they will spend it). Attributes rise by chance from their growth, faster with Jory, up to 20; skills gain points toward their next rating, up to 3; training never gives experience. Six weeks retraining toward the class on file makes it their best class. Training worn out risks a strain. Sparring moves how two people feel about each other and can start a mentorship or a rivalry. Jory's yard log, a line per trainee, is chalked on a board in the yard and copied to each file |
 | 26. Party drills, the party exam and charters (rooms phase R6 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit orders a drill for someone and those ticked: the Carry, the Long Watch in the Cellar, the Wrong Map or the Shared Purse. It is played in its room, the party in front of the slate, Jory's words in bubbles and twists on the notepad (lose the leader, pull out the healer, add a stranger, rush it, put out the lights); Jory sets off his own if you do not. Each beat reads the people in it, nothing scripted: who carries, who complains, who notices the wrong map and who follows it down, who opens the chest, how the purse is split. The report is words only, under fixed headings. Drills move feelings, can hurt but never kill, and a recent Wrong Map helps on long jobs. Watch supper is a free tag on a hall table. The party exam, judged by Jory and Hugh over two days, charters a party with a name; it goes on the board, the dispatch form calls it over in one click, and sending part of it costs those sent morale |
+| 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Hester Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Hester stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Hester's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Hester pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Hester, slower and riskier than the yard, and Wardwork lifts magical conditions |
 
-1011 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phases R7 and R8 on the layout,
+1043 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phase R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -541,6 +542,47 @@ book entry it is still there next time. Buttons are free, in black ink.
      said on the form before anyone is asked, unless the rest are hurt or
      dead.
 
+16. The Magic Room is Hester Lune's. **Send to...** offers a reading: the
+   Font (25 copper), the Circle or the Lantern (20 each). Sealed, the
+   reading opens in the Magic Room, with a glow under its door meanwhile.
+   - **The Font**: a hand in the basin. Hester names what the water answers
+     to (study, devotion, nature, blood, song or a bargain) and the class it
+     belongs to, whatever the file says, and finds the spark in someone who
+     has never cast.
+   - **The Circle**: cast until spent. **Again, as Hester judges** casts
+     once more; she stops it when the chalk warms. **Push** casts past that,
+     at more risk. It reads arcane work, then reserve (how a long job's
+     fatigue lands on them) and, with enough casts, control, and shows wild
+     magic.
+   - **The Lantern**: the mirror under the cloth. It shows what came home
+     with them: curses, grave-cold, fey marks, bargain-marks, found at
+     Hester's skill, and the signs of where they have been.
+   - The Font and the Lantern need their agreement: someone keeping
+     something to themselves who trusts you little will not sit for them,
+     and says so. Nessa will not sit for the Font until she trusts you.
+   - Hester's report, with her margin, is chalked up and comes to the desk
+     the next morning. Her four rules: a warlock's power is borrowed and
+     unreliable (control a band low, and a bargain-mark written as a
+     danger); a sorcerer is untutored blood (control a band low, and that in
+     the margin); the Collegium-taught read a band high for reserve; druids,
+     clerics and bards are "folk working; sound enough".
+   - **Appraisal**: carry something to the Magic Room and click the circle
+     to lay it there; seal the appraisal order (10 copper) and Hester says
+     what it does and whether it is cursed. Until then nobody knows. A
+     magical thing can go out as kit like gear; a cursed one curses whoever
+     carries it, and nobody knows that either.
+   - **The wards**: their chalk runs along the foot of the walls, fresh
+     while the desk pays in full, worn while Hester pays from her own
+     purse, broken once they lapse. Click her chalk ledger on the wall to
+     see who paid what each week and set the desk's share (free). Lapsed,
+     accidents in readings and training are twice as likely and can kill.
+     The new chalk lines fixture halves the chance.
+   - A caster can be sent to train in the Magic Room with Hester (pick the
+     room on the chit): slower than the yard, and with a chance of an
+     accident. She trains a warlock only when you ask, and then poorly.
+   - **Wardwork** in the Infirmary lifts a curse or another magical
+     condition, done by Hester.
+
 With a file open, the F3 overlay starts with that person: their trust,
 liking, patience and where their morale settles, each memory as it sits
 today, and, for the last lines they said, every line that could have been
@@ -561,9 +603,11 @@ and signed it, each round's roll against its chance and any harm roll, and the
 result's margins and reasons; every attribute test, each step's score against
 its threshold with its noise and any harm roll, and the reading with its
 reasons and what it caught; every drill's twists and incidents, and the
-party exam's marks; and each of the examiner's visits, with your
+party exam's marks; every reading, what it showed, Hester's reasons and any
+accident; and each of the examiner's visits, with your
 nominations and their seniority, the other desks' nominees, the seats, and who
-waits. While it is showing, the dispatch form also shows the fit of the party
+waits. Under WARDS it shows their state, Hester's purse, the desk's share
+and the chance of an accident. While it is showing, the dispatch form also shows the fit of the party
 and armoury kit you have ticked.
 
 ## 4. Run the tests
@@ -700,11 +744,13 @@ script again. No code needs changing.
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
 | `drills` | Party drills (R6): whether they are on (`enabled`, off in the tests' fixture), each drill's cost, the party exam's cost and the marks it takes to pass, how long a job must be and how recent a Wrong Map for its fit, the chances of harm (more when rushed), the lines for noticing, following a bad plan, opening the chest, complaining, sleeping on watch, startling and leading, the liking under which a pair rubs, and what carrying together and friction do to feelings |
 | `charters` | Chartered parties (R6): the morale it costs each one sent when part of a chartered party goes without the rest |
+| `magic` | The Magic Room (R7): whether it is on (`enabled`, off in the tests' fixture), the trust under which someone keeping a secret will not sit for the Font or the Lantern, the Lantern's chance of finding something by Hester's skill 0 to 3, and the casts the Circle needs to read control |
+| `wards` | The wards (R7): their weekly cost, the desk's share to start, Hester's purse, the chance of an accident in a reading or a training week, and the chance one kills while the wards are lapsed |
 | `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
-| `money` | Starting desk budget and purse, guild fee percentage, commission, and what the infirmary charges |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, and from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, the highest rank the clerk signs at each clerk rank, and what an S petition needs |
 | `clerk` | The clerk's rank, which sets what they may sign |
 | `examiner` | How many months between visits, how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
@@ -776,19 +822,20 @@ The other data files hold content:
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
-| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks), which loot each tag gives, and the armoury at the start of the month |
+| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
 | `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
 | `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to |
-| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, for the Magic Room when it opens |
+| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, who keeps the Magic Room, with her four rules (R7) |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
-| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring |
+| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Hester's, for casters training in the Magic Room, with an accident (R7) |
+| `data/reports/reading.json` | Hester's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
@@ -890,9 +937,11 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    outlines and bays)
   views/rooms/     infirmary_view.gd (beds, Sister Thole's table, the bedside tags),
                    infirmary_paper.gd (her order book, or the orders at a bedside),
-                   testing_room_view.gd, yard_view.gd, magic_room_view.gd, and
-                   exam_scene.gd (an exam played in its room: the candidate, the
-                   proctor, and the slate)
+                   testing_room_view.gd, yard_view.gd, magic_room_view.gd (the
+                   basin, the mirror, the circle that takes things to appraise,
+                   the wards' chalk and Hester's ledger), and exam_scene.gd (an
+                   exam, test, drill or reading played in its room: the
+                   candidate, the proctor, and the slate)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
                    click), desk_paper.gd (a paper lying on the desk, which lifts
                    over the hall), notepad.gd (the clerk's side of a conversation),
@@ -905,7 +954,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    beside each name and a tick or a cross for each answer),
                    search_order.gd (the search order, at the counter), send_chit.gd
                    (the chit that sends someone to a room), fixture_order.gd (a
-                   room's fixture, for the seal)
+                   room's fixture, for the seal), appraisal_order.gd (a thing in
+                   the Magic Room's circle, for the seal), and ward_ledger.gd
+                   (Hester's chalk ledger, and the desk's share of the wards)
   bubbles.gd       Speech bubbles at the counter and over the tables
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
@@ -1851,6 +1902,122 @@ G6):
   7 and 3 times, sit the party exam 0, 1 and 1 times and charter one party
   (The Weathered Shield), and complete 37, 35 and 30 quests (25, 49 and 25
   before) with 15, 13 and 15 deaths (12, 14 and 19 before).
+
+**The Magic Room (rooms phase R7)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- Until the threats exist, the Lantern's signs come from the hazards of the
+  quests someone has been on (R7-1): the visible tags and the hidden
+  hazards of every quest a returned party of theirs went on, worded in
+  `data/reports/reading.json` (the barrows' cold for `undead`, a tang of
+  spellwork for `arcane`).
+- Hester's purse starts at 240 copper (R7-2), so at the desk's starting
+  share it runs dry around month six.
+
+Where the plan was silent, or the code had it otherwise (the code wins,
+G6):
+
+- A reading is a run of kind `reading` in the existing engine, proctored and
+  signed by Hester. Moves go through `test_move`: `hold` begins it (the Font
+  and the Lantern are read at once) and, in the Circle, casts again as
+  Hester judges; `push` casts past the warm chalk (the Circle only); `call`
+  stops it. New actions: `appraise` and `set_ward_share`. Readings take the
+  Magic Room's bookings, are stamped, and are paid from the desk.
+- Consent (MAG-3): the Font and the Lantern are refused by anyone keeping a
+  condition to themselves whose trust in the clerk is under
+  `magic.consent_trust_under`, and the Font by a sheet's `refuses_font`
+  below the trust it names, in their own words. The Circle needs no consent.
+  A refusal costs the slot, is filed, and writes `refused_room` with
+  `purpose: "reading"`.
+- The Font's source is by their best class: study (Wizard), devotion
+  (Cleric), nature (Druid), blood (Sorcerer), song (Bard), a bargain
+  (Warlock). It names the best class whatever the file says. A sheet's
+  `latent_spark` is found in someone whose class on file is not a caster,
+  with the spark's own source; Bram's names nature, and the Druid in him.
+  What it found is kept on them (`font_found`) and shows in their file.
+- The Circle: reserve is the mean of Constitution and Wisdom, control the
+  mean of Intelligence and a tenth of discipline, each plus twice arcane
+  work. The chalk warms at a quarter of reserve casts, from 2 to 6 (a cast
+  later with the wards lapsed: she stops too late). Reserve is read from
+  the second cast, control from `magic.circle_read_rounds`; stopped
+  sooner, the report says so. A sheet's `wild_magic` shows from the second
+  cast. Each reads as a word band.
+- The Lantern finds each magical condition not yet known on
+  `magic.lantern_by_skill` at Hester's skill: `lantern` (3), and
+  `lantern_bargain_marks` (2) for a bargain-mark, which the scrying mirror
+  raises to 3 (its fixture data now names that skill). A find is written as
+  `condition_found` with `where: "lantern"`.
+- Hester's rules are in `sim/bias.gd` and her record. `borrowed_power`
+  writes "borrowed; unreliable" in the margin of every reading of a warlock
+  by file or best class, reads their control a band low, writes a
+  bargain-mark as a danger, and leaves a warlock to train untaught unless
+  the clerk asks, and then at skill 1. `untutored_blood` names a sorcerer's
+  source on the Font and adds "untutored blood-casting" in the margin, and
+  reads their control a band low. `collegium` reads reserve a band high for
+  a sheet with `collegium`. `folk_working` adds "folk working; sound enough"
+  to the margin for a Druid, Cleric or Bard on file and changes nothing
+  else. Each band moved carries its reason.
+- Accidents (MAG-5): every reading, and every training week in the Magic
+  Room, rolls `wards.accident_percent`, doubled while the wards are lapsed
+  and halved by the new chalk lines, plus ten for each cast pushed past the
+  warm chalk. An accident leaves wild-magic burns and sends them to the
+  Infirmary (`hurt` with `where: "magic"`). While the wards are lapsed,
+  `wards.lapsed_death_percent` of accidents kill instead.
+- The wards (MAG-4): at each week's end the desk pays its share (all it has
+  if it cannot), and Hester the rest from her purse while it lasts. Paid in
+  full they hold; short, they lapse. The chalk is fresh while the desk pays
+  in full, worn while Hester pays any of it, broken once lapsed. Setting the
+  share is free and recorded, and no more than the weekly cost. Hester's
+  moves fire when the desk starts paying in full and when the wards lapse.
+  Nothing is paid while `magic.enabled` is off.
+- Appraisal (CAR-10): loot in `data/items.json` gains `magical`, `does`
+  and `cursed`. The wight's ring (cursed, helps against the undead), grave
+  goods (cursed), spell scrolls (help with arcane work) and silver trinkets
+  (help against the undead) are magical. The armoury row shows what a
+  magical thing does only once appraised, and "Unknown until appraised."
+  before; it helps on the road either way. An appraisal costs
+  `money.appraise_cost` and a slot, once per thing, and is refused unless
+  the thing lies in `magic_room`. On screen, clicking the circle with a
+  thing in hand carries it there.
+- A magical thing is lent like gear. At dispatch, a cursed thing gives
+  whoever it was picked for a curse nobody knows of, not even them.
+- Wardwork (INF-9) is on: `money.wardwork_cost`, a day in bed, done by
+  Hester, for magical conditions. Lifting a curse the Lantern found fires her
+  move for a curse lifted in time.
+- Caster training (MAG-6): someone whose class on file is a caster can be
+  sent to train in the Magic Room, at any focus but a class, with no
+  sparring partner. Their days there count toward the week. The chance is
+  the yard's times `training.magic_factor`; Hester teaches wizards at her
+  `training_wizards` (3) and other casters at `training_other_casters` (1);
+  her move fires when one improves, and when the clerk orders a warlock
+  trained. Her log lines go in each file; the yard's board shows only the
+  yard's.
+- `reading_taken` is written with them `read` and the clerk
+  `ordered_reading`, size 2, and what it showed in words; it has file
+  wording, an opener and an appraisal. `trained_week` gains the room.
+- Both of the Magic Room's fixtures work now.
+- `magic.enabled` is on in `data/tuning.json` and off in the tests'
+  fixture.
+- New optional cast fields, drafted and marked `"draft": true`: Bram's
+  `latent_spark` (nature), Nessa's `refuses_font` and her hidden starting
+  `bargain_mark`; Isaura's `collegium` and `wild_magic` flags, and Odo
+  Pell's `collegium`, are plain flags.
+- The random player sends someone free for a reading every fifth day and
+  casts the Circle a few times, carries anything magical to the circle and
+  has it appraised when the desk can spare it, resets the desk's share of
+  the wards once a month, sends a caster to train with Hester half the
+  time, and lends magical things as kit.
+  Six-month campaigns for seeds 42, 7 and 1234 differ from before
+  throughout: they take 3, 4 and 4 readings (2 refused), appraise 9, 0 and
+  5 things (3 of them cursed), lend 4, 0 and 2 cursed things out unknowing,
+  log 5, 6 and 3 weeks of training with Hester with one accident in all,
+  and the wards lapse in weeks 15, 17 and 16: sooner than at the starting
+  share, since the random player sometimes sets the desk's share as low as
+  5 copper, and a desk short of money pays what it has. They complete 57,
+  41 and 41 quests (37, 35 and 30 before) with 12, 13 and 19 deaths (15, 13
+  and 15 before).
 
 **The hall**
 

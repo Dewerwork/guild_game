@@ -1,9 +1,10 @@
 extends "res://ui/desk/desk_paper.gd"
-## The chit that sends someone to a room (R3; WAT-2, R3-6; R4-1; R5): it
+## The chit that sends someone to a room (R3; WAT-2, R3-6; R4-1; R5; R7): it
 ## names them, the room and the purpose, and the guild seal on it sends them.
 ## The purpose is a day in the yard or the Magic Room; an attribute test, from
-## the formats that suit them, each with its cost and time; or training in the
-## yard with Jory Brask, with a focus and perhaps a sparring partner. Laid
+## the formats that suit them, each with its cost and time; training in the
+## yard with Jory Brask, with a focus and perhaps a sparring partner, or for a
+## caster in the Magic Room with Hester Lune; or a reading with Hester. Laid
 ## where the clerk is: on the desk, or in a room.
 
 signal send_requested(adventurer_id: String, room: String, purpose: String, arg: String)
@@ -25,6 +26,8 @@ var _focus_pick: OptionButton
 var _partner_pick: OptionButton
 var _drill_pick: OptionButton
 var _drill_with: Dictionary = {}
+var _train_room_pick: OptionButton
+var _readings: Dictionary = {}
 var _seal: StampBox
 var _error: Label
 
@@ -38,14 +41,17 @@ func _init() -> void:
 ## foci they could train (Simulation.training_options); partners: others in
 ## town, {id, name}, to spar with.
 ## drills: what can be drilled (Simulation.drill_options), with partners as
-## the others who could drill with them.
+## the others who could drill with them. readings: Hester's readings
+## (Simulation.reading_options); train_rooms: where they may train
+## (Simulation.training_rooms).
 func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], training: Array = [],
-		partners: Array = [], drills: Array = []) -> void:
+		partners: Array = [], drills: Array = [], readings: Array = [], train_rooms: Array = []) -> void:
 	clear_sheet()
 	adventurer_id = str(adventurer["id"])
 	_picks.clear()
 	_tests.clear()
 	_test_rows.clear()
+	_readings.clear()
 	_room = ""
 	_purpose = ""
 	_arg = ""
@@ -69,8 +75,22 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 	body.add_child(row)
 	_focus_pick = null
 	_partner_pick = null
+	_train_room_pick = null
 	if not training.is_empty():
-		body.add_child(UiKit.label("Or training, with Jory Brask", UiKit.INK, UiKit.SMALL_SIZE))
+		var with_hester := train_rooms.has("magic")
+		body.add_child(UiKit.label("Or training" if with_hester else "Or training, with Jory Brask", UiKit.INK, UiKit.SMALL_SIZE))
+		if with_hester:
+			# A caster may train in the Magic Room with Hester (MAG-6).
+			_train_room_pick = OptionButton.new()
+			_train_room_pick.name = "TrainRoom"
+			_train_room_pick.add_item("In the yard, with Jory Brask")
+			_train_room_pick.set_item_metadata(0, "yard")
+			_train_room_pick.add_item("In the Magic Room, with Hester Lune")
+			_train_room_pick.set_item_metadata(1, "magic")
+			_train_room_pick.item_selected.connect(func(_index: int) -> void:
+				if _purpose == "train":
+					_choose("train", _arg.get_slice("|", 0)))
+			body.add_child(_train_room_pick)
 		var line := UiKit.hbox(6)
 		_focus_pick = OptionButton.new()
 		_focus_pick.name = "TrainFocus"
@@ -133,6 +153,24 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			flow.add_child(box)
 			_drill_with[str(partner["id"])] = box
 		body.add_child(flow)
+	if not readings.is_empty():
+		body.add_child(UiKit.label("Or a reading, with Hester Lune", UiKit.INK, UiKit.SMALL_SIZE))
+		var line := UiKit.hbox(6)
+		line.name = "Readings"
+		for reading: Dictionary in readings:
+			var id := str(reading["id"])
+			var pick := UiKit.button("%s, %d c" % [str(reading["name"]).trim_prefix("The "), int(reading["cost"])], "Reading_%s" % id)
+			pick.toggle_mode = true
+			pick.add_theme_font_size_override("font_size", 12)
+			pick.tooltip_text = "%s %s %d copper.%s" % [reading["name"], reading["text"], int(reading["cost"]),
+				" They must agree to it." if reading.get("consent", false) else ""]
+			pick.toggled.connect(func(on: bool) -> void:
+				if on:
+					_choose("reading", id))
+			line.add_child(pick)
+			_picks["reading:%s" % id] = pick
+			_readings[id] = reading
+		body.add_child(line)
 	if not tests.is_empty():
 		body.add_child(UiKit.label("Or a test", UiKit.INK, UiKit.SMALL_SIZE))
 		var by_attribute := {}
@@ -211,6 +249,23 @@ func choose_training(focus: String, partner_id: String = "") -> void:
 			_choose("train", focus)
 
 
+## Chooses a reading on the chit: "font", "circle" or "lantern".
+func choose_reading(which: String) -> void:
+	if _picks.has("reading:%s" % which):
+		(_picks["reading:%s" % which] as Button).button_pressed = true
+
+
+## Chooses where to train: "yard" or "magic". Only a caster has the choice.
+func choose_train_room(room: String) -> void:
+	if _train_room_pick == null:
+		return
+	for i: int in range(_train_room_pick.item_count):
+		if str(_train_room_pick.get_item_metadata(i)) == room:
+			_train_room_pick.select(i)
+	if _purpose == "train":
+		_choose("train", _arg.get_slice("|", 0))
+
+
 ## Chooses a drill on the chit, and who drills with them.
 func choose_drill(drill_id: String, with_ids: Array) -> void:
 	if _drill_pick == null:
@@ -235,7 +290,7 @@ func training_foci() -> Array:
 
 
 func _choose(purpose: String, what: String) -> void:
-	var key := what if purpose == "room" else "test:%s" % what
+	var key := what if purpose == "room" else "%s:%s" % ["reading" if purpose == "reading" else "test", what]
 	for other: String in _picks:
 		if other != key:
 			(_picks[other] as Button).set_pressed_no_signal(false)
@@ -243,7 +298,7 @@ func _choose(purpose: String, what: String) -> void:
 		_focus_pick.select(0)
 	if purpose != "drill" and _drill_pick != null:
 		_drill_pick.select(0)
-	_purpose = {"room": "day", "test": "test", "train": "train", "drill": "drill"}[purpose]
+	_purpose = {"room": "day", "test": "test", "train": "train", "drill": "drill", "reading": "reading"}[purpose]
 	if purpose == "drill":
 		var drill: Dictionary = _drill_pick.get_item_metadata(_drill_pick.selected)
 		var with_ids: Array[String] = []
@@ -257,7 +312,19 @@ func _choose(purpose: String, what: String) -> void:
 		if not bool(_seal.get_meta("over", false)):
 			_seal.set_ready(not with_ids.is_empty(), "Tick who drills with them")
 		return
-	if purpose == "train":
+	if purpose == "reading":
+		var reading: Dictionary = _readings[what]
+		_room = "magic"
+		_arg = what
+		_detail.text = "%s: %s In the Magic Room, %d copper from the desk. Hester Lune reads it and writes it up.%s" % [
+			reading["name"], reading["text"], int(reading["cost"]),
+			" They must agree to it, and may not." if reading.get("consent", false) else " They may refuse."]
+	elif purpose == "train" and _train_room_pick != null and str(_train_room_pick.get_item_metadata(_train_room_pick.selected)) == "magic":
+		_room = "magic"
+		_arg = what
+		_detail.text = "Train at %s in the Magic Room with Hester Lune, for a few weeks: slower than the yard, and not without risk. The desk pays for her. They may refuse." % \
+			_focus_pick.get_item_text(_focus_pick.selected).to_lower()
+	elif purpose == "train":
 		var partner_id := str(_partner_pick.get_item_metadata(_partner_pick.selected)) if _partner_pick != null else ""
 		_room = "yard"
 		_arg = what if partner_id.is_empty() else "%s|%s" % [what, partner_id]

@@ -45,6 +45,8 @@ const MagicRoomView := preload("res://ui/views/rooms/magic_room_view.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 const SendChit := preload("res://ui/desk/send_chit.gd")
 const FixtureOrder := preload("res://ui/desk/fixture_order.gd")
+const AppraisalOrder := preload("res://ui/desk/appraisal_order.gd")
+const WardLedger := preload("res://ui/desk/ward_ledger.gd")
 const SearchOrder := preload("res://ui/desk/search_order.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
@@ -130,12 +132,15 @@ var armoury_dialog: ArmouryDialog
 ## The Infirmary (R3), and the paper laid there: her order book, or the
 ## orders at a bedside.
 var infirmary_view: InfirmaryView
+var magic_room_view: MagicRoomView
 var infirmary_paper: InfirmaryPaper
 ## Every room the hallway's doors open on, by view id, the stores included.
 var rooms: Dictionary = {}
 ## The chit that sends someone to a room, and a fixture's order (R3).
 var send_chit: SendChit
 var fixture_order: FixtureOrder
+var appraisal_order: AppraisalOrder
+var ward_ledger: WardLedger
 ## The exam being played in its room, {"run_id", "room"}, or {}.
 var _exam: Dictionary = {}
 ## How many of the exam's spoken lines have been said in bubbles.
@@ -333,7 +338,11 @@ func _build() -> void:
 	# The four rooms with staff (R3): their doors open.
 	infirmary_view = InfirmaryView.new()
 	infirmary_view.bed_clicked.connect(func(id: String, at: Vector2) -> void: open_bedside_tags(id, at))
-	for room_view: RoomView in [infirmary_view, TestingRoomView.new(), YardView.new(), MagicRoomView.new()]:
+	magic_room_view = MagicRoomView.new()
+	magic_room_view.circle_clicked.connect(lay_in_circle)
+	magic_room_view.circle_thing_clicked.connect(_on_circle_thing)
+	magic_room_view.ledger_clicked.connect(open_ward_ledger)
+	for room_view: RoomView in [infirmary_view, TestingRoomView.new(), YardView.new(), magic_room_view]:
 		room_view.person_clicked.connect(_on_person_clicked)
 		room_view.fixture_clicked.connect(_on_fixture_clicked)
 		view_manager.register(room_view.room_id, room_view)
@@ -452,6 +461,13 @@ func _build() -> void:
 	send_chit.send_requested.connect(_on_send_to_room)
 	fixture_order = FixtureOrder.new()
 	fixture_order.buy_requested.connect(_on_buy_fixture)
+	appraisal_order = AppraisalOrder.new()
+	appraisal_order.appraise_requested.connect(_on_appraise)
+	appraisal_order.take_up_requested.connect(func(uid: int) -> void:
+		appraisal_order.close()
+		pick_up_thing(uid))
+	ward_ledger = WardLedger.new()
+	ward_ledger.share_set.connect(_on_ward_share)
 
 	search_order = SearchOrder.new()
 	search_order.search_requested.connect(_on_send_search)
@@ -883,7 +899,7 @@ func _on_mark(adventurer_id: String) -> void:
 
 
 ## The view each exam room is, by the room in the simulation.
-const EXAM_ROOMS := {"testing": "testing_room", "cellar": "cellar", "yard": "training_yard"}
+const EXAM_ROOMS := {"testing": "testing_room", "cellar": "cellar", "yard": "training_yard", "magic": "magic_room"}
 
 
 ## Opens an exam in the guild still open today, in its room (ROM-3): the
@@ -906,7 +922,7 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 	(rooms[room] as RoomView).show_exam(run)
 	notepad.conversation.set_choices_enabled(true)
 	_advised = ""
-	notepad.open_for("%s: %s" % [run["exam"], run["attribute"]] if str(run.get("kind", "")) in ["test", "drill", "party_exam"] \
+	notepad.open_for("%s: %s" % [run["exam"], run["attribute"]] if str(run.get("kind", "")) in ["test", "drill", "party_exam", "reading"] \
 		else "%s, %s exam" % [run["exam"], run["rank"]], _exam_talk(run))
 	_say_exam_lines(run)
 
@@ -978,9 +994,9 @@ func _on_exam_move(run_id: int, move: String) -> void:
 	if not result.has("report"):
 		refresh()
 		return
-	if str(result["run"].get("kind", "")) in ["test", "drill", "party_exam"]:
-		# A test is signed by its proctor, not sealed: the reading is chalked
-		# up, and the report comes to the desk in the morning.
+	if str(result["run"].get("kind", "")) in ["test", "drill", "party_exam", "reading"]:
+		# A test or a reading is signed by its proctor, not sealed: it is
+		# chalked up, and the report comes to the desk in the morning.
 		_report(result)
 		refresh()
 		return
@@ -2048,6 +2064,9 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
 		(room as YardView).show_log(view["training"])
+	if room == magic_room_view:
+		magic_room_view.show_wards(view["wards"])
+		magic_room_view.show_circle(view["armoury"], hands.held_uids())
 	if not _exam.is_empty() and str(_exam["room"]) == room_id:
 		var run := _open_run(int(_exam["run_id"]))
 		if not run.is_empty():
@@ -2291,7 +2310,7 @@ func open_send_chit(adventurer_id: String) -> void:
 	var partners: Array = (sim.view()["hall"] as Array).filter(func(other: Dictionary) -> bool:
 		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
 	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
-		sim.drill_options())
+		sim.drill_options(), sim.reading_options(adventurer_id), sim.training_rooms(adventurer_id))
 
 
 ## A paper laid in the view the clerk is in: on the desk under the hall, or
@@ -2325,6 +2344,9 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 		_report(result)
 		if result["ok"] and purpose == "train" and result.has("partner_refused"):
 			desk_view.show_message("Sent to train. The sparring partner would not: %s" % result["partner_refused"])
+		if result["ok"] and purpose == "reading":
+			_open_exam(int(result["run"]["id"]), {})
+			return
 		if result["ok"] and purpose == "test":
 			var run: Dictionary = result["run"]
 			if str(run["venue"]) == "guild":
@@ -2367,6 +2389,81 @@ func _on_fixture_clicked(fixture_id: String, _at: Vector2) -> void:
 		if str(row["id"]) == fixture_id:
 			_lay_paper(fixture_order, view_manager.view_of(view_manager.current()))
 			fixture_order.open_for(row, int(sim.view()["desk_budget"]), sim.campaign_over)
+
+
+# --- The Magic Room (R7) ---------------------------------------------------------
+
+
+## Lays the thing in hand in the Magic Room's circle (CAR-10), carried there
+## (move_item, once), and lays the appraisal order beside it.
+func lay_in_circle() -> void:
+	var item := hands.next_item()
+	if item.is_empty() or str(item.get("kind", "")) != "thing":
+		magic_room_view.say_note("Carry something here to lay it in the circle for Hester to appraise.")
+		return
+	var uid := int(item["uid"])
+	_put_thing_down(uid, "magic_room")
+	if _ledger_row(uid).get("room", "") == "magic_room":
+		magic_room_view.say_note("")
+		open_appraisal_order(uid)
+
+
+## Something lying in the circle: with a thing in hand, lay that down too;
+## else its appraisal order.
+func _on_circle_thing(uid: int) -> void:
+	var item := hands.next_item()
+	if not item.is_empty() and str(item.get("kind", "")) == "thing" and int(item["uid"]) != uid:
+		lay_in_circle()
+		return
+	if hands.holding("item:%d" % uid):
+		hands.release("item:%d" % uid)
+		refresh()
+		return
+	open_appraisal_order(uid)
+
+
+## The appraisal order for a thing in the circle, laid in the Magic Room.
+func open_appraisal_order(uid: int) -> void:
+	var row := _ledger_row(uid)
+	if row.is_empty():
+		return
+	var view := sim.view()
+	_lay_paper(appraisal_order, magic_room_view)
+	appraisal_order.open_for(row, int(view["wards"]["appraise_cost"]), int(view["desk_budget"]), sim.campaign_over)
+
+
+## The seal on the appraisal order: Hester reads it, and says what she found.
+func _on_appraise(uid: int) -> void:
+	var result := sim.appraise(uid)
+	if not result["ok"]:
+		appraisal_order.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(appraisal_order.panel, "APPRAISED", func() -> void:
+		appraisal_order.close()
+		_report(result)
+		var hester: Dictionary = (sim.view()["rooms"]["magic"] as Dictionary).get("staff", {})
+		var who := str(hester.get("name", "Magister Hester Lune"))
+		bubbles.visible = true
+		bubbles.say({"speaker": "hester_lune", "name": who, "text": UiKit.speech(str(result["words"])), "index": 0},
+			magic_room_view.anchor_for(who)))
+
+
+## Hester's chalk ledger, taken down from the wall (R7-4).
+func open_ward_ledger() -> void:
+	_lay_paper(ward_ledger, magic_room_view)
+	ward_ledger.open_for(sim.view()["wards"], sim.campaign_over)
+
+
+## The desk's share of the wards, set at her ledger (free).
+func _on_ward_share(copper: int) -> void:
+	var result := sim.set_ward_share(copper)
+	_report(result)
+	if not result["ok"]:
+		ward_ledger.show_error(str(result["error"]))
+		return
+	ward_ledger.open_for(sim.view()["wards"], sim.campaign_over)
+	refresh()
 
 
 func _on_buy_fixture(fixture_id: String) -> void:
