@@ -38,9 +38,10 @@ paperwork on the desk below.
 | 19. Stamping by hand (layout phase L3 of `docs/design/full-build-plan.md`) | **Done.** Every red button is gone. The guild seal and the rank stamps stand in a rack at the front of the desk; Missing and Deceased are in the drawer under it. A stamp is picked up and pressed on the paper, in the faint box where it is expected, and does what the button did; the mark stays where it was pressed, and on a file or a tracking book entry it is there again next time. The ink pad goes dry with no time slot left. Enter can seal the open paper. Nothing in `sim/` changed |
 | 20. The quest board (layout phase L4 of `docs/design/full-build-plan.md`) | **Done.** A sealed posting form becomes a slip in the slip tray; the clerk carries it to the board and pins it where they like. Slips overlap, move, go to the back, lift on hover, change pin colour, and come down again; lapsed ones go grey and into the basket. The hall's board shows the same slips small. Someone asking for a quest takes its slip to the counter and pins it back if refused. Dispatched slips are clipped in the tracking book; filed ones go on the spike. The simulation gained `desk_slips`, `pin_quest` and `take_down`; adventurers ask only for what is pinned |
 | 21. Dispatch in person (layout phase L5 of `docs/design/full-build-plan.md`) | **Done.** The dispatch form lies on the desk under the slip. People are called over to the counter from their tags, up to four, and sent back the same way, with kit picked beside each name. **Offer the job** is free: each answers in a bubble, a tick or a cross goes by their name, and the same ask gets the same answer all day. The seal sends them only once everyone has a tick, and they walk out by the front door. Sister Thole's fitness slip is sealed at the counter. Search orders lie on the desk too, with their runner or rescue party called over. The simulation gained `offer`; `dispatch` sends only a party that agreed |
+| 22. The hallway, the stores and carrying (layout phase L6 of `docs/design/full-build-plan.md`) | **Done.** The left or right arrow turns to a hallway of doors with signs; the Armoury and the Cellar open, the other doors are shut and say why, and a number key goes back to a room once its door is opened. Both stores have furniture with slots, brass plates to label, outlines for things lent out, and bays when full. Goods bought land on the desk and kit brought back on the counter; the clerk carries them in two hands or the crate, and puts each where they like. A party sent out goes by the hallway for its kit. The bell rings for someone at the counter while the clerk is away. A base room view is ready for the rooms. The simulation gained a room on each item and `move_item` |
 
-847 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the layout's phase L6, then the rooms' phases R3 to R8 on the layout,
+887 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phases R3 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -120,6 +121,9 @@ Their form, sheet or bill, and any file you open, lie on the desk with the
 hall still in view. Tab, or a click on a paper's top edge, lifts the papers
 over the hall for reading and puts them back. The down arrow tilts the view
 down to the shelf of files under the desk; the up arrow or Esc comes back.
+The left or right arrow turns to the hallway of doors; Esc or the down arrow
+turns back. Once you have opened a door, its number key (1 to 8) at the desk
+goes straight to that room. Holding Shift makes any move between views a cut.
 
 The window opens at the largest size that fits your screen, title bar and
 taskbar included, and can be dragged to any size down to 960 by 540; the
@@ -132,12 +136,14 @@ scroll it, and its buttons stay put at its foot.
 | --- | --- | --- |
 | The desk, along the back | The calendar: the day and the week, and the visiting examiner's days ringed in red while her visit is announced. A candle for each time slot, lit while it is left, which burns down when a stamp uses it. The tally slate: quests completed this week against the quota. The cash box: the desk budget. The coin pouch: your own purse. Hover over any of them for what it is. | **End Day**: the snuffer at the end of the candles |
 | The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
-| The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store | Click a book to open it |
-| The desk, along the front | The message slip: why something was refused | Click it to put it aside |
+| The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store and, for each thing, the room it is in | Click a book to open it |
+| The desk, along the front | The message slip: why something was refused. Right of the stamp rack, the crate kept under the desk, and the things lying on the desk: goods from a signed bill and loot bought at a debrief land here | Click the message slip to put it aside. Click a thing to pick it up. With a thing in hand, click the desk's front edge to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back |
 | Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form lies on the desk under the slip; it warns in red ink when the party at the counter would break a promise, and you can still seal it |
-| Your hands, at the bottom right | What you are carrying: a slip in each, from view to view | Click a hand to use its slip next |
+| Your hands, at the bottom right | What you are carrying, from view to view: a slip or a thing in each, or the crate in both | Click a hand to use what it holds next |
+| The hallway, left or right arrow from the desk | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign; hover for its name. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Only the Armoury and the Cellar open for now: the four rooms say "Not open yet", the office "Not to be disturbed", the stairs are shut. The bed board and exam slips on the desk still lead to the Infirmary and exams |
+| The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for what the stock ledger says of it | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). With a dispatch form or a search order on the desk, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
-| The counter | The talking spot in the middle, where whoever you deal with stands; a party you debrief, or up to four you have called over for a job or a search, stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
+| The counter | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with stands; a party you debrief, or up to four you have called over for a job or a search, stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
 | The notepad, on the left of the desk while someone is at the counter | Page one (**Say**): the topics under their headings, **Others...**, the **Warm**, **Businesslike** and **Pressing** tabs, and the numbered lines you can say. Page two (**Said**): everything said so far. What they say shows in bubbles over the counter, your own words in tan bubbles over the desk edge | Pick a line, or press its number. Click one of their lines or bubbles to remember what you know about it, on a note beside the pad. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
 | Papers on the desk | The posting form, the sign-up form, the debrief sheet, the bill of sale, the dispatch form, a search order, or a file, lying on the desk at most 326 pixels tall. A file can lie beside a form, each taking half | **Tab**, or a click on a paper's top edge, lifts the papers over the hall and puts them back. **Esc** puts the top one away |
 | The shelf, under the desk | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). A shelf with more folders than show scrolls sideways. The drawer at the bottom is shut for now | **Down arrow** from the desk. Click a folder to lay its file on the desk. Drag a folder along its shelf to put it where you like. Click the drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
@@ -341,6 +347,10 @@ book entry it is still there next time. Buttons are free, in black ink.
    away with nothing, or haggling until they lose patience, cools them. A bill
    that sells something pays your commission. Worn goods fetch less. The stock
    ledger on the desk lists everything the guild owns, its state, and where it is.
+   What you buy lands on the desk: carry it to the Armoury or the Cellar and
+   put it where you like. A tradesperson takes what they buy from wherever it
+   lies, and a party takes its kit the same way, so where a thing is kept is
+   only looks.
 9. Posting, signing up, dispatching, debriefing, ordering an exam,
    nominating or petitioning for the visiting examiner, signing a bill,
    sending someone after a party, marking missing or dead, and an
@@ -729,17 +739,25 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    F3, runs the dealings at the counter, sends clicks to the
                    simulation, redraws
   layout.gd        The layout record: where things are put (folder order, the marks
-                   pressed on files and tracking entries, and every slip on the
-                   board), which the simulation never reads
+                   pressed on files and tracking entries, every slip on the board,
+                   where each thing is kept in a store, and the stores' labels),
+                   which the simulation never reads
   stamp_hand.gd    The stamp in the clerk's hand: picked up, pressed, put back
   window_fit.gd    The window's size on start: the largest that fits the screen
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
   views/           view_manager.gd (shows one view at a time, moves between them),
-                   moves.gd (the moves: tilt down to the shelf and up again),
+                   moves.gd (the moves: tilt down to the shelf and up, push in to
+                   the board and out, swing to the hallway and back, walk to a door
+                   and through it),
                    view.gd (the base for a view), desk_view.gd (the base screen: the
                    hall above, the desk top below, with the things on it),
                    shelf_view.gd (the shelf of files under the desk), board_view.gd
-                   (the quest board close up: the cork, the pins, notices, basket)
+                   (the quest board close up: the cork, the pins, notices, basket),
+                   hallway_view.gd (the hallway of doors, their signs and who walks
+                   it), room_view.gd (the base for a room seen from its door: staff,
+                   people, look_in on entering, an overlay for an exam), and
+                   store_view.gd (the Armoury and the Cellar: spots, slots, plates,
+                   outlines and bays)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
                    click), desk_paper.gd (a paper lying on the desk, which lifts
                    over the hall), notepad.gd (the clerk's side of a conversation),
@@ -758,7 +776,8 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    each name at the counter
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
   small_board.gd   The quest board on the partition, drawn small from the layout record
-  hands.gd         The clerk's two hands, which carry slips from view to view
+  hands.gd         The clerk's two hands, which carry slips and things from view to
+                   view, or the crate in both
   modal.gd         Base for dialogs that open over the screen: a fixed head, a
                    middle that scrolls, a fixed foot, or columns that scroll each
   paper_scroll.gd  A scrolling area on paper: the bar, its keys, marks for more
@@ -787,8 +806,13 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     hall_art.gd      The hall, the tables, the counter, the desk top, the fire, the cat
     desk_art.gd      The things on the desk: calendar, candles and snuffer, slate, cash
                      box, pouch, tray, bed board, exam slip, books, message slip, and
-                     the stamps, their rack and the ink pad
+                     the stamps, their rack and the ink pad, the spike, the crate, and
+                     the ticks and crosses on the dispatch form
     shelf_art.gd     The cupboard under the desk, its shelves, a folder, the drawer
+    hallway_art.gd   The hallway of doors in perspective, their signs, the stairs, and
+                     the three frames of a door opening
+    room_art.gd      The Armoury and the Cellar, their furniture where the slots are
+    item_art.gd      A small picture of every item, worn, sound or fine
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
   fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
                    SIL Open Font License files
@@ -1383,6 +1407,51 @@ Where the plan was silent, or the code had it otherwise:
   month, because a requester it sent alone now goes where before they
   refused (DSP-4).
 
+**The hallway, the stores and carrying (layout phase L6)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- The starting stock is split: gear and consumables in the Armoury, loot in
+  the Cellar (L6-1).
+- Doors to rooms not built yet are shut and say so (L6-2).
+- No rule reads where a thing is (CAR-3); fitting a limb and appraising will
+  once their doors open (L6-3).
+
+Where the plan was silent, or the code had it otherwise:
+
+- Kit a party brings back is left on the counter when the party walks in,
+  not when its debrief opens, so it never shows back in its slot while the
+  party still has it.
+- `move_item` is called only when a thing goes to a new room: rearranging a
+  store is layout only. It is refused once the campaign is over.
+- Things on the desk lie along its front edge, right of the stamp rack; the
+  message slip lies over them while it shows. Things on the counter lie at
+  its left end.
+- The crate takes both hands, so both must be empty to take it up; it goes
+  back under the desk once empty, or when clicked again. Its things come out
+  in the order they lay: the desk's first, then the counter's.
+- A thing put down where something was kept that is now away takes that
+  slot, and the outline goes. Putting the rest of a crate on the table puts
+  each thing back in its old slot if that is free.
+- A store's first free slot is spot by spot, bay by bay; new places are kept
+  in the layout, so things stay put. There is always one free slot: a full
+  store gains a bay.
+- Every spot in both stores has a plate, not only the shelves.
+- The data has 40 items, not 37; each has a picture.
+- The hallway has seven doors and the stairs, as HAL-5 lists them: four
+  doors on the left, three and a window on the right.
+- The bell rings when someone new is at the counter (a client, an
+  applicant, anyone asking, a tradesperson, a party back) and the clerk is
+  away from the desk; its mark shows in the top corner until the desk.
+- A dispatched party walks from the counter into the hallway, out of sight
+  by the counter's left end, and back out through the hall; in the hallway
+  view they are seen walking to the Armoury's door.
+- The random player carries whatever lies on the desk or the counter to its
+  store each morning (loot to the Cellar, the rest to the Armoury), with no
+  roll. Six-month campaigns for seeds 42, 7 and 1234 give the same report as
+  before but for the count of actions.
+
 **The hall**
 
 - The hall shows only what `sim.view()` gives: who is in town, their class
@@ -1577,6 +1646,11 @@ Where the plan was silent, or the code had it otherwise:
 
 - The guild starts the campaign with an old shield and two healing draughts.
   Everything it owns has a number of its own, so two draughts are two things.
+- Each thing lies in a room: on the desk, on the counter, in the Armoury,
+  the Cellar, the Magic Room, the Infirmary or your own room. Goods bought by
+  bill or at a debrief land on the desk; gear a party brings back is left on
+  the counter. `move_item` carries a thing to a room, for free, unless it is
+  out with a party or lost. No rule reads the room yet.
 - This is the guild's own kit, apart from what each adventurer carries
   (milestone 8's flawed kit). Each adventurer takes at most one thing from
   the armoury. Gear is lent: it comes back when

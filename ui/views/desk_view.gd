@@ -10,6 +10,9 @@ extends "res://ui/views/view.gd"
 ##   board and a slip for each exam open today; beside them the slip tray,
 ##   with the slips posted and not pinned (L4), and the spike, with this
 ##   week's filed slips;
+## - along the front edge, right of the stamp rack, the crate kept under the
+##   desk and the things lying on the desk (L6; DSK-5, CAR-1); things left on
+##   the counter lie at its left end, in the hall;
 ## - on the right, the tracking book, the day book and the stock ledger;
 ## - along the front edge, the message slip.
 ## The middle is kept clear for the papers later stages lay there.
@@ -30,6 +33,12 @@ signal slip_clicked(quest_id: String, around: Rect2)
 signal slip_tray_pressed
 ## The board in the hall was clicked: go up to it.
 signal board_pressed
+## A thing lying on the desk or the counter was clicked: pick it up (L6).
+signal thing_clicked(uid: int)
+## The crate under the desk was clicked: take everything up in it, or put it back.
+signal crate_pressed
+## The desk's front edge was clicked: put down the thing in hand there.
+signal desk_edge_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
@@ -38,6 +47,7 @@ const HallArt := preload("res://ui/art/hall_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
 const DeskObject := preload("res://ui/desk/desk_object.gd")
+const ItemArt := preload("res://ui/art/item_art.gd")
 
 const S := Pixel.SCALE
 ## Where the desk top starts: the counter's edge.
@@ -52,6 +62,10 @@ var hall: HallScene
 var board: SmallBoard
 var slip_tray: DeskObject
 var spike: DeskObject
+var crate: DeskObject
+var _desk_things: HBoxContainer
+var _counter_things: HBoxContainer
+var _things_more: Label
 var _tray_slips: HBoxContainer
 var _tray_count: Label
 var _spike_count: Label
@@ -122,6 +136,7 @@ func _init() -> void:
 	_build_left()
 	_build_slips()
 	_build_right()
+	_build_things()
 	_build_message()
 
 
@@ -261,6 +276,84 @@ func _build_message() -> void:
 	_message_text = message.ink("MessageText", Vector2(14, 6), 572, 13, UiKit.INK_DANGER, true)
 	message.pressed.connect(func() -> void: show_message(""))
 	message.visible = false
+
+
+## How many things show along the desk's edge, and on the counter, before
+## the rest are counted.
+const DESK_THINGS_SHOWN := 11
+const COUNTER_THINGS_SHOWN := 5
+## The strip along the desk's front edge where things lie, right of the rack.
+const DESK_EDGE := Rect2(512, 646, 540, 56)
+
+
+## The crate under the desk and the strip of things along its front edge,
+## and the things left at the counter's left end (L6).
+func _build_things() -> void:
+	var edge := Button.new()
+	edge.name = "DeskEdge"
+	edge.flat = true
+	edge.focus_mode = Control.FOCUS_NONE
+	edge.tooltip_text = "The desk's front edge. With a thing in hand, click to put it down here."
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		edge.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	edge.position = DESK_EDGE.position
+	edge.size = DESK_EDGE.size
+	edge.pressed.connect(func() -> void: desk_edge_pressed.emit())
+	add_child(edge)
+	_desk_things = UiKit.hbox(4)
+	_desk_things.name = "DeskThings"
+	_desk_things.position = DESK_EDGE.position + Vector2(4, 6)
+	add_child(_desk_things)
+	_things_more = UiKit.label("", CREAM, 12)
+	_things_more.name = "MoreThings"
+	_things_more.position = Vector2(DESK_EDGE.end.x - 60, DESK_EDGE.position.y + 18)
+	_things_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_things_more)
+	crate = _object("Crate", Vector2(450, 648), Vector2i(18, 16), DeskArt.crate(false),
+		"The crate under the desk. Click to carry everything on the desk and the counter in it.")
+	crate.pressed.connect(func() -> void: crate_pressed.emit())
+	_counter_things = UiKit.hbox(3)
+	_counter_things.name = "CounterThings"
+	_counter_things.position = Vector2(528, DESK_TOP - 40)
+	hall.add_child(_counter_things)
+
+
+## The things lying on the desk and on the counter, from the stock ledger's
+## rows (room "desk" or "counter"). Those in hand show lifted.
+func show_things(rows: Array, held: Array = []) -> void:
+	UiKit.clear(_desk_things)
+	UiKit.clear(_counter_things)
+	var on_desk := rows.filter(func(row: Dictionary) -> bool: return row["in_store"] and str(row["room"]) == "desk")
+	var on_counter := rows.filter(func(row: Dictionary) -> bool: return row["in_store"] and str(row["room"]) == "counter")
+	for row: Dictionary in on_desk.slice(0, DESK_THINGS_SHOWN):
+		_desk_things.add_child(_thing(row, "DeskThing_%d", 44, held))
+	for row: Dictionary in on_counter.slice(0, COUNTER_THINGS_SHOWN):
+		_counter_things.add_child(_thing(row, "CounterThing_%d", 32, held))
+	var more := maxi(0, on_desk.size() - DESK_THINGS_SHOWN) + maxi(0, on_counter.size() - COUNTER_THINGS_SHOWN)
+	_things_more.text = "+%d more" % more if more > 0 else ""
+	crate.set_picture(DeskArt.crate(not on_desk.is_empty() or not on_counter.is_empty()))
+
+
+func _thing(row: Dictionary, pattern: String, size: int, held: Array) -> Button:
+	var uid := int(row["uid"])
+	var thing := Button.new()
+	thing.name = pattern % uid
+	thing.flat = true
+	thing.focus_mode = Control.FOCUS_NONE
+	thing.icon = ItemArt.picture(str(row["item"]), str(row.get("wear", "sound")))
+	thing.expand_icon = true
+	thing.custom_minimum_size = Vector2(size, size)
+	thing.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for state: String in ["normal", "pressed", "focus"]:
+		thing.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var lit := StyleBoxFlat.new()
+	lit.bg_color = Color(1, 0.9, 0.6, 0.2)
+	thing.add_theme_stylebox_override("hover", lit)
+	thing.tooltip_text = "%s, %s. Click to pick it up." % [row["name"], UiKit.room_name(str(row["room"])).to_lower()]
+	if held.has(uid):
+		thing.modulate.a = 0.35
+	thing.pressed.connect(func() -> void: thing_clicked.emit(uid))
+	return thing
 
 
 ## The slip tray, where a posted slip lies until it is pinned, and the spike

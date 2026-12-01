@@ -351,3 +351,21 @@ static func answer_mark(yes: bool) -> Texture2D:
 				Pixel.rect(img, 1 + i, 1 + i, 2, 2, ink)
 				Pixel.rect(img, 9 - i, 1 + i, 2, 2, ink)
 		return img)
+
+
+## The crate kept under the desk (CAR-8), its edge showing at the front:
+## empty, or with things in it.
+static func crate(full: bool) -> Texture2D:
+	return _kept("crate_%s" % full, func() -> Image:
+		var img := Pixel.blank(18, 16)
+		_shadow(img, 1, 13, 16, 3)
+		Pixel.rect(img, 1, 4, 16, 11, P.WOOD_4)
+		Pixel.frame(img, 1, 4, 16, 11, P.WOOD_1)
+		Pixel.hline(img, 1, 9, 16, P.WOOD_2)
+		for x: int in [5, 12]:
+			Pixel.vline(img, x, 4, 11, P.WOOD_2)
+		if full:
+			Pixel.rect(img, 3, 1, 4, 4, P.STEEL_1)
+			Pixel.rect(img, 9, 2, 5, 3, P.RED_2)
+			Pixel.rect(img, 7, 0, 2, 5, P.WOOD_5)
+		return img)

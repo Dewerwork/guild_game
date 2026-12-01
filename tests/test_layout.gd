@@ -1,13 +1,15 @@
 extends GutTest
 ## The layout record (SIM-1, SIM-2): where things are put is looks only. A
 ## month played twice, once with every layout entry (folder order, stamp
-## marks, slips on the board) shuffled each day, ends in the same simulation. Each phase that adds a key to the layout adds it
-## to the shuffle here.
+## marks, slips on the board, things' places in the stores and the stores'
+## labels) shuffled each day, ends in the same simulation. Each phase that
+## adds a key to the layout adds it to the shuffle here.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
+const StoreView := preload("res://ui/views/store_view.gd")
 const Layout := preload("res://ui/layout.gd")
 
 
@@ -50,7 +52,21 @@ func _play(shuffle: bool) -> Dictionary:
 				entry["y"] = rng.randf_range(0.0, 400.0)
 				entry["order"] = rng.randi_range(-50, 50)
 				entry["pin"] = rng.randi_range(0, 4)
+			# Every thing the guild owns, kept in some other store's slot, and
+			# every plate labelled afresh; then a walk into each store.
+			for entry: Dictionary in main.sim.armoury:
+				var store: String = ["armoury", "cellar"][rng.randi_range(0, 1)]
+				var spots := StoreView.spots_of(store)
+				var spot: Dictionary = spots[rng.randi_range(0, spots.size() - 1)]
+				main.layout.place_item(int(entry["uid"]), str(spot["key"]), rng.randi_range(0, 30))
+			for store: String in ["armoury", "cellar"]:
+				for spot: Dictionary in StoreView.spots_of(store):
+					main.layout.set_label(str(spot["key"]), "Label %d" % rng.randi_range(0, 999))
 			await main.go_to_shelf()
+			main.view_manager.back()
+			await main.go_to_hallway(true)
+			await main.enter_room(["armoury", "cellar"][day % 2])
+			main.view_manager.back()
 			main.view_manager.back()
 		player.play_day(main.sim)
 		main.refresh()

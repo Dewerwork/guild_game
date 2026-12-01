@@ -3,7 +3,7 @@ extends Control
 ## the dialogs and the F3 overlay above it.
 ##
 ## go() takes the name of a move: "cut", "tilt_down", "tilt_up", "push_in",
-## "pull_out", "swing", "walk" or "door". "cut" is built in, and moves.gd builds the
+## "pull_out", "swing", "swing_left", "walk", "door" or "door_out". "cut" is built in, and moves.gd builds the
 ## others as their phases need them; one not built yet falls back to a cut. A move is a function of the old view, the new
 ## view and a duration that returns once it is done; clicks are blocked while
 ## it runs (SCR-6). With skip_moves on, every move is a cut (SCR-7).
@@ -14,8 +14,10 @@ const View := preload("res://ui/views/view.gd")
 const Moves := preload("res://ui/views/moves.gd")
 
 ## How long each move takes, in seconds. None is over half a second (SCR-6).
+## A walk through a door takes its own time and then the door's: desk to
+## inside a room is a swing, a walk and a door, 1.15 seconds in all (SCR-6).
 const DURATIONS := {"cut": 0.0, "tilt_down": 0.4, "tilt_up": 0.4, "push_in": 0.45, "pull_out": 0.45, "swing": 0.45,
-	"walk": 0.4, "door": 0.3}
+	"swing_left": 0.45, "walk": 0.4, "door": Moves.DOOR_SECONDS, "door_out": 0.3}
 
 ## Every move is a cut when set (the views/skip_moves setting, or Shift held).
 var skip_moves: bool = false

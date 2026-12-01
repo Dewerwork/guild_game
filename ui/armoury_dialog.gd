@@ -1,6 +1,6 @@
 extends "res://ui/modal.gd"
 ## The stock ledger: everything the guild owns, what it is for, and where
-## it is. Gear goes out on the dispatch form and comes back with its party;
+## it is: the room it lies in, or the party it is out with. Gear goes out on the dispatch form and comes back with its party;
 ## consumables are used up; loot waits for the right tradesperson.
 
 const UiArt := preload("res://ui/art/ui_art.gd")
@@ -31,7 +31,14 @@ func open_for(view: Dictionary) -> void:
 		if str(entry.get("wear", "sound")) != "sound":
 			shown_name += " (%s)" % entry["wear"]
 		var name_label := UiKit.title(shown_name, UiKit.INK if entry["in_store"] else UiKit.INK_FAINT, 15)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(name_label)
+		# Where it lies: the ledger's room column (SIM-9, CAR-9).
+		var room := UiKit.label(UiKit.room_name(str(entry.get("room", ""))) if entry["in_store"] else "", UiKit.INK_FAINT,
+			UiKit.SMALL_SIZE)
+		room.name = "Room_%d" % int(entry["uid"])
+		room.custom_minimum_size.x = 110
+		top.add_child(room)
 		var status := UiKit.wrapped(str(entry["status"]), UiKit.INK_FAINT if entry["in_store"] else UiKit.INK_WARN, UiKit.SMALL_SIZE)
 		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		top.add_child(status)

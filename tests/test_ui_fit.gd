@@ -14,6 +14,7 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
+const StoreView := preload("res://ui/views/store_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -317,6 +318,47 @@ func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
 	await _check(main.desk_view.slip_tray, "the slip tray")
 	await wait_process_frames(3)
 	assert_eq(_problems(main.hands), [] as Array[String], "a slip in hand fits the picture")
+
+
+func test_the_hallway() -> void:
+	await main.go_to_hallway(true)
+	await _check(main.hallway_view, "the hallway")
+
+
+func test_the_stores_with_every_item_and_long_labels() -> void:
+	var sim := main.sim
+	for item_id: Variant in sim.data.items:
+		for wear: String in ["worn", "fine"]:
+			sim._store(str(item_id), wear, "armoury")
+			sim._store(str(item_id), wear, "cellar")
+	for store: String in ["armoury", "cellar"]:
+		for spot: Dictionary in StoreView.spots_of(store):
+			main.layout.set_label(str(spot["key"]), "W".repeat(30))
+	main.refresh()
+	await main.go_to_hallway(true)
+	for store: String in ["armoury", "cellar"]:
+		await main.enter_room(store)
+		var view: StoreView = main.stores[store]
+		assert_gt(view.bays(), 1, "%s has bays" % store)
+		await _check(view, "the %s, first bay" % store)
+		view.show_bay(view.bays() - 1)
+		await _check(view, "the %s, last bay" % store)
+		main.view_manager.back()
+		await wait_process_frames(1)
+
+
+func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
+	var sim := main.sim
+	for item_id: Variant in sim.data.items:
+		sim._store(str(item_id))
+	for i: int in range(8):
+		sim._store("healing_draught", "sound", "counter")
+	main.refresh()
+	await _check(main.desk_view.find_child("DeskThings", true, false), "the things on the desk")
+	await _check(main.desk_view.find_child("CounterThings", true, false), "the things on the counter")
+	main.take_crate()
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "the crate in both hands fits")
 
 
 func test_the_stock_ledger_with_everything() -> void:

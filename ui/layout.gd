@@ -15,6 +15,12 @@ extends RefCounted
 ##   "taken" (an adventurer has it, its place kept), "lapsed" (grey, left on
 ##   the board), "clipped" (dispatched, clipped in the tracking book) or
 ##   "spiked" (debriefed this week, on the spike).
+## - `items`: an armoury uid (as text) to {spot, slot}: where the thing is
+##   kept in a store, the spot named "<store>:<spot>" ("armoury:rack"). A
+##   thing lent out or carried off keeps its entry, so its place shows as a
+##   faint outline until something else is put there (ARM-5).
+## - `labels`: a store's spot ("armoury:shelf_1") to the words on its brass
+##   plate, at most LABEL_LENGTH characters (ARM-4).
 ##
 ## Anything without an entry gets a place worked out from what it is, never a
 ## random draw: a folder nobody has moved sits in the order the shelf gives
@@ -25,6 +31,11 @@ extends RefCounted
 var folders: Dictionary = {}
 var stamps: Dictionary = {}
 var slips: Dictionary = {}
+var items: Dictionary = {}
+var labels: Dictionary = {}
+
+## The most a shelf's label may say (ARM-4).
+const LABEL_LENGTH := 24
 
 ## The cork's size, in pixels, and a slip's: what default places fit.
 const CORK_SIZE := Vector2(1100, 590)
@@ -140,11 +151,46 @@ func slips_in(state: String) -> Array[String]:
 	return out
 
 
+## Where a thing is kept in a store: {spot, slot}, or {} if it has no place.
+func item_place(uid: int) -> Dictionary:
+	return items.get(str(uid), {})
+
+
+## Keeps a thing in a store's spot and slot.
+func place_item(uid: int, spot: String, slot: int) -> void:
+	items[str(uid)] = {"spot": spot, "slot": slot}
+
+
+## The thing kept in a spot and slot, or -1.
+func item_at(spot: String, slot: int) -> int:
+	for key: String in items:
+		var place: Dictionary = items[key]
+		if str(place["spot"]) == spot and int(place["slot"]) == slot:
+			return int(key)
+	return -1
+
+
+func label_of(spot: String) -> String:
+	return str(labels.get(spot, ""))
+
+
+## Writes on a spot's brass plate; empty words take the label off.
+func set_label(spot: String, text: String) -> void:
+	var words := text.strip_edges().left(LABEL_LENGTH)
+	if words.is_empty():
+		labels.erase(spot)
+	else:
+		labels[spot] = words
+
+
 func to_dict() -> Dictionary:
-	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true)}
+	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true),
+		"items": items.duplicate(true), "labels": labels.duplicate()}
 
 
 func from_dict(data: Dictionary) -> void:
 	folders = (data.get("folders", {}) as Dictionary).duplicate(true)
 	stamps = (data.get("stamps", {}) as Dictionary).duplicate(true)
 	slips = (data.get("slips", {}) as Dictionary).duplicate(true)
+	items = (data.get("items", {}) as Dictionary).duplicate(true)
+	labels = (data.get("labels", {}) as Dictionary).duplicate()

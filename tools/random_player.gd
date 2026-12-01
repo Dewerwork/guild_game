@@ -50,6 +50,13 @@ func play_day(sim: Simulation) -> void:
 		if sim.take_down(last)["ok"]:
 			sim.pin_quest(last)
 
+	# Whatever lies on the desk or the counter is carried away: loot to the
+	# Cellar, the rest to the Armoury (L6). No roll, and no rule reads where a
+	# thing is, so this changes nothing else in the campaign.
+	for row: Dictionary in sim.armoury_view():
+		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
+			sim.move_item(int(row["uid"]), "cellar" if str(row["kind"]) == "loot" else "armoury")
+
 	for applicant: Dictionary in sim.view()["applicants"]:
 		var roll := rng.randf()
 		if roll < 0.1:

@@ -22,6 +22,7 @@ extends SceneTree
 ##        quarry, the examiner's report, and F3 with the exams.
 
 const MainScene := preload("res://ui/main.tscn")
+const StoreView := preload("res://ui/views/store_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 
@@ -261,6 +262,38 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 		_save(out_dir.path_join("board.png"))
 		main.view_manager.back()
 		await _settle()
+	# The stores (L6): something bought lies on the desk; the crate takes it
+	# up; the hallway; the Armoury with it put away and a shelf labelled; the
+	# Cellar.
+	var sim: Simulation = main.sim
+	for item_id: String in ["silvered_blade", "healing_draught", "wolf_pelts", "bear_hide"]:
+		sim._store(item_id, "worn" if item_id == "bear_hide" else "sound")
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("desk_things.png"))
+	main.take_crate()
+	await main.go_to_hallway(true)
+	await _settle()
+	_save(out_dir.path_join("hallway.png"))
+	await main.enter_room("armoury")
+	await _settle()
+	var armoury: StoreView = main.stores["armoury"]
+	main._on_store_slot_clicked("armoury:rack", 0, "armoury")
+	main._on_store_slot_clicked("armoury:shelf_1", 3, "armoury")
+	main.layout.set_label("armoury:shelf_1", "Draughts")
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("armoury.png"))
+	main.view_manager.back()
+	await _settle()
+	await main.enter_room("cellar")
+	main.put_rest_on_table("cellar")
+	await _settle()
+	_save(out_dir.path_join("cellar.png"))
+	main.view_manager.back()
+	await _settle()
+	main.view_manager.back()
+	await _settle()
 	# The guild seal picked up from the rack, held over the desk.
 	main.stamp_hand.pick_up("seal")
 	main.stamp_hand.get_node("HeldStamp").position = Vector2(620, 420)

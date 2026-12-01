@@ -57,6 +57,11 @@ const WALL_SPOTS := [Vector2(176, 82), Vector2(386, 84), Vector2(174, 96), Vecto
 const DOOR := Vector2(397, 62)
 ## In front of the quest board, where someone stands to take a slip down.
 const BOARD_SPOT := Vector2(172, 94)
+## Where the hallway opens off the hall, by the counter's left end, on
+## screen: a party fetching its kit goes in there and comes back out (HAL-8).
+const HALLWAY_SPOT := Vector2(536, 351)
+## How long they are gone into the hallway.
+const HALLWAY_SECONDS := 1.6
 ## Feet of someone at the counter, up close: hidden below the waist.
 const COUNTER_FEET_Y := 117.0
 const COUNTER_LEFT := 560.0
@@ -117,6 +122,8 @@ var skip_moves: bool = false
 ## People who go by the quest board on their next walk: to take a slip down,
 ## or to pin one back (BRD-12).
 var _via_board: Dictionary = {}
+## Adventurer id -> true for anyone leaving by way of the hallway (HAL-8).
+var _via_hallway: Dictionary = {}
 
 
 func _init() -> void:
@@ -554,6 +561,17 @@ func is_visiting_board(adventurer_id: String) -> bool:
 	return _via_board.has(adventurer_id)
 
 
+## Sends people leaving the hall by way of the hallway first: a dispatched
+## party fetching its kit from the stores, then out through the hall (HAL-8).
+func via_hallway(ids: Array) -> void:
+	for id: Variant in ids:
+		_via_hallway[str(id)] = true
+
+
+func is_going_via_hallway(adventurer_id: String) -> bool:
+	return _via_hallway.has(adventurer_id)
+
+
 ## Sends whoever is at the talking spot back to where they were.
 func end_talking() -> void:
 	if _talking.is_empty():
@@ -712,6 +730,20 @@ func _send_out(person: Person) -> void:
 	person.show_tag = false
 	if person.get_parent() != _front:
 		person.reparent(_front)
+	if _via_hallway.has(person.person_id):
+		_via_hallway.erase(person.person_id)
+		if not skip_moves:
+			# Into the hallway by the counter's end, and back out a moment later.
+			var there := person.walk_to(HALLWAY_SPOT, Person.NEAR)
+			there.tween_property(person, "modulate:a", 0.0, 0.2)
+			there.tween_interval(HALLWAY_SECONDS)
+			there.tween_property(person, "modulate:a", 1.0, 0.2)
+			there.tween_callback(func() -> void:
+				(func() -> void:
+					if is_instance_valid(person):
+						person.walk_to(DOOR * S, Person.FAR).tween_callback(func() -> void: person.fade_out())
+				).call_deferred())
+			return
 	var walk := person.walk_to(DOOR * S, Person.FAR)
 	walk.tween_callback(func() -> void: person.fade_out())
 

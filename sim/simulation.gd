@@ -34,8 +34,12 @@ const ACTIONS: Array[String] = [
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
-	"pin_quest", "take_down", "offer",
+	"pin_quest", "take_down", "offer", "move_item",
 ]
+
+## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
+## yet (CAR-3, L6-3).
+const ITEM_ROOMS: Array[String] = ["desk", "counter", "armoury", "cellar", "magic_room", "infirmary", "own_room"]
 
 var data: GameData
 var tuning: Tuning
@@ -193,8 +197,9 @@ func _init(game_data: GameData, new_seed: int) -> void:
 			_ensure_relations(adventurer)
 	_refill_quest_pool()
 	_ensure_week()
+	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
 	for item_id: String in data.starting_armoury:
-		_store(item_id)
+		_store(item_id, "sound", "cellar" if str(data.item_def(item_id).get("kind", "")) == "loot" else "armoury")
 	for def: Dictionary in data.traders:
 		var trader := Market.Trader.new()
 		trader.id = str(def["id"])
@@ -562,6 +567,27 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		_join_names(_names_of(ids)), quest.title,
 		" with %s" % _item_list(kit_items) if not kit_items.is_empty() else "", party.expected_return_day])
 	return _done({"party_id": party.id})
+
+
+## Moves a thing the guild owns to a room (SIM-5): carried there and put
+## down. Free. Only looks: no rule reads where a thing is (CAR-3), though
+## fitting a limb and appraising will (CAR-10). Something out with a party,
+## or lost, cannot be moved.
+func move_item(uid: int, room: String) -> Dictionary:
+	_record("move_item", [uid, room])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var entry := find_stored(uid)
+	if entry.is_empty():
+		return _refuse("The guild has no such thing.")
+	if entry["lost"]:
+		return _refuse("That was lost with its party.")
+	if int(entry["lent"]) != 0:
+		return _refuse("That is out with a party.")
+	if not ITEM_ROOMS.has(room):
+		return _refuse("There is no room called %s." % room)
+	entry["room"] = room
+	return _done()
 
 
 ## Offers a posted quest to a party at the counter (DSP-1, SIM-4). Free. The
@@ -2044,6 +2070,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
 		"wear": str(entry.get("wear", "sound")),
+		"room": str(entry.get("room", "armoury")),
 	}
 	if item.get("restores") is Dictionary:
 		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
@@ -2849,6 +2876,8 @@ func _arrive_parties() -> void:
 			if int(entry["lent"]) == party.id:
 				entry["lent"] = 0
 				entry["lost"] = false
+				# The party leaves borrowed kit on the counter (CAR-6).
+				entry["room"] = "counter"
 		if party.marked_dead:
 			var back_pay := tuning.get_int("overdue.back_pay")
 			money.spend(back_pay)
@@ -5339,9 +5368,10 @@ func _new_uid() -> int:
 
 
 ## Puts a new item in the armoury. wear is "worn", "sound" or "fine": what
-## the piece is worth against a sound one when it is sold on.
-func _store(item_id: String, wear: String = "sound") -> void:
-	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear})
+## the piece is worth against a sound one when it is sold on. It lands on the
+## desk (CAR-5), unless it is starting stock.
+func _store(item_id: String, wear: String = "sound", room: String = "desk") -> void:
+	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear, "room": room})
 
 
 ## What an armoury entry is worth against a sound one, in percent.

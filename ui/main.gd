@@ -23,6 +23,9 @@ const Hands := preload("res://ui/hands.gd")
 const ViewManager := preload("res://ui/views/view_manager.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const ShelfView := preload("res://ui/views/shelf_view.gd")
+const HallwayView := preload("res://ui/views/hallway_view.gd")
+const RoomView := preload("res://ui/views/room_view.gd")
+const StoreView := preload("res://ui/views/store_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -82,6 +85,18 @@ var option_tags: OptionTags
 var interview_dialog: InterviewDialog
 var sign_up_dialog: SignUpDialog
 var dispatch_form: DispatchForm
+var hallway_view: HallwayView
+## The two stores (L6), by room: "armoury" and "cellar".
+var stores: Dictionary = {}
+## Rooms whose door the clerk has opened: the number keys at the desk go
+## straight to them (SCR-7).
+var _doors_opened: Dictionary = {}
+## Who was at the counter at the last refresh, by key, for the bell (SCR-8).
+var _at_counter: Dictionary = {}
+## The bell mark in the corner while someone new waits at the counter and
+## the clerk is away from the desk.
+var bell_mark: Label
+var _bell: AudioStreamPlayer
 ## The paper out on the desk that people are called over for (L5), and who
 ## has been: {"kind": "dispatch", "quest", "called"} for the dispatch form,
 ## {"kind": "search", "party", "quest": "search:<id>", "called"} for a search
@@ -156,6 +171,8 @@ var skip_moves: bool = false:
 			view_manager.skip_moves = value
 		if hall != null:
 			hall.skip_moves = value
+		if hallway_view != null:
+			hallway_view.skip_moves = value
 
 
 func _ready() -> void:
@@ -176,6 +193,11 @@ func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
+	for store: StoreView in stores.values():
+		store.simulation = sim
+	_at_counter.clear()
+	if hands != null:
+		hands.put_crate_back()
 	for paper: DeskPaper in [dispatch_form, search_order]:
 		if paper.visible:
 			paper.close()
@@ -268,6 +290,22 @@ func _build() -> void:
 	board_view.changed.connect(func() -> void: desk_view.board.show_board(layout, int(sim.view()["board"].size())))
 	view_manager.register("board", board_view)
 	view_manager.register("shelf", shelf_view)
+	hallway_view = HallwayView.new()
+	hallway_view.door_chosen.connect(enter_room)
+	view_manager.register("hallway", hallway_view)
+	for room: String in ["armoury", "cellar"]:
+		var store := StoreView.new(room)
+		store.layout = layout
+		store.thing_clicked.connect(_on_store_thing_clicked.bind(room))
+		store.slot_clicked.connect(_on_store_slot_clicked.bind(room))
+		store.thing_dropped.connect(_on_store_thing_dropped.bind(room))
+		store.label_changed.connect(func(spot: String, text: String) -> void:
+			layout.set_label(spot, text)
+			_show_store(room, sim.view()))
+		store.put_rest_pressed.connect(put_rest_on_table.bind(room))
+		store.person_clicked.connect(_on_person_clicked)
+		view_manager.register(room, store)
+		stores[room] = store
 	view_manager.go("desk")
 	hall = desk_view.hall
 	hall.person_clicked.connect(_on_person_clicked)
@@ -292,6 +330,9 @@ func _build() -> void:
 	desk_view.exam_pressed.connect(func(run_id: int) -> void: _open_exam(run_id, {}))
 	desk_view.tracking_pressed.connect(_on_tracking_book)
 	desk_view.day_book_pressed.connect(func() -> void: day_book.open_book(sim.view()))
+	desk_view.thing_clicked.connect(pick_up_thing)
+	desk_view.crate_pressed.connect(take_crate)
+	desk_view.desk_edge_pressed.connect(put_down_on_desk)
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
@@ -412,7 +453,21 @@ func _build() -> void:
 	stamp_hand.missed.connect(_on_stamp_missed)
 	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
 	add_child(stamp_hand)
-	view_manager.moved.connect(func(_from: String, to: String) -> void: stamp_rack.visible = to == "desk")
+	view_manager.moved.connect(_on_moved)
+	bell_mark = UiKit.label("The bell: someone is at the counter", UiKit.TEXT, 14)
+	bell_mark.name = "BellMark"
+	var bell_box := UiKit.style(Color(0.55, 0.12, 0.08, 0.9), Color("1e140e"), 6)
+	bell_box.content_margin_left = 10
+	bell_box.content_margin_right = 10
+	bell_mark.add_theme_stylebox_override("normal", bell_box)
+	bell_mark.position = Vector2(960, 18)
+	bell_mark.visible = false
+	bell_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bell_mark)
+	_bell = AudioStreamPlayer.new()
+	_bell.stream = _bell_sound()
+	_bell.volume_db = -10.0
+	add_child(_bell)
 
 	effects = Control.new()
 	effects.name = "Effects"
@@ -436,6 +491,10 @@ func refresh() -> void:
 		day_book.show_view(view)
 	if not _calling.is_empty():
 		_show_calling(view)
+	desk_view.show_things(view["armoury"], hands.held_uids())
+	if stores.has(view_manager.current()):
+		_show_store(view_manager.current(), view)
+	_ring_for_newcomers(view)
 	_note_shelf_changes()
 	if view_manager.current() == "shelf":
 		shelf_view.show_files(sim.files_view())
@@ -485,13 +544,30 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
 			and not option_tags.is_open() and not _typing():
-		# The down arrow tilts the view to the shelf under the desk; up comes back.
+		# The down arrow tilts the view to the shelf under the desk; up comes
+		# back. From the hallway, down comes back to the desk.
 		if key.keycode == KEY_DOWN and view_manager.current() == "desk":
 			get_viewport().set_input_as_handled()
 			go_to_shelf()
 		elif key.keycode == KEY_UP and view_manager.current() == "shelf":
 			get_viewport().set_input_as_handled()
 			view_manager.back()
+		elif key.keycode == KEY_DOWN and view_manager.current() == "hallway":
+			get_viewport().set_input_as_handled()
+			view_manager.back()
+	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_LEFT, KEY_RIGHT] and not _any_dialog_open() \
+			and not option_tags.is_open() and not _typing() and view_manager.current() == "desk":
+		# The left or right arrow turns to the hallway of doors (SCR-4).
+		get_viewport().set_input_as_handled()
+		go_to_hallway(key.keycode == KEY_RIGHT)
+	elif key != null and key.pressed and not key.echo and key.keycode >= KEY_1 and key.keycode <= KEY_8 \
+			and view_manager.current() == "desk" and not _any_dialog_open() and not option_tags.is_open() \
+			and not notepad.is_open() and not _typing():
+		# A number key goes straight to a room whose door has been opened (SCR-7).
+		var room: String = HallwayView.ROOMS[key.keycode - KEY_1]
+		if _doors_opened.has(room):
+			get_viewport().set_input_as_handled()
+			go_to_room(room)
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_TAB and not _any_dialog_open() \
 			and _top_desk_paper() != null:
 		var focused := get_viewport().gui_get_focus_owner()
@@ -546,6 +622,13 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = [
 		dispatch_form.show_error(str(result["error"]))
 		_report(result)
 		return
+	# They fetch their kit from the stores on the way out (HAL-8).
+	hall.via_hallway(member_ids)
+	var walkers: Array = []
+	for id: Variant in member_ids:
+		var adventurer := sim.find_adventurer(str(id))
+		walkers.append({"id": str(id), "class": adventurer.adventurer_class, "condition": adventurer.known_condition_name()})
+	hallway_view.walk_people(walkers, "armoury")
 	_stamp_then(dispatch_form.panel, "DISPATCHED", func() -> void:
 		dispatch_form.close()
 		_report(result))
@@ -1576,7 +1659,11 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 			layout.slips[id]["state"] = "lapsed"
 		elif state == "desk":
 			layout.slips.erase(id)
-	hands.keep_only(on_desk.keys())
+	var still: Array = on_desk.keys()
+	for row: Dictionary in view["armoury"]:
+		if row["in_store"]:
+			still.append("item:%d" % int(row["uid"]))
+	hands.keep_only(still)
 
 
 ## The slips on the desk and the small board, as they now stand.
@@ -1590,6 +1677,233 @@ func _show_slips(view: Dictionary) -> void:
 	desk_view.board.show_board(layout, (view["board"] as Array).size())
 	if view_manager.current() == "board":
 		board_view.show_view(view)
+
+
+# --- The hallway, the rooms and carrying (L6) --------------------------------------
+
+
+## Turns from the desk to the hallway of doors (SCR-4): to the right, or the
+## left. Esc or the down arrow turns back the other way.
+func go_to_hallway(right: bool = true) -> void:
+	if view_manager.is_moving() or view_manager.current() != "desk":
+		return
+	hallway_view.back_move = "swing_left" if right else "swing"
+	hallway_view.show_view(sim.view())
+	await view_manager.go("hallway", "swing" if right else "swing_left")
+
+
+## A door was clicked in the hallway: walk to it and through it (HAL-3).
+func enter_room(room: String) -> void:
+	if view_manager.is_moving() or not stores.has(room):
+		return
+	_doors_opened[room] = true
+	_show_store(room, sim.view())
+	await view_manager.go(room, "walk")
+
+
+## Straight to a room whose door has been opened, from the desk (SCR-7). Its
+## way back is the hallway, as always.
+func go_to_room(room: String) -> void:
+	if view_manager.is_moving() or not stores.has(room) or not _doors_opened.has(room):
+		return
+	_show_store(room, sim.view())
+	await view_manager.go(room, "door")
+
+
+func _on_moved(_from: String, to: String) -> void:
+	# The seal is in reach at the desk, and in every room on its cord (STP-9).
+	stamp_rack.visible = to == "desk" or view_manager.view_of(to) is RoomView
+	if to == "desk":
+		bell_mark.visible = false
+	if stores.has(to):
+		_show_store(to, sim.view())
+
+
+func _show_store(room: String, view: Dictionary) -> void:
+	var store: StoreView = stores[room]
+	store.show_store(view["armoury"], hands.held_uids())
+	store.set_crate(hands.crate.size() if hands.carrying_crate else 0)
+
+
+## Picks up a thing lying on the desk, the counter or in a store, into a
+## free hand (CAR-8). It still lies where it was until it is put down.
+func pick_up_thing(uid: int) -> void:
+	var row := _ledger_row(uid)
+	if row.is_empty() or not row["in_store"]:
+		return
+	if hands.holding("item:%d" % uid):
+		return
+	if not hands.hold({"kind": "thing", "id": "item:%d" % uid, "uid": uid, "title": str(row["name"])}):
+		_say_where("Both hands are full." if not hands.carrying_crate else "Your hands are full with the crate.")
+	refresh()
+
+
+## The crate under the desk: takes up everything on the desk and the counter
+## in both hands, or, carried, puts it back (CAR-8).
+func take_crate() -> void:
+	if hands.carrying_crate:
+		hands.put_crate_back()
+		refresh()
+		return
+	var things: Array = []
+	for row: Dictionary in sim.view()["armoury"]:
+		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
+			things.append({"kind": "thing", "id": "item:%d" % int(row["uid"]), "uid": int(row["uid"]), "title": str(row["name"])})
+	if things.is_empty():
+		desk_view.show_message("Nothing on the desk or the counter to carry.")
+		return
+	if not hands.hold_crate(things):
+		desk_view.show_message("Put down what you are holding first: the crate takes both hands.")
+		return
+	refresh()
+
+
+## Puts the thing in hand down on the desk's edge.
+func put_down_on_desk() -> void:
+	var item := hands.next_item()
+	if item.is_empty() or str(item.get("kind", "")) != "thing":
+		return
+	_put_thing_down(int(item["uid"]), "desk")
+
+
+## A thing in a store was clicked: with nothing to put down, pick it up.
+func _on_store_thing_clicked(uid: int, room: String) -> void:
+	var item := hands.next_item()
+	if not item.is_empty() and str(item.get("kind", "")) == "thing" and int(item["uid"]) != uid:
+		_say_where("That place is taken. Put it down in an empty slot.")
+		return
+	if hands.holding("item:%d" % uid):
+		# Clicked again: put it back where it lies.
+		hands.release("item:%d" % uid)
+		_show_store(room, sim.view())
+		return
+	pick_up_thing(uid)
+
+
+## An empty slot in a store was clicked: put down the thing in hand there,
+## or the next out of the crate.
+func _on_store_slot_clicked(spot: String, slot: int, room: String) -> void:
+	var item := hands.next_item()
+	if item.is_empty() or str(item.get("kind", "")) != "thing":
+		return
+	var store: StoreView = stores[room]
+	if store.thing_at(spot, slot) >= 0:
+		return
+	_put_thing_down(int(item["uid"]), room, spot, slot)
+
+
+## A thing dragged from one slot to another in a store (ARM-3): it moves
+## there, and anything there takes its old slot.
+func _on_store_thing_dropped(uid: int, spot: String, slot: int, room: String) -> void:
+	var store: StoreView = stores[room]
+	var from := store.place_of(uid)
+	if from.is_empty():
+		return
+	var there := store.thing_at(spot, slot)
+	if there == uid:
+		return
+	_give_place_away(spot, slot, uid)
+	layout.place_item(uid, spot, slot)
+	if there >= 0:
+		layout.place_item(there, str(from["spot"]), int(from["slot"]))
+	_show_store(room, sim.view())
+
+
+## Carrying the crate in a store: everything left in it goes on the table,
+## each thing back in the slot it was kept in, if that is free (ARM-5).
+func put_rest_on_table(room: String) -> void:
+	var store: StoreView = stores[room]
+	while hands.carrying_crate and not hands.crate.is_empty():
+		var uid := int(hands.crate[0]["uid"])
+		var kept := layout.item_place(uid)
+		var spot := store.table_spot()
+		var slot := store.free_slot_on(spot)
+		if not kept.is_empty() and str(kept["spot"]).begins_with(room + ":") and store.thing_at(str(kept["spot"]), int(kept["slot"])) < 0:
+			spot = str(kept["spot"])
+			slot = int(kept["slot"])
+		_put_thing_down(uid, room, spot, slot)
+		store = stores[room]
+
+
+## Puts a thing down in a room: carried there, so move_item() if the room is
+## new to it (once), and kept in a store's spot and slot.
+func _put_thing_down(uid: int, room: String, spot: String = "", slot: int = -1) -> void:
+	var row := _ledger_row(uid)
+	if row.is_empty():
+		hands.release("item:%d" % uid)
+		return
+	if str(row["room"]) != room:
+		var result := sim.move_item(uid, room)
+		if not result["ok"]:
+			_say_where(str(result["error"]))
+			hands.release("item:%d" % uid)
+			refresh()
+			return
+	if not spot.is_empty():
+		_give_place_away(spot, slot, uid)
+		layout.place_item(uid, spot, slot)
+	hands.release("item:%d" % uid)
+	refresh()
+
+
+## A slot taken by something new: whatever was kept there before, and is
+## away, loses its outline (ARM-5).
+func _give_place_away(spot: String, slot: int, uid: int) -> void:
+	var before := layout.item_at(spot, slot)
+	if before >= 0 and before != uid:
+		layout.items.erase(str(before))
+
+
+func _ledger_row(uid: int) -> Dictionary:
+	for row: Dictionary in sim.view()["armoury"]:
+		if int(row["uid"]) == uid:
+			return row
+	return {}
+
+
+## A word about carrying, where the clerk is: the message slip at the desk,
+## or the note in a room.
+func _say_where(text: String) -> void:
+	desk_view.show_message(text)
+
+
+## Rings the bell when someone new comes to the counter while the clerk is
+## away from the desk (SCR-8); its mark shows until the clerk is back.
+func _ring_for_newcomers(view: Dictionary) -> void:
+	var now := {}
+	for row: Dictionary in view["desk"]:
+		now["client:%s" % row["id"]] = true
+	for row: Dictionary in view["applicants"]:
+		now["applicant:%s" % row["id"]] = true
+	for row: Dictionary in view["requests"] + view["stories"]:
+		now["asking:%s" % row["id"]] = true
+	for row: Dictionary in view.get("traders", []):
+		now["trader:%s" % row["id"]] = true
+	for row: Dictionary in view["waiting_debrief"]:
+		now["party:%s" % row["id"]] = true
+	var newcomer := now.keys().any(func(key: String) -> bool: return not _at_counter.has(key))
+	_at_counter = now
+	if newcomer and view_manager.current() != "desk" and view_manager.current() != "":
+		bell_mark.visible = true
+		if _bell.is_inside_tree():
+			_bell.play()
+
+
+## A small bell, made in code: a bright note that rings away.
+static func _bell_sound() -> AudioStreamWAV:
+	var rate := 22050
+	var count := int(rate * 0.8)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i: int in range(count):
+		var time := float(i) / rate
+		var level := (sin(TAU * 1320.0 * time) * 0.6 + sin(TAU * 2640.0 * time) * 0.25) * exp(-time * 5.0) * 0.5
+		data.encode_s16(i * 2, int(clampf(level, -1.0, 1.0) * 32767.0))
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = rate
+	sound.data = data
+	return sound
 
 
 # --- The shelf ---------------------------------------------------------------------
