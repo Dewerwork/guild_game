@@ -17,7 +17,8 @@
   "loyalty": 70,
   "morale": 55,
   "years_adventuring": 36,
-  "draft_fields": ["years_adventuring"],
+  "draft_fields": ["years_adventuring", "last_words"],
+  "last_words": ["Rain by noon, I'd say. Look out for Aldric's girl for me."],
   "conditions": [{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}],
   "arrives_day": 6,
   "about": {

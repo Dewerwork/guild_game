@@ -15,7 +15,8 @@
   "loyalty": 60,
   "morale": 60,
   "years_adventuring": 0,
-  "draft_fields": ["years_adventuring"],
+  "draft_fields": ["years_adventuring", "last_words"],
+  "last_words": ["Write it down properly. The date first, then the rest."],
   "arrives_day": 14,
   "about": {
     "tagline": "The temple's archivist, pensioned off by a new bishop, who comes to the guild to see the things she has spent eighteen years reading about.",
