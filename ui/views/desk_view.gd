@@ -509,13 +509,14 @@ func show_tray(view: Dictionary) -> void:
 	month_summary.visible = view["campaign_over"]
 
 
-## The tray's line for each exam held in the guild today: who sits it, and
-## in which room (R3).
+## The tray's line for each exam or test held in the guild today: who sits
+## it, and in which room (R3, R4).
 func _show_exams_today(view: Dictionary) -> void:
 	var lines: Array[String] = []
 	if not view["campaign_over"]:
 		for run: Dictionary in view["open_runs"]:
-			lines.append("%s: %s exam in %s" % [str(run["candidate"]["name"]).get_slice(" ", 0), run["rank"],
+			var what := str(run["exam"]) if str(run.get("kind", "")) == "test" else "%s exam" % run["rank"]
+			lines.append("%s: %s in %s" % [str(run["candidate"]["name"]).get_slice(" ", 0), what,
 				{"testing": "the Testing Room", "cellar": "the Cellar", "yard": "the yard"}.get(str(run.get("room", "")), "the guild")])
 	_exams_today.text = "\n".join(PackedStringArray(lines))
 	_exams_today.visible = not lines.is_empty()

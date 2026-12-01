@@ -40,9 +40,10 @@ paperwork on the desk below.
 | 21. Dispatch in person (layout phase L5 of `docs/design/full-build-plan.md`) | **Done.** The dispatch form lies on the desk under the slip. People are called over to the counter from their tags, up to four, and sent back the same way, with kit picked beside each name. **Offer the job** is free: each answers in a bubble, a tick or a cross goes by their name, and the same ask gets the same answer all day. The seal sends them only once everyone has a tick, and they walk out by the front door. Sister Thole's fitness slip is sealed at the counter. Search orders lie on the desk too, with their runner or rescue party called over. The simulation gained `offer`; `dispatch` sends only a party that agreed |
 | 22. The hallway, the stores and carrying (layout phase L6 of `docs/design/full-build-plan.md`) | **Done.** The left or right arrow turns to a hallway of doors with signs; the Armoury and the Cellar open, the other doors are shut and say why, and a number key goes back to a room once its door is opened. Both stores have furniture with slots, brass plates to label, outlines for things lent out, and bays when full. Goods bought land on the desk and kit brought back on the counter; the clerk carries them in two hands or the crate, and puts each where they like. A party sent out goes by the hallway for its kit. The bell rings for someone at the counter while the clerk is away. A base room view is ready for the rooms. The simulation gained a room on each item and `move_item` |
 | 23. Walking into the rooms (rooms phase R3 of `docs/design/full-build-plan.md`) | **Done.** Each morning everyone in town goes to the hall, the yard, the Magic Room or a bed, and the hall seats only those in it. Every door opens on its room: walking in looks in for free, and what is seen goes into each file. The Infirmary is a room with beds, bedside tags and Sister Thole's order book; limbs are fitted once on her table. Exams are played in their rooms, with the moves on the notepad and the margin on a slate; the E exam is in the Cellar. Anyone can be sent to the yard or the Magic Room for the day with a sealed chit, and may refuse in their own words. Talk happens where people stand, and Come to the desk brings them up. Rooms take a few bookings a day, and fixtures can be bought. The bed board, exam slips, Infirmary dialog and exam dialog are gone |
+| 24. Attribute tests, readings and reports (rooms phase R4 of `docs/design/full-build-plan.md`) | **Done.** Eighteen tests, two or three for each attribute, in the yard with Jory Brask, the Testing Room with Hugh Tallis, or the market. The Send to chit lists the ones that suit someone, with their costs and times; sealed, they go and the test opens in its room. Push climbs a ladder of steps, Hold tries a step again, Change tack moves to another test of the same attribute, Ask puts a question in the Oral, the Panel and the Angry Client, and Stop ends it; the proctor advises in bubbles. Pushing past someone's true score can hurt them but never kills. The reading is a word band, or a floor if stopped early, with a reason for anything that pulled it: the proctors' biases, nerves, a format's fit. Tests catch hidden conditions, dreads, a misfiled class and talents, and a report that finds a weakness files a warning that the inquiry record remembers if ignored. The report comes to the desk the next morning, the file has a Readings table, and the next talk offers to tell them straight, soften it or keep it on file |
 
-921 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phases R4 to R8 on the layout,
+970 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phases R5 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -442,6 +443,46 @@ book entry it is still there next time. Buttons are free, in black ink.
      report as a notice. **Argue it** in their file tells her she was wrong,
      once; it never changes her result, and costs her trust in you.
 
+13. Attribute tests read what someone is made of, in words. **Send to...**
+   on anyone free lays a chit listing the tests that suit them, by
+   attribute, each with its cost and time: Strength (the Lift, the Rope, the
+   Wall), Dexterity (the Bags, the Pin Board, the Lockbox) and Constitution
+   (the Short Run, the Long March, the Cold Night) in the yard with Jory
+   Brask; Intelligence (the Paper, the Oral, the Puzzle Box), Wisdom (the
+   Watch, the Staged Lie, the Sand Tray) and Charisma (the Angry Client, the
+   Panel) in the Testing Room with Hugh Tallis; and the Market Errand, which
+   Hugh plays out in the market and reports. The seal sends them, if they
+   will go; the desk pays, and the test opens in its room.
+   - On the notepad: **Push** tries the next step up a ladder (Below average
+     or better, Average or better, and so on to Legendary), **Hold** tries
+     the same step again to settle it, **Change tack** moves to another test
+     of the same attribute in the same room (the reading widens by a band),
+     **Ask** puts a question in the Oral, the Panel and the Angry Client, and
+     **Stop here** ends it. The proctor says what they would do in a bubble:
+     Jory lets a brave fighter go on and stops a caster early; Hugh asks
+     again when the answer is not yet clear. A proctor's skill at a test sets
+     how much luck is in each step.
+   - Pushing past what someone has in them can hurt them (a strain on the
+     Lift, a fall from the Wall, a fever after the Cold Night) or, in a mind
+     test, distress them, which ends it. Tests never kill. Jory stops a
+     fighter at hurt, but a brave one only when badly hurt.
+   - The reading is a word band, from Feeble to Legendary, or "at least Good"
+     if you stopped before a step failed. Anything that pulled it carries a
+     reason: Hugh reads a smooth talker a band low on Charisma and tidy
+     answers a band high on the Paper and the Oral; Jory reads a caster's
+     Strength and Constitution a band low; nerves take a step off.
+   - Tests catch things: hidden conditions (the Long March finds bad knees;
+     the Short Run does not), a fear of heights on the Wall, someone filed in
+     the wrong class, talents, a brave face over low spirits. A report that
+     finds a condition, a dread or a weakness files a warning; send them on
+     work it bears on, and if it fails, the inquiry record says so.
+   - The report is laid on the desk the next morning, signed by the
+     proctor, and kept in their file, whose Readings table notes when a rise
+     in rank may have made a reading stale. Their next talk offers **Tell
+     them straight**, **Soften it** or **Keep it on file**. Being tested three
+     times in two weeks is taken as care by the disciplined and as distrust
+     by the ambitious and wayward.
+
 With a file open, the F3 overlay starts with that person: their trust,
 liking, patience and where their morale settles, each memory as it sits
 today, and, for the last lines they said, every line that could have been
@@ -457,9 +498,11 @@ patience, purse, and beliefs. It also lists every condition each person
 carries, known or not (hidden, unfelt, or not yet admitted), their fatigue
 and own coin, who Sister Thole is keeping back, her own spirits and trust in
 you, and what the infirmary has seen: bed-nights, deaths in town, and
-conditions kept quiet at debriefs. Under EXAMS it lists every exam: who ran
+conditions kept quiet at debriefs. Under EXAMS AND TESTS it lists every exam: who ran
 and signed it, each round's roll against its chance and any harm roll, and the
-result's margins and reasons; and each of the examiner's visits, with your
+result's margins and reasons; every attribute test, each step's score against
+its threshold with its noise and any harm roll, and the reading with its
+reasons and what it caught; and each of the examiner's visits, with your
 nominations and their seniority, the other desks' nominees, the seats, and who
 waits. While it is showing, the dispatch form also shows the fit of the party
 and armoury kit you have ticked.
@@ -596,6 +639,7 @@ script again. No code needs changing.
 | `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
 | `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
+| `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, and what the infirmary charges |
@@ -678,6 +722,8 @@ The other data files hold content:
 | `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to |
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, for the Magic Room when it opens |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
+| `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
+| `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
@@ -729,7 +775,10 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    on data/conditions.json
   staff.gd         One member of the guild's staff, such as Sister Thole, and how they stand
   bias.gd          Every staff bias rule, by id, as code
-  test_run.gd      One run in a room, for now an exam: its rounds, log, result and generator
+  test_run.gd      One run in a room, an exam or an attribute test: its rounds or steps,
+                   log, result and generator
+  attribute_tests.gd  Attribute tests (R4): word bands, the reading steps allow, which
+                   formats suit someone, fit and nerves, rawness, and the checks on tests.json
   exams.gd         A round's chance, harm rows, margins and bands, and the checks on exams.json
   requests.gd      Whether someone does as you ask when you send them to a room
   rooms.gd         Where each person in town spends the day, a word for what they are
@@ -1520,6 +1569,87 @@ Where the plan was silent, or the code had it otherwise:
   the first week. With daily places on, six-month campaigns differ from
   before throughout: who sits with whom changes, bookings limit exams, and
   rooms are visited and fixtures bought.
+
+**Attribute tests, readings and reports (rooms phase R4)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- Tests are booked through `send_to_room(id, room, "test", format)`; there
+  is no `order_test` (R4-1).
+- Ask uses fixed question lists, each probing a field skill (R4-2).
+- A condition caught by a test writes `condition_found` with `where: "test"`
+  (R4-3), and the file reads "Hob Garrity's bad knees showed in a test."
+- The Market Errand is played out by Hugh and reported; there is no market
+  view (R4-4).
+
+Where the plan was silent, or the code had it otherwise (the code wins,
+G6):
+
+- A test is a run of kind `test` in the existing engine, alongside exams:
+  `def_id` is the format booked, and the run gains `attribute`, `format_id`
+  (the format now played), `step`, `tacks`, `formats_used`, `asked` and the
+  morning its report is laid on the desk. Moves go through `test_move`.
+- Steps are two points apart and match the bands' edges, so a pass and a
+  fail one step above read as one band; failing the first step reads
+  "Feeble to Poor". Holding a step counts its verdict by the majority of its
+  tries, the latest breaking a tie.
+- A change of tack carries on from the same step in another format for the
+  same attribute in the same room, and lowers the bottom of the reading by a
+  band for each change.
+- Risk is `tests.risk_per_step_over` percent for each two points (or part)
+  the step stands above the true attribute. A body test that harms leaves
+  one condition from the format's list, seen by all; tests hurt but never
+  badly hurt or kill, so Jory never calls a brave fighter in a test. The Pin
+  Board and the Lockbox cannot harm. Distress in a mind test ends it with no
+  condition.
+- The proctor's skill is the staff record's for the format if it names one
+  (the Guild Staff doc: Hugh at 2 on the Puzzle Box and 1 on the Sand Tray,
+  Jory at 1 on the Lockbox), else for its attribute. Bought fixtures raise
+  it: the oral exam table to 3 at the Oral and the Panel, the Long March
+  route to 3 at the Long March. Fixtures of R3 and R4 work now.
+- Each format's "can also catch" is one of the plan's kinds: hidden
+  conditions by kind and place, dreads, a misfiled class, talents, or a brave
+  face over low spirits. Gullibility on the Staged Lie and a temper on the
+  Angry Client show as a brave face over low spirits; "who will not let go"
+  on the Rope as talents such as Hold the line. The chance by skill defaults
+  to 10, 35, 65 and 90 percent; the Long March finds chronic harm at 100 at
+  skill 2, and the Wall always sees a fear of heights.
+- Fit: a dread of flying takes two off on the Wall (with its reason); locks,
+  survival, persuasion and deception add on the Lockbox, the Sand Tray, the
+  Angry Client and the Market Errand. Nerves take two off, a step.
+- Biases, in the Guild Staff doc's words: Hugh reads anyone with Deception 2
+  or more a band low on Charisma ("Pleasant manner; unverified.", on every
+  report he writes on them), and Discipline 75 or more a band high on the
+  Paper and the Oral. Jory reads a caster's (by the class on file)
+  Strength and Constitution a band low, and would stop a caster after a step
+  they only just made. A bluff happens when someone with little of the skill
+  asked about, and honesty under `tests.lie_honesty_under`, answers well
+  anyway, claiming the rank they claimed at sign-up; Hugh writes it as a lie
+  only when the file's rank is lower than that claim.
+- Warnings: a condition bears on any quest, a dread on its tag, and a
+  weakness (a reading no better than Poor) on `weakness_tags` in
+  `data/tests.json`. `warning_ignored` is written at the debrief of a quest
+  that failed or was written off, once for each member warned about it.
+- Tested often is the third test booked in fourteen days; by default trust
+  moves by two, up for the disciplined and down for the ambitious and
+  wayward, as being sent to the infirmary unasked does.
+- Telling them is a new free action, `tell_reading(id, how)`: straight fires
+  `rating_explained`; softened fires the new `reading_softened` (liking up
+  by two by default); kept on file fires `reading_kept` (trust down by one).
+  The notepad offers it in the next talk at the counter or in a room.
+- The report is chalked up at the end and on file at once; the paper comes
+  to the desk the next morning as a notice. The Readings table notes a
+  reading as possibly stale once their true rank has risen since.
+- `tests.enabled` is on in `data/tuning.json`, the screen half having
+  landed, and off in the tests' fixture.
+- The random player books a test that suits someone free every third day,
+  plays a few random moves or leaves it to the proctor, and tells untold
+  reports one way or another. Six-month campaigns for seeds 42, 7 and 1234
+  differ from before throughout, since its draws and who is free change:
+  they sit 11, 6 and 15 tests, 3 hurt in them in all, and complete 53, 26
+  and 41 quests (36, 42 and 36 before) with 14, 17 and 15 deaths (17, 14
+  and 17 before).
 
 **The hall**
 

@@ -140,6 +140,8 @@ var fixture_order: FixtureOrder
 var _exam: Dictionary = {}
 ## How many of the exam's spoken lines have been said in bubbles.
 var _said_in_exam: int = 0
+## The proctor's advice last put in a bubble, in a test.
+var _advised: String = ""
 ## The view a talk or exam is going on in: "desk" at the counter, or a room.
 ## The notepad and bubbles show only there.
 var _talk_view: String = "desk"
@@ -540,7 +542,7 @@ func refresh() -> void:
 	if notepad.is_open() and not _counter.is_empty():
 		var talk := sim.conversation_view(str(_counter["key"]))
 		if not talk.is_empty():
-			notepad.show_conversation(talk)
+			notepad.show_conversation(_with_tellings(talk))
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
@@ -898,7 +900,9 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 	_show_talk_layer(view_manager.current())
 	(rooms[room] as RoomView).show_exam(run)
 	notepad.conversation.set_choices_enabled(true)
-	notepad.open_for("%s, %s exam" % [run["exam"], run["rank"]], _exam_talk(run))
+	_advised = ""
+	notepad.open_for("%s: %s" % [run["exam"], run["attribute"]] if str(run.get("kind", "")) == "test" \
+		else "%s, %s exam" % [run["exam"], run["rank"]], _exam_talk(run))
 	_say_exam_lines(run)
 
 
@@ -919,7 +923,10 @@ func _exam_talk(run: Dictionary) -> Dictionary:
 			lines.append({"speaker": "clerk" if speaker == "You" else speaker, "name": speaker, "text": UiKit.speech(str(entry["line"]))})
 	var choices: Array = []
 	for move: Dictionary in run["moves"]:
-		choices.append({"id": str(move["id"]), "text": str(move["label"])})
+		# A test's moves can carry an argument: the format to change to, or
+		# the question to ask.
+		var arg := str(move.get("arg", ""))
+		choices.append({"id": str(move["id"]) if arg.is_empty() else "%s|%s" % [move["id"], arg], "text": str(move["label"])})
 	choices.append({"id": "close", "text": "Step away" if not (run["moves"] as Array).is_empty() else "Close"})
 	return {"key": "exam:%d" % int(run["id"]), "transcript": lines, "choices": choices, "player": "clerk"}
 
@@ -938,6 +945,12 @@ func _say_exam_lines(run: Dictionary) -> void:
 		elif room != null and room.exam != null:
 			bubbles.say(line, room.exam.anchor_for(speaker))
 	_said_in_exam = speech.size()
+	# In a test, the proctor advises each step in a bubble (R4.4).
+	var advice := str(run.get("advice_line", ""))
+	if str(run.get("kind", "")) == "test" and not advice.is_empty() and advice != _advised and room != null and room.exam != null:
+		var by := str(run.get("advice_by", ""))
+		bubbles.say({"speaker": by, "name": by, "text": UiKit.speech(advice), "index": speech.size()}, room.exam.anchor_for(by))
+	_advised = advice
 
 
 ## Where the clerk's own words rise from in a room: low on the left.
@@ -948,7 +961,7 @@ static func room_clerk_anchor() -> Vector2:
 ## A move in the exam (free), from the notepad. When it ends, the result is
 ## stamped on the slate.
 func _on_exam_move(run_id: int, move: String) -> void:
-	var result := sim.test_move(run_id, move)
+	var result := sim.test_move(run_id, move.get_slice("|", 0), move.get_slice("|", 1) if move.contains("|") else "")
 	var room: RoomView = rooms.get(str(_exam.get("room", "")))
 	if not result["ok"]:
 		_report(result)
@@ -958,6 +971,12 @@ func _on_exam_move(run_id: int, move: String) -> void:
 	notepad.show_conversation(_exam_talk(result["run"]))
 	_say_exam_lines(result["run"])
 	if not result.has("report"):
+		refresh()
+		return
+	if str(result["run"].get("kind", "")) == "test":
+		# A test is signed by its proctor, not sealed: the reading is chalked
+		# up, and the report comes to the desk in the morning.
+		_report(result)
 		refresh()
 		return
 	notepad.conversation.set_choices_enabled(false)
@@ -1602,6 +1621,9 @@ func _on_choose(key: String, choice_id: String) -> void:
 		else:
 			_on_exam_move(int(key.trim_prefix("exam:")), choice_id)
 		return
+	if choice_id.begins_with("tell:"):
+		_on_tell(key, choice_id.trim_prefix("tell:"))
+		return
 	var result := {}
 	if _is_topic(key, choice_id):
 		result = sim.ask(key, choice_id, notepad.approach)
@@ -1635,6 +1657,49 @@ func _on_choose(key: String, choice_id: String) -> void:
 		_after_trade_talk(key, result)
 	else:
 		_after_interview(key, result)
+
+
+## A talk with someone whose test report they have not been told (SOC-2):
+## the notepad offers to tell them straight, soften it, or keep it on file.
+func _with_tellings(view: Dictionary) -> Dictionary:
+	var key := str(view.get("key", ""))
+	if not key.begins_with("adventurer:") or bool(view.get("ended", false)):
+		return view
+	var adventurer := sim.find_adventurer(key.trim_prefix("adventurer:"))
+	if adventurer == null or adventurer.untold_run == 0:
+		return view
+	var file := sim.adventurer_view(adventurer)
+	var about := "the report"
+	if not (file["readings"] as Array).is_empty():
+		var reading: Dictionary = file["readings"][0]
+		about = "%s, %s" % [str(reading["attribute"]).capitalize(), str(reading["reading"]).to_lower()]
+	var out := view.duplicate(true)
+	var choices: Array = [
+		{"id": "tell:straight", "text": "Tell them straight: %s" % about},
+		{"id": "tell:soften", "text": "Soften it"},
+		{"id": "tell:keep", "text": "Keep it on file"},
+	]
+	choices.append_array(out.get("choices", []))
+	out["choices"] = choices
+	return out
+
+
+## Tells someone what their test report said, from the notepad: the clerk's
+## words and theirs in bubbles.
+func _on_tell(key: String, how: String) -> void:
+	var adventurer_id := key.trim_prefix("adventurer:")
+	var result := sim.tell_reading(adventurer_id, how)
+	if not result["ok"]:
+		desk_view.show_message(str(result["error"]))
+	elif not str(result["said"]).is_empty():
+		var who := _name_of(adventurer_id)
+		var room: RoomView = rooms.get(str(_counter.get("where", "desk")))
+		bubbles.say({"speaker": "clerk", "name": "You", "text": UiKit.speech(str(result["said"])), "index": -2},
+			clerk_anchor() if room == null else room_clerk_anchor(), true)
+		bubbles.say({"speaker": adventurer_id, "name": who, "text": UiKit.speech(str(result["reply"])), "index": -3},
+			room.anchor_for(who) if room != null else hall.anchor_for(who))
+	refresh()
+	_show_counter_talk()
 
 
 func _is_topic(key: String, choice_id: String) -> bool:
@@ -2187,7 +2252,7 @@ func open_send_chit(adventurer_id: String) -> void:
 		return
 	var here: Control = view_manager.view_of(view_manager.current())
 	_lay_paper(send_chit, here)
-	send_chit.open_for(row, sim.campaign_over)
+	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id))
 
 
 ## A paper laid in the view the clerk is in: on the desk under the hall, or
@@ -2197,13 +2262,16 @@ func _lay_paper(paper: DeskPaper, here: Control) -> void:
 		if paper.get_parent() != null:
 			paper.get_parent().remove_child(paper)
 		here.add_child(paper)
-	paper.set_place(Rect2(400, HallScene.HEIGHT + 10, 480, DeskPaper.LYING_HEIGHT) if here == desk_view \
-		else Rect2(400, 140, 480, 400))
+	var wide := maxf(480.0, paper.wanted_width) if paper == send_chit else 480.0
+	paper.set_place(Rect2(640 - wide / 2.0, HallScene.HEIGHT + 10, wide, DeskPaper.LYING_HEIGHT) if here == desk_view \
+		else Rect2(640 - wide / 2.0, 140, wide, 400))
 
 
-## The seal on the chit: they go, or say why not, in a bubble (WAT-3).
-func _on_send_to_room(adventurer_id: String, room: String, purpose: String) -> void:
-	var result := sim.send_to_room(adventurer_id, room, purpose, "")
+## The seal on the chit: they go, or say why not, in a bubble (WAT-3). Sent
+## to a test, they go to its room and the test opens there (R4.4); the
+## Market Errand is played out by Hugh in the market.
+func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg: String = "") -> void:
+	var result := sim.send_to_room(adventurer_id, room, purpose, arg)
 	if not result["ok"] and not result.has("refused_by"):
 		send_chit.show_error(str(result["error"]))
 		_report(result)
@@ -2213,6 +2281,14 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String) -> v
 	_stamp_then(send_chit.panel, "SENT" if result["ok"] else "REFUSED", func() -> void:
 		send_chit.close()
 		_report(result)
+		if result["ok"] and purpose == "test":
+			var run: Dictionary = result["run"]
+			if str(run["venue"]) == "guild":
+				_open_exam(int(run["id"]), {})
+			else:
+				desk_view.show_message("%s will play %s out in the market. The report comes to the desk tomorrow." % [
+					run["proctor"], run["exam"]])
+			return
 		var room_view: RoomView = rooms.get(view_manager.current())
 		var anchor := room_view.anchor_for(who) if room_view != null else hall.anchor_for(who)
 		bubbles.visible = true
@@ -2360,7 +2436,7 @@ func _begin_counter(kind: String, id: String, key: String, title: String, member
 		_arrived = hall.is_talker_here()
 	else:
 		_arrived = true
-	notepad.open_for(title, view)
+	notepad.open_for(title, _with_tellings(view))
 	_arrange_papers()
 	_bubble_lines()
 
@@ -2412,7 +2488,7 @@ func _show_counter_talk() -> void:
 	if view.is_empty():
 		_end_counter()
 		return
-	notepad.show_conversation(view)
+	notepad.show_conversation(_with_tellings(view))
 	_bubble_lines()
 	if view["ended"]:
 		_end_counter()
