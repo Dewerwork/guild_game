@@ -32,6 +32,8 @@ const SearchDialog := preload("res://ui/search_dialog.gd")
 const ExamDialog := preload("res://ui/exam_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
+const Settings := preload("res://ui/settings.gd")
+const WindowFit := preload("res://ui/window_fit.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
@@ -41,6 +43,11 @@ var start_seed: int = -1
 var start_data: GameData = null
 ## How long a stamp mark shows before the screen moves on. Tests set 0.
 var stamp_seconds: float = 0.7
+## Whether to read and write the player's settings file (window size and the
+## like). Tests and tools set false, so they never touch it.
+var use_settings: bool = true
+## The player's settings, or settings kept in memory when use_settings is off.
+var settings: Settings
 var sim: Simulation
 
 var top_bar: TopBar
@@ -73,6 +80,8 @@ var _exam_return: Dictionary = {}
 
 
 func _ready() -> void:
+	settings = Settings.new() if use_settings else Settings.new("")
+	_open_window()
 	theme = UiKit.make_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var data := start_data if start_data != null else GameData.load_default()
@@ -91,6 +100,45 @@ func use_simulation(new_sim: Simulation) -> void:
 	_notices.clear()
 	_month_summary = {}
 	refresh()
+
+
+## The window opens fully on the screen at a size that fits it, or as it was
+## left last time if that still fits (WIN-3, WIN-4). Headless, and in tests and
+## tools, the window is left alone.
+func _open_window() -> void:
+	if not use_settings or DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	WindowFit.open(window, settings.get_value("window/size", Vector2i.ZERO),
+		settings.get_value("window/position", Vector2i.ZERO), bool(settings.get_value("window/fullscreen", false)))
+	window.size_changed.connect(_save_window)
+
+
+## Remembers the window's size, place and full screen for next time.
+func _save_window() -> void:
+	if not use_settings or DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	var fullscreen := window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+	settings.set_value("window/fullscreen", fullscreen)
+	if not fullscreen:
+		settings.set_value("window/size", window.size)
+		settings.set_value("window/position", window.position)
+
+
+## F11: full screen and back.
+func toggle_fullscreen() -> void:
+	var window := get_window()
+	if window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
+		window.mode = Window.MODE_WINDOWED
+	else:
+		window.mode = Window.MODE_FULLSCREEN
+	_save_window()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_window()
 
 
 func _pick_seed() -> int:
@@ -308,6 +356,9 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
 		toggle_debug()
+		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
+		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
 
 
