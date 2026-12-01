@@ -21,8 +21,9 @@ extends SceneTree
 ##        Nominate, the seat list, the tracking book with someone at the
 ##        quarry, the examiner's report, and F3 with the exams. Before the
 ##        exams, the attribute tests: the Send to chit with its tests, and a
-##        Lift in the yard part way and read; and training: the chit with a
-##        focus and a partner, and the yard with its log board.
+##        Lift in the yard part way and read; training: the chit with a
+##        focus and a partner, and the yard with its log board; and drills:
+##        the chit with a drill, and the Wrong Map in the yard with a twist.
 
 const MainScene := preload("res://ui/main.tscn")
 const StoreView := preload("res://ui/views/store_view.gd")
@@ -330,6 +331,7 @@ func _new_screens(main: Main, out_dir: String) -> void:
 	main.armoury_dialog.close()
 	await _infirmary_screens(main, out_dir)
 	await _training_screens(main, out_dir)
+	await _drill_screens(main, out_dir)
 	await _test_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
@@ -538,6 +540,39 @@ func _training_screens(main: Main, out_dir: String) -> void:
 	await _settle()
 	_save(out_dir.path_join("yard_training.png"))
 	await main.view_manager.go("desk", "cut")
+	await _settle()
+
+
+## Drills (R6): the chit with a drill chosen, and the Wrong Map in the yard
+## part way, with a twist.
+func _drill_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.calendar.slots_left = maxi(sim.calendar.slots_left, 3)
+	var free: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+	if free.size() < 2 or not bool(sim.tuning.value("drills.enabled")):
+		return
+	var ids: Array = free.slice(0, mini(3, free.size())).map(func(a: Dictionary) -> String: return str(a["id"]))
+	main.refresh()
+	main.open_send_chit(ids[0])
+	main.send_chit.choose_drill("wrong_map", ids.slice(1))
+	await _settle()
+	_save(out_dir.path_join("send_chit_drill.png"))
+	main.send_chit.close()
+	var result := sim.order_drill("wrong_map", ids)
+	if not result["ok"]:
+		return
+	var run_id := int(result["run"]["id"])
+	await main._open_exam(run_id, {})
+	main._on_exam_move(run_id, "hold")
+	main._on_exam_move(run_id, "twist|lose_leader")
+	main._on_exam_move(run_id, "hold")
+	await _settle()
+	_save(out_dir.path_join("drill.png"))
+	while sim.find_run(run_id).is_open():
+		main._on_exam_move(run_id, "hold")
+	await _settle()
+	_save(out_dir.path_join("drill_report.png"))
+	main._close_exam()
 	await _settle()
 
 

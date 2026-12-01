@@ -42,6 +42,10 @@ func show_notice(notice: Dictionary) -> void:
 			_exam_report(notice)
 		"test_report":
 			_test_report(notice)
+		"chartered":
+			add_heading("Chartered: %s" % notice["name"])
+			body.add_child(UiKit.wrapped("%s passed the party exam and are chartered at %s as %s. Their name is on the board, and the dispatch form calls them over in one click." % [
+				", ".join(PackedStringArray(notice["members"])), notice["rank"], notice["name"]], UiKit.INK))
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:

@@ -42,9 +42,10 @@ paperwork on the desk below.
 | 23. Walking into the rooms (rooms phase R3 of `docs/design/full-build-plan.md`) | **Done.** Each morning everyone in town goes to the hall, the yard, the Magic Room or a bed, and the hall seats only those in it. Every door opens on its room: walking in looks in for free, and what is seen goes into each file. The Infirmary is a room with beds, bedside tags and Sister Thole's order book; limbs are fitted once on her table. Exams are played in their rooms, with the moves on the notepad and the margin on a slate; the E exam is in the Cellar. Anyone can be sent to the yard or the Magic Room for the day with a sealed chit, and may refuse in their own words. Talk happens where people stand, and Come to the desk brings them up. Rooms take a few bookings a day, and fixtures can be bought. The bed board, exam slips, Infirmary dialog and exam dialog are gone |
 | 24. Attribute tests, readings and reports (rooms phase R4 of `docs/design/full-build-plan.md`) | **Done.** Eighteen tests, two or three for each attribute, in the yard with Jory Brask, the Testing Room with Hugh Tallis, or the market. The Send to chit lists the ones that suit someone, with their costs and times; sealed, they go and the test opens in its room. Push climbs a ladder of steps, Hold tries a step again, Change tack moves to another test of the same attribute, Ask puts a question in the Oral, the Panel and the Angry Client, and Stop ends it; the proctor advises in bubbles. Pushing past someone's true score can hurt them but never kills. The reading is a word band, or a floor if stopped early, with a reason for anything that pulled it: the proctors' biases, nerves, a format's fit. Tests catch hidden conditions, dreads, a misfiled class and talents, and a report that finds a weakness files a warning that the inquiry record remembers if ignored. The report comes to the desk the next morning, the file has a Readings table, and the next talk offers to tell them straight, soften it or keep it on file |
 | 25. Training and growth (rooms phase R5 of `docs/design/full-build-plan.md`) | **Done.** Anyone with three days in the yard in a week trains once at the week's end: what they enjoy, or a focus the clerk sets on the Send to chit, with an optional sparring partner. Jory Brask teaches when someone pays him (the desk, for a focus you set; otherwise their own coin, if they will spend it). Attributes rise by chance from their growth, faster with Jory, up to 20; skills gain points toward their next rating, up to 3; training never gives experience. Six weeks retraining toward the class on file makes it their best class. Training worn out risks a strain. Sparring moves how two people feel about each other and can start a mentorship or a rivalry. Jory's yard log, a line per trainee, is chalked on a board in the yard and copied to each file |
+| 26. Party drills, the party exam and charters (rooms phase R6 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit orders a drill for someone and those ticked: the Carry, the Long Watch in the Cellar, the Wrong Map or the Shared Purse. It is played in its room, the party in front of the slate, Jory's words in bubbles and twists on the notepad (lose the leader, pull out the healer, add a stranger, rush it, put out the lights); Jory sets off his own if you do not. Each beat reads the people in it, nothing scripted: who carries, who complains, who notices the wrong map and who follows it down, who opens the chest, how the purse is split. The report is words only, under fixed headings. Drills move feelings, can hurt but never kill, and a recent Wrong Map helps on long jobs. Watch supper is a free tag on a hall table. The party exam, judged by Jory and Hugh over two days, charters a party with a name; it goes on the board, the dispatch form calls it over in one click, and sending part of it costs those sent morale |
 
-987 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phases R6 to R8 on the layout,
+1011 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phases R7 and R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -508,6 +509,38 @@ book entry it is still there next time. Buttons are free, in black ink.
      wall, a line per trainee in his own words, and copies each line to their
      file.
 
+15. Drills show how a party works together. **Send to...** on someone free
+   offers a drill: choose it, tick who drills with them, and seal it (paid
+   from the desk). The Carry (haul a straw man round the course), the Wrong
+   Map (a staged job with a quietly wrong brief) and the Shared Purse (thirty
+   copper to split) are in the yard; the Long Watch is overnight in the
+   Cellar.
+   - The drill plays in its room: the party in front of the slate, Jory by
+     them. **Next** plays each beat, and what Jory saw comes in his bubble
+     and is chalked up: who took the weight, who complained, whose pace set
+     the march, who found the error in the map and who followed the old plan
+     all the way down, who opened the chest, who slept on watch, how the
+     purse was split. Nothing is scripted: it is read from who they are.
+   - **Twists** on the notepad set off a complication when you choose: lose
+     the leader, pull out the healer, add a stranger, rush it, put out the
+     lights. If you set none, Jory sets off his own partway through.
+   - The report is words only, under **Who leads** (in practice, and who
+     they say leads), **Who they listen to**, **Where it rubs**, **What is
+     missing**, **Pace** and Jory's **Verdict** on the work they could take
+     on. It is chalked up at the end and comes to the desk the next morning.
+   - Carrying together warms people to each other; friction cools them and
+     can start a grudge. A Wrong Map in the last four weeks helps a party on a
+     long job. Drills can hurt, never kill.
+   - **Watch supper** is a tag on any hall table where two or more sit:
+     free, and what they say comes in bubbles over the table.
+   - The **party exam** (on the chit, 50 copper) is the Carry, the Wrong Map
+     and the Long Watch over two days, judged by Jory and Hugh. A pass
+     charters the party: it takes a name, goes on the board with its rank,
+     and the dispatch form's **Call** button calls them all over at once.
+     Sending only part of a chartered party costs those sent some morale,
+     said on the form before anyone is asked, unless the rest are hurt or
+     dead.
+
 With a file open, the F3 overlay starts with that person: their trust,
 liking, patience and where their morale settles, each memory as it sits
 today, and, for the last lines they said, every line that could have been
@@ -527,7 +560,8 @@ conditions kept quiet at debriefs. Under EXAMS AND TESTS it lists every exam: wh
 and signed it, each round's roll against its chance and any harm roll, and the
 result's margins and reasons; every attribute test, each step's score against
 its threshold with its noise and any harm roll, and the reading with its
-reasons and what it caught; and each of the examiner's visits, with your
+reasons and what it caught; every drill's twists and incidents, and the
+party exam's marks; and each of the examiner's visits, with your
 nominations and their seniority, the other desks' nominees, the seats, and who
 waits. While it is showing, the dispatch form also shows the fit of the party
 and armoury kit you have ticked.
@@ -664,6 +698,8 @@ script again. No code needs changing.
 | `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
 | `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
+| `drills` | Party drills (R6): whether they are on (`enabled`, off in the tests' fixture), each drill's cost, the party exam's cost and the marks it takes to pass, how long a job must be and how recent a Wrong Map for its fit, the chances of harm (more when rushed), the lines for noticing, following a bad plan, opening the chest, complaining, sleeping on watch, startling and leading, the liking under which a pair rubs, and what carrying together and friction do to feelings |
+| `charters` | Chartered parties (R6): the morale it costs each one sent when part of a chartered party goes without the rest |
 | `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
@@ -750,6 +786,8 @@ The other data files hold content:
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
+| `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
+| `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
@@ -806,6 +844,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    log, result and generator
   attribute_tests.gd  Attribute tests (R4): word bands, the reading steps allow, which
                    formats suit someone, fit and nerves, rawness, and the checks on tests.json
+  drills.gd        Party drills (R6): who leads, carries, complains, sets the pace, notices,
+                   follows, opens the chest, sleeps on watch, how a purse is split, and Jory's verdict
   exams.gd         A round's chance, harm rows, margins and bands, and the checks on exams.json
   requests.gd      Whether someone does as you ask when you send them to a room
   rooms.gd         Where each person in town spends the day, a word for what they are
@@ -1736,6 +1776,81 @@ G6):
   1, 3 and 2 gains, one strain and three sparring pairs, and complete 25, 49
   and 25 quests (53, 26 and 41 before) with 12, 14 and 19 deaths (14, 17 and
   15 before).
+
+**Party drills, the party exam and charters (rooms phase R6)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- Calling over part of a chartered party costs those sent morale, unless
+  the others are hurt or dead (R6-1).
+- A chartered party's name is chosen on the run's generator from a list
+  (R6-2).
+- A long job, for the Wrong Map's fit, is five work days or more (R6-3).
+
+Where the plan was silent, or the code had it otherwise (the code wins,
+G6):
+
+- A drill is a run of kind `drill` with several candidates, and the party
+  exam one of kind `party_exam`, in the existing engine. Moves go through
+  `test_move`: `hold` (the next beat), `twist` with the twist's id, `call`.
+  New actions: `order_drill`, `watch_supper` and `order_party_exam`.
+- Each beat's reads are rules in `sim/drills.gd`, over those still in the
+  drill: who leads (Charisma, Persuasion, courage and ambition, rank on
+  file), who they say leads (the highest rank on file), who carries
+  (Strength and Athletics), who complains (low discipline and courage, or
+  worn out), the pace (lowest Constitution and Athletics), who notices
+  (Perception, Lore, Intelligence), who follows a bad plan (Discipline
+  against Wisdom), who opens the chest (the least disciplined who knows a
+  lock), who sleeps on watch, who startles, whom they listen to and trust
+  (the others' respect and trust), and how a purse splits (evenly among the
+  honest, else to the greediest, more for anyone short of coin). Each has
+  its line in `drills.*`.
+- Jory's own twist for each drill is in `drills.json`: rush the Carry, put
+  out the Long Watch's lights, lose the Wrong Map's leader after the chest,
+  add a stranger to the Shared Purse. He sets it off at its beat only if the
+  clerk has set none.
+- The verdict is the party's true ranks on average, a rank off for a pair
+  who rub, a bad plan nobody saw, or sleeping on watch; with the new bias
+  rule `fighter_led`, Jory adds a rank when a martial class (by the file)
+  leads. It is written as "C work", and "Not fit for work together yet"
+  below F. Nothing else in the report is a number.
+- Where it rubs is the pair who like each other least, under
+  `drills.rub_liking_under`, or else whoever caused friction and whoever
+  likes them least; with the incident.
+- Drills change people: carrying together moves liking and respect up by
+  `drills.carry_liking` and `drills.carry_respect` each way; each friction
+  incident (complaining, the chest, a greedy split, sleeping on watch,
+  following a bad plan) moves everyone else's liking for whoever caused it
+  by `drills.friction_liking`. Then each pair's kind is looked at again.
+- Harm: on `drills.harm_percent`, or `drills.rush_harm_percent` when
+  rushed, the one whose pace sets the march takes a condition from the
+  drill's list, written as `hurt` with `where: "drill"`, and goes to the
+  Infirmary. The Long Watch and the Shared Purse cannot hurt.
+- The Shared Purse's thirty copper is its cost, and the shares go into each
+  member's own coin.
+- Supper is free and not stamped, for people at supper in the hall; it
+  reads who sits with whom (the one each likes best) and who does the
+  talking, writes `drill_run` with the drill "Supper", and plays a line or
+  two in bubbles. It moves no feelings.
+- The party exam is played out at the end of its second day: each drill
+  with Jory's twist, marked one for each incident that counts for a party
+  (carrying, noticing, trust, listening, leading) and one against (a
+  complaint, sleeping, the chest, nobody noticing, startling, a rub). It
+  passes at `drills.party_exam_pass_marks`, at the lower of Jory's verdict
+  and Hugh's, who has no fighter's lean. Jory and Hugh both sign it.
+- A drill's report, and the party exam's, come to the desk the next
+  morning, and are kept in each member's file.
+- `drills.enabled` is on in `data/tuning.json` and off in the tests'
+  fixture.
+- The random player orders a drill every third day for a few free people,
+  plays a beat or two with now and then a twist, sits a free party for the
+  party exam every eighth day, and now and then watches supper.
+  Six-month campaigns for seeds 42, 7 and 1234 differ from before
+  throughout: they drill 7, 11 and 5 times (2 hurt in all), watch supper 1,
+  7 and 3 times, sit the party exam 0, 1 and 1 times and charter one party
+  (The Weathered Shield), and complete 37, 35 and 30 quests (25, 49 and 25
+  before) with 15, 13 and 15 deaths (12, 14 and 19 before).
 
 **The hall**
 

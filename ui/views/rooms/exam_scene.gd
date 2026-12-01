@@ -31,6 +31,8 @@ var _scroll: ScrollContainer
 var _result: VBoxContainer
 var _candidate: Person
 var _proctor: Person
+## A drill's party, in front of the slate (R6).
+var _members: Array[Person] = []
 
 
 func _init() -> void:
@@ -99,10 +101,14 @@ func _init() -> void:
 ## proctor's advice, the round log, and the result once it is over.
 func show_run(run: Dictionary) -> void:
 	run_id = int(run["id"])
-	var test := str(run.get("kind", "")) == "test"
+	var test := str(run.get("kind", "")) in ["test", "drill", "party_exam"]
 	_title.text = "%s  ·  %s" % [run["exam"], run["attribute"]] if test else "%s  ·  %s exam" % [run["exam"], run["rank"]]
 	var candidate: Dictionary = run["candidate"]
-	if test:
+	if str(run.get("kind", "")) == "drill":
+		_who.text = "Jory Brask runs it and writes it up. You may set off a twist, or stop it."
+	elif str(run.get("kind", "")) == "party_exam":
+		_who.text = "Jory Brask and Hugh Tallis judge it, over two days."
+	elif test:
 		_who.text = "%s proctors it and signs the report. You choose the moves." % run["proctor"]
 	else:
 		_who.text = "You run it and sign it." if run["clerk_may_play"] else \
@@ -121,19 +127,50 @@ func show_run(run: Dictionary) -> void:
 	_candidate.drawn = str(candidate.get("look", ""))
 	_candidate.tooltip_text = str(candidate["name"])
 	_candidate.place_at(CANDIDATE_AT, Person.NEAR * 1.15)
+	_show_members(run.get("members", []) if str(run.get("kind", "")) in ["drill", "party_exam"] else [])
 	_proctor.visible = str(run["proctor"]) != "You"
 	if _proctor.visible:
 		var proctor_name := str(run["proctor"])
 		_proctor.setup("proctor_%s" % proctor_name, "Elder" if proctor_name.begins_with("Hugh") else "Paladin",
 			Figures.look_for(proctor_name), proctor_name.get_slice(" ", 0))
 		_proctor.tooltip_text = proctor_name
-		_proctor.place_at(PROCTOR_AT, Person.NEAR)
+		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
+		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, Person.NEAR)
 	_show_log(run["log"])
 	_show_result(run)
 
 
+## A drill's party in a row in front of the slate; anyone pulled out by a
+## twist stands back, faded.
+func _show_members(members: Array) -> void:
+	while _members.size() < members.size():
+		var person := Person.new()
+		person.name = "Member_%d" % _members.size()
+		person.disabled = true
+		person.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(person)
+		_members.append(person)
+	for i: int in range(_members.size()):
+		var person := _members[i]
+		person.visible = i < members.size()
+		if not person.visible:
+			continue
+		var row: Dictionary = members[i]
+		var id := str(row["id"])
+		person.setup(id, str(row["class"]), Figures.look_for(id), str(row["name"]).get_slice(" ", 0))
+		person.condition = str(row.get("condition", "Healthy"))
+		person.drawn = str(row.get("look", ""))
+		person.tooltip_text = str(row["name"])
+		person.modulate.a = 1.0 if bool(row.get("present", true)) else 0.45
+		person.place_at(Vector2(500 + i * 92, 690 if bool(row.get("present", true)) else 640), Person.NEAR)
+	_candidate.visible = members.is_empty()
+
+
 ## The tops of the candidate's and the proctor's heads, on screen, by name.
 func anchor_for(full_name: String) -> Vector2:
+	for person: Person in _members:
+		if person.visible and person.tooltip_text == full_name:
+			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
 	for person: Person in [_candidate, _proctor]:
 		if person.visible and person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
@@ -167,6 +204,16 @@ func _show_log(entries: Array) -> void:
 	UiKit.clear(_log)
 	var last_part := ""
 	for entry: Dictionary in entries:
+		if entry.has("incidents"):
+			# A drill's beat: what it was, and what was seen (R6).
+			var beat := UiKit.label("%d. %s" % [int(entry["round"]), entry["label"]], CHALK_FAINT, UiKit.SMALL_SIZE)
+			beat.add_theme_font_override("font", UiKit.bold_font())
+			_log.add_child(beat)
+			for incident: Variant in entry["incidents"]:
+				var seen := UiKit.wrapped(str(incident), CHALK, 13)
+				seen.name = "LogText"
+				_log.add_child(seen)
+			continue
 		if not entry.has("won"):
 			continue
 		if str(entry["part"]) != last_part:
