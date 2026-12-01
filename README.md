@@ -37,7 +37,7 @@ paperwork on the desk below.
 | 18. The counter and the shelf (layout phase L2 of `docs/design/full-build-plan.md`) | **Done.** Whoever you deal with walks to the talking spot at the counter and speaks in speech bubbles, while you pick what to say on a notepad on the desk; a returned party stands side by side, and each answer comes from whoever gives it. The posting form, sign-up form, debrief sheet, bill of sale and file lie on the desk with the hall in view, and lift over it on Tab. Overheard talk plays in bubbles over the table. The down arrow tilts to a shelf of every file kept (on the roster, away, closed), whose order you arrange. The simulation gained one view function, `files_view()` |
 | 19. Stamping by hand (layout phase L3 of `docs/design/full-build-plan.md`) | **Done.** Every red button is gone. The guild seal and the rank stamps stand in a rack at the front of the desk; Missing and Deceased are in the drawer under it. A stamp is picked up and pressed on the paper, in the faint box where it is expected, and does what the button did; the mark stays where it was pressed, and on a file or a tracking book entry it is there again next time. The ink pad goes dry with no time slot left. Enter can seal the open paper. Nothing in `sim/` changed |
 
-792 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+805 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
 the layout's phases L4 to L6, then the rooms' phases R3 to R8 on the layout,
 then your room (L7).
 
