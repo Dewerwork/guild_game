@@ -1,8 +1,8 @@
 extends GutTest
 ## The hall seen from the desk: everyone in town is drawn there and can be
-## clicked, a returned party waits up close at the counter with its Debrief
-## bubble, clients wait at the counter to be seen, and anyone sent out leaves.
-## Also checks the pixel art paints.
+## clicked for their option tags, a returned party waits up close at the
+## counter with its Debrief bubble, clients wait at the counter to be seen,
+## and anyone sent out leaves. Also checks the pixel art paints.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -19,6 +19,7 @@ func before_each() -> void:
 	main = MainScene.instantiate() as Main
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -36,10 +37,14 @@ func test_everyone_in_town_is_in_the_hall_and_opens_their_file() -> void:
 		assert_true(person.is_visible_in_tree())
 		assert_eq(person.figure, str(adventurer["class"]))
 		assert_string_contains(person.tooltip_text, str(adventurer["name"]))
-	var first := main.hall.person_for(str(hall[0]["id"])) as Person
+	var first_id := str(hall[0]["id"])
+	var first := main.hall.person_for(first_id) as Person
 	first.pressed.emit()
-	assert_true(main.file_dialog.visible, "clicking someone opens their file")
-	assert_eq(main.file_dialog.adventurer_id, str(hall[0]["id"]))
+	assert_true(main.option_tags.is_open(), "clicking someone opens their tags")
+	assert_false(main.file_dialog.visible, "and nothing else, yet")
+	(main.option_tags.find_child("OpenFile_%s" % first_id, true, false) as Button).pressed.emit()
+	assert_true(main.file_dialog.visible, "File opens their file")
+	assert_eq(main.file_dialog.adventurer_id, first_id)
 
 
 func test_people_keep_their_places_from_one_refresh_to_the_next() -> void:
@@ -90,7 +95,7 @@ func test_people_sent_out_walk_out_and_free_their_name() -> void:
 	assert_not_null(main.hall.person_for("a2"))
 
 
-func test_clients_wait_at_the_counter_and_clicking_one_sees_them() -> void:
+func test_clients_wait_at_the_counter_and_their_tags_see_them() -> void:
 	var desk: Array = main.sim.view()["desk"]
 	assert_gt(desk.size(), 0, "someone came in this morning")
 	assert_eq(main.hall.find_children("Client_*", "", true, false).size(), desk.size(), "one figure per waiting client")
@@ -102,7 +107,9 @@ func test_clients_wait_at_the_counter_and_clicking_one_sees_them() -> void:
 		assert_eq(figure.goal_scale, Person.NEAR, "up close, at the counter")
 	var quest_id := str(desk[0]["id"])
 	(main.hall.client_for(quest_id) as Person).pressed.emit()
-	assert_true(main.interview_dialog.visible, "clicking a client sees them")
+	assert_true(main.option_tags.is_open(), "clicking a client opens their tags")
+	(main.option_tags.find_child("SeeClient_%s" % quest_id, true, false) as Button).pressed.emit()
+	assert_true(main.interview_dialog.visible, "See client sees them")
 	assert_eq(main.interview_dialog.quest_id, quest_id)
 	main.interview_dialog.close_dialog()
 	main._on_reject(quest_id)

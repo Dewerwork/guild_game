@@ -16,6 +16,7 @@ const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
+const OptionTags := preload("res://ui/option_tags.gd")
 
 ## Nothing that can be clicked sits this close to the picture's edge.
 const EDGE := 16.0
@@ -76,13 +77,14 @@ func _problems(root: Control) -> Array[String]:
 	return out
 
 
-## The frame of the nearest scrolling area this control sits in, or an empty
-## rect if it sits in none.
+## The frame of the nearest scrolling area this control sits in, or of a
+## control that clips what is in it (as the hall clips its art), or an empty
+## rect if it sits in neither.
 func _scroll_frame(control: Control, root: Control) -> Rect2:
 	var up := control.get_parent()
 	while up != null and up != root.get_parent():
-		if up is ScrollContainer:
-			return (up as ScrollContainer).get_global_rect()
+		if up is ScrollContainer or (up is Control and (up as Control).clip_contents):
+			return (up as Control).get_global_rect()
 		up = up.get_parent()
 	return Rect2()
 
@@ -354,3 +356,43 @@ func test_the_notices_at_their_longest() -> void:
 	main.notice_dialog.close()
 	main.notice_dialog.show_notice(H.longest_story_notice(main.sim.data))
 	await _check(main.notice_dialog, "the longest story scene")
+
+
+func test_the_tracking_book_at_its_fullest() -> void:
+	var view := main.sim.view()
+	view["tracking"] = H.worst_tracking()
+	main.tracking_book.open_book(view)
+	await _check(main.tracking_book, "the tracking book")
+
+
+func test_the_day_book_with_sixty_lines() -> void:
+	var view := main.sim.view()
+	var lines: Array = []
+	for i: int in range(60):
+		lines.append("%d. %s" % [i + 1, H.LONG_WORDS])
+	view["log"] = lines
+	main.day_book.open_book(view)
+	await _check(main.day_book, "the day book")
+
+
+func test_option_tags_at_every_edge() -> void:
+	var options := OptionTags.options_for("adventurer", "a01", {"requests": [{"id": "a01", "kind": "farewell"}],
+		"stories": [], "campaign_over": false, "slots_left": 8})
+	for around: Rect2 in [Rect2(0, 300, 30, 80), Rect2(1250, 300, 30, 80), Rect2(600, 0, 30, 40), Rect2(600, 690, 30, 30)]:
+		main.option_tags.open_for("adventurer", "a01", options, around)
+		await _check(main.option_tags, "tags beside %s" % around)
+		main.option_tags.close()
+
+
+func test_the_desk_with_everything_on_it() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"examiner.months_between": 1}), 11))
+	var view := main.sim.view()
+	view["tracking"] = H.worst_tracking()
+	var lines: Array = []
+	for i: int in range(60):
+		lines.append(H.LONG_WORDS)
+	view["log"] = lines
+	main.desk_view.tray_papers = 9
+	main.desk_view.show_view(view)
+	main.desk_view.show_message(H.long_text(150))
+	await _check(main.desk_view, "the desk")

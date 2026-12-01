@@ -7,6 +7,7 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const H := preload("res://tests/helpers.gd")
+const Person := preload("res://ui/hall_person.gd")
 
 var main: Main
 
@@ -15,6 +16,7 @@ func before_each() -> void:
 	main = MainScene.instantiate() as Main
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -38,6 +40,12 @@ func _press(node_name: String, root: Node = null) -> void:
 		(button as BaseButton).pressed.emit()
 
 
+## Clicks someone in the hall or at the counter, then presses one of their tags.
+func _tag(person: String, tag: String) -> void:
+	_press(person)
+	_press(tag, main.option_tags)
+
+
 ## Three back from a heavy-combat job that a1 dreads, debriefed, with one
 ## quest and one person shown before "Others...".
 func _back_from_a_job() -> void:
@@ -55,9 +63,9 @@ func _back_from_a_job() -> void:
 	main.refresh()
 
 
+## Talk from their tags opens the file with the chat started (D2).
 func _open_chat(adventurer_id: String) -> void:
-	_press("File_%s" % adventurer_id)
-	_press("Talk", main.file_dialog)
+	_tag("File_%s" % adventurer_id, "Talk_%s" % adventurer_id)
 
 
 func test_topics_sit_under_their_headings_and_older_ones_wait_behind_others() -> void:
@@ -183,7 +191,7 @@ func test_the_dispatch_form_warns_in_red_when_a_party_would_break_a_promise() ->
 	sim.make_promise(sim.find_adventurer("a"), "keep_apart", "b")
 	main.use_simulation(sim)
 	main.refresh()
-	_press("File_a")
+	_tag("File_a", "OpenFile_a")
 	assert_not_null(_find("Promises", main.file_dialog), "the file lists the promise")
 	var listed: Array = _find("Promises", main.file_dialog).find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
 	assert_has(listed, "Promised to keep them from Corvin until day 29.")
@@ -210,10 +218,20 @@ func test_the_desk_says_what_each_request_is_for() -> void:
 	H.end_days(sim, 7)
 	main.use_simulation(sim)
 	main.refresh()
-	var words: Array = main.intake.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
-	assert_has(words, "Has come to say goodbye")
-	assert_eq((_find("AnswerRequest_a") as Button).text, "Hear them out")
-	_press("AnswerRequest_a")
+	var linna := main.hall.person_for("a")
+	# Once she has walked up to the counter, the word shows under her name.
+	(linna as Person).place_at((linna as Person).goal, (linna as Person).goal_scale)
+	main.hall.show_words()
+	var slip := main.hall.word_for("a")
+	assert_not_null(slip, "a word over her at the counter")
+	var word := slip.find_child("CounterWord", true, false) as Label
+	assert_eq(word.text, "Has come to say goodbye", "the word under her name at the counter")
+	assert_true(slip.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == "Linna"),
+		"under her name")
+	assert_string_contains(linna.tooltip_text, "Has come to say goodbye", "and in her hover text")
+	_press("File_a")
+	assert_eq((_find("AnswerRequest_a", main.option_tags) as Button).text, "1. Hear them out")
+	_press("AnswerRequest_a", main.option_tags)
 	assert_true(main.file_dialog.visible)
 	assert_eq(main.file_dialog.chat_key, Simulation.request_key("a"))
 	_press("Choice_let_go", main.file_dialog)

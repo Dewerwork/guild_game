@@ -1,5 +1,6 @@
 extends GutTest
-## The infirmary on screen: the room from the top bar, assessments and beds,
+## The infirmary on screen: the room from the bed board on the desk (D11),
+## assessments and beds,
 ## the clerk's signature on the dispatch form, the file's health section, the
 ## looks in the hall, and a death in town. They press the real buttons.
 
@@ -19,6 +20,7 @@ func _start(overrides: Dictionary = {}) -> void:
 	main.start_seed = 11
 	main.start_data = H.content_data(all)
 	main.stamp_seconds = 0.0
+	main.use_settings = false
 	add_child_autofree(main)
 
 
@@ -48,9 +50,9 @@ func _text_under(root: Node) -> String:
 	return "\n".join(out)
 
 
-func test_the_infirmary_opens_from_the_top_bar_with_her_greeting() -> void:
+func test_the_infirmary_opens_from_the_bed_board_with_her_greeting() -> void:
 	_start()
-	_press("Infirmary")
+	_press("Infirmary", main.desk_view)
 	assert_true(main.infirmary_dialog.visible)
 	var greeting := main.infirmary_dialog.find_child("Greeting", true, false) as Label
 	assert_string_contains(greeting.text, "Four beds, none full")

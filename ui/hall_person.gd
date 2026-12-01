@@ -45,6 +45,13 @@ var _tag: Label
 ## A small speech mark over their head when they have something to tell.
 var _word: Label
 var has_word: bool = false
+## At the counter, a small word under their name: why they are there
+## ("Wants work"), or a mood once seen. "" for none. The hall draws it, above
+## everyone at the counter, so a neighbour never covers it.
+var counter_word: String = ""
+var counter_color: Color = Color(0.957, 0.918, 0.835)
+## The name on their tag.
+var name_on_tag: String = ""
 var _clock: float = 0.0
 var _next_blink: float = 0.0
 var _blink_left: float = 0.0
@@ -113,6 +120,7 @@ func setup(id: String, figure_name: String, look_number: int, tag_text: String) 
 	figure = figure_name
 	look = look_number
 	_tag.text = tag_text
+	name_on_tag = tag_text
 	_clock = float(look % 97) / 10.0
 	_next_blink = _clock + 1.0 + float(look % 7) * 0.6
 	_show_pose()
@@ -131,6 +139,12 @@ func set_condition(value: String, drawn_as: String = "") -> void:
 ## What the figure is drawn with: their look, or else their condition.
 func _art() -> String:
 	return drawn if not drawn.is_empty() else condition
+
+
+## The small word under their name at the counter, in `color`; "" for none.
+func set_counter_word(text: String, color: Color = UiKit.TEXT) -> void:
+	counter_word = text
+	counter_color = color
 
 
 ## Shows or hides the mark that they have something to tell.

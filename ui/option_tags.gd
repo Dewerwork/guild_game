@@ -1,0 +1,195 @@
+extends Control
+## The tags beside a clicked person (MNU-1, MNU-2, MNU-4): small paper labels,
+## one per option, numbered. Number keys pick one; Esc or a click elsewhere
+## closes them. They open to the person's right, or to their left near the
+## right edge, and always wholly inside the picture.
+##
+## A tag that stamps is in red ink, greyed with its reason when no slot is
+## left. Every tag is greyed once the campaign is over. Each keeps the node
+## name of the front-desk card button it replaces (D14).
+##
+## What is offered comes from options_for(), from the public view only.
+
+signal chosen(option_id: String, kind: String, person_id: String)
+
+const UiKit := preload("res://ui/ui_kit.gd")
+
+## Nothing that can be clicked sits closer than this to the picture's edge.
+const EDGE := 16.0
+const GAP := 6.0
+
+## The person the tags are open for.
+var kind: String = ""
+var person_id: String = ""
+
+var _column: VBoxContainer
+var _options: Array[Dictionary] = []
+
+
+func _init() -> void:
+	name = "OptionTags"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	_column = UiKit.vbox(4)
+	_column.name = "Tags"
+	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_column)
+
+
+## The options for a clicked person, from the public view only. kind is
+## "adventurer" (in the hall, or at the counter asking for work or a word),
+## "party" (a returned party's bubble), "client", "applicant" or "trader".
+## Each is {"id", "label", "stamps", "enabled", "why", "node"}.
+static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match person_kind:
+		"adventurer":
+			var asking := _asking(id, view)
+			if asking.is_empty():
+				out.append(_option("talk", "Talk", "Talk_%s" % id))
+			elif str(asking["kind"]) == "story":
+				out.append(_option("hear", "Hear them out", "HearStory_%s" % id))
+			else:
+				out.append(_option("answer", "Hear them out" if str(asking.get("kind", "work")) == "farewell" else "Answer",
+					"AnswerRequest_%s" % id))
+			out.append(_option("file", "File", "OpenFile_%s" % id))
+		"party":
+			out.append(_option("debrief", "Debrief", "Debrief_%s" % id, true))
+		"client":
+			var seen := _seen(view["desk"], id)
+			out.append(_option("see_client", "Carry on" if seen else "See client", "SeeClient_%s" % id))
+			out.append(_option("turn_away_client", "Turn away", "Reject_%s" % id))
+		"applicant":
+			var seen := _seen(view["applicants"], id)
+			out.append(_option("see_applicant", "Carry on" if seen else "See applicant", "SeeApplicant_%s" % id))
+			out.append(_option("turn_away_applicant", "Turn away", "TurnAway_%s" % id))
+		"trader":
+			out.append(_option("trade", "Trade", "Trade_%s" % id))
+			out.append(_option("send_away", "Send away", "SendAway_%s" % id))
+	var over: bool = view["campaign_over"]
+	var slots := int(view["slots_left"])
+	for option: Dictionary in out:
+		if over:
+			option["enabled"] = false
+			option["why"] = "The campaign is over."
+		elif option["stamps"] and slots <= 0:
+			option["enabled"] = false
+			option["why"] = "No time slots are left today."
+	return out
+
+
+static func _option(id: String, label: String, node: String, stamps: bool = false) -> Dictionary:
+	return {"id": id, "label": label, "stamps": stamps, "enabled": true, "why": "", "node": node}
+
+
+## What someone at the counter wants: {"kind": "story"} for a word, their
+## request for work or about someone, or {} for nothing.
+static func _asking(id: String, view: Dictionary) -> Dictionary:
+	for story: Dictionary in view["stories"]:
+		if str(story["id"]) == id:
+			return {"kind": "story"}
+	for request: Dictionary in view["requests"]:
+		if str(request["id"]) == id:
+			return {"kind": str(request.get("kind", "work"))}
+	return {}
+
+
+static func _seen(rows: Array, id: String) -> bool:
+	for row: Dictionary in rows:
+		if str(row["id"]) == id:
+			return bool(row.get("seen", false))
+	return false
+
+
+## Opens the tags beside `around`, the clicked person's rectangle on screen.
+func open_for(person_kind: String, id: String, options: Array[Dictionary], around: Rect2) -> void:
+	kind = person_kind
+	person_id = id
+	_options.assign(options)
+	UiKit.clear(_column)
+	for i: int in range(options.size()):
+		_column.add_child(_tag(i, options[i]))
+	visible = true
+	_column.reset_size()
+	var tag_size := _column.get_combined_minimum_size()
+	var picture := get_rect()
+	var at := Vector2(around.end.x + GAP, around.position.y + around.size.y * 0.15)
+	if at.x + tag_size.x > picture.end.x - EDGE:
+		at.x = around.position.x - GAP - tag_size.x
+	at.x = clampf(at.x, picture.position.x + EDGE, picture.end.x - EDGE - tag_size.x)
+	at.y = clampf(at.y, picture.position.y + EDGE, picture.end.y - EDGE - tag_size.y)
+	_column.position = at.round()
+
+
+func close() -> void:
+	visible = false
+	UiKit.clear(_column)
+	_options = []
+
+
+func is_open() -> bool:
+	return visible
+
+
+## Picks an option by its place, as its number key does.
+func pick(index: int) -> void:
+	if index < 0 or index >= _options.size() or not bool(_options[index]["enabled"]):
+		return
+	var option_id := str(_options[index]["id"])
+	var picked_kind := kind
+	var picked_id := person_id
+	close()
+	chosen.emit(option_id, picked_kind, picked_id)
+
+
+## A paper tag: its number and words, red where it stamps.
+func _tag(index: int, option: Dictionary) -> Button:
+	var label := "%d. %s" % [index + 1, option["label"]]
+	var tag := UiKit.stamp_button(label, str(option["node"])) if option["stamps"] else UiKit.button(label, str(option["node"]))
+	var ink := UiKit.STAMP_RED if option["stamps"] else UiKit.INK
+	var paper := UiKit.paper_style(0, Color(0.976, 0.949, 0.886))
+	paper.border_color = Color(ink, 0.75)
+	paper.set_border_width_all(1)
+	paper.border_width_left = 4
+	paper.content_margin_left = 10
+	paper.content_margin_right = 12
+	paper.content_margin_top = 3
+	paper.content_margin_bottom = 4
+	var lit := paper.duplicate() as StyleBoxFlat
+	lit.bg_color = Color(1, 0.97, 0.9)
+	var faded := paper.duplicate() as StyleBoxFlat
+	faded.bg_color = Color(0.9, 0.87, 0.8, 0.85)
+	faded.border_color = Color(ink, 0.3)
+	tag.add_theme_stylebox_override("normal", paper)
+	tag.add_theme_stylebox_override("hover", lit)
+	tag.add_theme_stylebox_override("pressed", lit)
+	tag.add_theme_stylebox_override("hover_pressed", lit)
+	tag.add_theme_stylebox_override("disabled", faded)
+	tag.add_theme_color_override("font_pressed_color", ink)
+	tag.add_theme_color_override("font_hover_pressed_color", ink)
+	tag.add_theme_font_size_override("font_size", 14)
+	tag.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tag.disabled = not bool(option["enabled"])
+	tag.tooltip_text = str(option["why"])
+	tag.pressed.connect(func() -> void: pick(index))
+	return tag
+
+
+## Number keys pick a tag; Esc, or a click anywhere else, closes them. The
+## click still goes on to whatever it was on.
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo:
+		if key.keycode == KEY_ESCAPE:
+			close()
+			get_viewport().set_input_as_handled()
+		elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
+			pick(key.keycode - KEY_1)
+			get_viewport().set_input_as_handled()
+		return
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and not _column.get_global_rect().has_point(click.global_position):
+		close()

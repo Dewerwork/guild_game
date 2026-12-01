@@ -1,8 +1,9 @@
-extends PanelContainer
-## The tracking book: every party away, when it left, when it is expected
-## back, and whether it is Away, Overdue, or Missing. An overdue party can be
-## marked missing, and a missing party marked dead. Anyone can be sent after
-## a party for news or to bring them home; what they find is written in.
+extends "res://ui/modal.gd"
+## The tracking book, opened from the desk (DSK-2): every party away, when it
+## left, when it is expected back, and whether it is Away, Overdue, or
+## Missing. An overdue party can be marked missing, and a missing party marked
+## dead; both are stamped, in red, inside the open book. Anyone can be sent
+## after a party for news or to bring them home; what they find is written in.
 ##
 ## Each party gets a ruled entry: who went and their status, then the quest,
 ## the day they left, and the day they are expected, then any news. Anyone
@@ -13,49 +14,43 @@ signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
 signal search_requested(party_id: int)
 
-const UiKit := preload("res://ui/ui_kit.gd")
-const UiArt := preload("res://ui/art/ui_art.gd")
-
-var _scroll: ScrollContainer
-var _list: VBoxContainer
 ## Party id -> its entry, for stamping.
 var _rows: Dictionary = {}
 var campaign_over: bool = false
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiArt.nine_patch(UiArt.ledger(), 8, Vector4(24, 14, 24, 18)))
-	var column := UiKit.vbox(4)
-	add_child(column)
-	var title := UiKit.heading("Tracking book")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	var double_rule := UiKit.rule()
-	double_rule.color = Color(UiKit.STAMP_RED, 0.55)
-	double_rule.custom_minimum_size = Vector2(0, 2)
-	column.add_child(double_rule)
-	_scroll = UiKit.paper_scroll(0)
-	_list = _scroll.get_child(0)
-	column.add_child(_scroll)
+	super(760.0)
 
 
+## Opens the book on the parties away now.
+func open_book(view: Dictionary) -> void:
+	show_view(view)
+	open()
+
+
+## Writes the book from the view: on opening, and again while it is open.
 func show_view(view: Dictionary) -> void:
-	UiKit.clear(_list)
+	clear_sheet()
 	_rows.clear()
+	var title := add_heading("Tracking book")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var parties: Array = view["tracking"]
 	var away: Array = view["examiner"]["away"]
 	if parties.is_empty() and away.is_empty():
-		var none := UiKit.wrapped("No parties are away.", UiKit.INK_FAINT)
-		none.custom_minimum_size = Vector2(0, 30)
-		_list.add_child(none)
+		body.add_child(UiKit.wrapped("No parties are away.", UiKit.INK_FAINT))
 	campaign_over = view["campaign_over"]
 	for party: Dictionary in parties:
 		var entry := _entry(party, can_stamp)
 		_rows[int(party["id"])] = entry
-		_list.add_child(entry)
+		body.add_child(entry)
 	for candidate: Dictionary in away:
-		_list.add_child(_quarry_entry(candidate))
+		body.add_child(_quarry_entry(candidate))
+	var done := UiKit.button("Close", "CloseTrackingBook")
+	done.custom_minimum_size = Vector2(100, 0)
+	done.pressed.connect(close)
+	add_buttons([done])
 
 
 ## A party's entry, for stamping, or null if it is not shown.
