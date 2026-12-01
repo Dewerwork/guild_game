@@ -1,6 +1,6 @@
 # Architecture for Version 1
 
-1 December 2026. **Status: proposed.** This is how the simulation should be structured to carry the version-1 scope in the game-scope doc. It covers the benefits, and the expected impact on adding content, on code complexity and on game performance, with a phased way to get there. No phase has started.
+1 December 2026. **Status: proposed; phases 0 and 0.5 are done** (section 6.4 has their measurements). This is how the simulation should be structured to carry the version-1 scope in the game-scope doc. It covers the benefits, and the expected impact on adding content, on code complexity and on game performance, with a phased way to get there.
 
 Version 1 adds:
 - a town of named places, with 40–60 townsfolk living daily lives;
@@ -240,21 +240,48 @@ Without changes, at about 100 people over 336 days:
 - `take_sides` about 50 to 125 times;
 - the memory work grows through the year on top.
 
-These are risks whichever structure is chosen. Phase 0.5 fixes most of them without changing the game:
-- id indexes;
-- tuning flattened at load;
-- `take_sides` looping only over pairs actually feuding (`Relations.pairs` already holds pairs sparsely);
-- faded memories moved to a cold list (a memory never un-fades, so order is kept);
-- an event index for "does the clerk know this".
+These are risks whichever structure is chosen. Phase 0.5 fixes the worst of them without changing the game (section 6.4).
 
-### Memory (estimates, to be measured)
+### Measured in phase 0, and after phase 0.5
+
+`tools/bench.gd` measures these. It plays the campaign with the random player, then replays it with measuring on, so the bot's own work isn't counted. "Today" is today's content with every feature on for 2 months (19 people). "Scale" is `tools/scale_world.gd`: 101 people for a full year of 336 days.
+
+| What | Today, before | Today, after 0.5 | Scale, before | Scale, after 0.5 | Budget |
+|---|---|---|---|---|---|
+| A night, mean | 3.8 ms | 3.1 ms | 149 ms | **69 ms** | under 150 ms |
+| A night, 95th percentile | 11.9 ms | 8.9 ms | 469 ms | **227 ms** | (over) |
+| A night, most | 13.0 ms | 10.2 ms | 553 ms | **279 ms** | (over) |
+| Hall life, a day | 1.35 ms | 1.10 ms | 82.8 ms | 33.7 ms | |
+| Relationship drift, a day (weekly) | 0.76 ms | 0.56 ms | 49.9 ms | 23.3 ms | |
+| `view()` | 1.4 ms | 1.4 ms | 27.9 ms | **25.6 ms** | under 5 ms |
+| One simulation's memory after play | 21 MB | 21 MB | 81 MB | 81 MB | under 150 MB |
+| Save: snapshot, bytes, compressed | 10 ms, 1.3 MB, 0.1 MB | same | 121 ms, 11.8 MB, 0.7 MB | same | under 0.5 s |
+
+**What phase 0.5 did:**
+- Worked out time together once per weekly drift and once per hall day. It had been copied for every pair looked at, about 4,700 times a week at scale.
+- Looked up courting partners with one map per seating, instead of scanning every pair once per person.
+- Sorted seating without a linear search inside the comparison.
+- Made taking sides in feuds visit only the pairs in a feud.
+- Indexed the `find_*` and content look-ups.
+- Memoised tuning reads.
+- Worked out each memory's strength once, instead of twice.
+
+Hot and cold memories, and the knows-event index, turned out not to be needed yet. Both everyday golden masters and the full year at scale are identical before and after.
+
+**What the numbers say:**
+- **`view()` is now the biggest cost.** At scale it takes 25 ms, five times its budget, and the screen rebuilds it after every action. It builds a full file view and scans the memories of everyone in town. Caching it, rebuilt only when something changed, is the next step.
+- **Week-end nights are still over budget** at the 95th percentile and the worst. The weekly drift still asks `update_kind` about every related pair (about 4,700 at scale); next is to ask only for pairs whose feelings moved.
+- **Memory and save size are comfortably within budget,** so storage shape is not urgent. Beliefs can start as ordinary arrays.
+- **The random player loses most of the roster over a year:** 6 of 101 are alive at the end. Later months are therefore lighter than a real game would be, and nights fall from about 90 ms to about 45 ms. A more careful player for the scale world would keep the load honest.
+
+### Memory (estimates; one simulation measured at 81 MB after a year at scale)
 
 - **Storage shape matters for the big tables.** A Godot Dictionary with a handful of keys costs roughly 0.7–1.2 KB, and an object per row costs more.
 - **Stored beliefs** (hearsay, distortion and lies only) are roughly 10,000 to 100,000 a year. As Dictionaries that is about 10–120 MB; as packed columns, about 1–6 MB.
 - **Today's memories** (Dictionaries, never deleted) could reach 15–50 MB in a year on their own.
 - **Beliefs and memories therefore sit behind one store class.** It starts as ordinary arrays and moves to packed columns only if phase 0's benchmark calls for it, with nothing outside the class changing.
 
-### Budgets (proposed, to confirm in phase 0)
+### Budgets (agreed; measured against in section 6.4)
 
 | What | Budget |
 |---|---|
@@ -271,8 +298,9 @@ Each phase ships on its own and is guarded by the tests above.
 
 | # | Phase | What it unlocks | Size |
 |---|---|---|---|
-| 0 | **Measure and guard.** A benchmark of each clock phase, actions, `view()`, memory and save size, run on today's game and on a synthetic world of 160 people over 12 months. Plus a **trace oracle**, which hashes each action's result and the view after it; unlike the snapshot digests, it survives storage changes. | Real numbers, and a guard that survives restructuring | Small |
-| 0.5 | **Speed fixes that leave the game unchanged:** id indexes, flat tuning, sparse `take_sides`, hot and cold memories, a knows-event index. | Headroom for the town; the golden master stays identical | Small |
+| 0 | **Measure and guard.** Done. A benchmark (`tools/bench.gd`) of each clock step, each action, `view()`, memory and save size, on today's game and on a synthetic world of 100 people over 12 months (`tools/scale_world.gd`). A **trace** in the golden master, which hashes each day's action results and its end-of-day view; unlike the snapshot digests, it survives storage changes. A slow full-year golden master at scale (`tests_slow/`). | Real numbers, and a guard that survives restructuring | Small |
+| 0.5 | **Speed fixes that leave the game unchanged.** Done (section 6.4). | A mean night at scale cut from 149 to 69 ms; the golden masters identical | Small |
+| 0.6 | **Next speed work:** cache `view()` behind one revision counter, and have the weekly drift ask only the pairs whose feelings moved. | `view()` and week-end nights within budget | Small |
 | 1 | **Content groundwork** (game-scope §5.3): staff posts, the no-ids test, one file per quest, place and townsperson, and templates. Plus the **UI allowlist**, and **public and hidden tags with the scramble test**. | Content without code; leaks blocked | Medium |
 | 2 | **World container, generic serializer, load, save versioning and the round-trip test.** When the serializer changes, the old and new snapshots are recorded together in one commit. | Save/load, a version-1 item | Medium |
 | 3 | **Classify every field** as truth now, truth then, clerk record, from content, or temporary (extending `test_snapshot_complete.gd`'s tables). Then the Journal becomes the only history, event types move to data, and backstory becomes events. | One vocabulary; histories as look-ups | Medium to large |
@@ -291,15 +319,16 @@ Each phase ships on its own and is guarded by the tests above.
 | **Restructuring changes the golden master's hashes** | The trace oracle (phase 0), and recording the old and new snapshots in one commit. |
 | **Performance at 100 people is unproven** | Phases 0 and 0.5 come first, and nothing large is committed until the numbers are in. |
 
-## 9. Open decisions
+## 9. Decisions
 
-1. **Scale targets:** about 100 people (40–60 townsfolk, plus adventurers, staff and clients) over a 336-day year. Agree, or set others?
-2. **Order:** run phases 0 and 0.5 (small, the game unchanged) before the content groundwork. Recommended.
-3. **Golden-master scope:** keep it to two-month campaigns, with a separate slow test of a full year at scale?
+1. **Scale target:** about 100 people (40–60 townsfolk, plus adventurers, staff and clients) over a 336-day year. Agreed.
+2. **Order:** phases 0 and 0.5 (small, the game unchanged) before the content groundwork. Agreed, and done.
+3. **Golden-master scope:** the everyday golden master stays at two-month campaigns, with a separate slow test of a full year at scale. Agreed, and done.
 
 ## Where the numbers come from
 
 - **Counts:** line and call counts by searching the code at `f08f7fb`.
 - **Timings:** from the golden-master runs (about 6.5 s per 56-day campaign) and the full suite (1,106 tests in about 386 s).
 - **Hot spots:** read directly in `tuning.gd:24`, `memory.gd:136–155`, `chemistry.gd:15`, `hall_life.gd:193` and `simulation.gd:4457`.
-- **Memory sizes and budgets** are estimates. Phase 0's benchmark replaces them with measurements before phase 3 begins.
+- **Phase 0 and 0.5 measurements** come from `tools/bench.gd`, run headless on Godot 4.7.2 (section 6.4). Run it again with `godot --headless -s tools/bench.gd --path . -- --scale`.
+- **Memory sizes for beliefs** are still estimates, since beliefs don't exist yet.
