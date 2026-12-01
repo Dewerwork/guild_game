@@ -22,8 +22,6 @@ extends "res://ui/views/view.gd"
 signal end_day_pressed
 signal tray_pressed
 signal month_summary_pressed
-signal infirmary_pressed
-signal exam_pressed(run_id: int)
 signal tracking_pressed
 signal day_book_pressed
 signal armoury_pressed
@@ -68,6 +66,7 @@ var _counter_things: HBoxContainer
 var _things_more: Label
 var _tray_slips: HBoxContainer
 var _tray_count: Label
+var _exams_today: Label
 var _spike_count: Label
 ## The things on the desk, by their node names.
 var calendar: DeskObject
@@ -78,8 +77,6 @@ var desk_budget: DeskObject
 var purse: DeskObject
 var tray: DeskObject
 var month_summary: Button
-var bed_board: DeskObject
-var exam_slips: Control
 var tracking_book: DeskObject
 var day_book: DeskObject
 var armoury: DeskObject
@@ -97,8 +94,6 @@ var _quota_text: Label
 var _budget_text: Label
 var _purse_text: Label
 var _slip_count: Label
-var _pegs: Control
-var _ticks: Control
 var _tracking_count: Label
 var _day_book_day: Label
 var _last_line: Label
@@ -221,25 +216,15 @@ func _build_left() -> void:
 	month_summary.pressed.connect(func() -> void: month_summary_pressed.emit())
 	tray.add_child(month_summary)
 
-	bed_board = _object("Infirmary", Vector2(24, DESK_TOP + 272), Vector2i(44, 22), DeskArt.bed_board(44, 22),
-		"The Infirmary's bed board.")
-	bed_board.pressed.connect(func() -> void: infirmary_pressed.emit())
-	_pegs = Control.new()
-	_pegs.name = "Pegs"
-	_pegs.position = Vector2(30, 12)
-	_pegs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bed_board.add_child(_pegs)
-	_ticks = Control.new()
-	_ticks.name = "Ticks"
-	_ticks.position = Vector2(30, 36)
-	_ticks.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bed_board.add_child(_ticks)
-
-	exam_slips = Control.new()
-	exam_slips.name = "ExamSlips"
-	exam_slips.position = Vector2(166, DESK_TOP + 272)
-	exam_slips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(exam_slips)
+	# A line in the tray says where today's exams are held (R3); the bed board
+	# and exam slips gave way to the rooms themselves.
+	_exams_today = UiKit.wrapped("", CREAM, 11)
+	_exams_today.name = "ExamsToday"
+	_exams_today.position = Vector2(24, DESK_TOP + 272)
+	_exams_today.size = Vector2(150, 0)
+	_exams_today.custom_minimum_size = Vector2(150, 0)
+	_exams_today.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_exams_today)
 
 
 func _build_right() -> void:
@@ -409,8 +394,7 @@ func show_view(view: Dictionary) -> void:
 	_budget_text.text = "Desk %d c" % int(view["desk_budget"])
 	_purse_text.text = "Purse\n%d c" % int(view["purse"])
 	show_tray(view)
-	_show_bed_board(view)
-	_show_exam_slips(view)
+	_show_exams_today(view)
 	_show_books(view)
 	end_day.disabled = view["campaign_over"]
 	end_day.visible = not view["campaign_over"]
@@ -525,57 +509,16 @@ func show_tray(view: Dictionary) -> void:
 	month_summary.visible = view["campaign_over"]
 
 
-## One peg per bed, pushed in when the bed is taken, and a chalk tick for
-## each person kept back (D11). The hover names who is in each bed.
-func _show_bed_board(view: Dictionary) -> void:
-	var room: Dictionary = view["infirmary"]
-	var beds: Array = room["beds"]
-	UiKit.clear(_pegs)
-	for i: int in range(int(room["bed_count"])):
-		var peg := TextureRect.new()
-		peg.name = "Peg_%d" % i
-		peg.texture = DeskArt.peg(i < beds.size())
-		peg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		peg.position = Vector2(i * 22, 0)
-		peg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_pegs.add_child(peg)
-	UiKit.clear(_ticks)
-	var held: Array = room["held"]
-	for i: int in range(mini(held.size(), 8)):
-		var tick := TextureRect.new()
-		tick.name = "Tick_%d" % i
-		tick.texture = DeskArt.tally(1)
-		tick.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tick.position = Vector2(i * 11, 0)
-		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ticks.add_child(tick)
-	var lines := PackedStringArray(["The Infirmary's bed board: %d of %d beds taken." % [beds.size(), room["bed_count"]]])
-	for i: int in range(int(room["bed_count"])):
-		lines.append("Bed %d: %s" % [i + 1, str(beds[i]["name"]) if i < beds.size() else "free"])
-	if not held.is_empty():
-		lines.append("Kept back: %s" % ", ".join(PackedStringArray(held.map(func(a: Dictionary) -> String: return str(a["name"])))))
-	lines.append("Click to go into the Infirmary.")
-	bed_board.tooltip_text = "\n".join(lines)
-
-
-## A slip propped up for each exam open today (D13), naming the candidate and
-## the exam. None once the campaign is over.
-func _show_exam_slips(view: Dictionary) -> void:
-	UiKit.clear(exam_slips)
-	if view["campaign_over"]:
-		return
-	var runs: Array = view["open_runs"]
-	for i: int in range(runs.size()):
-		var run: Dictionary = runs[i]
-		var run_id := int(run["id"])
-		var slip := DeskObject.new("OpenExam_%d" % run_id, Vector2(i * 104, 0), Vector2(32, 20) * S)
-		slip.set_picture(DeskArt.exam_slip(32, 20))
-		var candidate: Dictionary = run["candidate"]
-		slip.tooltip_text = "%s is sitting %s, the %s exam. Click to go back to it." % [candidate["name"], run["exam"], run["rank"]]
-		var words := slip.ink("SlipText", Vector2(6, 14), 84, 11, UiKit.INK, true)
-		words.text = "%s\n%s, %s" % [candidate["name"], run["exam"], run["rank"]]
-		slip.pressed.connect(func() -> void: exam_pressed.emit(run_id))
-		exam_slips.add_child(slip)
+## The tray's line for each exam held in the guild today: who sits it, and
+## in which room (R3).
+func _show_exams_today(view: Dictionary) -> void:
+	var lines: Array[String] = []
+	if not view["campaign_over"]:
+		for run: Dictionary in view["open_runs"]:
+			lines.append("%s: %s exam in %s" % [str(run["candidate"]["name"]).get_slice(" ", 0), run["rank"],
+				{"testing": "the Testing Room", "cellar": "the Cellar", "yard": "the yard"}.get(str(run.get("room", "")), "the guild")])
+	_exams_today.text = "\n".join(PackedStringArray(lines))
+	_exams_today.visible = not lines.is_empty()
 
 
 ## The books' readouts: parties away (a red ribbon when any is overdue or

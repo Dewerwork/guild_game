@@ -4510,11 +4510,12 @@ func rooms_view() -> Dictionary:
 
 ## What a door shows anyone passing (HAL-7).
 func _door_words(room: String, seen: Dictionary) -> Dictionary:
+	# Any exam under way shows on its door, the yard's D exam included.
+	if not (seen["runs"] as Array).is_empty():
+		return {"text": "Exam in progress", "sign": "exam"}
 	match room:
-		"testing", "cellar":
-			if not (seen["runs"] as Array).is_empty():
-				return {"text": "Exam in progress", "sign": "exam"}
-			if room == "testing" and _examiner_here():
+		"testing":
+			if _examiner_here():
 				return {"text": "The visiting examiner is in", "sign": "examiner"}
 		"infirmary":
 			if not beds.is_empty():
@@ -7356,6 +7357,7 @@ func run_view(run: TestRun) -> Dictionary:
 		"rank": data.rank_letter(run.rank),
 		"text": str(def.get("text", "")),
 		"venue": run.venue,
+		"room": str(def.get("room", "")),
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
 			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
 		"proctor": "You" if run.proctor == "clerk" else (_staff(run.proctor).name if _staff(run.proctor) != null else run.proctor),

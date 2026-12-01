@@ -124,6 +124,9 @@ var skip_moves: bool = false
 var _via_board: Dictionary = {}
 ## Adventurer id -> true for anyone leaving by way of the hallway (HAL-8).
 var _via_hallway: Dictionary = {}
+## Adventurer id -> true for anyone leaving the hall for a room today: they
+## go into the hallway and do not come back out.
+var _to_room: Dictionary = {}
 
 
 func _init() -> void:
@@ -236,15 +239,22 @@ func show_view(view: Dictionary) -> void:
 		if not reasons.has(request_id):
 			reasons[request_id] = reason_for(row, stories.has(row))
 	var in_town := {}
+	var in_rooms := {}
+	var talk_places := _talk_places()
 	for adventurer: Dictionary in view["hall"]:
-		in_town[str(adventurer["id"])] = adventurer
-		_full_names[str(adventurer["id"])] = str(adventurer["name"])
-		# Something on their mind: they come to the counter for a word (CTR-10).
 		var id := str(adventurer["id"])
-		if bool(adventurer.get("has_word", false)) and not others.has(id) and not adventurer["waiting_debrief"]:
+		_full_names[id] = str(adventurer["name"])
+		# Something on their mind: they come to the counter for a word (CTR-10).
+		if bool(adventurer.get("has_word", false)) and not others.has(id) and not adventurer["waiting_debrief"] \
+				and str(adventurer.get("room", "hall")) == "hall":
 			others.append(id)
 			reasons[id] = ON_THEIR_MIND
-	var talk_places := _talk_places()
+		# Only those spending the day in the hall are here (R3), and anyone
+		# called to the counter from a room.
+		if str(adventurer.get("room", "hall")) == "hall" or talk_places.has(id) or others.has(id) or adventurer["waiting_debrief"]:
+			in_town[id] = adventurer
+		else:
+			in_rooms[id] = adventurer
 	var queue := others.filter(func(key: String) -> bool: return not talk_places.has(key))
 	var at_counter := _counter_places(waiting, desk.filter(func(client: Dictionary) -> bool:
 			return not talk_places.has(client_key(str(client["id"])))),
@@ -266,9 +276,13 @@ func show_view(view: Dictionary) -> void:
 		elif _spot_of.has(id) and int(_spot_of[id]) < SPOTS.size():
 			_spot_of.erase(id)
 
-	# Anyone gone from town walks out of the door.
+	# Anyone gone from town walks out of the door; anyone gone to a room for
+	# the day, out by the hallway (HAL-8).
 	for id: String in _people.keys():
 		if not in_town.has(id):
+			if in_rooms.has(id):
+				_via_hallway[id] = true
+				_to_room[id] = true
 			_send_out(_people[id])
 			_people.erase(id)
 			_spot_of.erase(id)
@@ -310,6 +324,9 @@ func show_view(view: Dictionary) -> void:
 			# Already here when the hall first shows.
 			person.place_at(target, target_scale)
 			layer.add_child(person)
+		elif arriving and str(adventurer.get("room", "hall")) != "hall":
+			# Up the hallway from a room, to the counter (CTR-11).
+			_walk_in(person, target, target_scale, layer, HALLWAY_SPOT, Person.NEAR)
 		elif arriving:
 			_walk_in(person, target, target_scale, layer)
 		else:
@@ -572,6 +589,12 @@ func is_going_via_hallway(adventurer_id: String) -> bool:
 	return _via_hallway.has(adventurer_id)
 
 
+## Someone coming in from a room to the counter enters by the hallway
+## (CTR-11). Their room in the view says so; nothing to keep here.
+func via_hallway_in(_ids: Array) -> void:
+	pass
+
+
 ## Sends whoever is at the talking spot back to where they were.
 func end_talking() -> void:
 	if _talking.is_empty():
@@ -678,8 +701,9 @@ func _go_to(person: Person, key: String, target: Vector2, target_scale: float, l
 		_walk(person, target, target_scale, layer)
 
 
-func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Control) -> void:
-	person.place_at(DOOR * S, Person.FAR)
+func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Control, from: Vector2 = DOOR * S,
+		from_scale: float = Person.FAR) -> void:
+	person.place_at(from, from_scale)
 	person.modulate.a = 0.0
 	_front.add_child(person)
 	var fade := person.create_tween()
@@ -732,6 +756,14 @@ func _send_out(person: Person) -> void:
 		person.reparent(_front)
 	if _via_hallway.has(person.person_id):
 		_via_hallway.erase(person.person_id)
+		if _to_room.has(person.person_id):
+			# Off to a room for the day: into the hallway, and gone.
+			_to_room.erase(person.person_id)
+			if not skip_moves:
+				person.walk_to(HALLWAY_SPOT, Person.NEAR).tween_callback(func() -> void: person.fade_out())
+			else:
+				person.queue_free()
+			return
 		if not skip_moves:
 			# Into the hallway by the counter's end, and back out a moment later.
 			var there := person.walk_to(HALLWAY_SPOT, Person.NEAR)

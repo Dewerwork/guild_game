@@ -116,9 +116,10 @@ func test_on_the_sign_up_form_each_seal_box_does_its_own_action() -> void:
 	assert_eq(await _press_on(main.sign_up_dialog.form_panel), "done", "a rank stamp on the form")
 	_pick("seal")
 	assert_eq(await _press_on(_box("SitMark", main.sign_up_dialog)), "done", "the seal in The Mark's box")
-	assert_true(main.exam_dialog.visible, "orders The Mark")
+	await wait_process_frames(2)
+	assert_eq(main.notepad.key.get_slice(":", 0), "exam", "orders The Mark, played in the Testing Room")
 	assert_false(main.sim.find_adventurer("tamsin_ferrow").on_roster, "and does not sign her")
-	main.exam_dialog.close_dialog()
+	main._close_exam()
 	await wait_process_frames(3)
 	_pick("seal")
 	assert_eq(await _press_on(_box("SignForm", main.sign_up_dialog)), "done", "the seal in the Sign box")
@@ -187,10 +188,12 @@ func test_the_debrief_sheet_is_opened_by_the_seal() -> void:
 
 func test_infirmary_orders_are_sealed_in_the_room() -> void:
 	var id := str(main.sim.view()["hall"][0]["id"])
-	main._on_infirmary()
-	main.infirmary_dialog.select_for_assessment(id)
+	await main._on_infirmary()
+	main.open_infirmary_paper()
+	main.infirmary_paper.select_for_assessment(id)
+	await wait_process_frames(3)
 	_pick("seal")
-	assert_eq(await _press_on(_box("Assess", main.infirmary_dialog)), "done", "the assessment order")
+	assert_eq(await _press_on(_box("Assess", main.infirmary_paper)), "done", "the assessment order")
 	assert_eq(main.sim.find_adventurer(id).reports.size(), 1, "she has seen them")
 
 
@@ -262,7 +265,7 @@ func test_deceased_is_reached_only_through_the_drawer() -> void:
 func test_no_button_in_red_ink_is_left() -> void:
 	var quest_id := _see_client()
 	main._on_open_file(str(main.sim.view()["hall"][0]["id"]))
-	main._on_infirmary()
+	main.open_infirmary_paper()
 	var red: Array = main.find_children("*", "Button", true, false).filter(func(node: Node) -> bool:
 		return (node as Button).theme_type_variation == "StampButton")
 	assert_eq(red.size(), 0, "no red buttons: %s" % str(red.map(func(n: Node) -> String: return str(n.name))))

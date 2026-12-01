@@ -1,15 +1,17 @@
 extends GutTest
-## Exams on screen: ordering one from the file, the exam scene and its moves,
-## the result stamped, stepping away and going back, The Mark at the sign-up
-## desk, the visiting examiner in the top bar, nominating, the quarry in the
-## tracking book, her notices, arguing a result, and F3. They press the real
-## buttons: the exam slips on the desk stand in for the top bar's Exam
-## button, and the calendar shows the examiner's days (D12, D13).
+## Exams on screen, played in their rooms (R3; ROM-3): ordering one from the
+## file, the candidate in front with the margin on the slate and the moves on
+## the notepad, the result stamped, stepping away and walking back in, The
+## Mark from the sign-up desk, the visiting examiner on the calendar,
+## nominating, the quarry in the tracking book, her notices, arguing a
+## result, and F3. They press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const DebugText := preload("res://ui/debug_text.gd")
+const RoomView := preload("res://ui/views/room_view.gd")
+const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 
 ## Every round won, or every round lost without harm.
 const WIN := {"exams.base": 1000, "exams.chance_max": 100}
@@ -74,12 +76,31 @@ func _free_in_hall() -> String:
 	return ""
 
 
+## The room the exam is played in.
+func _room() -> RoomView:
+	return main.rooms.get(str(main._exam.get("room", main.view_manager.current())))
+
+
+## The exam laid in its room.
+func _exam() -> ExamScene:
+	return _room().exam if _room() != null else null
+
+
+## Presses a move on the notepad.
+func _move(move: String) -> void:
+	_press("Choice_%s" % move, main.notepad)
+
+
+func _has_move(move: String) -> bool:
+	return _enabled(_find("Choice_%s" % move, main.notepad))
+
+
 ## Watches or plays the open exam to its end with the first move each time.
 func _play_to_the_end() -> void:
 	for i: int in range(40):
-		if _find("Move_hold", main.exam_dialog) == null:
+		if not _has_move("hold"):
 			return
-		_press("Move_hold", main.exam_dialog)
+		_move("hold")
 
 
 ## Orders an exam for someone free from their file. Returns their id.
@@ -98,10 +119,12 @@ func test_ordering_an_exam_from_the_file_is_stamped_and_opens_the_exam() -> void
 	assert_eq(main.sim.calendar.slots_left, slots - 1)
 	assert_lt(main.sim.money.desk_budget, budget, "the desk pays")
 	assert_false(main.file_dialog.visible)
-	assert_true(main.exam_dialog.visible)
-	assert_not_null(_find("Move_hold", main.exam_dialog))
-	assert_not_null(_find("Move_call", main.exam_dialog))
-	assert_string_contains(_text_under(main.exam_dialog), main.sim.find_adventurer(id).name)
+	assert_true(main.view_manager.current() in ["testing_room", "cellar", "training_yard"], "in its room")
+	assert_not_null(_exam(), "the exam laid in the room")
+	assert_true(_has_move("hold"), "the moves on the notepad")
+	assert_true(_has_move("call"))
+	assert_eq((_exam().find_child("Candidate", true, false) as Control).tooltip_text, main.sim.find_adventurer(id).name,
+		"the candidate stands in front")
 
 
 func test_an_exam_above_the_clerks_authority_says_hugh_runs_it() -> void:
@@ -122,12 +145,13 @@ func test_the_moves_play_it_out_and_the_result_is_stamped_with_the_report() -> v
 	_start(WIN)
 	var id := _order_from_file()
 	_play_to_the_end()
-	var word := main.exam_dialog.find_child("ResultWord", true, false) as Label
+	var word := _exam().find_child("ResultWord", true, false) as Label
 	assert_not_null(word, "the result is stamped")
 	assert_string_contains(word.text, "PASS")
-	assert_not_null(main.exam_dialog.find_child("Report", true, false), "the report is pinned under it")
-	assert_true(main.exam_dialog.log_texts().has("Won"))
-	_press("CloseExam", main.exam_dialog)
+	assert_not_null(_exam().find_child("Report", true, false), "the report is chalked under it")
+	assert_true(_exam().log_texts().has("Won"))
+	_move("close")
+	await wait_process_frames(1)
 	assert_true(main.file_dialog.visible, "back to their file")
 	assert_eq(main.file_dialog.adventurer_id, id)
 	assert_not_null(main.file_dialog.find_child("Exams", true, false), "the exam is on file")
@@ -137,43 +161,44 @@ func test_the_moves_play_it_out_and_the_result_is_stamped_with_the_report() -> v
 func test_calling_it_stops_it() -> void:
 	_start(LOSE)
 	_order_from_file()
-	_press("Move_hold", main.exam_dialog)
-	_press("Move_call", main.exam_dialog)
-	var word := main.exam_dialog.find_child("ResultWord", true, false) as Label
+	_move("hold")
+	_move("call")
+	var word := _exam().find_child("ResultWord", true, false) as Label
 	assert_eq(word.text, "STOPPED")
-	assert_null(_find("Move_hold", main.exam_dialog))
+	assert_false(_has_move("hold"))
 
 
-## The open run today, for its slip on the desk.
-func _open_run_id() -> int:
-	return int(main.sim.view()["open_runs"][0]["id"])
-
-
-func test_stepping_away_leaves_it_open_and_its_slip_goes_back_to_it() -> void:
+func test_stepping_away_leaves_it_open_and_walking_back_in_goes_back_to_it() -> void:
 	_start(WIN)
 	_order_from_file()
-	_press("Move_hold", main.exam_dialog)
-	var lines := main.exam_dialog.log_texts().size()
-	_press("CloseExam", main.exam_dialog)
-	assert_false(main.exam_dialog.visible)
+	var room := str(main._exam["room"])
+	_move("hold")
+	var lines := _exam().log_texts().size()
+	_move("close")
+	await wait_process_frames(1)
+	assert_true(main._exam.is_empty(), "stepped away")
 	main.file_dialog.close_file()
-	_press("OpenExam_%d" % _open_run_id(), main.desk_view)
-	assert_true(main.exam_dialog.visible)
-	assert_eq(main.exam_dialog.log_texts().size(), lines, "the rounds so far are still there")
+	assert_string_contains(main.hallway_view.door_for(room).tooltip_text, "Exam in progress", "its door says so")
+	assert_true((main.desk_view.find_child("ExamsToday", true, false) as Control).visible, "and the tray")
+	await main.view_manager.go(room)
+	await wait_process_frames(1)
+	assert_not_null(_exam(), "walking in goes back to it")
+	assert_eq(_exam().log_texts().size(), lines, "the rounds so far are still there")
 
 
-func test_an_exam_left_open_is_finished_overnight_and_its_slip_goes() -> void:
+func test_an_exam_left_open_is_finished_overnight_and_its_line_goes() -> void:
 	_start(WIN)
 	_order_from_file()
-	_press("CloseExam", main.exam_dialog)
+	_move("close")
+	await wait_process_frames(1)
 	main.file_dialog.close_file()
-	var slip_name := "OpenExam_%d" % _open_run_id()
-	assert_true(_find(slip_name, main.desk_view).visible)
+	var today := main.desk_view.find_child("ExamsToday", true, false) as Control
+	assert_true(today.visible)
 	main._on_end_day()
 	while main.notice_dialog.visible:
 		main.notice_dialog.close()
 	await wait_process_frames(2)
-	assert_null(_find(slip_name, main.desk_view), "no slip once the run has ended")
+	assert_false(today.visible, "no line once the run has ended")
 
 
 func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
@@ -184,11 +209,12 @@ func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
 	main._on_see_applicant(id)
 	main._on_choose(Simulation.sign_up_key(id), "ask_experience")
 	_press("SitMark", main.sign_up_dialog)
-	assert_true(main.exam_dialog.visible)
+	assert_eq(main.view_manager.current(), "testing_room", "The Mark is played in the Testing Room")
 	assert_false(main.sign_up_dialog.visible)
-	assert_string_contains(_text_under(main.exam_dialog), "You run it")
+	assert_string_contains(_text_under(_exam()), "You run it")
 	_play_to_the_end()
-	_press("CloseExam", main.exam_dialog)
+	_move("close")
+	await wait_process_frames(1)
 	assert_true(main.sign_up_dialog.visible, "back to the sign-up")
 	var mark := main.sign_up_dialog.find_child("MarkResult", true, false) as Label
 	assert_not_null(mark)
@@ -270,8 +296,8 @@ func test_a_death_in_an_exam_says_which_exam() -> void:
 	_start({"exams.base": -1000, "exams.chance_min": 0,
 		"exams.harm_guild": [[0, 0, 100], [0, 0, 100], [0, 0, 100], [0, 0, 100]]})
 	_order_from_file()
-	_press("Move_hold", main.exam_dialog)
-	assert_string_contains(main.exam_dialog.find_child("ResultWord", true, false).text, "CLEAR FAIL")
+	_move("hold")
+	assert_string_contains(_exam().find_child("ResultWord", true, false).text, "CLEAR FAIL")
 	assert_true(main.notice_dialog.visible)
 	assert_string_contains(_text_under(main.notice_dialog), "Died in an exam")
 
@@ -289,9 +315,12 @@ func test_f3_shows_each_round_with_its_roll_and_the_visit() -> void:
 func test_end_day_stays_on_screen_with_the_examiner_and_an_exam_open() -> void:
 	_start(VISIT)
 	_order_from_file()
-	_press("CloseExam", main.exam_dialog)
+	_move("close")
+	await wait_process_frames(1)
 	main.file_dialog.close_file()
 	await wait_process_frames(3)
 	var end_day: BaseButton = _find("EndDay", main.desk_view)
-	assert_true(_find("OpenExam_%d" % _open_run_id(), main.desk_view).visible)
+	var today := main.desk_view.find_child("ExamsToday", true, false) as Control
+	assert_true(today.visible)
+	assert_lte(today.get_global_rect().end.x, 1280.0)
 	assert_lte(end_day.get_global_rect().end.x, 1280.0)

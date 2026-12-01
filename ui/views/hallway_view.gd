@@ -108,11 +108,19 @@ func _init() -> void:
 	_update_tips({})
 
 
-## What a door shows anyone walking past today (HAL-7): {"text"}, or {} for
-## nothing. Read from the simulation's view only. Nothing yet: the rooms
-## phases fill it in (R3).
-static func door_state(_room: String, _view: Dictionary) -> Dictionary:
-	return {}
+## Each door's room in the simulation's rooms view.
+const SIM_ROOMS := {"infirmary": "infirmary", "testing_room": "testing", "training_yard": "yard", "magic_room": "magic",
+	"cellar": "cellar"}
+
+
+## What a door shows anyone walking past today (HAL-7): {"text", "sign"}, or
+## {} for nothing. Read from the simulation's rooms view only: an exam in
+## progress on the Testing Room or the Cellar, the lamp lit outside the
+## Infirmary while a bed is taken, sounds from the yard.
+static func door_state(room: String, view: Dictionary) -> Dictionary:
+	var rooms: Dictionary = view.get("rooms", {})
+	var row: Dictionary = rooms.get(str(SIM_ROOMS.get(room, "")), {})
+	return row.get("door", {})
 
 
 func show_view(view: Dictionary) -> void:

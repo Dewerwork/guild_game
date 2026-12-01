@@ -104,7 +104,7 @@ func _run() -> void:
 			_play_exam(main)
 			await _settle()
 			_save(out_dir.path_join("mark_result.png"))
-			main.exam_dialog.close_dialog()
+			main._close_exam()
 			await _settle()
 			_save(out_dir.path_join("sign_up_marked.png"))
 			main._on_sign(adventurer_id)
@@ -292,6 +292,13 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 	_save(out_dir.path_join("cellar.png"))
 	main.view_manager.back()
 	await _settle()
+	# The yard and the Magic Room (R3), looked in on, with who is there.
+	for room: String in ["training_yard", "magic_room", "testing_room"]:
+		await main.enter_room(room)
+		await _settle()
+		_save(out_dir.path_join("%s.png" % room))
+		main.view_manager.back()
+		await _settle()
 	main.view_manager.back()
 	await _settle()
 	# The guild seal picked up from the rack, held over the desk.
@@ -358,10 +365,16 @@ func _infirmary_screens(main: Main, out_dir: String) -> void:
 	arm["hidden"] = true
 	var result := sim.assess(kept.id)
 	main.refresh()
-	main.infirmary_dialog.open_for(sim.view(), result.get("report", {}))
+	# The Infirmary as a room: her beds and her table; then her order book.
+	await main._on_infirmary()
+	await _settle()
+	_save(out_dir.path_join("infirmary_room.png"))
+	main.open_infirmary_paper("", result.get("report", {}))
 	await _settle()
 	_save(out_dir.path_join("infirmary.png"))
-	main.infirmary_dialog.close()
+	main.infirmary_paper.close()
+	main.view_manager.go("desk")
+	await _settle()
 	main._on_open_file(kept.id)
 	await _settle()
 	_save(out_dir.path_join("file_health.png"))
@@ -398,7 +411,7 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 	_play_exam(main)
 	await _settle()
 	_save(out_dir.path_join("exam_result.png"))
-	main.exam_dialog.close_dialog()
+	main._close_exam()
 	await _settle()
 	_save(out_dir.path_join("file_exam_done.png"))
 	main.file_dialog.close_file()
@@ -460,7 +473,7 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 
 ## Plays the open exam on, a move at a time, up to `moves` moves or its end.
 func _play_exam(main: Main, moves: int = 40) -> void:
-	var run_id := main.exam_dialog.run_id
+	var run_id := int(main._exam.get("run_id", 0))
 	for i: int in range(moves):
 		var run := main.sim.find_run(run_id)
 		if run == null or not run.is_open():

@@ -142,3 +142,145 @@ class ItemArtLines:
 	static func cross(img: Image, x: int, y: int, w: int, h: int) -> void:
 		for i: int in range(mini(w, h)):
 			Pixel.px(img, x + i * w / maxi(1, mini(w, h)), y + i * h / maxi(1, mini(w, h)), P.WOOD_2)
+
+
+## The Infirmary (ROM-5): whitewashed walls, a window, a bed for each of
+## `beds` along the floor at `bed_rects` (screen pixels), and Sister Thole's
+## table by the far wall at `table` (screen pixels).
+static func infirmary(bed_rects: Array, table: Rect2) -> Texture2D:
+	var key := "infirmary_%d" % bed_rects.size()
+	if not _cache.has(key):
+		var img := Pixel.blank(W, H)
+		Pixel.rect(img, 0, 0, W, FLOOR_Y, P.CREAM_1)
+		Pixel.rect(img, 0, 0, W, 6, P.WOOD_2)
+		Pixel.rect(img, 0, FLOOR_Y, W, H - FLOOR_Y, P.WOOD_3)
+		for y: int in range(FLOOR_Y, H, 7):
+			Pixel.hline(img, 0, y, W, P.WOOD_2)
+		Pixel.hline(img, 0, FLOOR_Y, W, P.WOOD_1)
+		# A tall window, and a cross over the table.
+		Pixel.rect(img, 170, 22, 40, 56, P.WOOD_1)
+		Pixel.rect(img, 173, 25, 34, 50, P.SKY_1)
+		Pixel.vline(img, 190, 25, 50, P.WOOD_1)
+		Pixel.hline(img, 173, 50, 34, P.WOOD_1)
+		var t := Rect2i(Vector2i(table.position / Pixel.SCALE), Vector2i(table.size / Pixel.SCALE))
+		Pixel.rect(img, t.position.x + t.size.x / 2 - 1, 30, 3, 16, P.RED_1)
+		Pixel.rect(img, t.position.x + t.size.x / 2 - 6, 35, 13, 3, P.RED_1)
+		for bed: Rect2 in bed_rects:
+			var b := Rect2i(Vector2i(bed.position / Pixel.SCALE), Vector2i(bed.size / Pixel.SCALE))
+			_shadow_box(img, b.position.x + 2, b.end.y - 2, b.size.x - 2, 4)
+			Pixel.rect(img, b.position.x, b.position.y + 10, b.size.x, b.size.y - 14, P.CREAM_2)
+			Pixel.rect(img, b.position.x, b.position.y + b.size.y / 2, b.size.x, b.size.y / 2 - 4, P.BLUE_1)
+			Pixel.frame(img, b.position.x, b.position.y + 10, b.size.x, b.size.y - 14, P.WOOD_1)
+			Pixel.rect(img, b.position.x - 2, b.position.y, 3, b.size.y, P.IRON_1)
+			Pixel.rect(img, b.end.x - 1, b.position.y + 6, 3, b.size.y - 6, P.IRON_1)
+			Pixel.rect(img, b.position.x + 3, b.position.y + 12, 12, 6, Color.WHITE)
+		# Her table, with jars and a ledger.
+		Pixel.rect(img, t.position.x, t.position.y, t.size.x, 5, P.WOOD_4)
+		Pixel.rect(img, t.position.x + 3, t.position.y + 5, 3, t.size.y - 5, P.WOOD_1)
+		Pixel.rect(img, t.end.x - 6, t.position.y + 5, 3, t.size.y - 5, P.WOOD_1)
+		for k: int in range(3):
+			Pixel.rect(img, t.position.x + 6 + k * 8, t.position.y - 7, 5, 7, [P.GREEN_2, P.SKY_1, P.ORANGE_2][k])
+		Pixel.rect(img, t.end.x - 22, t.position.y - 3, 14, 3, P.RED_1)
+		_cache[key] = Pixel.texture(Pixel.scaled(img))
+	return _cache[key]
+
+
+## The Testing Room: panelled walls, the proctor's long table at the back, a
+## bench, and a slate on a stand where the margin is chalked.
+static func testing_room() -> Texture2D:
+	if not _cache.has("testing"):
+		var img := Pixel.blank(W, H)
+		Pixel.rect(img, 0, 0, W, FLOOR_Y, P.WOOD_3)
+		for x: int in range(0, W, 24):
+			Pixel.rect(img, x + 2, 20, 20, FLOOR_Y - 40, P.WOOD_2)
+			Pixel.frame(img, x + 2, 20, 20, FLOOR_Y - 40, P.WOOD_1)
+		Pixel.rect(img, 0, FLOOR_Y, W, H - FLOOR_Y, P.STONE_2)
+		for y: int in range(FLOOR_Y, H, 9):
+			Pixel.hline(img, 0, y, W, P.STONE_1)
+		Pixel.hline(img, 0, FLOOR_Y, W, P.WOOD_0)
+		# The long table and its chair.
+		Pixel.rect(img, 120, 128, 140, 6, P.WOOD_5)
+		Pixel.rect(img, 124, 134, 4, 40, P.WOOD_1)
+		Pixel.rect(img, 252, 134, 4, 40, P.WOOD_1)
+		Pixel.rect(img, 180, 104, 20, 24, P.RED_1)
+		Pixel.frame(img, 180, 104, 20, 24, P.WOOD_0)
+		# A bench in front, and a banner.
+		Pixel.rect(img, 60, 200, 110, 5, P.WOOD_4)
+		Pixel.rect(img, 64, 205, 4, 14, P.WOOD_1)
+		Pixel.rect(img, 162, 205, 4, 14, P.WOOD_1)
+		Pixel.rect(img, 30, 30, 26, 48, P.BLUE_1)
+		Pixel.rect(img, 38, 44, 10, 10, P.BRASS_1)
+		_cache["testing"] = Pixel.texture(Pixel.scaled(img))
+	return _cache["testing"]
+
+
+## The Training Yard: sky over the wall, packed earth, a weapon rack, posts
+## and the archery butts.
+static func yard() -> Texture2D:
+	if not _cache.has("yard"):
+		var img := Pixel.blank(W, H)
+		Pixel.rect(img, 0, 0, W, 60, P.SKY_1)
+		Pixel.rect(img, 0, 40, W, 20, P.SKY_0)
+		Pixel.rect(img, 0, 60, W, 70, P.STONE_2)
+		for y: int in range(60, 130, 10):
+			Pixel.hline(img, 0, y, W, P.STONE_1)
+			var offset := 0 if (y / 10) % 2 == 0 else 11
+			for x: int in range(offset, W, 22):
+				Pixel.vline(img, x, y, 10, P.STONE_1)
+		Pixel.rect(img, 0, 130, W, H - 130, P.ORANGE_0.lerp(P.STONE_2, 0.4))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		_sprinkle(img, Rect2i(0, 130, W, H - 130), [P.ORANGE_1.lerp(P.STONE_2, 0.5), P.STONE_1], rng, 0.05)
+		# The weapon rack against the wall.
+		Pixel.rect(img, 30, 96, 60, 4, P.WOOD_3)
+		for x: int in range(34, 90, 10):
+			Pixel.vline(img, x, 76, 22, P.STEEL_1)
+		# Posts, and the butts with their rings.
+		for x: int in [150, 190]:
+			Pixel.rect(img, x, 100, 6, 50, P.WOOD_3)
+			Pixel.rect(img, x - 6, 112, 18, 4, P.WOOD_4)
+		for x: int in [330, 370]:
+			Pixel.ellipse(img, x, 112, 14, 14, P.CREAM_1)
+			Pixel.ellipse(img, x, 112, 9, 9, P.RED_2)
+			Pixel.ellipse(img, x, 112, 4, 4, P.BRASS_2)
+			Pixel.rect(img, x - 2, 126, 4, 24, P.WOOD_2)
+		_cache["yard"] = Pixel.texture(Pixel.scaled(img))
+	return _cache["yard"]
+
+
+## The Magic Room: dark walls lined with books, a chalk circle on the floor,
+## candles and a lectern.
+static func magic_room() -> Texture2D:
+	if not _cache.has("magic"):
+		var img := Pixel.blank(W, H)
+		Pixel.rect(img, 0, 0, W, FLOOR_Y, P.PURPLE_0)
+		var colours := [P.RED_1, P.BLUE_1, P.GREEN_1, P.LEATHER_2, P.PURPLE_2, P.BRASS_0]
+		for shelf: int in range(3):
+			var y := 26 + shelf * 34
+			Pixel.rect(img, 20, y + 26, 150, 3, P.WOOD_3)
+			Pixel.rect(img, 256, y + 26, 150, 3, P.WOOD_3)
+			for k: int in range(36):
+				var x := 22 + k * 4 if k < 18 else 258 + (k - 18) * 4
+				Pixel.rect(img, x, y + 6 + (k * 7) % 5, 3, 20 - (k * 7) % 5, colours[k % colours.size()])
+		Pixel.rect(img, 0, FLOOR_Y, W, H - FLOOR_Y, P.STONE_1)
+		Pixel.hline(img, 0, FLOOR_Y, W, P.STONE_0)
+		# The circle, chalked on the floor.
+		for a: int in range(0, 360, 2):
+			var r := deg_to_rad(a)
+			Pixel.px(img, roundi(213 + cos(r) * 70), roundi(214 + sin(r) * 18), P.CREAM_2)
+			Pixel.px(img, roundi(213 + cos(r) * 58), roundi(214 + sin(r) * 14), P.CREAM_1)
+		# Candles, and the lectern.
+		for x: int in [140, 286]:
+			Pixel.rect(img, x, 196, 4, 10, P.CREAM_2)
+			Pixel.rect(img, x + 1, 192, 2, 4, P.FIRE_3)
+		Pixel.rect(img, 205, 120, 16, 4, P.WOOD_4)
+		Pixel.rect(img, 211, 124, 4, 40, P.WOOD_2)
+		Pixel.rect(img, 203, 116, 20, 4, P.CREAM_1)
+		_cache["magic"] = Pixel.texture(Pixel.scaled(img))
+	return _cache["magic"]
+
+
+static func _shadow_box(img: Image, x: int, y: int, w: int, h: int) -> void:
+	for yy: int in range(y, y + h):
+		for xx: int in range(x, x + w):
+			Pixel.blend_px(img, xx, yy, Color(0, 0, 0, 0.25))

@@ -28,9 +28,14 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_everyone_in_town_is_in_the_hall_and_opens_their_file() -> void:
-	var hall: Array = main.sim.view()["hall"]
+func test_everyone_spending_the_day_in_the_hall_is_there_and_opens_their_file() -> void:
+	var everyone: Array = main.sim.view()["hall"]
+	# The others are in the yard, the Magic Room or a bed today (R3).
+	var hall := everyone.filter(func(row: Dictionary) -> bool: return str(row["room"]) == "hall")
 	assert_gt(hall.size(), 0)
+	for adventurer: Dictionary in everyone:
+		if str(adventurer["room"]) != "hall":
+			assert_null(main.hall.person_for(str(adventurer["id"])), "%s is in %s, not the hall" % [adventurer["name"], adventurer["room"]])
 	for adventurer: Dictionary in hall:
 		var person := main.hall.person_for(str(adventurer["id"])) as Person
 		assert_not_null(person, "%s is in the hall" % adventurer["name"])
@@ -51,7 +56,8 @@ func test_everyone_in_town_is_in_the_hall_and_opens_their_file() -> void:
 func test_people_keep_their_places_from_one_refresh_to_the_next() -> void:
 	var before := {}
 	for adventurer: Dictionary in main.sim.view()["hall"]:
-		before[adventurer["id"]] = (main.hall.person_for(str(adventurer["id"])) as Person).goal
+		if main.hall.person_for(str(adventurer["id"])) != null:
+			before[adventurer["id"]] = (main.hall.person_for(str(adventurer["id"])) as Person).goal
 	main.refresh()
 	main.refresh()
 	for id: Variant in before:

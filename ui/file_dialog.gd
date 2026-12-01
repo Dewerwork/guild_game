@@ -32,7 +32,7 @@ signal nominate_requested(adventurer_id: String, rank: String)
 signal petition_requested(adventurer_id: String)
 signal argue_requested(run_id: int)
 
-const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
+const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const StampHolder := preload("res://ui/desk/stamp_holder.gd")
 const Figures := preload("res://ui/art/figures.gd")

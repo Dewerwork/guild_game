@@ -15,6 +15,7 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
+const RoomView := preload("res://ui/views/room_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -426,8 +427,11 @@ func test_the_infirmary_full() -> void:
 	room["held"] = held
 	for treatment: Dictionary in room["treatments"]:
 		treatment["enabled"] = true
-	main.infirmary_dialog.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
-	await _check(main.infirmary_dialog, "the infirmary")
+	await main._on_infirmary()
+	main.infirmary_view.show_beds(room, view["rooms"]["infirmary"])
+	main.infirmary_paper.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
+	await _check(main.infirmary_paper, "the order book")
+	await _check(main.infirmary_view, "the Infirmary with its beds")
 
 
 func test_an_exam_at_its_longest() -> void:
@@ -454,8 +458,14 @@ func test_an_exam_at_its_longest() -> void:
 	for entry: Dictionary in run["log"]:
 		if entry.has("line"):
 			entry["line"] = longest
-	main.exam_dialog.open_for(run)
-	await _check(main.exam_dialog, "the exam")
+	await main.view_manager.go("training_yard")
+	var yard: RoomView = main.rooms["training_yard"]
+	yard.show_exam(run)
+	main._talk_view = "training_yard"
+	main._show_talk_layer("training_yard")
+	main.notepad.open_for("The exam", main._exam_talk(run))
+	await _check(yard, "the exam in the yard")
+	await _check(main.notepad, "its moves on the notepad")
 
 
 func test_overheard_talk_at_its_longest() -> void:

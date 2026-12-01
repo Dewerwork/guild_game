@@ -71,6 +71,33 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 				out.append(_option("answer", "Hear them out" if str(asking.get("kind", "work")) == "farewell" else "Answer",
 					"AnswerRequest_%s" % id))
 			out.append(_option("file", "File", "OpenFile_%s" % id))
+			# Sending someone to a room for the day, on a chit (R3); and, in a
+			# room, calling them up to the counter (CTR-11).
+			var row := _hall_row(id, view)
+			if bool(row.get("available", false)):
+				out.append(_option("send_to", "Send to...", "SendTo_%s" % id))
+			if _in_a_room(view):
+				out.append(_option("come_to_desk", "Come to the desk", "ComeToDesk_%s" % id))
+		"bed":
+			# At a bedside in the Infirmary (ROM-5).
+			var row := _infirmary_row(id, view)
+			out.append(_option("bed_assess", "Assess", "BedAssess_%s" % id))
+			out.append(_option("bed_treat", "Treat", "BedTreat_%s" % id))
+			if bool(row.get("held", false)) and not bool(row.get("signed_fit", false)):
+				out.append(_option("bed_sign_fit", "Sign fit", "BedSignFit_%s" % id))
+			out.append(_option("send_home", "Send home", "BedSendHome_%s" % id))
+			if not limb_for(row, view).is_empty():
+				out.append(_option("fit_limb", "Fit limb", "BedFitLimb_%s" % id))
+			out.append(_option("sit_with", "Sit with", "BedSitWith_%s" % id))
+		"staff":
+			match id:
+				"margery_thole":
+					out.append(_option("order_book", "Her order book", "OrderBook"))
+				"thava_sorn":
+					for result: Dictionary in (view.get("examiner", {}) as Dictionary).get("results", []):
+						if not bool(result.get("argued", false)):
+							out.append(_option("argue", "Argue the result for %s" % result["name"], "Argue_%d" % int(result["run_id"])))
+							break
 		"party":
 			out.append(_option("debrief", "Debrief", "Debrief_%s" % id))
 		"client":
@@ -105,6 +132,40 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 			option["enabled"] = false
 			option["why"] = "No time slots are left today."
 	return out
+
+
+## Someone's row in the hall view, or {}.
+static func _hall_row(id: String, view: Dictionary) -> Dictionary:
+	for row: Dictionary in view.get("hall", []):
+		if str(row["id"]) == id:
+			return row
+	return {}
+
+
+## Someone's row in the infirmary view (in a bed, kept back, or on file), or {}.
+static func _infirmary_row(id: String, view: Dictionary) -> Dictionary:
+	var room: Dictionary = view.get("infirmary", {})
+	for group: String in ["beds", "held", "on_file"]:
+		for row: Dictionary in room.get(group, []):
+			if str(row["id"]) == id:
+				return row
+	return {}
+
+
+## A limb in store that would help one of their known conditions, or {}.
+static func limb_for(row: Dictionary, view: Dictionary) -> Dictionary:
+	for cond: Dictionary in row.get("conditions", []):
+		if not str(cond.get("fitted", "")).is_empty():
+			continue
+		for entry: Dictionary in view.get("armoury", []):
+			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])):
+				return entry
+	return {}
+
+
+## Whether the clerk is in a room with staff, not at the desk.
+static func _in_a_room(view: Dictionary) -> bool:
+	return str(view.get("where", "desk")) in ["infirmary", "testing_room", "training_yard", "magic_room", "cellar"]
 
 
 static func _option(id: String, label: String, node: String, stamps: bool = false) -> Dictionary:

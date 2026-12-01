@@ -39,9 +39,10 @@ paperwork on the desk below.
 | 20. The quest board (layout phase L4 of `docs/design/full-build-plan.md`) | **Done.** A sealed posting form becomes a slip in the slip tray; the clerk carries it to the board and pins it where they like. Slips overlap, move, go to the back, lift on hover, change pin colour, and come down again; lapsed ones go grey and into the basket. The hall's board shows the same slips small. Someone asking for a quest takes its slip to the counter and pins it back if refused. Dispatched slips are clipped in the tracking book; filed ones go on the spike. The simulation gained `desk_slips`, `pin_quest` and `take_down`; adventurers ask only for what is pinned |
 | 21. Dispatch in person (layout phase L5 of `docs/design/full-build-plan.md`) | **Done.** The dispatch form lies on the desk under the slip. People are called over to the counter from their tags, up to four, and sent back the same way, with kit picked beside each name. **Offer the job** is free: each answers in a bubble, a tick or a cross goes by their name, and the same ask gets the same answer all day. The seal sends them only once everyone has a tick, and they walk out by the front door. Sister Thole's fitness slip is sealed at the counter. Search orders lie on the desk too, with their runner or rescue party called over. The simulation gained `offer`; `dispatch` sends only a party that agreed |
 | 22. The hallway, the stores and carrying (layout phase L6 of `docs/design/full-build-plan.md`) | **Done.** The left or right arrow turns to a hallway of doors with signs; the Armoury and the Cellar open, the other doors are shut and say why, and a number key goes back to a room once its door is opened. Both stores have furniture with slots, brass plates to label, outlines for things lent out, and bays when full. Goods bought land on the desk and kit brought back on the counter; the clerk carries them in two hands or the crate, and puts each where they like. A party sent out goes by the hallway for its kit. The bell rings for someone at the counter while the clerk is away. A base room view is ready for the rooms. The simulation gained a room on each item and `move_item` |
+| 23. Walking into the rooms (rooms phase R3 of `docs/design/full-build-plan.md`) | **Done.** Each morning everyone in town goes to the hall, the yard, the Magic Room or a bed, and the hall seats only those in it. Every door opens on its room: walking in looks in for free, and what is seen goes into each file. The Infirmary is a room with beds, bedside tags and Sister Thole's order book; limbs are fitted once on her table. Exams are played in their rooms, with the moves on the notepad and the margin on a slate; the E exam is in the Cellar. Anyone can be sent to the yard or the Magic Room for the day with a sealed chit, and may refuse in their own words. Talk happens where people stand, and Come to the desk brings them up. Rooms take a few bookings a day, and fixtures can be bought. The bed board, exam slips, Infirmary dialog and exam dialog are gone |
 
-887 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phases R3 to R8 on the layout,
+921 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the rooms' phases R4 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -135,12 +136,14 @@ scroll it, and its buttons stay put at its foot.
 | Area | What it shows | What you can do |
 | --- | --- | --- |
 | The desk, along the back | The calendar: the day and the week, and the visiting examiner's days ringed in red while her visit is announced. A candle for each time slot, lit while it is left, which burns down when a stamp uses it. The tally slate: quests completed this week against the quota. The cash box: the desk budget. The coin pouch: your own purse. Hover over any of them for what it is. | **End Day**: the snuffer at the end of the candles |
-| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
+| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again, and a line for each exam held in the guild today, saying who sits it and in which room. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
 | The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store and, for each thing, the room it is in | Click a book to open it |
 | The desk, along the front | The message slip: why something was refused. Right of the stamp rack, the crate kept under the desk, and the things lying on the desk: goods from a signed bill and loot bought at a debrief land here | Click the message slip to put it aside. Click a thing to pick it up. With a thing in hand, click the desk's front edge to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back |
 | Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form lies on the desk under the slip; it warns in red ink when the party at the counter would break a promise, and you can still seal it |
 | Your hands, at the bottom right | What you are carrying, from view to view: a slip or a thing in each, or the crate in both | Click a hand to use what it holds next |
-| The hallway, left or right arrow from the desk | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign; hover for its name. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Only the Armoury and the Cellar open for now: the four rooms say "Not open yet", the office "Not to be disturbed", the stairs are shut. The bed board and exam slips on the desk still lead to the Infirmary and exams |
+| The hallway, left or right arrow from the desk | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign; hover for its name. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed" and the stairs are shut. A door shows what anyone passing would notice: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room |
+| The Training Yard, the Magic Room and the Testing Room | Jory Brask, Hester Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word for what they are doing; hover for what you saw on walking in. An empty spot for each fixture the room could have, with its price | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags, and **Talk** happens where they stand; **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, and seal it to buy it |
+| The Infirmary | Its beds, with whoever lies in each, and Sister Thole at her table. Hover over a bed for what is on file | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
 | The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for what the stock ledger says of it | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
 | The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). With a dispatch form or a search order on the desk, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
 | The counter | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with stands; a party you debrief, or up to four you have called over for a job or a search, stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
@@ -364,9 +367,11 @@ book entry it is still there next time. Buttons are free, in black ink.
    (`calendar.months_in_campaign`); after its last day the campaign summary
    follows. The morning tray keeps the last week's and month's summaries to
    read again, and once the campaign is over, its summary.
-11. The bed board on the desk opens Sister Thole's room: four beds, who is
-   in them, who she is keeping back at home, and anyone else with something
-   on file.
+11. The Infirmary is a room off the hallway (key 6 at the desk once you have
+   been): four beds with whoever is in them, and Sister Thole at her table.
+   Click a bed for the bedside tags, or her for her order book, which lists
+   who is in her beds, who she is keeping back at home, and anyone else with
+   something on file.
    - Seal an **assessment order** for someone (5 copper) and she examines
      them: her report
      says what is wrong, and catches what they kept quiet, except from a
@@ -385,9 +390,10 @@ book entry it is still there next time. Buttons are free, in black ink.
      a bed is 2 copper a night. With no bed free, rest happens at home at half
      the speed. The desk pays for what a guild quest did; they pay for the
      rest from their own coin, and may refuse. **Send home** frees a bed.
-   - **Sit with them** is free, once a day: it eases a hurt of the mind a
-     step. A fitted hand, hook or leg from the blacksmith gives back half of
-     what a lost hand, foot or leg took.
+   - **Sit with** is free, once a day: it eases a hurt of the mind a step,
+     and you talk with them at the bedside. A fitted hand, hook or leg from
+     the blacksmith gives back half of what a lost hand, foot or leg took;
+     carry it from the desk and put it down on her table first.
    - Left alone, some injuries get worse, and a grave one can kill. People in
      pain sometimes come in on their own; the restless walk out of their
      beds, and she tells you who. Friends visit, which lifts spirits.
@@ -401,11 +407,14 @@ book entry it is still there next time. Buttons are free, in black ink.
    - The seal on the **exam order** in someone's file orders it (paid from the desk: 5, 10
      and 20 copper for F, E and D). You run and sign the exams your rank
      allows (F at first); above that, Hugh Tallis runs it and signs it.
-     Either way it opens as a scene: the rounds as they go on the left, won
-     or lost, any harm, and what was said; the candidate, where the exam has
-     got to, and the proctor's word on the right. No chances show.
-   - The moves are numbered (keys 1 to 9 pick them, and every move is
-     free). In an exam you run: **Next round**, **One more round** at the end
+     Either way it is played in its room: F in the Testing Room, E in the
+     Cellar, D in the yard. The candidate stands in front and the proctor
+     speaks in bubbles; the rounds as they go, won or lost, any harm, where
+     the exam has got to and the proctor's word are chalked on a slate. No
+     chances show. Each room takes a few bookings a day, and the other desks
+     take some: a room with none left is "booked for today".
+   - The moves are on the notepad, numbered (keys 1 to 9 pick them, and
+     every move is free). In an exam you run: **Next round**, **One more round** at the end
      of a part (up to two in an exam: a won round lifts the result, a lost
      one can hurt them), and **Call it**. Watching Hugh's, **Watch** lets him
      decide. You may **Call it** in any exam held in the guild, whoever runs
@@ -415,8 +424,8 @@ book entry it is still there next time. Buttons are free, in black ink.
    - The result is stamped on the paper with the report: a clear pass, pass
      or narrow pass certifies the rank; a fail, or a clear fail, means 28
      days before they may sit it again, and failing a re-examination lowers
-     the certified rank by one. **Step away** leaves it open; its slip on the
-     desk goes back to it, and whoever runs it finishes it tonight. Anyone
+     the certified rank by one. **Step away** leaves it open; walking back
+     into its room goes back to it, and whoever runs it finishes it tonight. Anyone
      hurt goes straight to the infirmary, and an exam can kill.
    - Ambitious adventurers come to the desk asking to sit their next exam,
      at their own cost, harm included. Saying yes opens it.
@@ -584,14 +593,16 @@ script again. No code needs changing.
 | `conditions` | Whether fates give named conditions (`named`) and whether people hide them (`hiding`, `hide_at`, `hide_pain_weight`), the chances of a loss, grave-cold and a hurt of the mind, and of dying of a grave condition left untreated |
 | `fatigue` | How much a day away tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
 | `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
-| `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you and their discipline |
+| `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
+| `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
+| `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, and what the infirmary charges |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, the highest rank the clerk signs at each clerk rank, and what an S petition needs |
 | `clerk` | The clerk's rank, which sets what they may sign |
 | `examiner` | How many months between visits, how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
-| `desks` | How many nominees each of the other desks puts forward at a visit |
+| `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
@@ -664,6 +675,7 @@ The other data files hold content:
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
 | `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
+| `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to |
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, for the Magic Room when it opens |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
@@ -720,6 +732,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   test_run.gd      One run in a room, for now an exam: its rounds, log, result and generator
   exams.gd         A round's chance, harm rows, margins and bands, and the checks on exams.json
   requests.gd      Whether someone does as you ask when you send them to a room
+  rooms.gd         Where each person in town spends the day, a word for what they are
+                   doing, and what the clerk sees on looking in (R3)
   party.gd         A group sent on a quest or after another party, with its hidden outcome
   market.gd        Tradespeople: standing, how they greet you, how they haggle, and their prices
   loot.gd          Loot from a quest and its wear, and what kit adds to the fit and soaks of the harm
@@ -758,6 +772,11 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    people, look_in on entering, an overlay for an exam), and
                    store_view.gd (the Armoury and the Cellar: spots, slots, plates,
                    outlines and bays)
+  views/rooms/     infirmary_view.gd (beds, Sister Thole's table, the bedside tags),
+                   infirmary_paper.gd (her order book, or the orders at a bedside),
+                   testing_room_view.gd, yard_view.gd, magic_room_view.gd, and
+                   exam_scene.gd (an exam played in its room: the candidate, the
+                   proctor, and the slate)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
                    click), desk_paper.gd (a paper lying on the desk, which lifts
                    over the hall), notepad.gd (the clerk's side of a conversation),
@@ -768,7 +787,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (a posted quest's slip, on the board, in the tray or in hand),
                    dispatch_form.gd (the dispatch form at the counter, with kit
                    beside each name and a tick or a cross for each answer),
-                   search_order.gd (the search order, at the counter)
+                   search_order.gd (the search order, at the counter), send_chit.gd
+                   (the chit that sends someone to a room), fixture_order.gd (a
+                   room's fixture, for the seal)
   bubbles.gd       Speech bubbles at the counter and over the tables
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
@@ -793,9 +814,6 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    wedding and farewell notices
   trade_dialog.gd, armoury_dialog.gd
                    The bill of sale (on the desk), and the stock ledger
-  infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
-  exam_dialog.gd   An exam as it happens: the round log, the candidate, numbered moves,
-                   and the result stamped with the report
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, fonts, the theme, and small builders
@@ -805,13 +823,15 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     figures.gd       A figure for each class and for townsfolk, drawn as rows of letters
     hall_art.gd      The hall, the tables, the counter, the desk top, the fire, the cat
     desk_art.gd      The things on the desk: calendar, candles and snuffer, slate, cash
-                     box, pouch, tray, bed board, exam slip, books, message slip, and
+                     box, pouch, tray, books, message slip, and
                      the stamps, their rack and the ink pad, the spike, the crate, and
                      the ticks and crosses on the dispatch form
     shelf_art.gd     The cupboard under the desk, its shelves, a folder, the drawer
     hallway_art.gd   The hallway of doors in perspective, their signs, the stairs, and
                      the three frames of a door opening
-    room_art.gd      The Armoury and the Cellar, their furniture where the slots are
+    room_art.gd      The rooms: the Armoury and the Cellar with their furniture where the
+                     slots are, the Infirmary's beds and her table, the Testing Room,
+                     the Training Yard and the Magic Room
     item_art.gd      A small picture of every item, worn, sound or fine
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
   fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
@@ -1208,7 +1228,8 @@ as defaults, and the build keeps them:
 - The day ends with a click on the candle snuffer (D9).
 - A sheet is at most 680 pixels tall (D10).
 - The Infirmary opens from the bed board on the desk (D11). An exam open
-  today is a slip propped on the desk, one per run (D13).
+  today is a slip propped on the desk, one per run (D13). From R3 both are
+  rooms off the hallway instead.
 - Desk objects and tags keep the node names of the buttons they replace
   (D14): `EndDay`, `OpenFile_<id>`, `SeeClient_<id>`, `Debrief_<id>`, and the
   rest.
@@ -1451,6 +1472,54 @@ Where the plan was silent, or the code had it otherwise:
   store each morning (loot to the Cellar, the rest to the Armoury), with no
   roll. Six-month campaigns for seeds 42, 7 and 1234 give the same report as
   before but for the count of actions.
+
+**Walking into the rooms (rooms phase R3)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- A simple daily choice of room stands in for downtime (R3-1): each morning
+  everyone in town out of bed chooses the hall, the yard or the Magic Room,
+  by temperament, class, tiredness, hurts and regard for the room's staff, on
+  their own daily generator. Hall life seats only those in the hall.
+- Nobody goes to the Testing Room or the Cellar unbooked (R3-2), and the E
+  exam is held in the Cellar (R3-3).
+- Sitting with someone opens a talk at the bedside; the sitting still counts
+  once a day (R3-4).
+- The other desks are names, with bookings drawn each day (R3-5).
+- Sending someone means a day in the yard or the Magic Room (R3-6).
+- The starting fixtures and prices are the plan's (R3-7).
+
+Where the plan was silent, or the code had it otherwise:
+
+- Being sent to the infirmary unasked is every assessment and treatment the
+  clerk orders, since nobody asks for one (walk-ins come by themselves).
+- Regard for the staff is new: a sheet may set `staff_regard`, and otherwise
+  it is 50, which changes nothing. Nothing moves it yet.
+- A refusal to be sent says what weighed most against it: trust,
+  discipline or regard, and writes `refused_room` with that reason.
+- The other desks take `desks.bookings_per_day` of each room's bookings
+  between them, not each.
+- Every exam under way shows "Exam in progress" on its door, the yard's D
+  exam included. During her visit the Testing Room's door says the examiner
+  is in.
+- Someone coming to the desk to ask, or with a word, spends the day in the
+  hall. Someone in a room is drawn in the hall only while called to the
+  counter.
+- Walking into a room where an exam was left open goes back to it; the tray
+  says which room.
+- The Armoury is not looked in on: it is a store. The Cellar is, since the
+  E exam is held there.
+- Sitting with someone with nothing on file to ease still opens the talk.
+- The notepad and bubbles now lie over every view, under every dialog, and
+  show only in the view where the talk or exam is going on.
+- Fixtures whose effect belongs to a later phase can be bought and wait for
+  it; two more beds and the Long March route's extra yard booking work now.
+- The random player looks in on a room a day, sends someone to the yard
+  every fifth day, and buys two more beds once the desk can spare it after
+  the first week. With daily places on, six-month campaigns differ from
+  before throughout: who sits with whom changes, bookings limit exams, and
+  rooms are visited and fixtures bought.
 
 **The hall**
 

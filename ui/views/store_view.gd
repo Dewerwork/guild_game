@@ -103,6 +103,9 @@ func _init(store: String = "armoury") -> void:
 	_ghost.modulate.a = 0.8
 	_ghost.visible = false
 	add_child(_ghost)
+	# An exam held here (the Cellar's E exam) lies over the stores (ROM-6).
+	move_child(_overlay, get_child_count() - 1)
+	move_child(_ghost, get_child_count() - 1)
 
 
 func _layer(layer_name: String) -> Control:

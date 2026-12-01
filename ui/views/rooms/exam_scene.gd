@@ -1,0 +1,217 @@
+extends Control
+## An exam played in its room (R3; ROM-3): the candidate stands in front,
+## the proctor beside them (unless the clerk runs it), and the margin, the
+## round log and, at the end, the result and report are chalked on a slate.
+## What the proctor and candidate say comes in bubbles, and the moves are on
+## the notepad: both are Main's. Laid over a room as its overlay.
+
+const Person := preload("res://ui/hall_person.gd")
+const Figures := preload("res://ui/art/figures.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
+
+const SLATE := Rect2(820, 70, 440, 540)
+const CANDIDATE_AT := Vector2(650, 690)
+const PROCTOR_AT := Vector2(500, 640)
+const CHALK := Color(0.93, 0.92, 0.86)
+const CHALK_FAINT := Color(0.78, 0.77, 0.72)
+
+var run_id: int = 0
+var result_panel: PanelContainer
+var slate: PanelContainer
+
+var _title: Label
+var _who: Label
+var _purpose: Label
+var _position: Label
+var _advice: Label
+var _stop: Label
+var _log: VBoxContainer
+var _scroll: ScrollContainer
+var _result: VBoxContainer
+var _candidate: Person
+var _proctor: Person
+
+
+func _init() -> void:
+	name = "ExamScene"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slate = PanelContainer.new()
+	slate.name = "Slate"
+	var board := UiKit.style(Color("2f3236"), Color("1c1e21"), 12)
+	board.set_border_width_all(6)
+	board.border_color = Color("6e4729")
+	slate.add_theme_stylebox_override("panel", board)
+	slate.position = SLATE.position
+	slate.size = SLATE.size
+	slate.custom_minimum_size = SLATE.size
+	add_child(slate)
+	var column := UiKit.vbox(4)
+	slate.add_child(column)
+	_title = UiKit.label("", CHALK, 20)
+	_title.name = "ExamTitle"
+	_title.add_theme_font_override("font", UiKit.HEADING_FONT)
+	column.add_child(_title)
+	_who = UiKit.wrapped("", CHALK_FAINT, UiKit.SMALL_SIZE)
+	column.add_child(_who)
+	_purpose = UiKit.wrapped("", CHALK_FAINT, UiKit.SMALL_SIZE)
+	column.add_child(_purpose)
+	_position = UiKit.label("", CHALK, 15)
+	_position.name = "Position"
+	_position.add_theme_font_override("font", UiKit.bold_font())
+	column.add_child(_position)
+	_advice = UiKit.wrapped("", CHALK, UiKit.SMALL_SIZE)
+	_advice.name = "Advice"
+	column.add_child(_advice)
+	_stop = UiKit.wrapped("", Color(0.98, 0.78, 0.45), UiKit.SMALL_SIZE)
+	_stop.name = "AskedToStop"
+	column.add_child(_stop)
+	_scroll = ScrollContainer.new()
+	_scroll.name = "RoundLog"
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
+	_log = UiKit.vbox(2)
+	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_log)
+	_scroll.get_v_scroll_bar().changed.connect(func() -> void:
+		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value))
+	result_panel = PanelContainer.new()
+	result_panel.name = "Result"
+	result_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	column.add_child(result_panel)
+	_result = UiKit.vbox(4)
+	result_panel.add_child(_result)
+	_candidate = Person.new()
+	_candidate.name = "Candidate"
+	_candidate.disabled = true
+	_candidate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_candidate)
+	_proctor = Person.new()
+	_proctor.name = "Proctor"
+	_proctor.disabled = true
+	_proctor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_proctor)
+
+
+## Shows the run as it stands: who sits it and who runs it, the margin, the
+## proctor's advice, the round log, and the result once it is over.
+func show_run(run: Dictionary) -> void:
+	run_id = int(run["id"])
+	_title.text = "%s  ·  %s exam" % [run["exam"], run["rank"]]
+	var candidate: Dictionary = run["candidate"]
+	_who.text = "You run it and sign it." if run["clerk_may_play"] else \
+		"%s runs it and signs it. You may watch, or call it." % run["proctor"]
+	_purpose.text = str(run["text"])
+	_position.text = str(run["position"])
+	_position.visible = not _position.text.is_empty()
+	_advice.text = str(run["advice"])
+	_advice.visible = not _advice.text.is_empty()
+	_stop.text = "%s has asked to stop." % candidate["name"] if run["asked_to_stop"] and run.get("result") == null else ""
+	_stop.visible = not _stop.text.is_empty()
+	var id := str(candidate["id"])
+	_candidate.setup(id, str(candidate["class"]), Figures.look_for(id), str(candidate["name"]).get_slice(" ", 0))
+	_candidate.condition = str(candidate.get("condition", "Healthy"))
+	_candidate.drawn = str(candidate.get("look", ""))
+	_candidate.tooltip_text = str(candidate["name"])
+	_candidate.place_at(CANDIDATE_AT, Person.NEAR * 1.15)
+	_proctor.visible = str(run["proctor"]) != "You"
+	if _proctor.visible:
+		var proctor_name := str(run["proctor"])
+		_proctor.setup("proctor_%s" % proctor_name, "Elder" if proctor_name.begins_with("Hugh") else "Paladin",
+			Figures.look_for(proctor_name), proctor_name.get_slice(" ", 0))
+		_proctor.tooltip_text = proctor_name
+		_proctor.place_at(PROCTOR_AT, Person.NEAR)
+	_show_log(run["log"])
+	_show_result(run)
+
+
+## The tops of the candidate's and the proctor's heads, on screen, by name.
+func anchor_for(full_name: String) -> Vector2:
+	for person: Person in [_candidate, _proctor]:
+		if person.visible and person.tooltip_text == full_name:
+			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
+	return global_position + Vector2(640, 300)
+
+
+## The round log's lines and verdicts, for tests.
+func log_texts() -> Array[String]:
+	var out: Array[String] = []
+	for label: Node in _log.find_children("*", "Label", true, false):
+		if label.name == "LogText" or label.name == "Verdict":
+			out.append((label as Label).text)
+	return out
+
+
+## The word stamped on a finished exam.
+static func stamp_word(run: Dictionary) -> String:
+	var result: Dictionary = run.get("result", {})
+	if result.is_empty():
+		return ""
+	if result["died"]:
+		return "DIED"
+	if result["called"]:
+		return "STOPPED"
+	return "PASSED" if result["passed"] else "FAILED"
+
+
+## Every round chalked up: what it tested, won or lost, and any harm. What
+## was said goes in bubbles, not on the slate.
+func _show_log(entries: Array) -> void:
+	UiKit.clear(_log)
+	var last_part := ""
+	for entry: Dictionary in entries:
+		if not entry.has("won"):
+			continue
+		if str(entry["part"]) != last_part:
+			last_part = str(entry["part"])
+			var caption := UiKit.label(last_part, CHALK_FAINT, UiKit.SMALL_SIZE)
+			caption.add_theme_font_override("font", UiKit.bold_font())
+			_log.add_child(caption)
+		var line := UiKit.hbox(8)
+		var said := UiKit.wrapped("Round %d%s: %s" % [entry["round"], ", one more" if entry.get("extra", false) else "",
+			entry["label"]], CHALK, 13)
+		said.name = "LogText"
+		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(said)
+		var won: bool = entry["won"]
+		var verdict := "Won" if won else "Lost"
+		if not str(entry.get("harm", "")).is_empty():
+			verdict += ", " + str(entry["harm"]).replace("_", " ")
+		var mark := UiKit.label(verdict, CHALK if won else Color(0.98, 0.6, 0.5), 13)
+		mark.name = "Verdict"
+		mark.add_theme_font_override("font", UiKit.bold_font())
+		line.add_child(mark)
+		_log.add_child(line)
+		if not str(entry.get("note", "")).is_empty():
+			var note := UiKit.wrapped(str(entry["note"]), Color(0.98, 0.78, 0.45), 12)
+			note.name = "LogText"
+			_log.add_child(note)
+	if _log.get_child_count() == 0:
+		var waiting := UiKit.wrapped("Not begun. They are waiting to start.", CHALK_FAINT, UiKit.SMALL_SIZE)
+		waiting.name = "LogText"
+		_log.add_child(waiting)
+
+
+## Once it is over: the result, as stamped, and the report.
+func _show_result(run: Dictionary) -> void:
+	UiKit.clear(_result)
+	var result: Variant = run.get("result")
+	if not result is Dictionary:
+		return
+	var word := UiKit.label(str(result["words"]).to_upper() if not result["called"] else "STOPPED", Color(0.98, 0.55, 0.45), 22)
+	word.name = "ResultWord"
+	word.add_theme_font_override("font", UiKit.HEADING_FONT)
+	_result.add_child(word)
+	if result["died"]:
+		_result.add_child(UiKit.wrapped("%s died in the exam." % run["candidate"]["name"], Color(0.98, 0.6, 0.5)))
+	var report: Dictionary = run.get("report", {})
+	if not report.is_empty():
+		var box := UiKit.paper(8)
+		box.name = "Report"
+		var column := UiKit.vbox(2)
+		box.add_child(column)
+		column.add_child(UiKit.title("%s, day %d" % [report["title"], report["day"]], UiKit.INK, 14))
+		for line: String in report["lines"]:
+			column.add_child(UiKit.wrapped(line, UiKit.INK, 12))
+		_result.add_child(box)

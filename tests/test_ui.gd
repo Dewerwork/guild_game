@@ -145,12 +145,14 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("CloseFile", main.file_dialog)
 			# Now and then, have them assessed in the Infirmary (L3-3).
 			if rng.randf() < 0.3 and main.sim.calendar.slots_left > 0:
-				_press("Infirmary")
-				main.infirmary_dialog.select_for_assessment(adventurer_id)
-				if _enabled(_find("Assess", main.infirmary_dialog)):
-					_press("Assess", main.infirmary_dialog)
+				await main._on_infirmary()
+				main.open_infirmary_paper()
+				main.infirmary_paper.select_for_assessment(adventurer_id)
+				if _enabled(_find("Assess", main.infirmary_paper)):
+					_press("Assess", main.infirmary_paper)
 					counts["tests"] += 1
-				_press("CloseInfirmary", main.infirmary_dialog)
+				_press("CloseInfirmary", main.infirmary_paper)
+				main.view_manager.go("desk")
 			counts["files"] += 1
 
 		# See each client, ask a question now and then, fill in the form and
@@ -460,9 +462,11 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 		assert_true(main.stamp_rack.is_dry(), "the ink pad is dry")
 		assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == client["id"]), "nothing posted")
 		_press("StepAway", main.interview_dialog)
-	_press("Infirmary")
-	assert_eq(main.press_stamp("seal", _find("Assess", main.infirmary_dialog)), "dry", "Assess")
-	_press("CloseInfirmary", main.infirmary_dialog)
+	await main._on_infirmary()
+	main.open_infirmary_paper()
+	assert_eq(main.press_stamp("seal", _find("Assess", main.infirmary_paper)), "dry", "Assess")
+	_press("CloseInfirmary", main.infirmary_paper)
+	main.view_manager.go("desk")
 	_press("File_a01")
 	assert_false(_find("Talk_a01", main.option_tags).disabled, "Talk is free")
 	main.option_tags.close()

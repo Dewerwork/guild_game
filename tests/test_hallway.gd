@@ -89,27 +89,28 @@ func test_a_number_key_goes_straight_to_a_room_once_its_door_has_been_opened() -
 	assert_eq(main.view_manager.current(), "desk", "the Cellar's door has not been opened yet")
 
 
-func test_shut_doors_say_why_and_the_infirmary_is_still_reached_from_the_desk() -> void:
+func test_shut_doors_say_why_and_every_room_is_open() -> void:
 	await _press_key(KEY_RIGHT)
-	for room: String in ["testing_room", "training_yard", "magic_room", "infirmary", "stairs"]:
-		assert_string_contains(main.hallway_view.door_for(room).tooltip_text, "Not open yet", room)
-		await _door(room)
-		assert_eq(main.view_manager.current(), "hallway", "%s stays shut" % room)
-		assert_string_contains((main.hallway_view.find_child("DoorNote", true, false) as Label).text, "not open yet")
+	assert_string_contains(main.hallway_view.door_for("stairs").tooltip_text, "Not open yet", "until L7")
+	await _door("stairs")
+	assert_eq(main.view_manager.current(), "hallway", "the stairs stay shut")
+	assert_string_contains((main.hallway_view.find_child("DoorNote", true, false) as Label).text, "not open yet")
 	assert_string_contains(main.hallway_view.door_for("office").tooltip_text, "Not to be disturbed", "GMO-2")
 	await _door("office")
 	assert_eq(main.view_manager.current(), "hallway")
-	for room: String in ["armoury", "cellar"]:
-		assert_false(main.hallway_view.door_for(room).tooltip_text.contains("Not"), "%s is open" % room)
-	await _press_key(KEY_ESCAPE)
-	main.desk_view.infirmary_pressed.emit()
-	assert_true(main.infirmary_dialog.visible, "the bed board still opens the Infirmary")
+	for room: String in ["armoury", "cellar", "testing_room", "training_yard", "magic_room", "infirmary"]:
+		assert_false(main.hallway_view.door_for(room).tooltip_text.contains("Not"), "%s is open (R3)" % room)
+		await _door(room)
+		assert_eq(main.view_manager.current(), room)
+		await _press_key(KEY_ESCAPE)
 
 
-func test_every_door_has_a_sign_and_the_state_hook_gives_nothing_yet() -> void:
+func test_every_door_has_a_sign_and_shows_what_its_room_does() -> void:
 	for room: String in HallwayView.ROOMS:
 		assert_not_null(main.hallway_view.find_child("Sign_%s" % room, true, false), room)
-		assert_eq_deep(HallwayView.door_state(room, main.sim.view()), {})
+	var rooms: Dictionary = main.sim.view()["rooms"]
+	for room: String in HallwayView.SIM_ROOMS:
+		assert_eq_deep(HallwayView.door_state(room, main.sim.view()), rooms[HallwayView.SIM_ROOMS[room]]["door"])
 	assert_eq(HallwayView.ROOMS.size(), 8, "keys 1 to 8")
 
 

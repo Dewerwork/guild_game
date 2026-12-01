@@ -1,10 +1,12 @@
-extends "res://ui/modal.gd"
-## The infirmary: Sister Thole's beds and who is in them, who she is keeping
-## back at home, and what the clerk can order. The assessment order, each
-## treatment order (naming the treatment and who pays) and the fitness slip
-## over her advice ("Against advice") lie in the room, and the guild seal
-## pressed in its box orders it (L3-3); sending someone home, fitting a limb
-## and sitting with someone are free, in black. It shows only what is on file.
+extends "res://ui/desk/desk_paper.gd"
+## The papers laid in the Infirmary (R3; ROM-5): at a bedside, the orders
+## for whoever lies there; from Sister Thole's table, her order book, with
+## everyone in her beds, everyone she is keeping back at home, anyone else
+## with something on file, and the assessment order for anyone in town. The
+## assessment order, each treatment order (naming the treatment and who pays)
+## and the fitness slip over her advice ("Against advice") take the guild
+## seal in their box (L3-3); sending someone home, fitting a limb and sitting
+## with someone are free, in black. It shows only what is on file.
 
 signal assess_requested(adventurer_id: String, look_for: String)
 signal treat_requested(adventurer_id: String, condition_uid: int, treatment_id: String)
@@ -24,16 +26,23 @@ var _who: OptionButton
 var _look_for: OptionButton
 
 
+## Whose bedside this paper lies at, or "" for her order book.
+var bedside: String = ""
+
+
 func _init() -> void:
 	super(920.0)
+	name = "InfirmaryPaper"
 
 
-## Opens the room. A report just written, such as an assessment, shows first,
-## above the beds; the beds and everyone kept back scroll beneath it.
-func open_for(view: Dictionary, report: Dictionary = {}) -> void:
+## Lays the paper: her order book, or with `only_id` the orders at that
+## person's bedside. A report just written, such as an assessment, shows
+## first; the beds and everyone kept back scroll beneath it.
+func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -> void:
 	clear_sheet()
+	bedside = only_id
 	var room: Dictionary = view["infirmary"]
-	add_heading("Infirmary")
+	add_heading("Sister Thole's order book" if only_id.is_empty() else "At the bedside")
 	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK)
 	greeting.name = "Greeting"
 	head.add_child(greeting)
@@ -43,6 +52,15 @@ func open_for(view: Dictionary, report: Dictionary = {}) -> void:
 	if not report.is_empty():
 		list.add_child(_report(report))
 	var beds: Array = room["beds"]
+	if not only_id.is_empty():
+		# One person's orders, at their bedside (or wherever they are).
+		for group: String in ["beds", "held", "on_file"]:
+			for adventurer: Dictionary in room[group]:
+				if str(adventurer["id"]) == only_id:
+					list.add_child(_card(adventurer, view, group == "beds"))
+		foot.add_child(_assess_row(view, room, only_id))
+		_finish(room, view)
+		return
 	list.add_child(UiKit.caption("Beds: %d of %d taken" % [beds.size(), room["bed_count"]]))
 	var grid := _grid("Beds")
 	for i: int in range(int(room["bed_count"])):
@@ -60,6 +78,11 @@ func open_for(view: Dictionary, report: Dictionary = {}) -> void:
 		list.add_child(cards)
 
 	foot.add_child(_assess_row(view, room))
+	_finish(room, view)
+
+
+## The paper's foot: what goes wrong, the prices, and Close.
+func _finish(room: Dictionary, _view: Dictionary) -> void:
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	foot.add_child(_error)
 	var costs := PackedStringArray(["A bed is %d c a night" % room["bed_cost"]])
@@ -68,7 +91,7 @@ func open_for(view: Dictionary, report: Dictionary = {}) -> void:
 			costs.append("%s %s" % [str(treatment["name"]).to_lower(), treatment["cost"]])
 	foot.add_child(UiKit.wrapped(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.",
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-	var done := UiKit.button("Close", "CloseInfirmary")
+	var done := UiKit.button("Put away", "CloseInfirmary")
 	done.custom_minimum_size = Vector2(100, 0)
 	done.pressed.connect(close)
 	add_buttons([done])
@@ -138,6 +161,9 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])) and str(cond["fitted"]).is_empty():
 				var item_uid := int(entry["uid"])
 				var fit := _small(UiKit.button("Fit the %s" % str(entry["name"]).to_lower(), "Fit_%s_%d" % [id, item_uid]))
+				# It must lie on her table first (CAR-10).
+				fit.tooltip_text = "On her table: fit it." if str(entry.get("room", "")) == "infirmary" else \
+					"%s: carry it to her table first." % UiKit.room_name(str(entry.get("room", "")))
 				fit.pressed.connect(func() -> void: fit_limb_requested.emit(id, item_uid))
 				actions.add_child(fit)
 	if adventurer["conditions"].any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
@@ -163,14 +189,17 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 	return card
 
 
-## Assess anyone in town: who, and what to ask her to look for.
-func _assess_row(view: Dictionary, room: Dictionary) -> Control:
+## Assess anyone in town (or only `only_id`): who, and what to ask her to
+## look for.
+func _assess_row(view: Dictionary, room: Dictionary, only_id: String = "") -> Control:
 	var row := UiKit.hbox(8)
 	row.add_child(UiKit.label("Have assessed:", UiKit.INK))
 	_who = OptionButton.new()
 	_who.name = "AssessWho"
 	_who.focus_mode = Control.FOCUS_NONE
 	for adventurer: Dictionary in view["hall"]:
+		if not only_id.is_empty() and str(adventurer["id"]) != only_id:
+			continue
 		_who.add_item(str(adventurer["name"]))
 		_who.set_item_metadata(_who.item_count - 1, str(adventurer["id"]))
 	row.add_child(_who)
