@@ -32,10 +32,11 @@ paperwork on the desk below.
 | 13. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
 | 14. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
 | 15. Relationships and the hall: stage 2 of the conversation system | **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
+| 16. Rooms loose ends: step A of `docs/design/next-build-plan.md` | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (N2), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust. Conditions found, treatments ended, signatures over Sister Thole's advice, conditions getting worse, and deaths in town are events people remember and bring up (a death in town is the `died` event, with where it happened, and is grieved). Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals and last words are marked `draft` for review |
 
-659 tests pass headless. The rooms plan's stages 3 to 8 (the room views,
-attribute tests, training, drills, the Magic Room, and the staff as
-characters) come next.
+684 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
+the layout's stages 1 to 6, then the rooms plan's stages 3 to 8 on the
+layout, then your room.
 
 ## What you need
 
@@ -483,7 +484,7 @@ script again. No code needs changing.
 | `conditions` | Whether fates give named conditions (`named`) and whether people hide them (`hiding`, `hide_at`, `hide_pain_weight`), the chances of a loss, grave-cold and a hurt of the mind, and of dying of a grave condition left untreated |
 | `fatigue` | How much a day away tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
 | `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
-| `requests` | How likely someone is to do as you ask when you send them to a room, by loyalty and discipline |
+| `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you and their discipline |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, and what the infirmary charges |
@@ -563,9 +564,9 @@ The other data files hold content:
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
 | `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
-| `data/staff/*.json` | The staff: Sister Thole, and for exams Hugh Tallis, Jory Brask and Thava Sorn |
+| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, for the Magic Room when it opens |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
-| `docs/design/*.md` | The rooms build plan, and the conversation system's requirements and the build brief for its first stage |
+| `docs/design/*.md` | The next build plan, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
 
@@ -671,8 +672,10 @@ tests/           GUT tests for everything in sim/, a test that plays a month
                  and tests/fixtures/ (the brief's tuning, and a small
                  conversation graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
-docs/design/     Build plans: rooms-build-plan.md (the eight stages of rooms and testing),
-                 and the conversation system's requirements and stage 1 build brief
+docs/design/     Build plans: next-build-plan.md (the order from here: rooms loose ends,
+                 the layout, then rooms stages 3 to 8), rooms-build-plan.md (the eight
+                 stages of rooms and testing), and the conversation system's
+                 requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
                  numbers over many campaigns), and screenshot.gd
@@ -760,10 +763,14 @@ the numbers in its section 15. The rest are this build's.
   trust 70 or more in her, waits for the conversation system.
 - A magical condition she finds but cannot name shows on file as something
   cold to the touch, with no treatment offered, until the Magic Room can name it.
-- Loyalty stands in for trust in the clerk (D3): someone sent to be assessed
-  or treated goes with a chance of 80, plus half of every point of loyalty
-  above 50, plus a quarter of every point of discipline above 50, at least 10
-  in 100. Their regard for the staff joins in when staff become characters.
+- Someone sent to be assessed or treated goes with a chance of 80, plus half
+  of every point of their trust in the clerk above 50, plus a quarter of every
+  point of discipline above 50, at least 10 in 100. Their regard for the staff
+  joins in when staff become characters. (Loyalty stood in for trust here
+  until the bond with the clerk existed; the bond replaced it, and rooms D3 is
+  retired. A quest that fails under your signature, one that goes well for
+  the ambitious, and an exam called against their wish now move their trust
+  in you rather than their loyalty.)
 - Adventurers have their own coin (D2), from the Coin in their inventory or
   20 copper, plus their share of each completed quest less what they send
   home. The desk pays for assessments you order and for treating anything a
@@ -791,11 +798,58 @@ the numbers in its section 15. The rest are this build's.
 - Every new roll (fates into conditions, hurts of the mind, worsening,
   walk-ins, walk-outs, whether someone does as asked) uses a generator of its
   own, so the main rolls of an old campaign do not move.
-- The events the conversation system will read (the rooms plan's section 14)
-  wait for its event log.
+- The Infirmary's events are in the event log: see "The Infirmary in the
+  event log" below.
 - In the tests' fixture, named conditions, hiding, fatigue's costs, walk-ins,
   walk-outs and the new chances are all off, so the older tests play as they
   did. The tests for this stage turn them on.
+
+**The Infirmary in the event log (next build plan, step A)**
+
+`docs/design/next-build-plan.md` decides most of these, by the numbers in its
+section 9 (N2 to N4). The rest are this build's.
+
+| Event | Written when | Size |
+| --- | --- | --- |
+| `condition_found` | A condition becomes known: at an assessment (`how` is `assessment`, `by` Sister Thole), or when someone you send out says at the desk that they cannot go (`refused at the desk`). Never for one already on file | 1 to 3, by severity |
+| `treated` | A treated condition heals or is cured. One event per condition, with its last treatment, who gave it, and who paid (`guild` or `self`) | 1 |
+| `overruled_infirmary` | You sign someone fit over Sister Thole's advice | 2 |
+| `condition_worsened` | A condition turns into something worse: left untreated, or after a quest under your signature | 2, or 3 at severity 4 and above |
+| `died` | A death in a bed, at home or in an exam, with `where`: `infirmary`, `town` or `exam` (N3) | 5 |
+
+- Everyone in these events remembers them, by the drafts in
+  `data/memory/appraisal.json`, and can open a chat with them, by the draft
+  openers in `data/lines/generic.json`.
+- The clerk takes part (`had_them_seen`, `had_them_treated`, `signed_them`)
+  only in what the clerk ordered. A walk-in, and bed rest after an exam, are
+  nobody's order.
+- Staff are named in facts (`by`, `advised_by`), not among the people, until
+  staff join the social simulation (N4). Sister Thole gives rest and care in
+  her beds; the temple's priest, the surgeon and rest at home are by nobody.
+- A condition that gets worse in a way its holder can still hide stays
+  hidden: they remember it, and the clerk does not learn of it. One the clerk
+  knew of, or that can no longer be hidden, is known.
+- A condition reopened after a quest under your signature, rather than
+  turned into something worse, writes no event.
+- In lines, `{condition}` is the condition's name, such as "cracked ribs", or
+  "something cold to the touch" for one Sister Thole could not name. Where it
+  is goes in the `place` fact.
+- Being treated feels good when the guild paid and bad when they paid
+  themselves. The ambitious mind being kept in a bed: half a point less for
+  every point of ambition above 50, and it sits stronger. Ambition makes a
+  condition put on file sting a little and makes being signed fit welcome;
+  discipline is uneasy going against advice. Courage softens a condition
+  getting worse, as it softens being hurt.
+- A death in town is a `died` event like a death on a quest. Whoever else
+  was in a bed, or sat the exam with them, saw it; everyone else in town
+  hears of it. Those fond of them grieve, as for a death on a quest. Before
+  this step nobody grieved a death in town.
+- The twelve have drafted `last_words`, marked in their `draft_fields`.
+- Hester Lune has a staff record, for the Magic Room in rooms stage 7. Her
+  four bias rules (`borrowed_power`, `untutored_blood`, `collegium`,
+  `folk_working`) come with that stage: the game refuses a rule that
+  `sim/bias.gd` does not know, so her `bias` is empty until then. Her
+  `proctor_skills` and `moves` keys are named for that stage to read.
 
 **Exams and the examiner (rooms stage 2)**
 
@@ -1932,7 +1986,8 @@ id. Sister Thole's (`margery_thole.json`) is the model; her full design sheet
 is her tab in the Guild Staff doc. Stage 1 of the rooms plan needs only the
 fields her room uses; later stages add the rest. Stage 2 adds Hugh Tallis
 (the Testing Room), Jory Brask (the yard, who fights the D bout) and Thava
-Sorn (the visiting examiner).
+Sorn (the visiting examiner). Hester Lune (the Magic Room) has her record
+ahead of rooms stage 7, without her bias rules.
 
 | Field | What it is |
 | --- | --- |
@@ -1940,7 +1995,7 @@ Sorn (the visiting examiner).
 | `signs_as` | Optional: how they sign an exam, such as "H. Tallis" |
 | `room` | `infirmary`, `testing`, `yard`, `magic` or `away` |
 | `start` | Their `loyalty`, `morale`, `trust` (in you) and `liking`, 0 to 100 |
-| `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c` |
+| `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c`; for the Magic Room `font`, `circle`, `lantern`, `lantern_bargain_marks`, `appraisal`, `ward_upkeep`, `training_wizards` and `training_other_casters` |
 | `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |
 | `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`, and any others their reports call on with `@key`, such as Thava's `pass` and `fail`. `{blanks}` such as `{full}` are filled in |
 | `moves` | Event -> `{"loyalty", "morale", "trust", "liking"}`: what moves them, such as `overrule_failed` |
