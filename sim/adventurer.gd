@@ -138,6 +138,10 @@ var cleared_by_staff: bool = false
 var reports: Array[Dictionary] = []
 ## The day the clerk last sat with them, or 0.
 var sat_with_day: int = 0
+## Where they spend today (R3; RM-3): "hall", "yard", "magic", "infirmary",
+## or the room of an exam they sit; "" before the day's choice, or with
+## rooms.daily_places off (everyone in town is in the hall).
+var room_today: String = ""
 
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
@@ -496,6 +500,15 @@ func talent_ids() -> Array[String]:
 	return out
 
 
+## How they regard a member of staff, 0 to 100 (WAT-5): the sheet's
+## "staff_regard" for them, or 50. Nothing moves it yet.
+func regard_for(staff_id: String) -> int:
+	var regard: Variant = sheet.get("staff_regard", {})
+	if regard is Dictionary and (regard as Dictionary).has(staff_id):
+		return clampi(int(regard[staff_id]), 0, 100)
+	return 50
+
+
 ## An attribute score, or attributes.baseline for anyone whose sheet has
 ## none, less what their conditions take off it.
 func attribute(name_of: String, tuning: Tuning) -> int:
@@ -616,6 +629,7 @@ func snapshot() -> Dictionary:
 		"cleared_by_staff": cleared_by_staff,
 		"reports": reports.duplicate(true),
 		"sat_with_day": sat_with_day,
+		"room_today": room_today,
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,

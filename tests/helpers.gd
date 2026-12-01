@@ -174,11 +174,37 @@ static func post(sim: Simulation, quest_id: String, rating: String, party_size: 
 	return sim.post_quest(quest_id)
 
 
+## Posts a quest and pins its slip to the board, where adventurers can ask
+## for it (L4).
+static func post_and_pin(sim: Simulation, quest_id: String, rating: String, party_size: int = 1) -> Dictionary:
+	var result := post(sim, quest_id, rating, party_size)
+	if result["ok"]:
+		sim.pin_quest(quest_id)
+	return result
+
+
 ## Posts q1, forces the margin, and dispatches the party. Returns the party id.
 static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int, kit_uids: Array = []) -> int:
 	post(sim, "q1", "D")
 	force_margin_with_kit(sim, "q1", member_ids, margin, kit_uids)
-	return int(sim.dispatch("q1", member_ids, kit_uids)["party_id"])
+	return int(send(sim, "q1", member_ids, kit_uids)["party_id"])
+
+
+## Offers the quest to the party and, if all agree, dispatches them: what
+## dispatch() alone did before L5. A refusal comes back as dispatch used to
+## give it: {"ok": false, "error": "<name> won't go: “<line>”", "refused_by",
+## "reason", "person"}, for the first who said no.
+static func send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	var offered := sim.offer(quest_id, member_ids, kit_uids)
+	if not offered["ok"]:
+		return offered
+	if not offered["all_agree"]:
+		for answer: Dictionary in offered["answers"]:
+			if not answer["agrees"]:
+				var who := sim.find_adventurer(str(answer["id"]))
+				return {"ok": false, "error": "%s won't go: “%s”" % [who.name, answer["line"]],
+					"refused_by": str(answer["id"]), "reason": str(answer["reason"]), "person": str(answer["person"])}
+	return sim.dispatch(quest_id, member_ids, kit_uids)
 
 
 ## force_margin for a party that will carry this kit.
@@ -492,3 +518,29 @@ static func longest_story_notice(data: GameData) -> Dictionary:
 					best = {"type": "story", "id": str(sheet.get("id", "")), "name": str(sheet.get("name", "")),
 						"title": str((beat as Dictionary).get("title", "")), "lines": lines}
 	return best
+
+
+# --- Stamps (L3) ------------------------------------------------------------------
+
+
+## The box a test asks for by the name of the button it replaced: "FormRank_D"
+## and "FileRank_D" are the one rank box, "FormRank" and "FileRank".
+static func box_name(asked: String) -> String:
+	for prefix: String in ["FormRank_", "FileRank_"]:
+		if asked.begins_with(prefix):
+			return prefix.trim_suffix("_")
+	return asked
+
+
+## The stamp a test presses into a box: for a rank box asked for as
+## "FormRank_D", the D stamp; for any other, the first stamp it takes.
+static func stamp_for(box: Node, asked: String) -> String:
+	if asked.begins_with("FormRank_") or asked.begins_with("FileRank_"):
+		return asked.get_slice("_", 1)
+	return str((box.get("stamps") as Array)[0])
+
+
+## Whether a stamp box is one: tests treat it as they treated the button.
+static func is_box(node: Node) -> bool:
+	return node != null and node.is_in_group("stamp_boxes")
+

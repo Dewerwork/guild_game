@@ -5,6 +5,7 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
+const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const TRADER_ONLY := {"traders": {"traders": [H.TEST_TRADER]}}
 const TRADER_DAILY := {"trade.visit_chance_percent": 100, "trade.stock_most_of_each": 1}
 
@@ -16,6 +17,7 @@ func before_each() -> void:
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 
@@ -23,20 +25,26 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> BaseButton:
+func _find(node_name: String, root: Node = null) -> Variant:
 	var search_root: Node = main if root == null else root
-	return search_root.find_child(node_name, true, false) as BaseButton
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
-func _enabled(button: BaseButton) -> bool:
-	return button != null and button.is_visible_in_tree() and not button.disabled
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
 
 
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
+	var button: Variant = _find(node_name, root)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
-	if _enabled(button):
-		button.pressed.emit()
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
+		(button as BaseButton).pressed.emit()
 
 
 ## Clicks someone in the hall or at the counter, then presses one of their tags.
@@ -82,7 +90,8 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 	_press("Trade_t1", main.option_tags)
 	var dialog := main.trade_dialog
 	assert_true(dialog.visible, "the bill of sale opens")
-	assert_string_contains(_texts(dialog), "Friendly hello.", "they greet you by how they feel about the guild")
+	assert_true(main.notepad.is_open(), "they talk at the counter")
+	assert_string_contains(_texts(main.notepad), "Friendly hello.", "they greet you by how they feel about the guild")
 	assert_true(_find("SignBill", dialog).disabled, "nothing to sign until something is ticked")
 
 	var blade := _stock_uid("silvered_blade")
@@ -140,27 +149,35 @@ func test_the_armoury_lists_everything_and_where_it_is() -> void:
 	assert_string_contains(_texts(main.armoury_dialog), "With the party on \"Test quest q1\"")
 
 
-func test_kit_ticked_on_the_dispatch_form_goes_with_the_party() -> void:
+func test_kit_beside_each_name_goes_with_the_party_one_piece_each() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Fighter", "D")]))
-	H.post(main.sim, "q1", "D")
+	H.post(main.sim, "q1", "D", 2)
 	main.refresh()
-	_press("Dispatch_q1")
-	var form := main.dispatch_dialog
+	main._open_dispatch("q1", ["a1", "a2"])
+	var form := main.dispatch_form
 	var shield := H.stored_uid(main.sim, "guild_shield")
-	var draughts: Array[int] = []
-	for entry: Dictionary in main.sim.armoury:
-		if entry["item"] == "healing_draught":
-			draughts.append(int(entry["uid"]))
-	_tick("Tick_a1", form)
-	_tick("Kit_%d" % shield, form)
-	_tick("Kit_%d" % draughts[0], form)
-	assert_true(_find("Stamp", form).disabled, "two things for one adventurer is too many")
-	(form.find_child("Kit_%d" % draughts[0], true, false) as CheckBox).button_pressed = false
+	var draught := H.stored_uid(main.sim, "healing_draught")
+	_pick_kit(form, "a1", draught)
+	_pick_kit(form, "a1", shield)
+	assert_eq(form.selected_kit(), [shield] as Array[int], "one piece each: the shield replaces the draught")
+	_pick_kit(form, "a2", shield)
+	assert_eq(form.selected_kit(), [shield] as Array[int], "the shield moves to a2")
+	var a1_kit := form.find_child("Kit_a1", true, false) as OptionButton
+	assert_eq(int(a1_kit.get_item_metadata(a1_kit.selected)), -1, "a1 carries nothing now")
+	_press("Offer", form)
 	_press("Stamp", form)
 	assert_false(form.visible)
 	var party: Party = main.sim.parties[0]
 	assert_eq(PackedStringArray(party.kit), PackedStringArray(["guild_shield"]))
 	assert_eq(main.sim.find_stored(shield)["lent"], party.id, "the shield is lent")
+
+
+func _pick_kit(form: Control, adventurer_id: String, uid: int) -> void:
+	var picker := form.find_child("Kit_%s" % adventurer_id, true, false) as OptionButton
+	assert_not_null(picker, "a kit list beside %s" % adventurer_id)
+	var index := DispatchForm.kit_index(picker, uid)
+	picker.select(index)
+	picker.item_selected.emit(index)
 
 
 func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
@@ -172,6 +189,7 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	main.sim.end_day()
 	main.refresh()
 	_press("Debrief_%d" % party_id)
+	_press("OpenDebrief", main.debrief_dialog)
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
 	assert_false(party.loot.is_empty(), "a clean success brings something back")
@@ -195,8 +213,8 @@ func test_spirits_show_only_in_what_they_say() -> void:
 	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
 	_tag("File_a1", "OpenFile_a1")
 	assert_false(_texts(main.file_dialog).contains("Spirits"), "nor does the file")
-	_press("Talk", main.file_dialog)
-	_press("Choice_keeping", main.file_dialog)
+	_tag("File_a1", "Talk_a1")
+	_press("Choice_keeping", main.notepad)
 	var low: Array = main.sim.data.default_voice["keeping_low"]
 	var said: Array = main.sim.conversation_view(Simulation.chat_key("a1"))["transcript"]
 	assert_true(low.has(said[said.size() - 1]["text"]), "asking how they are keeping is how you find out")
@@ -212,18 +230,23 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	main.refresh()
 	_press("TrackingBook")
 	_press("Search_%d" % party_id, main.tracking_book)
-	var dialog := main.search_dialog
-	assert_true(dialog.visible)
-	assert_true(_find("SendNews", dialog).disabled, "nobody ticked yet")
-	_tick("Searcher_a2", dialog)
-	_tick("Searcher_a3", dialog)
+	await wait_process_frames(1)
+	var dialog := main.search_order
+	assert_true(dialog.visible, "the search order lies on the desk (DSP-6)")
+	assert_false(main.tracking_book.visible, "the book is put away to call people over")
+	assert_true(_find("SendNews", dialog).disabled, "nobody at the counter yet")
+	_tag("File_a2", "CallOver_a2")
+	_tag("File_a3", "CallOver_a3")
+	assert_eq(str(main.hall.talking()["kind"]), "called", "they come to the counter")
 	assert_true(_find("SendNews", dialog).disabled, "a news run is one runner")
 	assert_false(_find("SendRescue", dialog).disabled, "but two can go as a rescue")
-	(dialog.find_child("Searcher_a3", true, false) as CheckBox).button_pressed = false
+	_tag("File_a3", "SendBack_a3")
 	var slots := main.sim.calendar.slots_left
 	_press("SendNews", dialog)
 	assert_false(dialog.visible)
-	assert_eq(main.sim.calendar.slots_left, slots - 1, "the order is stamped")
+	assert_eq(main.sim.calendar.slots_left, slots - 1, "the order is sealed, and nobody was asked")
+	assert_true(main.called_over().is_empty())
+	_press("TrackingBook")
 	assert_null(_find("Search_%d" % party_id, main.tracking_book), "nobody else goes while someone is out")
 	assert_string_contains(_texts(main.tracking_book), "Someone has gone after them.")
 	assert_string_contains(_texts(main.tracking_book), "News run after the party on")
@@ -235,6 +258,7 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	for party: Dictionary in main.sim.view()["waiting_debrief"]:
 		if party["kind"] == "news":
 			_press("Debrief_%d" % party["id"])
+			_press("OpenDebrief", main.debrief_dialog)
 			report = _texts(main.debrief_dialog)
 	assert_false(report.is_empty(), "the runner comes back to report")
 	assert_false(report.contains("True rank"), "a news run has no rank or pay to file")
@@ -251,6 +275,7 @@ func _debrief_on_screen() -> int:
 	H.end_days(main.sim, 3)
 	main.refresh()
 	_press("Debrief_%d" % party_id)
+	_press("OpenDebrief", main.debrief_dialog)
 	return party_id
 
 
@@ -258,11 +283,12 @@ func test_the_debrief_is_a_talk_and_the_sheet_fills_in_as_they_answer() -> void:
 	_debrief_on_screen()
 	var dialog := main.debrief_dialog
 	assert_true(dialog.visible)
-	assert_not_null(dialog.conversation, "the talk is on screen")
+	assert_true(main.notepad.is_open(), "the talk is on the notepad")
+	assert_eq(main.counter()["kind"], "party", "with the party at the counter")
 	var fact := dialog.find_child("Fact_true_rank", true, false) as Label
 	assert_string_contains(fact.text, "ask them", "nobody has said yet")
-	_press("Choice_about_job", dialog)
-	_press("Choice_ask_rank", dialog)
+	_press("Choice_about_job", main.notepad)
+	_press("Choice_ask_rank", main.notepad)
 	fact = dialog.find_child("Fact_true_rank", true, false) as Label
 	assert_eq(fact.text, "True rank: D")
 	assert_string_contains(_texts(dialog), "The slip had it right")
@@ -279,16 +305,16 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 	var rest: Array[int] = []
 	rest.assign(range(1, party.loot.size()))
 	assert_eq(party.loot_picks, rest, "the first piece is left out")
-	_press("Choice_about_loot", dialog)
-	_press("Choice_talk_price", dialog)
-	_press("Choice_arg_halfway", dialog)
+	_press("Choice_about_loot", main.notepad)
+	_press("Choice_talk_price", main.notepad)
+	_press("Choice_arg_halfway", main.notepad)
 	var bar := dialog.bargain_box.bar
 	assert_true(bar.active, "the needle is moving")
 	bar.strike_at(party.bargain.middle_of("big"))
 	assert_lt(DebriefTalk.price_now(party, main.sim.find_adventurer("a1"), main.sim.data), party.loot_opening,
 		"a good strike brings the price down")
 	var stored := main.sim.armoury.size()
-	_press("Choice_accept_price", dialog)
+	_press("Choice_accept_price", main.notepad)
 	assert_true(party.loot_bought)
 	assert_eq(main.sim.armoury.size(), stored + rest.size(), "only the pieces ticked")
 	assert_true(_find("BuyLoot", dialog).disabled)
@@ -301,13 +327,13 @@ func test_haggling_over_a_bill_of_sale_on_screen() -> void:
 	var dialog := main.trade_dialog
 	var blade := _stock_uid("silvered_blade")
 	_tick("Buy_%d" % blade, dialog)
-	_press("Choice_talk_price", dialog)
-	_press("Choice_arg_halfway", dialog)
+	_press("Choice_talk_price", main.notepad)
+	_press("Choice_arg_halfway", main.notepad)
 	var trader := main.sim.find_trader("t1")
 	dialog.bargain_box.bar.strike_at(trader.bargain.middle_of("big"))
 	assert_gt(trader.bargain.terms, 0)
 	assert_true((dialog.find_child("Buy_%d" % blade, true, false) as CheckBox).disabled, "the bill holds still")
-	_press("Choice_accept_price", dialog)
+	_press("Choice_accept_price", main.notepad)
 	var terms := trader.bargain.terms
 	var budget := main.sim.money.desk_budget
 	_press("SignBill", dialog)

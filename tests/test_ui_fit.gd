@@ -14,6 +14,8 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
+const StoreView := preload("res://ui/views/store_view.gd")
+const RoomView := preload("res://ui/views/room_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -30,6 +32,7 @@ func before_each() -> void:
 	main.start_data = H.content_data({"examiner.months_between": 1})
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 
@@ -148,19 +151,44 @@ func test_the_adventurer_file_at_its_longest() -> void:
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
 	main.file_dialog.open_file(entry, view)
 	await _check(main.file_dialog, "the adventurer file")
-	for order: String in ["Assess", "SignFit", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
+	for order: String in ["FileRank", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
 		assert_not_null(main.file_dialog.find_child(order, true, false), "%s shows" % order)
 
 
-func test_the_file_chat_at_its_longest_and_f3_over_it() -> void:
+func test_the_file_beside_a_talk_at_its_longest_and_f3_over_it() -> void:
 	var view := H.worst_file_view(main.sim.view())
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main._on_talk(str(entry["id"]))
+	var talk := main.sim.conversation_view(Simulation.chat_key(str(entry["id"])))
+	main.notepad.show_conversation(H.padded_talk(talk, 60, 40))
 	main.file_dialog.open_file(entry, view)
-	var talk := main.sim.talk(str(entry["id"]))["conversation"] as Dictionary
-	main.file_dialog.show_chat(H.padded_talk(talk, 60, 40))
-	await _check(main.file_dialog, "the file's chat")
+	await _check(main.notepad, "the notepad's first page")
+	await _check(main.file_dialog, "the file beside the talk")
+	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.notepad.pad.get_global_rect()),
+		"the file lies clear of the notepad")
+	main.notepad.show_page(2)
+	await _check(main.notepad, "the notepad's transcript")
 	main.toggle_debug()
 	await _check(main.debug_overlay, "the F3 overlay over the file")
+
+
+func test_speech_bubbles_at_their_longest_at_every_counter_place() -> void:
+	var id := str(_first_in_hall()["id"])
+	main._on_talk(id)
+	var long_line := {"speaker": "adventurer", "name": "Someone", "text": H.LONG_WORDS + " " + H.LONG_WORDS,
+		"aside": "(they look at the door, then back at you, and say nothing more)", "index": 0, "can_recall": true}
+	for x: float in [24.0, 300.0, main.hall.TALK_X, 1100.0, 1270.0]:
+		main.bubbles.clear()
+		for i: int in range(3):
+			line_at(long_line, i)
+			main.bubbles.say(long_line, Vector2(x, 150))
+			main.bubbles.say(long_line, main.clerk_anchor(), true)
+		await _check(main.bubbles, "the bubbles beside someone at %d" % x)
+		assert_eq(main.bubbles.shown().size(), 3, "three stay")
+
+
+func line_at(line: Dictionary, index: int) -> void:
+	line["index"] = index
 
 
 func test_the_posting_form_at_its_longest() -> void:
@@ -171,8 +199,18 @@ func test_the_posting_form_at_its_longest() -> void:
 		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
 			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
 				main._on_choose(key, str(choice["id"]))
-	main.interview_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
+	main.interview_dialog.show_view(talk, main.sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.interview_dialog, "the posting form")
+	await _check(main.notepad, "the notepad at the posting form")
+	# With the client's file opened beside it, each takes half the desk.
+	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main.file_dialog.open_file(entry, H.worst_file_view(main.sim.view()))
+	await _check(main.interview_dialog, "the posting form beside a file")
+	await _check(main.file_dialog, "a file beside the posting form")
+	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.interview_dialog.panel.get_global_rect()),
+		"side by side, not on top of each other")
 
 
 func test_the_sign_up_form_at_its_longest() -> void:
@@ -182,8 +220,11 @@ func test_the_sign_up_form_at_its_longest() -> void:
 		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
 			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
 				main._on_choose(key, str(choice["id"]))
-	main.sign_up_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
+	main.sign_up_dialog.show_view(talk, main.sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.sign_up_dialog, "the sign-up form")
+	await _check(main.notepad, "the notepad at the sign-up form")
 
 
 ## Twenty in town and everything the data knows in the armoury.
@@ -206,7 +247,12 @@ func test_the_dispatch_form_with_twenty_in_town_and_every_item() -> void:
 	H.post(sim, "q1", "D")
 	main.refresh()
 	main._open_dispatch("q1", [])
-	await _check(main.dispatch_dialog, "the dispatch form")
+	# Four at the counter, each with kit beside them and an answer by their name.
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and main.called_over().size() < 4:
+			main.call_over(str(row["id"]))
+	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
+	await _check(main.dispatch_form, "the dispatch form")
 
 
 func test_the_search_order_with_twenty_in_town() -> void:
@@ -214,7 +260,106 @@ func test_the_search_order_with_twenty_in_town() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a00"], 10)
 	main.refresh()
 	main._on_search_order(party_id)
-	await _check(main.search_dialog, "the search order")
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and main.called_over().size() < 4:
+			main.call_over(str(row["id"]))
+	await _check(main.search_order, "the search order")
+
+
+func test_the_shelf_at_its_fullest() -> void:
+	var people: Array = []
+	for i: int in range(40):
+		people.append(H.adventurer("a%02d" % i, ["Fighter", "Cleric", "Rogue", "Wizard"][i % 4], "D",
+			{"name": "Bartholomew Ashdown-Pell the %dth" % (i + 3)}))
+	var sim := H.quiet_sim({}, people)
+	main.use_simulation(sim)
+	for i: int in range(30, 40):
+		sim._leave_guild(sim.find_adventurer("a%02d" % i), "quit")
+	main.refresh()
+	await main.go_to_shelf()
+	await _check(main.shelf_view, "the shelf")
+	var roster := main.shelf_view.find_child("Shelf_roster", true, false) as ScrollContainer
+	assert_true(roster.get_h_scroll_bar().visible, "a full shelf scrolls sideways")
+
+
+func test_the_stamp_rack_and_the_drawer() -> void:
+	await _check(main.stamp_rack, "the stamp rack")
+	await main.go_to_shelf()
+	main.shelf_view.open_drawer(true)
+	await _check(main.shelf_view.find_child("DrawerStamps", true, false), "the open drawer")
+
+
+func test_the_board_with_many_slips_and_notices() -> void:
+	var quests: Array = []
+	for i: int in range(14):
+		quests.append(H.quest("q%02d" % i, {"title": "The Long Business of the %dth Drowned Bell at Sallow Fen" % (i + 3)}))
+	var data := H.custom_data(quests, [H.adventurer("a1", "Fighter", "D")],
+		{"intake.min_slips_per_day": 14, "intake.max_slips_per_day": 14})
+	var sim := Simulation.new(data, 1)
+	main.use_simulation(sim)
+	for client: Dictionary in sim.view()["desk"]:
+		H.post_and_pin(sim, str(client["id"]), "D")
+	main._pin_notice({"type": "examiner_visit", "name": "Thava Sorn", "start_day": 24})
+	main.refresh()
+	await main.go_to_board()
+	await _check(main.board_view, "the board")
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "the hands fit the picture")
+
+
+func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
+	var data := H.custom_data([H.quest("q1"), H.quest("q2"), H.quest("q3"), H.quest("q4"), H.quest("q5")],
+		[H.adventurer("a1", "Fighter", "D")], {"intake.min_slips_per_day": 5, "intake.max_slips_per_day": 5})
+	var sim := Simulation.new(data, 1)
+	main.use_simulation(sim)
+	for client: Dictionary in sim.view()["desk"]:
+		H.post(sim, str(client["id"]), "D")
+	main.refresh()
+	main.take_slip(str(sim.desk_slips[0]))
+	await _check(main.desk_view.slip_tray, "the slip tray")
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "a slip in hand fits the picture")
+
+
+func test_the_hallway() -> void:
+	await main.go_to_hallway(true)
+	await _check(main.hallway_view, "the hallway")
+
+
+func test_the_stores_with_every_item_and_long_labels() -> void:
+	var sim := main.sim
+	for item_id: Variant in sim.data.items:
+		for wear: String in ["worn", "fine"]:
+			sim._store(str(item_id), wear, "armoury")
+			sim._store(str(item_id), wear, "cellar")
+	for store: String in ["armoury", "cellar"]:
+		for spot: Dictionary in StoreView.spots_of(store):
+			main.layout.set_label(str(spot["key"]), "W".repeat(30))
+	main.refresh()
+	await main.go_to_hallway(true)
+	for store: String in ["armoury", "cellar"]:
+		await main.enter_room(store)
+		var view: StoreView = main.stores[store]
+		assert_gt(view.bays(), 1, "%s has bays" % store)
+		await _check(view, "the %s, first bay" % store)
+		view.show_bay(view.bays() - 1)
+		await _check(view, "the %s, last bay" % store)
+		main.view_manager.back()
+		await wait_process_frames(1)
+
+
+func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
+	var sim := main.sim
+	for item_id: Variant in sim.data.items:
+		sim._store(str(item_id))
+	for i: int in range(8):
+		sim._store("healing_draught", "sound", "counter")
+	main.refresh()
+	await _check(main.desk_view.find_child("DeskThings", true, false), "the things on the desk")
+	await _check(main.desk_view.find_child("CounterThings", true, false), "the things on the counter")
+	main.take_crate()
+	await wait_process_frames(3)
+	assert_eq(_problems(main.hands), [] as Array[String], "the crate in both hands fits")
 
 
 func test_the_stock_ledger_with_everything() -> void:
@@ -246,7 +391,11 @@ func test_a_debrief_at_its_longest() -> void:
 	sheet["loot_state"] = "haggling"
 	sheet["bargain"] = {"price": 240, "opening": 300, "phase": "strike", "needle": 50, "bands": []}
 	main.debrief_dialog.show_debrief(talk, sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.debrief_dialog, "the debrief")
+	await _check(main.notepad, "the notepad at the debrief")
+	main.lift_papers(true)
+	await _check(main.debrief_dialog, "the debrief lifted over the hall")
 
 
 func test_a_bill_of_sale_at_its_longest() -> void:
@@ -256,8 +405,10 @@ func test_a_bill_of_sale_at_its_longest() -> void:
 	var trader: Dictionary = (view["traders"][0] as Dictionary).duplicate(true)
 	trader["stock"] = H.every_item(main.sim.data)
 	trader["wants"] = H.every_item(main.sim.data)
+	main._on_trade("t1")
 	main.trade_dialog.open_for(trader, view, H.padded_talk(main.sim.conversation_view(Simulation.trade_key("t1")), 60, 0))
 	await _check(main.trade_dialog, "the bill of sale")
+	await _check(main.notepad, "the notepad at the bill")
 
 
 func test_the_infirmary_full() -> void:
@@ -276,8 +427,11 @@ func test_the_infirmary_full() -> void:
 	room["held"] = held
 	for treatment: Dictionary in room["treatments"]:
 		treatment["enabled"] = true
-	main.infirmary_dialog.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
-	await _check(main.infirmary_dialog, "the infirmary")
+	await main._on_infirmary()
+	main.infirmary_view.show_beds(room, view["rooms"]["infirmary"])
+	main.infirmary_paper.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
+	await _check(main.infirmary_paper, "the order book")
+	await _check(main.infirmary_view, "the Infirmary with its beds")
 
 
 func test_an_exam_at_its_longest() -> void:
@@ -304,11 +458,17 @@ func test_an_exam_at_its_longest() -> void:
 	for entry: Dictionary in run["log"]:
 		if entry.has("line"):
 			entry["line"] = longest
-	main.exam_dialog.open_for(run)
-	await _check(main.exam_dialog, "the exam")
+	await main.view_manager.go("training_yard")
+	var yard: RoomView = main.rooms["training_yard"]
+	yard.show_exam(run)
+	main._talk_view = "training_yard"
+	main._show_talk_layer("training_yard")
+	main.notepad.open_for("The exam", main._exam_talk(run))
+	await _check(yard, "the exam in the yard")
+	await _check(main.notepad, "its moves on the notepad")
 
 
-func test_the_overheard_note_at_its_longest() -> void:
+func test_overheard_talk_at_its_longest() -> void:
 	var doc: Dictionary = GameData.read_json("res://data/lines/exchanges.json")
 	var longest: Array = []
 	var length := -1
@@ -324,9 +484,9 @@ func test_the_overheard_note_at_its_longest() -> void:
 	for line: Variant in longest:
 		transcript.append({"can_recall": true, "index": transcript.size(), "name": "Bartholomew Ashdown-Pell",
 			"speaker": "adventurer", "text": str((line as Dictionary).get("text", ""))})
-	main.overheard_dialog.show_exchange({"key": "overheard:1:0", "heading": "Overheard at the long table by the hearth",
-		"transcript": transcript, "choices": [], "ended": true})
-	await _check(main.overheard_dialog, "the overheard note")
+	for table: int in range(4):
+		main._play_overheard({"key": "overheard:1:0", "transcript": transcript, "choices": [], "ended": true}, table)
+		await _check(main.bubbles, "talk overheard at table %d" % table)
 
 
 func test_the_notices_at_their_longest() -> void:

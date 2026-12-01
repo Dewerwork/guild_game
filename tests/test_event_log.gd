@@ -80,7 +80,7 @@ func test_dispatch_writes_sent_out_and_the_party_remembers_setting_out() -> void
 		H.adventurer("a1", "Cleric", "D", {"dreads": ["undead"]}), H.adventurer("a2", "Fighter", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	sim.dispatch("q1", ["a1", "a2"])
+	H.send(sim, "q1", ["a1", "a2"])
 	var sent := _last(sim, "sent_out")
 	assert_eq_deep(sent["people"], {"a1": "member", "a2": "member", "clerk": "sent_them"})
 	assert_eq_deep(sent["facts"]["dread_for"], ["a1"])
@@ -93,7 +93,7 @@ func test_a_debrief_writes_the_return_and_each_injury() -> void:
 	var sim := H.quiet_sim({"true_rank": "C"}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Fighter", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 5)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	var party := sim.find_party(party_id)
 	H.end_days_until(sim, party.return_day)
 	sim.debrief(party_id)
@@ -121,7 +121,7 @@ func test_a_death_is_seen_by_the_party_and_heard_of_by_the_hall() -> void:
 		H.adventurer("home", "Rogue", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	var party := sim.find_party(party_id)
 	party.fates["a1"] = Outcome.FATE_DEAD
 	sim.find_adventurer("a1").alive = false
@@ -152,7 +152,7 @@ func test_pressing_on_and_a_talent_taking_the_blow_are_written() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	var party := sim.find_party(party_id)
 	party.pressed_on_by = "a1"
 	party.spared.append({"holder": "a1", "spared": "a2", "life": true})

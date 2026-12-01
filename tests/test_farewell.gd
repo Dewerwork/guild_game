@@ -116,7 +116,7 @@ func test_grief_brings_a_promise_of_rest() -> void:
 	sim.find_adventurer("a").relations["b"]["liking"] = 60
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["b", "c"], 20)
-	var party_id := int(sim.dispatch("q1", ["b", "c"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["b", "c"])["party_id"])
 	var party := sim.find_party(party_id)
 	party.fates["b"] = Outcome.FATE_DEAD
 	sim.find_adventurer("b").alive = false

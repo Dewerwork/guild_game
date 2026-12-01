@@ -42,6 +42,23 @@ func play_day(sim: Simulation) -> void:
 		elif roll < 0.9 and _slots(sim) > 0:
 			_interview(sim, str(client["id"]))
 
+	# Once a week the last slip comes down and goes straight back up, last on
+	# the board as before, so the board's order never changes (L4). No roll.
+	var board: Array = sim.view()["board"]
+	if not board.is_empty() and int(sim.view()["day_of_month"]) % 7 == 0:
+		var last := str(board[board.size() - 1]["id"])
+		if sim.take_down(last)["ok"]:
+			sim.pin_quest(last)
+
+	# Whatever lies on the desk or the counter is carried away: loot to the
+	# Cellar, fitted limbs to Sister Thole's table, the rest to the Armoury
+	# (L6, R3). No roll.
+	for row: Dictionary in sim.armoury_view():
+		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
+			var kind := str(row["kind"])
+			sim.move_item(int(row["uid"]), "cellar" if kind == "loot" else ("infirmary" if kind == "limb" else "armoury"))
+	_rooms(sim)
+
 	for applicant: Dictionary in sim.view()["applicants"]:
 		var roll := rng.randf()
 		if roll < 0.1:
@@ -112,7 +129,7 @@ func play_day(sim: Simulation) -> void:
 		_shuffle(available)
 		var max_size := mini(sim.tuning.get_int("party.max_size"), available.size())
 		var size := rng.randi_range(sim.tuning.get_int("party.min_size"), max_size)
-		sim.dispatch(str(quest["id"]), available.slice(0, size), _kit(sim, size))
+		_send(sim, str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
 	sim.end_day()
 
@@ -254,7 +271,9 @@ func _interview(sim: Simulation, quest_id: String) -> void:
 	if _open(sim, key) and int(sim.conversation_view(key)["form"]["agreed_reward"]) == 0:
 		sim.choose(key, "accept_fee")
 	if _open(sim, key) and _slots(sim) > 0:
-		sim.post_quest(quest_id)
+		# Posted, the slip goes straight up on the board (SIM-6).
+		if sim.post_quest(quest_id)["ok"]:
+			sim.pin_quest(quest_id)
 
 
 ## After a debrief: asks a handful of questions, then buys the haul outright,
@@ -391,6 +410,28 @@ func _search(sim: Simulation, party_id: int) -> void:
 		sim.send_search(party_id, "rescue", available.slice(0, rng.randi_range(1, mini(3, available.size()))))
 
 
+## The rooms (R3), with no roll: a look in on one room a day, in turn;
+## every fifth day someone from the hall sent to the yard; and two more beds
+## bought once the desk can spare it, after the first week.
+func _rooms(sim: Simulation) -> void:
+	var day := int(sim.view()["day"])
+	sim.look_in(["yard", "magic", "infirmary", "testing"][day % 4])
+	if day % 5 == 2 and _slots(sim) > 1:
+		for row: Dictionary in sim.view()["hall"]:
+			if row["available"] and str(row["room"]) == "hall":
+				sim.send_to_room(str(row["id"]), "yard", "day", "")
+				break
+	if day > 7 and _slots(sim) > 1 and not sim.fixtures_bought.has("two_more_beds") and int(sim.view()["desk_budget"]) >= 90:
+		sim.buy_fixture("two_more_beds")
+
+
+## Offers the job, and sends the party if everyone agrees (L5).
+func _send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array) -> void:
+	var offered := sim.offer(quest_id, member_ids, kit_uids)
+	if offered["ok"] and offered["all_agree"]:
+		sim.dispatch(quest_id, member_ids, kit_uids)
+
+
 ## A random handful of armoury items for a party of `size`.
 func _kit(sim: Simulation, size: int) -> Array[int]:
 	var out: Array[int] = []
@@ -445,7 +486,7 @@ func _answer_request(sim: Simulation, adventurer_id: String) -> void:
 	if roll < 0.5 and offered.has("grant"):
 		var result := sim.choose(key, "grant")
 		if result.has("dispatch_quest") and _slots(sim) > 0:
-			sim.dispatch(str(result["dispatch_quest"]), [adventurer_id])
+			_send(sim, str(result["dispatch_quest"]), [adventurer_id], [])
 	elif roll < 0.85 and offered.has("refuse_reason"):
 		sim.choose(key, "refuse_reason")
 	elif roll < 0.95 and offered.has("refuse_curt"):

@@ -108,7 +108,7 @@ func test_an_unknown_condition_that_bars_going_out_shows_as_a_refusal_at_the_des
 	var leg := C.give(sim, "a1", "broken_leg", false)
 	assert_true(sim.adventurer_view(sim.find_adventurer("a1"))["available"], "the form offers them")
 	var slots := sim.calendar.slots_left
-	var result := sim.dispatch("q1", ["a1"])
+	var result := H.send(sim, "q1", ["a1"])
 	assert_false(result["ok"])
 	assert_eq(result["refused_by"], "a1")
 	assert_eq(sim.calendar.slots_left, slots, "a refusal at the desk uses no slot")

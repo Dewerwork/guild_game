@@ -170,8 +170,8 @@ func test_the_hidden_truth_never_changes_what_you_are_offered() -> void:
 		form_a.erase("notes")
 		form_b.erase("notes")
 		assert_eq(JSON.stringify(form_a), JSON.stringify(form_b), "step %d: the same form, apart from what they said" % i)
-	assert_eq(plain.view()["board"].size(), 1)
-	assert_eq(nasty.view()["board"].size(), 1)
+	assert_eq(plain.view()["desk_slips"].size(), 1)
+	assert_eq(nasty.view()["desk_slips"].size(), 1)
 
 
 func test_rating_above_the_clients_estimate_raises_the_price_and_tries_their_patience() -> void:
@@ -257,7 +257,8 @@ func test_the_form_needs_a_rank_a_party_size_and_a_fee_before_it_posts() -> void
 	assert_eq(sim.calendar.slots_left, 7, "posting is stamped")
 	assert_eq(sim.conversation_view(KEY)["end_reason"], "posted")
 	assert_eq(sim.view()["desk"].size(), 0)
-	var slip: Dictionary = sim.view()["board"][0]
+	assert_true(sim.view()["board"].is_empty(), "the slip lies on the desk until it is pinned")
+	var slip: Dictionary = sim.view()["desk_slips"][0]
 	assert_eq(slip["rating"], "D")
 	assert_eq(slip["recommended_party_size"], 2)
 	assert_eq(slip["reward"], 400)
@@ -273,7 +274,7 @@ func test_the_client_pays_the_agreed_fee_and_the_debrief_tells_the_true_party_si
 	sim.choose(KEY, "haggle_small")
 	sim.post_quest("q1")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var report: Dictionary = sim.debrief(party_id)["report"]
 	assert_eq(report["payment"], 110, "the haggled fee, not the opening offer")

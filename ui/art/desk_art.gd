@@ -257,3 +257,115 @@ static func ring() -> Texture2D:
 			Pixel.px(img, 0, y, P.RED_2)
 			Pixel.px(img, 6, y, P.RED_2)
 		return img)
+
+
+## A rubber stamp standing on the rack: a turned wooden knob on a short neck
+## over its rubber block. The seal is larger, with a brass collar. Rank
+## stamps are told apart by the letter written over them.
+static func stamp(kind: String) -> Texture2D:
+	return _kept("stamp_%s" % ("seal" if kind == "seal" else "plain" if kind in ["missing", "deceased"] else "rank"),
+		func() -> Image:
+			var seal := kind == "seal"
+			var w := 16 if seal else 12
+			var img := Pixel.blank(w, 18)
+			var mid := w / 2
+			# The knob.
+			Pixel.ellipse(img, mid - 0.5, 3.0, 3.5 if seal else 2.5, 2.6, P.WOOD_5)
+			Pixel.px(img, mid - 1, 1, P.WOOD_6)
+			# The neck, and the seal's brass collar.
+			Pixel.rect(img, mid - 1, 5, 2, 6, P.WOOD_4)
+			if seal:
+				Pixel.rect(img, mid - 3, 9, 6, 2, P.BRASS_1)
+				Pixel.hline(img, mid - 3, 9, 6, P.BRASS_2)
+			# The block, with the red rubber under it.
+			Pixel.rect(img, 1, 11, w - 2, 4, P.WOOD_3)
+			Pixel.hline(img, 1, 11, w - 2, P.WOOD_4)
+			Pixel.rect(img, 1, 15, w - 2, 2, P.RED_1)
+			Pixel.hline(img, 1, 16, w - 2, P.RED_0)
+			Pixel.outline(img, P.OUTLINE)
+			return img)
+
+
+## The stamp as it is held over the paper, tilted a little toward the pad.
+static func stamp_held(kind: String) -> Texture2D:
+	return stamp(kind)
+
+
+## The ink pad in its tin: dark and wet while there are slots to spend, dry
+## and pale once there are none (STP-8).
+static func ink_pad(dry: bool) -> Texture2D:
+	return _kept("ink_pad_%s" % dry, func() -> Image:
+		var img := Pixel.blank(22, 9)
+		_shadow(img, 0, 1, 21, 8)
+		Pixel.rect(img, 0, 1, 21, 7, P.IRON_1)
+		Pixel.hline(img, 0, 1, 21, P.IRON_2)
+		Pixel.rect(img, 2, 2, 17, 4, Color("c9b79a") if dry else Color("3a1110"))
+		if not dry:
+			Pixel.hline(img, 2, 2, 17, Color("5e1a17"))
+		Pixel.frame(img, 0, 1, 21, 7, P.IRON_0)
+		return img)
+
+
+## The wooden rack the stamps stand in, `w` art pixels long.
+static func stamp_rack(w: int) -> Texture2D:
+	return _kept("stamp_rack_%d" % w, func() -> Image:
+		var img := Pixel.blank(w, 6)
+		_shadow(img, 0, 1, w - 1, 5)
+		Pixel.rect(img, 0, 1, w - 1, 4, P.WOOD_3)
+		Pixel.hline(img, 0, 1, w - 1, P.WOOD_5)
+		Pixel.hline(img, 0, 4, w - 1, P.WOOD_1)
+		Pixel.frame(img, 0, 1, w - 1, 4, P.WOOD_0)
+		return img)
+
+
+## The spike filed debriefs' slips go on: a nail in a round wooden foot.
+static func spike(slips: int) -> Texture2D:
+	return _kept("spike_%d" % mini(slips, 6), func() -> Image:
+		var img := Pixel.blank(14, 30)
+		_shadow(img, 1, 24, 12, 5)
+		Pixel.ellipse(img, 7.0, 26.0, 6.5, 3.0, P.WOOD_4)
+		Pixel.hline(img, 2, 25, 10, P.WOOD_5)
+		Pixel.vline(img, 7, 2, 23, P.IRON_2)
+		Pixel.px(img, 7, 1, P.IRON_1)
+		for i: int in range(mini(slips, 6)):
+			var y := 21 - i * 3
+			Pixel.rect(img, 2 + (i % 2), y, 10, 2, PAPER)
+			Pixel.hline(img, 2 + (i % 2), y + 1, 10, PAPER_SHADE)
+		return img)
+
+
+
+## A tick or a cross written in ink beside a name on the dispatch form (DSP-7):
+## a yes, or a no.
+static func answer_mark(yes: bool) -> Texture2D:
+	return _kept("answer_%s" % yes, func() -> Image:
+		var img := Pixel.blank(12, 12)
+		var ink := Color("2a2118") if yes else Color("8e2a1c")
+		if yes:
+			for i: int in range(4):
+				Pixel.rect(img, 1 + i, 6 + i, 2, 2, ink)
+			for i: int in range(7):
+				Pixel.rect(img, 4 + i, 8 - i, 2, 2, ink)
+		else:
+			for i: int in range(9):
+				Pixel.rect(img, 1 + i, 1 + i, 2, 2, ink)
+				Pixel.rect(img, 9 - i, 1 + i, 2, 2, ink)
+		return img)
+
+
+## The crate kept under the desk (CAR-8), its edge showing at the front:
+## empty, or with things in it.
+static func crate(full: bool) -> Texture2D:
+	return _kept("crate_%s" % full, func() -> Image:
+		var img := Pixel.blank(18, 16)
+		_shadow(img, 1, 13, 16, 3)
+		Pixel.rect(img, 1, 4, 16, 11, P.WOOD_4)
+		Pixel.frame(img, 1, 4, 16, 11, P.WOOD_1)
+		Pixel.hline(img, 1, 9, 16, P.WOOD_2)
+		for x: int in [5, 12]:
+			Pixel.vline(img, x, 4, 11, P.WOOD_2)
+		if full:
+			Pixel.rect(img, 3, 1, 4, 4, P.STEEL_1)
+			Pixel.rect(img, 9, 2, 5, 3, P.RED_2)
+			Pixel.rect(img, 7, 0, 2, 5, P.WOOD_5)
+		return img)

@@ -54,7 +54,7 @@ func test_send_with_is_kept_together_and_broken_apart() -> void:
 	var a := together.find_adventurer("a")
 	together.make_promise(a, "send_with", "b")
 	var trust := a.trust
-	assert_true(together.dispatch("q1", ["a", "b"])["ok"])
+	assert_true(H.send(together, "q1", ["a", "b"])["ok"])
 	assert_eq(a.promises, [], "kept, and done with")
 	assert_eq(a.trust, trust + 5, "promise.kept_trust")
 	assert_eq(_events(together, "promise_kept").size(), 1)
@@ -65,7 +65,7 @@ func test_send_with_is_kept_together_and_broken_apart() -> void:
 	apart.make_promise(a, "send_with", "b")
 	trust = a.trust
 	var liking := a.liking
-	assert_true(apart.dispatch("q1", ["a", "c"])["ok"])
+	assert_true(H.send(apart, "q1", ["a", "c"])["ok"])
 	assert_eq(a.promises, [])
 	assert_eq(a.trust, trust - 12, "promise.broken_trust")
 	assert_eq(a.liking, liking - 5, "promise.broken_liking")
@@ -77,7 +77,7 @@ func test_send_with_is_kept_together_and_broken_apart() -> void:
 	var without := _sim()
 	a = without.find_adventurer("a")
 	without.make_promise(a, "send_with", "b")
-	assert_true(without.dispatch("q1", ["b", "c"])["ok"], "b sent out without a")
+	assert_true(H.send(without, "q1", ["b", "c"])["ok"], "b sent out without a")
 	assert_eq(_events(without, "promise_broken").size(), 1)
 
 	var late := _sim()
@@ -92,13 +92,13 @@ func test_keep_apart_breaks_when_sent_together_and_is_kept_by_time() -> void:
 	var fine := _sim()
 	var a := fine.find_adventurer("a")
 	fine.make_promise(a, "keep_apart", "b")
-	assert_true(fine.dispatch("q1", ["a", "c"])["ok"], "with someone else is fine")
+	assert_true(H.send(fine, "q1", ["a", "c"])["ok"], "with someone else is fine")
 	assert_eq(_kinds(a), ["keep_apart"])
 
 	var sim := _sim()
 	a = sim.find_adventurer("a")
 	sim.make_promise(a, "keep_apart", "b")
-	assert_true(sim.dispatch("q1", ["a", "b"])["ok"])
+	assert_true(H.send(sim, "q1", ["a", "b"])["ok"])
 	assert_eq(a.promises, [])
 	assert_eq(_events(sim, "promise_broken").size(), 1)
 
@@ -116,7 +116,7 @@ func test_keep_together_minds_who_could_have_gone() -> void:
 	sim.relations.pair_of("a", "b")["romance"] = "couple"
 	var a := sim.find_adventurer("a")
 	sim.make_promise(a, "keep_together", "b")
-	assert_true(sim.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(sim, "q1", ["a"])["ok"])
 	assert_eq(_events(sim, "promise_broken").size(), 1, "sent out without a partner who could have come")
 
 	var hurt := _sim()
@@ -124,14 +124,14 @@ func test_keep_together_minds_who_could_have_gone() -> void:
 	a = hurt.find_adventurer("a")
 	hurt.make_promise(a, "keep_together", "b")
 	hurt.find_adventurer("b").injure(Adventurer.Condition.HURT, hurt.tuning)
-	assert_true(hurt.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(hurt, "q1", ["a"])["ok"])
 	assert_eq(_kinds(a), ["keep_together"], "the partner was hurt, so no promise broken")
 
 	var left := _sim()
 	left.relations.pair_of("a", "b")["romance"] = "couple"
 	a = left.find_adventurer("a")
 	left.make_promise(a, "keep_together", "b")
-	assert_true(left.dispatch("q1", ["b"])["ok"], "the partner sent out without them")
+	assert_true(H.send(left, "q1", ["b"])["ok"], "the partner sent out without them")
 	assert_eq(_events(left, "promise_broken").size(), 1)
 
 
@@ -139,7 +139,7 @@ func test_work_soon_rest_and_no_tag() -> void:
 	var soon := _sim()
 	var a := soon.find_adventurer("a")
 	soon.make_promise(a, "work_soon", "")
-	assert_true(soon.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(soon, "q1", ["a"])["ok"])
 	assert_eq(_events(soon, "promise_kept").size(), 1, "work soon, kept by sending them")
 	var waited := _sim()
 	a = waited.find_adventurer("a")
@@ -151,7 +151,7 @@ func test_work_soon_rest_and_no_tag() -> void:
 	var rest := _sim()
 	a = rest.find_adventurer("a")
 	rest.make_promise(a, "rest", "")
-	assert_true(rest.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(rest, "q1", ["a"])["ok"])
 	assert_eq(_events(rest, "promise_broken").size(), 1, "rest, broken by sending them")
 	var rested := _sim()
 	a = rested.find_adventurer("a")
@@ -164,12 +164,12 @@ func test_work_soon_rest_and_no_tag() -> void:
 	a = tagged.find_adventurer("a")
 	tagged.make_promise(a, "no_tag", "undead")
 	assert_eq(a.promises[0]["words"], "no undead work until day 29")
-	assert_true(tagged.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(tagged, "q1", ["a"])["ok"])
 	assert_eq(_events(tagged, "promise_broken").size(), 1, "an undead job")
 	var kept := _sim()
 	a = kept.find_adventurer("a")
 	kept.make_promise(a, "no_tag", "beasts")
-	assert_true(kept.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(kept, "q1", ["a"])["ok"])
 	assert_eq(_kinds(a), ["no_tag"], "the job showed no beasts")
 
 
@@ -206,7 +206,7 @@ func test_promises_are_offered_from_what_the_clerk_knows() -> void:
 	var a := sim.find_adventurer("a")
 	assert_eq(sim.promise_offers(a), [], "nothing known, nothing to promise")
 	# A refusal the clerk saw on the form offers a promise against the tag.
-	var refused := sim.dispatch("q1", ["a"])
+	var refused := H.send(sim, "q1", ["a"])
 	assert_eq(refused.get("reason", ""), "dread")
 	var offers := sim.promise_offers(a)
 	assert_eq(offers.size(), 1)
@@ -230,7 +230,7 @@ func test_promises_are_offered_from_what_the_clerk_knows() -> void:
 	var c := sim.find_adventurer("c")
 	c.grieving_until = sim.calendar.day + 7
 	c.grieving_for = "b"
-	assert_eq(sim.dispatch("q1", ["c"]).get("reason", ""), "grieving")
+	assert_eq(H.send(sim, "q1", ["c"]).get("reason", ""), "grieving")
 	assert_eq(sim.promise_offers(c)[0]["kind"], "rest")
 	# A falling-out the clerk knows of offers to keep them apart.
 	a.relations["c"]["trust"] = 30
@@ -251,12 +251,12 @@ func test_promises_are_offered_from_what_the_clerk_knows() -> void:
 
 func test_promises_replay_the_same() -> void:
 	var first := _sim({"refusal.dread_morale_at": 45}, {"dreads": ["undead"], "morale": 40})
-	first.dispatch("q1", ["a"])
+	H.send(first, "q1", ["a"])
 	first.talk("a")
 	first.ask("adventurer:a", "promise:no_tag:undead", "warm")
 	first.choose("adventurer:a", "goodbye")
 	first.end_day()
-	first.dispatch("q1", ["a", "b"])
+	H.send(first, "q1", ["a", "b"])
 	H.end_days(first, 3)
 	var replay := Simulation.new(first.data, first.rng_seed)
 	for action: Dictionary in first.action_log:

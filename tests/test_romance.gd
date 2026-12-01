@@ -57,7 +57,7 @@ func _liking(sim: Simulation, a: String, b: String) -> int:
 ## brings the news home.
 func _kill(sim: Simulation, id: String, with_id: String) -> void:
 	H.force_margin(sim, "q1", [id, with_id], 20)
-	var result := sim.dispatch("q1", [id, with_id])
+	var result := H.send(sim, "q1", [id, with_id])
 	assert_true(result["ok"], str(result.get("error", "")))
 	var party_id := int(result["party_id"])
 	var party := sim.find_party(party_id)
@@ -170,13 +170,15 @@ func test_a_never_split_couple_go_together_or_not_at_all() -> void:
 	var sim := _three({}, {"compatibility": {"b": 100}, "temperament": {"sociability": 60, "courage": 70, "empathy": 80}}, {}, {}, 1)
 	H.end_days_until(sim, 8)
 	assert_eq(str(sim.relations.pair_of("a", "b")["mode"]), "never_split")
-	var result := sim.dispatch("q1", ["a"])
+	var result := H.send(sim, "q1", ["a"])
 	assert_false(result["ok"])
 	assert_eq(result["reason"], "never_split")
 	assert_eq(result["person"], "b")
 	assert_true(str(result["error"]).contains("Adventurer"), str(result["error"]))
 	sim.find_adventurer("b").injure(Adventurer.Condition.HURT, sim.tuning)
-	assert_true(sim.dispatch("q1", ["a"])["ok"], "unless the spouse is hurt")
+	assert_false(H.send(sim, "q1", ["a"])["ok"], "an answer holds for the day (DSP-8)")
+	sim.end_day()
+	assert_true(H.send(sim, "q1", ["a"])["ok"], "unless the spouse is hurt")
 
 
 func test_one_retires_to_keep_house_and_comes_back_if_widowed() -> void:
@@ -326,7 +328,7 @@ func test_the_desk_feels_couples_and_grudges() -> void:
 	var a := sim.find_adventurer("a")
 	var morale := a.morale
 	H.force_margin(sim, "q1", ["a", "b"], 20)
-	assert_true(sim.dispatch("q1", ["a", "b"])["ok"])
+	assert_true(H.send(sim, "q1", ["a", "b"])["ok"])
 	assert_eq(a.morale, morale + 2, "sent_with_dear")
 	var apart := H.with_reactions(_three({"romance.approach_percent": 0}, {}, {}, {}, 1))
 	apart.relations.pair_of("a", "b")["romance"] = "couple"
@@ -334,12 +336,12 @@ func test_the_desk_feels_couples_and_grudges() -> void:
 	morale = a.morale
 	var trust := a.trust
 	H.force_margin(apart, "q1", ["a"], 20)
-	assert_true(apart.dispatch("q1", ["a"])["ok"])
+	assert_true(H.send(apart, "q1", ["a"])["ok"])
 	assert_eq(a.morale, morale - 2, "split_up")
 	assert_eq(a.trust, trust - 1)
 	var grudge := _three({"romance.approach_percent": 0}, {}, {}, {}, 2)
 	grudge.find_adventurer("a").relations["c"]["liking"] = -60
-	var result := grudge.dispatch("q1", ["a", "c"])
+	var result := H.send(grudge, "q1", ["a", "c"])
 	assert_false(result["ok"])
 	assert_eq(result["reason"], "grudge")
 	assert_eq(result["person"], "c")

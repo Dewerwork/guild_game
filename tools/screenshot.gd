@@ -22,6 +22,7 @@ extends SceneTree
 ##        quarry, the examiner's report, and F3 with the exams.
 
 const MainScene := preload("res://ui/main.tscn")
+const StoreView := preload("res://ui/views/store_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 
@@ -53,6 +54,7 @@ func _run() -> void:
 	main.start_seed = game_seed
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	root.add_child(main)
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
@@ -77,6 +79,10 @@ func _run() -> void:
 				main._on_choose(key, choice_id)
 			await _settle()
 			_save(out_dir.path_join("interview.png"))
+			main.lift_papers(true)
+			await _settle()
+			_save(out_dir.path_join("interview_lifted.png"))
+			main.lift_papers(false)
 			main.interview_dialog.close_dialog()
 			view = main.sim.view()
 		var applicants: Array = view["applicants"]
@@ -98,7 +104,7 @@ func _run() -> void:
 			_play_exam(main)
 			await _settle()
 			_save(out_dir.path_join("mark_result.png"))
-			main.exam_dialog.close_dialog()
+			main._close_exam()
 			await _settle()
 			_save(out_dir.path_join("sign_up_marked.png"))
 			main._on_sign(adventurer_id)
@@ -113,34 +119,47 @@ func _run() -> void:
 			main.refresh()
 			view = main.sim.view()
 		if not view["board"].is_empty():
+			# Two called over to the counter and offered the job: their answers
+			# in bubbles, and a tick or a cross by each name.
 			main._on_dispatch_requested(str(view["board"][0]["id"]))
-			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)
-			for i: int in range(mini(2, ticks.size())):
-				(ticks[i] as CheckBox).button_pressed = true
+			for row: Dictionary in view["hall"]:
+				if row["available"] and main.called_over().size() < 2:
+					main.call_over(str(row["id"]))
+			await _settle()
+			_save(out_dir.path_join("dispatch_called.png"))
+			main._on_offer(str(view["board"][0]["id"]), main.called_over(), [])
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
-			main.dispatch_dialog.close()
+			main.dispatch_form.close()
 		# A recruit's file, with kit, and their kit raised in a chat.
 		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
 		if not recruits.is_empty():
 			var recruit_id := str(recruits[0]["id"])
 			main.refresh()
-			main._on_open_file(recruit_id)
 			main._on_talk(recruit_id)
+			main._on_open_file(recruit_id)
 			main._on_choose(Simulation.chat_key(recruit_id), "see_to_kit")
 			await _settle()
 			_save(out_dir.path_join("kit_file.png"))
 			main.file_dialog.close_file()
+			main.leave_counter()
 			view = main.sim.view()
 		if not view["hall"].is_empty():
 			var adventurer_id := str(view["hall"][0]["id"])
-			main._on_open_file(adventurer_id)
 			main._on_talk(adventurer_id)
 			main._on_choose(Simulation.chat_key(adventurer_id), "yourself")
 			main._on_choose(Simulation.chat_key(adventurer_id), "keeping")
 			await _settle()
+			_save(out_dir.path_join("counter_talk.png"))
+			main.notepad.show_page(2)
+			await _settle()
+			_save(out_dir.path_join("notepad_transcript.png"))
+			main.notepad.show_page(1)
+			main._on_open_file(adventurer_id)
+			await _settle()
 			_save(out_dir.path_join("file.png"))
 			main.file_dialog.close_file()
+			main.leave_counter()
 		view = main.sim.view()
 		var free: Array = view["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
 		if not free.is_empty():
@@ -155,16 +174,16 @@ func _run() -> void:
 			main._on_answer_request(asker.id)
 			await _settle()
 			_save(out_dir.path_join("request.png"))
-			main.file_dialog.close_file()
+			main._put_aside()
 			if not view["board"].is_empty():
 				# The same person, too low in spirits to go.
 				main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 100})
-				main._on_dispatch_requested(str(view["board"][0]["id"]))
-				(main.dispatch_dialog.find_child("Tick_%s" % asker.id, true, false) as CheckBox).button_pressed = true
-				main._on_stamp_dispatch(str(view["board"][0]["id"]), [asker.id])
+				main.sim.request_quests.erase(asker.id)
+				main._open_dispatch(str(view["board"][0]["id"]), [asker.id])
+				main._on_offer(str(view["board"][0]["id"]), [asker.id], [])
 				await _settle()
 				_save(out_dir.path_join("refused.png"))
-				main.dispatch_dialog.close()
+				main.dispatch_form.close()
 		# A story beat: Tamsin wanting a word, and a letter from home as a notice.
 		var tamsin := main.sim.find_adventurer("tamsin_ferrow")
 		if tamsin != null and tamsin.on_roster and tamsin.is_in_town():
@@ -173,7 +192,7 @@ func _run() -> void:
 			main._on_answer_request("tamsin_ferrow")
 			await _settle()
 			_save(out_dir.path_join("story.png"))
-			main.file_dialog.close_file()
+			main._put_aside()
 			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "the_letter"))
 			main._report({"ok": true})
 			await _settle()
@@ -183,12 +202,17 @@ func _run() -> void:
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
 			var party_id := int(waiting[0]["id"])
+			# The blank sheet, waiting for the guild seal.
+			main.open_blank_debrief(party_id)
+			await _settle()
+			_save(out_dir.path_join("debrief_blank.png"))
 			var result: Dictionary = main.sim.debrief(party_id)
 			main.refresh()
 			if result.has("conversation"):
 				# A little back and forth: the true rank, any hazard, then the haul.
 				main.debrief_dialog.open_debrief(result["conversation"], main.sim.view())
 				var key := Simulation.debrief_key(party_id)
+				main._begin_counter("party", str(party_id), key, "Debrief", waiting[0]["member_ids"])
 				for choice_id: String in ["about_job", "ask_rank", "ask_hazards", "back_job", "about_loot", "ask_loot",
 						"talk_price", "arg_halfway"]:
 					main._on_choose(key, choice_id)
@@ -196,12 +220,15 @@ func _run() -> void:
 				main.debrief_dialog.open_report(result["report"], main._members_in_hall(waiting[0]["member_ids"]))
 			await _settle()
 			_save(out_dir.path_join("debrief.png"))
+			main._put_aside()
 			main.debrief_dialog.close()
 		await _new_screens(main, out_dir)
 	quit()
 
 
-## The books on the desk, and someone with their option tags open.
+## The books on the desk, someone with their option tags open, the shelf of
+## files and its drawer, the quest board, the seal in hand, and talk
+## overheard at a table.
 func _desk_screens(main: Main, out_dir: String) -> void:
 	main._on_tracking_book()
 	await _settle()
@@ -218,6 +245,75 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("tags.png"))
 		main.option_tags.close()
+	# The shelf of files under the desk.
+	await main.go_to_shelf()
+	await _settle()
+	_save(out_dir.path_join("shelf.png"))
+	# The drawer pulled out, with the Missing and Deceased stamps.
+	main.shelf_view.open_drawer(true)
+	await _settle()
+	_save(out_dir.path_join("drawer.png"))
+	main.view_manager.back()
+	await _settle()
+	# The quest board close up, with whatever is pinned there.
+	if not main.sim.view()["board"].is_empty():
+		await main.go_to_board()
+		await _settle()
+		_save(out_dir.path_join("board.png"))
+		main.view_manager.back()
+		await _settle()
+	# The stores (L6): something bought lies on the desk; the crate takes it
+	# up; the hallway; the Armoury with it put away and a shelf labelled; the
+	# Cellar.
+	var sim: Simulation = main.sim
+	for item_id: String in ["silvered_blade", "healing_draught", "wolf_pelts", "bear_hide"]:
+		sim._store(item_id, "worn" if item_id == "bear_hide" else "sound")
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("desk_things.png"))
+	main.take_crate()
+	await main.go_to_hallway(true)
+	await _settle()
+	_save(out_dir.path_join("hallway.png"))
+	await main.enter_room("armoury")
+	await _settle()
+	var armoury: StoreView = main.stores["armoury"]
+	main._on_store_slot_clicked("armoury:rack", 0, "armoury")
+	main._on_store_slot_clicked("armoury:shelf_1", 3, "armoury")
+	main.layout.set_label("armoury:shelf_1", "Draughts")
+	main.refresh()
+	await _settle()
+	_save(out_dir.path_join("armoury.png"))
+	main.view_manager.back()
+	await _settle()
+	await main.enter_room("cellar")
+	main.put_rest_on_table("cellar")
+	await _settle()
+	_save(out_dir.path_join("cellar.png"))
+	main.view_manager.back()
+	await _settle()
+	# The yard and the Magic Room (R3), looked in on, with who is there.
+	for room: String in ["training_yard", "magic_room", "testing_room"]:
+		await main.enter_room(room)
+		await _settle()
+		_save(out_dir.path_join("%s.png" % room))
+		main.view_manager.back()
+		await _settle()
+	main.view_manager.back()
+	await _settle()
+	# The guild seal picked up from the rack, held over the desk.
+	main.stamp_hand.pick_up("seal")
+	main.stamp_hand.get_node("HeldStamp").position = Vector2(620, 420)
+	await _settle()
+	_save(out_dir.path_join("held_seal.png"))
+	main.stamp_hand.put_back()
+	# Talk overheard at a table, in bubbles over the two speakers.
+	var overheard: Array = main.sim.view().get("overheard", [])
+	if not overheard.is_empty():
+		main._on_overhear(int(overheard[0]["day"]), int(overheard[0]["index"]))
+		await _settle()
+		_save(out_dir.path_join("overheard.png"))
+		main.bubbles.clear()
 
 
 ## The stock ledger, the infirmary, and whichever of a tradesperson, a request at
@@ -243,12 +339,12 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		main.trade_dialog.close()
 	if not (view["tracking"] as Array).is_empty():
 		main._on_search_order(int(view["tracking"][0]["id"]))
-		var ticks := main.search_dialog.find_children("Searcher_*", "CheckBox", true, false)
-		if not ticks.is_empty():
-			(ticks[0] as CheckBox).button_pressed = true
+		for row: Dictionary in main.sim.view()["hall"]:
+			if not row["waiting_debrief"] and main.called_over().size() < 2:
+				main.call_over(str(row["id"]))
 		await _settle()
 		_save(out_dir.path_join("search.png"))
-		main.search_dialog.close()
+		main.search_order.close()
 
 
 ## The infirmary with someone in a bed and someone kept back, her report on
@@ -269,10 +365,16 @@ func _infirmary_screens(main: Main, out_dir: String) -> void:
 	arm["hidden"] = true
 	var result := sim.assess(kept.id)
 	main.refresh()
-	main.infirmary_dialog.open_for(sim.view(), result.get("report", {}))
+	# The Infirmary as a room: her beds and her table; then her order book.
+	await main._on_infirmary()
+	await _settle()
+	_save(out_dir.path_join("infirmary_room.png"))
+	main.open_infirmary_paper("", result.get("report", {}))
 	await _settle()
 	_save(out_dir.path_join("infirmary.png"))
-	main.infirmary_dialog.close()
+	main.infirmary_paper.close()
+	main.view_manager.go("desk")
+	await _settle()
 	main._on_open_file(kept.id)
 	await _settle()
 	_save(out_dir.path_join("file_health.png"))
@@ -282,13 +384,10 @@ func _infirmary_screens(main: Main, out_dir: String) -> void:
 		_post(sim, str(sim.view()["desk"][0]["id"]))
 		board = sim.view()["board"]
 	if not board.is_empty():
-		main._open_dispatch(str(board[0]["id"]), [])
-		var tick := main.dispatch_dialog.find_child("Tick_%s" % kept.id, true, false) as CheckBox
-		if tick != null:
-			tick.button_pressed = true
+		main._open_dispatch(str(board[0]["id"]), [kept.id])
 		await _settle()
 		_save(out_dir.path_join("dispatch_sign_fit.png"))
-		main.dispatch_dialog.close()
+		main.dispatch_form.close()
 
 
 ## An exam ordered from a file and run by Hugh Tallis, mid-way and done; then
@@ -312,7 +411,7 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 	_play_exam(main)
 	await _settle()
 	_save(out_dir.path_join("exam_result.png"))
-	main.exam_dialog.close_dialog()
+	main._close_exam()
 	await _settle()
 	_save(out_dir.path_join("file_exam_done.png"))
 	main.file_dialog.close_file()
@@ -374,7 +473,7 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 
 ## Plays the open exam on, a move at a time, up to `moves` moves or its end.
 func _play_exam(main: Main, moves: int = 40) -> void:
-	var run_id := main.exam_dialog.run_id
+	var run_id := int(main._exam.get("run_id", 0))
 	for i: int in range(moves):
 		var run := main.sim.find_run(run_id)
 		if run == null or not run.is_open():
@@ -392,6 +491,7 @@ func _post(sim: Simulation, quest_id: String) -> void:
 	sim.choose(key, "talk_fee")
 	sim.choose(key, "accept_fee")
 	sim.post_quest(quest_id)
+	sim.pin_quest(quest_id)
 
 
 func _settle() -> void:

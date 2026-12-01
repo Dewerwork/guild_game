@@ -23,6 +23,10 @@ const PLAIN_LINES := {
 	"last_words": "Tell them I tried.",
 }
 const CAMPAIGN_OVER := "The campaign is over."
+const ASK_FIRST := "Ask them first."
+const BOOKED := "The room is booked for today."
+## Fixture effects that work in this phase; the rest wait for theirs (R3).
+const FIXTURE_KINDS_NOW: Array[String] = ["beds"]
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
@@ -33,7 +37,12 @@ const ACTIONS: Array[String] = [
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
+	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 ]
+
+## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
+## yet (CAR-3, L6-3).
+const ITEM_ROOMS: Array[String] = ["desk", "counter", "armoury", "cellar", "magic_room", "infirmary", "own_room"]
 
 var data: GameData
 var tuning: Tuning
@@ -58,6 +67,10 @@ var stories: Array[String] = []
 ## Every death the desk has learned of: {"day", "id"}.
 var deaths_seen: Array[Dictionary] = []
 var board: Array[String] = []
+## Quests posted but not pinned to the board (L4): their slips lie on the
+## desk. Adventurers ask only for what is on the board; a slip on the desk
+## can still be dispatched (L4-1).
+var desk_slips: Array[String] = []
 var parties: Array[Party] = []
 ## One entry per week so far, across the whole campaign.
 var weeks: Array[WeekStats] = []
@@ -113,6 +126,29 @@ var farewell_reasons: Dictionary = {}
 ## Adventurer id -> {"day", "reason", "tag", "person"}: the last refusal the
 ## clerk saw on the dispatch form. What the clerk saw, so a promise can follow it.
 var refusals_seen: Dictionary = {}
+## Quest id -> today's offer of it (DSP-1): {"day", "members": sorted ids,
+## "kit": sorted uids, "answers", "all_agree"}. dispatch() sends only a party
+## whose offer today covers exactly them and that kit, with everyone agreed.
+var offers: Dictionary = {}
+## Every answer given today, by "day|quest|member|the others, sorted" (DSP-8):
+## {"id", "agrees", "line", "reason", "person", "tag"}. Asked again in the same
+## company, they say the same.
+var offer_answers: Dictionary = {}
+## "day|quest|member" for each refusal already taken to heart today (DSP-9).
+var refusals_noted: Dictionary = {}
+## What the clerk saw on looking in today (WAT-4), by "day|room|id": the
+## same words all day.
+var observations: Dictionary = {}
+## Room -> how many mornings the clerk has looked in on it (for Sister
+## Thole's arc, R8), and "room|day" for each look already counted.
+var room_looks: Dictionary = {}
+var _looked_days: Dictionary = {}
+## Today's bookings (ECO-1): room -> taken by the clerk's runs, and room ->
+## taken by the other desks (R3-5). The Cellar shares the Testing Room's.
+var bookings_used: Dictionary = {}
+var desk_bookings: Dictionary = {}
+## The fixtures bought for the rooms (RM-7), by id.
+var fixtures_bought: Array[String] = []
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -177,8 +213,9 @@ func _init(game_data: GameData, new_seed: int) -> void:
 			_ensure_relations(adventurer)
 	_refill_quest_pool()
 	_ensure_week()
+	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
 	for item_id: String in data.starting_armoury:
-		_store(item_id)
+		_store(item_id, "sound", "cellar" if str(data.item_def(item_id).get("kind", "")) == "loot" else "armoury")
 	for def: Dictionary in data.traders:
 		var trader := Market.Trader.new()
 		trader.id = str(def["id"])
@@ -245,8 +282,9 @@ func set_form(quest_id: String, field: String, value: Variant) -> Dictionary:
 	return _done({"conversation": conversation_view(key)})
 
 
-## Posts a client's quest to the board with the form as it stands. Stamped.
-## The form needs a rank, a recommended party size, and a fee shaken on.
+## Posts a client's quest with the form as it stands. Stamped. The form
+## needs a rank, a recommended party size, and a fee shaken on. The posted
+## slip lies on the desk until it is pinned to the board (pin_quest).
 func post_quest(quest_id: String) -> Dictionary:
 	_record("post_quest", [quest_id])
 	if campaign_over:
@@ -267,12 +305,41 @@ func post_quest(quest_id: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	quest.status = Quest.Status.POSTED
 	intake.erase(quest_id)
-	board.append(quest_id)
+	desk_slips.append(quest_id)
 	var key := intake_key(quest_id)
 	(conversations[key] as Conversation).interject("posted", _context_for(key))
-	_log("Posted \"%s\" to the board, rated %s, for a fee of %d copper." % [
+	_log("Posted \"%s\", rated %s, for a fee of %d copper." % [
 		quest.title, data.rank_letter(quest.player_rating), quest.agreed_reward])
 	return _done({"conversation": conversation_view(key)})
+
+
+## Pins a posted slip from the desk to the board (BRD-4), where adventurers
+## can see it and ask for it. Free. Where it goes on the board is looks
+## only, and kept by the screen, never here (SIM-1).
+func pin_quest(quest_id: String) -> Dictionary:
+	_record("pin_quest", [quest_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if board.has(quest_id):
+		return _refuse("That slip is already on the board.")
+	if not desk_slips.has(quest_id):
+		return _refuse("That slip is not on the desk.")
+	desk_slips.erase(quest_id)
+	board.append(quest_id)
+	return _done()
+
+
+## Takes a slip down from the board to the desk (BRD-10). Free. Nobody can
+## ask for it while it is down, though it can still be dispatched.
+func take_down(quest_id: String) -> Dictionary:
+	_record("take_down", [quest_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not board.has(quest_id):
+		return _refuse("That slip is not on the board.")
+	board.erase(quest_id)
+	desk_slips.append(quest_id)
+	return _done()
 
 
 ## Turns a waiting client away without hearing any more. Free. Saying so in
@@ -443,8 +510,9 @@ func set_file(adventurer_id: String, field: String, value: Variant) -> Dictionar
 
 
 ## Sends a party out on a posted quest. Stamped. The outcome is decided now
-## and stays hidden until the debrief. Anyone who will not go says why, for
-## free, and nobody is sent.
+## and stays hidden until the debrief. Nobody is asked here: the party must
+## have been offered the job today, with this kit, and all agreed (offer());
+## otherwise it is refused, for free.
 ##
 ## kit_uids are armoury items to send with them, at most one per member:
 ## gear is lent and comes back with the party, consumables are used up.
@@ -454,8 +522,9 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	_record("dispatch", [quest_id, ids.duplicate(), uids.duplicate()])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
-	if not board.has(quest_id):
-		return _refuse("That quest is not on the board.")
+	# From the board or the desk (L4-1).
+	if not board.has(quest_id) and not desk_slips.has(quest_id):
+		return _refuse("That quest is not posted.")
 	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
@@ -475,16 +544,11 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	for adventurer: Adventurer in members:
 		if adventurer.held and not adventurer.signed_fit:
 			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
-	for adventurer: Adventurer in members:
-		var refusal := _refusal(adventurer, quest, members)
-		if not refusal.is_empty():
-			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
-			refusals_seen[adventurer.id] = {"day": calendar.day, "reason": str(refusal["reason"]), "tag": str(refusal.get("tag", "")),
-				"person": str(refusal.get("person", ""))}
-			return _done_refused("%s won't go: “%s”" % [adventurer.name, refusal["line"]],
-				{"refused_by": adventurer.id, "reason": str(refusal["reason"]), "person": str(refusal.get("person", ""))})
+	if not _offer_covers(quest_id, ids, uids):
+		return _refuse(ASK_FIRST)
 	if not _stamp("dispatch"):
 		return _refuse(NO_SLOTS)
+	offers.erase(quest_id)
 
 	var party := _resolve_party(quest, members, kit_items)
 	parties.append(party)
@@ -514,10 +578,146 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	quest.status = Quest.Status.AWAY
 	quest.attempts += 1
 	board.erase(quest_id)
+	desk_slips.erase(quest_id)
 	_log("Sent %s to \"%s\"%s. Expected back on day %d." % [
 		_join_names(_names_of(ids)), quest.title,
 		" with %s" % _item_list(kit_items) if not kit_items.is_empty() else "", party.expected_return_day])
 	return _done({"party_id": party.id})
+
+
+## Moves a thing the guild owns to a room (SIM-5): carried there and put
+## down. Free. Only looks: no rule reads where a thing is (CAR-3), though
+## fitting a limb and appraising will (CAR-10). Something out with a party,
+## or lost, cannot be moved.
+func move_item(uid: int, room: String) -> Dictionary:
+	_record("move_item", [uid, room])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var entry := find_stored(uid)
+	if entry.is_empty():
+		return _refuse("The guild has no such thing.")
+	if entry["lost"]:
+		return _refuse("That was lost with its party.")
+	if int(entry["lent"]) != 0:
+		return _refuse("That is out with a party.")
+	if not ITEM_ROOMS.has(room):
+		return _refuse("There is no room called %s." % room)
+	entry["room"] = room
+	return _done()
+
+
+## Offers a posted quest to a party at the counter (DSP-1, SIM-4). Free. The
+## same checks as dispatch(), then each member says yes or no, and why, by the
+## refusal rules dispatch() used to apply. Returns {"answers": [{"id",
+## "agrees", "line", "reason", "person", "tag"}], "all_agree"}, and keeps it
+## in offers, so dispatch() can send them. An answer holds all day for the
+## same company (DSP-8); a refusal is taken to heart once a day (DSP-9).
+## Someone who asked for this quest today agrees unasked (DSP-4).
+func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	var ids := _unique_ids(member_ids)
+	var uids := _unique_uids(kit_uids)
+	_record("offer", [quest_id, ids.duplicate(), uids.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not board.has(quest_id) and not desk_slips.has(quest_id):
+		return _refuse("That quest is not posted.")
+	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	if checked.has("error"):
+		return _refuse(str(checked["error"]))
+	var members: Array[Adventurer] = []
+	members.assign(checked["members"])
+	if uids.size() > members.size():
+		return _refuse("Each adventurer can carry one thing from the armoury.")
+	for uid: int in uids:
+		var entry := find_stored(uid)
+		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
+			return _refuse("That is not in the armoury.")
+		if str(data.item_def(str(entry["item"])).get("kind", "")) == "limb":
+			return _refuse("A fitted limb is for the infirmary, not the road.")
+	var quest: Quest = quests[quest_id]
+	for adventurer: Adventurer in members:
+		if adventurer.held and not adventurer.signed_fit:
+			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
+	var answers: Array[Dictionary] = []
+	var all_agree := true
+	for adventurer: Adventurer in members:
+		var answer := _answer_offer(adventurer, quest, members)
+		answers.append(answer)
+		all_agree = all_agree and bool(answer["agrees"])
+	offers[quest_id] = {"day": calendar.day, "members": _sorted_ids(ids), "kit": _sorted_uids(uids),
+		"answers": answers.duplicate(true), "all_agree": all_agree}
+	return _done({"answers": answers.duplicate(true), "all_agree": all_agree})
+
+
+## One member's answer to an offer: kept from earlier today in the same
+## company, or asked now and kept.
+func _answer_offer(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+	var others: Array[String] = []
+	for other: Adventurer in members:
+		if other != adventurer:
+			others.append(other.id)
+	others.sort()
+	var key := "%d|%s|%s|%s" % [calendar.day, quest.id, adventurer.id, ",".join(others)]
+	if offer_answers.has(key):
+		return (offer_answers[key] as Dictionary).duplicate(true)
+	var answer := {"id": adventurer.id, "agrees": true, "line": "", "reason": "", "person": "", "tag": ""}
+	var asked_for_it := str(request_quests.get(adventurer.id, "")) == quest.id and adventurer.last_request_day == calendar.day
+	# A condition is not a choice: even someone who asked for the job cannot
+	# go out with one that bars it, and says so (D27).
+	var refusal := _refusal(adventurer, quest, members, key) if not asked_for_it \
+		or (adventurer.is_barred(false) and not adventurer.is_barred(true)) else {}
+	if refusal.is_empty():
+		answer["reason"] = "asked_for_it" if asked_for_it else ""
+		answer["line"] = "" if asked_for_it else _will_go_line(adventurer, key)
+	else:
+		answer["agrees"] = false
+		answer["line"] = str(refusal["line"])
+		answer["reason"] = str(refusal["reason"])
+		answer["person"] = str(refusal.get("person", ""))
+		answer["tag"] = str(refusal.get("tag", ""))
+		var noted := "%d|%s|%s" % [calendar.day, quest.id, adventurer.id]
+		if not refusals_noted.has(noted):
+			refusals_noted[noted] = true
+			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
+			refusals_seen[adventurer.id] = {"day": calendar.day, "reason": answer["reason"], "tag": answer["tag"],
+				"person": answer["person"]}
+	offer_answers[key] = answer
+	return answer.duplicate(true)
+
+
+## What someone says when they will go, from their sheet's voice or the
+## default, picked by the ask (its day, quest and company).
+func _will_go_line(adventurer: Adventurer, key: String) -> String:
+	var lines := adventurer.voice_lines("will_go")
+	if lines.is_empty():
+		lines = data.default_voice.get("will_go", [])
+	if lines.is_empty():
+		return "I'll go."
+	return str(lines[absi(("will_go:" + key).hash()) % lines.size()])
+
+
+## True if today's offer of the quest covers exactly these members and this
+## kit, and every one of them agreed.
+func _offer_covers(quest_id: String, ids: Array[String], uids: Array[int]) -> bool:
+	var offered: Dictionary = offers.get(quest_id, {})
+	return not offered.is_empty() and int(offered["day"]) == calendar.day and bool(offered["all_agree"]) \
+		and offered["members"] == _sorted_ids(ids) and offered["kit"] == _sorted_uids(uids)
+
+
+static func _sorted_ids(ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for value: Variant in ids:
+		out.append(str(value))
+	out.sort()
+	return out
+
+
+static func _sorted_uids(uids: Array) -> Array[int]:
+	var out: Array[int] = []
+	for value: Variant in uids:
+		out.append(int(value))
+	out.sort()
+	return out
 
 
 ## Hears a returned party's report. Stamped. Reveals the quest's true rank
@@ -1225,10 +1425,10 @@ func _price_bill(trader: Market.Trader, buys: Array[int], sells: Array[int]) -> 
 		var entry := find_stored(uid)
 		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
 			return _refuse("That is not in the armoury to sell.")
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
-		if offer <= 0:
+		var pays := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if pays <= 0:
 			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
-		earn += offer
+		earn += pays
 	return {"ok": true, "spend": spend, "earn": earn}
 
 
@@ -1409,6 +1609,10 @@ func end_day() -> Dictionary:
 		_log("The campaign is over.")
 		return _done()
 	calendar.advance()
+	observations.clear()
+	offers.clear()
+	offer_answers.clear()
+	refusals_noted.clear()
 	day_log.clear()
 	day_log.append_array(_carried_log)
 	_carried_log.clear()
@@ -1496,6 +1700,7 @@ func view() -> Dictionary:
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
 			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
 			row["table"] = _table_of(adventurer.id)
+			row["room"] = room_of(adventurer)
 			hall.append(row)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
@@ -1515,10 +1720,15 @@ func view() -> Dictionary:
 		var about_name := about.name if about != null else ""
 		if kind == "farewell":
 			about_name = str((farewell_reasons.get(adventurer_id, {}) as Dictionary).get("follows", ""))
-		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class, "kind": kind, "about": about_name})
+		# The quest they name, if any: they say it aloud, so it is no secret.
+		request_rows.append({"id": adventurer_id, "name": asking.name, "class": asking.adventurer_class, "kind": kind, "about": about_name,
+			"quest_id": str(request_quests.get(adventurer_id, ""))})
 	var board_view: Array[Dictionary] = []
 	for quest_id: String in board:
 		board_view.append(quest_view(quests[quest_id]))
+	var desk_slip_view: Array[Dictionary] = []
+	for quest_id: String in desk_slips:
+		desk_slip_view.append(quest_view(quests[quest_id]))
 	var tracking: Array[Dictionary] = []
 	var waiting: Array[Dictionary] = []
 	var searching := {}
@@ -1591,6 +1801,10 @@ func view() -> Dictionary:
 		"requests": request_rows,
 		"stories": story_rows,
 		"board": board_view,
+		"desk_slips": desk_slip_view,
+		"offers": offers.duplicate(true),
+		"rooms": rooms_view(),
+		"fixtures": fixtures_view(),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -1653,7 +1867,7 @@ func infirmary_view() -> Dictionary:
 		"short_name": nurse.short_name if nurse != null else "",
 		"greeting": nurse.line("greeting", {"full": NUMBER_WORDS[mini(beds.size(), NUMBER_WORDS.size() - 1)]}) if nurse != null else "",
 		"beds": bed_rows,
-		"bed_count": tuning.get_int("infirmary.beds"),
+		"bed_count": _bed_count(),
 		"held": held_rows,
 		"on_file": other_rows,
 		"treatments": treatment_rows,
@@ -1683,6 +1897,7 @@ func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
 			"treated": (cond["treated"] as Array).duplicate(),
 			"treatments": treatments if named else [] as Array[String],
 			"fitted": str(cond["fitted"]),
+			"bars": bool(cond["bars_dispatch"]),
 		})
 	return out
 
@@ -1724,6 +1939,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"clear_day": _clearance_estimate(adventurer),
 		"signed_fit": adventurer.signed_fit,
 		"in_bed": adventurer.in_bed,
+		"resting": adventurer.resting,
 		"look": _look_of(adventurer),
 		"reports": adventurer.reports.duplicate(true),
 		"waiting_debrief": adventurer.place == Adventurer.Place.WAITING_DEBRIEF,
@@ -1748,6 +1964,35 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	out["open_run"] = _open_run_for(adventurer.id)
 	out["certified"] = data.rank_letter(adventurer.certified_rank) if adventurer.is_examined() else ""
 	out["petitioned"] = petitions.has(adventurer.id)
+	out["seen"] = _seen_of(adventurer.id)
+	return out
+
+
+## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
+## {id, name, section, class_on_file, rank_on_file, examined}, sorted by
+## name. `section` is "roster" for someone in town or back waiting for a
+## debrief, "away" for someone out on a job (missing or not), and "closed"
+## for anyone gone: left, retired, or known to be dead. Only what the file
+## itself shows: someone dead whom nobody has reported is still away. An
+## applicant has no file until signed. Everyone keeps their Adventurer, so a
+## closed file still opens through adventurer_view().
+func files_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if adventurer.arrives_day > 0 and adventurer.signed_day <= 0:
+			continue
+		var section := "closed"
+		if adventurer.on_roster:
+			section = "away" if adventurer.place == Adventurer.Place.AWAY else "roster"
+		out.append({
+			"id": adventurer.id,
+			"name": adventurer.name,
+			"section": section,
+			"class_on_file": adventurer.adventurer_class,
+			"rank_on_file": data.rank_letter(adventurer.rank_on_file) if adventurer.rank_on_file > 0 else "",
+			"examined": adventurer.is_examined(),
+		})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
 	return out
 
 
@@ -1803,9 +2048,9 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 	for entry: Dictionary in armoury:
 		if int(entry["lent"]) != 0 or entry["lost"]:
 			continue
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
-		if offer > 0:
-			wants.append(_item_row(entry, {"offer": offer}))
+		var pays := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if pays > 0:
+			wants.append(_item_row(entry, {"offer": pays}))
 	var categories: Array[String] = []
 	for category: Variant in def.get("buys", {}):
 		categories.append(str(data.item_categories.get(category, category)))
@@ -1846,6 +2091,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
 		"wear": str(entry.get("wear", "sound")),
+		"room": str(entry.get("room", "armoury")),
 	}
 	if item.get("restores") is Dictionary:
 		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
@@ -2342,7 +2588,7 @@ func debug_view() -> Dictionary:
 			"rescued_ids": party.rescued_ids.duplicate(),
 		})
 	var quest_rows: Array[Dictionary] = []
-	for quest_id: String in intake + board:
+	for quest_id: String in intake + board + desk_slips:
 		var quest: Quest = quests[quest_id]
 		var hazard_labels: Array[String] = []
 		for hazard: String in quest.hidden_hazards:
@@ -2482,6 +2728,7 @@ func snapshot() -> Dictionary:
 		"deaths_seen": deaths_seen.duplicate(true),
 		"request_quests": request_quests.duplicate(),
 		"board": board.duplicate(),
+		"desk_slips": desk_slips.duplicate(),
 		"parties": party_rows,
 		"weeks": week_rows,
 		"log": day_log.duplicate(),
@@ -2516,6 +2763,14 @@ func snapshot() -> Dictionary:
 		"farewells_pending": farewells_pending.duplicate(true),
 		"farewell_reasons": farewell_reasons.duplicate(true),
 		"refusals_seen": refusals_seen.duplicate(true),
+		"offers": offers.duplicate(true),
+		"offer_answers": offer_answers.duplicate(true),
+		"refusals_noted": refusals_noted.duplicate(),
+		"observations": observations.duplicate(),
+		"room_looks": room_looks.duplicate(),
+		"bookings_used": bookings_used.duplicate(),
+		"desk_bookings": desk_bookings.duplicate(),
+		"fixtures_bought": fixtures_bought.duplicate(),
 	}
 
 
@@ -2554,6 +2809,8 @@ func _run_morning() -> void:
 	_run_out_promises()
 	_settle_spirits()
 	_run_infirmary()
+	_open_bookings()
+	_choose_rooms()
 	_hall_life()
 	Romance.daily(self)
 	_tire_clients()
@@ -2647,6 +2904,8 @@ func _arrive_parties() -> void:
 			if int(entry["lent"]) == party.id:
 				entry["lent"] = 0
 				entry["lost"] = false
+				# The party leaves borrowed kit on the counter (CAR-6).
+				entry["room"] = "counter"
 		if party.marked_dead:
 			var back_pay := tuning.get_int("overdue.back_pay")
 			money.spend(back_pay)
@@ -2769,7 +3028,8 @@ func _settle_spirits() -> void:
 
 
 func _expire_quests() -> void:
-	for quest_id: String in intake + board:
+	# A slip on the desk lapses just as one on the board does.
+	for quest_id: String in intake + board + desk_slips:
 		var quest: Quest = quests[quest_id]
 		if not quest.is_past_deadline(calendar.day):
 			continue
@@ -2777,6 +3037,7 @@ func _expire_quests() -> void:
 			(conversations[intake_key(quest_id)] as Conversation).finish("expired")
 		intake.erase(quest_id)
 		board.erase(quest_id)
+		desk_slips.erase(quest_id)
 		quest.status = Quest.Status.EXPIRED
 		_current_week().expired += 1
 		_log("\"%s\" passed its deadline and expired." % quest.title)
@@ -2882,6 +3143,9 @@ func _receive_requests() -> void:
 ## to, or come to say goodbye.
 func _open_request(adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "") -> void:
 	adventurer.last_request_day = calendar.day
+	if not adventurer.in_bed:
+		# They come to the desk, so they spend the day in the hall.
+		adventurer.room_today = "hall"
 	adventurer.request_answer = ""
 	var key := request_key(adventurer.id)
 	request_kinds[adventurer.id] = kind
@@ -3264,7 +3528,8 @@ func _grant_exam(adventurer: Adventurer, exam: String) -> String:
 		_add_nomination(adventurer, exam, "self")
 		_log("Put %s forward for the %s exam, at their own cost." % [adventurer.name, exam])
 		return ""
-	if not _exam_problem(adventurer, exam).is_empty() or adventurer.coin < cost:
+	if not _exam_problem(adventurer, exam).is_empty() or adventurer.coin < cost \
+			or bookings_left(str(data.exam_for_rank(exam).get("room", ""))) <= 0:
 		_log("%s could not sit the %s exam after all." % [adventurer.name, exam])
 		return ""
 	adventurer.coin -= cost
@@ -3307,7 +3572,10 @@ func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) ->
 ## spirits, a dread, a job far above their rank, a grudge against someone
 ## in the party (refusal.grudge_at), a spouse they will not go without
 ## (never_split, unless the spouse is hurt, away or dead), and grief.
-func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+##
+## ask_key, when given, seeds the line from the ask itself (DSP-8): its day,
+## quest, the one asked and the company.
+func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer], ask_key: String = "") -> Dictionary:
 	var reason := ""
 	var person := ""
 	var dreaded := ""
@@ -3361,20 +3629,21 @@ func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) 
 		person = adventurer.grieving_for
 	if reason.is_empty():
 		return {}
-	return {"reason": reason, "person": person, "tag": dreaded, "line": _wont_go_line(adventurer, reason, person)}
+	return {"reason": reason, "person": person, "tag": dreaded, "line": _wont_go_line(adventurer, reason, person, ask_key)}
 
 
 ## What they say when they will not go. A refusal that names someone (a
 ## grudge, a spouse, grief) comes from the line bank's wont_go lines, in
 ## their voice where the sheet has one; the rest from the sheet's voice.
-func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "") -> String:
+func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "", ask_key: String = "") -> String:
 	if LineBank.BANK_REASONS.has(reason):
 		var other := find_adventurer(person_id)
 		var facts := {"reason": reason, "person": person_id, "condition": adventurer.condition_name().to_lower().replace(" ", "_"),
 			"morale_band": Reactions.morale_band(adventurer.morale, tuning), "trust": adventurer.trust, "liking": adventurer.liking}
 		var query := {"speaker": adventurer.id, "kind": "wont_go", "topic": "", "approach": "", "facts": facts, "need_condition": false}
 		var rng := RandomNumberGenerator.new()
-		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash()
+		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash() if ask_key.is_empty() \
+			else ("%d|wont_go:%s" % [rng_seed, ask_key]).hash()
 		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
 			tuning.get_int("talk.repeat_days"), rng)
 		if picked.has("line"):
@@ -4144,6 +4413,316 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 	return false
 
 
+# --- The rooms (R3) ----------------------------------------------------------------
+
+
+## Each morning everyone in town is somewhere for the day (RM-3, R3-1): in a
+## bed, in the Infirmary; at an exam booked from an earlier day, in its room;
+## everyone else in the hall, the yard or the Magic Room, by their own choice
+## (Rooms.choose). With rooms.daily_places off, everyone out of bed is in the
+## hall. Runs before hall life, which seats only those in the hall.
+func _choose_rooms() -> void:
+	var daily := bool(tuning.value("rooms.daily_places"))
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
+			adventurer.room_today = ""
+		elif adventurer.in_bed:
+			adventurer.room_today = "infirmary"
+		elif not _exam_room_of(adventurer.id).is_empty():
+			adventurer.room_today = _exam_room_of(adventurer.id)
+		elif daily:
+			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning)
+		else:
+			adventurer.room_today = "hall"
+
+
+## Where someone in town is now: their bed, an exam they are sitting, or the
+## room they chose or were sent to; "hall" if nothing else.
+func room_of(adventurer: Adventurer) -> String:
+	if adventurer.in_bed:
+		return "infirmary"
+	var exam := _exam_room_of(adventurer.id)
+	if not exam.is_empty():
+		return exam
+	return adventurer.room_today if not adventurer.room_today.is_empty() else "hall"
+
+
+## The room of an exam in the guild they are sitting today, or "".
+func _exam_room_of(adventurer_id: String) -> String:
+	for run: TestRun in runs:
+		if run.venue == "guild" and run.is_open() and run.candidates.has(adventurer_id) and not applicants.has(adventurer_id):
+			return str(data.exam_def(run.def_id).get("room", ""))
+	return ""
+
+
+## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Hester
+## Lune; Thava Sorn in the Testing Room during her visit; Hugh in the Cellar
+## while an exam is held there. {} for nobody.
+func _keeper_of(room: String) -> Dictionary:
+	var keeper := str(Requests.KEEPERS.get(room, ""))
+	if room == "testing" and _examiner_here():
+		keeper = "thava_sorn"
+	if room == "cellar" and _open_runs_in("cellar").is_empty():
+		keeper = ""
+	var member := _staff(keeper)
+	if member == null:
+		return {}
+	return {"id": member.id, "name": member.name}
+
+
+## True while the visiting examiner is in the guild.
+func _examiner_here() -> bool:
+	var visit := _current_visit()
+	return not visit.is_empty() and int(visit["start_day"]) <= calendar.day and calendar.day <= int(visit["end_day"])
+
+
+func _open_runs_in(room: String) -> Array[int]:
+	var out: Array[int] = []
+	for run: TestRun in runs:
+		if run.venue == "guild" and run.is_open() and str(data.exam_def(run.def_id).get("room", "")) == room:
+			out.append(run.id)
+	return out
+
+
+## Every room as anyone walking in would see it (R3): who is there and a
+## word for what they are doing, the member of staff on duty, any exam under
+## way, and what its door shows (HAL-7). What the clerk saw on looking in
+## today is there too, as "seen". Nothing hidden.
+func rooms_view() -> Dictionary:
+	var out := {}
+	for room: String in Rooms.LOOKABLE:
+		out[room] = {"people": [] as Array[Dictionary], "staff": _keeper_of(room), "runs": _open_runs_in(room), "door": {},
+			"looked": _looked_days.has("%s|%d" % [room, calendar.day])}
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
+			continue
+		var room := room_of(adventurer)
+		if not out.has(room):
+			continue
+		(out[room]["people"] as Array).append({"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
+			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer),
+			"doing": Rooms.doing(adventurer, room, rng_seed, calendar.day),
+			"seen": str(observations.get("%d|%s|%s" % [calendar.day, room, adventurer.id], ""))})
+	for room: String in out:
+		out[room]["door"] = _door_words(room, out[room])
+	return out
+
+
+## What a door shows anyone passing (HAL-7).
+func _door_words(room: String, seen: Dictionary) -> Dictionary:
+	# Any exam under way shows on its door, the yard's D exam included.
+	if not (seen["runs"] as Array).is_empty():
+		return {"text": "Exam in progress", "sign": "exam"}
+	match room:
+		"testing":
+			if _examiner_here():
+				return {"text": "The visiting examiner is in", "sign": "examiner"}
+		"infirmary":
+			if not beds.is_empty():
+				return {"text": "A lamp is lit outside", "sign": "lamp"}
+		"yard":
+			if not (seen["people"] as Array).is_empty():
+				return {"text": "Sounds from the yard", "sign": "sounds"}
+	return {}
+
+
+## Looks in on a room (WAT-1, WAT-4). Free. Returns what each person there is
+## doing, in words built from the truth, the same all day; what is seen goes
+## into their files as something the clerk saw, never as a band. Counts the
+## mornings each room was looked in on.
+func look_in(room: String) -> Dictionary:
+	_record("look_in", [room])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var where := Rooms.canonical(room)
+	if not Rooms.LOOKABLE.has(where):
+		return _refuse("There is no such room to look in on.")
+	var day_key := "%s|%d" % [where, calendar.day]
+	if not _looked_days.has(day_key):
+		_looked_days[day_key] = true
+		room_looks[where] = int(room_looks.get(where, 0)) + 1
+	var seen: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN or room_of(adventurer) != where:
+			continue
+		var key := "%d|%s|%s" % [calendar.day, where, adventurer.id]
+		if not observations.has(key):
+			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning)
+			knowledge.add_watched(calendar.day, where, str(observations[key]), [adventurer.id])
+		seen.append({"id": adventurer.id, "name": adventurer.name, "doing": Rooms.doing(adventurer, where, rng_seed, calendar.day),
+			"words": str(observations[key])})
+	return _done({"room": where, "seen": seen})
+
+
+## What the clerk has seen of someone on looking in, newest first:
+## [{"day", "room", "words"}].
+func _seen_of(adventurer_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in range(knowledge.entries.size() - 1, -1, -1):
+		var entry: Dictionary = knowledge.entries[i]
+		if str(entry["how"]) == "watched" and (entry["about"] as Array).has(adventurer_id):
+			out.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+	return out
+
+
+## Sends someone to a room (WAT-2, WAT-3, WAT-5). Stamped. In R3 the only
+## purpose is "day": spend today in the yard or the Magic Room (R3-6); arg is
+## for later purposes. They may refuse, by trust, discipline and their regard
+## for the room's staff; a refusal costs the slot and nothing else, and is
+## filed with their reason in their own voice. Someone sent is busy for the
+## day, as a booked candidate is.
+func send_to_room(adventurer_id: String, room: String, purpose: String, arg: String) -> Dictionary:
+	_record("send_to_room", [adventurer_id, room, purpose, arg])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var where := Rooms.canonical(room)
+	if purpose != "day":
+		return _refuse("Nobody can be sent for that yet.")
+	if not ["yard", "magic"].has(where):
+		return _refuse("Send someone to the yard or the Magic Room for the day.")
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_offered():
+		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
+	if room_of(adventurer) == where:
+		return _refuse("%s is there already." % adventurer.name)
+	if not _stamp("send_to_room"):
+		return _refuse(NO_SLOTS)
+	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning)
+	if not answer["follows"]:
+		var reason := _refusal_reason(adventurer, where)
+		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
+			{"room": where, "purpose": purpose, "reason": reason, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
+		var refused := _refused_room(adventurer, "spend the day in %s" % Rooms.NAMES[where])
+		refused["reason"] = reason
+		return refused
+	adventurer.room_today = where
+	adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + 1)
+	_write_event("sent_to_room", 1, {adventurer.id: "sent", EventLog.CLERK: "sent_them"},
+		{"room": where, "purpose": purpose, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
+	_log("Sent %s to %s for the day." % [adventurer.name, Rooms.NAMES[where]])
+	return _done({"room": where})
+
+
+## Why someone would not go where they were sent: what weighed most against
+## it, of their trust in the clerk, their discipline, and their regard for
+## the room's staff.
+func _refusal_reason(adventurer: Adventurer, room: String) -> String:
+	var against := {"trust": adventurer.trust - 50, "discipline": adventurer.temperament("discipline", tuning) - 50,
+		"regard": adventurer.regard_for(str(Requests.KEEPERS.get(room, ""))) - 50}
+	var worst := "trust"
+	for key: String in ["discipline", "regard"]:
+		if int(against[key]) < int(against[worst]):
+			worst = key
+	return worst
+
+
+## How someone takes being sent to the infirmary without asking (WAT-6,
+## SOC-4): 1 as care (the disciplined), -1 as distrust (the ambitious and
+## wayward), 0 for anyone else.
+func _unasked_factor(adventurer: Adventurer) -> int:
+	var discipline := adventurer.temperament("discipline", tuning)
+	if discipline >= tuning.get_int("watch.care_discipline_at"):
+		return 1
+	if adventurer.temperament("ambition", tuning) >= tuning.get_int("watch.distrust_ambition_at") \
+			and discipline < tuning.get_int("watch.distrust_discipline_below"):
+		return -1
+	return 0
+
+
+## A room's bookings for the day, and the other desks' share (ECO-1, R3-5),
+## drawn on the day's own generator.
+func _open_bookings() -> void:
+	bookings_used.clear()
+	desk_bookings.clear()
+	var range_of: Array = tuning.value("desks.bookings_per_day")
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|desk_bookings:%d" % [rng_seed, calendar.day]).hash()
+	for room: String in ["testing", "yard", "magic"]:
+		desk_bookings[room] = picker.randi_range(int(range_of[0]), int(range_of[1]))
+
+
+## Bookings left today in a room (the Cellar's are the Testing Room's).
+func bookings_left(room: String) -> int:
+	var where := _booking_room(room)
+	if not ["testing", "yard", "magic"].has(where):
+		return 99
+	var per_day := tuning.get_int("rooms.%s.bookings_per_day" % where) + _fixture_bookings(where)
+	return maxi(0, per_day - int(desk_bookings.get(where, 0)) - int(bookings_used.get(where, 0)))
+
+
+func _take_booking(room: String) -> void:
+	var where := _booking_room(room)
+	bookings_used[where] = int(bookings_used.get(where, 0)) + 1
+
+
+func _booking_room(room: String) -> String:
+	var where := Rooms.canonical(room)
+	return "testing" if where == "cellar" else where
+
+
+## Buys a fixture for a room (RM-7). Stamped, paid from the desk budget.
+## One whose effect belongs to a later phase does nothing until then.
+func buy_fixture(fixture_id: String) -> Dictionary:
+	_record("buy_fixture", [fixture_id])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var fixture: Dictionary = data.fixtures.get(fixture_id, {})
+	if fixture.is_empty():
+		return _refuse("There is no such fixture.")
+	if fixtures_bought.has(fixture_id):
+		return _refuse("The guild has %s already." % str(fixture["name"]).to_lower())
+	var cost := int(fixture["cost"])
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover %s." % str(fixture["name"]).to_lower())
+	if not _stamp("buy_fixture"):
+		return _refuse(NO_SLOTS)
+	money.spend(cost)
+	_current_week().spending += cost
+	fixtures_bought.append(fixture_id)
+	_log("Bought %s for %s, for %d copper." % [str(fixture["name"]).to_lower(), Rooms.NAMES.get(str(fixture["room"]), fixture["room"]), cost])
+	return _done({"fixture": fixture_id})
+
+
+## Every fixture, for the rooms' empty spots: {id, name, room, cost, does,
+## bought, works, phase}. "works" is false for one whose phase has not come.
+func fixtures_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fixture_id: String in data.fixture_order:
+		var fixture: Dictionary = data.fixtures[fixture_id]
+		var effect: Dictionary = fixture["effect"]
+		out.append({"id": fixture_id, "name": str(fixture["name"]), "room": str(fixture["room"]), "cost": int(fixture["cost"]),
+			"does": str(fixture["does"]), "bought": fixtures_bought.has(fixture_id),
+			"works": FIXTURE_KINDS_NOW.has(str(effect.get("kind", ""))) or effect.has("bookings"),
+			"phase": str(fixture.get("phase", ""))})
+	return out
+
+
+## The beds in the Infirmary: infirmary.beds, and any added by fixtures.
+func _bed_count() -> int:
+	var count := tuning.get_int("infirmary.beds")
+	for fixture_id: String in fixtures_bought:
+		var effect: Dictionary = (data.fixtures.get(fixture_id, {}) as Dictionary).get("effect", {})
+		if str(effect.get("kind", "")) == "beds":
+			count += int(effect.get("beds", 0))
+	return count
+
+
+## Bookings a day added to a room by fixtures.
+func _fixture_bookings(room: String) -> int:
+	var extra := 0
+	for fixture_id: String in fixtures_bought:
+		var fixture: Dictionary = data.fixtures.get(fixture_id, {})
+		if str(fixture.get("room", "")) == room:
+			extra += int((fixture.get("effect", {}) as Dictionary).get("bookings", 0))
+	return extra
+
+
+## Where a thing lies, in words, for a refusal.
+func _room_words(room: String) -> String:
+	return str({"desk": "on the desk", "counter": "on the counter", "armoury": "in the Armoury", "cellar": "in the Cellar",
+		"magic_room": "in the Magic Room", "own_room": "in your room"}.get(room, "elsewhere"))
+
+
 # --- The hall ------------------------------------------------------------------
 
 
@@ -4586,7 +5165,7 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 	for member_id: String in party.member_ids:
 		everyone.append(find_adventurer(member_id))
 	var others: Array = []
-	for quest_id: String in board + intake:
+	for quest_id: String in board + desk_slips + intake:
 		others.append(quests[quest_id])
 	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
 		"budget": money.desk_budget,
@@ -4682,9 +5261,9 @@ func _request_context(asking: Adventurer, conversation: Conversation) -> Object:
 	if kind == "farewell":
 		var pending: Dictionary = farewell_reasons.get(asking.id, {})
 		var reason := str(pending.get("reason", "loyalty"))
-		var offer := Farewell.promise_kind(reason)
+		var promise := Farewell.promise_kind(reason)
 		return Farewell.new(data, asking, conversation, tuning, reason, str(pending.get("follows", "")),
-			promise_clerk_words(asking, offer, "") if not offer.is_empty() else "")
+			promise_clerk_words(asking, promise, "") if not promise.is_empty() else "")
 	var wanted: Quest = null
 	var quest_id := str(request_quests.get(asking.id, ""))
 	if board.has(quest_id):
@@ -4731,6 +5310,8 @@ func _react(adventurer: Adventurer, event: String, options: Dictionary = {}) -> 
 		"welcome_reason_at": tuning.get_int("bond.welcome_reason_at"),
 		"welcome_reason_morale": tuning.get_int("bond.welcome_reason_morale"),
 	}
+	if event == "sent_to_infirmary_unasked":
+		all["unasked_factor"] = _unasked_factor(adventurer)
 	all.merge(options, true)
 	Reactions.fire(adventurer, event, data.default_reactions, all)
 
@@ -5131,9 +5712,10 @@ func _new_uid() -> int:
 
 
 ## Puts a new item in the armoury. wear is "worn", "sound" or "fine": what
-## the piece is worth against a sound one when it is sold on.
-func _store(item_id: String, wear: String = "sound") -> void:
-	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear})
+## the piece is worth against a sound one when it is sold on. It lands on the
+## desk (CAR-5), unless it is starting stock.
+func _store(item_id: String, wear: String = "sound", room: String = "desk") -> void:
+	armoury.append({"uid": _new_uid(), "item": item_id, "lent": 0, "lost": false, "wear": wear, "room": room})
 
 
 ## What an armoury entry is worth against a sound one, in percent.
@@ -5570,6 +6152,7 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 		return _refuse(NO_SLOTS)
 	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning)["follows"]:
 		return _refused_room(adventurer, "be assessed")
+	_react(adventurer, "sent_to_infirmary_unasked")
 	money.spend(cost)
 	_current_week().spending += cost
 	var report := _assess(adventurer, nurse, look_for, true)
@@ -5603,7 +6186,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse("They have had that already.")
 	var bed_rule := str(how.get("bed", "none"))
 	var at_home := false
-	if bed_rule != "none" and not adventurer.in_bed and beds.size() >= tuning.get_int("infirmary.beds"):
+	if bed_rule != "none" and not adventurer.in_bed and beds.size() >= _bed_count():
 		if bed_rule == "needed":
 			return _refuse("No bed is free.")
 		at_home = true
@@ -5615,6 +6198,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse(NO_SLOTS)
 	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning)["follows"]:
 		return _refused_room(adventurer, "be treated")
+	_react(adventurer, "sent_to_infirmary_unasked")
 	if payer != "desk" and adventurer.coin < cost:
 		return _refused_room(adventurer, "pay for it", "cannot_pay")
 	_pay(payer, adventurer, cost)
@@ -5709,6 +6293,10 @@ func fit_limb(adventurer_id: String, item_uid: int) -> Dictionary:
 	var restores: Variant = item.get("restores")
 	if str(item.get("kind", "")) != "limb" or not restores is Dictionary:
 		return _refuse("That is not something to fit.")
+	# It must lie on Sister Thole's table to be fitted (CAR-10, L6-3).
+	if str(entry.get("room", "")) != "infirmary":
+		return _refuse("The %s is %s. Carry it to Sister Thole's table in the Infirmary first." % [
+			str(item["name"]).to_lower(), _room_words(str(entry.get("room", "")))])
 	for cond: Dictionary in adventurer.conditions:
 		if not cond["known"] or not str(cond["fitted"]).is_empty():
 			continue
@@ -6026,7 +6614,7 @@ func _walk_ins(nurse: Staff) -> void:
 			continue
 		_assess(adventurer, nurse, "")
 		_log("%s came into the infirmary on their own, and Sister Thole had a look at them." % adventurer.name)
-		if beds.size() < tuning.get_int("infirmary.beds") and (data.condition_def(str(worst["id"])).get("treatments", {}) as Dictionary).has("rest"):
+		if beds.size() < _bed_count() and (data.condition_def(str(worst["id"])).get("treatments", {}) as Dictionary).has("rest"):
 			var rest: Dictionary = data.condition_def(str(worst["id"]))["treatments"]["rest"]
 			(worst["treated"] as Array).append("rest")
 			worst["bonus_left"] = int(worst["bonus_left"]) + int(rest.get("days_saved", 0))
@@ -6184,6 +6772,8 @@ func order_exam(adventurer_id: String, rank_letter: String) -> Dictionary:
 	var cost := tuning.get_int("exams.cost.%s" % rank_letter)
 	if not money.can_afford(cost):
 		return _refuse("The desk budget cannot cover the %s exam." % rank_letter)
+	if bookings_left(str(data.exam_for_rank(rank_letter).get("room", ""))) <= 0:
+		return _refuse(BOOKED)
 	if not _stamp("order_exam"):
 		return _refuse(NO_SLOTS)
 	money.spend(cost)
@@ -6279,8 +6869,11 @@ func _book_exam(adventurer: Adventurer, rank_letter: String, ordered_by: String,
 		run.extra_played.append(0)
 	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
 	runs.append(run)
+	if run.venue == "guild":
+		_take_booking(str(def.get("room", "")))
 	if run.venue == "guild" and not applicants.has(adventurer.id):
 		adventurer.busy_until = calendar.day + 1 + int(def.get("days", 0))
+		adventurer.room_today = str(def.get("room", ""))
 	_log("Booked %s for %s, the %s exam, run by %s." % [adventurer.name, def["name"], rank_letter,
 		"you" if run.proctor == "clerk" else _signer_name(run.proctor)])
 	return run
@@ -6628,7 +7221,7 @@ func _exam_to_infirmary(adventurer: Adventurer) -> void:
 	if nurse == null:
 		return
 	_assess(adventurer, nurse, "")
-	if beds.size() >= tuning.get_int("infirmary.beds") or adventurer.in_bed:
+	if beds.size() >= _bed_count() or adventurer.in_bed:
 		return
 	for cond: Dictionary in adventurer.conditions:
 		if str(cond["source"]).begins_with("exam:") and Conditions.heals(cond) \
@@ -6764,6 +7357,7 @@ func run_view(run: TestRun) -> Dictionary:
 		"rank": data.rank_letter(run.rank),
 		"text": str(def.get("text", "")),
 		"venue": run.venue,
+		"room": str(def.get("room", "")),
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
 			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
 		"proctor": "You" if run.proctor == "clerk" else (_staff(run.proctor).name if _staff(run.proctor) != null else run.proctor),

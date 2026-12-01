@@ -25,7 +25,7 @@ func _last_text(view: Dictionary) -> String:
 func _quest_together(sim: Simulation, ids: Array, margin: int = 20) -> int:
 	H.post(sim, "q1", "D", ids.size())
 	H.force_margin(sim, "q1", ids, margin)
-	var party_id := int(sim.dispatch("q1", ids)["party_id"])
+	var party_id := int(H.send(sim, "q1", ids)["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
 	return party_id
@@ -56,7 +56,7 @@ func test_an_incident_left_out_of_the_report_never_becomes_a_topic_but_can_be_to
 	var sim := _sim([H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	sim.find_party(party_id).spared.append({"holder": "a1", "spared": "a2", "life": false})
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)

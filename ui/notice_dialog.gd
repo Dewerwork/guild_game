@@ -4,7 +4,7 @@ extends "res://ui/modal.gd"
 ## the guild, a death in town, and the visiting examiner's visit, seat list
 ## and reports. The main screen shows them one at a time.
 
-const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
+const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
 
 signal closed
 

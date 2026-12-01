@@ -1,23 +1,23 @@
-extends "res://ui/modal.gd"
-## Seeing a client at the front desk. The conversation runs down the left;
-## the posting form on the right fills itself in as they talk. The clerk's
-## own judgement, the rank and the party size, goes on the form directly, and
-## the client reacts to the rank. The fee is settled by talking. Post is
-## stamped and needs a rank, a party size and a fee shaken on.
+extends "res://ui/desk/desk_paper.gd"
+## Seeing a client at the counter (L2): the client stands at the talking spot
+## and talks in bubbles, the clerk asks on the notepad, and the posting form
+## lies on the desk and fills itself in as they talk. The clerk's own
+## judgement goes on the form directly: the rank, with a rank stamp pressed
+## anywhere on it, and the party size. The client reacts to the rank. The fee
+## is settled by talking. The guild seal posts it (L3): it needs a rank, a
+## party size and a fee shaken on.
 ##
 ## Reads only conversation_view() and view().
 
-signal choice_requested(key: String, choice_id: String)
 signal rating_requested(quest_id: String, rating: String)
 signal party_requested(quest_id: String, count: int)
 signal post_requested(quest_id: String)
 signal closed
 
-const ConversationView := preload("res://ui/conversation_view.gd")
 const Figures := preload("res://ui/art/figures.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 var quest_id: String = ""
-var conversation: ConversationView
 ## The posting form's paper, where the POSTED stamp lands.
 var form_panel: PanelContainer
 ## How long a newly filled line on the form glows. Tests may set 0.
@@ -35,10 +35,8 @@ var _stamping: bool = false
 
 
 func _init() -> void:
-	super(1180.0)
-	# The sheet fills its full height: the transcript takes whatever the
-	# choices leave.
-	panel.custom_minimum_size = Vector2(1180.0, 0.0)
+	super(860.0)
+	name = "PostingFormPaper"
 	# The client, as they stand at the counter: face, name, trade, and mood.
 	var header := UiKit.hbox(14)
 	head.add_child(header)
@@ -56,9 +54,10 @@ func _init() -> void:
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(who)
 	_name = UiKit.heading("")
-	_name.add_theme_font_size_override("font_size", 26)
+	_name.add_theme_font_size_override("font_size", 22)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_name)
-	_about = UiKit.label("", UiKit.INK_FAINT)
+	_about = UiKit.wrapped("", UiKit.INK_FAINT)
 	who.add_child(_about)
 	_mood = UiKit.label("", UiKit.INK_FAINT, UiKit.TITLE_SIZE)
 	_mood.name = "Mood"
@@ -67,23 +66,15 @@ func _init() -> void:
 	header.add_child(_mood)
 	head.add_child(heading_rule())
 
-	# The talk on the left; the form on the right, scrolling on its own.
-	var parts := add_columns([{"scroll": false, "ratio": 1.35}, {"scroll": true, "ratio": 1.0}])
-	conversation = ConversationView.new(150.0, 230.0)
-	conversation.name = "Conversation"
-	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	conversation.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.intake_key(quest_id), choice_id))
-	parts[0].add_child(conversation)
-
-	# The posting form: a printed form lying on the sheet, ruled in ink.
+	# The posting form: a printed form lying on the sheet, ruled in ink. It
+	# scrolls as the paper's middle.
 	form_panel = PanelContainer.new()
 	var form_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
 	form_box.set_corner_radius_all(2)
 	form_panel.add_theme_stylebox_override("panel", form_box)
 	form_panel.name = "PostingForm"
 	form_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parts[1].add_child(form_panel)
+	body.add_child(form_panel)
 	_form = UiKit.vbox(5)
 	form_panel.add_child(_form)
 
@@ -113,8 +104,6 @@ func show_view(talk: Dictionary, view: Dictionary) -> void:
 	var mood := str(talk.get("mood", ""))
 	_mood.text = mood
 	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood))
-	conversation.show_conversation(talk)
-	conversation.set_choices_enabled(not _stamping)
 	_show_form(form, talk, view)
 	_show_buttons(form, talk, view)
 	_last_form = form.duplicate(true)
@@ -127,13 +116,17 @@ func show_error(text: String) -> void:
 ## Holds every control still while the POSTED stamp shows.
 func set_stamping(on: bool) -> void:
 	_stamping = on
-	conversation.set_choices_enabled(not on)
+	var post := find_child("PostForm", true, false) as StampBox
+	if post != null and on:
+		post.set_ready(false, "Posted")
 	for node: Node in find_children("*", "BaseButton", true, false):
 		(node as BaseButton).disabled = on or (node as BaseButton).disabled
 
 
 ## Closes the dialog. Use close_dialog() to also tell the main screen.
 func close() -> void:
+	# The paper is built once and kept between clients, so it is only put away.
+	lift(false)
 	visible = false
 	quest_id = ""
 
@@ -189,19 +182,25 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	_line(fee, "fee", form)
 
 
-func _rank_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
-	var row := UiKit.hbox(4)
+## The rank: a box where a rank stamp goes, though a press anywhere on the
+## form counts. It shows the rank stamped, in red.
+func _rank_row(form: Dictionary, _view: Dictionary, can_edit: bool) -> Control:
+	var row := UiKit.hbox(8)
 	var label := UiKit.label("Rank", UiKit.INK)
 	label.custom_minimum_size = Vector2(56, 0)
 	row.add_child(label)
 	var locked: bool = form["rating_locked"]
-	for letter: String in view["ranks"]:
-		var button := _toggle(letter, "FormRank_%s" % letter, form["rating"] == letter)
-		button.disabled = not can_edit or locked
-		button.pressed.connect(func() -> void: rating_requested.emit(quest_id, letter))
-		row.add_child(button)
+	var rated := str(form["rating"])
+	var box := StampBox.new("FormRank", StampBox.rank_stamps(),
+		"Stamp the rank" if rated.is_empty() else "%s-rank  ·  stamp again to change it" % rated)
+	box.area = panel
+	box.custom_minimum_size = Vector2(170, 34)
 	if locked:
-		row.add_child(UiKit.label("settled with the fee", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		box.set_ready(false, "%s-rank, settled with the fee" % rated)
+	elif not can_edit:
+		box.set_ready(false, "%s-rank" % rated if not rated.is_empty() else "Not rated")
+	box.pressed_with.connect(func(stamp: String, _at: Vector2) -> void: rating_requested.emit(quest_id, stamp))
+	row.add_child(box)
 	if _changed(form, "rating"):
 		_flash(row)
 	return row
@@ -288,17 +287,24 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 	var hint := "Ready to post." if missing.is_empty() else "The form needs %s." % _list(missing)
 	if missing.is_empty() and int(view["slots_left"]) <= 0:
 		hint = "No time slots left today to post it."
-	_buttons.add_child(UiKit.label(hint, UiKit.INK_FAINT))
-	_buttons.add_child(UiKit.spacer())
+	# The hint wraps, so the form fits half the desk beside a file.
+	var said := UiKit.wrapped(hint, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	said.name = "FormHint"
+	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_buttons.add_child(said)
 	var away := UiKit.button("Step away", "StepAway")
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)
 	_buttons.add_child(away)
-	# Posting is stamped and uses a time slot, so it is in red ink.
-	var post := UiKit.stamp_button("Post", "PostForm")
-	post.custom_minimum_size = Vector2(110, 0)
-	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["campaign_over"] or _stamping
-	post.pressed.connect(func() -> void: post_requested.emit(quest_id))
+	# The guild seal posts it, pressed anywhere on the form; it uses a time slot.
+	var post := StampBox.new("PostForm", ["seal"], "Seal here to post")
+	post.area = panel
+	post.custom_minimum_size = Vector2(130, 40)
+	if view["campaign_over"]:
+		post.set_ready(false, "The campaign is over.")
+	elif not missing.is_empty() or _stamping:
+		post.set_ready(false, "Not ready to post")
+	post.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: post_requested.emit(quest_id))
 	_buttons.add_child(post)
 
 

@@ -29,7 +29,7 @@
       "rank": "E",
       "name": "The Cellar",
       "venue": "guild",
-      "room": "testing",
+      "room": "cellar",
       "days": 0,
       "moves": ["hold", "push", "call"],
       "text": "Down into the guild's old cellar: find the way, mind the wire, keep your nerve, and deal with what lives there.",

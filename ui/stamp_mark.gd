@@ -41,6 +41,17 @@ static func size_for(word: String, target: Rect2) -> int:
 	return clampi(int(minf(by_height, by_width)), 20, 42)
 
 
+## Puts the mark centred on a point at once, as it was pressed before: for
+## marks drawn again on a lasting paper.
+func place(center: Vector2, tilt: float = -11.0) -> void:
+	var box_size := _box.get_combined_minimum_size()
+	_box.size = box_size
+	size = box_size
+	position = center - box_size / 2.0
+	pivot_offset = box_size / 2.0
+	rotation_degrees = tilt
+
+
 ## Lands the stamp centred on a point in the parent's coordinates.
 ## Call once the mark is in the tree, so its size can be measured.
 func land(center: Vector2) -> void:

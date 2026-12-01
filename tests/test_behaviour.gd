@@ -59,7 +59,7 @@ func test_a_ninth_stamped_action_in_one_day_is_refused() -> void:
 	var ninth := H.post(sim, "q8", "D")
 	assert_false(ninth["ok"], "ninth stamp")
 	assert_eq(ninth["error"], Simulation.NO_SLOTS)
-	assert_false(sim.dispatch("q0", ["a1"])["ok"], "a dispatch is refused too")
+	assert_false(H.send(sim, "q0", ["a1"])["ok"], "a dispatch is refused too")
 	assert_true(sim.reject_quest("q9")["ok"], "rejecting is free and still allowed")
 	assert_true(sim.end_day()["ok"], "End Day is still allowed")
 	assert_eq(sim.calendar.slots_left, 8)

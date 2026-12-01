@@ -80,7 +80,7 @@ func test_a_quest_can_come_in_again_the_next_month_under_a_new_id() -> void:
 
 func test_a_quest_still_in_play_is_not_dealt_again() -> void:
 	var sim := _campaign(2, [H.quest("q1", {"deadline_days": null})], [], {"intake.min_slips_per_day": 1, "intake.max_slips_per_day": 1})
-	H.post(sim, "q1", "D")
+	H.post_and_pin(sim, "q1", "D")
 	H.end_days(sim, 28)
 	assert_eq(sim.calendar.month(), 2)
 	assert_false(sim.quests.has("q1-m2"), "still on the board, so it does not come in twice")
@@ -100,7 +100,7 @@ func test_each_month_rates_only_the_quests_debriefed_in_it() -> void:
 	var sim := _campaign(2, [H.quest("q1"), H.quest("q2")], [H.adventurer("a1", "Cleric", "D")])
 	H.post(sim, "q1", "D")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, 4)
 	sim.debrief(party_id)
 	assert_eq(sim.month_summary(1)["rating_accuracy"]["rated"], 1)

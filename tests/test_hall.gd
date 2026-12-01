@@ -20,6 +20,7 @@ func before_each() -> void:
 	main.start_seed = 11
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 
@@ -27,9 +28,14 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_everyone_in_town_is_in_the_hall_and_opens_their_file() -> void:
-	var hall: Array = main.sim.view()["hall"]
+func test_everyone_spending_the_day_in_the_hall_is_there_and_opens_their_file() -> void:
+	var everyone: Array = main.sim.view()["hall"]
+	# The others are in the yard, the Magic Room or a bed today (R3).
+	var hall := everyone.filter(func(row: Dictionary) -> bool: return str(row["room"]) == "hall")
 	assert_gt(hall.size(), 0)
+	for adventurer: Dictionary in everyone:
+		if str(adventurer["room"]) != "hall":
+			assert_null(main.hall.person_for(str(adventurer["id"])), "%s is in %s, not the hall" % [adventurer["name"], adventurer["room"]])
 	for adventurer: Dictionary in hall:
 		var person := main.hall.person_for(str(adventurer["id"])) as Person
 		assert_not_null(person, "%s is in the hall" % adventurer["name"])
@@ -50,7 +56,8 @@ func test_everyone_in_town_is_in_the_hall_and_opens_their_file() -> void:
 func test_people_keep_their_places_from_one_refresh_to_the_next() -> void:
 	var before := {}
 	for adventurer: Dictionary in main.sim.view()["hall"]:
-		before[adventurer["id"]] = (main.hall.person_for(str(adventurer["id"])) as Person).goal
+		if main.hall.person_for(str(adventurer["id"])) != null:
+			before[adventurer["id"]] = (main.hall.person_for(str(adventurer["id"])) as Person).goal
 	main.refresh()
 	main.refresh()
 	for id: Variant in before:
@@ -81,8 +88,15 @@ func test_a_returned_party_waits_at_the_counter_with_a_debrief_bubble() -> void:
 	assert_eq((main.hall.person_for("a3") as Person).goal_scale, Person.FAR, "who stayed is out in the hall")
 
 	debrief.pressed.emit()
+	assert_true(main.debrief_dialog.is_blank(), "Debrief lays the blank sheet on the desk")
+	main.press_stamp("seal", main.debrief_dialog.find_child("OpenDebrief", true, false))
 	assert_null(main.hall.waiting_card_for(party_id), "the bubble goes once debriefed")
-	assert_eq((main.hall.person_for("a1") as Person).goal_scale, Person.FAR, "and the party goes back into the hall")
+	var a1 := main.hall.person_for("a1") as Person
+	var a2 := main.hall.person_for("a2") as Person
+	assert_eq(a1.goal_scale, Person.NEAR, "the party step up to the talking spot")
+	assert_lt(absf((a1.goal.x + a2.goal.x) / 2.0 - main.hall.TALK_X), 1.0, "side by side about it")
+	(main.debrief_dialog.find_child("CloseDebrief", true, false) as BaseButton).pressed.emit()
+	assert_eq(a1.goal_scale, Person.FAR, "and once it is filed, the party goes back into the hall")
 
 
 func test_people_sent_out_walk_out_and_free_their_name() -> void:

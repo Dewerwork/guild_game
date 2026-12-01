@@ -179,7 +179,7 @@ func _mentor_sim(mentoring: bool) -> Simulation:
 		assert_eq(sim.relations.kind_of("elder", "pupil"), "mentor")
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["elder", "pupil"], 20)
-	var party_id := int(sim.dispatch("q1", ["elder", "pupil"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["elder", "pupil"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
 	return sim
@@ -194,7 +194,7 @@ func test_rivals_push_each_other_on_the_road() -> void:
 	H.post(sim, "q1", "D", 2)
 	var with_rivals := int(sim.debug_fit_preview("q1", ["a", "b"])["fit"])
 	H.force_margin(sim, "q1", ["a", "b"], -10)
-	var party := sim.find_party(int(sim.dispatch("q1", ["a", "b"])["party_id"]))
+	var party := sim.find_party(int(H.send(sim, "q1", ["a", "b"])["party_id"]))
 	assert_eq(party.tier["id"], "costly_success", "a retreat they would not take")
 	assert_ne(party.pressed_on_by, "")
 	# The same two, no longer rivals: the fit loses rivals.fit.

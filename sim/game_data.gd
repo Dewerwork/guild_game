@@ -107,6 +107,11 @@ var exams: Array[Dictionary] = []
 ## The other desks in the front office, from desks.json: their clerks, and
 ## the names their nominees are drawn from.
 var desks: Dictionary = {}
+## The fixtures a room can be fitted with (RM-7), by id, from fixtures.json:
+## {id, name, room, cost, does, effect, phase}.
+var fixtures: Dictionary = {}
+## Fixture ids in file order.
+var fixture_order: Array[String] = []
 
 var _quests_by_id: Dictionary = {}
 
@@ -233,6 +238,11 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var desks_doc: Variant = extras.get("desks", read_json(DATA_DIR.path_join("desks.json")))
 	if desks_doc is Dictionary:
 		data.desks = desks_doc
+	var fixtures_doc: Variant = extras.get("fixtures", read_json(DATA_DIR.path_join("fixtures.json")))
+	if fixtures_doc is Dictionary:
+		for def: Variant in (fixtures_doc as Dictionary).get("fixtures", []):
+			data.fixtures[str((def as Dictionary).get("id", ""))] = def
+			data.fixture_order.append(str((def as Dictionary).get("id", "")))
 	return data
 
 
@@ -700,7 +710,7 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "grown", "refuses_room",
+	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "will_go", "grown", "refuses_room",
 			"cannot_pay", "barred", "last_words"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)
@@ -709,6 +719,13 @@ func validate() -> Array[String]:
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
 		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
+	for fixture_id: String in fixture_order:
+		var fixture: Dictionary = fixtures[fixture_id]
+		for key: String in ["name", "room", "cost", "does", "effect"]:
+			if not fixture.has(key):
+				problems.append("Fixture %s has no %s." % [fixture_id, key])
+		if not ["testing", "yard", "magic", "infirmary", "cellar"].has(str(fixture.get("room", ""))):
+			problems.append("Fixture %s is for a room the guild does not have: %s." % [fixture_id, fixture.get("room", "")])
 	problems.append_array(_validate_talk())
 	problems.append_array(Relations.validate_rules(relations_rules))
 	problems.append_array(HallLife.validate(interactions))

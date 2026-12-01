@@ -4,8 +4,8 @@ extends Control
 ## closes them. They open to the person's right, or to their left near the
 ## right edge, and always wholly inside the picture.
 ##
-## A tag that stamps is in red ink, greyed with its reason when no slot is
-## left. Every tag is greyed once the campaign is over. Each keeps the node
+## Every tag is free and in black ink: what is stamped is done with the
+## guild seal on its paper (L3). Every tag is greyed once the campaign is over. Each keeps the node
 ## name of the front-desk card button it replaces (D14).
 ##
 ## What is offered comes from options_for(), from the public view only.
@@ -39,12 +39,29 @@ func _init() -> void:
 
 ## The options for a clicked person, from the public view only. kind is
 ## "adventurer" (in the hall, or at the counter asking for work or a word),
-## "party" (a returned party's bubble), "client", "applicant" or "trader".
+## "party" (a returned party's bubble), "client", "applicant" or "trader";
+## or a slip: "desk_slip" (in the slip tray), "board_slip" (pinned) or
+## "lapsed_slip" (grey on the board). A view carrying "calling" ({"quest",
+## "called"}, from the screen: a dispatch form is out) adds Call over or Send
+## back on adventurers.
 ## Each is {"id", "label", "stamps", "enabled", "why", "node"}.
 static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match person_kind:
 		"adventurer":
+			# With a dispatch form out on the desk, anyone can be called over to
+			# the counter for the job, and sent back again (DSP-5).
+			var calling: Dictionary = view.get("calling", {})
+			if not calling.is_empty():
+				var called: Array = calling["called"]
+				if called.has(id):
+					out.append(_option("send_back", "Send back", "SendBack_%s" % id))
+				else:
+					var over := _option("call_over", "Call over", "CallOver_%s" % id)
+					if called.size() >= int(view["party_max"]):
+						over["enabled"] = false
+						over["why"] = "The counter takes %d at most." % int(view["party_max"])
+					out.append(over)
 			var asking := _asking(id, view)
 			if asking.is_empty():
 				out.append(_option("talk", "Talk", "Talk_%s" % id))
@@ -54,8 +71,35 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 				out.append(_option("answer", "Hear them out" if str(asking.get("kind", "work")) == "farewell" else "Answer",
 					"AnswerRequest_%s" % id))
 			out.append(_option("file", "File", "OpenFile_%s" % id))
+			# Sending someone to a room for the day, on a chit (R3); and, in a
+			# room, calling them up to the counter (CTR-11).
+			var row := _hall_row(id, view)
+			if bool(row.get("available", false)):
+				out.append(_option("send_to", "Send to...", "SendTo_%s" % id))
+			if _in_a_room(view):
+				out.append(_option("come_to_desk", "Come to the desk", "ComeToDesk_%s" % id))
+		"bed":
+			# At a bedside in the Infirmary (ROM-5).
+			var row := _infirmary_row(id, view)
+			out.append(_option("bed_assess", "Assess", "BedAssess_%s" % id))
+			out.append(_option("bed_treat", "Treat", "BedTreat_%s" % id))
+			if bool(row.get("held", false)) and not bool(row.get("signed_fit", false)):
+				out.append(_option("bed_sign_fit", "Sign fit", "BedSignFit_%s" % id))
+			out.append(_option("send_home", "Send home", "BedSendHome_%s" % id))
+			if not limb_for(row, view).is_empty():
+				out.append(_option("fit_limb", "Fit limb", "BedFitLimb_%s" % id))
+			out.append(_option("sit_with", "Sit with", "BedSitWith_%s" % id))
+		"staff":
+			match id:
+				"margery_thole":
+					out.append(_option("order_book", "Her order book", "OrderBook"))
+				"thava_sorn":
+					for result: Dictionary in (view.get("examiner", {}) as Dictionary).get("results", []):
+						if not bool(result.get("argued", false)):
+							out.append(_option("argue", "Argue the result for %s" % result["name"], "Argue_%d" % int(result["run_id"])))
+							break
 		"party":
-			out.append(_option("debrief", "Debrief", "Debrief_%s" % id, true))
+			out.append(_option("debrief", "Debrief", "Debrief_%s" % id))
 		"client":
 			var seen := _seen(view["desk"], id)
 			out.append(_option("see_client", "Carry on" if seen else "See client", "SeeClient_%s" % id))
@@ -67,6 +111,17 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 		"trader":
 			out.append(_option("trade", "Trade", "Trade_%s" % id))
 			out.append(_option("send_away", "Send away", "SendAway_%s" % id))
+		"desk_slip":
+			# A posted slip in the slip tray (L4).
+			out.append(_option("pick_up", "Take in hand", "PickUp_%s" % id))
+			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"board_slip":
+			# A slip pinned on the board (BRD-10).
+			out.append(_option("take_down", "Take down", "TakeDown_%s" % id))
+			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"lapsed_slip":
+			# A lapsed slip, grey on the board (BRD-11).
+			out.append(_option("bin", "Into the basket", "Bin_%s" % id))
 	var over: bool = view["campaign_over"]
 	var slots := int(view["slots_left"])
 	for option: Dictionary in out:
@@ -77,6 +132,40 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 			option["enabled"] = false
 			option["why"] = "No time slots are left today."
 	return out
+
+
+## Someone's row in the hall view, or {}.
+static func _hall_row(id: String, view: Dictionary) -> Dictionary:
+	for row: Dictionary in view.get("hall", []):
+		if str(row["id"]) == id:
+			return row
+	return {}
+
+
+## Someone's row in the infirmary view (in a bed, kept back, or on file), or {}.
+static func _infirmary_row(id: String, view: Dictionary) -> Dictionary:
+	var room: Dictionary = view.get("infirmary", {})
+	for group: String in ["beds", "held", "on_file"]:
+		for row: Dictionary in room.get(group, []):
+			if str(row["id"]) == id:
+				return row
+	return {}
+
+
+## A limb in store that would help one of their known conditions, or {}.
+static func limb_for(row: Dictionary, view: Dictionary) -> Dictionary:
+	for cond: Dictionary in row.get("conditions", []):
+		if not str(cond.get("fitted", "")).is_empty():
+			continue
+		for entry: Dictionary in view.get("armoury", []):
+			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])):
+				return entry
+	return {}
+
+
+## Whether the clerk is in a room with staff, not at the desk.
+static func _in_a_room(view: Dictionary) -> bool:
+	return str(view.get("where", "desk")) in ["infirmary", "testing_room", "training_yard", "magic_room", "cellar"]
 
 
 static func _option(id: String, label: String, node: String, stamps: bool = false) -> Dictionary:
@@ -143,11 +232,12 @@ func pick(index: int) -> void:
 	chosen.emit(option_id, picked_kind, picked_id)
 
 
-## A paper tag: its number and words, red where it stamps.
+## A paper tag: its number and words.
 func _tag(index: int, option: Dictionary) -> Button:
 	var label := "%d. %s" % [index + 1, option["label"]]
-	var tag := UiKit.stamp_button(label, str(option["node"])) if option["stamps"] else UiKit.button(label, str(option["node"]))
-	var ink := UiKit.STAMP_RED if option["stamps"] else UiKit.INK
+	# Every tag is free and in black ink: stamping is done with the seal (L3).
+	var tag := UiKit.button(label, str(option["node"]))
+	var ink := UiKit.INK
 	var paper := UiKit.paper_style(0, Color(0.976, 0.949, 0.886))
 	paper.border_color = Color(ink, 0.75)
 	paper.set_border_width_all(1)

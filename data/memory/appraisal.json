@@ -565,6 +565,18 @@
         "valence": -35,
         "strength": 50
       }
+    },
+    "sent_to_room": {
+      "sent": {
+        "valence": 0,
+        "strength": 15
+      }
+    },
+    "refused_room": {
+      "refused": {
+        "valence": -5,
+        "strength": 20
+      }
     }
   },
   "temperament": [

@@ -1,0 +1,219 @@
+extends "res://ui/views/view.gd"
+## The hallway of doors (L6; HAL-1 to HAL-8, SCR-4): turned to from the desk
+## with the left or right arrow, and left again with Esc or the down arrow.
+## Each door has a sign over it and its name on hover. Clicking an open door
+## walks to it and opens it; a shut one says why (L6-2):
+##
+## - the Armoury and the Cellar are open;
+## - the Testing Room, the Training Yard, the Magic Room and the Infirmary are
+##   shut, "Not open yet", until the rooms phases build them;
+## - the guild master's office is shut, "Not to be disturbed" (GMO-2);
+## - the stairs to your room are shut until L7.
+##
+## A door's sign can show what anyone walking past would notice (HAL-7):
+## door_state() is the hook, drawn from the view functions only, and gives
+## nothing until the rooms phases fill it. People going to and from the rooms
+## are seen walking the hallway (HAL-8): walk_people().
+
+signal door_chosen(room: String)
+
+const HallwayArt := preload("res://ui/art/hallway_art.gd")
+const Person := preload("res://ui/hall_person.gd")
+const Figures := preload("res://ui/art/figures.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
+const Pixel := preload("res://ui/art/pixel.gd")
+
+## Every door, in key order (1 to 8).
+const ROOMS: Array[String] = ["armoury", "cellar", "testing_room", "training_yard", "magic_room", "infirmary",
+	"office", "stairs"]
+const NAMES := {
+	"armoury": "Armoury", "cellar": "Cellar", "testing_room": "Testing Room", "training_yard": "Training Yard",
+	"magic_room": "Magic Room", "infirmary": "Infirmary", "office": "Guild master's office",
+	"stairs": "Stairs to your room",
+}
+## Why a shut door is shut.
+const SHUT := {"office": "Not to be disturbed"}
+const NOT_OPEN := "Not open yet"
+## Signs lifted higher than their doors, so neighbours far down the hall do
+## not cover each other.
+const SIGN_LIFT := {"training_yard": -36.0, "stairs": -40.0}
+
+## The doors that open, this phase: the two stores (L6-2).
+var open_rooms: Array[String] = ["armoury", "cellar"]
+## Returns what a door's sign shows today: {"text"} or {}. See door_state().
+var state_of: Callable = door_state
+## Where the walk to a door swells from, on screen: the door last chosen.
+var focus: Vector2 = Vector2(640, 360)
+var skip_moves: bool = false
+
+var _doors: Dictionary = {}
+var _signs: Dictionary = {}
+var _note: Label
+var _walkers: Control
+
+
+func _init() -> void:
+	super()
+	name = "Hallway"
+	back_to = "desk"
+	back_move = "swing_left"
+	var backdrop := TextureRect.new()
+	backdrop.name = "Backdrop"
+	backdrop.texture = HallwayArt.hallway()
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backdrop)
+	_walkers = Control.new()
+	_walkers.name = "Walkers"
+	_walkers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_walkers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_walkers)
+	for i: int in range(ROOMS.size()):
+		var room := ROOMS[i]
+		var door := Button.new()
+		door.name = "Door_%s" % room
+		door.flat = true
+		door.focus_mode = Control.FOCUS_NONE
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			door.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var rect := HallwayArt.door_rect(i)
+		door.position = rect.position
+		door.size = rect.size
+		door.pressed.connect(_on_door.bind(room))
+		add_child(door)
+		_doors[room] = door
+		var sign := UiKit.label(NAMES[room], UiKit.TEXT if room != "infirmary" else UiKit.INK,
+			int(lerpf(9.0, 15.0, HallwayArt.nearness(i))))
+		sign.name = "Sign_%s" % room
+		sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var plank := StyleBoxFlat.new()
+		plank.bg_color = Color(HallwayArt.DOOR_PAINT[room], 0.92)
+		plank.border_color = Color("1e140e")
+		plank.set_border_width_all(1)
+		plank.set_content_margin_all(2)
+		plank.content_margin_left = 5
+		plank.content_margin_right = 5
+		sign.add_theme_stylebox_override("normal", plank)
+		add_child(sign)
+		_signs[room] = sign
+		_place_sign(i)
+	_note = UiKit.label("", UiKit.TEXT, 16)
+	_note.name = "DoorNote"
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.position = Vector2(440, 640)
+	_note.size = Vector2(400, 28)
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_note)
+	_update_tips({})
+
+
+## Each door's room in the simulation's rooms view.
+const SIM_ROOMS := {"infirmary": "infirmary", "testing_room": "testing", "training_yard": "yard", "magic_room": "magic",
+	"cellar": "cellar"}
+
+
+## What a door shows anyone walking past today (HAL-7): {"text", "sign"}, or
+## {} for nothing. Read from the simulation's rooms view only: an exam in
+## progress on the Testing Room or the Cellar, the lamp lit outside the
+## Infirmary while a bed is taken, sounds from the yard.
+static func door_state(room: String, view: Dictionary) -> Dictionary:
+	var rooms: Dictionary = view.get("rooms", {})
+	var row: Dictionary = rooms.get(str(SIM_ROOMS.get(room, "")), {})
+	return row.get("door", {})
+
+
+func show_view(view: Dictionary) -> void:
+	_update_tips(view)
+
+
+func is_open(room: String) -> bool:
+	return open_rooms.has(room)
+
+
+func door_for(room: String) -> Button:
+	return _doors.get(room)
+
+
+## The middle of a door on screen.
+func door_centre(room: String) -> Vector2:
+	var index := ROOMS.find(room)
+	return HallwayArt.door_rect(index).get_center() if index >= 0 else Vector2(640, 360)
+
+
+## Why a door is shut, or "" if it is open.
+func shut_reason(room: String) -> String:
+	if is_open(room):
+		return ""
+	return str(SHUT.get(room, NOT_OPEN))
+
+
+func _place_sign(index: int) -> void:
+	var sign: Label = _signs[ROOMS[index]]
+	sign.reset_size()
+	var at := HallwayArt.sign_point(index)
+	var side := int(HallwayArt.DOORS[index]["side"])
+	var x := at.x - sign.size.x / 2.0 if side == 0 else (at.x if side < 0 else at.x - sign.size.x)
+	sign.position = Vector2(clampf(x, 18.0, 1262.0 - sign.size.x), maxf(18.0, at.y + float(SIGN_LIFT.get(ROOMS[index], 0.0))))
+
+
+func _update_tips(view: Dictionary) -> void:
+	for room: String in ROOMS:
+		var lines: Array[String] = [str(NAMES[room])]
+		var shut := shut_reason(room)
+		if not shut.is_empty():
+			lines.append(shut)
+		var state: Dictionary = state_of.call(room, view) if state_of.is_valid() and not view.is_empty() else {}
+		if not str(state.get("text", "")).is_empty():
+			lines.append(str(state["text"]))
+		(_doors[room] as Button).tooltip_text = "\n".join(PackedStringArray(lines))
+
+
+func _on_door(room: String) -> void:
+	if not is_open(room):
+		_note.text = "%s: %s." % [NAMES[room], shut_reason(room).to_lower()]
+		return
+	_note.text = ""
+	focus = door_centre(room)
+	door_chosen.emit(room)
+
+
+## Shows people walking down the hallway to a room's door and, with `back`,
+## back out again (HAL-8): a dispatched party fetching its kit, and in the
+## rooms phases people going to and from the rooms each morning. Each person
+## is {"id", "class", "condition"}.
+func walk_people(people: Array, room: String, back: bool = true) -> void:
+	var index := ROOMS.find(room)
+	if index < 0 or skip_moves or not is_inside_tree():
+		return
+	var door: Dictionary = HallwayArt.DOORS[index]
+	var z: float = door["z"][0]
+	var target := Vector2(HallwayArt.wall_x(int(door["side"]), z) * 0.85 + HallwayArt.VX * 0.15,
+		HallwayArt.floor_y(z) - 4.0) * Pixel.SCALE
+	for k: int in range(people.size()):
+		var row: Dictionary = people[k]
+		var walker := Person.new()
+		walker.name = "Walker_%s" % str(row["id"])
+		walker.setup(str(row["id"]), str(row["class"]), Figures.look_for(str(row["id"])), "")
+		walker.condition = str(row.get("condition", "Healthy"))
+		walker.show_tag = false
+		walker.disabled = true
+		walker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		walker.place_at(Vector2(560.0 + k * 50.0, 716.0), Person.NEAR)
+		_walkers.add_child(walker)
+		var there := walker.walk_to(target, Person.NEAR / z, k * 0.25)
+		if back:
+			# Back out again once they are there, from the next frame, so the walk
+			# that got them there has finished.
+			there.tween_callback(func() -> void:
+				(func() -> void:
+					if is_instance_valid(walker):
+						walker.walk_to(Vector2(560.0 + k * 50.0, 716.0), Person.NEAR, 0.6).tween_callback(walker.queue_free)
+				).call_deferred())
+		else:
+			there.tween_callback(walker.fade_out)
+
+
+## Everyone walking the hallway now.
+func walkers() -> Array[Node]:
+	return _walkers.get_children()

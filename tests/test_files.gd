@@ -129,3 +129,55 @@ func test_the_file_lists_past_quests_in_words() -> void:
 	assert_eq(history[0]["quest"], "Rats Again")
 	assert_eq(history[0]["outcome"], "Costly success")
 	assert_eq(history[0]["condition"], "hurt")
+
+
+# --- The shelf (files_view) ----------------------------------------------------------
+
+
+func _section_of(sim: Simulation, id: String) -> String:
+	for row: Dictionary in sim.files_view():
+		if row["id"] == id:
+			return str(row["section"])
+	return ""
+
+
+func test_every_file_is_on_its_shelf_and_applicants_have_none() -> void:
+	var sim := _sim()
+	var rows := sim.files_view()
+	assert_false(rows.is_empty())
+	for row: Dictionary in rows:
+		assert_eq(row.keys().size(), 6, "only what the file shows: %s" % str(row.keys()))
+		for key: String in ["id", "name", "section", "class_on_file", "rank_on_file", "examined"]:
+			assert_true(row.has(key), key)
+	for applicant: Dictionary in sim.view()["applicants"]:
+		assert_eq(_section_of(sim, str(applicant["id"])), "", "%s has no file before signing" % applicant["id"])
+	var names: Array = rows.map(func(r: Dictionary) -> String: return str(r["name"]))
+	var sorted := names.duplicate()
+	sorted.sort()
+	assert_eq(names, sorted, "by name")
+
+
+func test_a_file_moves_shelves_as_they_go_away_come_back_and_die() -> void:
+	var sim := H.single_quest_sim({"distance_days": 1, "work_days": 1},
+		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
+	assert_eq(_section_of(sim, "a1"), "roster")
+	# A job far beyond them: they will not come back.
+	var party_id := H.post_and_dispatch(sim, ["a1"], -70)
+	assert_eq(_section_of(sim, "a1"), "away", "out on the job")
+	for i: int in range(80):
+		if str(sim.view()["tracking"][0]["status"]) == "Overdue":
+			break
+		sim.end_day()
+	assert_eq(_section_of(sim, "a1"), "away", "nothing hidden: overdue, whatever became of them")
+	assert_true(sim.mark_missing(party_id)["ok"])
+	assert_eq(_section_of(sim, "a1"), "away", "missing is still away")
+	assert_true(sim.mark_dead(party_id)["ok"])
+	assert_eq(_section_of(sim, "a1"), "closed", "marked dead, the file is closed")
+	assert_false(sim.adventurer_view(sim.find_adventurer("a1")).is_empty(), "and still opens")
+
+
+func test_someone_who_leaves_has_their_file_closed() -> void:
+	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
+	sim._leave_guild(sim.find_adventurer("a1"), "quit")
+	assert_eq(_section_of(sim, "a1"), "closed")
+	assert_eq(_section_of(sim, "a2"), "roster")

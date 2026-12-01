@@ -5,6 +5,8 @@ extends Control
 
 ## The view Esc steps back to, or "" for none (the desk).
 var back_to: String = ""
+## The move that steps back there.
+var back_move: String = "cut"
 
 
 func _init() -> void:

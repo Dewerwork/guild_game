@@ -13,9 +13,9 @@ func _refusing(sheet: Dictionary, quest_fields: Dictionary = {}) -> Simulation:
 
 func test_someone_in_low_spirits_refuses_any_job_for_free() -> void:
 	var sim := _refusing({"morale": 15, "voice": {"wont_go": ["Not today."]}})
-	H.post(sim, "q1", "D")
+	H.post_and_pin(sim, "q1", "D")
 	var slots := sim.calendar.slots_left
-	var result := sim.dispatch("q1", ["a1"])
+	var result := H.send(sim, "q1", ["a1"])
 	assert_false(result["ok"])
 	assert_eq(result["error"], "Adventurer a1 won't go: “Not today.”")
 	assert_eq(result["refused_by"], "a1")
@@ -26,25 +26,25 @@ func test_someone_in_low_spirits_refuses_any_job_for_free() -> void:
 func test_a_dread_is_refused_only_when_spirits_are_low_enough() -> void:
 	var low := _refusing({"morale": 40, "dreads": ["undead"]})
 	H.post(low, "q1", "D")
-	assert_false(low.dispatch("q1", ["a1"])["ok"])
+	assert_false(H.send(low, "q1", ["a1"])["ok"])
 	var steady := _refusing({"morale": 60, "dreads": ["undead"]})
 	H.post(steady, "q1", "D")
-	assert_true(steady.dispatch("q1", ["a1"])["ok"])
+	assert_true(H.send(steady, "q1", ["a1"])["ok"])
 
 
 func test_a_job_far_above_their_rank_is_refused_unless_they_are_brave() -> void:
 	var timid := _refusing({"temperament": {"courage": 30}}, {"claimed_rank": "B", "true_rank": "B"})
 	H.post(timid, "q1", "B")
-	assert_false(timid.dispatch("q1", ["a1"])["ok"], "B is two above D")
+	assert_false(H.send(timid, "q1", ["a1"])["ok"], "B is two above D")
 	var brave := _refusing({"temperament": {"courage": 80}}, {"claimed_rank": "B", "true_rank": "B"})
 	H.post(brave, "q1", "B")
-	assert_true(brave.dispatch("q1", ["a1"])["ok"])
+	assert_true(H.send(brave, "q1", ["a1"])["ok"])
 
 
 func test_someone_who_never_refuses_always_goes() -> void:
 	var sim := _refusing({"morale": 5, "never_refuses": true, "dreads": ["undead"]})
 	H.post(sim, "q1", "D")
-	assert_true(sim.dispatch("q1", ["a1"])["ok"])
+	assert_true(H.send(sim, "q1", ["a1"])["ok"])
 
 
 func test_tamsin_never_refuses() -> void:

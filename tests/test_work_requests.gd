@@ -12,8 +12,8 @@ func _sim(sheet: Dictionary = {}, asking: bool = true) -> Simulation:
 	], [H.adventurer("a1", "Druid", "D", sheet)],
 		{"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2, "work_requests.max_per_day": 1})
 	var sim := Simulation.new(data, 1)
-	H.post(sim, "q1", "D")
-	H.post(sim, "q2", "C")
+	H.post_and_pin(sim, "q1", "D")
+	H.post_and_pin(sim, "q2", "C")
 	if asking:
 		sim.tuning = sim.tuning.with_overrides({"work_requests.chance_percent": 100})
 		sim.data.tuning = sim.tuning
@@ -57,7 +57,7 @@ func test_saying_yes_hands_back_the_quest_for_the_dispatch_form() -> void:
 	assert_eq(result["dispatch_quest"], "q2")
 	assert_true(sim.view()["requests"].is_empty())
 	assert_eq(sim.find_adventurer("a1").morale, 54)
-	assert_true(sim.dispatch("q2", ["a1"])["ok"], "and they can be sent")
+	assert_true(H.send(sim, "q2", ["a1"])["ok"], "and they can be sent")
 
 
 func test_a_refusal_with_a_reason_and_without_one() -> void:
@@ -114,8 +114,8 @@ func _pair_sim(a1_fields: Dictionary, a2_fields: Dictionary = {}, overrides: Dic
 		H.quest("q2", {"visible_tags": ["beasts"], "claimed_rank": "C", "true_rank": "C"}),
 	], [H.adventurer("a1", "Druid", "D", a1), H.adventurer("a2", "Fighter", "D", a2)], quiet)
 	var sim := H.with_voice(Simulation.new(data, 1))
-	H.post(sim, "q1", "D")
-	H.post(sim, "q2", "C")
+	H.post_and_pin(sim, "q1", "D")
+	H.post_and_pin(sim, "q2", "C")
 	sim.tuning = sim.tuning.with_overrides(all)
 	sim.data.tuning = sim.tuning
 	return sim

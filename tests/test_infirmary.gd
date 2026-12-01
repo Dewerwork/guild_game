@@ -201,7 +201,7 @@ func test_she_keeps_them_off_a_quest_until_the_clerk_signs_them_fit() -> void:
 	C.give(sim, "a1", "cracked_ribs")
 	sim.assess("a1")
 	var slots := sim.calendar.slots_left
-	var refused := sim.dispatch("q1", ["a1"])
+	var refused := H.send(sim, "q1", ["a1"])
 	assert_false(refused["ok"])
 	assert_string_contains(refused["error"], "Sister Thole has not cleared")
 	assert_eq(sim.calendar.slots_left, slots)
@@ -210,7 +210,7 @@ func test_she_keeps_them_off_a_quest_until_the_clerk_signs_them_fit() -> void:
 	assert_string_contains(signed["line"], "your name on the paper")
 	assert_eq(sim.calendar.slots_left, slots - 1, "signing is stamped")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var sent := sim.dispatch("q1", ["a1"])
+	var sent := H.send(sim, "q1", ["a1"])
 	assert_true(sent["ok"])
 	assert_eq(sim.find_party(int(sent["party_id"])).overruled_ids, ["a1"] as Array[String])
 	assert_false(sim.find_adventurer("a1").signed_fit, "a signature ends when they leave town")
@@ -238,7 +238,7 @@ func test_an_overruled_quest_that_fails_costs_them_her_and_the_ribs() -> void:
 	var trust := nurse.trust
 	var spirits := nurse.morale
 	H.force_margin(sim, "q1", ["a1", "a2"], -10)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	assert_eq(sim.find_party(party_id).tier["id"], "retreat")
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var trust1 := sim.find_adventurer("a1").trust
@@ -259,7 +259,7 @@ func test_an_overruled_quest_that_goes_well_is_taken_as_trust_by_the_ambitious()
 	sim.sign_fit("a1")
 	var trust := _thole(sim).trust
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var bond := sim.find_adventurer("a1").trust
 	sim.debrief(party_id)
@@ -274,7 +274,7 @@ func test_someone_she_cleared_who_dies_on_the_next_quest_hurts_her() -> void:
 		sim.find_adventurer(id).cleared_by_staff = true
 	var spirits := _thole(sim).morale
 	H.force_margin(sim, "q1", ["a1", "a2"], -50)
-	var party := sim.find_party(int(sim.dispatch("q1", ["a1", "a2"])["party_id"]))
+	var party := sim.find_party(int(H.send(sim, "q1", ["a1", "a2"])["party_id"]))
 	assert_eq(party.tier["id"], "disaster")
 	var dead := party.member_ids.size() - party.survivor_ids().size()
 	assert_gt(dead, 0)
@@ -402,19 +402,25 @@ func test_a_fitted_limb_gives_back_half_of_what_a_loss_took() -> void:
 	var hand := C.give(sim, "a1", "lost_hand")
 	assert_eq(adventurer.attribute("dexterity", sim.tuning), dexterity - 3)
 	var uid := H.stock(sim, "iron_hook")
+	var away := sim.fit_limb("a1", uid)
+	assert_false(away["ok"], "not until it lies on Sister Thole's table (CAR-10)")
+	assert_string_contains(str(away["error"]), "on the desk")
+	assert_true(sim.move_item(uid, "infirmary")["ok"])
 	assert_true(sim.fit_limb("a1", uid)["ok"])
 	assert_eq(hand["fitted"], "iron_hook")
 	assert_eq(adventurer.attribute("dexterity", sim.tuning), dexterity - 2, "half of three, rounded")
 	assert_almost_eq(Conditions.fit_of(hand), -2.5, 0.001)
 	assert_eq(H.stored_uid(sim, "iron_hook"), -1, "the hook has left the armoury")
-	assert_false(sim.fit_limb("a1", H.stock(sim, "wooden_leg"))["ok"], "a leg does nothing for a hand")
+	var leg := H.stock(sim, "wooden_leg")
+	sim.move_item(leg, "infirmary")
+	assert_false(sim.fit_limb("a1", leg)["ok"], "a leg does nothing for a hand")
 
 
 func test_a_fitted_limb_cannot_be_sent_out_as_kit() -> void:
 	var sim := _sim()
 	H.post(sim, "q1", "D")
 	var uid := H.stock(sim, "wooden_leg")
-	var result := sim.dispatch("q1", ["a1"], [uid])
+	var result := H.send(sim, "q1", ["a1"], [uid])
 	assert_false(result["ok"])
 
 
@@ -479,7 +485,7 @@ func test_hal_says_it_was_a_scratch() -> void:
 	H.post(sim, "q1", "D")
 	H.post(sim, "q2", "D", 2)
 	H.force_margin(sim, "q1", ["hal_dray"], 5)
-	var first := int(sim.dispatch("q1", ["hal_dray"])["party_id"])
+	var first := int(H.send(sim, "q1", ["hal_dray"])["party_id"])
 	H.end_days_until(sim, sim.find_party(first).return_day)
 	var report: Dictionary = sim.debrief(first)["report"]
 	var hurt: Dictionary = sim.find_adventurer("hal_dray").conditions[0]
@@ -494,7 +500,7 @@ func test_hal_says_it_was_a_scratch() -> void:
 	var trust := nurse.trust
 	assert_true(sim.sign_fit("hal_dray")["ok"])
 	H.force_margin(sim, "q2", ["hal_dray", "a2"], -10)
-	var second := int(sim.dispatch("q2", ["hal_dray", "a2"])["party_id"])
+	var second := int(H.send(sim, "q2", ["hal_dray", "a2"])["party_id"])
 	H.end_days_until(sim, sim.find_party(second).return_day)
 	var hal_morale := sim.find_adventurer("hal_dray").morale
 	var was := str(hurt["id"])

@@ -277,13 +277,6 @@ static func button(text: String, node_name: String = "") -> Button:
 	return out
 
 
-## A button for an action that is stamped and uses a time slot.
-static func stamp_button(text: String, node_name: String = "") -> Button:
-	var out := button(text, node_name)
-	out.theme_type_variation = "StampButton"
-	return out
-
-
 static func vbox(separation: int = 6) -> VBoxContainer:
 	var out := VBoxContainer.new()
 	out.add_theme_constant_override("separation", separation)
@@ -371,7 +364,6 @@ static func mood_color(mood: String, on_paper: bool = true) -> Color:
 	return INK_FAINT if on_paper else TEXT_FAINT
 
 
-
 ## How warmly a tradesperson greets you: dark ink when warm, faint when
 ## friendly, amber when cool, red when wary.
 static func attitude_color(attitude: String) -> Color:
@@ -399,6 +391,12 @@ static func tick(text: String, node_name: String, tooltip: String = "") -> Check
 
 
 ## A small caption in bold faint ink, over a list on a form.
+## Where a thing lies, in words, for the stock ledger and hover lines (SIM-9).
+static func room_name(room: String) -> String:
+	return str({"desk": "On the desk", "counter": "On the counter", "armoury": "Armoury", "cellar": "Cellar",
+		"magic_room": "Magic Room", "infirmary": "Infirmary", "own_room": "Your room"}.get(room, room.capitalize()))
+
+
 static func caption(text: String) -> Label:
 	var out := label(text, INK_FAINT, SMALL_SIZE)
 	out.add_theme_font_override("font", bold_font())

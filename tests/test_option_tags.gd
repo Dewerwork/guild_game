@@ -1,7 +1,7 @@
 extends GutTest
 ## Option tags (MNU-1, MNU-2, MNU-4): what each person is offered, from the
-## public view only; number keys; tags always inside the picture; stamping
-## tags greyed with no slot left; every tag greyed once the campaign is over;
+## public view only; number keys; tags always inside the picture; no tag
+## stamps (L3); every tag greyed once the campaign is over;
 ## and everyone waiting at a crowded counter can be reached (D18).
 
 const MainScene := preload("res://ui/main.tscn")
@@ -19,6 +19,7 @@ func before_each() -> void:
 	main.start_data = H.content_data()
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	add_child_autofree(main)
 
 
@@ -43,16 +44,16 @@ func _view() -> Dictionary:
 func test_each_person_is_offered_what_their_card_offered() -> void:
 	var view := _view()
 	assert_eq(_ids(OptionTags.options_for("adventurer", "a09", view)), ["Talk_a09", "OpenFile_a09"], "in the hall")
-	assert_eq(_ids(OptionTags.options_for("adventurer", "a01", view)), ["AnswerRequest_a01", "OpenFile_a01"], "asking for work")
-	assert_eq(_ids(OptionTags.options_for("adventurer", "a02", view)), ["AnswerRequest_a02", "OpenFile_a02"], "asking to go with someone")
-	assert_eq(_ids(OptionTags.options_for("adventurer", "a03", view)), ["AnswerRequest_a03", "OpenFile_a03"], "asking not to")
+	assert_eq(_ids(OptionTags.options_for("adventurer", "a01", view)), ["AnswerRequest_a01", "OpenFile_a01", "SendTo_a01"], "asking for work")
+	assert_eq(_ids(OptionTags.options_for("adventurer", "a02", view)), ["AnswerRequest_a02", "OpenFile_a02", "SendTo_a02"], "asking to go with someone")
+	assert_eq(_ids(OptionTags.options_for("adventurer", "a03", view)), ["AnswerRequest_a03", "OpenFile_a03", "SendTo_a03"], "asking not to")
 	var farewell := OptionTags.options_for("adventurer", "a04", view)
-	assert_eq(_ids(farewell), ["AnswerRequest_a04", "OpenFile_a04"])
+	assert_eq(_ids(farewell), ["AnswerRequest_a04", "OpenFile_a04", "SendTo_a04"])
 	assert_eq(str(farewell[0]["label"]), "Hear them out", "a farewell is heard out")
-	assert_eq(_ids(OptionTags.options_for("adventurer", "a05", view)), ["HearStory_a05", "OpenFile_a05"], "a word")
+	assert_eq(_ids(OptionTags.options_for("adventurer", "a05", view)), ["HearStory_a05", "OpenFile_a05", "SendTo_a05"], "a word, and anyone free can be sent to a room (R3)")
 	var party := OptionTags.options_for("party", "7", view)
 	assert_eq(_ids(party), ["Debrief_7"], "a returned party's bubble has the one Debrief tag (D5)")
-	assert_true(party[0]["stamps"], "in red")
+	assert_false(party[0]["stamps"], "in black: it lays the blank sheet out, and the seal opens it (L3)")
 	var client := OptionTags.options_for("client", "q900", view)
 	assert_eq(_ids(client), ["SeeClient_q900", "Reject_q900"])
 	assert_eq(str(client[0]["label"]), "See client")
@@ -65,14 +66,13 @@ func test_each_person_is_offered_what_their_card_offered() -> void:
 		assert_false(option["stamps"], "%s is free, in black" % option["node"])
 
 
-func test_a_stamping_tag_is_greyed_with_no_slot_left() -> void:
+func test_no_tag_stamps_so_none_greys_with_no_slot_left() -> void:
 	var view := _view()
 	view["slots_left"] = 0
-	var debrief := OptionTags.options_for("party", "7", view)[0]
-	assert_false(debrief["enabled"])
-	assert_eq(str(debrief["why"]), "No time slots are left today.")
-	for option: Dictionary in OptionTags.options_for("client", "q900", view):
-		assert_true(option["enabled"], "free tags still work")
+	for kind_and_id: Array in [["adventurer", "a09"], ["party", "7"], ["client", "q900"], ["applicant", "p1"], ["trader", "t1"]]:
+		for option: Dictionary in OptionTags.options_for(kind_and_id[0], kind_and_id[1], view):
+			assert_false(option["stamps"], "%s is free: the seal does the stamping" % option["node"])
+			assert_true(option["enabled"], "%s still works" % option["node"])
 
 
 func test_every_tag_is_greyed_once_the_campaign_is_over() -> void:
@@ -106,12 +106,13 @@ func test_number_keys_pick_a_tag_and_esc_closes_them() -> void:
 	assert_false(main.file_dialog.visible)
 
 
-func test_talk_opens_the_file_with_the_chat_started() -> void:
+func test_talk_calls_them_to_the_counter_with_the_chat_on_the_notepad() -> void:
 	var id := str(main.sim.view()["hall"][0]["id"])
 	(main.hall.person_for(id) as BaseButton).pressed.emit()
 	(main.option_tags.find_child("Talk_%s" % id, true, false) as BaseButton).pressed.emit()
-	assert_true(main.file_dialog.visible, "Talk opens the file (D2)")
-	assert_true(main.file_dialog.chat.is_visible_in_tree(), "with the chat started")
+	assert_true(main.notepad.is_open(), "Talk opens the notepad")
+	assert_eq(main.counter()["id"], id, "with them at the counter")
+	assert_false(main.file_dialog.visible, "the file stays shut until asked for")
 
 
 func test_tags_stay_inside_the_picture_at_every_edge() -> void:
