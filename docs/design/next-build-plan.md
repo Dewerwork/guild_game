@@ -28,7 +28,7 @@ Merged on `claude/pensive-gauss-91me3q` (the repository's default branch) at `50
 
 Since then, Step A is done: pull request #13, merged at `94cdca6`, with 65 test scripts and 684 tests. Pull request #14, merged at `a4aabb1`, brought it in line with its brief, with 700 tests.
 
-Not started: layout stages 1 to 7, rooms stages 3 to 8, conversation stages 3 to 8. Next is L1, whose brief (revision 2) is checked against `94cdca6`.
+Not started: layout stages 1 to 7, rooms stages 3 to 8, conversation stages 3 to 8. Next is L1, whose brief (revision 2) is checked against `a4aabb1`.
 
 `origin/main` is still at pull request #1. Ignore it and work from `claude/pensive-gauss-91me3q`.
 
@@ -133,7 +133,7 @@ The rooms plan (section 14) listed these events for when the event log existed. 
 
 | Event | Written when | Parts | Facts | Size | Clerk knows |
 | --- | --- | --- | --- | --- | --- |
-| `condition_found` | A condition becomes known: by assessment, by a refusal at dispatch (D27), or later by a test | `found` (them), `had_them_seen` (clerk, when the clerk ordered it) | `condition`, `severity`, `how`, `by` (staff id or "") | 1 to 3, by severity | Yes |
+| `condition_found` | A condition becomes known: by assessment, by a refusal at dispatch (D27), or later by a test | `found` (them), `had_them_seen` (clerk, when the clerk ordered it) | `condition`, `severity`, `where`, `by` (staff id or "") | 1 to 3, by severity | Yes |
 | `treated` | A treatment ends | `treated`, `had_them_treated` (clerk, when ordered) | `condition`, `treatment`, `by`, `paid_by` (`guild` or `self`) | 1 | Yes |
 | `overruled_infirmary` | The clerk signs someone fit against Sister Thole's advice | `signed_fit`, `signed_them` (clerk) | `conditions`, `advised_by` | 2 | Yes |
 | `condition_worsened` | A condition rises in severity | `worsened` | `condition`, `from`, `to` | 2, or 3 at severity 4 and above | Only once the condition is known |
@@ -190,13 +190,13 @@ Build them as `claude/layout-build-plan.md` and `claude/layout-stage-1-build-bri
 
 ### 5.1 For every layout stage
 
-- **Base and counts.** The stage 1 brief (revision 2) is checked against `94cdca6`, with 65 test scripts and 684 tests. Pull request #14 then added 16 simulation tests and no screen code: read `a4aabb1`, 65 scripts and 700 tests, as the base. Wherever the layout build plan still says `333cc0b`, 44 and 448, read the newest merge and its counts. "Keep every simulation test untouched" now covers the rooms and conversation tests too.
+- **Base and counts.** The stage 1 brief (revision 2) is checked against `a4aabb1`, with 65 test scripts and 700 tests. Pull request #14 added only simulation tests, no screen code. Wherever the layout build plan still says `333cc0b`, 44 and 448, read the newest merge and its counts. "Keep every simulation test untouched" now covers the rooms and conversation tests too.
 - **The campaign check.** `tools/play_month.gd` now reports Infirmary and exam figures. For L1 to L3, those must match the run before the change as well.
 - **Stand-ins to move.** Section 12 of the layout plan said that if a rooms or conversation stage landed first, it would use a stand-in for the layout stage to move later. Several did. Each stage below says which stand-ins it moves.
 
 ### 5.2 Layout stage 1
 
-Folded into revision 2 of `claude/layout-stage-1-build-brief.md`, which is checked against `94cdca6`. Its decisions D11 to D18 cover what this section listed:
+Folded into revision 2 of `docs/design/layout-stage-1-build-brief.md`, which is checked against `a4aabb1`. Its decisions D11 to D18 cover what this section listed:
 
 - the bed board, exam slips and the examiner on the calendar (N5);
 - the new kinds of request as option tags;
