@@ -1,20 +1,34 @@
 extends RefCounted
 ## The golden master's campaigns: whole campaigns played by the random player
 ## with every feature switched on, and what is recorded of how each ended.
-## tools/record_golden.gd writes tests/fixtures/golden_campaigns.json from
-## these, and tests/test_golden_campaigns.gd checks the game still plays them
-## out exactly the same. Both read this file, so they can never disagree on
-## the settings.
+## tools/record_golden.gd writes the fixtures from these, and the golden tests
+## check the game still plays them out exactly the same. Both read this file,
+## so they can never disagree on the settings.
 ##
-## It uses the tests' fixed tuning (tests/fixtures/tuning_brief.json), so a
-## change to the balance in data/tuning.json does not touch it. A change to
+## Two things are recorded for each campaign:
+## - digests: a SHA-256 of each part of the final snapshot. A failure names the
+##   parts of the game that ended differently. They depend on how the snapshot
+##   is laid out, so restructuring the simulation's storage changes them.
+## - trace: replaying the campaign's action log, a SHA-256 for each day of every
+##   action's result and of the view at the day's end. It depends only on what
+##   the game does and shows, so it survives restructuring, and a failure names
+##   the first day that went differently.
+##
+## The everyday campaigns (FIXTURE) last two months on today's content. The
+## full-year campaign at version 1's scale (SCALE_FIXTURE, tools/scale_world.gd)
+## is slow, and its test lives in tests_slow/, outside the everyday suite.
+##
+## Both use the tests' fixed tuning (tests/fixtures/tuning_brief.json), so a
+## change to the balance in data/tuning.json does not touch them. A change to
 ## the content (the cast, quests, staff and the like) or to the random player
-## does, and then the fixture is recorded again.
+## does, and then the fixtures are recorded again.
 
 const H := preload("res://tests/helpers.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
+const ScaleWorld := preload("res://tools/scale_world.gd")
 
 const FIXTURE := "res://tests/fixtures/golden_campaigns.json"
+const SCALE_FIXTURE := "res://tests/fixtures/golden_year_at_scale.json"
 
 ## Every feature on, over enough of a campaign for each room to be used.
 const SETTINGS := {
@@ -26,11 +40,16 @@ const SETTINGS := {
 	"calendar.months_in_campaign": 2,
 }
 
-## The campaigns, as {"sim_seed", "player_seed"}.
+## The everyday campaigns, as {"sim_seed", "player_seed"}.
 const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99},
 	{"sim_seed": 7, "player_seed": 3},
 	{"sim_seed": 2026, "player_seed": 12},
+]
+
+## The full year at scale.
+const SCALE_CAMPAIGNS: Array[Dictionary] = [
+	{"sim_seed": 1234, "player_seed": 99, "scale": true},
 ]
 
 ## The kinds of run every recording must include somewhere.
@@ -41,9 +60,24 @@ static func data() -> GameData:
 	return H.content_data(SETTINGS)
 
 
+## The data a campaign is played on: today's content, or the world at scale.
+static func data_for(campaign: Dictionary) -> GameData:
+	return ScaleWorld.data(SETTINGS) if bool(campaign.get("scale", false)) else data()
+
+
+## The settings a fixture records, so a change to them is noticed.
+static func settings_for(scale: bool) -> Dictionary:
+	if not scale:
+		return SETTINGS
+	var all := SETTINGS.duplicate()
+	all["calendar.months_in_campaign"] = ScaleWorld.MONTHS
+	all["people"] = ScaleWorld.PEOPLE
+	return all
+
+
 ## Plays one campaign to its end and returns the simulation.
 static func play(campaign: Dictionary) -> Simulation:
-	var sim := Simulation.new(data(), int(campaign["sim_seed"]))
+	var sim := Simulation.new(data_for(campaign), int(campaign["sim_seed"]))
 	RandomPlayer.new(int(campaign["player_seed"])).play_campaign(sim)
 	return sim
 
@@ -57,6 +91,24 @@ static func digests(sim: Simulation) -> Dictionary:
 	for key: String in snapshot:
 		out[key] = JSON.stringify(snapshot[key], "", true).sha256_text()
 	return out
+
+
+## Replays the action log on a fresh simulation and returns {"days": one
+## digest a day of that day's action results and the view at its end, and
+## "digests": the replay's final snapshot digests}.
+static func trace(campaign: Dictionary, action_log: Array) -> Dictionary:
+	var sim := Simulation.new(data_for(campaign), int(campaign["sim_seed"]))
+	var days: Array[String] = []
+	var day := HashingContext.new()
+	day.start(HashingContext.HASH_SHA256)
+	for action: Dictionary in action_log:
+		day.update(JSON.stringify(sim.apply_action(action), "", true).to_utf8_buffer())
+		if str(action["action"]) == "end_day":
+			day.update(JSON.stringify(sim.view(), "", true).to_utf8_buffer())
+			days.append(day.finish().hex_encode())
+			day = HashingContext.new()
+			day.start(HashingContext.HASH_SHA256)
+	return {"days": days, "digests": digests(sim)}
 
 
 ## A few figures a person can read, to see at a glance what changed.
@@ -87,6 +139,33 @@ static func record(campaign: Dictionary, sim: Simulation) -> Dictionary:
 	return {
 		"sim_seed": int(campaign["sim_seed"]),
 		"player_seed": int(campaign["player_seed"]),
+		"scale": bool(campaign.get("scale", false)),
 		"headline": headline(sim),
 		"digests": digests(sim),
+		"trace": trace(campaign, sim.action_log)["days"],
 	}
+
+
+## The parts of the snapshot whose digest differs from the recording.
+static func changed_parts(was: Dictionary, now: Dictionary) -> Array[String]:
+	var changed: Array[String] = []
+	for key: String in was:
+		if str(now.get(key, "")) != str(was[key]):
+			changed.append(key)
+	for key: String in now:
+		if not was.has(key):
+			changed.append(key)
+	return changed
+
+
+## The first day (1-based) whose trace differs from the recording, or 0.
+static func first_different_day(was: Array, now: Array) -> int:
+	for i: int in range(maxi(was.size(), now.size())):
+		if i >= was.size() or i >= now.size() or str(was[i]) != str(now[i]):
+			return i + 1
+	return 0
+
+
+## The headline as the fixture would hold it, so the two print alike.
+static func as_recorded(value: Variant) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(value)))
