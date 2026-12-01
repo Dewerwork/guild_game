@@ -146,6 +146,22 @@ func clear_cap() -> void:
 
 
 ## Whom they are courting, a couple with, or married to, or "".
+## Everyone courting, in a couple or married, to the other: what
+## romance_partner would answer for each, worked out in one pass.
+func romance_partners() -> Dictionary:
+	var out := {}
+	for key: Variant in pairs:
+		var record: Dictionary = pairs[key]
+		if str(record.get("romance", "")).is_empty():
+			continue
+		var ids := str(key).split("|")
+		if not out.has(ids[0]):
+			out[ids[0]] = ids[1]
+		if not out.has(ids[1]):
+			out[ids[1]] = ids[0]
+	return out
+
+
 func romance_partner(id: String) -> String:
 	for key: Variant in pairs:
 		var record: Dictionary = pairs[key]

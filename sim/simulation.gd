@@ -194,6 +194,12 @@ var talk_traces: Dictionary = {}
 var line_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
+## Ids to the adventurer, party, run and trader they name, for the find_
+## functions (see _indexed). Derived from the lists, so never saved.
+var _adventurer_index: Dictionary = {}
+var _party_index: Dictionary = {}
+var _run_index: Dictionary = {}
+var _trader_index: Dictionary = {}
 ## Measuring (tools/bench.gd): when on, _run_steps adds each clock step's
 ## time, in microseconds, to step_times by its name. Not the game's state.
 var measuring: bool = false
@@ -1686,10 +1692,24 @@ func take_notices() -> Array[Dictionary]:
 
 
 func find_adventurer(adventurer_id: String) -> Adventurer:
-	for adventurer: Adventurer in adventurers:
-		if adventurer.id == adventurer_id:
-			return adventurer
-	return null
+	return _indexed(_adventurer_index, adventurers, adventurer_id)
+
+
+## Looks an id up in an index of a list that only ever grows: the first item
+## in the list with that id, as a search of the list would find. The index is
+## rebuilt when the list has grown since, or when what it holds no longer has
+## that id. Derived, so never saved.
+static func _indexed(index: Dictionary, list: Array, id: Variant) -> Variant:
+	var found: Variant = index.get(id)
+	if found != null and found.id == id:
+		return found
+	if found == null and index.size() == list.size():
+		return null
+	index.clear()
+	for item: Variant in list:
+		if not index.has(item.id):
+			index[item.id] = item
+	return index.get(id)
 
 
 static func chat_key(adventurer_id: String) -> String:
@@ -1725,10 +1745,7 @@ static func staff_key(staff_id: String) -> String:
 
 
 func find_party(party_id: int) -> Party:
-	for party: Party in parties:
-		if party.id == party_id:
-			return party
-	return null
+	return _indexed(_party_index, parties, party_id)
 
 
 # --- What the screen may see ----------------------------------------------
@@ -4453,8 +4470,10 @@ func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
 ## Works out what a pair are to each other now. A change into or out of a
 ## friendship, grudge, feud, mentorship or rivalry is remembered by both, and
 ## by nobody else: it shows only in what they say and do.
-func _update_kind(a: Adventurer, b: Adventurer) -> void:
-	var changed := relations.update_kind(a, b, tuning, _time_together(), calendar.day)
+## together is _time_together(), for a caller that works through many pairs
+## and has worked it out once; left out, it is worked out here.
+func _update_kind(a: Adventurer, b: Adventurer, together: Variant = null) -> void:
+	var changed := relations.update_kind(a, b, tuning, together if together != null else _time_together(), calendar.day)
 	if changed.is_empty():
 		return
 	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
@@ -4474,10 +4493,11 @@ func _update_kinds_of(adventurer: Adventurer) -> void:
 ## they started, and every pair's kind is looked at again.
 func _drift_relations() -> void:
 	relations.drift_week(adventurers, tuning)
+	var together := _time_together()
 	for i: int in range(adventurers.size()):
 		for j: int in range(i + 1, adventurers.size()):
 			if adventurers[i].relations.has(adventurers[j].id):
-				_update_kind(adventurers[i], adventurers[j])
+				_update_kind(adventurers[i], adventurers[j], together)
 
 
 ## A story beat moves how someone feels about another: {"with": id, "liking", ...}.
@@ -5930,10 +5950,7 @@ func _stored_index(uid: int) -> int:
 
 
 func find_trader(trader_id: String) -> Market.Trader:
-	for trader: Market.Trader in traders:
-		if trader.id == trader_id:
-			return trader
-	return null
+	return _indexed(_trader_index, traders, trader_id)
 
 
 func _stock_index(trader: Market.Trader, uid: int) -> int:
@@ -6943,10 +6960,7 @@ func _note_above_file(party: Party, quest: Quest, members: Array[Adventurer]) ->
 
 
 func find_run(run_id: int) -> TestRun:
-	for run: TestRun in runs:
-		if run.id == run_id:
-			return run
-	return null
+	return _indexed(_run_index, runs, run_id)
 
 
 func _staff(staff_id: String) -> Staff:

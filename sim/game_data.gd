@@ -133,6 +133,10 @@ var drills_meta: Dictionary = {}
 var charter_names: Array[String] = []
 
 var _quests_by_id: Dictionary = {}
+## Indexes for adventurer_def, staff_def and trader_def (see _def_in).
+var _adventurers_by_id: Dictionary = {}
+var _staff_by_id: Dictionary = {}
+var _traders_by_id: Dictionary = {}
 
 
 static func load_default() -> GameData:
@@ -672,10 +676,24 @@ func quest_def(id: String) -> Dictionary:
 
 
 func adventurer_def(id: String) -> Dictionary:
-	for def: Dictionary in adventurers:
-		if str(def.get("id", "")) == id:
-			return def
-	return {}
+	return _def_in(_adventurers_by_id, adventurers, id)
+
+
+## The first record in the list with this id, or {}, through an index that is
+## rebuilt when the list has grown (tools/scale_world.gd adds to it after
+## loading) or no longer matches.
+static func _def_in(index: Dictionary, list: Array, id: String) -> Dictionary:
+	var found: Variant = index.get(id)
+	if found != null and str((found as Dictionary).get("id", "")) == id:
+		return found
+	if found == null and index.size() == list.size():
+		return {}
+	index.clear()
+	for record: Dictionary in list:
+		var key := str(record.get("id", ""))
+		if not index.has(key):
+			index[key] = record
+	return index.get(id, {})
 
 
 func tag_label(tag: String) -> String:
@@ -720,10 +738,7 @@ func drill_def(id: String) -> Dictionary:
 
 
 func staff_def(id: String) -> Dictionary:
-	for record: Dictionary in staff_defs:
-		if str(record.get("id", "")) == id:
-			return record
-	return {}
+	return _def_in(_staff_by_id, staff_defs, id)
 
 
 ## The templates a member of staff writes a kind of report with, or {}.
@@ -732,10 +747,7 @@ func report_lines(kind: String, staff_id: String) -> Dictionary:
 
 
 func trader_def(id: String) -> Dictionary:
-	for trader: Dictionary in traders:
-		if str(trader["id"]) == id:
-			return trader
-	return {}
+	return _def_in(_traders_by_id, traders, id)
 
 
 ## Checks that every file refers only to ranks, tags, and classes that exist,

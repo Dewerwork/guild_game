@@ -146,11 +146,14 @@ static func is_faded(memory: Dictionary, day: int, tuning: Tuning) -> bool:
 ## How far their unfaded memories pull where morale settles, before the cap.
 static func memory_pull(adventurer: Adventurer, day: int, tuning: Tuning) -> float:
 	var percent := tuning.get_float("memory.morale_pull_percent")
+	var faded_below := tuning.get_float("memory.faded_below")
 	var total := 0.0
 	for memory: Dictionary in adventurer.memories:
-		if is_faded(memory, day, tuning):
+		# Worked out once a memory: is_faded() would work it out again.
+		var strength := effective(memory, day)
+		if strength < faded_below:
 			continue
-		total += float(memory["valence"]) * effective(memory, day) * percent / 10000.0
+		total += float(memory["valence"]) * strength * percent / 10000.0
 	return total
 
 
