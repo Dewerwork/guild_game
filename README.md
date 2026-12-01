@@ -44,10 +44,10 @@ paperwork on the desk below.
 | 25. Training and growth (rooms phase R5 of `docs/design/full-build-plan.md`) | **Done.** Anyone with three days in the yard in a week trains once at the week's end: what they enjoy, or a focus the clerk sets on the Send to chit, with an optional sparring partner. Jory Brask teaches when someone pays him (the desk, for a focus you set; otherwise their own coin, if they will spend it). Attributes rise by chance from their growth, faster with Jory, up to 20; skills gain points toward their next rating, up to 3; training never gives experience. Six weeks retraining toward the class on file makes it their best class. Training worn out risks a strain. Sparring moves how two people feel about each other and can start a mentorship or a rivalry. Jory's yard log, a line per trainee, is chalked on a board in the yard and copied to each file |
 | 26. Party drills, the party exam and charters (rooms phase R6 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit orders a drill for someone and those ticked: the Carry, the Long Watch in the Cellar, the Wrong Map or the Shared Purse. It is played in its room, the party in front of the slate, Jory's words in bubbles and twists on the notepad (lose the leader, pull out the healer, add a stranger, rush it, put out the lights); Jory sets off his own if you do not. Each beat reads the people in it, nothing scripted: who carries, who complains, who notices the wrong map and who follows it down, who opens the chest, how the purse is split. The report is words only, under fixed headings. Drills move feelings, can hurt but never kill, and a recent Wrong Map helps on long jobs. Watch supper is a free tag on a hall table. The party exam, judged by Jory and Hugh over two days, charters a party with a name; it goes on the board, the dispatch form calls it over in one click, and sending part of it costs those sent morale |
 | 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Hester Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Hester stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Hester's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Hester pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Hester, slower and riskier than the yard, and Wardwork lifts magical conditions |
+| 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 
-1043 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the rooms' phase R8 on the layout,
-then your room (L7).
+1071 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+your room (L7).
 
 ## What you need
 
@@ -583,6 +583,34 @@ book entry it is still there next time. Buttons are free, in black ink.
    - **Wardwork** in the Infirmary lifts a curse or another magical
      condition, done by Hester.
 
+17. The staff have their own stories. Click any member of staff where they
+   work and choose **Talk**: bubbles over them and the notepad, as with
+   anyone. Ask how the room is, ask what they can be asked (Hugh about Lark
+   Penhallow, Jory's tally-stick at the Bull once he has told you about
+   Ned), or let them get on.
+   - When a beat of their story comes, they would like a word: the desk
+     says so, and so does their door. Walk into their room and it plays as
+     a scene, in bubbles; if it asks something of you, your answers are on
+     the notepad, and nothing else is until you answer.
+   - Sister Thole's hand shows on the third morning you watch the
+     Infirmary. Jory tells you about Ned at the Bull once you have called
+     one of his bouts while the candidate was losing or hurt. Hester offers
+     to be Linna's patron when Linna reaches C. Hugh sharpens your pencils
+     and says nothing. Thava says the name of anyone who dies on her visit.
+   - Some beats break a bias: Thole's quiet room (once you have eased two
+     hurts of the mind in her beds) ends "low spirits"; Jory's bell (two
+     bouts called rightly, after Ned) has him call brave fighters at hurt;
+     Hester's talk with Nessa, alone in the Magic Room, ends "borrowed;
+     unreliable" for Nessa alone.
+   - Someone who retires from adventuring (keeping house, by their story,
+     or with a loss) can be taken on: an orderly for Thole if they have
+     Medicine 2 or more, or the D bout's veteran in Jory's place once his
+     shoulder has gone. They stand in the room as they looked, and can be
+     talked to like the others.
+   - In the second half of the year, Lark Penhallow, marked dead by another
+     desk years ago, can walk back into the hall; no back pay is owed, and
+     Hugh examines her at once.
+
 With a file open, the F3 overlay starts with that person: their trust,
 liking, patience and where their morale settles, each memory as it sits
 today, and, for the last lines they said, every line that could have been
@@ -607,7 +635,9 @@ party exam's marks; every reading, what it showed, Hester's reasons and any
 accident; and each of the examiner's visits, with your
 nominations and their seniority, the other desks' nominees, the seats, and who
 waits. Under WARDS it shows their state, Hester's purse, the desk's share
-and the chance of an accident. While it is showing, the dispatch form also shows the fit of the party
+and the chance of an accident. Under STAFF each member of staff's story
+shows: the beats so far, the scene waiting, the counts their beats read,
+and any rule switched off for some people only. While it is showing, the dispatch form also shows the fit of the party
 and armoury kit you have ticked.
 
 ## 4. Run the tests
@@ -819,16 +849,18 @@ The other data files hold content:
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
+| `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
 | `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
+| `docs/staff/*.md` | The five staff as design documents, from the Guild Staff doc (R8). A test checks each against its record: at a glance, temperament, attributes, field skills, regard, what moves them, and the arc's beats |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
 | `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
-| `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to |
-| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, who keeps the Magic Room, with her four rules (R7) |
+| `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to; one marked `story` comes only with a story (Thole's quiet room, R8) |
+| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
@@ -885,7 +917,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    fatigue, their own coin, pay
   conditions.gd    Named conditions: what a fate brings, hiding, effects, and the checks
                    on data/conditions.json
-  staff.gd         One member of the guild's staff, such as Sister Thole, and how they stand
+  staff.gd         One member of the guild's staff, such as Sister Thole, and how they stand:
+                   their story's beats, scene, raised skills and rules off (R8)
+  staff_story.gd   The staff's stories (R8): beat conditions and effects, scenes waiting
+                   in their rooms, successors from the retired, waiting beats, the checks
+  staff_talk.gd    Talking to a member of staff (R8): runs data/dialog/staff_talk.json
   bias.gd          Every staff bias rule, by id, as code
   test_run.gd      One run in a room, an exam or an attribute test: its rounds or steps,
                    log, result and generator
@@ -2018,6 +2054,96 @@ G6):
   5 copper, and a desk short of money pays what it has. They complete 57,
   41 and 41 quests (37, 35 and 30 before) with 12, 13 and 19 deaths (15, 13
   and 15 before).
+
+**The staff as characters (rooms phase R8)**
+
+`docs/design/full-build-plan.md` takes these as defaults, and the build
+keeps them:
+
+- Staff beats that need systems not in the code are written as data with
+  `waits_for` and stay inert; `GameData.warnings()` lists them (R8-1):
+  Jory as the informer and Hester's leave for the Waking (the threats),
+  Hugh's "The desk" (the clerk's rank and the Grey Book), Thava on the
+  inquiry panel (inquiries), Thava's Saltmarch question (why Maren left),
+  and the S exam (the threats).
+- Talking to staff uses a small graph of its own,
+  `data/dialog/staff_talk.json`, until the conversation system's topics
+  are widened to staff (R8-2).
+
+Where the plan was silent, or the code had it otherwise (the code wins,
+G6):
+
+- The sheets in `docs/staff` are transcribed from the Guild Staff doc, and
+  each record gains everything in its sheet; what the code already read
+  (start, proctor skills, bias rules, voice, moves) is unchanged. Each row
+  of "What moves" names the move the code fires; the new ones are fired
+  where their events happen (a fixture for their room, exam week, a bout
+  called right, a caster passing a body test Jory said they would fail, Hal
+  or Bram re-filed, Isaura filed as a Sorcerer, Linna passing an exam, a
+  charmer coming home with the work done, a visit with no result argued,
+  Hugh's reports with a nomination, what is asked in talk). Two of Hugh's
+  wait for the clerk's rank and two for inquiries. Hugh's "You ask about
+  Lark" is two moves, below and at trust 70.
+- A staff beat lives in the record's `arc`, as a cast beat does, and is in
+  `sim/staff_story.gd`. When its conditions hold it happens: its effects
+  apply, and its scene waits in their room (the Testing Room for the
+  visiting examiner) until the clerk hears it, one at a time per member of
+  staff. Stories are checked each morning, after looking in, after an exam,
+  test or reading, after a re-filing, and when a scene has been heard. A
+  `once_per: "visit"` beat can happen again each visit (Thava's name).
+- Beyond the plan's seven new conditions (`room_watched_mornings_at_least`
+  counts days the clerk looked in on their room; `bouts_called_right_at_least`;
+  `examined_by`, from exams, tests and readings they ran or fought;
+  `visit_number`; `rank_of_at_least`, by true rank; `flag_of`;
+  `mind_eased_at_least`), the sheets need `after_beat`, `days_after_beat`,
+  `trust_at_least`, `day_at_least`, `second_half`, `flag`, `not_flag`,
+  `count_at_least`, `count_below`, `beaten_at_least`, `in_town`,
+  `alone_with` (the only one from the hall in their room today),
+  `filed_as_of`, `wards_lapsed`, `retiree`, `charmer_rated_high`,
+  `mind_hurt_in_beds`, `candidate_died_on_visit` and `examiner_here`.
+  Beyond the plan's four effects (`bias_off`, for everyone or for one
+  person; `add_fixture`; `staff_leave`; `take_on_successor`), they use the
+  spirits, `move`, `flag`, `clear_flag`, `flag_of`, `skill`, `ward_share`,
+  `refile` and `returns`.
+- A bout is called right when the clerk calls one of Jory's that he would
+  not have, while the candidate had lost the last round or was hurt.
+- Bias breaks: Thole's quiet room (two hurts of the mind eased in her beds)
+  switches off `low_spirits`, raises her `mind` skill to 2, and adds the
+  quiet room, a fixture that comes only with the story. Jory's bell (after
+  Ned, two bouts called right) switches off `never_call_brave`. Hester's
+  talk with Nessa (after the Font, alone in the Magic Room) switches off
+  `borrowed_power` for Nessa alone (`Bias.has_for`). Hugh's "The desk"
+  switches off `charm_low` but waits for the clerk's rank.
+- Thole's recall by the bishop also waits: it needs his physician, a new
+  member of staff with the opposite bias, who is not built.
+- Successors (RM-8): someone alive and off the roster for good (keeping
+  house, gone by their story, or gone with a loss on them) can be taken on,
+  as an orderly when they have Medicine 2 or more, or as the D bout's
+  veteran once Jory's shoulder has gone. Their staff record is built from
+  their adventurer data: name, people, age, the post and its room, their
+  spirits and trust, skills from their own (Medicine for an orderly), no
+  bias, and their greetings and goodbyes. The veteran fights the bout in
+  Jory's place, with no shoulder to lock.
+- Lark Penhallow's record is in Hugh's. She walks back in during the
+  second half of the year, joins the roster with no back pay from this
+  desk (`came_back` with `back_pay` 0), and sits the Panel with Hugh at
+  once. Until the threats exist, she has been in Saltmarch.
+- Someone who leaves the staff (Hester taking the chair) is gone: nothing
+  in their room runs, readings are refused without a Warden, and their
+  talk is closed.
+- A "would like a word" notice is a message on the desk and a word on
+  their door, not a paper.
+- The random player hears every scene waiting, answering at random, and
+  now and then talks to someone and asks what it can.
+  It also sits someone martial for the D exam every tenth day, and calls a
+  bout the candidate has just lost a round of, now and then. Six-month
+  campaigns for seeds 42, 7 and 1234 differ from before throughout. Thole's
+  hand is seen in all three, and Lark walks back in in all three. Jory
+  tells of Ned in two (seeds 7 and 1234) and rings the bell in one, and is
+  beaten in the third. Hester's talk with Nessa comes in one. Linna ends at
+  E, E and D, so Hester's offer does not come. Nobody retired qualifies as
+  a successor. They complete 46, 35 and 43 quests (57, 41 and 41 before)
+  with 11, 16 and 13 deaths (12, 13 and 19 before).
 
 **The hall**
 

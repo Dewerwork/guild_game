@@ -1304,6 +1304,8 @@ func _tag_view() -> Dictionary:
 ## A tag was picked: the handler the card's button had.
 func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 	match option_id:
+		"staff_talk":
+			talk_to_staff(id)
 		"call_over":
 			call_over(id)
 		"send_back":
@@ -1669,7 +1671,7 @@ func _on_choose(key: String, choice_id: String) -> void:
 		result = sim.ask(key, choice_id, notepad.approach)
 	else:
 		result = sim.choose(key, choice_id)
-	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:"):
+	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:"):
 		if not result["ok"]:
 			desk_view.show_message(str(result["error"]))
 		refresh()
@@ -1816,6 +1818,11 @@ func _show_next_notice() -> void:
 		refresh_tray()
 		return
 	var notice: Dictionary = _notices.pop_front()
+	if str(notice["type"]) == "staff_word":
+		# Not a paper: a word on the desk, and on their door (R8).
+		desk_view.show_message("%s would like a word, in %s." % [notice["name"], Rooms.NAMES.get(str(notice["room"]), "their room")])
+		_show_next_notice()
+		return
 	_pin_notice(notice)
 	if str(notice["type"]) == "week_summary":
 		# The week's summary clears the spike (L4).
@@ -2029,11 +2036,19 @@ func _on_moved(_from: String, to: String) -> void:
 	if rooms.has(to):
 		_show_room(to, sim.view())
 		# Walking into a room where an exam was left open goes back to it.
+		var reopened := false
 		if _exam.is_empty():
 			for run: Dictionary in sim.view()["open_runs"]:
 				if str(EXAM_ROOMS.get(str(run.get("room", "")), "")) == to:
 					_open_exam.call_deferred(int(run["id"]), {})
+					reopened = true
 					break
+		# A scene of their story waiting in the room is played on walking in (R8).
+		var room_view: RoomView = rooms[to]
+		if not reopened and _exam.is_empty() and _counter.is_empty() and not room_view.sim_room.is_empty():
+			var keeper: Dictionary = (sim.view()["rooms"] as Dictionary).get(room_view.sim_room, {}).get("staff", {})
+			if bool(keeper.get("scene", false)):
+				talk_to_staff.call_deferred(str(keeper["id"]))
 	_show_talk_layer(to)
 
 
@@ -2054,13 +2069,13 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 	elif not room.sim_room.is_empty():
 		var row: Dictionary = (view["rooms"] as Dictionary).get(room.sim_room, {})
 		if room == infirmary_view:
-			room.show_people(row.get("staff", {}), [])
+			room.show_people(row.get("staff", {}), [], row.get("helpers", []))
 			infirmary_view.show_beds(view["infirmary"], row)
 		else:
 			# Whoever sits an exam here stands in front of the slate instead.
 			var people: Array = (row.get("people", []) as Array).filter(func(person: Dictionary) -> bool:
 				return _exam.is_empty() or not _exam_people().has(str(person["id"])))
-			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people)
+			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people, row.get("helpers", []))
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
 		(room as YardView).show_log(view["training"])
@@ -2287,6 +2302,25 @@ func talk_in_room(adventurer_id: String) -> void:
 		_report(result)
 		return
 	_begin_counter("adventurer", adventurer_id, str(result["conversation"]["key"]), _name_of(adventurer_id), [], where)
+	refresh()
+
+
+## Talks to a member of staff where they stand (R8; RM-5): bubbles and the
+## notepad in their room. A scene of their story waiting there is heard first.
+func talk_to_staff(staff_id: String) -> void:
+	var result := sim.talk_staff(staff_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	var name := ""
+	for row: Variant in (sim.view()["rooms"] as Dictionary).values():
+		var keeper: Dictionary = (row as Dictionary).get("staff", {})
+		if str(keeper.get("id", "")) == staff_id:
+			name = str(keeper["name"])
+		for helper: Dictionary in (row as Dictionary).get("helpers", []):
+			if str(helper["id"]) == staff_id:
+				name = str(helper["name"])
+	_begin_counter("staff", staff_id, Simulation.staff_key(staff_id), name, [], view_manager.current())
 	refresh()
 
 
@@ -2628,7 +2662,7 @@ func _bubble_lines() -> void:
 		if speaker == player:
 			bubbles.say(line, clerk_anchor() if room == null else room_clerk_anchor(), true)
 		elif speaker == "narrator":
-			bubbles.say(line, Vector2(HallScene.TALK_X, 120))
+			bubbles.say(line, Vector2(640, 150) if room != null else Vector2(HallScene.TALK_X, 120))
 		elif room != null:
 			# A talk in a room: from where they stand, or lie (CTR-12).
 			bubbles.say(line, room.anchor_for(str(line.get("name", ""))))

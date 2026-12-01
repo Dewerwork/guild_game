@@ -42,6 +42,15 @@ func show_notice(notice: Dictionary) -> void:
 			_exam_report(notice)
 		"test_report":
 			_test_report(notice)
+		"staff_word":
+			add_heading("%s would like a word" % notice["name"])
+			body.add_child(UiKit.wrapped("In %s. Look in, or talk to them there." % Rooms.NAMES.get(str(notice["room"]), "their room"), UiKit.INK))
+		"successor":
+			add_heading("%s joins the staff" % notice["name"])
+			body.add_child(UiKit.wrapped("%s, in %s, from today." % [notice["post"], Rooms.NAMES.get(str(notice["room"]), "their room")], UiKit.INK))
+		"staff_left":
+			add_heading("%s has left the staff" % notice["name"])
+			body.add_child(UiKit.wrapped("Their room is without them from today.", UiKit.INK))
 		"chartered":
 			add_heading("Chartered: %s" % notice["name"])
 			body.add_child(UiKit.wrapped("%s passed the party exam and are chartered at %s as %s. Their name is on the board, and the dispatch form calls them over in one click." % [
@@ -204,9 +213,15 @@ func _back_from_dead(notice: Dictionary) -> void:
 	var names := PackedStringArray(notice["names"])
 	var who := names[0] if names.size() == 1 else "%s and %s" % [
 		", ".join(names.slice(0, names.size() - 1)), names[names.size() - 1]]
-	paper.add_child(UiKit.wrapped(
-		"%s walked into the hall, back from \"%s\". You had marked them dead.\n\nThe desk pays %d copper in back pay." % [
-			who, notice["quest_title"], notice["back_pay"]], UiKit.INK))
+	if bool(notice.get("theirs", false)):
+		# Someone else's dead (R8): never on your caseload, so no back pay.
+		paper.add_child(UiKit.wrapped(
+			"%s walked into the hall. Another desk marked her dead years ago; she was never on your caseload, so this desk owes no back pay. She is on your roster now." % who,
+			UiKit.INK))
+	else:
+		paper.add_child(UiKit.wrapped(
+			"%s walked into the hall, back from \"%s\". You had marked them dead.\n\nThe desk pays %d copper in back pay." % [
+				who, notice["quest_title"], notice["back_pay"]], UiKit.INK))
 	body.add_child(paper)
 
 
