@@ -32,8 +32,9 @@ func test_the_fixture_holds_the_year_with_the_same_settings() -> void:
 	assert_eq(JSON.stringify(doc.get("settings", {}), "", true), Golden.as_recorded(Golden.settings_for(true)),
 		"the settings changed: record again with tools/record_golden.gd -- --scale")
 	assert_eq(_played.size(), Golden.SCALE_CAMPAIGNS.size())
+	# The world starts with PEOPLE; someone else's dead may walk back in (R8).
 	for played: Dictionary in _played:
-		assert_eq((played["sim"] as Simulation).adventurers.size(), Golden.ScaleWorld.PEOPLE, "played at scale")
+		assert_true((played["sim"] as Simulation).adventurers.size() >= Golden.ScaleWorld.PEOPLE, "played at scale")
 
 
 func test_the_year_ends_exactly_as_recorded() -> void:
