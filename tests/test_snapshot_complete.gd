@@ -51,6 +51,8 @@ const NOT_SAVED := {
 		"talk_traces": NOT_STATE,
 		"line_log": NOT_STATE,
 		"forced_rolls": "a test hook",
+		"measuring": "measurement only, for tools/bench.gd",
+		"step_times": "measurement only, for tools/bench.gd",
 	},
 	"Adventurer": {
 		"name": FROM_DATA,

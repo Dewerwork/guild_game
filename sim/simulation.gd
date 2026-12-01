@@ -28,6 +28,21 @@ const BOOKED := "The room is booked for today."
 ## The phases whose fixtures work now; the rest wait for theirs (R3, R4).
 const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 
+## The clock: what each part of the day runs, in order. Each names a method
+## here. The order is part of the game (each step can draw on what the ones
+## before it did), so it is written out in full rather than left to whoever
+## registers first. end_day() runs the night and, after a week's last day,
+## the week's end; then the calendar turns and the morning runs.
+const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
+	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
+const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
+	&"_romance_week", &"_departures", &"_queue_week_summary"]
+const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
+	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
+	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
+	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
+	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief",
@@ -179,6 +194,10 @@ var talk_traces: Dictionary = {}
 var line_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
+## Measuring (tools/bench.gd): when on, _run_steps adds each clock step's
+## time, in microseconds, to step_times by its name. Not the game's state.
+var measuring: bool = false
+var step_times: Dictionary = {}
 ## Staff id -> Staff: the people who run the guild's rooms.
 var staff: Dictionary = {}
 ## The infirmary's beds: an adventurer id for each bed taken, in the order taken.
@@ -1618,20 +1637,9 @@ func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
-	_play_out_runs()
-	_count_yard_days()
-	_count_complaints()
-	_ignore_requests()
-	_close_debriefs()
-	_traders_pack_up()
+	_run_steps(NIGHT_STEPS)
 	if calendar.is_week_end():
-		_living_week()
-		_ward_week()
-		_train_week()
-		_drift_relations()
-		Romance.weekly(self)
-		_departures()
-		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
+		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end():
@@ -2876,32 +2884,42 @@ func _trader_snapshots() -> Array[Dictionary]:
 
 
 func _run_morning() -> void:
-	_update_resting()
+	_run_steps(MORNING_STEPS)
+
+
+## Runs a part of the day's steps in order. While measuring (tools/bench.gd)
+## it also adds up how long each step takes; that changes nothing in the game.
+func _run_steps(steps: Array[StringName]) -> void:
+	for step: StringName in steps:
+		if not measuring:
+			call(step)
+			continue
+		var start := Time.get_ticks_usec()
+		call(step)
+		step_times[step] = int(step_times.get(step, 0)) + Time.get_ticks_usec() - start
+
+
+## Anyone whose booked run or errand is over is free again.
+func _free_the_busy() -> void:
 	for adventurer: Adventurer in adventurers:
 		if adventurer.busy_until > 0 and adventurer.busy_until <= calendar.day:
 			adventurer.busy_until = 0
-	_examiner_morning()
-	_deliver_test_reports()
-	_arrive_parties()
-	_heal_injuries()
-	_run_out_promises()
-	_settle_spirits()
-	_run_infirmary()
-	_open_bookings()
-	_choose_rooms()
-	_hall_life()
+
+
+func _romance_day() -> void:
 	Romance.daily(self)
-	_tire_clients()
-	_tire_applicants()
-	_receive_slips()
-	_receive_applicants()
-	_expire_quests()
-	_receive_farewells()
-	_receive_requests()
-	_check_stories()
+
+
+func _romance_week() -> void:
+	Romance.weekly(self)
+
+
+func _staff_stories() -> void:
 	StaffStory.check(self)
-	_trader_visit()
-	_refill_patience()
+
+
+func _queue_week_summary() -> void:
+	notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
 
 
 ## Each morning one tradesperson may come in, never the same one two days
