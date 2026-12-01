@@ -35,9 +35,9 @@ paperwork on the desk below.
 | 16. Rooms loose ends: step A of `docs/design/next-build-plan.md`, as `docs/design/step-a-build-brief.md` decides it | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (A1), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust (A2). Being assessed, treated, signed fit against advice, getting worse, being hurt in an exam and dying in town are events people remember, the clerk's file words, and talk can bring up. A death in town or in an exam is grieved like a death on a quest: friends grieve, a spouse is widowed, promises about the dead end. Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals, file wording and last words are drafts for review |
 | 17. The desk: the window, scroll bars, desk objects and option tags (layout stage 1, step L1 of `docs/design/next-build-plan.md`) | **Done.** The window opens at the largest size that fits the screen, can be resized and put full screen (F11), and remembers itself. Every long paper scrolls on a paper frame with its heading and buttons fixed, and a fit test opens each at its fullest. The top bar and the side panels are gone: their figures and buttons are things on the desk (calendar, candles, slate, cash box, pouch, tray, bed board, exam slips, books). Clicking a person in the hall opens numbered tags with what you can do; the front desk's cards are gone. Nothing in `sim/` changed |
 
-756 tests pass headless. Next, as `docs/design/next-build-plan.md` orders it:
-the layout's stages 2 to 6, then the rooms plan's stages 3 to 8 on the
-layout, then your room.
+756 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the layout's phases L2 to L6, then the rooms' phases R3 to R8 on the layout,
+then your room (L7).
 
 ## What you need
 
@@ -712,8 +712,10 @@ tests/           GUT tests for everything in sim/, a test that plays a month
                  tests/fixtures/ (the brief's tuning, and a small conversation
                  graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
-docs/design/     Build plans: next-build-plan.md (the order from here: rooms loose ends,
-                 the layout, then rooms stages 3 to 8), step-a-build-brief.md (the rooms
+docs/design/     Build plans: full-build-plan.md (every phase still to build, in order,
+                 written out in full: the one to build from), next-build-plan.md (the
+                 order before it: rooms loose ends, the layout, then rooms stages 3 to
+                 8), step-a-build-brief.md (the rooms
                  loose ends in detail), layout-requirements.md, layout-build-plan.md
                  (the layout's seven stages) and layout-stage-1-build-brief.md,
                  rooms-build-plan.md (the eight stages of rooms and testing), and
