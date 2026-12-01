@@ -40,6 +40,8 @@
     "refused_room": "{people} would not go to {words}.",
     "attribute_tested": "{people} sat {title}: {words} read {band}.",
     "trained_week": "{people} trained in the yard. Jory's log: {words}",
+    "drill_run": "{people} drilled {title} together.",
+    "chartered": "{people} passed the party exam and were chartered as {title}.",
     "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
     "condition_found_desk": "{people} owned up to {condition} at the desk.",
     "condition_found_test": "{people}'s {condition} showed in a test.",
@@ -49,7 +51,8 @@
     "died_exam": "{people} died sitting {title}.",
     "hurt_exam": "{people} came out of {title} {condition}.",
     "hurt_test": "{people} was hurt in {title}: {condition}.",
-    "hurt_training": "{people} was hurt training in the yard: {condition}."
+    "hurt_training": "{people} was hurt training in the yard: {condition}.",
+    "hurt_drill": "{people} was hurt in {title}: {condition}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -3224,6 +3227,40 @@
       "text": [
         "We've been at it in the yard all week, the two of us. Sore, the pair of us.",
         "You had me sparring all week. I've learned a thing or two about who I was up against."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.drill_run_drilled.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "drill_run"
+        },
+        {
+          "role": "drilled"
+        }
+      ],
+      "text": [
+        "That drill of Jory's. I learned more about the others than I wanted to.",
+        "About the drill. I think it went all right. Didn't it?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.chartered_chartered.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "role": "chartered"
+        }
+      ],
+      "text": [
+        "Chartered! I keep saying it to myself. {title}.",
+        "We've a name now, on the board and all. {title}."
       ],
       "draft": true
     },

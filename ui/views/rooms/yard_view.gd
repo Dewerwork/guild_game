@@ -7,7 +7,7 @@ extends "res://ui/views/room_view.gd"
 
 const RoomArt := preload("res://ui/art/room_art.gd")
 
-const BOARD := Rect2(560, 40, 440, 150)
+const BOARD := Rect2(300, 40, 460, 150)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
 

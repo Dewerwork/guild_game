@@ -21,7 +21,9 @@
     "nominate": 1,
     "petition": 1,
     "send_to_room": 1,
-    "buy_fixture": 1
+    "buy_fixture": 1,
+    "order_drill": 1,
+    "order_party_exam": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -42,6 +44,7 @@
     "per_member_short": 0,
     "per_member_over": 0,
     "per_hurt_member": -5,
+    "per_drilled_member": 2,
     "per_hidden_hazard": -10,
     "per_extra_skill_point": 3,
     "per_misfiled_member": -5,
@@ -771,5 +774,29 @@
     "spar_liking": 3,
     "spar_respect": 4,
     "spar_compatible_at": 45
+  },
+  "drills": {
+    "enabled": true,
+    "cost": {"carry": 15, "long_watch": 15, "wrong_map": 20, "shared_purse": 30},
+    "party_exam_cost": 50,
+    "party_exam_pass_marks": 2,
+    "long_job_days": 5,
+    "map_days": 28,
+    "harm_percent": 10,
+    "rush_harm_percent": 25,
+    "notice_at": 6,
+    "follow_at": 20,
+    "chest_discipline_under": 50,
+    "complain_at": 40,
+    "sleep_at": 40,
+    "startle_courage_under": 40,
+    "lead_at": 10,
+    "rub_liking_under": 10,
+    "carry_liking": 4,
+    "carry_respect": 4,
+    "friction_liking": -5
+  },
+  "charters": {
+    "split_morale": -3
   }
 }

@@ -27,6 +27,8 @@ extends Control
 ## or "trader"; at is the centre of what was clicked, on screen.
 signal person_clicked(kind: String, id: String, at: Vector2)
 signal overheard_requested(day: int, index: int)
+## Watch supper at a table (R6; PTY-2): those sitting at it.
+signal supper_requested(member_ids: Array)
 ## Whoever was called to the talking spot is there.
 signal talker_arrived
 
@@ -338,6 +340,7 @@ func show_view(view: Dictionary) -> void:
 	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 	_show_overheard(view.get("overheard", []))
+	_show_suppers(view.get("hall_groups", []), bool(view.get("drills_enabled", false)) and not view["campaign_over"])
 	_snap.clear()
 	show_words()
 
@@ -907,6 +910,30 @@ func _show_overheard(audible: Array) -> void:
 		var index := int(row["index"])
 		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
 		_bubbles.add_child(mark)
+
+
+## A "Watch supper" tag under each table where two or more sit (R6): free,
+## and plays the supper in bubbles over the table.
+func _show_suppers(groups: Array, enabled: bool) -> void:
+	if not enabled:
+		return
+	for t: int in range(mini(groups.size(), TABLE_SPOTS.size())):
+		var members: Array = groups[t]
+		if members.size() < 2:
+			continue
+		var centre := Vector2.ZERO
+		for spot: int in TABLE_SPOTS[t]:
+			centre += SPOTS[spot] * S
+		centre /= (TABLE_SPOTS[t] as Array).size()
+		var tag := UiKit.button("Watch supper", "Supper_%d" % t)
+		tag.focus_mode = Control.FOCUS_NONE
+		tag.add_theme_font_size_override("font_size", 11)
+		tag.tooltip_text = "Watch them eat together. Free."
+		tag.modulate.a = 0.85
+		tag.position = Vector2(centre.x - 40.0, centre.y + 4.0 * S)
+		var ids := members.duplicate()
+		tag.pressed.connect(func() -> void: supper_requested.emit(ids))
+		_bubbles.add_child(tag)
 
 
 func _bubble(party: Dictionary, can_stamp: bool) -> Control:

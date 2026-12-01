@@ -23,6 +23,8 @@ var _test_rows: Dictionary = {}
 var _detail: Label
 var _focus_pick: OptionButton
 var _partner_pick: OptionButton
+var _drill_pick: OptionButton
+var _drill_with: Dictionary = {}
 var _seal: StampBox
 var _error: Label
 
@@ -35,8 +37,10 @@ func _init() -> void:
 ## tests: the formats that suit them (Simulation.tests_for). training: the
 ## foci they could train (Simulation.training_options); partners: others in
 ## town, {id, name}, to spar with.
+## drills: what can be drilled (Simulation.drill_options), with partners as
+## the others who could drill with them.
 func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], training: Array = [],
-		partners: Array = []) -> void:
+		partners: Array = [], drills: Array = []) -> void:
 	clear_sheet()
 	adventurer_id = str(adventurer["id"])
 	_picks.clear()
@@ -98,6 +102,37 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 				_choose("train", _arg.get_slice("|", 0)))
 		line.add_child(_partner_pick)
 		body.add_child(line)
+	_drill_pick = null
+	_drill_with.clear()
+	if not drills.is_empty():
+		body.add_child(UiKit.label("Or a drill, with others", UiKit.INK, UiKit.SMALL_SIZE))
+		_drill_pick = OptionButton.new()
+		_drill_pick.name = "DrillPick"
+		_drill_pick.add_item("Choose a drill")
+		_drill_pick.set_item_metadata(0, {})
+		for drill: Dictionary in drills:
+			_drill_pick.add_item("%s, %d c" % [drill["name"], int(drill["cost"])])
+			_drill_pick.set_item_metadata(_drill_pick.item_count - 1, drill)
+		_drill_pick.item_selected.connect(func(index: int) -> void:
+			var drill: Dictionary = _drill_pick.get_item_metadata(index)
+			if not drill.is_empty():
+				_choose("drill", str(drill["id"])))
+		body.add_child(_drill_pick)
+		var flow := HFlowContainer.new()
+		flow.name = "DrillWith"
+		for partner: Dictionary in partners:
+			if str(partner["id"]) == adventurer_id or not bool(partner.get("available", true)):
+				continue
+			var box := CheckBox.new()
+			box.name = "DrillWith_%s" % partner["id"]
+			box.text = str(partner["name"]).get_slice(" ", 0)
+			box.add_theme_color_override("font_color", UiKit.INK)
+			box.toggled.connect(func(_on: bool) -> void:
+				if _purpose == "drill":
+					_choose("drill", _arg.get_slice("|", 0)))
+			flow.add_child(box)
+			_drill_with[str(partner["id"])] = box
+		body.add_child(flow)
 	if not tests.is_empty():
 		body.add_child(UiKit.label("Or a test", UiKit.INK, UiKit.SMALL_SIZE))
 		var by_attribute := {}
@@ -176,6 +211,19 @@ func choose_training(focus: String, partner_id: String = "") -> void:
 			_choose("train", focus)
 
 
+## Chooses a drill on the chit, and who drills with them.
+func choose_drill(drill_id: String, with_ids: Array) -> void:
+	if _drill_pick == null:
+		return
+	for id: String in _drill_with:
+		(_drill_with[id] as CheckBox).set_pressed_no_signal(with_ids.has(id))
+	for i: int in range(_drill_pick.item_count):
+		var drill: Dictionary = _drill_pick.get_item_metadata(i)
+		if str(drill.get("id", "")) == drill_id:
+			_drill_pick.select(i)
+			_choose("drill", drill_id)
+
+
 ## The foci the chit offers, for tests.
 func training_foci() -> Array:
 	var out := []
@@ -193,7 +241,22 @@ func _choose(purpose: String, what: String) -> void:
 			(_picks[other] as Button).set_pressed_no_signal(false)
 	if purpose != "train" and _focus_pick != null:
 		_focus_pick.select(0)
-	_purpose = {"room": "day", "test": "test", "train": "train"}[purpose]
+	if purpose != "drill" and _drill_pick != null:
+		_drill_pick.select(0)
+	_purpose = {"room": "day", "test": "test", "train": "train", "drill": "drill"}[purpose]
+	if purpose == "drill":
+		var drill: Dictionary = _drill_pick.get_item_metadata(_drill_pick.selected)
+		var with_ids: Array[String] = []
+		for id: String in _drill_with:
+			if (_drill_with[id] as CheckBox).button_pressed:
+				with_ids.append(id)
+		_room = "yard"
+		_arg = "%s|%s" % [what, ",".join(PackedStringArray(with_ids))]
+		_detail.text = "%s: %s In %s, %d copper from the desk.%s" % [drill["name"], drill["text"], drill["room_words"],
+			int(drill["cost"]), " Tick who drills with them." if with_ids.is_empty() else ""]
+		if not bool(_seal.get_meta("over", false)):
+			_seal.set_ready(not with_ids.is_empty(), "Tick who drills with them")
+		return
 	if purpose == "train":
 		var partner_id := str(_partner_pick.get_item_metadata(_partner_pick.selected)) if _partner_pick != null else ""
 		_room = "yard"

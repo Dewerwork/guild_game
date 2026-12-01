@@ -1,0 +1,142 @@
+{
+  "about": "Party drills (R6; PTY-1 to PTY-7). Each drill has a room, beats and what each beat reads; jory_twist is the twist Jory sets off at that beat if the clerk has set none by then; harm lists what a drill can leave (drills injure, never kill). Twists are what the clerk can set off during a drill. words are the incidents and report lines, in Jory's voice, with {a}, {b} for people. supper_lines are what is said over supper. The report's headings are fixed (PTY-4). Costs are tuning (drills.cost).",
+  "headings": ["Who leads", "Who they listen to", "Where it rubs", "What is missing", "Pace", "Verdict"],
+  "drills": [
+    {
+      "id": "carry",
+      "name": "The Carry",
+      "room": "yard",
+      "overnight": false,
+      "text": "Haul a wounded straw man in mail around the course.",
+      "beats": [
+        {"id": "lift", "label": "Lifting the straw man", "reads": ["carries"]},
+        {"id": "course", "label": "Round the course", "reads": ["complains", "pace"]},
+        {"id": "home", "label": "The last lap", "reads": ["carries", "leads"]}
+      ],
+      "jory_twist": {"twist": "rush_it", "beat": 1},
+      "harm": ["bruised_ribs", "sprained_ankle"]
+    },
+    {
+      "id": "long_watch",
+      "name": "The Long Watch",
+      "room": "cellar",
+      "overnight": true,
+      "text": "A watch rotation in the Cellar while the Yardmaster makes noises.",
+      "beats": [
+        {"id": "first_watch", "label": "The first watch", "reads": ["trusted", "sleeps"]},
+        {"id": "noises", "label": "Noises in the dark", "reads": ["startles", "leads"]},
+        {"id": "dawn", "label": "Dawn", "reads": ["sleeps", "listens"]}
+      ],
+      "jory_twist": {"twist": "lights_out", "beat": 1},
+      "harm": []
+    },
+    {
+      "id": "wrong_map",
+      "name": "The Wrong Map",
+      "room": "yard",
+      "overnight": false,
+      "text": "A staged job whose brief is quietly wrong.",
+      "beats": [
+        {"id": "brief", "label": "The brief", "reads": ["leads"]},
+        {"id": "road", "label": "On the road", "reads": ["notices", "follows"]},
+        {"id": "chest", "label": "The chest", "reads": ["opens_chest"]},
+        {"id": "back", "label": "Back at the gate", "reads": ["listens", "pace"]}
+      ],
+      "jory_twist": {"twist": "lose_leader", "beat": 3},
+      "harm": ["sprained_ankle"]
+    },
+    {
+      "id": "shared_purse",
+      "name": "The Shared Purse",
+      "room": "yard",
+      "overnight": false,
+      "text": "Thirty copper to split however they like.",
+      "purse": 30,
+      "beats": [
+        {"id": "purse", "label": "The purse", "reads": ["splits"]},
+        {"id": "after", "label": "After", "reads": ["listens", "leads"]}
+      ],
+      "jory_twist": {"twist": "add_stranger", "beat": 1},
+      "harm": []
+    },
+    {
+      "id": "supper",
+      "name": "Supper",
+      "room": "hall",
+      "overnight": false,
+      "text": "They eat together while the clerk watches.",
+      "beats": [
+        {"id": "seating", "label": "Sitting down", "reads": ["sits_with"]},
+        {"id": "talk", "label": "Over the meal", "reads": ["talks"]}
+      ],
+      "harm": []
+    }
+  ],
+  "twists": [
+    {"id": "lose_leader", "name": "Lose the leader", "text": "Whoever is leading is pulled out."},
+    {"id": "pull_healer", "name": "Pull out the healer", "text": "Whoever would patch them up is pulled out."},
+    {"id": "add_stranger", "name": "Add a stranger", "text": "One of the yard's hands joins them, unannounced."},
+    {"id": "rush_it", "name": "Rush it", "text": "Jory bellows for speed."},
+    {"id": "lights_out", "name": "Put out the lights", "text": "The lamps go out."}
+  ],
+  "words": {
+    "carries": "{a} and {b} took the weight.",
+    "carries_one": "{a} took the weight alone.",
+    "complains": "{a} complained the whole way round.",
+    "pace": "{a} set the pace, and the rest waited.",
+    "leads": "{a} took charge.",
+    "trusted": "They left {a} the hardest watch, and nobody argued.",
+    "sleeps": "{a} slept on watch.",
+    "startles": "{a} jumped at every noise.",
+    "notices": "{a} found the error in the map.",
+    "nobody_notices": "Nobody saw the map was wrong.",
+    "follows": "{a} followed the old plan all the way down.",
+    "opens_chest": "{a} opened the chest. It was not part of the job.",
+    "listens": "When it came to it, they listened to {a}.",
+    "splits_even": "They split it evenly. Not a word about it.",
+    "splits_greedy": "{a} took the lion's share.",
+    "splits_debt": "{a} owed money and took more than their share.",
+    "sits_with": "{a} sat with {b}.",
+    "sits_together": "{a} and {b} sat together.",
+    "eats_alone": "{a} ate alone.",
+    "talks": "{a} did the talking; {b} said nothing.",
+    "twist_lose_leader": "Pulled {a} out. {b} took charge.",
+    "twist_lose_leader_none": "Pulled {a} out. Nobody took charge.",
+    "twist_pull_healer": "Pulled {a} out, with the bandages.",
+    "twist_add_stranger": "Sent in a stranger. {a} made them welcome; {b} would not trust them.",
+    "twist_rush_it": "Bellowed for speed. {a} cracked under the hurry.",
+    "twist_rush_it_none": "Bellowed for speed. Nobody cracked.",
+    "twist_lights_out": "Put the lights out. {a} kept order in the dark; {b} panicked.",
+    "hurt": "{a} hurt themselves: {b}. Sent to Sister Thole."
+  },
+  "report": {
+    "leads_same": "{a}, and they all say so.",
+    "leads_differ": "In practice {a}. They say {b}.",
+    "leads_none": "Nobody, in practice.",
+    "listens": "{a}.",
+    "listens_none": "Nobody in particular.",
+    "rubs": "{a} and {b}. {incident}",
+    "rubs_none": "Nowhere you'd notice.",
+    "missing_map": "Nobody could read the map once {a} was pulled.",
+    "missing_healer": "Nobody to see to the hurt once {a} was pulled.",
+    "missing_leader": "Nobody to lead once {a} was pulled.",
+    "missing_noticer": "Nobody who sees what is wrong before it bites.",
+    "missing_medic": "Nobody to patch anyone up.",
+    "missing_strength": "Nobody strong enough to carry the rest.",
+    "missing_none": "Nothing I could see.",
+    "pace": "{a} sets the pace; the rest wait.",
+    "verdict": "They could take {rank} work.",
+    "verdict_fighter": "They could take {rank} work. A fighter at the front, and I like that.",
+    "verdict_none": "Not fit for work together yet."
+  },
+  "supper_lines": [
+    "Pass the bread, would you?",
+    "Long day?",
+    "Did you hear what Jory said?",
+    "This stew's better than yesterday's.",
+    "You did well out there.",
+    "Save me a seat tomorrow.",
+    "I'm not hungry.",
+    "Mind your elbows."
+  ]
+}

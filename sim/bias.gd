@@ -50,10 +50,15 @@ extends RefCounted
 ##   glass              Jory goes by the class on file: he stops a caster's
 ##                      body test one step early, and writes their Strength
 ##                      and Constitution one band low.
+##
+## Party drills (rooms stage 6):
+##   fighter_led        Jory's verdict on a drilled party leans a rank higher
+##                      when a martial class (by the file) leads it.
 
 const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing", "walkout_report",
 	"calls_distress", "pushes_incomplete", "claim_on_file", "yard_calls", "never_call_brave", "generous_bout",
-	"pushes_brave", "nerve", "no_excuses", "never_calls", "charm_low", "tidy_high", "file_lies", "glass"]
+	"pushes_brave", "nerve", "no_excuses", "never_calls", "charm_low", "tidy_high", "file_lies", "glass",
+	"fighter_led"]
 ## The classes Jory counts as fighters. Everyone else is "glass".
 const MARTIAL: Array[String] = ["Fighter", "Barbarian", "Paladin", "Ranger", "Monk"]
 ## Courage at or above which Jory counts a fighter brave.

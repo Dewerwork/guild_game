@@ -215,6 +215,7 @@ func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
+	dispatch_form.split_cost = sim.charter_split_cost
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -346,6 +347,7 @@ func _build() -> void:
 	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
 	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
+	hall.supper_requested.connect(_on_supper)
 	hall.talker_arrived.connect(_on_talker_arrived)
 	skip_moves = skip_moves or bool(settings.get_value("views/skip_moves", false))
 
@@ -394,6 +396,9 @@ func _build() -> void:
 	dispatch_form.offer_requested.connect(_on_offer)
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
+	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
+		for member_id: Variant in member_ids:
+			call_over(str(member_id)))
 	_add_desk_paper(dispatch_form)
 	dispatch_form.visibility_changed.connect(_on_calling_paper_shown.bind(dispatch_form))
 
@@ -901,7 +906,7 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 	(rooms[room] as RoomView).show_exam(run)
 	notepad.conversation.set_choices_enabled(true)
 	_advised = ""
-	notepad.open_for("%s: %s" % [run["exam"], run["attribute"]] if str(run.get("kind", "")) == "test" \
+	notepad.open_for("%s: %s" % [run["exam"], run["attribute"]] if str(run.get("kind", "")) in ["test", "drill", "party_exam"] \
 		else "%s, %s exam" % [run["exam"], run["rank"]], _exam_talk(run))
 	_say_exam_lines(run)
 
@@ -973,7 +978,7 @@ func _on_exam_move(run_id: int, move: String) -> void:
 	if not result.has("report"):
 		refresh()
 		return
-	if str(result["run"].get("kind", "")) == "test":
+	if str(result["run"].get("kind", "")) in ["test", "drill", "party_exam"]:
 		# A test is signed by its proctor, not sealed: the reading is chalked
 		# up, and the report comes to the desk in the morning.
 		_report(result)
@@ -1582,6 +1587,25 @@ func _on_overhear(day: int, index: int) -> void:
 	refresh()
 
 
+## Watches supper at a table (R6): free. What they say comes in bubbles
+## over the table, then what was seen, in a note.
+func _on_supper(member_ids: Array) -> void:
+	var result := sim.watch_supper(member_ids)
+	if not result["ok"]:
+		desk_view.show_message(str(result["error"]))
+		return
+	_round += 1
+	bubbles.clear()
+	bubbles.visible = true
+	var i := 0
+	for line: Dictionary in result["lines"]:
+		line["index"] = i
+		bubbles.say(line, hall.head_of_named(str(line["name"]), Vector2(HallScene.TALK_X, 120)), false, true)
+		i += 1
+	desk_view.show_message(" ".join(PackedStringArray(result["report"]["lines"])))
+	refresh()
+
+
 func _play_overheard(view: Dictionary, table: int) -> void:
 	_round += 1
 	var round := _round
@@ -2019,7 +2043,7 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 		else:
 			# Whoever sits an exam here stands in front of the slate instead.
 			var people: Array = (row.get("people", []) as Array).filter(func(person: Dictionary) -> bool:
-				return _exam.is_empty() or str(person["id"]) != _exam_candidate())
+				return _exam.is_empty() or not _exam_people().has(str(person["id"])))
 			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people)
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
@@ -2033,6 +2057,16 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 func _exam_candidate() -> String:
 	var run := _open_run(int(_exam.get("run_id", 0)))
 	return str(run["candidate"]["id"]) if not run.is_empty() else ""
+
+
+## Everyone the open exam, test or drill puts in front of the slate.
+func _exam_people() -> Array:
+	var run := _open_run(int(_exam.get("run_id", 0)))
+	if run.is_empty():
+		return []
+	if run.has("members"):
+		return (run["members"] as Array).map(func(row: Dictionary) -> String: return str(row["id"]))
+	return [str(run["candidate"]["id"])]
 
 
 func _show_store(room: String, view: Dictionary) -> void:
@@ -2256,7 +2290,8 @@ func open_send_chit(adventurer_id: String) -> void:
 	_lay_paper(send_chit, here)
 	var partners: Array = (sim.view()["hall"] as Array).filter(func(other: Dictionary) -> bool:
 		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
-	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners)
+	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
+		sim.drill_options())
 
 
 ## A paper laid in the view the clerk is in: on the desk under the hall, or
@@ -2275,6 +2310,9 @@ func _lay_paper(paper: DeskPaper, here: Control) -> void:
 ## to a test, they go to its room and the test opens there (R4.4); the
 ## Market Errand is played out by Hugh in the market.
 func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg: String = "") -> void:
+	if purpose == "drill":
+		_on_order_drill(adventurer_id, arg)
+		return
 	var result := sim.send_to_room(adventurer_id, room, purpose, arg)
 	if not result["ok"] and not result.has("refused_by"):
 		send_chit.show_error(str(result["error"]))
@@ -2299,6 +2337,28 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 		var anchor := room_view.anchor_for(who) if room_view != null else hall.anchor_for(who)
 		bubbles.visible = true
 		bubbles.say({"speaker": adventurer_id, "name": who, "text": words, "index": 0}, anchor))
+
+
+## The seal on the chit for a drill or the party exam (R6): ordered for them
+## and those ticked. A drill opens in its room; the party exam is judged
+## over two days.
+func _on_order_drill(adventurer_id: String, arg: String) -> void:
+	var drill_id := arg.get_slice("|", 0)
+	var members: Array = [adventurer_id]
+	for other: String in arg.get_slice("|", 1).split(",", false):
+		members.append(other)
+	var result := sim.order_party_exam(members) if drill_id == "party_exam" else sim.order_drill(drill_id, members)
+	if not result["ok"]:
+		send_chit.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(send_chit.panel, "ORDERED", func() -> void:
+		send_chit.close()
+		_report(result)
+		if drill_id == "party_exam":
+			desk_view.show_message("Jory Brask and Hugh Tallis will judge them over two days. Their report comes to the desk after.")
+		else:
+			_open_exam(int(result["run"]["id"]), {}))
 
 
 ## A fixture's spot in a room: its order, for the seal (RM-7).
@@ -2662,6 +2722,9 @@ func _pin_notice(notice: Dictionary) -> void:
 		"seat_list":
 			board_view.add_notice("seat_list", "The examiner's seat list",
 				"Seats from day %d. See the notice for who sits when." % int(notice.get("start_day", 0)))
+		"chartered":
+			board_view.add_notice("charter:%d" % int(notice["charter_id"]), str(notice["name"]),
+				"Chartered at %s: %s." % [notice["rank"], ", ".join(PackedStringArray(notice["members"]))])
 
 
 ## Keeps a mark pressed on a lasting paper (a file, a tracking book entry) in

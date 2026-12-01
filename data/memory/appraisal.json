@@ -593,6 +593,18 @@
         "valence": 0,
         "strength": 10
       }
+    },
+    "drill_run": {
+      "drilled": {
+        "valence": 0,
+        "strength": 15
+      }
+    },
+    "chartered": {
+      "chartered": {
+        "valence": 40,
+        "strength": 50
+      }
     }
   },
   "temperament": [

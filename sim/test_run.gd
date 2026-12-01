@@ -1,7 +1,8 @@
 class_name TestRun
 extends RefCounted
-## One run in one of the guild's rooms: an exam, or an attribute test (kind
-## "test", R4). It holds where it has got to, what happened in each round or
+## One run in one of the guild's rooms: an exam, an attribute test (kind
+## "test", R4), a party drill (kind "drill") or the party exam ("party_exam",
+## R6). It holds where it has got to, what happened in each round or
 ## step, and its own generator,
 ## seeded from the simulation seed and the run's id, so a run never moves
 ## the rolls of a quest (house rule 3).
@@ -70,6 +71,10 @@ var formats_used: Array[String] = []
 var asked: Array[String] = []
 var report_day: int = 0
 var report_sent: bool = false
+## Drills and the party exam (R6): {"present": [ids still in it], "twists":
+## [twist ids set off], "pulled": {role: id}, "incidents": [{"kind", "a",
+## "b", "beat", "words"}], "rushed": bool}.
+var drill: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 
@@ -121,5 +126,6 @@ func snapshot() -> Dictionary:
 		"asked": asked.duplicate(),
 		"report_day": report_day,
 		"report_sent": report_sent,
+		"drill": drill.duplicate(true),
 		"rng_state": str(rng.state),
 	}

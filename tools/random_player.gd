@@ -426,6 +426,49 @@ func _rooms(sim: Simulation) -> void:
 		sim.buy_fixture("two_more_beds")
 	_tests(sim, day)
 	_training(sim, day)
+	_drills(sim, day)
+
+
+## Drills (R6): every third day a few free people drill together, played a
+## beat or two with now and then a twist and left to Jory; every eighth day
+## a free party sits the party exam; now and then the clerk watches supper.
+func _drills(sim: Simulation, day: int) -> void:
+	var groups: Array = sim.view()["hall_groups"]
+	if rng.randf() < 0.4:
+		for group: Array in groups:
+			if group.size() >= 2:
+				sim.watch_supper(group)
+				break
+	if _slots(sim) <= 1:
+		return
+	var free: Array[String] = []
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and (row.get("training", {}) as Dictionary).is_empty():
+			free.append(str(row["id"]))
+	if free.size() < 2:
+		return
+	_shuffle(free)
+	if day % 8 == 6:
+		sim.order_party_exam(free.slice(0, mini(3, free.size())))
+		return
+	if day % 3 != 0:
+		return
+	var options := sim.drill_options().filter(func(row: Dictionary) -> bool: return row["id"] != "party_exam")
+	if options.is_empty():
+		return
+	var pick := str(options[rng.randi_range(0, options.size() - 1)]["id"])
+	var ordered := sim.order_drill(pick, free.slice(0, rng.randi_range(2, mini(4, free.size()))))
+	if not ordered["ok"]:
+		return
+	var run_id := int(ordered["run"]["id"])
+	for i: int in range(rng.randi_range(0, 3)):
+		var moves: Array = sim.run_view(sim.find_run(run_id)).get("moves", [])
+		if moves.is_empty():
+			break
+		var move: Dictionary = moves[rng.randi_range(0, moves.size() - 1)]
+		if str(move["id"]) == "call" and rng.randf() < 0.7:
+			continue
+		sim.test_move(run_id, str(move["id"]), str(move.get("arg", "")))
 
 
 ## Training (R5): every fourth day someone free is sent to train at a focus

@@ -17,6 +17,8 @@ extends "res://ui/desk/desk_paper.gd"
 signal offer_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 signal sign_fit_requested(adventurer_id: String)
+## The quick pick for a chartered party (R6): call them all over at once.
+signal charter_requested(member_ids: Array)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Figures := preload("res://ui/art/figures.gd")
@@ -30,6 +32,9 @@ const MARK_SIZE := Vector2(22, 22)
 var fit_preview: Callable
 ## Returns the promises this party would break, in words (Simulation.promise_warnings).
 var warnings_for: Callable
+## Returns what sending these people would cost in split charters
+## (Simulation.charter_split_cost).
+var split_cost: Callable
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -37,6 +42,7 @@ var _party_min: int = 1
 var _party_max: int = 4
 ## Who stands at the counter, in the order they were called.
 var _called: Array[String] = []
+var _split_note: Label
 ## Their hall rows, by id, as last shown.
 var _rows: Dictionary = {}
 ## Adventurer id -> the armoury uid they carry, or -1.
@@ -108,6 +114,26 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_counter_list = UiKit.vbox(4)
 	_counter_list.name = "AtCounter"
 	counter.add_child(_counter_list)
+	# Chartered parties, called over in one click when all are free (R6).
+	var charters: Array = view.get("charters", [])
+	if not charters.is_empty():
+		var picks := UiKit.hbox(6)
+		picks.name = "CharterPicks"
+		for charter: Dictionary in charters:
+			var ids: Array = (charter["members"] as Array).map(func(row: Dictionary) -> String: return str(row["id"]))
+			var pick := UiKit.button("Call %s" % charter["name"], "Charter_%d" % int(charter["id"]))
+			pick.add_theme_font_size_override("font_size", 12)
+			pick.disabled = not bool(charter["all_free"])
+			pick.tooltip_text = "%s, chartered at %s: %s." % [charter["name"], charter["rank"], ", ".join(PackedStringArray(
+				(charter["members"] as Array).map(func(row: Dictionary) -> String: return str(row["name"]))))] \
+				if bool(charter["all_free"]) else "Not all of %s are free today." % charter["name"]
+			pick.pressed.connect(func() -> void: charter_requested.emit(ids))
+			picks.add_child(pick)
+		counter.add_child(picks)
+	_split_note = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
+	_split_note.name = "SplitNote"
+	_split_note.visible = false
+	counter.add_child(_split_note)
 	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
 	_debug.name = "FitPreview"
 	counter.add_child(_debug)
@@ -401,6 +427,16 @@ func _update() -> void:
 	var warnings: Array = warnings_for.call(_quest_id, ids) if warnings_for.is_valid() and not ids.is_empty() else []
 	_warning.text = "\n".join(PackedStringArray(warnings))
 	_warning.visible = not warnings.is_empty()
+	# Sending part of a chartered party costs those sent (R6-1): said before
+	# anyone is asked.
+	var splits: Array = split_cost.call(ids) if split_cost.is_valid() and not ids.is_empty() else []
+	var split_words := PackedStringArray()
+	for split: Dictionary in splits:
+		split_words.append("Sending part of %s without the rest costs those sent %d morale each." % [split["charter"],
+			absi(int(split["morale"]))])
+	_split_note.text = " ".join(split_words)
+	_split_note.visible = not split_words.is_empty()
+	_offer.tooltip_text = _split_note.text
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return
