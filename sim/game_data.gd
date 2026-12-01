@@ -19,6 +19,7 @@ const DIALOG_FILES := {
 	"debrief": "res://data/dialog/debrief.json",
 	"trade_talk": "res://data/dialog/trade_talk.json",
 	"farewell": "res://data/dialog/farewell.json",
+	"staff_talk": "res://data/dialog/staff_talk.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -107,6 +108,10 @@ var exams: Array[Dictionary] = []
 ## The other desks in the front office, from desks.json: their clerks, and
 ## the names their nominees are drawn from.
 var desks: Dictionary = {}
+## The furnishings the clerk can buy for their room (L7; OWN-8), by id, from
+## furnishings.json: {"id", "name", "price", "size", "sold_by", "description"}.
+var furnishings: Dictionary = {}
+var furnishing_order: Array[String] = []
 ## The fixtures a room can be fitted with (RM-7), by id, from fixtures.json:
 ## {id, name, room, cost, does, effect, phase}.
 var fixtures: Dictionary = {}
@@ -257,6 +262,11 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		for def: Variant in (fixtures_doc as Dictionary).get("fixtures", []):
 			data.fixtures[str((def as Dictionary).get("id", ""))] = def
 			data.fixture_order.append(str((def as Dictionary).get("id", "")))
+	var furnishings_doc: Variant = extras.get("furnishings", read_json(DATA_DIR.path_join("furnishings.json")))
+	if furnishings_doc is Dictionary:
+		for def: Variant in (furnishings_doc as Dictionary).get("furnishings", []):
+			data.furnishings[str((def as Dictionary).get("id", ""))] = def
+			data.furnishing_order.append(str((def as Dictionary).get("id", "")))
 	var tests_doc: Variant = extras.get("tests", read_json(DATA_DIR.path_join("tests.json")))
 	if tests_doc is Dictionary:
 		for def: Variant in (tests_doc as Dictionary).get("formats", []):
@@ -382,7 +392,29 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return TradeTalk.SPEC
 		"farewell":
 			return Farewell.SPEC
+		"staff_talk":
+			return StaffTalk.SPEC
 	return {}
+
+
+## Every furnishing has its fields, a price, a size, and a tradesperson who
+## sells it (L7).
+func _validate_furnishings() -> Array[String]:
+	var problems: Array[String] = []
+	if furnishings.is_empty():
+		problems.append("furnishings.json lists no furnishings.")
+	for id: String in furnishing_order:
+		var def: Dictionary = furnishings[id]
+		for key: String in ["name", "price", "size", "sold_by", "description"]:
+			if not def.has(key):
+				problems.append("Furnishing %s has no %s." % [id, key])
+		if int(def.get("price", 0)) <= 0:
+			problems.append("Furnishing %s has no price." % id)
+		if not ["small", "large"].has(str(def.get("size", ""))):
+			problems.append("Furnishing %s is neither small nor large." % id)
+		if trader_def(str(def.get("sold_by", ""))).is_empty():
+			problems.append("Furnishing %s is sold by nobody who visits: %s." % [id, def.get("sold_by", "")])
+	return problems
 
 
 func _validate_items() -> Array[String]:
@@ -584,6 +616,8 @@ func warnings() -> Array[String]:
 			if value is float and is_equal_approx(value, roundf(value)):
 				value = int(value)
 			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
+	# Staff beats waiting for systems not built yet (R8-1).
+	out.append_array(StaffStory.waiting(self))
 	return out
 
 
@@ -772,6 +806,7 @@ func validate() -> Array[String]:
 				problems.append("Fixture %s has no %s." % [fixture_id, key])
 		if not ["testing", "yard", "magic", "infirmary", "cellar"].has(str(fixture.get("room", ""))):
 			problems.append("Fixture %s is for a room the guild does not have: %s." % [fixture_id, fixture.get("room", "")])
+	problems.append_array(_validate_furnishings())
 	problems.append_array(_validate_talk())
 	problems.append_array(Relations.validate_rules(relations_rules))
 	problems.append_array(HallLife.validate(interactions))

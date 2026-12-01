@@ -33,6 +33,8 @@ var stamps: Dictionary = {}
 var slips: Dictionary = {}
 var items: Dictionary = {}
 var labels: Dictionary = {}
+## Each furnishing's spot in your room, by uid (L7).
+var furnishings: Dictionary = {}
 
 ## The most a shelf's label may say (ARM-4).
 const LABEL_LENGTH := 24
@@ -170,6 +172,27 @@ func item_at(spot: String, slot: int) -> int:
 	return -1
 
 
+## The spot a furnishing stands on in your room, or "".
+func furnishing_spot(uid: int) -> String:
+	return str(furnishings.get(str(uid), ""))
+
+
+## Puts a furnishing on a spot in your room; anything there before loses it.
+func place_furnishing(uid: int, spot: String) -> void:
+	for key: String in furnishings.keys():
+		if str(furnishings[key]) == spot:
+			furnishings.erase(key)
+	furnishings[str(uid)] = spot
+
+
+## Every furnishing's spot, by uid, for the room.
+func furnishing_spots() -> Dictionary:
+	var out := {}
+	for key: String in furnishings:
+		out[int(key)] = furnishings[key]
+	return out
+
+
 func label_of(spot: String) -> String:
 	return str(labels.get(spot, ""))
 
@@ -185,7 +208,7 @@ func set_label(spot: String, text: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true),
-		"items": items.duplicate(true), "labels": labels.duplicate()}
+		"items": items.duplicate(true), "labels": labels.duplicate(), "furnishings": furnishings.duplicate()}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -194,3 +217,4 @@ func from_dict(data: Dictionary) -> void:
 	slips = (data.get("slips", {}) as Dictionary).duplicate(true)
 	items = (data.get("items", {}) as Dictionary).duplicate(true)
 	labels = (data.get("labels", {}) as Dictionary).duplicate()
+	furnishings = (data.get("furnishings", {}) as Dictionary).duplicate()

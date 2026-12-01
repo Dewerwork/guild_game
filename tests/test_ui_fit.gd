@@ -503,6 +503,22 @@ func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() ->
 	await _check(main.ward_ledger, "Hester's ledger after thirty weeks")
 
 
+func test_your_room_with_every_spot_taken_and_the_strongbox_owing() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"living.enabled": true}), 11))
+	var sim := main.sim
+	sim.money.purse = 9999
+	sim.arrears = 999
+	for id: String in sim.data.furnishing_order:
+		sim.furnishings.append({"uid": sim._new_uid(), "id": id, "room": "own_room"})
+	main.refresh()
+	await main.view_manager.go("stairs")
+	var room: RoomView = main.rooms["stairs"]
+	main.own_room_view.ask_turn_in()
+	await _check(room, "your room, every spot taken, asking about bed")
+	main.open_strongbox()
+	await _check(main.strongbox_paper, "the strongbox, owing")
+
+
 func test_overheard_talk_at_its_longest() -> void:
 	var doc: Dictionary = GameData.read_json("res://data/lines/exchanges.json")
 	var longest: Array = []

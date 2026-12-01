@@ -59,6 +59,15 @@ func _init() -> void:
 func hold(item: Dictionary) -> bool:
 	if carrying_crate or holding(str(item["id"])):
 		return false
+	# Something large, such as a rug or a chair, takes both hands (L7).
+	if bool(item.get("large", false)):
+		if not is_empty_handed():
+			return false
+		held[0] = item.duplicate()
+		held[1] = item.duplicate()
+		_show()
+		changed.emit()
+		return true
 	for i: int in [active, 1 - active]:
 		if held[i].is_empty():
 			held[i] = item.duplicate()
@@ -142,7 +151,7 @@ func held_ids() -> Array[String]:
 func held_uids() -> Array[int]:
 	var out: Array[int] = []
 	for item: Dictionary in held + crate:
-		if str(item.get("kind", "")) == "thing":
+		if str(item.get("kind", "")) == "thing" and not out.has(int(item["uid"])):
 			out.append(int(item["uid"]))
 	return out
 
@@ -178,6 +187,8 @@ func _show() -> void:
 			hand.add_theme_color_override("font_hover_color", UiKit.TEXT)
 			continue
 		hand.text = "Empty hand" if item.is_empty() else str(item.get("title", item["id"]))
+		if i == 1 and bool(item.get("large", false)):
+			hand.text = "(both hands)"
 		if item.is_empty():
 			hand.tooltip_text = "Nothing held."
 		elif str(item.get("kind", "")) == "thing":

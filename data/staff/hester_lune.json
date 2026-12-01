@@ -7,7 +7,12 @@
   "age": 168,
   "post": "Warden",
   "room": "magic",
-  "start": {"loyalty": 75, "morale": 55, "trust": 50, "liking": 40},
+  "start": {
+    "loyalty": 75,
+    "morale": 55,
+    "trust": 50,
+    "liking": 40
+  },
   "proctor_skills": {
     "font": 3,
     "circle": 3,
@@ -19,32 +24,932 @@
     "training_other_casters": 1
   },
   "bias": [
-    {"rule": "borrowed_power"},
-    {"rule": "untutored_blood"},
-    {"rule": "collegium"},
-    {"rule": "folk_working"}
+    {
+      "rule": "borrowed_power"
+    },
+    {
+      "rule": "untutored_blood"
+    },
+    {
+      "rule": "collegium"
+    },
+    {
+      "rule": "folk_working"
+    }
   ],
   "voice": {
-    "greeting": ["Clerk. The wards are holding. You may come in. Shoes."],
-    "report": ["Reading, as performed. My conclusions are in the margin, where conclusions belong."],
-    "push": ["Again. Slower. I want to see where it comes from."],
-    "stop": ["Enough. The circle is warming."],
-    "overruled": ["As you wish. Stand outside the chalk."],
-    "death": ["The wards did not fail. I did."],
-    "goodbye": ["Mind the line on your way out. Do not step on it."],
-    "signature": ["H. Lune, Warden. Read, not guessed."],
-    "warlocks": ["Borrowed power always sends a bill."]
+    "greeting": [
+      "Clerk. The wards are holding. You may come in. Shoes."
+    ],
+    "report": [
+      "Reading, as performed. My conclusions are in the margin, where conclusions belong."
+    ],
+    "push": [
+      "Again. Slower. I want to see where it comes from."
+    ],
+    "stop": [
+      "Enough. The circle is warming."
+    ],
+    "overruled": [
+      "As you wish. Stand outside the chalk."
+    ],
+    "death": [
+      "The wards did not fail. I did."
+    ],
+    "goodbye": [
+      "Mind the line on your way out. Do not step on it."
+    ],
+    "signature": [
+      "H. Lune, Warden. Read, not guessed."
+    ],
+    "warlocks": [
+      "Borrowed power always sends a bill."
+    ]
   },
   "moves": {
-    "desk_pays_wards": {"loyalty": 5, "morale": 3, "trust": 4},
-    "wards_lapse": {"morale": -8, "trust": -3},
-    "magic_room_accident": {"morale": -10},
-    "caster_improved": {"morale": 3},
-    "warlock_training_ordered": {"morale": -2, "trust": -2},
-    "isaura_filed_sorcerer": {"morale": -3, "trust": 2},
-    "linna_passed_exam": {"morale": 2},
-    "curse_lifted_in_time": {"morale": 3},
-    "note_kept_quiet": {"trust": 4},
-    "note_told_to_isaura": {"loyalty": -5, "morale": -10, "trust": -10}
+    "desk_pays_wards": {
+      "loyalty": 5,
+      "morale": 3,
+      "trust": 4
+    },
+    "wards_lapse": {
+      "morale": -8,
+      "trust": -3
+    },
+    "magic_room_accident": {
+      "morale": -10
+    },
+    "caster_improved": {
+      "morale": 3
+    },
+    "warlock_training_ordered": {
+      "morale": -2,
+      "trust": -2
+    },
+    "isaura_filed_sorcerer": {
+      "morale": -3,
+      "trust": 2
+    },
+    "linna_passed_exam": {
+      "morale": 2
+    },
+    "curse_lifted_in_time": {
+      "morale": 3
+    },
+    "note_kept_quiet": {
+      "trust": 4
+    },
+    "note_told_to_isaura": {
+      "loyalty": -5,
+      "morale": -10,
+      "trust": -10
+    }
+  },
+  "summary": "The guild's Warden for twenty-six years, a Collegium Master in everything but the chair, who believes magic must be learned and pays for the hall's chalk out of her own purse.",
+  "glance": {
+    "People": "Gnome",
+    "Age": "168",
+    "Post": "Warden",
+    "Room": "The Magic Room",
+    "In the guild since": "Twenty-six years",
+    "Fights": "No. She has never needed to",
+    "Former work": "Lecturer in Wards and Theory at the Collegium, for fifty-two years",
+    "Starting loyalty": "75",
+    "Starting morale": "55",
+    "Starting trust": "50",
+    "Starting liking": "40",
+    "Hours": "Afternoons and evenings. She re-chalks the hall's wards at midnight every seventh day"
+  },
+  "description": [
+    "Small even for a gnome, with white hair pinned in a hard knot and two chalk-pencils pushed through it. Her coat is deep blue, with chalk dust in every seam. Her spectacles have three hinged lenses, and she flips them down one at a time as she looks harder at something. Her fingertips are stained silver from ward-chalk. She smells of cloves and of the air before a storm, and speaks in finished paragraphs."
+  ],
+  "history": {
+    "text": [
+      "Hester taught Wards and Theory at the Collegium for fifty-two years and was the best ward-wright of her generation. She was never made a Master.",
+      "For the last twenty-six years she has been the guild's Warden. She warded the hall, built the Magic Room, and has kept both standing ever since. She still marks the Collegium's examination papers by letter, for her old teacher, Master Ambrel."
+    ],
+    "sections": [
+      {
+        "title": "Early life",
+        "text": [
+          "She grew up in a gnome warren in the Three Sisters hills, in a family of clockmakers who believed that anything worth doing had a mechanism. Magic came to her late and by study, through a book of ward-diagrams she found in a pedlar's pack. She took it apart like a clock.",
+          "At forty she walked down out of the hills to the Collegium and asked to be taught. Master Ambrel took her on."
+        ]
+      },
+      {
+        "title": "The turning point",
+        "text": [
+          "At ninety-two, a young lecturer, she watched an elf student called Isaura Vell set the practice hall alight with no book open. Hester studied her for sixteen years. In the end she wrote a note to Master Ambrel: \"Her casting is not drawn from study. It is drawn from her blood. It cannot be taught here, and we should stop pretending to teach it.\"",
+          "She meant it as a diagnosis. Within the month Ambrel signed the letter that sent Isaura away. Isaura has never known who wrote the note.",
+          "At a hundred and thirty-five Hester took an apprentice, Corra Venn, a miller's daughter with the quickest hands she had ever taught. Corra was impatient with the slow road. At twenty-four she went up into the hills and made a bargain with something that answered. Within a year she was the most powerful caster the Collegium had seen. Within two, the thing collected her. Hester found what was left in Corra's rooms.",
+          "The Collegium passed her over for the Master's chair that year, quietly."
+        ]
+      },
+      {
+        "title": "Coming to the guild",
+        "text": [
+          "At a hundred and forty-two she resigned and took the guild's post of Warden, which nobody else wanted. She warded the hall herself, stone by stone. The desk budget has never covered the chalk, so she pays for half of it out of her own stipend. She has never told the guild master.",
+          "Two years ago she marked Linna Kesh's examination paper, the third best of the year, and voted to admit her. Ambrel refused Linna for lack of a patron. Hester could have been that patron. After Corra, she had sworn never to take another student."
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "age": "40",
+        "event": "Walks down from the Three Sisters hills to the Collegium"
+      },
+      {
+        "age": "90",
+        "event": "Given her gown as a lecturer in Wards and Theory"
+      },
+      {
+        "age": "92",
+        "event": "Watches Isaura Vell set the practice hall alight"
+      },
+      {
+        "age": "108",
+        "event": "Writes the note to Master Ambrel. Isaura is asked to leave"
+      },
+      {
+        "age": "135",
+        "event": "Takes Corra Venn as her apprentice"
+      },
+      {
+        "age": "139",
+        "event": "Corra makes her bargain"
+      },
+      {
+        "age": "141",
+        "event": "The thing Corra bargained with collects her. Hester is passed over for the Master's chair"
+      },
+      {
+        "age": "142",
+        "event": "Resigns, and becomes the guild's Warden"
+      },
+      {
+        "age": "166",
+        "event": "Marks Linna Kesh's examination paper and votes to admit her"
+      },
+      {
+        "age": "168",
+        "event": "Pays for this month's chalk"
+      }
+    ],
+    "family": [
+      {
+        "name": "Pim Lune",
+        "about": "her brother, 160. A clockmaker in the Three Sisters warren, who writes to her about gears and the weather."
+      },
+      {
+        "name": "Tobble Lune",
+        "about": "Pim's grandson, 30. He wants to be a wizard. She has not answered his last three letters."
+      },
+      {
+        "name": "Master Ambrel",
+        "about": "her old teacher at the Collegium. They have written to each other every month for a hundred and twenty years."
+      },
+      {
+        "name": "Corra Venn",
+        "about": "her apprentice, twenty-seven years gone."
+      }
+    ]
+  },
+  "motivation": "She wants the hall's wards whole and its casters taught properly, by the slow road, so that nobody she answers for ever goes looking for a shortcut. Under that, she wants to be proved right about Corra, and is afraid she was wrong about Isaura.",
+  "personality": "Exacting, brilliant, pedantic and dry. She is cold on first meeting and sentimental underneath, and keeps every letter any student ever wrote her. She is brave about magic and timid about people, which is how she came to have the room she has.",
+  "temperament": {
+    "courage": 55,
+    "honesty": 80,
+    "ambition": 50,
+    "discipline": 90,
+    "empathy": 40,
+    "sociability": 30
+  },
+  "temperament_notes": {
+    "courage": "Will stand in a failing circle. Will not knock on Isaura's door",
+    "honesty": "Never misstates a reading. Has never mentioned the note",
+    "ambition": "The chair is gone. She wants it for someone else now",
+    "discipline": "Midnight every seventh day, for twenty-six years",
+    "empathy": "Kind to students, cold to everyone else",
+    "sociability": "Sunday dinner with Hugh Tallis, and letters"
+  },
+  "habits": [
+    "She re-chalks the hall's wards every seventh day at midnight, talking to them as she goes.",
+    "She takes her shoes off before she steps into the Magic Room, and makes everyone else do the same.",
+    "She drinks clove tea from a glass, so she can see the colour.",
+    "She keeps a ledger of every reagent and every copper spent on chalk, her own included.",
+    "She corrects \"spell\" to \"working\" every time she hears it.",
+    "She keeps every letter a student ever wrote her, in order, in a cedar box.",
+    "She likes a well-made ward, rules, clove tea, Linna Kesh's handwriting, Edda Quill's questions, quiet, and anyone who reads the instructions.",
+    "She dislikes warlocks, untutored casting, people touching the chalk, being called little, wild magic, and Jory Brask's word \"glass\".",
+    "She is afraid of seeing Corra's eyes in someone else's face. Nessa Pryce's eyes are silver."
+  ],
+  "voice_sheet": [
+    {
+      "when": "Greeting",
+      "line": "Clerk. The wards are holding. You may come in. Shoes."
+    },
+    {
+      "when": "Opening a report",
+      "line": "Reading, as performed. My conclusions are in the margin, where conclusions belong."
+    },
+    {
+      "when": "Advising a push",
+      "line": "Again. Slower. I want to see where it comes from."
+    },
+    {
+      "when": "Advising a stop",
+      "line": "Enough. The circle is warming."
+    },
+    {
+      "when": "On warlocks",
+      "line": "Borrowed power always sends a bill."
+    },
+    {
+      "when": "When overruled",
+      "line": "As you wish. Stand outside the chalk."
+    },
+    {
+      "when": "After a death",
+      "line": "The wards did not fail. I did."
+    },
+    {
+      "when": "Goodbye",
+      "line": "Mind the line on your way out. Do not step on it."
+    }
+  ],
+  "attributes": {
+    "strength": 6,
+    "dexterity": 13,
+    "constitution": 11,
+    "intelligence": 19,
+    "wisdom": 14,
+    "charisma": 10
+  },
+  "field_skills": {
+    "lore": 3,
+    "locks_and_devices": 3,
+    "perception": 2,
+    "medicine": 1,
+    "survival": 1,
+    "stealth": 1,
+    "deception": 1,
+    "athletics": 0,
+    "animal_handling": 0,
+    "persuasion": 0
+  },
+  "field_skills_note": "Her Locks and devices is a clockmaker's: anything with a mechanism opens for her, and warded locks are her trade. Her Deception is one sentence long, and it is about the note.",
+  "arcane": {
+    "rating": 3,
+    "text": "Arcane 3. She casts by study, as a wizard."
+  },
+  "belongings": [
+    {
+      "item": "Three-lensed spectacles",
+      "type": "Tools",
+      "effect": "One lens for wards, one for workings, one for reading",
+      "value": "30 copper"
+    },
+    {
+      "item": "Silver ward-chalk, in a case",
+      "type": "Reagent",
+      "effect": "A week's supply, never more",
+      "value": "10 copper"
+    },
+    {
+      "item": "The Warden's key-ring",
+      "type": "Office",
+      "effect": "The Magic Room, the ward-chest, and the hall's ward-stones",
+      "value": "None"
+    },
+    {
+      "item": "The founders' charter",
+      "type": "Document",
+      "effect": "In the ward-chest. Two pages in an old hand. She has read the first",
+      "value": "None"
+    },
+    {
+      "item": "A cedar box of letters",
+      "type": "Keepsake",
+      "effect": "Every letter a student ever wrote her. Corra's is the last",
+      "value": "None"
+    },
+    {
+      "item": "Master Ambrel's letters",
+      "type": "Correspondence",
+      "effect": "A hundred and twenty years of them",
+      "value": "None"
+    },
+    {
+      "item": "Her lecturer's gown",
+      "type": "Clothing",
+      "effect": "Folded in the ward-chest. Never worn here",
+      "value": "40 copper"
+    },
+    {
+      "item": "A tin of cloves",
+      "type": "Habit",
+      "effect": "None",
+      "value": "2 copper"
+    },
+    {
+      "item": "The chalk ledger",
+      "type": "Ledger",
+      "effect": "Every copper she has spent, hers and the guild's",
+      "value": "None"
+    },
+    {
+      "item": "Coin",
+      "type": "Money",
+      "effect": "None",
+      "value": "22 copper"
+    }
+  ],
+  "what_moves": [
+    {
+      "event": "The desk pays the full cost of the wards",
+      "loyalty": 5,
+      "morale": 3,
+      "trust": 4,
+      "move": "desk_pays_wards"
+    },
+    {
+      "event": "The wards lapse",
+      "loyalty": 0,
+      "morale": -8,
+      "trust": -3,
+      "move": "wards_lapse"
+    },
+    {
+      "event": "An accident in the Magic Room",
+      "loyalty": 0,
+      "morale": -10,
+      "trust": 0,
+      "move": "magic_room_accident"
+    },
+    {
+      "event": "A caster you sent her improves",
+      "loyalty": 0,
+      "morale": 3,
+      "trust": 0,
+      "move": "caster_improved"
+    },
+    {
+      "event": "You send a stamped request for her to train a warlock",
+      "loyalty": 0,
+      "morale": -2,
+      "trust": -2,
+      "move": "warlock_training_ordered"
+    },
+    {
+      "event": "You file Isaura as a Sorcerer",
+      "loyalty": 0,
+      "morale": -3,
+      "trust": 2,
+      "move": "isaura_filed_sorcerer"
+    },
+    {
+      "event": "Linna passes an exam",
+      "loyalty": 0,
+      "morale": 2,
+      "trust": 0,
+      "move": "linna_passed_exam"
+    },
+    {
+      "event": "A curse she found on the Lantern is lifted in time",
+      "loyalty": 0,
+      "morale": 3,
+      "trust": 0,
+      "move": "curse_lifted_in_time"
+    },
+    {
+      "event": "You learn about the note and keep it to yourself",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 4,
+      "move": "note_kept_quiet"
+    },
+    {
+      "event": "You tell Isaura about the note",
+      "loyalty": -5,
+      "morale": -10,
+      "trust": -10,
+      "move": "note_told_to_isaura"
+    }
+  ],
+  "hidden_dream": "To be asked back to the Collegium as a Master. Failing that, to make one student a Master in her place.",
+  "hidden_factors": [
+    {
+      "title": "The note",
+      "text": "She wrote the note that ended Isaura's time at the Collegium, and Isaura does not know. If Isaura learns of it, from Hester, from Ambrel's letters, from Edda's history or from you, it is a scene. How they feel about each other afterwards turns on who told her."
+    },
+    {
+      "title": "Linna's paper",
+      "text": "She marked it, voted to admit Linna, and could have been her patron. If Linna reaches C, or asks outright, Hester offers patronage. That opens the way to Linna's dream."
+    },
+    {
+      "title": "Corra Venn",
+      "text": "The reason she distrusts warlocks. She will tell Nessa before she tells you, if they are ever alone together."
+    },
+    {
+      "title": "The charter",
+      "text": "The founders' charter is in her ward-chest, two pages in an old hand, and she has read only the first. If the Listener is drawn, the second page holds the terms of the founders' bargain. She can read it, at the cost of what she believes about the guild."
+    },
+    {
+      "title": "The chalk money",
+      "text": "She pays half the wards' upkeep herself and has never said so. Her ledger shows it to anyone who reads it."
+    },
+    {
+      "title": "The Three Sisters",
+      "text": "Her brother's warren is in the Three Sisters hills. If the Waking is drawn, her family is in its path, and she asks for leave at stage 3."
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Isaura Vell",
+      "text": "She ended Isaura's time at the Collegium with one note, and has watched her across the hall without a word since the day Isaura signed on."
+    },
+    {
+      "name": "Linna Kesh",
+      "text": "The student she should have taken. She reads Linna's plans over Ivo's shoulder."
+    },
+    {
+      "name": "Nessa Pryce",
+      "text": "Silver eyes. Everything Hester fears, sitting at the back table and being polite."
+    },
+    {
+      "name": "Odo Pell",
+      "text": "A Collegium boy, mediocre, and hers out of loyalty."
+    },
+    {
+      "name": "Edda Quill",
+      "text": "Edda asks real questions, and writes the answers down properly."
+    },
+    {
+      "name": "Hugh Tallis",
+      "text": "Sunday dinner and an argument about definitions, for twenty years."
+    }
+  ],
+  "regard": {
+    "linna_kesh": 6,
+    "edda_quill": 4,
+    "maren_voss": 2,
+    "dunmore_pike": 2,
+    "bram_oxley": 1,
+    "hob_garrity": 0,
+    "tamsin_ferrow": 0,
+    "hal_dray": 0,
+    "corvin_ashby": -1,
+    "ivo_kesh": -2,
+    "isaura_vell": -4,
+    "nessa_pryce": -4
+  },
+  "regard_why": {
+    "linna_kesh": "The student she should have taken",
+    "edda_quill": "Asks real questions",
+    "maren_voss": "A vow is a discipline, and Hester approves of disciplines",
+    "dunmore_pike": "His garrison burned pact-marks off doors. She approves of that too",
+    "bram_oxley": "There is a spark in him nobody has noticed. \"Folk working\"",
+    "hob_garrity": "Polite. They have nothing to say to each other",
+    "tamsin_ferrow": "Polite",
+    "hal_dray": "He never stands still long enough to read",
+    "corvin_ashby": "\"A tune is not a working.\"",
+    "ivo_kesh": "He touched the chalk",
+    "isaura_vell": "Untutored blood, and the note between them",
+    "nessa_pryce": "Borrowed power, and Corra's eyes"
+  },
+  "staff_regard": {
+    "hugh_tallis": 6,
+    "thava_sorn": 3,
+    "margery_thole": 2,
+    "jory_brask": -3
+  },
+  "staff_regard_why": {
+    "hugh_tallis": "Sunday dinner, for twenty years",
+    "thava_sorn": "Thava trusts her life to the proving ground's wards. Hester is a little afraid of her",
+    "margery_thole": "They trade cases and argue about curses",
+    "jory_brask": "\"Glass.\" She calls him the furniture"
+  },
+  "arc_sheet": [
+    {
+      "title": "Day one",
+      "text": "Shoes off at the door. She shows you the hall's ward-stones and tells you not to lean on any of them."
+    },
+    {
+      "title": "The Font",
+      "text": "The first time Isaura or Nessa sits the Font, Hester's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin."
+    },
+    {
+      "title": "The chalk",
+      "text": "Around month 6 the Magic Room has an accident, or nearly does. Her ledger shows she has been paying. You raise the desk's share, or let the wards thin."
+    },
+    {
+      "title": "Linna",
+      "text": "When Linna reaches C, or asks, Hester offers to be her patron at the Collegium."
+    },
+    {
+      "title": "The note",
+      "text": "Isaura learns who wrote it. If Hester tells her herself, Hester asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction."
+    },
+    {
+      "title": "Corra",
+      "text": "Nessa and Hester end up alone in the Magic Room. Hester tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa."
+    },
+    {
+      "title": "The chair",
+      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Hester a Master's chair at last. She decides whether to go."
+    }
+  ],
+  "day_one": "The Warden keeps the Magic Room and the hall's wards. She taught at the Collegium for half a century, takes her shoes off indoors, and will not let anyone touch the chalk.",
+  "in_the_room": {
+    "title": "In the Magic Room",
+    "skills": [
+      {
+        "what": "The Font",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "The Circle",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "The Lantern: curses, grave-cold, fey marks",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "The Lantern: bargain-marks",
+        "skill": "2",
+        "note": "She finds them; bias 1 colours what she writes"
+      },
+      {
+        "what": "Appraisal",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Ward upkeep",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Training wizards",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Training any other caster",
+        "skill": "1",
+        "note": ""
+      }
+    ],
+    "bias": [
+      {
+        "title": "Borrowed power",
+        "text": "Every reading she writes on a warlock carries \"borrowed; unreliable\", and their control on the Circle reads one band low. She trains a warlock only on a stamped request from the clerk, and then at skill 1. A bargain-mark on the Lantern she writes as a danger, not a finding."
+      },
+      {
+        "title": "Untutored blood",
+        "text": "On the Font she names a sorcerer's source exactly, then writes it up as a defect: \"untutored blood-casting\". Their control on the Circle reads one band low."
+      },
+      {
+        "title": "The Collegium",
+        "text": "Anyone who studied at the Collegium reads one band high for reserve on the Circle. She knows Odo Pell is mediocre, and cannot help it."
+      },
+      {
+        "title": "Folk working",
+        "text": "Druids, clerics and bards she reads fairly, then dismisses in the margin: \"folk working; sound enough\". This changes no reading, only her regard."
+      }
+    ],
+    "calls_it": "She stops the Circle the moment the chalk warms, which is well before any danger to the caster. When the wards have lapsed, the chalk warms late, and she stops too late.",
+    "other": [
+      {
+        "title": "The wards",
+        "text": [
+          "The wards need 20 copper of chalk and reagents a week. The desk budget pays 10, and she pays the rest. Unless the clerk raises the desk's share, her own money runs out around month 6. Then the wards thin: accidents in the Magic Room become twice as likely, and an accident can kill (MAG-5). Both figures are tuning values."
+        ]
+      }
+    ],
+    "catches": [
+      "She catches every curse and every case of grave-cold on the Lantern, and every latent spark on the Font.",
+      "She catches a misfiled caster at once. Isaura on the Font is the note all over again. She sees the spark in Bram before anyone else does.",
+      "She misses how good a warlock or a sorcerer really is.",
+      "She misses that the chalk is running low, because she is the one who would have to say so."
+    ],
+    "signature": "H. Lune, Warden. Read, not guessed."
+  },
+  "arc": [
+    {
+      "id": "day_one",
+      "title": "Day one",
+      "when": {
+        "room_watched_mornings_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Shoes off at the door. Those stones by the hearth are the hall's wards. Do not lean on any of them."
+        }
+      ],
+      "text": "Shoes off at the door. She shows you the hall's ward-stones and tells you not to lean on any of them.",
+      "draft": true
+    },
+    {
+      "id": "the_font",
+      "title": "The Font",
+      "when": {
+        "examined_by": {
+          "ids": [
+            "isaura_vell",
+            "nessa_pryce"
+          ],
+          "what": "font"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "There. Accurate, and I stand by every word of the margin."
+        }
+      ],
+      "choices": [
+        {
+          "text": "File it as it stands.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Naturally."
+            }
+          ]
+        },
+        {
+          "text": "Write it again, without the margin.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Very well. The reading is the same either way."
+            }
+          ],
+          "effects": {
+            "flag": "margin_softened"
+          }
+        }
+      ],
+      "text": "The first time Isaura or Nessa sits the Font, Hester's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin.",
+      "draft": true
+    },
+    {
+      "id": "the_chalk",
+      "title": "The chalk",
+      "when": {
+        "wards_lapsed": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "The circle broke on me last night. The chalk is thin."
+        },
+        {
+          "speaker": "self",
+          "text": "I have paid half the wards out of my own purse for years. My ledger says so, if anyone reads it. Now I cannot."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The desk will pay the full cost.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then the wards will hold."
+            }
+          ],
+          "effects": {
+            "ward_share": 20
+          }
+        },
+        {
+          "text": "We can't spare it, Magister.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then mind the accidents. I will."
+            }
+          ]
+        }
+      ],
+      "text": "Around month 6 the Magic Room has an accident, or nearly does. Her ledger shows she has been paying. You raise the desk's share, or let the wards thin.",
+      "draft": true
+    },
+    {
+      "id": "linna",
+      "title": "Linna",
+      "with": "linna_kesh",
+      "when": {
+        "rank_of_at_least": {
+          "id": "linna_kesh",
+          "rank": "C"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "I marked your examination paper, Miss Kesh. I voted to admit you. I could have been your patron, and I was a coward about it."
+        },
+        {
+          "speaker": "self",
+          "text": "I am not now. If you want the Collegium, I will stand for you."
+        },
+        {
+          "speaker": "other",
+          "text": "Yes. Yes, I want it."
+        }
+      ],
+      "effects": {
+        "flag_of": {
+          "id": "linna_kesh",
+          "flag": "hester_patron"
+        },
+        "flag": "patron_offered"
+      },
+      "text": "When Linna reaches C, or asks, Hester offers to be her patron at the Collegium.",
+      "draft": true
+    },
+    {
+      "id": "the_note",
+      "title": "The note",
+      "with": "isaura_vell",
+      "when": {
+        "after_beat": "the_font",
+        "trust_at_least": 60,
+        "in_town": "isaura_vell"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "I wrote the note that sent Isaura Vell down from the Collegium. She does not know."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Keep it to yourself. So will I.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you."
+            }
+          ],
+          "effects": {
+            "move": "note_kept_quiet",
+            "flag": "note_quiet"
+          }
+        },
+        {
+          "text": "She should hear it from you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I will tell her, and I will change her file myself. Sorcerer. A correction."
+            }
+          ],
+          "effects": {
+            "flag": "note_open",
+            "refile": {
+              "id": "isaura_vell",
+              "class": "Sorcerer"
+            }
+          }
+        },
+        {
+          "text": "I'll tell her myself.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then do it kindly. I did not."
+            }
+          ],
+          "effects": {
+            "move": "note_told_to_isaura",
+            "flag": "note_open"
+          }
+        }
+      ],
+      "text": "Isaura learns who wrote it. If Hester tells her herself, Hester asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction.",
+      "draft": true
+    },
+    {
+      "id": "corra",
+      "title": "Corra",
+      "with": "nessa_pryce",
+      "when": {
+        "after_beat": "the_font",
+        "alone_with": "nessa_pryce"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "My apprentice, Corra Venn, made a bargain. It took her. That is why I write your kind down."
+        },
+        {
+          "speaker": "other",
+          "text": "Mine cost me my mother's name. I'd tell you what I got for it, but I'm still waiting to find out."
+        },
+        {
+          "speaker": "self",
+          "text": "I see. Then I will read you as I read anyone."
+        }
+      ],
+      "effects": {
+        "bias_off": {
+          "rule": "borrowed_power",
+          "for": "nessa_pryce"
+        }
+      },
+      "text": "Nessa and Hester end up alone in the Magic Room. Hester tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa.",
+      "draft": true
+    },
+    {
+      "id": "the_chair",
+      "title": "The chair",
+      "when": {
+        "flag_of": {
+          "id": "linna_kesh",
+          "flag": "hester_patron"
+        },
+        "flag": "note_open"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Master Ambrel writes. A Master's chair at the Collegium, at last."
+        },
+        {
+          "speaker": "self",
+          "text": "I have not decided whether to go."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Go. You've earned it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I will leave the chalk in better order than I found it."
+            }
+          ],
+          "effects": {
+            "staff_leave": true
+          }
+        },
+        {
+          "text": "Stay. The hall needs its Warden.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It does. Very well."
+            }
+          ],
+          "effects": {
+            "loyalty": 10
+          }
+        }
+      ],
+      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Hester a Master's chair at last. She decides whether to go.",
+      "draft": true
+    },
+    {
+      "id": "the_waking",
+      "title": "The Waking",
+      "waits_for": "threats",
+      "text": "If the Waking is drawn, her family is in its path, and she asks for leave at stage 3.",
+      "when": {
+        "after_beat": "day_one"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "My brother's warren is in the Three Sisters. I need leave, Clerk."
+        }
+      ],
+      "draft": true
+    }
+  ],
+  "talk": {
+    "room": [
+      "The chalk holds. Do not touch it."
+    ],
+    "asks": [
+      {
+        "id": "ask_ledger",
+        "text": "What does the chalk cost you?",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Read the ledger on the wall. It is all there, if anyone ever reads it."
+          }
+        ],
+        "draft": true
+      }
+    ]
   }
 }

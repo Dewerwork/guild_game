@@ -227,6 +227,13 @@ func _play_exam(sim: Simulation, run_id: int) -> void:
 			move = "call"
 		elif roll < 0.3 and ids.has("push"):
 			move = "push"
+		# A careful clerk calls a bout the candidate has just lost a round of (R8).
+		var lost_bout := false
+		for entry: Dictionary in run["log"]:
+			if entry.has("won"):
+				lost_bout = str(entry.get("part", "")) == "The Bout" and not bool(entry["won"])
+		if lost_bout and ids.has("call") and rng.randf() < 0.4:
+			move = "call"
 		sim.test_move(run_id, move)
 
 
@@ -428,6 +435,69 @@ func _rooms(sim: Simulation) -> void:
 	_training(sim, day)
 	_drills(sim, day)
 	_magic(sim, day)
+	_bouts(sim, day)
+	_staff_talk(sim, day)
+	_living(sim)
+
+
+## Your room (L7): now and then the week's room and board is paid early;
+## now and then a furnishing a tradesperson brings is bought from the
+## purse, and anything bought is carried up to the room.
+func _living(sim: Simulation) -> void:
+	if not bool(sim.tuning.value("living.enabled")):
+		return
+	var living: Dictionary = sim.view()["living"]
+	if int(living["due"]) > 0 and int(living["purse"]) >= int(living["due"]) and rng.randf() < 0.3:
+		sim.pay_living()
+	for trader: Dictionary in sim.view()["traders"]:
+		for row: Dictionary in trader.get("furnishings", []):
+			if bool(row["affordable"]) and rng.randf() < 0.3:
+				sim.buy_furnishing(str(trader["id"]), str(row["id"]))
+				break
+	for row: Dictionary in sim.view()["furnishings"]:
+		if str(row["room"]) == "desk" and rng.randf() < 0.5:
+			sim.move_item(int(row["uid"]), "own_room")
+
+
+## The D bout (R8): every tenth day someone martial and free sits the D exam,
+## so the Yardmaster fights it, and the clerk may call it.
+func _bouts(sim: Simulation, day: int) -> void:
+	if day % 10 != 5 or _slots(sim) <= 1:
+		return
+	for row: Dictionary in sim.view()["hall"]:
+		if not row["available"] or not Bias.MARTIAL.has(str(row["class"])):
+			continue
+		var booked := sim.order_exam(str(row["id"]), "D")
+		if booked["ok"]:
+			_play_exam(sim, int(booked["run"]["id"]))
+			return
+
+
+## The staff (R8): whoever has a scene waiting is heard, the clerk answering
+## at random; now and then someone is talked to for nothing in particular,
+## and asked what they can be asked.
+func _staff_talk(sim: Simulation, day: int) -> void:
+	for member: Staff in sim.staff.values():
+		var waiting := not member.scene.is_empty()
+		if not waiting and (day % 6 != 3 or rng.randf() > 0.3):
+			continue
+		var out := sim.talk_staff(member.id)
+		if not out["ok"]:
+			continue
+		var key := Simulation.staff_key(member.id)
+		for i: int in range(6):
+			var view := sim.conversation_view(key)
+			if view.is_empty() or bool(view["ended"]):
+				break
+			var ids: Array = (view["choices"] as Array).map(func(choice: Dictionary) -> String: return str(choice["id"]))
+			var scene := ids.filter(func(id: String) -> bool: return id.begins_with("scene_"))
+			var asks := ids.filter(func(id: String) -> bool: return id.begins_with("ask_"))
+			if not scene.is_empty():
+				sim.choose(key, str(scene[rng.randi_range(0, scene.size() - 1)]))
+			elif not asks.is_empty() and rng.randf() < 0.5:
+				sim.choose(key, str(asks[0]))
+			else:
+				sim.choose(key, "goodbye")
 
 
 ## The Magic Room (R7): on two days in five, when the desk can pay and the

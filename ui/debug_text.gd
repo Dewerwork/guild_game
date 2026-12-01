@@ -199,6 +199,17 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 			lines.append("%s: loyalty %d, morale %d, trust %d, liking %d%s" % [member["name"], member["loyalty"],
 				member["morale"], member["trust"], member["liking"],
 				", bias off: " + ", ".join(PackedStringArray(off)) if not off.is_empty() else ""])
+			# Their story (R8): beats so far, the scene waiting, counts, and anything off for some people.
+			var fired: Array = member.get("fired_beats", [])
+			var scene: Dictionary = member.get("scene", {})
+			var for_some: Dictionary = member.get("bias_off_for", {})
+			var counts: Dictionary = member.get("counts", {})
+			lines.append("    story: %s%s%s%s%s" % [", ".join(PackedStringArray(fired)) if not fired.is_empty() else "nothing yet",
+				"; waiting: " + str(scene.get("beat", "")) if not scene.is_empty() else "",
+				"; counts " + ", ".join(PackedStringArray(counts.keys().map(func(key: Variant) -> String: return "%s %d" % [key, int(counts[key])])))
+					if not counts.is_empty() else "",
+				"; off for some: " + str(for_some) if not for_some.is_empty() else "",
+				"; GONE" if bool(member.get("gone", false)) else ""])
 		lines.append("Infirmary: beds %s; %d bed-nights, %d deaths in town, %d hidden at debrief; %d in the inquiry record" % [
 			", ".join(PackedStringArray(debug.get("beds", []))) if not (debug.get("beds", []) as Array).is_empty() else "empty",
 			debug.get("bed_nights", 0), debug.get("deaths_in_town", 0), debug.get("hidden_at_debrief", 0),

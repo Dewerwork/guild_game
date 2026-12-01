@@ -91,13 +91,13 @@ func test_a_number_key_goes_straight_to_a_room_once_its_door_has_been_opened() -
 
 func test_shut_doors_say_why_and_every_room_is_open() -> void:
 	await _press_key(KEY_RIGHT)
-	assert_string_contains(main.hallway_view.door_for("stairs").tooltip_text, "Not open yet", "until L7")
-	await _door("stairs")
-	assert_eq(main.view_manager.current(), "hallway", "the stairs stay shut")
-	assert_string_contains((main.hallway_view.find_child("DoorNote", true, false) as Label).text, "not open yet")
+	assert_false(main.hallway_view.door_for("stairs").tooltip_text.contains("Not open yet"), "open from L7")
 	assert_string_contains(main.hallway_view.door_for("office").tooltip_text, "Not to be disturbed", "GMO-2")
 	await _door("office")
 	assert_eq(main.view_manager.current(), "hallway")
+	assert_string_contains((main.hallway_view.find_child("DoorNote", true, false) as Label).text, "not to be disturbed")
+	await _door("stairs")
+	assert_eq(main.view_manager.current(), "stairs", "up the stairs to your room")
 	for room: String in ["armoury", "cellar", "testing_room", "training_yard", "magic_room", "infirmary"]:
 		assert_false(main.hallway_view.door_for(room).tooltip_text.contains("Not"), "%s is open (R3)" % room)
 		await _door(room)
