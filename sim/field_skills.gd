@@ -23,9 +23,11 @@ const ALL: Array[String] = [
 ]
 
 
+## A field skill's rating: the sheet's, and any gained by training (R5), up to 3.
 static func rating(adventurer: Adventurer, skill_name: String) -> int:
 	var scores: Variant = adventurer.sheet.get("field_skills", {})
-	return int((scores as Dictionary).get(skill_name, 0)) if scores is Dictionary else 0
+	var base := int((scores as Dictionary).get(skill_name, 0)) if scores is Dictionary else 0
+	return mini(3, base + int(adventurer.trained_skills.get(skill_name, 0)))
 
 
 ## Tag -> percent relief on hidden hazards, from the party's experts.

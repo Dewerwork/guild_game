@@ -96,6 +96,12 @@ var armoury: Array[Dictionary] = []
 var traders: Array[Market.Trader] = []
 ## Chemistry.pair_key -> quests the pair has completed together.
 var quests_together: Dictionary = {}
+## Training (R5): Chemistry.pair_key -> a sparring pair the clerk set,
+## {"a", "b", "until_week"}; pair_key -> weeks they have sparred; and Jory's
+## yard log, oldest first: {"week", "day", "id", "name", "line"}.
+var sparring: Dictionary = {}
+var spar_weeks: Dictionary = {}
+var yard_log: Array[Dictionary] = []
 ## Everything that has happened, as it really happened. See EventLog.
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
@@ -1593,11 +1599,13 @@ func end_day() -> Dictionary:
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	_play_out_runs()
+	_count_yard_days()
 	_count_complaints()
 	_ignore_requests()
 	_close_debriefs()
 	_traders_pack_up()
 	if calendar.is_week_end():
+		_train_week()
 		_drift_relations()
 		Romance.weekly(self)
 		_departures()
@@ -1808,6 +1816,7 @@ func view() -> Dictionary:
 		"offers": offers.duplicate(true),
 		"rooms": rooms_view(),
 		"fixtures": fixtures_view(),
+		"training": training_view(),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -1969,6 +1978,9 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	out["petitioned"] = petitions.has(adventurer.id)
 	out["seen"] = _seen_of(adventurer.id)
 	out["readings"] = _readings_view(adventurer)
+	out["yard_log"] = adventurer.yard_log.duplicate(true)
+	out["training"] = {} if adventurer.training_focus.is_empty() else {
+		"focus": _focus_words(str(adventurer.training_focus["focus"])), "until_week": int(adventurer.training_focus["until_week"])}
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
@@ -2778,6 +2790,9 @@ func snapshot() -> Dictionary:
 		"bookings_used": bookings_used.duplicate(),
 		"desk_bookings": desk_bookings.duplicate(),
 		"fixtures_bought": fixtures_bought.duplicate(),
+		"sparring": sparring.duplicate(true),
+		"spar_weeks": spar_weeks.duplicate(),
+		"yard_log": yard_log.duplicate(true),
 	}
 
 
@@ -4363,7 +4378,7 @@ func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
 ## friendship, grudge, feud, mentorship or rivalry is remembered by both, and
 ## by nobody else: it shows only in what they say and do.
 func _update_kind(a: Adventurer, b: Adventurer) -> void:
-	var changed := relations.update_kind(a, b, tuning, quests_together, calendar.day)
+	var changed := relations.update_kind(a, b, tuning, _time_together(), calendar.day)
 	if changed.is_empty():
 		return
 	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
@@ -4438,6 +4453,8 @@ func _choose_rooms() -> void:
 			adventurer.room_today = "infirmary"
 		elif not _exam_room_of(adventurer.id).is_empty():
 			adventurer.room_today = _exam_room_of(adventurer.id)
+		elif _trains_today(adventurer):
+			adventurer.room_today = "yard"
 		elif daily:
 			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning)
 		else:
@@ -4500,11 +4517,20 @@ func _open_runs_in(room: String) -> Array[int]:
 
 
 ## A word for what someone is doing in a room: sitting a test they are
-## booked for, or what the room's own day gives them.
+## booked for, sparring or training in the yard (R5), or what the room's own
+## day gives them.
 func _doing(adventurer: Adventurer, room: String) -> String:
 	var run := find_run(_open_run_for(adventurer.id))
 	if run != null and run.kind == "test":
 		return "sitting %s" % data.test_format(run.format_id)["name"]
+	if room == "yard" and bool(tuning.value("training.enabled")):
+		for key: String in sparring:
+			var pair: Dictionary = sparring[key]
+			var other := str(pair["b"]) if str(pair["a"]) == adventurer.id else (str(pair["a"]) if str(pair["b"]) == adventurer.id else "")
+			if not other.is_empty() and find_adventurer(other) != null and room_of(find_adventurer(other)) == "yard":
+				return "sparring with %s" % HallTalk.short_name(find_adventurer(other).name)
+		if not adventurer.training_focus.is_empty():
+			return "training: %s" % _focus_words(str(adventurer.training_focus["focus"]))
 	return Rooms.doing(adventurer, room, rng_seed, calendar.day)
 
 
@@ -4593,7 +4619,9 @@ func _seen_of(adventurer_id: String) -> Array[Dictionary]:
 
 ## Sends someone to a room (WAT-2, WAT-3, WAT-5). Stamped. Purpose "day":
 ## spend today in the yard or the Magic Room (R3-6). Purpose "test": sit the
-## attribute test format arg, in its room (R4-1; see _send_to_test). They may refuse, by trust, discipline and their regard
+## attribute test format arg, in its room (R4-1; see _send_to_test).
+## Purpose "train": train in the yard with a focus, and perhaps a sparring
+## partner, for training.focus_weeks weeks (R5; see _send_to_train). They may refuse, by trust, discipline and their regard
 ## for the room's staff; a refusal costs the slot and nothing else, and is
 ## filed with their reason in their own voice. Someone sent is busy for the
 ## day, as a booked candidate is.
@@ -4604,6 +4632,8 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	var where := Rooms.canonical(room)
 	if purpose == "test":
 		return _send_to_test(adventurer_id, where, arg)
+	if purpose == "train":
+		return _send_to_train(adventurer_id, where, arg)
 	if purpose != "day":
 		return _refuse("Nobody can be sent for that yet.")
 	if not ["yard", "magic"].has(where):
@@ -7254,7 +7284,8 @@ func _exam_to_infirmary(adventurer: Adventurer) -> void:
 	if beds.size() >= _bed_count() or adventurer.in_bed:
 		return
 	for cond: Dictionary in adventurer.conditions:
-		if (str(cond["source"]).begins_with("exam:") or str(cond["source"]).begins_with("test:")) and Conditions.heals(cond) \
+		if (str(cond["source"]).begins_with("exam:") or str(cond["source"]).begins_with("test:")
+				or str(cond["source"]).begins_with("training:")) and Conditions.heals(cond) \
 				and (data.condition_def(str(cond["id"])).get("treatments", {}) as Dictionary).has("rest") \
 				and not (cond["treated"] as Array).has("rest"):
 			(cond["treated"] as Array).append("rest")
@@ -8555,4 +8586,391 @@ func _readings_view(adventurer: Adventurer) -> Array[Dictionary]:
 		row["stale"] = adventurer.true_rank > int(reading["rank_at"])
 		row["note"] = "They have risen a rank since; this may be out of date." if row["stale"] else ""
 		out.append(row)
+	return out
+
+
+# --- Training (R5) -------------------------------------------------------------
+
+
+## What a training focus can be: an attribute, a field skill, a tag skill
+## (the quest skills), or a class to retrain toward.
+const FOCUS_KINDS: Array[String] = ["attribute", "field", "skill", "class"]
+## What overwork in the yard can strain (TRN-5).
+const STRAINS: Array[String] = ["bruised_ribs", "sprained_ankle", "twisted_knee"]
+
+
+## Sends someone to train in the yard (R5; TRN-1, TRN-6): arg is the focus,
+## such as "attribute:dexterity", "field:athletics", "skill:beasts" or
+## "class:Barbarian" (the class on file, to retrain toward), and may add
+## "|" and a sparring partner's id. The focus holds for training.focus_weeks
+## weeks, the desk paying for Jory. They, and the partner, may refuse.
+func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictionary:
+	if not bool(tuning.value("training.enabled")):
+		return _refuse("Nobody can be sent for that yet.")
+	if where != "yard":
+		return _refuse("Training is in the yard, with Jory Brask.")
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_offered():
+		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
+	var focus := arg.get_slice("|", 0)
+	var partner_id := arg.get_slice("|", 1) if arg.contains("|") else ""
+	var problem := _focus_problem(adventurer, focus)
+	if not problem.is_empty():
+		return _refuse(problem)
+	var partner := find_adventurer(partner_id) if not partner_id.is_empty() else null
+	if not partner_id.is_empty() and (partner == null or partner == adventurer or not partner.on_roster or not partner.alive
+			or not partner.is_in_town() or partner.place != Adventurer.Place.IN_TOWN or partner.in_bed):
+		return _refuse("Spar with someone else in town.")
+	if not _stamp("send_to_room"):
+		return _refuse(NO_SLOTS)
+	var answer := Requests.follows(adventurer, "yard", "train", rng_seed, calendar.day, tuning)
+	if not answer["follows"]:
+		var reason := _refusal_reason(adventurer, "yard")
+		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
+			{"room": "yard", "purpose": "train", "reason": reason, "words": "the yard", "title": "the yard"})
+		var refused := _refused_room(adventurer, "train in the yard")
+		refused["reason"] = reason
+		return refused
+	var until := calendar.week() + tuning.get_int("training.focus_weeks") - 1
+	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk"}
+	adventurer.room_today = "yard"
+	var out := {"room": "yard", "focus": focus, "partner": ""}
+	if partner != null:
+		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning)
+		if partner_answer["follows"]:
+			sparring[Chemistry.pair_key(adventurer.id, partner.id)] = {"a": adventurer.id, "b": partner.id, "until_week": until}
+			if partner.is_offered():
+				partner.room_today = "yard"
+			out["partner"] = partner.id
+		else:
+			out["partner_refused"] = _refused_room(partner, "spar in the yard").get("line", "")
+	_log("Sent %s to the yard to train at %s%s, with Jory Brask, for %s." % [adventurer.name, _focus_words(focus),
+		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", _week_words(tuning.get_int("training.focus_weeks"))])
+	return _done(out)
+
+
+func _week_words(weeks: int) -> String:
+	return "a week" if weeks == 1 else "%s weeks" % (NUMBER_WORDS[weeks] if weeks < NUMBER_WORDS.size() else str(weeks))
+
+
+## Why this cannot be their focus, or "".
+func _focus_problem(adventurer: Adventurer, focus: String) -> String:
+	var kind := focus.get_slice(":", 0)
+	var id := focus.get_slice(":", 1)
+	match kind:
+		"attribute":
+			if Attributes.NAMES.has(id):
+				return ""
+		"field":
+			if FieldSkills.ALL.has(id):
+				return ""
+		"skill":
+			if data.tags.has(id):
+				return ""
+		"class":
+			if not data.classes.has(id):
+				return "There is no such class."
+			if id != adventurer.adventurer_class:
+				return "Retraining is toward the class on file: %s." % adventurer.adventurer_class
+			return ""
+	return "Train at an attribute, a skill, or the class on file."
+
+
+## A focus in words: "dexterity", "athletics", "beasts", "fighting as a Barbarian".
+func _focus_words(focus: String) -> String:
+	var kind := focus.get_slice(":", 0)
+	var id := focus.get_slice(":", 1)
+	match kind:
+		"field":
+			return id.replace("_", " ")
+		"skill":
+			return data.tag_label(id).to_lower()
+		"class":
+			return "fighting as a %s" % id
+	return id
+
+
+## True if their focus, or a sparring partner, puts them in the yard today:
+## a focus still running, and fewer than training.days_for_week days there
+## this week.
+func _trains_today(adventurer: Adventurer) -> bool:
+	if not bool(tuning.value("training.enabled")) or adventurer.yard_days >= tuning.get_int("training.days_for_week"):
+		return false
+	if not adventurer.training_focus.is_empty() and int(adventurer.training_focus["until_week"]) >= calendar.week():
+		return true
+	for key: String in sparring:
+		var pair: Dictionary = sparring[key]
+		if (str(pair["a"]) == adventurer.id or str(pair["b"]) == adventurer.id) and int(pair["until_week"]) >= calendar.week():
+			return true
+	return false
+
+
+## Each evening: everyone in town who spent the day in the yard counts it,
+## and it tires them (TRN-5).
+func _count_yard_days() -> void:
+	if not bool(tuning.value("training.enabled")):
+		return
+	for adventurer: Adventurer in adventurers:
+		if adventurer.alive and adventurer.is_in_town() and adventurer.place == Adventurer.Place.IN_TOWN \
+				and room_of(adventurer) == "yard":
+			adventurer.yard_days += 1
+			adventurer.fatigue = mini(100, adventurer.fatigue + tuning.get_int("fatigue.per_training_day"))
+
+
+## At each week's end (TRN-1 to TRN-6): everyone with training.days_for_week
+## days in the yard trains their focus once, each on the week's own
+## generator; sparring partners who both trained move each other; Jory
+## writes his yard log; foci and pairs whose weeks are up end.
+func _train_week() -> void:
+	if not bool(tuning.value("training.enabled")):
+		return
+	var week := calendar.week()
+	var trained := {}
+	for adventurer: Adventurer in adventurers:
+		if adventurer.alive and adventurer.is_in_town() and adventurer.yard_days >= tuning.get_int("training.days_for_week"):
+			trained[adventurer.id] = _train_one(adventurer, week)
+	var keys := sparring.keys()
+	keys.sort()
+	for key: Variant in keys:
+		var pair: Dictionary = sparring[key]
+		var a := find_adventurer(str(pair["a"]))
+		var b := find_adventurer(str(pair["b"]))
+		if trained.has(a.id) and trained.has(b.id) and a.alive and b.alive:
+			_spar_week(a, b, trained)
+		if int(pair["until_week"]) <= week:
+			sparring.erase(key)
+	for adventurer_id: String in trained:
+		_log_training(find_adventurer(adventurer_id), trained[adventurer_id], week)
+	for adventurer: Adventurer in adventurers:
+		adventurer.yard_days = 0
+		if not adventurer.training_focus.is_empty() and int(adventurer.training_focus["until_week"]) <= week:
+			adventurer.training_focus = {}
+
+
+## One week's training for someone (TRN-2, TRN-3, TRN-5, R5-1, R5-2): their
+## focus (the clerk's, or what they enjoy), Jory if someone pays for him,
+## and a gain: an attribute by their growth times the factor (the
+## instructed one with Jory), a skill by points a week plus Jory's skill
+## with them; or, worn out, a strain. Never experience.
+## Returns what happened, for the yard log.
+func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
+	var picker := RandomNumberGenerator.new()
+	picker.seed = ("%d|train:%s:%d" % [rng_seed, adventurer.id, week]).hash()
+	var by_clerk := not adventurer.training_focus.is_empty() and str(adventurer.training_focus.get("by", "")) == "clerk"
+	var focus := str(adventurer.training_focus["focus"]) if not adventurer.training_focus.is_empty() \
+		else _enjoyed_focus(adventurer, picker)
+	var teacher := _instructor_for(adventurer, by_clerk)
+	var out := {"focus": focus, "instructor": str(teacher["id"]), "skill": int(teacher["skill"]), "result": "", "partner": ""}
+	if adventurer.fatigue_band(tuning) >= 2 and picker.randi_range(1, 100) <= tuning.get_int("training.strain_percent"):
+		var cond_def := data.condition_def(STRAINS[picker.randi_range(0, STRAINS.size() - 1)])
+		var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, "training:%d" % week)
+		_reveal(cond)
+		out["result"] = "strained"
+		out["condition"] = Conditions.label(cond).to_lower()
+		_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "training", "condition": _condition_words(cond),
+			"title": "the yard"})
+		_exam_to_infirmary(adventurer)
+		return out
+	var kind := focus.get_slice(":", 0)
+	var id := focus.get_slice(":", 1)
+	var skill := int(teacher["skill"])
+	match kind:
+		"attribute":
+			var score := int(adventurer.attributes.get(id, tuning.get_int("attributes.baseline")))
+			if score >= 20:
+				out["result"] = "capped"
+			else:
+				var factor := tuning.get_float("training.attribute_factor_instructed" if not str(teacher["id"]).is_empty() \
+					else "training.attribute_factor")
+				var chance := roundi(float(_growth_of(adventurer, id)) * factor)
+				out["chance"] = chance
+				if picker.randi_range(1, 100) <= chance:
+					adventurer.attributes[id] = score + 1
+					out["result"] = "up"
+				else:
+					out["result"] = "same"
+		"field", "skill":
+			var rating := FieldSkills.rating(adventurer, id) if kind == "field" else int(adventurer.skills.get(id, 0))
+			if rating >= 3:
+				out["result"] = "capped"
+			else:
+				var points := int(adventurer.training_progress.get(focus, 0)) + tuning.get_int("training.skill_points_per_week") + skill
+				if points >= tuning.get_int("training.skill_points_to_rise"):
+					points -= tuning.get_int("training.skill_points_to_rise")
+					if kind == "field":
+						adventurer.trained_skills[id] = int(adventurer.trained_skills.get(id, 0)) + 1
+					else:
+						adventurer.skills[id] = rating + 1
+					out["result"] = "skill_up"
+				else:
+					out["result"] = "skill_progress"
+				adventurer.training_progress[focus] = points
+		"class":
+			var weeks := int(adventurer.training_progress.get(focus, 0)) + 1
+			adventurer.training_progress[focus] = weeks
+			out["weeks"] = weeks
+			if weeks >= tuning.get_int("training.retrain_weeks") and adventurer.adventurer_class == id:
+				adventurer.class_best = id
+				out["result"] = "retrained"
+			else:
+				out["result"] = "class_progress"
+	return out
+
+
+## The growth percent on their sheet for an attribute, or 0.
+func _growth_of(adventurer: Adventurer, attribute_name: String) -> int:
+	var scores: Variant = adventurer.sheet.get("attributes", {})
+	var entry: Variant = (scores as Dictionary).get(attribute_name, {}) if scores is Dictionary else {}
+	return int((entry as Dictionary).get("growth", 0)) if entry is Dictionary else 0
+
+
+## What someone trains, left to themselves (TRN-2): usually their best
+## attribute short of 20, now and then their best field skill short of 3.
+func _enjoyed_focus(adventurer: Adventurer, picker: RandomNumberGenerator) -> String:
+	if picker.randi_range(1, 100) <= tuning.get_int("training.enjoy_skill_percent"):
+		var best_skill := ""
+		for skill_name: String in FieldSkills.ALL:
+			var rating := FieldSkills.rating(adventurer, skill_name)
+			if rating < 3 and (best_skill.is_empty() or rating > FieldSkills.rating(adventurer, best_skill)):
+				best_skill = skill_name
+		if not best_skill.is_empty():
+			return "field:%s" % best_skill
+	var best := ""
+	for attribute_name: String in Attributes.NAMES:
+		var score := adventurer.attribute(attribute_name, tuning)
+		if int(adventurer.attributes.get(attribute_name, 0)) < 20 and (best.is_empty() or score > adventurer.attribute(best, tuning)):
+			best = attribute_name
+	return "attribute:%s" % (best if not best.is_empty() else "constitution")
+
+
+## Jory, if someone pays for him this week (TRN-3): the desk, when the clerk
+## set the focus; otherwise their own coin, if they have it and the
+## ambition to spend it. His skill goes by the class on file: martial at
+## training_martial, anyone else at training_other.
+## {"id": staff id or "", "skill": 0 to 3, "paid_by": "desk", their id, or ""}.
+func _instructor_for(adventurer: Adventurer, by_clerk: bool) -> Dictionary:
+	var jory := _staff("jory_brask")
+	var none := {"id": "", "skill": 0, "paid_by": ""}
+	if jory == null:
+		return none
+	var cost := tuning.get_int("training.instructor_cost")
+	var paid_by := ""
+	if by_clerk:
+		if money.can_afford(cost):
+			money.spend(cost)
+			_current_week().spending += cost
+			paid_by = "desk"
+	elif adventurer.coin >= cost and adventurer.temperament("ambition", tuning) >= tuning.get_int("training.pay_ambition_at"):
+		adventurer.coin -= cost
+		paid_by = adventurer.id
+	if paid_by.is_empty():
+		return none
+	var skill := jory.skill("training_martial" if Bias.is_martial(adventurer) else "training_other")
+	return {"id": jory.id, "skill": clampi(skill, 0, 3), "paid_by": paid_by}
+
+
+## A week of sparring (TRN-6): each moves the other's liking, up for a
+## pair suited to each other and down for one that is not, and respect up;
+## the week counts toward the time they have spent together, and what they
+## are to each other is looked at again (a mentorship, a rivalry).
+func _spar_week(a: Adventurer, b: Adventurer, trained: Dictionary) -> void:
+	_ensure_relations(a)
+	_ensure_relations(b)
+	for pair: Array in [[a, b], [b, a]]:
+		var from: Adventurer = pair[0]
+		var to: Adventurer = pair[1]
+		var suited := Relations.compatibility(from, to, tuning) >= tuning.get_int("training.spar_compatible_at")
+		var liking := tuning.get_int("training.spar_liking") * (1 if suited else -1)
+		relations.change(from, to, {"liking": liking, "respect": tuning.get_int("training.spar_respect")}, tuning)
+	var key := Chemistry.pair_key(a.id, b.id)
+	spar_weeks[key] = int(spar_weeks.get(key, 0)) + 1
+	(trained[a.id] as Dictionary)["partner"] = b.id
+	(trained[b.id] as Dictionary)["partner"] = a.id
+	_update_kind(a, b)
+
+
+## Time a pair has spent together, for what they are to each other: quests
+## completed together, and weeks sparring.
+func _time_together() -> Dictionary:
+	if spar_weeks.is_empty():
+		return quests_together
+	var out := quests_together.duplicate()
+	for key: Variant in spar_weeks:
+		out[key] = int(out.get(key, 0)) + int(spar_weeks[key])
+	return out
+
+
+## Jory's yard log line for someone's week (TRN-4), in his words, from what
+## really happened (CON-1); kept on their file and on the board, and written
+## as trained_week.
+func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> void:
+	var words := data.report_lines("yard_log", "jory_brask")
+	var focus := str(week_out["focus"])
+	var id := focus.get_slice(":", 1)
+	var fill := {"name": HallTalk.short_name(adventurer.name), "focus": _focus_words(focus), "class": id,
+		"weeks": int(week_out.get("weeks", 0)), "needed": tuning.get_int("training.retrain_weeks"),
+		"condition": str(week_out.get("condition", ""))}
+	var key := str(week_out["result"])
+	if key == "up":
+		key = "%s_up" % id
+	elif key == "same":
+		key = "attribute_same"
+	var line := str(words.get(key, "")).format(fill)
+	if str(week_out["instructor"]).is_empty() and key != "strained":
+		line += str(words.get("alone", ""))
+	var partner := find_adventurer(str(week_out.get("partner", "")))
+	if partner != null:
+		line += str(words.get("sparring", "")).format({"partner": HallTalk.short_name(partner.name)})
+	adventurer.yard_log.push_front({"week": week, "day": calendar.day, "line": line})
+	yard_log.append({"week": week, "day": calendar.day, "id": adventurer.id, "name": adventurer.name, "line": line})
+	var people := {adventurer.id: "trained"}
+	if partner != null:
+		people[partner.id] = "sparred"
+	_write_event("trained_week", 1, people, {"instructor": str(week_out["instructor"]), "focus": _focus_words(focus),
+		"result": str(week_out["result"]), "words": line})
+
+
+## What the screen may show of training: the foci and pairs set, and Jory's
+## yard log for the latest week, a line per trainee (R5.3).
+func training_view() -> Dictionary:
+	var latest := 0
+	for entry: Dictionary in yard_log:
+		latest = maxi(latest, int(entry["week"]))
+	var lines: Array[Dictionary] = []
+	for entry: Dictionary in yard_log:
+		if int(entry["week"]) == latest:
+			lines.append({"id": entry["id"], "name": entry["name"], "line": entry["line"]})
+	var trainees: Array[Dictionary] = []
+	for adventurer: Adventurer in adventurers:
+		if not adventurer.training_focus.is_empty():
+			trainees.append({"id": adventurer.id, "name": adventurer.name, "focus": _focus_words(str(adventurer.training_focus["focus"])),
+				"until_week": int(adventurer.training_focus["until_week"]), "yard_days": adventurer.yard_days})
+	var spars: Array[Dictionary] = []
+	for key: Variant in sparring:
+		var pair: Dictionary = sparring[key]
+		spars.append({"a": pair["a"], "b": pair["b"], "until_week": pair["until_week"]})
+	return {"enabled": bool(tuning.value("training.enabled")), "week": latest, "log": lines, "trainees": trainees,
+		"sparring": spars}
+
+
+## The foci the Send to chit can offer someone (R5.3): every attribute short
+## of 20, every field and tag skill short of 3, and the class on file while
+## it is not their best: [{"focus", "words", "group"}].
+func training_options(adventurer_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not bool(tuning.value("training.enabled")):
+		return out
+	for attribute_name: String in Attributes.NAMES:
+		if int(adventurer.attributes.get(attribute_name, tuning.get_int("attributes.baseline"))) < 20:
+			out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})
+	for skill_name: String in FieldSkills.ALL:
+		if FieldSkills.rating(adventurer, skill_name) < 3:
+			out.append({"focus": "field:%s" % skill_name, "words": skill_name.replace("_", " ").capitalize(), "group": "Field skill"})
+	for tag: String in data.tags:
+		if int(adventurer.skills.get(tag, 0)) < 3:
+			out.append({"focus": "skill:%s" % tag, "words": data.tag_label(tag), "group": "Quest skill"})
+	if adventurer.is_misfiled():
+		out.append({"focus": "class:%s" % adventurer.adventurer_class, "words": "Retrain as a %s" % adventurer.adventurer_class,
+			"group": "Class"})
 	return out

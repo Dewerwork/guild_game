@@ -145,6 +145,23 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 			by_attribute.append("%s %d" % [attribute_name.capitalize(), tests_by[attribute_name]])
 	lines.append("Attribute tests: %d sat (%s), %d hurt in them." % [tests,
 		", ".join(by_attribute) if not by_attribute.is_empty() else "none", tests_hurt])
+	var weeks := 0
+	var gains := 0
+	var strains := 0
+	var retrained := 0
+	for event: Dictionary in sim.events.events:
+		if event["type"] != "trained_week":
+			continue
+		weeks += 1
+		match str(event["facts"]["result"]):
+			"up", "skill_up":
+				gains += 1
+			"strained":
+				strains += 1
+			"retrained":
+				retrained += 1
+	lines.append("Training: %d trainee-weeks, %d gains, %d strains, %d retrained, %d sparring pairs." % [weeks, gains,
+		strains, retrained, sim.spar_weeks.size()])
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0

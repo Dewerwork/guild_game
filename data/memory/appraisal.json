@@ -583,6 +583,16 @@
         "valence": 0,
         "strength": 15
       }
+    },
+    "trained_week": {
+      "trained": {
+        "valence": 5,
+        "strength": 10
+      },
+      "sparred": {
+        "valence": 0,
+        "strength": 10
+      }
     }
   },
   "temperament": [
