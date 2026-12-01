@@ -42,6 +42,8 @@ const InfirmaryView := preload("res://ui/views/rooms/infirmary_view.gd")
 const TestingRoomView := preload("res://ui/views/rooms/testing_room_view.gd")
 const YardView := preload("res://ui/views/rooms/yard_view.gd")
 const MagicRoomView := preload("res://ui/views/rooms/magic_room_view.gd")
+const OwnRoomView := preload("res://ui/views/own_room_view.gd")
+const StrongboxPaper := preload("res://ui/desk/strongbox_paper.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 const SendChit := preload("res://ui/desk/send_chit.gd")
 const FixtureOrder := preload("res://ui/desk/fixture_order.gd")
@@ -133,6 +135,8 @@ var armoury_dialog: ArmouryDialog
 ## orders at a bedside.
 var infirmary_view: InfirmaryView
 var magic_room_view: MagicRoomView
+var own_room_view: OwnRoomView
+var strongbox_paper: StrongboxPaper
 var infirmary_paper: InfirmaryPaper
 ## Every room the hallway's doors open on, by view id, the stores included.
 var rooms: Dictionary = {}
@@ -347,6 +351,13 @@ func _build() -> void:
 		room_view.fixture_clicked.connect(_on_fixture_clicked)
 		view_manager.register(room_view.room_id, room_view)
 		rooms[room_view.room_id] = room_view
+	# Your room, up the stairs (L7): its door is the stairs at the hall's end.
+	own_room_view = OwnRoomView.new()
+	own_room_view.turn_in_requested.connect(turn_in)
+	own_room_view.strongbox_clicked.connect(open_strongbox)
+	own_room_view.spot_clicked.connect(_on_own_spot)
+	view_manager.register("stairs", own_room_view)
+	rooms["stairs"] = own_room_view
 	stores["cellar"].fixture_clicked.connect(_on_fixture_clicked)
 	hallway_view.open_rooms.assign(rooms.keys())
 	view_manager.go("desk")
@@ -440,6 +451,7 @@ func _build() -> void:
 	trade_dialog.send_away_requested.connect(_on_send_trader_away)
 	trade_dialog.bill_changed.connect(_on_set_bill)
 	trade_dialog.strike_requested.connect(_on_haggle_strike)
+	trade_dialog.furnishing_requested.connect(_on_buy_furnishing)
 	_add_desk_paper(trade_dialog)
 
 	armoury_dialog = ArmouryDialog.new()
@@ -468,6 +480,8 @@ func _build() -> void:
 		pick_up_thing(uid))
 	ward_ledger = WardLedger.new()
 	ward_ledger.share_set.connect(_on_ward_share)
+	strongbox_paper = StrongboxPaper.new()
+	strongbox_paper.pay_requested.connect(_on_pay_living)
 
 	search_order = SearchOrder.new()
 	search_order.search_requested.connect(_on_send_search)
@@ -552,7 +566,7 @@ func refresh() -> void:
 		day_book.show_view(view)
 	if not _calling.is_empty():
 		_show_calling(view)
-	desk_view.show_things(view["armoury"], hands.held_uids())
+	desk_view.show_things(_thing_rows(view), hands.held_uids())
 	if rooms.has(view_manager.current()):
 		_show_room(view_manager.current(), view)
 	hallway_view.show_view(view)
@@ -1978,7 +1992,7 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 		elif state == "desk":
 			layout.slips.erase(id)
 	var still: Array = on_desk.keys()
-	for row: Dictionary in view["armoury"]:
+	for row: Dictionary in _thing_rows(view):
 		if row["in_store"]:
 			still.append("item:%d" % int(row["uid"]))
 	hands.keep_only(still)
@@ -2079,6 +2093,8 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
 		(room as YardView).show_log(view["training"])
+	if room == own_room_view:
+		own_room_view.show_own_room(view, layout.furnishing_spots())
 	if room == magic_room_view:
 		magic_room_view.show_wards(view["wards"])
 		magic_room_view.show_circle(view["armoury"], hands.held_uids())
@@ -2117,8 +2133,12 @@ func pick_up_thing(uid: int) -> void:
 		return
 	if hands.holding("item:%d" % uid):
 		return
-	if not hands.hold({"kind": "thing", "id": "item:%d" % uid, "uid": uid, "title": str(row["name"])}):
-		_say_where("Both hands are full." if not hands.carrying_crate else "Your hands are full with the crate.")
+	var large := str(row.get("size", "")) == "large"
+	if not hands.hold({"kind": "thing", "id": "item:%d" % uid, "uid": uid, "title": str(row["name"]), "large": large}):
+		if large and not hands.carrying_crate:
+			_say_where("That takes both hands. Put down what you are holding first.")
+		else:
+			_say_where("Both hands are full." if not hands.carrying_crate else "Your hands are full with the crate.")
 	refresh()
 
 
@@ -2216,6 +2236,13 @@ func _put_thing_down(uid: int, room: String, spot: String = "", slot: int = -1) 
 	if row.is_empty():
 		hands.release("item:%d" % uid)
 		return
+	# Your own things go up to your room, not into the guild's stores (L7).
+	if bool(row.get("furnishing", false)) and not room in ["desk", "counter", "own_room"]:
+		_say_where("%s is yours, not the guild's. Carry it up to your room." % row["name"])
+		return
+	if not bool(row.get("furnishing", false)) and room == "own_room":
+		_say_where("That belongs to the guild, not your room.")
+		return
 	if str(row["room"]) != room:
 		var result := sim.move_item(uid, room)
 		if not result["ok"]:
@@ -2239,10 +2266,21 @@ func _give_place_away(spot: String, slot: int, uid: int) -> void:
 
 
 func _ledger_row(uid: int) -> Dictionary:
-	for row: Dictionary in sim.view()["armoury"]:
+	for row: Dictionary in _thing_rows(sim.view()):
 		if int(row["uid"]) == uid:
 			return row
 	return {}
+
+
+## Everything that can lie on the desk and be carried: the guild's things,
+## and the clerk's own furnishings (L7), shaped like the guild's rows.
+static func _thing_rows(view: Dictionary) -> Array:
+	var out: Array = (view.get("armoury", []) as Array).duplicate()
+	for row: Dictionary in view.get("furnishings", []):
+		out.append({"uid": int(row["uid"]), "item": str(row["id"]), "name": str(row["name"]), "kind": "furnishing",
+			"category": "Your own", "description": str(row["description"]), "wear": "sound", "room": str(row["room"]),
+			"in_store": true, "status": "Yours", "furnishing": true, "size": str(row["size"])})
+	return out
 
 
 ## A word about carrying, where the clerk is: the message slip at the desk,
@@ -2423,6 +2461,68 @@ func _on_fixture_clicked(fixture_id: String, _at: Vector2) -> void:
 		if str(row["id"]) == fixture_id:
 			_lay_paper(fixture_order, view_manager.view_of(view_manager.current()))
 			fixture_order.open_for(row, int(sim.view()["desk_budget"]), sim.campaign_over)
+
+
+# --- Your room (L7) --------------------------------------------------------------
+
+
+## Turns in for the night from your own bed (OWN-3): the day ends, and the
+## morning starts at the desk.
+func turn_in() -> void:
+	if sim.campaign_over:
+		own_room_view.say_note("The campaign is over.")
+		return
+	_on_end_day()
+	await view_manager.go("desk", "cut")
+	refresh()
+
+
+## Opens the strongbox: the purse, what is due, and arrears, with Pay.
+func open_strongbox() -> void:
+	_lay_paper(strongbox_paper, own_room_view)
+	strongbox_paper.open_for(sim.view()["living"], sim.campaign_over)
+
+
+## Pays the week's room and board from the purse (free).
+func _on_pay_living() -> void:
+	var result := sim.pay_living()
+	_report(result)
+	if not result["ok"]:
+		strongbox_paper.show_error(str(result["error"]))
+		return
+	strongbox_paper.open_for(sim.view()["living"], sim.campaign_over)
+
+
+## A spot in your room: put the furnishing in hand down there, or, empty
+## handed, pick up what stands there.
+func _on_own_spot(spot: String) -> void:
+	var item := hands.next_item()
+	var there := own_room_view.uid_at(spot)
+	if item.is_empty() or str(item.get("kind", "")) != "thing":
+		if there >= 0:
+			pick_up_thing(there)
+		return
+	var uid := int(item["uid"])
+	var row := _ledger_row(uid)
+	if not bool(row.get("furnishing", false)):
+		_say_where("That belongs to the guild, not your room.")
+		return
+	if there >= 0 and there != uid:
+		_say_where("Something stands there already.")
+		return
+	layout.place_furnishing(uid, spot)
+	_put_thing_down(uid, "own_room")
+
+
+## A furnishing bought from a tradesperson's bill, from your purse: it lands
+## on the desk. The bill shows again.
+func _on_buy_furnishing(trader_id: String, furnishing_id: String) -> void:
+	var result := sim.buy_furnishing(trader_id, furnishing_id)
+	_report(result)
+	if not result["ok"]:
+		trade_dialog.show_error(str(result["error"]))
+		return
+	_on_trade(trader_id)
 
 
 # --- The Magic Room (R7) ---------------------------------------------------------

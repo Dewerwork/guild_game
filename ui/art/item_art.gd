@@ -51,6 +51,15 @@ const PICTURES := {
 	"wooden_hand": ["hand", P.WOOD_5, P.WOOD_3],
 	"iron_hook": ["hook", P.IRON_2, P.LEATHER_1],
 	"wooden_leg": ["leg", P.WOOD_5, P.LEATHER_1],
+	# The clerk's furnishings (L7).
+	"wolf_rug": ["pelt", P.STONE_2, P.STONE_3],
+	"brass_lamp": ["lamp", P.BRASS_1, P.FIRE_3],
+	"iron_chair": ["chair", P.IRON_1, P.WOOD_3],
+	"painted_view": ["picture", P.WOOD_3, P.SKY_1],
+	"shelf_of_books": ["books", P.WOOD_3, P.RED_1],
+	"patched_quilt": ["quilt", P.RED_1, P.CREAM_1],
+	"potted_rosemary": ["plant", P.ORANGE_1, P.GREEN_2],
+	"washstand": ["washstand", P.IRON_1, P.CREAM_1],
 }
 
 static var _cache: Dictionary = {}
@@ -264,6 +273,40 @@ static func _paint(img: Image, shape: String, main: Color, second: Color) -> voi
 			Pixel.rect(img, 4, 1, 8, 4, second)
 			_line(img, Vector2i(8, 5), Vector2i(8, 14), main, 2)
 			Pixel.rect(img, 6, 14, 5, 1, main.darkened(0.3))
+		"lamp":
+			Pixel.rect(img, 5, 12, 6, 2, main)
+			Pixel.ellipse(img, 7.5, 9.5, 3.5, 2.5, main)
+			Pixel.rect(img, 6, 3, 4, 5, second.lightened(0.3))
+			Pixel.rect(img, 7, 5, 2, 2, second)
+		"chair":
+			Pixel.rect(img, 4, 2, 2, 12, main)
+			Pixel.rect(img, 4, 8, 8, 2, second)
+			Pixel.rect(img, 10, 10, 2, 4, main)
+			Pixel.rect(img, 4, 2, 6, 2, main)
+		"picture":
+			Pixel.rect(img, 2, 3, 12, 10, main)
+			Pixel.rect(img, 3, 4, 10, 8, second)
+			Pixel.rect(img, 3, 9, 10, 3, P.GREEN_1)
+			Pixel.ellipse(img, 10.5, 6.5, 1.2, 1.2, P.FIRE_3)
+		"books":
+			Pixel.rect(img, 1, 13, 14, 2, main)
+			for k: int in range(6):
+				Pixel.rect(img, 2 + k * 2, 5 + (k % 3), 2, 8 - (k % 3), [second, P.BLUE_1, P.GREEN_1][k % 3])
+		"quilt":
+			Pixel.rect(img, 2, 4, 12, 9, main)
+			for k: int in range(3):
+				Pixel.rect(img, 2 + k * 4, 4 + (k % 2) * 4, 4, 4, second)
+				Pixel.rect(img, 6 + k * 2, 9 - (k % 2) * 4, 2, 2, P.BLUE_1)
+		"plant":
+			Pixel.rect(img, 5, 10, 6, 5, main)
+			_line(img, Vector2i(8, 10), Vector2i(8, 3), second)
+			_line(img, Vector2i(8, 6), Vector2i(5, 4), second)
+			_line(img, Vector2i(8, 7), Vector2i(11, 4), second)
+		"washstand":
+			Pixel.rect(img, 3, 6, 2, 8, main)
+			Pixel.rect(img, 11, 6, 2, 8, main)
+			Pixel.ellipse(img, 7.5, 6.0, 5.5, 2.0, second)
+			Pixel.rect(img, 3, 12, 10, 1, main)
 		_:
 			Pixel.rect(img, 2, 4, 12, 10, main)
 			Pixel.frame(img, 2, 4, 12, 10, second)

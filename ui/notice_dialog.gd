@@ -1,8 +1,9 @@
 extends "res://ui/modal.gd"
 ## One-off notices: the weekly, monthly and campaign summaries, a party
 ## coming back after being marked dead, an adventurer quitting or leaving
-## the guild, a death in town, and the visiting examiner's visit, seat list
-## and reports. The main screen shows them one at a time.
+## the guild, a death in town, the visiting examiner's visit, seat list and
+## reports, and room and board the purse could not cover (L7). The main
+## screen shows them one at a time.
 
 const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
 
@@ -51,6 +52,10 @@ func show_notice(notice: Dictionary) -> void:
 		"staff_left":
 			add_heading("%s has left the staff" % notice["name"])
 			body.add_child(UiKit.wrapped("Their room is without them from today.", UiKit.INK))
+		"arrears":
+			add_heading("Room and board unpaid")
+			body.add_child(UiKit.wrapped("Your purse could not cover the week's room and board: %d copper short. %d copper is owed in all. Pay it at the strongbox in your room." % [
+				int(notice["short"]), int(notice["arrears"])], UiKit.INK))
 		"chartered":
 			add_heading("Chartered: %s" % notice["name"])
 			body.add_child(UiKit.wrapped("%s passed the party exam and are chartered at %s as %s. Their name is on the board, and the dispatch form calls them over in one click." % [
