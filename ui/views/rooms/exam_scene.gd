@@ -15,6 +15,8 @@ const CANDIDATE_AT := Vector2(650, 690)
 const PROCTOR_AT := Vector2(500, 640)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
+## How a proctor is drawn, by the first word of their name.
+const PROCTOR_FIGURES := {"Hugh": "Elder", "Magister": "Wizard", "Hester": "Wizard"}
 
 var run_id: int = 0
 var result_panel: PanelContainer
@@ -101,10 +103,13 @@ func _init() -> void:
 ## proctor's advice, the round log, and the result once it is over.
 func show_run(run: Dictionary) -> void:
 	run_id = int(run["id"])
-	var test := str(run.get("kind", "")) in ["test", "drill", "party_exam"]
+	var test := str(run.get("kind", "")) in ["test", "drill", "party_exam", "reading"]
 	_title.text = "%s  ·  %s" % [run["exam"], run["attribute"]] if test else "%s  ·  %s exam" % [run["exam"], run["rank"]]
 	var candidate: Dictionary = run["candidate"]
-	if str(run.get("kind", "")) == "drill":
+	if str(run.get("kind", "")) == "reading":
+		_who.text = "%s reads them and signs the report. You may %s." % [run["proctor"],
+			"push it another cast, or stop it" if str(run["exam"]) == "The Circle" else "stop it"]
+	elif str(run.get("kind", "")) == "drill":
 		_who.text = "Jory Brask runs it and writes it up. You may set off a twist, or stop it."
 	elif str(run.get("kind", "")) == "party_exam":
 		_who.text = "Jory Brask and Hugh Tallis judge it, over two days."
@@ -131,8 +136,8 @@ func show_run(run: Dictionary) -> void:
 	_proctor.visible = str(run["proctor"]) != "You"
 	if _proctor.visible:
 		var proctor_name := str(run["proctor"])
-		_proctor.setup("proctor_%s" % proctor_name, "Elder" if proctor_name.begins_with("Hugh") else "Paladin",
-			Figures.look_for(proctor_name), proctor_name.get_slice(" ", 0))
+		_proctor.setup("proctor_%s" % proctor_name, str(PROCTOR_FIGURES.get(proctor_name.get_slice(" ", 0), "Paladin")),
+			Figures.look_for(proctor_name), proctor_name.get_slice(" ", 0) if not proctor_name.begins_with("Magister") else "Hester")
 		_proctor.tooltip_text = proctor_name
 		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
 		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, Person.NEAR)
@@ -174,6 +179,9 @@ func anchor_for(full_name: String) -> Vector2:
 	for person: Person in [_candidate, _proctor]:
 		if person.visible and person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
+	# Staff speak under their short names ("Hester Lune" of "Magister Hester Lune").
+	if _proctor.visible and not full_name.is_empty() and _proctor.tooltip_text.ends_with(full_name):
+		return global_position + Vector2(_proctor.goal.x, _proctor.goal.y - Figures.HEIGHT * _proctor.goal_scale)
 	return global_position + Vector2(640, 300)
 
 
@@ -189,7 +197,7 @@ func log_texts() -> Array[String]:
 ## The word stamped on a finished exam. A test is signed, not stamped.
 static func stamp_word(run: Dictionary) -> String:
 	var result: Dictionary = run.get("result", {})
-	if result.is_empty() or str(run.get("kind", "")) == "test":
+	if result.is_empty() or str(run.get("kind", "")) in ["test", "reading"]:
 		return ""
 	if result["died"]:
 		return "DIED"
@@ -222,14 +230,14 @@ func _show_log(entries: Array) -> void:
 			caption.add_theme_font_override("font", UiKit.bold_font())
 			_log.add_child(caption)
 		var line := UiKit.hbox(8)
-		var step := entry.has("format")
+		var step := entry.has("format") or entry.has("verdict")
 		var said := UiKit.wrapped(str(entry["label"]) if step else "Round %d%s: %s" % [entry["round"],
 			", one more" if entry.get("extra", false) else "", entry["label"]], CHALK, 13)
 		said.name = "LogText"
 		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(said)
 		var won: bool = entry["won"]
-		var verdict := ("Passed" if won else "Failed") if step else ("Won" if won else "Lost")
+		var verdict := str(entry["verdict"]) if entry.has("verdict") else (("Passed" if won else "Failed") if step else ("Won" if won else "Lost"))
 		if not str(entry.get("harm", "")).is_empty():
 			verdict += ", " + str(entry["harm"]).replace("_", " ")
 		var mark := UiKit.label(verdict, CHALK if won else Color(0.98, 0.6, 0.5), 13)
@@ -253,7 +261,7 @@ func _show_result(run: Dictionary) -> void:
 	var result: Variant = run.get("result")
 	if not result is Dictionary:
 		return
-	var test := str(run.get("kind", "")) == "test"
+	var test := str(run.get("kind", "")) in ["test", "reading"]
 	var word := UiKit.label(str(result["words"]).to_upper() if not result["called"] else "STOPPED",
 		CHALK if test else Color(0.98, 0.55, 0.45), 22)
 	word.name = "ResultWord"

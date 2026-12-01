@@ -364,8 +364,7 @@ func test_a_treatment_that_is_not_for_the_condition_is_refused() -> void:
 	assert_false(sim.treat("a1", int(knees["uid"]), "care")["ok"])
 	var shaken := C.give(sim, "a1", "shaken")
 	assert_false(sim.treat("a1", int(shaken["uid"]), "talking")["ok"], "talking is sitting with them")
-	var cold := C.give(sim, "a1", "grave_cold")
-	assert_false(sim.treat("a1", int(cold["uid"]), "wardwork")["ok"], "not until the Magic Room opens")
+	assert_false(sim.treat("a1", int(knees["uid"]), "wardwork")["ok"], "wardwork is for what is magical (R7)")
 	assert_eq(sim.calendar.slots_left, 8)
 
 

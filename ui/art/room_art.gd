@@ -276,6 +276,22 @@ static func magic_room() -> Texture2D:
 		Pixel.rect(img, 205, 120, 16, 4, P.WOOD_4)
 		Pixel.rect(img, 211, 124, 4, 40, P.WOOD_2)
 		Pixel.rect(img, 203, 116, 20, 4, P.CREAM_1)
+		# The Font: a stone basin on its pedestal, the water in it (R7).
+		Pixel.rect(img, 82, 164, 12, 26, P.STONE_2)
+		Pixel.vline(img, 82, 164, 26, P.STONE_3)
+		Pixel.rect(img, 78, 188, 20, 3, P.STONE_3)
+		Pixel.ellipse(img, 88, 160, 15, 5, P.STONE_3)
+		Pixel.ellipse(img, 88, 159, 12, 3, P.BLUE_1)
+		Pixel.hline(img, 82, 158, 8, P.BLUE_2)
+		# The Lantern: the mirror on its stand, under its cloth.
+		Pixel.rect(img, 330, 176, 3, 14, P.WOOD_3)
+		Pixel.rect(img, 350, 176, 3, 14, P.WOOD_3)
+		Pixel.rect(img, 326, 120, 30, 58, P.WOOD_2)
+		Pixel.rect(img, 329, 123, 24, 52, P.STEEL_1)
+		Pixel.rect(img, 324, 116, 34, 50, P.PURPLE_1)
+		for k: int in range(5):
+			Pixel.vline(img, 327 + k * 7, 118, 46 + (k % 2) * 3, P.PURPLE_2)
+		Pixel.hline(img, 324, 116, 34, P.PURPLE_2)
 		_cache["magic"] = Pixel.texture(Pixel.scaled(img))
 	return _cache["magic"]
 

@@ -54,11 +54,24 @@ extends RefCounted
 ## Party drills (rooms stage 6):
 ##   fighter_led        Jory's verdict on a drilled party leans a rank higher
 ##                      when a martial class (by the file) leads it.
+##
+## The Magic Room (rooms stage 7), from Hester's sheet:
+##   borrowed_power     Every reading on a warlock says "borrowed; unreliable",
+##                      their control on the Circle reads a band low, she
+##                      trains one only on a stamped request (at skill 1),
+##                      and a bargain-mark on the Lantern is a danger.
+##   untutored_blood    On the Font she names a sorcerer's source exactly,
+##                      then writes it up as a defect, "untutored
+##                      blood-casting"; their control reads a band low.
+##   collegium          Anyone who studied at the Collegium reads a band high
+##                      for reserve on the Circle.
+##   folk_working       Druids, clerics and bards she reads fairly, then
+##                      dismisses in the margin: "folk working; sound enough".
 
 const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing", "walkout_report",
 	"calls_distress", "pushes_incomplete", "claim_on_file", "yard_calls", "never_call_brave", "generous_bout",
 	"pushes_brave", "nerve", "no_excuses", "never_calls", "charm_low", "tidy_high", "file_lies", "glass",
-	"fighter_led"]
+	"fighter_led", "borrowed_power", "untutored_blood", "collegium", "folk_working"]
 ## The classes Jory counts as fighters. Everyone else is "glass".
 const MARTIAL: Array[String] = ["Fighter", "Barbarian", "Paladin", "Ranger", "Monk"]
 ## Courage at or above which Jory counts a fighter brave.
@@ -169,3 +182,47 @@ static func test_shift(staff: Staff, adventurer: Adventurer, formats: Array, att
 ## step they only just managed (glass).
 static func stops_glass_early(staff: Staff, adventurer: Adventurer, kind: String, scraped_through: bool) -> bool:
 	return has(staff, "glass") and kind == "body" and not is_martial(adventurer) and scraped_through
+
+
+## The classes folk_working dismisses.
+const FOLK_CLASSES: Array[String] = ["Druid", "Cleric", "Bard"]
+
+
+## A warlock, by the file or by what they are: Hester can tell.
+static func is_warlock(adventurer: Adventurer) -> bool:
+	return adventurer.adventurer_class == "Warlock" or adventurer.class_best == "Warlock"
+
+
+static func is_sorcerer(adventurer: Adventurer) -> bool:
+	return adventurer.adventurer_class == "Sorcerer" or adventurer.class_best == "Sorcerer"
+
+
+## The margins Hester writes on any reading of someone, by her rules, with
+## the Font's own when font is true.
+static func reading_margins(staff: Staff, adventurer: Adventurer, font: bool) -> Array[String]:
+	var out: Array[String] = []
+	if has(staff, "borrowed_power") and is_warlock(adventurer):
+		out.append("borrowed; unreliable.")
+	if font and has(staff, "untutored_blood") and adventurer.class_best == "Sorcerer":
+		out.append("untutored blood-casting.")
+	if has(staff, "folk_working") and FOLK_CLASSES.has(adventurer.adventurer_class):
+		out.append("folk working; sound enough.")
+	return out
+
+
+## How Hester's rules move a Circle reading, in whole bands, with reasons:
+## {"reserve", "control", "reasons"}.
+static func circle_shift(staff: Staff, adventurer: Adventurer) -> Dictionary:
+	var reserve := 0
+	var control := 0
+	var reasons: Array[String] = []
+	if has(staff, "collegium") and bool(adventurer.sheet.get("collegium", false)):
+		reserve += 1
+		reasons.append("Collegium-taught. Reserve read a band high.")
+	if has(staff, "borrowed_power") and is_warlock(adventurer):
+		control -= 1
+		reasons.append("Borrowed power. Control read a band low.")
+	if has(staff, "untutored_blood") and is_sorcerer(adventurer):
+		control -= 1
+		reasons.append("Untutored blood. Control read a band low.")
+	return {"reserve": reserve, "control": control, "reasons": reasons}

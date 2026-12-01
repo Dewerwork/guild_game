@@ -427,6 +427,47 @@ func _rooms(sim: Simulation) -> void:
 	_tests(sim, day)
 	_training(sim, day)
 	_drills(sim, day)
+	_magic(sim, day)
+
+
+## The Magic Room (R7): on two days in five, when the desk can pay and the
+## room has a booking, someone free sits a reading, the Circle cast a few
+## times; anything magical in store not yet appraised is
+## carried to the circle and appraised, when the desk can spare it; and once
+## a month the desk's share of the wards is set again, somewhere between
+## nothing extra and paying in full.
+func _magic(sim: Simulation, day: int) -> void:
+	if not bool(sim.tuning.value("magic.enabled")):
+		return
+	if day % 28 == 10:
+		sim.set_ward_share([5, 10, 15, 20][rng.randi_range(0, 3)])
+	if _slots(sim) > 1 and int(sim.view()["desk_budget"]) >= 30:
+		for row: Dictionary in sim.view()["armoury"]:
+			if row["in_store"] and bool(row.get("magical", false)) and not bool(row.get("appraised", false)):
+				if str(row["room"]) == "magic_room" or sim.move_item(int(row["uid"]), "magic_room")["ok"]:
+					sim.appraise(int(row["uid"]))
+				break
+	if rng.randf() > 0.4 or _slots(sim) <= 1 or int(sim.view()["desk_budget"]) < 25 or sim.bookings_left("magic") <= 0:
+		return
+	var free: Array = (sim.view()["hall"] as Array).filter(func(row: Dictionary) -> bool:
+		return row["available"] and (row.get("training", {}) as Dictionary).is_empty())
+	if free.is_empty():
+		return
+	var id := str(free[rng.randi_range(0, free.size() - 1)]["id"])
+	var options := sim.reading_options(id)
+	var which := str(options[rng.randi_range(0, options.size() - 1)]["id"])
+	var booked := sim.send_to_room(id, "magic", "reading", which)
+	if not booked["ok"]:
+		return
+	var run_id := int(booked["run"]["id"])
+	for i: int in range(rng.randi_range(1, 4)):
+		var moves: Array = sim.run_view(sim.find_run(run_id)).get("moves", [])
+		if moves.is_empty():
+			break
+		var move: Dictionary = moves[rng.randi_range(0, moves.size() - 1)]
+		if str(move["id"]) == "call" and rng.randf() < 0.7:
+			continue
+		sim.test_move(run_id, str(move["id"]))
 
 
 ## Drills (R6): every third day a few free people drill together, played a
@@ -485,6 +526,10 @@ func _training(sim: Simulation, day: int) -> void:
 	if options.is_empty():
 		return
 	var focus := str(options[rng.randi_range(0, options.size() - 1)]["focus"])
+	# A caster now and then trains with Hester instead (R7), at no class focus.
+	if sim.training_rooms(id).has("magic") and not focus.begins_with("class:") and rng.randf() < 0.5:
+		sim.send_to_room(id, "magic", "train", focus)
+		return
 	var partner := ""
 	if free.size() > 1 and rng.randf() < 0.5:
 		var other := str(free[rng.randi_range(0, free.size() - 1)]["id"])
@@ -537,9 +582,12 @@ func _kit(sim: Simulation, size: int) -> Array[int]:
 	for entry: Dictionary in sim.view()["armoury"]:
 		if out.size() >= size:
 			break
-		if entry["in_store"] and entry["kind"] != "loot" and entry["kind"] != "limb" and rng.randf() < 0.4:
+		if entry["in_store"] and entry["kind"] != "limb" and (entry["kind"] != "loot" or bool(entry.get("lendable", false))) \
+				and rng.randf() < 0.4:
 			out.append(int(entry["uid"]))
 	return out
+
+
 ## Sees an applicant, asks a few questions,
 ## files them in their own class or now and then another, rates them near
 ## their claim, and signs them. They may walk out first.

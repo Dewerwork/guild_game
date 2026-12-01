@@ -217,6 +217,12 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 
 	lines.append_array(exam_lines(debug, names))
 
+	var wards: Dictionary = debug.get("wards", {})
+	if bool(wards.get("enabled", false)):
+		lines.append("")
+		lines.append("WARDS: %s, Hester's purse %d, desk share %d, accidents %.1f%%" % [wards["state"],
+			int(wards["hester_purse"]), int(wards["share"]), float(wards["accident_percent"])])
+
 	lines.append("")
 	lines.append("DESK AND BOARD")
 	if (debug["quests"] as Array).is_empty():
@@ -278,6 +284,16 @@ static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 			", paid by %s" % run["paid_by"] if run["paid_by"] != "desk" else ""])
 		if str(run.get("kind", "")) == "test":
 			lines.append_array(_test_lines(run))
+			continue
+		if str(run.get("kind", "")) == "reading":
+			# A reading (R7): what it showed, Hester's reasons, any accident.
+			var read: Dictionary = run["result"]
+			if not read.is_empty():
+				var accident: Dictionary = read.get("accident", {})
+				var reasons: Array = read.get("reasons", [])
+				lines.append("    %s%s%s" % ["; ".join(PackedStringArray(read.get("shown", []))),
+					"; " + "; ".join(PackedStringArray(reasons)) if not reasons.is_empty() else "",
+					"" if accident.is_empty() else "; accident: %s" % ("died" if bool(accident.get("died", false)) else str(accident.get("condition", "")))])
 			continue
 		if str(run.get("kind", "")) in ["drill", "party_exam"]:
 			var drill: Dictionary = run.get("drill", {})

@@ -23,7 +23,10 @@ extends SceneTree
 ##        exams, the attribute tests: the Send to chit with its tests, and a
 ##        Lift in the yard part way and read; training: the chit with a
 ##        focus and a partner, and the yard with its log board; and drills:
-##        the chit with a drill, and the Wrong Map in the yard with a twist.
+##        the chit with a drill, and the Wrong Map in the yard with a twist;
+##        and the Magic Room: the chit with a reading, the Circle part way and
+##        read, a thing laid in the circle with its appraisal order, Hester's
+##        chalk ledger, and the hallway with a glow under the door.
 
 const MainScene := preload("res://ui/main.tscn")
 const StoreView := preload("res://ui/views/store_view.gd")
@@ -332,6 +335,7 @@ func _new_screens(main: Main, out_dir: String) -> void:
 	await _infirmary_screens(main, out_dir)
 	await _training_screens(main, out_dir)
 	await _drill_screens(main, out_dir)
+	await _magic_screens(main, out_dir)
 	await _test_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
@@ -576,6 +580,72 @@ func _drill_screens(main: Main, out_dir: String) -> void:
 	await _settle()
 
 
+## The Magic Room (R7): the chit with a reading; the hallway with a glow
+## under the door; the Circle part way and read; a thing laid in the circle
+## with its appraisal order; and Hester's chalk ledger.
+func _magic_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	if not bool(sim.tuning.value("magic.enabled")):
+		return
+	sim.calendar.slots_left = maxi(sim.calendar.slots_left, 4)
+	var free: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+	if free.is_empty():
+		return
+	var id := str(free[0]["id"])
+	main.refresh()
+	main.open_send_chit(id)
+	main.send_chit.choose_reading("circle")
+	await _quiet(main)
+	var readings: Control = main.send_chit.find_child("Readings", true, false)
+	var scroll: Node = readings
+	while scroll != null and not scroll is ScrollContainer:
+		scroll = scroll.get_parent()
+	if scroll != null:
+		(scroll as ScrollContainer).ensure_control_visible(readings)
+	await _settle()
+	_save(out_dir.path_join("send_chit_reading.png"))
+	main.send_chit.close()
+	var result := sim.send_to_room(id, "magic", "reading", "circle")
+	if not result["ok"]:
+		return
+	var run_id := int(result["run"]["id"])
+	main.refresh()
+	await main.view_manager.go("hallway", "cut")
+	await _quiet(main)
+	_save(out_dir.path_join("hallway_glow.png"))
+	await main._open_exam(run_id, {})
+	main._on_exam_move(run_id, "hold")
+	main._on_exam_move(run_id, "hold")
+	await _quiet(main)
+	_save(out_dir.path_join("reading.png"))
+	while sim.find_run(run_id).is_open():
+		main._on_exam_move(run_id, "hold")
+	await _quiet(main)
+	_save(out_dir.path_join("reading_report.png"))
+	main._close_exam()
+	await _settle()
+	var uid := -1
+	for row: Dictionary in sim.view()["armoury"]:
+		if row["in_store"] and bool(row.get("magical", false)):
+			uid = int(row["uid"])
+	if uid < 0:
+		sim._store("wight_ring")
+		uid = int(sim.armoury.back()["uid"])
+	main.refresh()
+	main.pick_up_thing(uid)
+	await main.enter_room("magic_room")
+	main.lay_in_circle()
+	await _quiet(main)
+	_save(out_dir.path_join("appraisal.png"))
+	main.appraisal_order.close()
+	main.open_ward_ledger()
+	await _quiet(main)
+	_save(out_dir.path_join("ward_ledger.png"))
+	main.ward_ledger.close()
+	await main.view_manager.go("desk", "cut")
+	await _settle()
+
+
 ## Plays the open exam on, a move at a time, up to `moves` moves or its end.
 func _play_exam(main: Main, moves: int = 40) -> void:
 	var run_id := int(main._exam.get("run_id", 0))
@@ -597,6 +667,13 @@ func _post(sim: Simulation, quest_id: String) -> void:
 	sim.choose(key, "accept_fee")
 	sim.post_quest(quest_id)
 	sim.pin_quest(quest_id)
+
+
+## Waits for the screen to settle with any notice put away.
+func _quiet(main: Main) -> void:
+	while main.notice_dialog.visible:
+		main.notice_dialog.close()
+	await _settle()
 
 
 func _settle() -> void:

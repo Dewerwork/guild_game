@@ -43,7 +43,7 @@ func test_the_long_march_route_adds_a_yard_booking() -> void:
 	assert_eq(sim.bookings_left("yard"), before + 1)
 
 
-func test_fixtures_for_later_phases_say_they_wait() -> void:
+func test_every_fixture_on_the_list_works_now() -> void:
 	var sim := _sim()
 	var by_id := {}
 	for row: Dictionary in sim.fixtures_view():
@@ -52,10 +52,8 @@ func test_fixtures_for_later_phases_say_they_wait() -> void:
 	assert_true(by_id["two_more_beds"]["works"])
 	assert_true(by_id["long_march_route"]["works"], "its booking works now")
 	assert_true(by_id["oral_table"]["works"], "Hugh's skill at the Oral and the Panel, from R4")
-	for later: String in ["scrying_mirror", "new_chalk_lines"]:
-		assert_false(by_id[later]["works"], "%s waits for %s" % [later, by_id[later]["phase"]])
-	sim.buy_fixture("new_chalk_lines")
-	assert_true(sim.fixtures_bought.has("new_chalk_lines"), "bought now, working later")
+	for magic: String in ["scrying_mirror", "new_chalk_lines"]:
+		assert_true(by_id[magic]["works"], "%s works from R7" % magic)
 
 
 func test_a_replay_buys_just_the_same() -> void:

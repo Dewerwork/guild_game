@@ -23,7 +23,8 @@
     "send_to_room": 1,
     "buy_fixture": 1,
     "order_drill": 1,
-    "order_party_exam": 1
+    "order_party_exam": 1,
+    "appraise": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -174,6 +175,11 @@
     "back_pay": 50
   },
   "money": {
+    "font_cost": 25,
+    "circle_cost": 20,
+    "lantern_cost": 20,
+    "appraise_cost": 10,
+    "wardwork_cost": 15,
     "starting_desk_budget": 200,
     "starting_purse": 0,
     "guild_fee_percent": 10,
@@ -773,7 +779,8 @@
     "strain_percent": 30,
     "spar_liking": 3,
     "spar_respect": 4,
-    "spar_compatible_at": 45
+    "spar_compatible_at": 45,
+    "magic_factor": 0.6
   },
   "drills": {
     "enabled": true,
@@ -798,5 +805,18 @@
   },
   "charters": {
     "split_morale": -3
+  },
+  "magic": {
+    "enabled": true,
+    "consent_trust_under": 35,
+    "lantern_by_skill": [10, 40, 75, 100],
+    "circle_read_rounds": 3
+  },
+  "wards": {
+    "weekly_cost": 20,
+    "desk_share": 10,
+    "hester_purse": 240,
+    "accident_percent": 5,
+    "lapsed_death_percent": 5
   }
 }

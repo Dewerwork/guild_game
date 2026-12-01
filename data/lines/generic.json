@@ -42,6 +42,7 @@
     "trained_week": "{people} trained in the yard. Jory's log: {words}",
     "drill_run": "{people} drilled {title} together.",
     "chartered": "{people} passed the party exam and were chartered as {title}.",
+    "reading_taken": "Hester Lune read {people} at {title}: {words}",
     "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
     "condition_found_desk": "{people} owned up to {condition} at the desk.",
     "condition_found_test": "{people}'s {condition} showed in a test.",
@@ -52,7 +53,9 @@
     "hurt_exam": "{people} came out of {title} {condition}.",
     "hurt_test": "{people} was hurt in {title}: {condition}.",
     "hurt_training": "{people} was hurt training in the yard: {condition}.",
-    "hurt_drill": "{people} was hurt in {title}: {condition}."
+    "hurt_drill": "{people} was hurt in {title}: {condition}.",
+    "hurt_magic": "{people} was hurt in an accident in the Magic Room: {condition}.",
+    "condition_found_lantern": "The Lantern showed {condition} on {people}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -3261,6 +3264,23 @@
       "text": [
         "Chartered! I keep saying it to myself. {title}.",
         "We've a name now, on the board and all. {title}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.reading_taken_read.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "reading_taken"
+        },
+        {
+          "role": "read"
+        }
+      ],
+      "text": [
+        "The Warden's reading. I'd like to know what she wrote, and I'd rather not.",
+        "About {title}. Strange business. Did she say anything about me?"
       ],
       "draft": true
     },

@@ -240,6 +240,7 @@
     "filed": {"filed": {"away": {"valence": 50, "strength": 60}, "back": {"valence": -30, "strength": 45}}}
   },
   "masks_morale": false,
+  "latent_spark": {"source": "nature", "draft": true},
   "never_refuses": false,
   "chemistry": {
     "tamsin_ferrow": 6, "hob_garrity": 6, "edda_quill": 4, "maren_voss": 3, "nessa_pryce": 3, "corvin_ashby": 2,

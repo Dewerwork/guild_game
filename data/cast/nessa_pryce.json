@@ -224,6 +224,8 @@
   "seeks": ["undead"],
   "avoids": ["negotiation"],
   "masks_morale": false,
+  "refuses_font": {"unless_trust_at": 70, "words": "No. Not the basin. Whatever's in me isn't for her to look at.", "draft": true},
+  "conditions": [{"id": "bargain_mark", "place": "body", "hidden": true, "draft": true}],
   "never_refuses": false,
   "chemistry": {
     "ivo_kesh": 4, "bram_oxley": 3, "corvin_ashby": 2, "edda_quill": 2, "hal_dray": 1, "linna_kesh": 1,

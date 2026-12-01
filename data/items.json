@@ -283,7 +283,10 @@
       "helps": [],
       "bonus": 0,
       "soak": 0,
-      "description": "Brooches, buckles and a cup, from somebody who will not be needing them."
+      "description": "Brooches, buckles and a cup, from somebody who will not be needing them.",
+      "magical": true,
+      "cursed": true,
+      "does": "Nothing useful. Whoever carries them takes the grave's ill will with them."
     },
     {
       "id": "ectoplasm",
@@ -302,10 +305,13 @@
       "kind": "loot",
       "category": "relics",
       "value": 45,
-      "helps": [],
-      "bonus": 0,
+      "helps": ["undead"],
+      "bonus": 4,
       "soak": 0,
-      "description": "Cold to the touch however long you hold it."
+      "description": "Cold to the touch however long you hold it.",
+      "magical": true,
+      "cursed": true,
+      "does": "Turns aside the touch of the dead, and lays its own cold on whoever wears it."
     },
     {
       "id": "spell_scrolls",
@@ -313,10 +319,13 @@
       "kind": "loot",
       "category": "relics",
       "value": 40,
-      "helps": [],
-      "bonus": 0,
+      "helps": ["arcane"],
+      "bonus": 5,
       "soak": 0,
-      "description": "A bundle of scorched scrolls. Some of them still read."
+      "description": "A bundle of scorched scrolls. Some of them still read.",
+      "magical": true,
+      "cursed": false,
+      "does": "Two of them still hold a working against wards and glyphs."
     },
     {
       "id": "crystal_shards",
@@ -412,10 +421,13 @@
       "kind": "loot",
       "category": "relics",
       "value": 25,
-      "helps": [],
-      "bonus": 0,
+      "helps": ["undead"],
+      "bonus": 3,
       "soak": 0,
-      "description": "A grateful client's gift: a silver cup and two spoons."
+      "description": "A grateful client's gift: a silver cup and two spoons.",
+      "magical": true,
+      "cursed": false,
+      "does": "Honest silver, blessed once. A small help against the dead."
     },
     {
       "id": "wooden_hand",

@@ -24,7 +24,7 @@
       "room": "magic",
       "cost": 120,
       "does": "Hester Lune reads bargain-marks on the Lantern at skill 3.",
-      "effect": {"kind": "proctor_skill", "staff": "hester_lune", "formats": ["lantern_marks"], "skill": 3},
+      "effect": {"kind": "proctor_skill", "staff": "hester_lune", "formats": ["lantern_bargain_marks"], "skill": 3},
       "phase": "R7"
     },
     {

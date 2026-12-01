@@ -101,6 +101,62 @@ static func event_lines(sim: Simulation) -> Array[String]:
 	return lines
 
 
+## The Magic Room (R7): readings by kind and those refused, things
+## appraised and found cursed, curses lent out, accidents in readings and
+## training and the deaths among them, magic training weeks, and the week
+## the wards lapsed, if they did.
+static func magic_lines(sim: Simulation) -> Array[String]:
+	var lines: Array[String] = []
+	if not bool(sim.tuning.value("magic.enabled")):
+		return lines
+	var readings := {"font": 0, "circle": 0, "lantern": 0}
+	var accidents := 0
+	var deaths := 0
+	for run: TestRun in sim.runs:
+		if run.kind != "reading":
+			continue
+		readings[run.def_id] = int(readings[run.def_id]) + 1
+		var accident: Dictionary = run.result.get("accident", {})
+		if not accident.is_empty():
+			accidents += 1
+			if bool(accident.get("died", false)):
+				deaths += 1
+	var refused := 0
+	var magic_weeks := 0
+	for event: Dictionary in sim.events.events:
+		var facts: Dictionary = event["facts"]
+		if event["type"] == "refused_room" and str(facts.get("purpose", "")) == "reading":
+			refused += 1
+		if event["type"] == "trained_week" and str(facts.get("room", "")) == "magic":
+			magic_weeks += 1
+			if str(facts["result"]).begins_with("accident"):
+				accidents += 1
+				if str(facts["result"]) == "accident_death":
+					deaths += 1
+	var appraised := 0
+	var cursed := 0
+	for entry: Dictionary in sim.armoury:
+		if bool(entry.get("appraised", false)):
+			appraised += 1
+			if bool(sim.data.item_def(str(entry["item"])).get("cursed", false)):
+				cursed += 1
+	var curses_lent := 0
+	for adventurer: Adventurer in sim.adventurers:
+		for cond: Dictionary in adventurer.conditions:
+			if cond["id"] == "curse" and str(cond.get("source", "")).begins_with("item:"):
+				curses_lent += 1
+	var lapsed := ""
+	for row: Dictionary in sim.ward_ledger:
+		if not bool(row["held"]):
+			lapsed = ", the wards lapsed in week %d (month %d)" % [int(row["week"]), sim.calendar.month_of_week(int(row["week"]))]
+			break
+	lines.append("Magic Room: %d readings (Font %d, Circle %d, Lantern %d), %d refused, %d appraised (%d cursed), %d curses lent out, %d magic training weeks, %d accidents (%d deaths)%s." % [
+		int(readings["font"]) + int(readings["circle"]) + int(readings["lantern"]), readings["font"], readings["circle"],
+		readings["lantern"], refused, appraised, cursed, curses_lent, magic_weeks, accidents, deaths,
+		lapsed if not lapsed.is_empty() else ", the wards held"])
+	return lines
+
+
 ## The exams sat by rank and venue, how many passed and died, and for each of
 ## the examiner's visits the seats filled, how many were yours, and who waited.
 static func exam_lines(sim: Simulation) -> Array[String]:
@@ -182,6 +238,7 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 		drill_hurt, suppers, party_exams, sim.charters.size(),
 		" (%s)" % ", ".join(PackedStringArray(sim.charters.map(func(charter: Dictionary) -> String: return str(charter["name"]))))
 			if not sim.charters.is_empty() else ""])
+	lines.append_array(magic_lines(sim))
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0

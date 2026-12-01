@@ -605,6 +605,12 @@
         "valence": 40,
         "strength": 50
       }
+    },
+    "reading_taken": {
+      "read": {
+        "valence": -5,
+        "strength": 20
+      }
     }
   },
   "temperament": [

@@ -226,6 +226,8 @@
   "seeks": ["arcane"],
   "avoids": ["beasts"],
   "masks_morale": false,
+  "collegium": true,
+  "wild_magic": true,
   "never_refuses": false,
   "chemistry": {
     "corvin_ashby": 4, "edda_quill": 3, "linna_kesh": 2, "tamsin_ferrow": 0, "hal_dray": 0, "bram_oxley": -1,
