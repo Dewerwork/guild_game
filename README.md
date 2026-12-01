@@ -36,7 +36,7 @@ paperwork on the desk below.
 | 17. The desk: the window, scroll bars, desk objects and option tags (layout stage 1, step L1 of `docs/design/next-build-plan.md`) | **Done.** The window opens at the largest size that fits the screen, can be resized and put full screen (F11), and remembers itself. Every long paper scrolls on a paper frame with its heading and buttons fixed, and a fit test opens each at its fullest. The top bar and the side panels are gone: their figures and buttons are things on the desk (calendar, candles, slate, cash box, pouch, tray, bed board, exam slips, books). Clicking a person in the hall opens numbered tags with what you can do; the front desk's cards are gone. Nothing in `sim/` changed |
 | 18. The counter and the shelf (layout phase L2 of `docs/design/full-build-plan.md`) | **Done.** Whoever you deal with walks to the talking spot at the counter and speaks in speech bubbles, while you pick what to say on a notepad on the desk; a returned party stands side by side, and each answer comes from whoever gives it. The posting form, sign-up form, debrief sheet, bill of sale and file lie on the desk with the hall in view, and lift over it on Tab. Overheard talk plays in bubbles over the table. The down arrow tilts to a shelf of every file kept (on the roster, away, closed), whose order you arrange. The simulation gained one view function, `files_view()` |
 
-756 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+792 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
 the layout's phases L3 to L6, then the rooms' phases R3 to R8 on the layout,
 then your room (L7).
 
