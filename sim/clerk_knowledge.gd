@@ -29,7 +29,7 @@ const MAIN_PART := {
 	"mediated": "asked", "married": "spouse", "retired": "retired",
 	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
 	"condition_found": "found", "treated": "treated", "overruled_infirmary": "signed_fit", "condition_worsened": "worsened",
-	"sent_to_room": "sent", "refused_room": "refused",
+	"sent_to_room": "sent", "refused_room": "refused", "attribute_tested": "tested",
 }
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
 	"retired": "spouse"}
@@ -157,6 +157,7 @@ static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, 
 		"title": str(facts.get("title", "")),
 		"tag": data.tag_label(str(facts.get("tag", ""))).to_lower() if facts.has("tag") and data.tags.has(str(facts["tag"])) else "",
 		"words": str(facts.get("words", "")),
+		"band": str(facts.get("band", "")),
 	}
 	var out := template
 	for key: String in values:

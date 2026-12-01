@@ -51,7 +51,8 @@ func test_fixtures_for_later_phases_say_they_wait() -> void:
 	assert_eq(by_id.size(), 5, "the starting list (R3-7)")
 	assert_true(by_id["two_more_beds"]["works"])
 	assert_true(by_id["long_march_route"]["works"], "its booking works now")
-	for later: String in ["oral_table", "scrying_mirror", "new_chalk_lines"]:
+	assert_true(by_id["oral_table"]["works"], "Hugh's skill at the Oral and the Panel, from R4")
+	for later: String in ["scrying_mirror", "new_chalk_lines"]:
 		assert_false(by_id[later]["works"], "%s waits for %s" % [later, by_id[later]["phase"]])
 	sim.buy_fixture("new_chalk_lines")
 	assert_true(sim.fixtures_bought.has("new_chalk_lines"), "bought now, working later")

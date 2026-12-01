@@ -108,7 +108,18 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 	var passed := 0
 	var deaths := 0
 	var called := 0
+	var exams := 0
+	var tests := 0
+	var tests_hurt := 0
+	var tests_by := {}
 	for run: TestRun in sim.runs:
+		if run.kind == "test":
+			tests += 1
+			tests_by[run.attribute] = int(tests_by.get(run.attribute, 0)) + 1
+			if run.worst_harm > 0:
+				tests_hurt += 1
+			continue
+		exams += 1
 		var key := "%s %s" % [sim.data.rank_letter(run.rank), run.venue]
 		by_rank[key] = int(by_rank.get(key, 0)) + 1
 		if run.result.is_empty():
@@ -126,8 +137,14 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 			if by_rank.has(key):
 				sat.append("%s %d%s" % [letter, by_rank[key], " (quarry)" if venue == "away" else ""])
 	var lines: Array[String] = []
-	lines.append("Exams: %d sat (%s), %d passed, %d stopped, %d deaths in exams." % [sim.runs.size(),
+	lines.append("Exams: %d sat (%s), %d passed, %d stopped, %d deaths in exams." % [exams,
 		", ".join(sat) if not sat.is_empty() else "none", passed, called, deaths])
+	var by_attribute := PackedStringArray()
+	for attribute_name: String in Attributes.NAMES:
+		if tests_by.has(attribute_name):
+			by_attribute.append("%s %d" % [attribute_name.capitalize(), tests_by[attribute_name]])
+	lines.append("Attribute tests: %d sat (%s), %d hurt in them." % [tests,
+		", ".join(by_attribute) if not by_attribute.is_empty() else "none", tests_hurt])
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0

@@ -577,6 +577,12 @@
         "valence": -5,
         "strength": 20
       }
+    },
+    "attribute_tested": {
+      "tested": {
+        "valence": 0,
+        "strength": 15
+      }
     }
   },
   "temperament": [

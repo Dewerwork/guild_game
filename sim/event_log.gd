@@ -64,12 +64,15 @@ const TYPES := {
 	"sent_to_room": ["sent", "sent_them"],
 	"refused_room": ["refused", "was_refused"],
 	"condition_worsened": ["worsened"],
+	# Attribute tests (R4). The proctor is named in facts, not as people (G2).
+	"attribute_tested": ["tested", "ordered_test"],
 }
 ## Parts only the clerk plays. The clerk forms no memories.
 const CLERK_PARTS: Array[String] = [
 	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
 	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
 	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit", "was_refused",
+	"ordered_test",
 ]
 ## What happened on the road, told when someone is asked about a quest.
 const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]

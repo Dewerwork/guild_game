@@ -1,7 +1,8 @@
 class_name TestRun
 extends RefCounted
-## One run in one of the guild's rooms: for now an exam. It holds where the
-## exam has got to, what happened in each round, and its own generator,
+## One run in one of the guild's rooms: an exam, or an attribute test (kind
+## "test", R4). It holds where it has got to, what happened in each round or
+## step, and its own generator,
 ## seeded from the simulation seed and the run's id, so a run never moves
 ## the rolls of a quest (house rule 3).
 ##
@@ -58,6 +59,17 @@ var return_day: int = 0
 var settled: bool = false
 ## True once the clerk has argued the result.
 var argued: bool = false
+## Attribute tests (R4): the attribute, the format now played (def_id is the
+## format booked), the next step on the ladder, changes of tack, the formats
+## played, the questions asked, and the morning the report reaches the desk.
+var attribute: String = ""
+var format_id: String = ""
+var step: int = 0
+var tacks: int = 0
+var formats_used: Array[String] = []
+var asked: Array[String] = []
+var report_day: int = 0
+var report_sent: bool = false
 var rng := RandomNumberGenerator.new()
 
 
@@ -101,5 +113,13 @@ func snapshot() -> Dictionary:
 		"return_day": return_day,
 		"settled": settled,
 		"argued": argued,
+		"attribute": attribute,
+		"format_id": format_id,
+		"step": step,
+		"tacks": tacks,
+		"formats_used": formats_used.duplicate(),
+		"asked": asked.duplicate(),
+		"report_day": report_day,
+		"report_sent": report_sent,
 		"rng_state": str(rng.state),
 	}

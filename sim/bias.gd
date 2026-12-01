@@ -37,16 +37,37 @@ extends RefCounted
 ##   no_excuses         Thava: a candidate who explains loses a margin step.
 ##   never_calls        Thava stops C and B exams only at badly hurt, and A
 ##                      and S exams never.
+##
+## Attribute tests (rooms stage 4), from the Guild Staff doc:
+##   charm_low          Hugh: anyone with Deception CHARM_DECEPTION_AT or more
+##                      reads one band low on every Charisma test, and every
+##                      report he writes on them says "pleasant manner;
+##                      unverified".
+##   tidy_high          Hugh: anyone with Discipline TIDY_DISCIPLINE_AT or
+##                      more reads one band high on the Paper and the Oral.
+##   file_lies          Hugh records a lie told in a test only when the file
+##                      can prove it: "Said X. The file says otherwise."
+##   glass              Jory goes by the class on file: he stops a caster's
+##                      body test one step early, and writes their Strength
+##                      and Constitution one band low.
 
 const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing", "walkout_report",
 	"calls_distress", "pushes_incomplete", "claim_on_file", "yard_calls", "never_call_brave", "generous_bout",
-	"pushes_brave", "nerve", "no_excuses", "never_calls"]
+	"pushes_brave", "nerve", "no_excuses", "never_calls", "charm_low", "tidy_high", "file_lies", "glass"]
 ## The classes Jory counts as fighters. Everyone else is "glass".
 const MARTIAL: Array[String] = ["Fighter", "Barbarian", "Paladin", "Ranger", "Monk"]
 ## Courage at or above which Jory counts a fighter brave.
 const BRAVE_AT := 60
 ## Courage at or above which Thava's nerve rule gains a step.
 const NERVE_AT := 75
+## Deception at or above which Hugh reads someone a band low on Charisma.
+const CHARM_DECEPTION_AT := 2
+## Discipline at or above which Hugh reads someone a band high on the Paper and the Oral.
+const TIDY_DISCIPLINE_AT := 75
+## The formats tidy_high applies to.
+const TIDY_FORMATS: Array[String] = ["paper", "oral"]
+## The attributes glass reads low.
+const GLASS_ATTRIBUTES: Array[String] = ["strength", "constitution"]
 
 
 ## True if this rule applies to them today.
@@ -112,3 +133,34 @@ static func pushes(staff: Staff, adventurer: Adventurer, part_margin: int, extra
 		return true
 	return has(staff, "pushes_incomplete") and extra_in_part == 0 and (part_margin == 0 or part_margin == -1)
 
+
+
+## True if Hugh would call someone a charmer (charm_low).
+static func is_charmer(staff: Staff, adventurer: Adventurer) -> bool:
+	return has(staff, "charm_low") and FieldSkills.rating(adventurer, "deception") >= CHARM_DECEPTION_AT
+
+
+## How a proctor's rules move a test's reading, in whole bands, with the
+## reason each writes (CON-1): {"shift", "reasons"}.
+## formats: every format played in the test.
+static func test_shift(staff: Staff, adventurer: Adventurer, formats: Array, attribute_name: String,
+		kind: String, tuning: Tuning) -> Dictionary:
+	var shift := 0
+	var reasons: Array[String] = []
+	if attribute_name == "charisma" and is_charmer(staff, adventurer):
+		shift -= 1
+		reasons.append("Pleasant manner; unverified. Read a band low.")
+	if has(staff, "tidy_high") and formats.any(func(format_id: Variant) -> bool: return TIDY_FORMATS.has(str(format_id))) \
+			and adventurer.temperament("discipline", tuning) >= TIDY_DISCIPLINE_AT:
+		shift += 1
+		reasons.append("Neat, ordered answers. Read a band high.")
+	if has(staff, "glass") and kind == "body" and not is_martial(adventurer) and GLASS_ATTRIBUTES.has(attribute_name):
+		shift -= 1
+		reasons.append("A caster, by the file. Casters are glass: read a band low.")
+	return {"shift": shift, "reasons": reasons}
+
+
+## True if this proctor stops a caster's body test a step early: after a
+## step they only just managed (glass).
+static func stops_glass_early(staff: Staff, adventurer: Adventurer, kind: String, scraped_through: bool) -> bool:
+	return has(staff, "glass") and kind == "body" and not is_martial(adventurer) and scraped_through

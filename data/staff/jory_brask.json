@@ -15,13 +15,15 @@
     "drills": 3,
     "d_bout": 3,
     "training_martial": 3,
-    "training_other": 1
+    "training_other": 1,
+    "lockbox": 1
   },
   "bias": [
     {"rule": "yard_calls"},
     {"rule": "never_call_brave"},
     {"rule": "generous_bout"},
-    {"rule": "pushes_brave"}
+    {"rule": "pushes_brave"},
+    {"rule": "glass"}
   ],
   "voice": {
     "greeting": ["Clerk! You look like you need a lap of the yard."],
