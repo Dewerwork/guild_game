@@ -7,7 +7,12 @@
   "age": 52,
   "post": "Examiner",
   "room": "testing",
-  "start": {"loyalty": 70, "morale": 40, "trust": 50, "liking": 40},
+  "start": {
+    "loyalty": 70,
+    "morale": 40,
+    "trust": 50,
+    "liking": 40
+  },
   "proctor_skills": {
     "exams_f_to_d": 3,
     "intelligence": 3,
@@ -17,26 +22,925 @@
     "sand_tray": 1
   },
   "bias": [
-    {"rule": "calls_distress"},
-    {"rule": "pushes_incomplete"},
-    {"rule": "claim_on_file"},
-    {"rule": "charm_low"},
-    {"rule": "tidy_high"},
-    {"rule": "file_lies"}
+    {
+      "rule": "calls_distress"
+    },
+    {
+      "rule": "pushes_incomplete"
+    },
+    {
+      "rule": "claim_on_file"
+    },
+    {
+      "rule": "charm_low"
+    },
+    {
+      "rule": "tidy_high"
+    },
+    {
+      "rule": "file_lies"
+    }
   ],
   "voice": {
-    "greeting": ["Clerk. Your pencils."],
-    "report": ["Report, as observed. Opinions follow, and are labelled as such."],
-    "push": ["One more question. The answer so far is incomplete."],
-    "stop": ["That is sufficient."],
-    "overruled": ["Noted. I shall note that it was noted."],
-    "death": ["I will write to the family. I have the form."],
-    "goodbye": ["Good evening. Lock the drawer."],
-    "signature": ["H. Tallis, Examiner. Observed, not assumed."],
-    "charm": ["A pleasant manner. Evidence of nothing."]
+    "greeting": [
+      "Clerk. Your pencils."
+    ],
+    "report": [
+      "Report, as observed. Opinions follow, and are labelled as such."
+    ],
+    "push": [
+      "One more question. The answer so far is incomplete."
+    ],
+    "stop": [
+      "That is sufficient."
+    ],
+    "overruled": [
+      "Noted. I shall note that it was noted."
+    ],
+    "death": [
+      "I will write to the family. I have the form."
+    ],
+    "goodbye": [
+      "Good evening. Lock the drawer."
+    ],
+    "signature": [
+      "H. Tallis, Examiner. Observed, not assumed."
+    ],
+    "charm": [
+      "A pleasant manner. Evidence of nothing."
+    ]
   },
   "moves": {
-    "exam_before_rating": {"trust": 2},
-    "certified_failed_in_field": {"morale": -10}
+    "exam_before_rating": {
+      "trust": 2
+    },
+    "certified_failed_in_field": {
+      "morale": -10
+    },
+    "rating_explained": {
+      "trust": 3
+    },
+    "word_rating_wrong": {
+      "morale": -3,
+      "trust": -8
+    },
+    "charmer_proved_sound": {
+      "morale": -1,
+      "trust": 1
+    },
+    "inquiry_called": {
+      "morale": -5
+    },
+    "inquiry_cleared": {
+      "loyalty": 5,
+      "morale": 5,
+      "trust": 10
+    },
+    "asked_lark_low": {
+      "trust": -3
+    },
+    "asked_lark_high": {
+      "trust": 2
+    },
+    "asked_odo_fenn": {
+      "morale": -3,
+      "trust": 2
+    },
+    "edda_chapter": {
+      "morale": 8
+    }
+  },
+  "summary": "The clerk who sat at your desk for eighteen years, moved to the Testing Room after an inquiry, who trusts paper and nothing that smiles.",
+  "glance": {
+    "People": "Halfling",
+    "Age": "52",
+    "Post": "Examiner",
+    "Room": "The Testing Room",
+    "In the guild since": "Thirty-six years: copy-boy at 16, clerk at 22, the front desk from 26 to 44, Examiner since",
+    "Fights": "No",
+    "Former work": "Front-desk clerk, at the desk you sit at now",
+    "Starting loyalty": "70",
+    "Starting morale": "40",
+    "Starting trust": "50",
+    "Starting liking": "40",
+    "Hours": "Eight to six. He comes back after closing to tidy the front desk"
+  },
+  "description": [
+    "Small and neat, in a black clerk's coat he brushes every morning, with silver hair combed flat and a thumb stained blue to the first knuckle. He wears half-moon spectacles and carries a case of twelve pencils sharpened to exactly the same length. He walks without a sound and speaks softly and exactly. He never laughs at a joke, though he sometimes writes one down."
+  ],
+  "history": {
+    "text": [
+      "Hugh sat at the front desk, the one you sit at now, for eighteen years. His files were the best in the region, and the guild master trusted them over his own eyes. Eight years ago a charming bard talked her way past him, and three people died at the Ashwell mine on the strength of his notes.",
+      "The inquiry did not dismiss him. It moved him to the Testing Room, so that nobody in Thornwick would ever again be rated on charm. The guild master did it kindly, which was worse."
+    ],
+    "sections": [
+      {
+        "title": "Early life",
+        "text": [
+          "He was born on Lantern Street, the son of a scrivener and a market-weigher. His mother, Pella, tested the market's scales every morning, and he went round with her from the age of five. He could weigh, measure and count before he could read. He learned to read from his father's copy-work.",
+          "At sixteen he walked into the guild hall and asked for work as a copy-boy, because the guild kept the best paper in town."
+        ]
+      },
+      {
+        "title": "The turning point",
+        "text": [
+          "At forty-four, a bard called Lark Penhallow came to his desk. She was quick, warm and very funny. She claimed C, said she had worked the deep mines at Carrow, and remembered his mother's name the second time they met. He rated her C on her word and wrote \"delightful; very capable; a natural leader\" in her file. Then he sent her with three others to clear the flooded galleries at the Ashwell mine.",
+          "Nobody came back. After a month he marked the party dead. That spring three bodies were found in the lower gallery. Lark's never was.",
+          "The inquiry read his file. It found no test, no debrief and no evidence: only his notes on her manner."
+        ]
+      },
+      {
+        "title": "Coming to the Testing Room",
+        "text": [
+          "The guild master gave him the Testing Room and a new title. He has run it for eight years by one rule: a pleasant manner is evidence of nothing.",
+          "Every year, on the anniversary, he writes to the families of the three who died. He has never been asked to come back to the desk, and he has never asked."
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "age": "5",
+        "event": "Starts going round the market scales with his mother"
+      },
+      {
+        "age": "16",
+        "event": "Copy-boy at the guild hall"
+      },
+      {
+        "age": "22",
+        "event": "Made a clerk"
+      },
+      {
+        "age": "26",
+        "event": "Given the front desk"
+      },
+      {
+        "age": "38",
+        "event": "The Chapter's audit names his files the best in the region"
+      },
+      {
+        "age": "44",
+        "event": "Rates Lark Penhallow C on her word, and sends her party to the Ashwell mine"
+      },
+      {
+        "age": "44",
+        "event": "Marks the party dead. Three bodies are found that spring; Lark's is not"
+      },
+      {
+        "age": "44",
+        "event": "The inquiry moves him to the Testing Room"
+      },
+      {
+        "age": "52",
+        "event": "Starts sharpening your pencils"
+      }
+    ],
+    "family": [
+      {
+        "name": "Pella Tallis",
+        "about": "his mother, 81. A retired market-weigher, still sharp enough to catch a short pound at forty paces. He eats with her on Sundays."
+      },
+      {
+        "name": "Wenna Tallis",
+        "about": "his sister, 49. A scrivener in Saltmarch. They have played chess by letter, one move a week, for twenty years."
+      },
+      {
+        "name": "Ada Merrow, Col Varley and Sam Hayward",
+        "about": "the three who died at Ashwell. He writes to their families every year."
+      },
+      {
+        "name": "",
+        "about": "He rents the room above the old bindery on Lantern Street, which Edda Quill's husband Oswin kept. Since Oswin died, Edda has been his landlady."
+      }
+    ]
+  },
+  "motivation": "He wants nobody ever again sent out on a clerk's word alone, his or yours. Under that, he would give a great deal to sit at the front desk again, and he would never say so.",
+  "personality": "Precise, scrupulous, dry, and quietly kind in ways he hopes nobody notices. He is fair to quiet people and hard on charming ones. He knows it, and has decided it is the safer mistake.",
+  "temperament": {
+    "courage": 40,
+    "honesty": 95,
+    "ambition": 30,
+    "discipline": 95,
+    "empathy": 55,
+    "sociability": 25
+  },
+  "temperament_notes": {
+    "courage": "Will not argue with the guild master. Will write him a very long memorandum",
+    "honesty": "Cannot lie. Answers a direct question even when the answer hurts him",
+    "ambition": "It was 80. The inquiry took it",
+    "discipline": "Twelve pencils, every morning, the same length",
+    "empathy": "Writes to three families every year and tells nobody",
+    "sociability": "Cards with Margery on Thursdays, chess by letter with his sister, and that is all"
+  },
+  "habits": [
+    "He sharpens twelve pencils every morning and, since you arrived, yours as well.",
+    "He eats the same lunch every day: bread, hard cheese, and one apple cut in four.",
+    "He never corrects anyone aloud. He annotates.",
+    "He keeps the inquiry transcript in the top drawer of his desk.",
+    "He comes back after closing, tidies the front desk, and reads what you wrote that day.",
+    "He keeps a ledger he calls the Grey Book.",
+    "He likes a complete answer, quiet, neat handwriting, Hob's understatement, Edda's records, Linna's plans, apples and chess.",
+    "He dislikes charm, flourishes, unsupported claims, Corvin Ashby's smile, exam wagers, and Odo Fenn's files.",
+    "He is afraid of being wrong about someone again, in either direction."
+  ],
+  "voice_sheet": [
+    {
+      "when": "Greeting",
+      "line": "Clerk. Your pencils."
+    },
+    {
+      "when": "Opening a report",
+      "line": "Report, as observed. Opinions follow, and are labelled as such."
+    },
+    {
+      "when": "Advising a push",
+      "line": "One more question. The answer so far is incomplete."
+    },
+    {
+      "when": "Advising a stop",
+      "line": "That is sufficient."
+    },
+    {
+      "when": "On charm",
+      "line": "A pleasant manner. Evidence of nothing."
+    },
+    {
+      "when": "When overruled",
+      "line": "Noted. I shall note that it was noted."
+    },
+    {
+      "when": "After a death",
+      "line": "I will write to the family. I have the form."
+    },
+    {
+      "when": "Goodbye",
+      "line": "Good evening. Lock the drawer."
+    }
+  ],
+  "attributes": {
+    "strength": 7,
+    "dexterity": 14,
+    "constitution": 10,
+    "intelligence": 16,
+    "wisdom": 15,
+    "charisma": 9
+  },
+  "field_skills": {
+    "perception": 3,
+    "lore": 2,
+    "stealth": 2,
+    "locks_and_devices": 1,
+    "athletics": 0,
+    "animal_handling": 0,
+    "survival": 0,
+    "medicine": 0,
+    "persuasion": 0,
+    "deception": 0
+  },
+  "field_skills_note": "His Stealth is a halfling's, and he does not know he has it. Clerks jump when he speaks behind them.",
+  "belongings": [
+    {
+      "item": "Pencil case",
+      "type": "Tools",
+      "effect": "Twelve pencils of exactly the same length",
+      "value": "3 copper"
+    },
+    {
+      "item": "Testing Room keys and the exam seal",
+      "type": "Office",
+      "effect": "Needed to sign any exam the clerk cannot",
+      "value": "None"
+    },
+    {
+      "item": "The inquiry transcript",
+      "type": "Keepsake",
+      "effect": "Top drawer, read once a year",
+      "value": "None"
+    },
+    {
+      "item": "Lark Penhallow's file",
+      "type": "Keepsake",
+      "effect": "A copy he made before the original went to the Chapter",
+      "value": "None"
+    },
+    {
+      "item": "The Grey Book",
+      "type": "Ledger",
+      "effect": "See hidden factors",
+      "value": "None"
+    },
+    {
+      "item": "The book of staged lies",
+      "type": "Tools",
+      "effect": "Every story he has written for the Staged Lie, each with its flaw marked",
+      "value": "None"
+    },
+    {
+      "item": "Half-moon spectacles",
+      "type": "Clothing",
+      "effect": "None",
+      "value": "8 copper"
+    },
+    {
+      "item": "An apple",
+      "type": "Habit",
+      "effect": "Cut in four at noon",
+      "value": "1 copper"
+    },
+    {
+      "item": "Coin",
+      "type": "Money",
+      "effect": "None",
+      "value": "62 copper"
+    }
+  ],
+  "what_moves": [
+    {
+      "event": "You order a test before rating someone",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 2,
+      "move": "exam_before_rating"
+    },
+    {
+      "event": "You explain a rating with evidence from the file",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 3,
+      "move": "rating_explained",
+      "waits_for": "clerk_rank"
+    },
+    {
+      "event": "You rate someone on their word, and it goes wrong",
+      "loyalty": 0,
+      "morale": -3,
+      "trust": -8,
+      "move": "word_rating_wrong",
+      "waits_for": "clerk_rank"
+    },
+    {
+      "event": "Someone he marked \"pleasant manner; unverified\" proves sound in the field",
+      "loyalty": 0,
+      "morale": -1,
+      "trust": 1,
+      "move": "charmer_proved_sound"
+    },
+    {
+      "event": "Someone he certified fails at that rank in the field",
+      "loyalty": 0,
+      "morale": -10,
+      "trust": 0,
+      "move": "certified_failed_in_field"
+    },
+    {
+      "event": "An inquiry is called on you",
+      "loyalty": 0,
+      "morale": -5,
+      "trust": 0,
+      "move": "inquiry_called",
+      "waits_for": "inquiries"
+    },
+    {
+      "event": "You cite his reports at an inquiry and they clear you",
+      "loyalty": 5,
+      "morale": 5,
+      "trust": 10,
+      "move": "inquiry_cleared",
+      "waits_for": "inquiries"
+    },
+    {
+      "event": "You ask about Lark Penhallow",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 0,
+      "trust_words": "−3 below trust 70, +2 at 70 or above",
+      "move": "asked_lark"
+    },
+    {
+      "event": "You ask for his record on Odo Fenn",
+      "loyalty": 0,
+      "morale": -3,
+      "trust": 2,
+      "move": "asked_odo_fenn"
+    },
+    {
+      "event": "Edda writes the Ashwell chapter of her history",
+      "loyalty": 0,
+      "morale": 8,
+      "trust": 0,
+      "move": "edda_chapter"
+    }
+  ],
+  "hidden_dream": "To sit at the front desk again, on his own merit.",
+  "hidden_factors": [
+    {
+      "title": "The Grey Book",
+      "text": "He keeps a ledger on every clerk's files: tests ordered before ratings, notes with evidence, refusals explained, quests sent above a file's rank. The guild master reads it before each promotion. What he writes about you comes only from your files, and it is one input to your promotions."
+    },
+    {
+      "title": "Your pencils",
+      "text": "He tidies your desk every night and reads your day's files. He does it to keep the Grey Book, and because he misses the desk."
+    },
+    {
+      "title": "Lark Penhallow",
+      "text": "She was never found. In the second half of the year she can walk back into the hall, under the rules for someone marked dead who returns, though the paperwork is Hugh's. Where she has been depends on the run: with the Silver Ledger if it is drawn, in Saltmarch if not. Hugh has to examine her."
+    },
+    {
+      "title": "Odo Fenn",
+      "text": "He has kept a record of Odo Fenn's misfiled ratings for three years and never handed it in, because he knows what an inquiry does to a clerk. You can ask him for it."
+    },
+    {
+      "title": "Thava Sorn argued for him",
+      "text": "He does not know she sat on his inquiry and argued that he be kept at the desk. If he learns it, it undoes him."
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Edda Quill",
+      "text": "His landlady, and a fellow keeper of records. She is writing the guild's history and has asked him twice about Ashwell. He has said no twice."
+    },
+    {
+      "name": "Corvin Ashby",
+      "text": "Everything Hugh fears in a candidate. When Corvin's claims start to match the truth, Hugh has to decide whether he can see it."
+    },
+    {
+      "name": "Linna Kesh",
+      "text": "He over-rates her, and she argues with his reports anyway, usually correctly."
+    },
+    {
+      "name": "Margery Thole",
+      "text": "Cards on Thursdays. She is the only person in the hall who calls him Hugh."
+    },
+    {
+      "name": "Odo Fenn",
+      "text": "The clerk at the desk next to yours, whose ratings Hugh has been checking for three years."
+    },
+    {
+      "name": "Thava Sorn",
+      "text": "She reads his reports before anyone else's. He thinks it is because they are thorough."
+    }
+  ],
+  "regard": {
+    "hob_garrity": 7,
+    "edda_quill": 7,
+    "linna_kesh": 6,
+    "dunmore_pike": 5,
+    "bram_oxley": 4,
+    "tamsin_ferrow": 3,
+    "maren_voss": 1,
+    "isaura_vell": 0,
+    "nessa_pryce": 0,
+    "hal_dray": -1,
+    "ivo_kesh": -3,
+    "corvin_ashby": -5
+  },
+  "regard_why": {
+    "hob_garrity": "Says less than he knows, and every word of it is true",
+    "edda_quill": "His landlady, and a fellow keeper of records",
+    "linna_kesh": "Her plans are on paper. He reads every one",
+    "dunmore_pike": "Reports like a garrison ledger, which Hugh finds restful",
+    "bram_oxley": "Speaks plainly, and does well on the Oral",
+    "tamsin_ferrow": "Honest, and frightened of the Paper for no reason",
+    "maren_voss": "Sound, he thinks. He does not trust the song",
+    "isaura_vell": "She corrects his grammar, and he corrects hers",
+    "nessa_pryce": "Unsettling, not charming. He keeps the two apart",
+    "hal_dray": "Rushes the Paper, then argues with the result",
+    "ivo_kesh": "Stole a pencil on his first day. Hugh knows which one",
+    "corvin_ashby": "Everything the Ashwell inquiry was about"
+  },
+  "staff_regard": {
+    "margery_thole": 6,
+    "thava_sorn": 5,
+    "hester_lune": 4,
+    "jory_brask": -2
+  },
+  "staff_regard_why": {
+    "margery_thole": "Cards on Thursdays",
+    "thava_sorn": "She reads his reports first",
+    "hester_lune": "Sunday dinner, and an argument about definitions",
+    "jory_brask": "The wagers. He suspects Jory of trading on exam results"
+  },
+  "arc_sheet": [
+    {
+      "title": "Day one",
+      "text": "Your pencils are sharpened when you arrive. Nobody will say who did it."
+    },
+    {
+      "title": "The first charmer",
+      "text": "The first time you rate someone above their tests on the strength of their manner, he asks to see the file, and says nothing else."
+    },
+    {
+      "title": "Corvin",
+      "text": "Corvin sits a Charisma test and reads a band low. Once Corvin's claims start matching the truth, Hugh either changes how he reports him or does not. Sitting in on the test shows you which way he is leaning."
+    },
+    {
+      "title": "Edda's chapter",
+      "text": "Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's."
+    },
+    {
+      "title": "Odo Fenn",
+      "text": "With trust of 70 or more, he tells you about his record and asks what you would do with it."
+    },
+    {
+      "title": "Lark",
+      "text": "In the second half of the year Lark Penhallow walks back in, and Hugh must examine her. You can sit in."
+    },
+    {
+      "title": "The desk",
+      "text": "If his reports clear you at an inquiry, or your Grey Book is good at the year's end, the guild master offers him the front desk again when you are promoted off it. Bias 1 eases: charm reads true, though he still writes the note."
+    }
+  ],
+  "day_one": "The Examiner runs the Testing Room. He sat at your desk before you, and everyone in the hall knows why he no longer does, except you. Someone has sharpened your pencils.",
+  "in_the_room": {
+    "title": "In the Testing Room",
+    "skills": [
+      {
+        "what": "Intelligence: the Paper, the Oral",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Intelligence: the Puzzle Box",
+        "skill": "2",
+        "note": ""
+      },
+      {
+        "what": "Wisdom: the Watch, the Staged Lie",
+        "skill": "3",
+        "note": "He writes the lies himself"
+      },
+      {
+        "what": "Wisdom: the Sand Tray",
+        "skill": "1",
+        "note": "\"I am from Lantern Street.\""
+      },
+      {
+        "what": "Charisma: every format",
+        "skill": "1",
+        "note": "See bias 1"
+      },
+      {
+        "what": "F, E and D exams",
+        "skill": "3",
+        "note": "Procedure, paperwork, and the Brief half of the D exam"
+      },
+      {
+        "what": "Party exam, with the Yardmaster",
+        "skill": "2",
+        "note": ""
+      }
+    ],
+    "bias": [
+      {
+        "title": "Charm is evidence of nothing",
+        "text": "Anyone with Deception 2 or more reads one band low on every Charisma test. Every report he writes on them carries the words \"pleasant manner; unverified\"."
+      },
+      {
+        "title": "Tidy answers",
+        "text": "Anyone with Discipline 75 or more reads one band high on the Paper and the Oral. Neat, ordered answers look like a good mind to him, and often are."
+      },
+      {
+        "title": "The claim on file",
+        "text": "In any exam he runs, a candidate who claimed a higher rank at sign-up than the rank they were first certified at has a narrow pass made a narrow fail. He looks it up before every exam."
+      },
+      {
+        "title": "Lies on paper",
+        "text": "He records a lie told during a test only when the file can prove it: \"Said X. The file says otherwise.\" His catching does not depend on the clerk's rank (HON-5), but it never goes beyond what the file holds."
+      }
+    ],
+    "calls_it": "He stops any test the moment a candidate is distressed rather than challenged: tears, shaking, or asking to stop. He finishes the sentence he is writing first.",
+    "catches": [
+      "He catches illiteracy, over-claiming, and any gap between what someone says and what their file shows.",
+      "He catches people whose answers are better than their manner. Hob and Bram both do far better on the Oral than anyone expects.",
+      "He misses people whose answers are worse than their tidiness suggests. Dunmore reads Good on the Paper; he is Average.",
+      "He misses that some charming people are also capable. Corvin really can calm an angry client."
+    ],
+    "signature": "H. Tallis, Examiner. Observed, not assumed."
+  },
+  "arc": [
+    {
+      "id": "day_one",
+      "title": "Day one",
+      "when": {
+        "room_watched_mornings_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Your pencils were sharpened when you arrived this morning. Nobody will say who did it."
+        },
+        {
+          "speaker": "self",
+          "text": "Pencils? I wouldn't know. Good morning, Clerk."
+        },
+        {
+          "speaker": "narrator",
+          "text": "There are pencil shavings on his cuff."
+        }
+      ],
+      "text": "Your pencils are sharpened when you arrive. Nobody will say who did it.",
+      "draft": true
+    },
+    {
+      "id": "the_first_charmer",
+      "title": "The first charmer",
+      "when": {
+        "charmer_rated_high": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "May I see the file?"
+        },
+        {
+          "speaker": "narrator",
+          "text": "He reads it twice, hands it back, and says nothing else."
+        }
+      ],
+      "text": "The first time you rate someone above their tests on the strength of their manner, he asks to see the file, and says nothing else.",
+      "draft": true
+    },
+    {
+      "id": "corvin",
+      "title": "Corvin",
+      "with": "corvin_ashby",
+      "when": {
+        "examined_by": {
+          "ids": [
+            "corvin_ashby"
+          ],
+          "what": "charisma"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Pleasant manner; unverified. I write it on every page of his. If he ever starts telling the truth, I shall have to decide whether to stop."
+        }
+      ],
+      "choices": [
+        {
+          "text": "He's telling more of it lately.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I shall watch for it."
+            }
+          ],
+          "effects": {
+            "flag": "watching_corvin"
+          }
+        },
+        {
+          "text": "Keep writing it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I intended to."
+            }
+          ]
+        }
+      ],
+      "text": "Corvin sits a Charisma test and reads a band low. Once Corvin's claims start matching the truth, Hugh either changes how he reports him or does not. Sitting in on the test shows you which way he is leaning.",
+      "draft": true
+    },
+    {
+      "id": "eddas_chapter",
+      "title": "Edda's chapter",
+      "with": "edda_quill",
+      "when": {
+        "after_beat": "day_one",
+        "in_town": "edda_quill",
+        "day_at_least": 21
+      },
+      "opening": [
+        {
+          "speaker": "other",
+          "text": "Clerk, Hugh won't speak to me about Ashwell. He might, if you asked him."
+        },
+        {
+          "speaker": "narrator",
+          "text": "Hugh goes on writing, very neatly."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Talk to her, Hugh. Let her write the names properly.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Ada Merrow. Col Varley. Sam Hayward. And Lark Penhallow. Write them all, Edda. Spell them right."
+            }
+          ],
+          "effects": {
+            "move": "edda_chapter",
+            "flag": "ashwell_told"
+          }
+        },
+        {
+          "text": "It's his to tell, Edda.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "Then I'll leave a blank page."
+            }
+          ]
+        }
+      ],
+      "text": "Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's.",
+      "draft": true
+    },
+    {
+      "id": "odo_fenn",
+      "title": "Odo Fenn",
+      "when": {
+        "trust_at_least": 70
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "I have kept a record of Odo Fenn's ratings for three years. Misfiled, most of them. I never handed it in. I know what an inquiry does to a clerk."
+        },
+        {
+          "speaker": "self",
+          "text": "What would you do with it?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Hand it in.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. I suppose that is what I would have said, once."
+            }
+          ],
+          "effects": {
+            "flag": "odo_record_in"
+          }
+        },
+        {
+          "text": "Keep it. Ask him to mend his files first.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "A kindness. I hope it is one."
+            }
+          ],
+          "effects": {
+            "flag": "odo_record_kept"
+          }
+        }
+      ],
+      "text": "With trust of 70 or more, he tells you about his record and asks what you would do with it.",
+      "draft": true
+    },
+    {
+      "id": "lark",
+      "title": "Lark",
+      "when": {
+        "after_beat": "day_one",
+        "second_half": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A woman with a lute case walks into the hall as if she left it yesterday. Hugh Tallis goes white to the lips."
+        },
+        {
+          "speaker": "self",
+          "text": "Lark Penhallow. Marked dead eight years ago. The paperwork is mine. So is her exam."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She says she has been in Saltmarch. She remembers his mother's name."
+        }
+      ],
+      "effects": {
+        "returns": "lark_penhallow"
+      },
+      "text": "In the second half of the year Lark Penhallow walks back in, and Hugh must examine her. You can sit in.",
+      "draft": true
+    },
+    {
+      "id": "the_desk",
+      "title": "The desk",
+      "waits_for": "clerk_rank",
+      "text": "If his reports clear you at an inquiry, or your Grey Book is good at the year's end, the guild master offers him the front desk again when you are promoted off it.",
+      "when": {
+        "after_beat": "lark"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "The guild master has offered me the front desk again. When you are promoted off it."
+        },
+        {
+          "speaker": "self",
+          "text": "I find that charm reads truer than I allowed. I shall still write the note."
+        }
+      ],
+      "effects": {
+        "bias_off": "charm_low"
+      },
+      "draft": true
+    }
+  ],
+  "talk": {
+    "room": [
+      "The Testing Room is in order. The sand tray wants raking, and I have raked it."
+    ],
+    "asks": [
+      {
+        "id": "ask_lark",
+        "text": "Tell me about Lark Penhallow.",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "She came to my desk, and I believed her. That is the whole of it."
+          }
+        ],
+        "move_by_trust": {
+          "at": 70,
+          "below": "asked_lark_low",
+          "above": "asked_lark_high"
+        },
+        "draft": true
+      },
+      {
+        "id": "ask_odo_fenn",
+        "text": "May I see your record on Odo Fenn?",
+        "when": {
+          "after_beat": "odo_fenn"
+        },
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Here. Three years of it. Be careful who reads it."
+          }
+        ],
+        "move": "asked_odo_fenn",
+        "draft": true
+      }
+    ]
+  },
+  "returning": {
+    "id": "lark_penhallow",
+    "name": "Lark Penhallow",
+    "people": "Half-elf",
+    "age": 36,
+    "gender": "woman",
+    "drawn_to": [
+      "men"
+    ],
+    "class": "Bard",
+    "true_rank": "D",
+    "claimed_rank": "C",
+    "draft_fields": [
+      "people",
+      "age",
+      "true_rank"
+    ],
+    "greetings": [
+      "Clerk! You won't remember me. Nobody here wants to.",
+      "Lark Penhallow. Back from the dead, more or less.",
+      "Is Hugh still upstairs? Don't tell him I asked."
+    ],
+    "goodbyes": [
+      "I'll be at the Bull. Somebody there owes me a song.",
+      "Mind how you go. I always do, eventually."
+    ],
+    "facts": [
+      {
+        "id": "lark.ashwell",
+        "kind": "secret",
+        "privacy": "guarded",
+        "people": [
+          "hugh_tallis"
+        ],
+        "places": [
+          "Ashwell"
+        ],
+        "brief": "walked out of the Ashwell mine when the others did not",
+        "tell": [
+          "I walked out of Ashwell. They didn't. I don't talk about the rest."
+        ],
+        "draft": true
+      },
+      {
+        "id": "lark.saltmarch",
+        "kind": "trade",
+        "privacy": "open",
+        "people": [],
+        "places": [
+          "Saltmarch"
+        ],
+        "brief": "has been singing in Saltmarch these eight years",
+        "tell": [
+          "Eight years in Saltmarch. The taverns there pay in fish."
+        ],
+        "draft": true
+      }
+    ]
   }
 }

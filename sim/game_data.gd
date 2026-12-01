@@ -19,6 +19,7 @@ const DIALOG_FILES := {
 	"debrief": "res://data/dialog/debrief.json",
 	"trade_talk": "res://data/dialog/trade_talk.json",
 	"farewell": "res://data/dialog/farewell.json",
+	"staff_talk": "res://data/dialog/staff_talk.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -382,6 +383,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return TradeTalk.SPEC
 		"farewell":
 			return Farewell.SPEC
+		"staff_talk":
+			return StaffTalk.SPEC
 	return {}
 
 
@@ -584,6 +587,8 @@ func warnings() -> Array[String]:
 			if value is float and is_equal_approx(value, roundf(value)):
 				value = int(value)
 			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
+	# Staff beats waiting for systems not built yet (R8-1).
+	out.append_array(StaffStory.waiting(self))
 	return out
 
 

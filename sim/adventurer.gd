@@ -267,6 +267,8 @@ var resting_until: int = 0
 var resting: bool = false
 ## Off the roster to keep house with their spouse, but still about the hall (Romance).
 var retired: bool = false
+## Why they left the guild ("story", "loyalty", "grief", "follows"...), or "".
+var left_reason: String = ""
 ## Grieving until this day (exclusive), for whom, and whether they lost a
 ## spouse, partner, kin or like kin (Grief).
 var grieving_until: int = 0
@@ -672,6 +674,7 @@ func snapshot() -> Dictionary:
 		"alive": alive,
 		"on_roster": on_roster,
 		"retired": retired,
+		"left_reason": left_reason,
 		"grieving_until": grieving_until,
 		"grieving_for": grieving_for,
 		"grieving_bereaved": grieving_bereaved,
