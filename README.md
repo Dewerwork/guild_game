@@ -45,7 +45,7 @@ paperwork on the desk below.
 | 26. Party drills, the party exam and charters (rooms phase R6 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit orders a drill for someone and those ticked: the Carry, the Long Watch in the Cellar, the Wrong Map or the Shared Purse. It is played in its room, the party in front of the slate, Jory's words in bubbles and twists on the notepad (lose the leader, pull out the healer, add a stranger, rush it, put out the lights); Jory sets off his own if you do not. Each beat reads the people in it, nothing scripted: who carries, who complains, who notices the wrong map and who follows it down, who opens the chest, how the purse is split. The report is words only, under fixed headings. Drills move feelings, can hurt but never kill, and a recent Wrong Map helps on long jobs. Watch supper is a free tag on a hall table. The party exam, judged by Jory and Hugh over two days, charters a party with a name; it goes on the board, the dispatch form calls it over in one click, and sending part of it costs those sent morale |
 | 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Hester Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Hester stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Hester's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Hester pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Hester, slower and riskier than the yard, and Wardwork lifts magical conditions |
 
-1043 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+1046 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
 the rooms' phase R8 on the layout,
 then your room (L7).
 
@@ -1003,7 +1003,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
   fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
                    SIL Open Font License files
-tests/           GUT tests for everything in sim/, a test that plays a month
+tests/           GUT tests for everything in sim/, a test that every variable
+                 is in its class's snapshot or listed with the reason it need not
+                 be (test_snapshot_complete.gd), a test that plays a month
                  through the screen's tags and buttons, tests for the hall and its
                  art, the desk, the views, the tags, the window, the counter, the
                  notepad, speech bubbles, the shelf, stamping, pinning and the board,
