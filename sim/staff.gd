@@ -149,6 +149,8 @@ static func validate(data: GameData) -> Array[String]:
 				problems.append("Staff %s is missing %s." % [label, field])
 		if not ROOMS.has(str(record.get("room", ""))):
 			problems.append("Staff %s works in an unknown room." % label)
+		if record.has("counts_partly_martial") and not record["counts_partly_martial"] is bool:
+			problems.append("Staff %s's counts_partly_martial must be true or false." % label)
 		var voice: Variant = record.get("voice", {})
 		for key: String in VOICE_KEYS:
 			if not voice is Dictionary or not (voice as Dictionary).get(key) is Array or (voice[key] as Array).is_empty():

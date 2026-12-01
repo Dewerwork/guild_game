@@ -465,7 +465,7 @@ func _bouts(sim: Simulation, day: int) -> void:
 	if day % 10 != 5 or _slots(sim) <= 1:
 		return
 	for row: Dictionary in sim.view()["hall"]:
-		if not row["available"] or not Bias.MARTIAL.has(str(row["class"])):
+		if not row["available"] or not ClassRoles.is_martial(str(row["class"]), false):
 			continue
 		var booked := sim.order_exam(str(row["id"]), "D")
 		if booked["ok"]:

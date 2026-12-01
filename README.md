@@ -3272,6 +3272,7 @@ ahead of rooms stage 7, without her bias rules.
 | `id`, `name`, `short_name`, `people`, `age`, `post` | Who they are. `short_name` is how the screen names them, such as "Sister Thole" |
 | `signs_as` | Optional: how they sign an exam, such as "H. Tallis" |
 | `room` | `infirmary`, `testing`, `yard`, `magic` or `away` |
+| `counts_partly_martial` | Optional, `true` if left out: whether they count a partly martial class (a Rogue, in `data/class_roles.json`) as martial when a bias rule asks. Jory Brask's is `false` |
 | `start` | Their `loyalty`, `morale`, `trust` (in you) and `liking`, 0 to 100 |
 | `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c`; for the Magic Room `font`, `circle`, `lantern`, `lantern_bargain_marks`, `appraisal`, `ward_upkeep`, `training_wizards` and `training_other_casters` |
 | `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |

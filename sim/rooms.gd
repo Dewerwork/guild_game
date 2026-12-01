@@ -19,7 +19,6 @@ const ALIASES := {"training_yard": "yard", "magic_room": "magic", "testing_room"
 const NAMES := {"hall": "the hall", "yard": "the yard", "magic": "the Magic Room", "infirmary": "the Infirmary",
 	"testing": "the Testing Room", "cellar": "the Cellar"}
 const CASTERS: Array[String] = ["Sorcerer", "Warlock", "Wizard", "Cleric", "Druid", "Bard"]
-const MARTIAL: Array[String] = ["Barbarian", "Fighter", "Monk", "Paladin", "Ranger", "Rogue"]
 ## What people are seen doing in a room.
 const DOING := {
 	"yard": ["sparring", "lifting", "running the wall", "at the butts", "drilling"],
@@ -59,7 +58,7 @@ static func day_weights(adventurer: Adventurer, tuning: Tuning) -> Dictionary:
 	var hall: int = w.call("hall") + roundi(float(adventurer.temperament("sociability", tuning) - 50) * w.call("sociable_hall") / 50.0)
 	var yard: int = w.call("yard")
 	var magic: int = w.call("magic")
-	if MARTIAL.has(adventurer.adventurer_class):
+	if ClassRoles.is_martial(adventurer.adventurer_class):
 		yard += w.call("class_lean")
 	if CASTERS.has(adventurer.adventurer_class):
 		magic += w.call("class_lean")
@@ -78,7 +77,7 @@ static func day_weights(adventurer: Adventurer, tuning: Tuning) -> Dictionary:
 ## A word for what they are doing in a room today, the same all day.
 static func doing(adventurer: Adventurer, room: String, sim_seed: int, day: int) -> String:
 	var words: Array = DOING.get(room, [""])
-	if room == "yard" and not MARTIAL.has(adventurer.adventurer_class):
+	if room == "yard" and not ClassRoles.is_martial(adventurer.adventurer_class):
 		words = ["walking the yard", "stretching", "watching the bouts"]
 	var picker := RandomNumberGenerator.new()
 	picker.seed = ("%d|doing:%s:%s:%d" % [sim_seed, adventurer.id, room, day]).hash()

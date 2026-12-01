@@ -7277,7 +7277,7 @@ func _score_run(run: TestRun) -> void:
 	for i: int in range(parts.size()):
 		var margin := _part_margin(run, i)
 		if _opponent_of(parts[i]) == "jory_brask" and margin == -1 \
-				and Bias.has(jory, "generous_bout") and Bias.is_brave_fighter(adventurer, tuning) and run.state != "called":
+				and Bias.has(jory, "generous_bout") and Bias.is_brave_fighter(adventurer, jory, tuning) and run.state != "called":
 			margin = 0
 			reasons.append("The Yardmaster called a brave fighter's narrow fail in the bout a narrow pass.")
 		part_margins.append(margin)
@@ -7385,7 +7385,7 @@ func _jory_after(run: TestRun, adventurer: Adventurer, parts: Array, part_margin
 			continue
 		if run.worst_harm >= 3:
 			jory.move("death_in_yard")
-		elif run.state != "called" and Bias.is_brave_fighter(adventurer, tuning):
+		elif run.state != "called" and Bias.is_brave_fighter(adventurer, jory, tuning):
 			jory.move("let_brave_finish")
 			if part_margins[i] < 0 or run.worst_harm > 0:
 				jory.add_count("brave_let_run")
@@ -8340,7 +8340,7 @@ func _test_advice(run: TestRun) -> Dictionary:
 	if run.asked_to_stop:
 		return {"move": "call", "line": say.call("stop")}
 	var last: Dictionary = steps.back()
-	if Bias.has(member, "pushes_brave") and Bias.is_brave_fighter(adventurer, tuning) and run.step < ladder.size():
+	if Bias.has(member, "pushes_brave") and Bias.is_brave_fighter(adventurer, member, tuning) and run.step < ladder.size():
 		var two_down := steps.size() >= 2 and not bool(last["won"]) and not bool((steps[steps.size() - 2] as Dictionary)["won"])
 		if not two_down:
 			return {"move": "push", "line": say.call("push")}
@@ -9098,7 +9098,7 @@ func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yar
 		paid_by = adventurer.id
 	if paid_by.is_empty():
 		return none
-	var skill := jory.skill("training_martial" if Bias.is_martial(adventurer) else "training_other")
+	var skill := jory.skill("training_martial" if Bias.is_martial(adventurer, jory) else "training_other")
 	if room == "magic":
 		skill = jory.skill("training_wizards" if adventurer.adventurer_class == "Wizard" else "training_other_casters")
 		if Bias.has_for(jory, "borrowed_power", adventurer) and Bias.is_warlock(adventurer):
