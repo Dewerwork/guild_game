@@ -15,8 +15,12 @@ extends Control
 const UiKit := preload("res://ui/ui_kit.gd")
 const PaperScroll := preload("res://ui/paper_scroll.gd")
 
-## No sheet is taller than this, leaving 20 pixels above and below it.
-const MAX_HEIGHT := 680.0
+## The strip along the bottom of the picture where the stamp rack lies (L3).
+## Dialogs centre in the picture above it, so the rack is always in reach.
+const FRONT_STRIP := 84.0
+## No sheet is taller than this, leaving room above it and the front strip
+## clear below it.
+const MAX_HEIGHT := 600.0
 const MARGIN_TOP := 18.0
 const MARGIN_BOTTOM := 20.0
 const GAP := 10
@@ -57,6 +61,7 @@ func _init(width: float = 620.0) -> void:
 
 	_center = CenterContainer.new()
 	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_center.offset_bottom = -FRONT_STRIP
 	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_center)
 

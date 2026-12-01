@@ -6,7 +6,13 @@ extends "res://ui/desk/desk_paper.gd"
 ## can lie beside a form, or beside a talk at the counter (CTR-6); talking is
 ## done on the notepad, never in the file. Typing in the notes box never picks
 ## a choice on the pad. A file pulled from the shelf for someone away or gone
-## shows what is on file, without the orders. Their health
+## shows what is on file, without the orders.
+##
+## Stamps (L3): a rank stamp pressed anywhere on the file re-rates them, while
+## the rank is unexamined; the guild seal goes in the box of an exam order, a
+## nomination or a petition. The marks stay on the file, kept in the layout
+## record. The assessment and the fitness slip lie in the Infirmary (L3-3).
+## Their health
 ## shows what is on file: conditions, a word for how tired they look, Sister
 ## Thole's clearance, and her reports. An assessment and a signature over her
 ## advice are stamped; sitting with them is free.
@@ -19,8 +25,6 @@ extends "res://ui/desk/desk_paper.gd"
 
 signal file_update_requested(adventurer_id: String, field: String, value: String)
 signal file_closed(adventurer_id: String, notes: String)
-signal assess_requested(adventurer_id: String)
-signal sign_fit_requested(adventurer_id: String)
 signal sit_with_requested(adventurer_id: String)
 signal exam_order_requested(adventurer_id: String, rank: String)
 signal exam_open_requested(run_id: int)
@@ -29,12 +33,16 @@ signal petition_requested(adventurer_id: String)
 signal argue_requested(run_id: int)
 
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
+const StampHolder := preload("res://ui/desk/stamp_holder.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 
 var adventurer_id: String = ""
 ## Whether the file is of someone in town, who can be given orders.
 var in_town: bool = true
+## The file's pages, with the marks pressed on them.
+var pages: StampHolder
 var _notes: TextEdit
 var _error: Label
 var _campaign_over: bool = false
@@ -54,8 +62,12 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	_campaign_over = view["campaign_over"]
 	add_heading("Adventurer file")
 
-	# The file scrolls as one, orders and all (D16).
-	var left := body
+	# The file scrolls as one, orders, marks and all (D16).
+	pages = StampHolder.new()
+	pages.name = "FilePages"
+	body.add_child(pages)
+	var left := UiKit.vbox(6)
+	pages.add_child(left)
 
 	var top := UiKit.hbox(18)
 	left.add_child(top)
@@ -153,10 +165,19 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	var on_file := UiKit.hbox(8)
 	on_file.add_child(UiKit.label("Class", UiKit.INK))
 	on_file.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
-	on_file.add_child(UiKit.label("Rank", UiKit.INK))
-	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
-	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
 	left.add_child(on_file)
+	# A rank stamp pressed anywhere on the file re-rates them (L3).
+	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
+	var rank_box := StampBox.new("FileRank", StampBox.rank_stamps(), "%s on file  ·  stamp a rank to re-rate them" % rank_now)
+	rank_box.area = panel
+	rank_box.custom_minimum_size = Vector2(200, 34)
+	if not in_town or _campaign_over:
+		rank_box.set_ready(false, "%s on file" % rank_now)
+	elif adventurer["examined"]:
+		rank_box.set_ready(false, "%s, certified: only an exam changes it" % rank_now)
+	rank_box.pressed_with.connect(func(stamp: String, _at: Vector2) -> void:
+		file_update_requested.emit(adventurer_id, "rank", stamp))
+	left.add_child(rank_box)
 	if in_town:
 		_exam_controls(left, adventurer, view)
 
@@ -198,28 +219,15 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	row.add_theme_constant_override("v_separation", 6)
 	left.add_child(row)
 	left.move_child(row, kit_line.get_index() + 1)
-	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
-	var assess_cost := int(view["infirmary"]["assess_cost"])
-	var assess := UiKit.stamp_button("Assess (%d c)" % assess_cost, "Assess")
-	assess.tooltip_text = "Have Sister Thole examine them."
-	assess.disabled = not stampable or int(view["desk_budget"]) < assess_cost
-	assess.pressed.connect(func() -> void: assess_requested.emit(adventurer_id))
-	row.add_child(assess)
-	row.move_child(assess, 0)
-	if adventurer["held"] and not adventurer["signed_fit"]:
-		var sign := UiKit.stamp_button("Sign fit", "SignFit")
-		sign.tooltip_text = "Sign them fit for duty over Sister Thole's advice. It goes on record."
-		sign.disabled = not stampable
-		sign.pressed.connect(func() -> void: sign_fit_requested.emit(adventurer_id))
-		row.add_child(sign)
-		row.move_child(sign, 1)
+	# The assessment order and the fitness slip lie in the Infirmary (L3-3).
 	if conditions.any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
 		var sit := UiKit.button("Sit with them", "SitWith")
 		sit.tooltip_text = "Free, once a day. Eases a hurt of the mind a step."
 		sit.disabled = view["campaign_over"]
 		sit.pressed.connect(func() -> void: sit_with_requested.emit(adventurer_id))
 		row.add_child(sit)
-		row.move_child(sit, 0)
+	if row.get_child_count() == 0:
+		row.free()
 	open()
 
 
@@ -317,7 +325,6 @@ func _exam_rows(exams: Array, view: Dictionary) -> Control:
 ## today; nominate them while the visiting examiner's nominations are open;
 ## petition for S once they are certified A.
 func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Dictionary) -> void:
-	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var row := UiKit.hbox(8)
 	row.name = "ExamRow"
 	column.add_child(row)
@@ -342,12 +349,20 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 				picker.select(picker.item_count - 1)
 		picker.disabled = _campaign_over
 		row.add_child(picker)
-		var order := UiKit.stamp_button("", "OrderExam")
+		# The exam order: the guild seal in its box orders it (L3-3).
+		var order := StampBox.new("OrderExam", ["seal"], "")
+		order.custom_minimum_size = Vector2(170, 36)
 		row.add_child(order)
 		var describe := func(letter: String) -> void:
 			var cost := int(view["exam_costs"].get(letter, 0))
-			order.text = "Order exam (%d c)" % cost
-			order.disabled = not stampable or int(view["desk_budget"]) < cost or adventurer["busy"]
+			order.caption = "Seal here: the %s exam (%d c)" % [letter, cost]
+			order.set_ready(true)
+			if _campaign_over:
+				order.set_ready(false, "The campaign is over.")
+			elif adventurer["busy"]:
+				order.set_ready(false, "They have sat an exam today.")
+			elif int(view["desk_budget"]) < cost:
+				order.set_ready(false, "The desk budget cannot cover it.")
 			var authority: int = (view["ranks"] as Array).find(view["exam_authority"])
 			if (view["ranks"] as Array).find(letter) > authority:
 				hint.text = "Above your authority: Hugh Tallis will run the %s exam and sign it." % letter
@@ -357,7 +372,7 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 				hint.text = "They have sat an exam today."
 		describe.call(chosen)
 		picker.item_selected.connect(func(index: int) -> void: describe.call(picker.get_item_text(index)))
-		order.pressed.connect(func() -> void:
+		order.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 			exam_order_requested.emit(adventurer_id, picker.get_item_text(picker.selected)))
 	column.add_child(hint)
 
@@ -382,10 +397,13 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 			if (view["ranks"] as Array).find(letter) == maxi(above, 2):
 				picker.select(picker.item_count - 1)
 		visit_row.add_child(picker)
-		var nominate := UiKit.stamp_button("Nominate", "Nominate")
+		# The nomination form: the guild seal in its box puts them forward.
+		var nominate := StampBox.new("Nominate", ["seal"], "Seal here to nominate")
+		nominate.custom_minimum_size = Vector2(150, 36)
 		nominate.tooltip_text = "Put them forward to the visiting examiner. The desk pays when they sit it."
-		nominate.disabled = not stampable
-		nominate.pressed.connect(func() -> void:
+		if _campaign_over:
+			nominate.set_ready(false, "The campaign is over.")
+		nominate.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 			nominate_requested.emit(adventurer_id, picker.get_item_text(picker.selected)))
 		visit_row.add_child(nominate)
 	elif not nominated.is_empty():
@@ -395,10 +413,13 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 		if adventurer["petitioned"]:
 			visit_row.add_child(UiKit.label("Petition for S sent.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 		else:
-			var petition := UiKit.stamp_button("Petition for S", "Petition")
+			# The S petition: the guild seal in its box sends it.
+			var petition := StampBox.new("Petition", ["seal"], "Seal here: petition for S")
+			petition.custom_minimum_size = Vector2(170, 36)
 			petition.tooltip_text = "Ask the examiner to set them the S exam on her next visit."
-			petition.disabled = not stampable
-			petition.pressed.connect(func() -> void: petition_requested.emit(adventurer_id))
+			if _campaign_over:
+				petition.set_ready(false, "The campaign is over.")
+			petition.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: petition_requested.emit(adventurer_id))
 			visit_row.add_child(petition)
 	if visit_row.get_child_count() == 0:
 		visit_row.free()

@@ -17,6 +17,7 @@ signal mark_open_requested(run_id: int)
 signal closed
 
 const Figures := preload("res://ui/art/figures.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 var adventurer_id: String = ""
 ## The sign-up form's paper, where the SIGNED and ORDERED stamps land.
@@ -31,6 +32,8 @@ var _mood: Label
 var _form: VBoxContainer
 var _error: Label
 var _buttons: HBoxContainer
+## The two boxes the guild seal goes in: The Mark, and Sign (L3-4).
+var _seals: HBoxContainer
 var _last_form: Dictionary = {}
 var _stamping: bool = false
 
@@ -81,6 +84,9 @@ func _init() -> void:
 	foot.add_child(_error)
 	_buttons = UiKit.hbox(10)
 	foot.add_child(_buttons)
+	_seals = UiKit.hbox(10)
+	_seals.name = "Seals"
+	foot.add_child(_seals)
 
 
 ## Opens on an applicant. The dialog keeps its parts between applicants.
@@ -185,17 +191,22 @@ func _class_grid(form: Dictionary, can_edit: bool) -> Control:
 	return box
 
 
-func _rank_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
-	var row := UiKit.hbox(4)
+## The rank on file: a box where a rank stamp goes, though a press anywhere on
+## the form counts. It shows the rank stamped, in red.
+func _rank_row(form: Dictionary, _view: Dictionary, can_edit: bool) -> Control:
+	var row := UiKit.hbox(8)
 	var label := UiKit.label("Rank", UiKit.INK)
 	label.custom_minimum_size = Vector2(56, 0)
 	row.add_child(label)
-	for letter: String in view["ranks"]:
-		var button := _toggle(letter, "FormRank_%s" % letter, form["rating"] == letter)
-		button.disabled = not can_edit
-		button.pressed.connect(func() -> void: rating_requested.emit(adventurer_id, letter))
-		row.add_child(button)
-	row.add_child(UiKit.label("on file", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var rated := str(form["rating"])
+	var box := StampBox.new("FormRank", StampBox.rank_stamps(),
+		"Stamp the rank on file" if rated.is_empty() else "%s on file  ·  stamp again to change it" % rated)
+	box.area = panel
+	box.custom_minimum_size = Vector2(170, 34)
+	if not can_edit:
+		box.set_ready(false, "%s on file" % rated if not rated.is_empty() else "Not rated")
+	box.pressed_with.connect(func(stamp: String, _at: Vector2) -> void: rating_requested.emit(adventurer_id, stamp))
+	row.add_child(box)
 	if _changed(form, "rating"):
 		_flash(row)
 	return row
@@ -242,6 +253,7 @@ func _flash(control: Control) -> void:
 
 func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	UiKit.clear(_buttons)
+	UiKit.clear(_seals)
 	if talk["ended"]:
 		_buttons.add_child(UiKit.spacer())
 		var done := UiKit.button("Close", "CloseSignUp")
@@ -269,20 +281,31 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 		back.pressed.connect(func() -> void: mark_open_requested.emit(int(form["mark_run"])))
 		_buttons.add_child(back)
 	elif form["open"] and str(form["mark_result"]).is_empty():
+		# The Mark's box: the seal here has them sit the F exam now (L3-4).
 		var cost := int(form["mark_cost"])
-		var mark := UiKit.stamp_button("The Mark (%d c)" % cost, "SitMark")
+		var mark := StampBox.new("SitMark", ["seal"], "Seal here: The Mark (%d c)" % cost)
 		mark.tooltip_text = "Have them sit The Mark, the F exam, before you sign them. You run it."
-		mark.disabled = int(view["slots_left"]) <= 0 or int(view["desk_budget"]) < cost or view["campaign_over"] or _stamping
-		mark.pressed.connect(func() -> void: mark_requested.emit(adventurer_id))
-		_buttons.add_child(mark)
+		mark.custom_minimum_size = Vector2(150, 40)
+		mark.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if view["campaign_over"]:
+			mark.set_ready(false, "The campaign is over.")
+		elif int(view["desk_budget"]) < cost:
+			mark.set_ready(false, "The desk budget cannot cover The Mark.")
+		elif _stamping:
+			mark.set_ready(false, "Stamped")
+		mark.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_requested.emit(adventurer_id))
+		_seals.add_child(mark)
 	var away := UiKit.button("Step away", "StepAwaySignUp")
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)
 	_buttons.add_child(away)
-	# Signing is stamped and uses a time slot, so it is in red ink.
-	var sign_button := UiKit.stamp_button("Sign", "SignForm")
-	sign_button.custom_minimum_size = Vector2(110, 0)
-	sign_button.disabled = not form["open"] or not missing.is_empty() or int(view["slots_left"]) <= 0 \
-		or view["campaign_over"] or _stamping
-	sign_button.pressed.connect(func() -> void: sign_requested.emit(adventurer_id))
-	_buttons.add_child(sign_button)
+	# The Sign box: the seal here signs them; it uses a time slot.
+	var sign_box := StampBox.new("SignForm", ["seal"], "Seal here to sign")
+	sign_box.custom_minimum_size = Vector2(150, 40)
+	sign_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if view["campaign_over"]:
+		sign_box.set_ready(false, "The campaign is over.")
+	elif not form["open"] or not missing.is_empty() or _stamping:
+		sign_box.set_ready(false, "Not ready to sign" if not _stamping else "Signed")
+	sign_box.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_requested.emit(adventurer_id))
+	_seals.add_child(sign_box)

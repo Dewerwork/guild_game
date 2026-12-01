@@ -181,7 +181,7 @@ func _build_back_edge() -> void:
 
 
 func _build_left() -> void:
-	tray = _object("MorningTray", Vector2(24, DESK_TOP + 186), Vector2i(50, 30), DeskArt.tray(50, 30, 0),
+	tray = _object("MorningTray", Vector2(24, DESK_TOP + 176), Vector2i(50, 30), DeskArt.tray(50, 30, 0),
 		"The morning tray: notices, and the week's and month's summaries to read again.")
 	tray.pressed.connect(func() -> void: tray_pressed.emit())
 	_tray_count = tray.ink("TrayCount", Vector2(12, 66), 126, 12, CREAM)
@@ -192,7 +192,7 @@ func _build_left() -> void:
 	month_summary.pressed.connect(func() -> void: month_summary_pressed.emit())
 	tray.add_child(month_summary)
 
-	bed_board = _object("Infirmary", Vector2(24, DESK_TOP + 288), Vector2i(44, 22), DeskArt.bed_board(44, 22),
+	bed_board = _object("Infirmary", Vector2(24, DESK_TOP + 272), Vector2i(44, 22), DeskArt.bed_board(44, 22),
 		"The Infirmary's bed board.")
 	bed_board.pressed.connect(func() -> void: infirmary_pressed.emit())
 	_pegs = Control.new()
@@ -208,7 +208,7 @@ func _build_left() -> void:
 
 	exam_slips = Control.new()
 	exam_slips.name = "ExamSlips"
-	exam_slips.position = Vector2(166, DESK_TOP + 288)
+	exam_slips.position = Vector2(166, DESK_TOP + 272)
 	exam_slips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(exam_slips)
 
@@ -242,7 +242,7 @@ func _book(node_name: String, at: Vector2, cover: String, title: String, tip: St
 
 
 func _build_message() -> void:
-	message = _object("Message", Vector2(340, DESK_TOP + 356), Vector2i(200, 16), DeskArt.message_slip(200, 16),
+	message = _object("Message", Vector2(456, DESK_TOP + 356), Vector2i(200, 16), DeskArt.message_slip(200, 16),
 		"Click to put it aside.")
 	_message_text = message.ink("MessageText", Vector2(14, 6), 572, 13, UiKit.INK_DANGER, true)
 	message.pressed.connect(func() -> void: show_message(""))

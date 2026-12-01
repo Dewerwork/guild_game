@@ -15,18 +15,19 @@ signal strike_requested(key: String, at: int)
 
 const Figures := preload("res://ui/art/figures.gd")
 const BargainBox := preload("res://ui/bargain_box.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 var trader_id: String = ""
 var bargain_box: BargainBox
 var _buys: Dictionary = {}
 var _sells: Dictionary = {}
 var _budget: int = 0
-var _can_stamp: bool = true
+var _campaign_over: bool = false
 var _bill: Dictionary = {}
 var _mood: Label
 var _totals: Label
 var _error: Label
-var _sign: Button
+var _sign: StampBox
 
 
 func _init() -> void:
@@ -42,7 +43,7 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	_sells.clear()
 	_bill = talk.get("bill", {})
 	_budget = int(view["desk_budget"])
-	_can_stamp = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	_campaign_over = view["campaign_over"]
 	add_heading("Bill of sale")
 
 	var top := UiKit.hbox(14)
@@ -94,10 +95,13 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	away.pressed.connect(func() -> void: send_away_requested.emit(trader_id))
 	var later := UiKit.button("Not now", "CloseTrade")
 	later.pressed.connect(close)
-	_sign = UiKit.stamp_button("Sign the bill", "SignBill")
-	_sign.custom_minimum_size = Vector2(140, 0)
-	_sign.pressed.connect(func() -> void: bill_requested.emit(trader_id, _picked(_buys), _picked(_sells)))
-	add_buttons([away, later, _sign])
+	# The guild seal, pressed anywhere on the bill, signs it (L3).
+	_sign = StampBox.new("SignBill", ["seal"], "Seal here to sign")
+	_sign.area = panel
+	_sign.custom_minimum_size = Vector2(150, 40)
+	_sign.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
+		bill_requested.emit(trader_id, _picked(_buys), _picked(_sells)))
+	add_buttons([away, later]).add_child(_sign)
 	show_talk(talk)
 	open()
 
@@ -214,4 +218,6 @@ func _update() -> void:
 	var after := _budget - pay + paid
 	_totals.text = "You pay %d copper  ·  They pay %d copper  ·  The desk would hold %d copper%s" % [pay, paid, after, terms_note]
 	_totals.add_theme_color_override("font_color", UiKit.INK_DANGER if after < 0 else UiKit.INK)
-	_sign.disabled = not _can_stamp or after < 0 or (_picked(_buys).is_empty() and _picked(_sells).is_empty())
+	var nothing := _picked(_buys).is_empty() and _picked(_sells).is_empty()
+	_sign.set_ready(not _campaign_over and after >= 0 and not nothing,
+		"The campaign is over." if _campaign_over else "Tick something first" if nothing else "The desk cannot cover it")

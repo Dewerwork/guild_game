@@ -492,3 +492,29 @@ static func longest_story_notice(data: GameData) -> Dictionary:
 					best = {"type": "story", "id": str(sheet.get("id", "")), "name": str(sheet.get("name", "")),
 						"title": str((beat as Dictionary).get("title", "")), "lines": lines}
 	return best
+
+
+# --- Stamps (L3) ------------------------------------------------------------------
+
+
+## The box a test asks for by the name of the button it replaced: "FormRank_D"
+## and "FileRank_D" are the one rank box, "FormRank" and "FileRank".
+static func box_name(asked: String) -> String:
+	for prefix: String in ["FormRank_", "FileRank_"]:
+		if asked.begins_with(prefix):
+			return prefix.trim_suffix("_")
+	return asked
+
+
+## The stamp a test presses into a box: for a rank box asked for as
+## "FormRank_D", the D stamp; for any other, the first stamp it takes.
+static func stamp_for(box: Node, asked: String) -> String:
+	if asked.begins_with("FormRank_") or asked.begins_with("FileRank_"):
+		return asked.get_slice("_", 1)
+	return str((box.get("stamps") as Array)[0])
+
+
+## Whether a stamp box is one: tests treat it as they treated the button.
+static func is_box(node: Node) -> bool:
+	return node != null and node.is_in_group("stamp_boxes")
+

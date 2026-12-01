@@ -149,7 +149,7 @@ func test_the_adventurer_file_at_its_longest() -> void:
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
 	main.file_dialog.open_file(entry, view)
 	await _check(main.file_dialog, "the adventurer file")
-	for order: String in ["Assess", "SignFit", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
+	for order: String in ["FileRank", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
 		assert_not_null(main.file_dialog.find_child(order, true, false), "%s shows" % order)
 
 
@@ -270,6 +270,13 @@ func test_the_shelf_at_its_fullest() -> void:
 	await _check(main.shelf_view, "the shelf")
 	var roster := main.shelf_view.find_child("Shelf_roster", true, false) as ScrollContainer
 	assert_true(roster.get_h_scroll_bar().visible, "a full shelf scrolls sideways")
+
+
+func test_the_stamp_rack_and_the_drawer() -> void:
+	await _check(main.stamp_rack, "the stamp rack")
+	await main.go_to_shelf()
+	main.shelf_view.open_drawer(true)
+	await _check(main.shelf_view.find_child("DrawerStamps", true, false), "the open drawer")
 
 
 func test_the_stock_ledger_with_everything() -> void:

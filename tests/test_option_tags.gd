@@ -1,7 +1,7 @@
 extends GutTest
 ## Option tags (MNU-1, MNU-2, MNU-4): what each person is offered, from the
-## public view only; number keys; tags always inside the picture; stamping
-## tags greyed with no slot left; every tag greyed once the campaign is over;
+## public view only; number keys; tags always inside the picture; no tag
+## stamps (L3); every tag greyed once the campaign is over;
 ## and everyone waiting at a crowded counter can be reached (D18).
 
 const MainScene := preload("res://ui/main.tscn")
@@ -53,7 +53,7 @@ func test_each_person_is_offered_what_their_card_offered() -> void:
 	assert_eq(_ids(OptionTags.options_for("adventurer", "a05", view)), ["HearStory_a05", "OpenFile_a05"], "a word")
 	var party := OptionTags.options_for("party", "7", view)
 	assert_eq(_ids(party), ["Debrief_7"], "a returned party's bubble has the one Debrief tag (D5)")
-	assert_true(party[0]["stamps"], "in red")
+	assert_false(party[0]["stamps"], "in black: it lays the blank sheet out, and the seal opens it (L3)")
 	var client := OptionTags.options_for("client", "q900", view)
 	assert_eq(_ids(client), ["SeeClient_q900", "Reject_q900"])
 	assert_eq(str(client[0]["label"]), "See client")
@@ -66,14 +66,13 @@ func test_each_person_is_offered_what_their_card_offered() -> void:
 		assert_false(option["stamps"], "%s is free, in black" % option["node"])
 
 
-func test_a_stamping_tag_is_greyed_with_no_slot_left() -> void:
+func test_no_tag_stamps_so_none_greys_with_no_slot_left() -> void:
 	var view := _view()
 	view["slots_left"] = 0
-	var debrief := OptionTags.options_for("party", "7", view)[0]
-	assert_false(debrief["enabled"])
-	assert_eq(str(debrief["why"]), "No time slots are left today.")
-	for option: Dictionary in OptionTags.options_for("client", "q900", view):
-		assert_true(option["enabled"], "free tags still work")
+	for kind_and_id: Array in [["adventurer", "a09"], ["party", "7"], ["client", "q900"], ["applicant", "p1"], ["trader", "t1"]]:
+		for option: Dictionary in OptionTags.options_for(kind_and_id[0], kind_and_id[1], view):
+			assert_false(option["stamps"], "%s is free: the seal does the stamping" % option["node"])
+			assert_true(option["enabled"], "%s still works" % option["node"])
 
 
 func test_every_tag_is_greyed_once_the_campaign_is_over() -> void:

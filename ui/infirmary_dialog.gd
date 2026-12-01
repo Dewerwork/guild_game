@@ -1,9 +1,10 @@
 extends "res://ui/modal.gd"
 ## The infirmary: Sister Thole's beds and who is in them, who she is keeping
-## back at home, and what the clerk can order. An assessment, a treatment and
-## a signature over her advice are stamped, in red; sending someone home,
-## fitting a limb and sitting with someone are free, in black. It shows only
-## what is on file.
+## back at home, and what the clerk can order. The assessment order, each
+## treatment order (naming the treatment and who pays) and the fitness slip
+## over her advice ("Against advice") lie in the room, and the guild seal
+## pressed in its box orders it (L3-3); sending someone home, fitting a limb
+## and sitting with someone are free, in black. It shows only what is on file.
 
 signal assess_requested(adventurer_id: String, look_for: String)
 signal treat_requested(adventurer_id: String, condition_uid: int, treatment_id: String)
@@ -13,6 +14,7 @@ signal sit_with_requested(adventurer_id: String)
 signal fit_limb_requested(adventurer_id: String, item_uid: int)
 
 const Figures := preload("res://ui/art/figures.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 ## What the "look for" picker offers: a label and what it asks her to look for.
 const LOOK_FOR := [["Anything", ""], ["Hurts of the mind", "mind"]]
@@ -20,7 +22,6 @@ const LOOK_FOR := [["Anything", ""], ["Hurts of the mind", "mind"]]
 var _error: Label
 var _who: OptionButton
 var _look_for: OptionButton
-var _stampable: bool = false
 
 
 func _init() -> void:
@@ -32,7 +33,6 @@ func _init() -> void:
 func open_for(view: Dictionary, report: Dictionary = {}) -> void:
 	clear_sheet()
 	var room: Dictionary = view["infirmary"]
-	_stampable = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	add_heading("Infirmary")
 	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK)
 	greeting.name = "Greeting"
@@ -124,12 +124,15 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 			var treatment: Dictionary = offered.get(treatment_id, {})
 			if treatment.is_empty() or not treatment["enabled"] or (cond["treated"] as Array).has(treatment_id):
 				continue
-			var label := "%s: %s" % [treatment["name"], str(cond["name"]).to_lower()]
-			var treat := _small(UiKit.stamp_button(label, "Treat_%s_%d_%s" % [id, cond["uid"], treatment_id]))
+			# A treatment order, naming the treatment and who pays: sealed, it is done.
+			var label := "Treatment order: %s, %s. %s" % [treatment["name"], str(cond["name"]).to_lower(), treatment["cost"]]
+			var treat := StampBox.new("Treat_%s_%d_%s" % [id, cond["uid"], treatment_id], ["seal"], label)
+			treat.custom_minimum_size = Vector2(190, 34)
 			treat.tooltip_text = "%s. %s" % [treatment["cost"], treatment["text"]]
-			treat.disabled = not _stampable
+			if view["campaign_over"]:
+				treat.set_ready(false, "The campaign is over.")
 			var uid := int(cond["uid"])
-			treat.pressed.connect(func() -> void: treat_requested.emit(id, uid, treatment_id))
+			treat.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: treat_requested.emit(id, uid, treatment_id))
 			actions.add_child(treat)
 		for entry: Dictionary in view["armoury"]:
 			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])) and str(cond["fitted"]).is_empty():
@@ -143,10 +146,13 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 		sit.pressed.connect(func() -> void: sit_with_requested.emit(id))
 		actions.add_child(sit)
 	if adventurer["held"] and not adventurer["signed_fit"]:
-		var sign := _small(UiKit.stamp_button("Sign fit", "SignFit_%s" % id))
+		# The fitness slip carries her note: sealed, they are fit over her advice.
+		var sign := StampBox.new("SignFit_%s" % id, ["seal"], "Fitness slip. Against advice. Seal here")
+		sign.custom_minimum_size = Vector2(190, 34)
 		sign.tooltip_text = "Sign them fit for duty over Sister Thole's advice. It goes on record."
-		sign.disabled = not _stampable
-		sign.pressed.connect(func() -> void: sign_fit_requested.emit(id))
+		if view["campaign_over"]:
+			sign.set_ready(false, "The campaign is over.")
+		sign.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
 		actions.add_child(sign)
 	if in_bed:
 		var home := _small(UiKit.button("Send home", "SendHome_%s" % id))
@@ -177,9 +183,16 @@ func _assess_row(view: Dictionary, room: Dictionary) -> Control:
 	_look_for.tooltip_text = "Name a hurt of the mind, or she writes it down as low spirits."
 	row.add_child(_look_for)
 	var cost := int(room["assess_cost"])
-	var assess := UiKit.stamp_button("Assess (%d c)" % cost, "Assess")
-	assess.disabled = not _stampable or _who.item_count == 0 or int(view["desk_budget"]) < cost
-	assess.pressed.connect(func() -> void:
+	# The assessment order: the guild seal in its box sends them to her.
+	var assess := StampBox.new("Assess", ["seal"], "Assessment order (%d c): seal here" % cost)
+	assess.custom_minimum_size = Vector2(200, 36)
+	if view["campaign_over"]:
+		assess.set_ready(false, "The campaign is over.")
+	elif _who.item_count == 0:
+		assess.set_ready(false, "Nobody in town to assess.")
+	elif int(view["desk_budget"]) < cost:
+		assess.set_ready(false, "The desk budget cannot cover it.")
+	assess.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 		assess_requested.emit(str(_who.get_item_metadata(_who.selected)), str(LOOK_FOR[_look_for.selected][1])))
 	row.add_child(assess)
 	return row

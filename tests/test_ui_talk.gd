@@ -26,19 +26,25 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> Node:
+func _find(node_name: String, root: Node = null) -> Variant:
 	var search_root: Node = main if root == null else root
-	return search_root.find_child(node_name, true, false)
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
-func _enabled(button: Node) -> bool:
-	return button is BaseButton and (button as BaseButton).is_visible_in_tree() and not (button as BaseButton).disabled
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
 
 
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
+	var button: Variant = _find(node_name, root)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
-	if _enabled(button):
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
 		(button as BaseButton).pressed.emit()
 
 

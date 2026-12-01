@@ -18,7 +18,11 @@ signal lifted_changed(lifted: bool)
 const HallScene := preload("res://ui/hall_scene.gd")
 
 const MAX_WIDTH := 1000.0
-const LYING_HEIGHT := 400.0
+## Lying down, a paper runs from the desk's back edge to the front strip,
+## where the stamp rack lies.
+const LYING_HEIGHT := 720.0 - FRONT_STRIP - HallScene.HEIGHT - 10.0
+## Lifted, it rises over the hall, still clear of the front strip.
+const LIFTED_HEIGHT := 720.0 - FRONT_STRIP - 20.0
 ## Where the desk top starts, and the gap kept from its edges.
 const DESK_TOP := HallScene.HEIGHT
 const EDGE := 10.0
@@ -69,7 +73,7 @@ func lift(on: bool) -> void:
 	if lifted == on:
 		return
 	lifted = on
-	max_height = MAX_HEIGHT if on else LYING_HEIGHT
+	max_height = LIFTED_HEIGHT if on else LYING_HEIGHT
 	_queue_fit()
 	_place_panel.call_deferred()
 	lifted_changed.emit(on)

@@ -2,9 +2,10 @@ extends "res://ui/desk/desk_paper.gd"
 ## Seeing a client at the counter (L2): the client stands at the talking spot
 ## and talks in bubbles, the clerk asks on the notepad, and the posting form
 ## lies on the desk and fills itself in as they talk. The clerk's own
-## judgement, the rank and the party size, goes on the form directly, and the
-## client reacts to the rank. The fee is settled by talking. Post is stamped
-## and needs a rank, a party size and a fee shaken on.
+## judgement goes on the form directly: the rank, with a rank stamp pressed
+## anywhere on it, and the party size. The client reacts to the rank. The fee
+## is settled by talking. The guild seal posts it (L3): it needs a rank, a
+## party size and a fee shaken on.
 ##
 ## Reads only conversation_view() and view().
 
@@ -14,6 +15,7 @@ signal post_requested(quest_id: String)
 signal closed
 
 const Figures := preload("res://ui/art/figures.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 var quest_id: String = ""
 ## The posting form's paper, where the POSTED stamp lands.
@@ -114,6 +116,9 @@ func show_error(text: String) -> void:
 ## Holds every control still while the POSTED stamp shows.
 func set_stamping(on: bool) -> void:
 	_stamping = on
+	var post := find_child("PostForm", true, false) as StampBox
+	if post != null and on:
+		post.set_ready(false, "Posted")
 	for node: Node in find_children("*", "BaseButton", true, false):
 		(node as BaseButton).disabled = on or (node as BaseButton).disabled
 
@@ -177,19 +182,25 @@ func _show_form(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	_line(fee, "fee", form)
 
 
-func _rank_row(form: Dictionary, view: Dictionary, can_edit: bool) -> Control:
-	var row := UiKit.hbox(4)
+## The rank: a box where a rank stamp goes, though a press anywhere on the
+## form counts. It shows the rank stamped, in red.
+func _rank_row(form: Dictionary, _view: Dictionary, can_edit: bool) -> Control:
+	var row := UiKit.hbox(8)
 	var label := UiKit.label("Rank", UiKit.INK)
 	label.custom_minimum_size = Vector2(56, 0)
 	row.add_child(label)
 	var locked: bool = form["rating_locked"]
-	for letter: String in view["ranks"]:
-		var button := _toggle(letter, "FormRank_%s" % letter, form["rating"] == letter)
-		button.disabled = not can_edit or locked
-		button.pressed.connect(func() -> void: rating_requested.emit(quest_id, letter))
-		row.add_child(button)
+	var rated := str(form["rating"])
+	var box := StampBox.new("FormRank", StampBox.rank_stamps(),
+		"Stamp the rank" if rated.is_empty() else "%s-rank  ·  stamp again to change it" % rated)
+	box.area = panel
+	box.custom_minimum_size = Vector2(170, 34)
 	if locked:
-		row.add_child(UiKit.label("settled with the fee", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		box.set_ready(false, "%s-rank, settled with the fee" % rated)
+	elif not can_edit:
+		box.set_ready(false, "%s-rank" % rated if not rated.is_empty() else "Not rated")
+	box.pressed_with.connect(func(stamp: String, _at: Vector2) -> void: rating_requested.emit(quest_id, stamp))
+	row.add_child(box)
 	if _changed(form, "rating"):
 		_flash(row)
 	return row
@@ -285,11 +296,15 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 	away.tooltip_text = "Come back to them later. They will wait, for a while."
 	away.pressed.connect(close_dialog)
 	_buttons.add_child(away)
-	# Posting is stamped and uses a time slot, so it is in red ink.
-	var post := UiKit.stamp_button("Post", "PostForm")
-	post.custom_minimum_size = Vector2(110, 0)
-	post.disabled = not missing.is_empty() or int(view["slots_left"]) <= 0 or view["campaign_over"] or _stamping
-	post.pressed.connect(func() -> void: post_requested.emit(quest_id))
+	# The guild seal posts it, pressed anywhere on the form; it uses a time slot.
+	var post := StampBox.new("PostForm", ["seal"], "Seal here to post")
+	post.area = panel
+	post.custom_minimum_size = Vector2(130, 40)
+	if view["campaign_over"]:
+		post.set_ready(false, "The campaign is over.")
+	elif not missing.is_empty() or _stamping:
+		post.set_ready(false, "Not ready to post")
+	post.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: post_requested.emit(quest_id))
 	_buttons.add_child(post)
 
 

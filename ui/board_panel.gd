@@ -70,7 +70,8 @@ func _init() -> void:
 
 func show_view(view: Dictionary) -> void:
 	var posted: Array = view["board"]
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	# Opening the dispatch form is free; the guild seal on it is what is stamped.
+	var can_stamp: bool = not view["campaign_over"]
 	_heading.text = "Quest board  ·  %d posted" % posted.size() if not posted.is_empty() else "Quest board"
 	UiKit.clear(_grid)
 	for slip: Dictionary in posted:
@@ -124,7 +125,7 @@ func _note(slip: Dictionary, view: Dictionary, can_stamp: bool) -> Control:
 		bottom.add_child(known_label)
 	else:
 		bottom.add_child(UiKit.spacer())
-	var dispatch := UiKit.stamp_button("Dispatch", "Dispatch_%s" % quest_id)
+	var dispatch := UiKit.button("Dispatch", "Dispatch_%s" % quest_id)
 	dispatch.add_theme_font_size_override("font_size", 13)
 	UiKit.slim(dispatch)
 	dispatch.disabled = not can_stamp

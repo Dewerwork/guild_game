@@ -29,20 +29,26 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> BaseButton:
+func _find(node_name: String, root: Node = null) -> Variant:
 	var search_root: Node = main if root == null else root
-	return search_root.find_child(node_name, true, false) as BaseButton
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
-func _enabled(button: BaseButton) -> bool:
-	return button != null and button.is_visible_in_tree() and not button.disabled
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
 
 
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
+	var button: Variant = _find(node_name, root)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
-	if _enabled(button):
-		button.pressed.emit()
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
+		(button as BaseButton).pressed.emit()
 
 
 ## Clicks someone in the hall or at the counter, then presses one of their
@@ -99,9 +105,12 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 		# Debrief everyone waiting in the hall.
 		while true:
 			var waiting: Array = main.sim.view()["waiting_debrief"]
-			if waiting.is_empty() or not _enabled(_find("Debrief_%d" % waiting[0]["id"])):
+			if waiting.is_empty() or main.sim.calendar.slots_left <= 0:
 				break
 			_press("Debrief_%d" % waiting[0]["id"])
+			# The blank sheet lies on the desk; the guild seal opens it (L3-2).
+			assert_true(main.debrief_dialog.is_blank(), "the blank debrief sheet lies on the desk")
+			_press("OpenDebrief", main.debrief_dialog)
 			assert_true(main.debrief_dialog.visible, "the debrief opens")
 			_press("CloseDebrief", main.debrief_dialog)
 			counts["debriefs"] += 1
@@ -122,10 +131,15 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 				_press("Choice_goodbye", main.notepad)
 			assert_false(main.notepad.is_open(), "the talk is over")
 			(main.file_dialog.find_child("Notes", true, false) as TextEdit).text = "Seen on day %d." % main.sim.calendar.day
-			if rng.randf() < 0.3 and _enabled(_find("Assess", main.file_dialog)):
-				_press("Assess", main.file_dialog)
-				counts["tests"] += 1
 			_press("CloseFile", main.file_dialog)
+			# Now and then, have them assessed in the Infirmary (L3-3).
+			if rng.randf() < 0.3 and main.sim.calendar.slots_left > 0:
+				_press("Infirmary")
+				main.infirmary_dialog.select_for_assessment(adventurer_id)
+				if _enabled(_find("Assess", main.infirmary_dialog)):
+					_press("Assess", main.infirmary_dialog)
+					counts["tests"] += 1
+				_press("CloseInfirmary", main.infirmary_dialog)
 			counts["files"] += 1
 
 		# See each client, ask a question now and then, fill in the form and
@@ -192,7 +206,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 
 		# Send a party out on each posted quest while anyone is free.
 		for slip: Dictionary in main.sim.view()["board"]:
-			if not _enabled(_find("Dispatch_%s" % slip["id"])):
+			if not _enabled(_find("Dispatch_%s" % slip["id"])) or main.sim.calendar.slots_left <= 0:
 				break
 			_press("Dispatch_%s" % slip["id"])
 			assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
@@ -409,11 +423,14 @@ func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 		assert_false(_find("Reject_%s" % client["id"], main.option_tags).disabled, "turning away is free")
 		main.option_tags.close()
 		assert_true(_fill_form(str(client["id"])), "talking is free")
-		assert_true(_find("PostForm", main.interview_dialog).disabled, "Post")
+		var post: Variant = _find("PostForm", main.interview_dialog)
+		assert_eq(main.press_stamp("seal", post), "dry", "the seal on a ready form leaves only a faint ring")
+		assert_true(main.stamp_rack.is_dry(), "the ink pad is dry")
+		assert_false(main.sim.view()["board"].any(func(s: Dictionary) -> bool: return s["id"] == client["id"]), "nothing posted")
 		_press("StepAway", main.interview_dialog)
-	_tag("File_a01", "OpenFile_a01")
-	assert_true(_find("Assess", main.file_dialog).disabled, "Assess")
-	_press("CloseFile", main.file_dialog)
+	_press("Infirmary")
+	assert_eq(main.press_stamp("seal", _find("Assess", main.infirmary_dialog)), "dry", "Assess")
+	_press("CloseInfirmary", main.infirmary_dialog)
 	_press("File_a01")
 	assert_false(_find("Talk_a01", main.option_tags).disabled, "Talk is free")
 	main.option_tags.close()
@@ -554,7 +571,7 @@ func test_someone_leaving_the_guild_brings_a_notice() -> void:
 	assert_null(main.hall.person_for("a05"), "Wren has gone from the hall")
 
 
-func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
+func test_the_file_shows_kit_and_can_re_rate_with_a_rank_stamp() -> void:
 	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
 	main.refresh()
 	_tag("File_tamsin_ferrow", "OpenFile_tamsin_ferrow")
@@ -563,17 +580,14 @@ func test_the_file_shows_kit_and_can_re_rate_from_the_drop_down() -> void:
 	for label: Node in file.find_children("*", "Label", true, false):
 		texts.append((label as Label).text)
 	assert_true(texts.any(func(t: String) -> bool: return t.contains("Aldric's militia sword")), "her sword is in the kit")
-	var picker := file.find_child("FileRank", true, false) as OptionButton
-	assert_eq(picker.get_item_text(picker.selected), "F")
-	var index := -1
-	for i: int in range(picker.item_count):
-		if picker.get_item_text(i) == "E":
-			index = i
-	picker.item_selected.emit(index)
+	assert_null(file.find_child("FileRank", true, false) as OptionButton, "the drop-down has gone")
+	assert_string_contains(str(file.find_child("FileRank", true, false).caption), "F on file")
+	_press("FileRank_E", file)
 	assert_eq(main.sim.data.rank_letter(main.sim.find_adventurer("tamsin_ferrow").rank_on_file), "E")
 	assert_true(file.visible, "the file stays open")
-	var redrawn := file.find_child("FileRank", true, false) as OptionButton
-	assert_eq(redrawn.get_item_text(redrawn.selected), "E")
+	assert_string_contains(str(file.find_child("FileRank", true, false).caption), "E on file")
+	assert_eq(main.layout.stamps_on("file:tamsin_ferrow").map(func(m: Dictionary) -> String: return str(m["stamp"])),
+		["E"], "the E stays on her file")
 	_tag("File_tamsin_ferrow", "Talk_tamsin_ferrow")
 	assert_not_null(_find("Choice_see_to_kit", main.notepad), "the sword can be raised in a chat")
 

@@ -836,9 +836,9 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 		heading = "Back from going after the party on \"%s\"" % party["quest_title"]
 	column.add_child(UiKit.title(heading, UiKit.INK, 14))
 	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-	var debrief := UiKit.stamp_button("Debrief", "Debrief_%d" % party["id"])
-	debrief.disabled = not can_stamp
-	debrief.tooltip_text = "" if can_stamp else "No time slots are left today."
+	# Debrief lays the blank sheet on the desk, for free; the seal opens it (L3-2).
+	var debrief := UiKit.button("Debrief", "Debrief_%d" % party["id"])
+	debrief.tooltip_text = "Lay the debrief sheet on the desk. The guild seal opens it."
 	debrief.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var party_id := int(party["id"])
 	debrief.pressed.connect(func() -> void: _clicked("party", str(party_id), debrief))

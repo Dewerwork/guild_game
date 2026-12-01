@@ -277,13 +277,6 @@ static func button(text: String, node_name: String = "") -> Button:
 	return out
 
 
-## A button for an action that is stamped and uses a time slot.
-static func stamp_button(text: String, node_name: String = "") -> Button:
-	var out := button(text, node_name)
-	out.theme_type_variation = "StampButton"
-	return out
-
-
 static func vbox(separation: int = 6) -> VBoxContainer:
 	var out := VBoxContainer.new()
 	out.add_theme_constant_override("separation", separation)
@@ -369,7 +362,6 @@ static func mood_color(mood: String, on_paper: bool = true) -> Color:
 		"Losing patience", "Losing heart", "Fed up":
 			return INK_DANGER if on_paper else DANGER
 	return INK_FAINT if on_paper else TEXT_FAINT
-
 
 
 ## How warmly a tradesperson greets you: dark ink when warm, faint when

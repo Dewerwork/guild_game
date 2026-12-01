@@ -38,15 +38,26 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> BaseButton:
-	return (main if root == null else root).find_child(node_name, true, false) as BaseButton
+func _find(node_name: String, root: Node = null) -> Variant:
+	var search_root: Node = main if root == null else root
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
+
+
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
-	assert_true(button != null and button.is_visible_in_tree() and not button.disabled, "%s can be pressed" % node_name)
-	if button != null and not button.disabled:
-		button.pressed.emit()
+	var button: Variant = _find(node_name, root)
+	assert_true(_enabled(button), "%s can be pressed" % node_name)
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
+		(button as BaseButton).pressed.emit()
 
 
 func _text_under(root: Node) -> String:
@@ -281,6 +292,6 @@ func test_end_day_stays_on_screen_with_the_examiner_and_an_exam_open() -> void:
 	_press("CloseExam", main.exam_dialog)
 	main.file_dialog.close_file()
 	await wait_process_frames(3)
-	var end_day := _find("EndDay", main.desk_view)
+	var end_day: BaseButton = _find("EndDay", main.desk_view)
 	assert_true(_find("OpenExam_%d" % _open_run_id(), main.desk_view).visible)
 	assert_lte(end_day.get_global_rect().end.x, 1280.0)

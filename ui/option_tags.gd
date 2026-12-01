@@ -4,8 +4,8 @@ extends Control
 ## closes them. They open to the person's right, or to their left near the
 ## right edge, and always wholly inside the picture.
 ##
-## A tag that stamps is in red ink, greyed with its reason when no slot is
-## left. Every tag is greyed once the campaign is over. Each keeps the node
+## Every tag is free and in black ink: what is stamped is done with the
+## guild seal on its paper (L3). Every tag is greyed once the campaign is over. Each keeps the node
 ## name of the front-desk card button it replaces (D14).
 ##
 ## What is offered comes from options_for(), from the public view only.
@@ -55,7 +55,7 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 					"AnswerRequest_%s" % id))
 			out.append(_option("file", "File", "OpenFile_%s" % id))
 		"party":
-			out.append(_option("debrief", "Debrief", "Debrief_%s" % id, true))
+			out.append(_option("debrief", "Debrief", "Debrief_%s" % id))
 		"client":
 			var seen := _seen(view["desk"], id)
 			out.append(_option("see_client", "Carry on" if seen else "See client", "SeeClient_%s" % id))
@@ -143,11 +143,12 @@ func pick(index: int) -> void:
 	chosen.emit(option_id, picked_kind, picked_id)
 
 
-## A paper tag: its number and words, red where it stamps.
+## A paper tag: its number and words.
 func _tag(index: int, option: Dictionary) -> Button:
 	var label := "%d. %s" % [index + 1, option["label"]]
-	var tag := UiKit.stamp_button(label, str(option["node"])) if option["stamps"] else UiKit.button(label, str(option["node"]))
-	var ink := UiKit.STAMP_RED if option["stamps"] else UiKit.INK
+	# Every tag is free and in black ink: stamping is done with the seal (L3).
+	var tag := UiKit.button(label, str(option["node"]))
+	var ink := UiKit.INK
 	var paper := UiKit.paper_style(0, Color(0.976, 0.949, 0.886))
 	paper.border_color = Color(ink, 0.75)
 	paper.set_border_width_all(1)

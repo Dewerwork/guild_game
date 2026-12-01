@@ -44,6 +44,9 @@ const Notepad := preload("res://ui/desk/notepad.gd")
 const Bubbles := preload("res://ui/bubbles.gd")
 const DeskPaper := preload("res://ui/desk/desk_paper.gd")
 const Layout := preload("res://ui/layout.gd")
+const StampRack := preload("res://ui/desk/stamp_rack.gd")
+const StampHand := preload("res://ui/stamp_hand.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
@@ -81,6 +84,12 @@ var notepad: Notepad
 var bubbles: Bubbles
 ## Where things are put, which the simulation never reads (SIM-1).
 var layout: Layout = Layout.new()
+## The stamps at the front of the desk, and the one in the clerk's hand (L3).
+var stamp_rack: StampRack
+var stamp_hand: StampHand
+## The fast path (STP-10): Enter presses the seal in the open paper's box.
+## The stamps/key setting, off unless the player turns it on.
+var stamps_key: bool = false
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
@@ -219,6 +228,7 @@ func _build() -> void:
 	shelf_view = ShelfView.new()
 	shelf_view.layout = layout
 	shelf_view.folder_pulled.connect(_on_folder_pulled)
+	shelf_view.drawer_stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
 	view_manager.register("shelf", shelf_view)
 	view_manager.go("desk")
 	hall = desk_view.hall
@@ -280,13 +290,12 @@ func _build() -> void:
 	debrief_dialog.picks_requested.connect(_on_pick_loot)
 	debrief_dialog.strike_requested.connect(_on_haggle_strike)
 	debrief_dialog.file_requested.connect(_on_file_debrief)
+	debrief_dialog.open_requested.connect(_on_debrief)
 	_add_desk_paper(debrief_dialog)
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.file_update_requested.connect(_on_file_update)
 	file_dialog.file_closed.connect(_on_file_closed)
-	file_dialog.assess_requested.connect(func(id: String) -> void: _on_file_order(id, "assess"))
-	file_dialog.sign_fit_requested.connect(func(id: String) -> void: _on_file_order(id, "sign_fit"))
 	file_dialog.sit_with_requested.connect(func(id: String) -> void: _on_file_order(id, "sit_with"))
 	file_dialog.exam_order_requested.connect(_on_order_exam)
 	file_dialog.exam_open_requested.connect(func(run_id: int) -> void:
@@ -332,6 +341,7 @@ func _build() -> void:
 	tracking_book.mark_missing_requested.connect(_on_mark_missing)
 	tracking_book.mark_dead_requested.connect(_on_mark_dead)
 	tracking_book.search_requested.connect(_on_search_order)
+	tracking_book.marks_for = func(party_id: int) -> Array: return layout.stamps_on("tracking:%d" % party_id)
 	add_child(tracking_book)
 
 	day_book = DayBook.new()
@@ -346,6 +356,19 @@ func _build() -> void:
 	notepad.recall_requested.connect(func(line_index: int) -> void: _on_recall(notepad.key, line_index))
 	desk_view.add_child(notepad)
 
+	# The stamp rack lies over everything at the front of the desk, so it is in
+	# reach whatever paper is open; the held stamp follows the pointer over all.
+	stamp_rack = StampRack.new()
+	stamp_rack.stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
+	add_child(stamp_rack)
+	stamp_hand = StampHand.new()
+	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not sim.campaign_over
+	stamp_hand.cover = top_dialog
+	stamp_hand.missed.connect(_on_stamp_missed)
+	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
+	add_child(stamp_hand)
+	view_manager.moved.connect(func(_from: String, to: String) -> void: stamp_rack.visible = to == "desk")
+
 	effects = Control.new()
 	effects.name = "Effects"
 	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -359,6 +382,7 @@ func refresh() -> void:
 	var view := sim.view()
 	desk_view.tray_papers = _notices.size() + _kept_papers.size()
 	view_manager.show_view(view)
+	stamp_rack.show_slots(int(view["slots_left"]) if not view["campaign_over"] else 0)
 	if tracking_book.visible:
 		tracking_book.show_view(view)
 	if day_book.visible:
@@ -403,6 +427,13 @@ func _input(event: InputEvent) -> void:
 		else:
 			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
 			view_manager.back()
+	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER] and stamps_key \
+			and not _typing() and not option_tags.is_open():
+		# The fast path: Enter seals the open paper, in its box.
+		var box := seal_box_for_enter()
+		if box != null:
+			press_stamp("seal", box)
+			get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
 			and not option_tags.is_open() and not _typing():
 		# The down arrow tilts the view to the shelf under the desk; up comes back.
@@ -469,8 +500,19 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = [
 		_report(result))
 
 
+## Debrief in a party's bubble: the blank debrief sheet lies on the desk, for
+## the guild seal (L3-2). Free.
+func open_blank_debrief(party_id: int) -> void:
+	for party: Dictionary in sim.view()["waiting_debrief"]:
+		if int(party["id"]) == party_id:
+			debrief_dialog.open_blank(party, sim.campaign_over)
+			return
+
+
+## The seal pressed on the blank debrief sheet: the debrief opens, and the
+## party step up to the counter.
 func _on_debrief(party_id: int) -> void:
-	var target := hall.waiting_card_for(party_id)
+	var target: Control = debrief_dialog.panel if debrief_dialog.visible else hall.waiting_card_for(party_id)
 	var member_ids: Array = []
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if int(party["id"]) == party_id:
@@ -506,11 +548,13 @@ func _members_in_hall(ids: Array) -> Array:
 func _on_order_exam(adventurer_id: String, rank: String) -> void:
 	_keep_notes(adventurer_id, file_dialog.notes_text())
 	var result := sim.order_exam(adventurer_id, rank)
+	var at := stamp_hand.take_press_point()
 	if not result["ok"]:
 		_report(result)
 		_on_open_file(adventurer_id)
 		file_dialog.show_error(str(result["error"]))
 		return
+	_keep_mark("file:" + adventurer_id, file_dialog.pages, "ORDERED", at)
 	_stamp_then(file_dialog.panel, "ORDERED", func() -> void:
 		file_dialog.close_file()
 		_report(result)
@@ -581,14 +625,16 @@ func _on_exam_closed() -> void:
 ## (stamped). The stamp lands on the file, which opens again.
 func _on_examiner_order(adventurer_id: String, result: Dictionary, word: String) -> void:
 	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var at := stamp_hand.take_press_point()
 	if not result["ok"]:
 		_report(result)
 		_on_open_file(adventurer_id)
 		file_dialog.show_error(str(result["error"]))
 		return
+	_keep_mark("file:" + adventurer_id, file_dialog.pages, word, at)
 	_stamp_then(file_dialog.panel, word, func() -> void:
 		_report(result)
-		_on_open_file(adventurer_id))
+		_on_open_file(adventurer_id), at)
 
 
 ## Argues an examiner's result (free). It stands; she says so.
@@ -684,22 +730,29 @@ func _on_dispatch_sign_fit(adventurer_id: String) -> void:
 		_open_dispatch(quest_id, ticked))
 
 
+## The Missing stamp, fetched from the drawer, pressed on an overdue entry
+## in the tracking book. The mark stays on the entry.
 func _on_mark_missing(party_id: int) -> void:
 	var target := tracking_book.row_for(party_id)
+	var at := stamp_hand.take_press_point()
 	var result := sim.mark_missing(party_id)
 	if not result["ok"]:
 		_report(result)
 		return
-	_stamp_then(target, "MISSING", func() -> void: _report(result))
+	_keep_mark("tracking:%d" % party_id, target, "MISSING", at)
+	_stamp_then(target, "MISSING", func() -> void: _report(result), at)
 
 
+## The Deceased stamp, pressed on a missing party's entry.
 func _on_mark_dead(party_id: int) -> void:
 	var target := tracking_book.row_for(party_id)
+	var at := stamp_hand.take_press_point()
 	var result := sim.mark_dead(party_id)
 	if not result["ok"]:
 		_report(result)
 		return
-	_stamp_then(target, "DEAD", func() -> void: _report(result))
+	_keep_mark("tracking:%d" % party_id, target, "DECEASED", at)
+	_stamp_then(target, "DECEASED", func() -> void: _report(result), at)
 
 
 ## Signs a bill of sale with a tradesperson.
@@ -729,8 +782,11 @@ func _on_send_search(party_id: int, kind: String, member_ids: Array) -> void:
 ## Lands a stamp mark on the paper `target`, holds it for stamp_seconds with
 ## clicks blocked, then carries on. The candles update straight away, so the
 ## time slot is seen to go: the candle that burns down gives a puff of smoke.
-func _stamp_then(target: Control, word: String, then: Callable) -> void:
+func _stamp_then(target: Control, word: String, then: Callable, pressed_at: Vector2 = Vector2.INF) -> void:
+	if pressed_at == Vector2.INF:
+		pressed_at = stamp_hand.take_press_point()
 	desk_view.show_slots(sim.view())
+	stamp_rack.show_slots(int(sim.view()["slots_left"]))
 	if stamp_seconds <= 0.0:
 		then.call()
 		return
@@ -749,7 +805,9 @@ func _stamp_then(target: Control, word: String, then: Callable) -> void:
 		area = settled
 	var mark := StampMark.new(word, StampMark.size_for(word, area))
 	effects.add_child(mark)
-	mark.land(effects.get_global_transform().affine_inverse() * area.get_center())
+	# The mark lands where the stamp was pressed, or else in the paper's middle.
+	var at := pressed_at if pressed_at != Vector2.INF and area.has_point(pressed_at) else area.get_center()
+	mark.land(effects.get_global_transform().affine_inverse() * at)
 	await get_tree().create_timer(stamp_seconds).timeout
 	mark.queue_free()
 	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -763,7 +821,7 @@ func _stamp_then(target: Control, word: String, then: Callable) -> void:
 ## party's bubble holds its one Debrief tag, so pressing it debriefs (D5).
 func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 	if kind == "party":
-		_on_debrief(int(id))
+		open_blank_debrief(int(id))
 		return
 	var options := OptionTags.options_for(kind, id, sim.view())
 	var figure := hall.figure_for(kind, id)
@@ -781,7 +839,7 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 		"answer", "hear":
 			_on_answer_request(id)
 		"debrief":
-			_on_debrief(int(id))
+			open_blank_debrief(int(id))
 		"see_client":
 			_on_see_client(id)
 		"turn_away_client":
@@ -990,6 +1048,7 @@ func _on_open_file(adventurer_id: String) -> void:
 			return
 		adventurer = sim.adventurer_view(found)
 	file_dialog.open_file(adventurer, view, here)
+	file_dialog.pages.show_marks.call_deferred(layout.stamps_on("file:" + adventurer_id))
 	_arrange_papers()
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), adventurer_id)
@@ -1108,7 +1167,11 @@ func _is_topic(key: String, choice_id: String) -> bool:
 ## Re-files or re-rates someone from their file, then shows the file again.
 func _on_file_update(adventurer_id: String, field: String, value: String) -> void:
 	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var at := stamp_hand.take_press_point()
 	var result := sim.set_file(adventurer_id, field, value)
+	if result["ok"] and field == "rank":
+		# A rank stamp's mark stays on the file where it was pressed.
+		_keep_mark("file:" + adventurer_id, file_dialog.pages, value, at)
 	refresh()
 	_on_open_file(adventurer_id)
 	if not result["ok"]:
@@ -1468,7 +1531,7 @@ func _arrange_papers() -> void:
 	if notepad == null:
 		return
 	var top := HallScene.HEIGHT + DeskPaper.EDGE
-	var height := 720.0 - top - DeskPaper.EDGE
+	var height := DeskPaper.LYING_HEIGHT
 	var area := Rect2(140, top, DeskPaper.MAX_WIDTH, height)
 	if notepad.is_open():
 		var left := Notepad.RECT.end.x + 16.0
@@ -1483,6 +1546,56 @@ func _arrange_papers() -> void:
 	var half := (area.size.x - 8.0) / open.size()
 	for i: int in range(open.size()):
 		(open[i] as DeskPaper).set_place(Rect2(area.position.x + i * (half + 8.0), top, half, height))
+
+
+## Keeps a mark pressed on a lasting paper (a file, a tracking book entry) in
+## the layout record, where it was pressed on `holder`, or in its middle.
+func _keep_mark(paper: String, holder: Control, word: String, at: Vector2) -> void:
+	if holder == null or not is_instance_valid(holder):
+		return
+	var local := holder.size / 2.0 if at == Vector2.INF else holder.get_global_transform().affine_inverse() * at
+	layout.add_stamp(paper, word, local)
+
+
+## The dialog open over everything else, the latest opened, or null: while
+## it is open only its own stamp boxes can be pressed.
+func top_dialog() -> Control:
+	var top: Control = null
+	for dialog: Control in [dispatch_dialog, notice_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+			exam_dialog, tracking_book, day_book]:
+		if dialog.visible and (top == null or dialog.get_index() > top.get_index()):
+			top = dialog
+	return top
+
+
+## A press that did nothing: a dry pad says so on the message slip.
+func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
+	if why == "dry":
+		desk_view.show_message("The ink pad is dry: no time slots are left today." if not sim.campaign_over
+			else "The campaign is over.")
+
+
+## The box Enter seals on the fast path: on the dialog on top, or else the
+## paper on top of the desk, the box that stands for the whole paper, or the
+## only seal box there. None where two boxes would leave it unclear which.
+func seal_box_for_enter() -> StampBox:
+	var paper: Control = top_dialog()
+	if paper == null:
+		paper = _top_desk_paper()
+	if paper == null:
+		return null
+	var boxes: Array = paper.find_children("*", "PanelContainer", true, false).filter(func(node: Node) -> bool:
+		return node is StampBox and (node as StampBox).takes("seal") and (node as StampBox).is_visible_in_tree())
+	for box: StampBox in boxes:
+		if box.area != null:
+			return box
+	return boxes[0] if boxes.size() == 1 else null
+
+
+## Presses a stamp straight into a box on a paper, as by hand: the fast path
+## and the tests use it. Returns what happened, as StampHand does.
+func press_stamp(stamp: String, box: StampBox) -> String:
+	return stamp_hand.press_box(stamp, box)
 
 
 ## True while a dialog is open over the views.

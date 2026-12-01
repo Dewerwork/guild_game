@@ -7,6 +7,10 @@ extends "res://ui/desk/desk_paper.gd"
 ## which the clerk can tick and haggle over on the haggle bar at its foot.
 ## Talking is free. File it when done; anything unsold goes elsewhere.
 ##
+## It starts as a blank sheet: the party's names and the job. The guild seal
+## pressed on it opens the debrief, as that is when the time slot is spent
+## (L3-2).
+##
 ## A news run or a rescue just reports what it found.
 ##
 ## Reads only conversation_view() and view().
@@ -15,9 +19,12 @@ signal picks_requested(party_id: int, picks: Array)
 signal strike_requested(key: String, at: int)
 signal buy_loot_requested(party_id: int)
 signal file_requested(party_id: int)
+## The seal was pressed on the blank sheet.
+signal open_requested(party_id: int)
 
 const Figures := preload("res://ui/art/figures.gd")
 const BargainBox := preload("res://ui/bargain_box.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 const BAND_WORDS := {"carried": "carried the party", "held": "held their own", "struggled": "struggled", "froze": "froze"}
 
@@ -129,6 +136,40 @@ func show_loot_result(ok: bool, text: String) -> void:
 		_loot_button.text = "Bought"
 		_loot_button.disabled = true
 	_loot_note.text = text
+
+
+## The blank debrief sheet for a party back at the counter: who they are and
+## the job. The guild seal pressed anywhere on it opens the debrief.
+func open_blank(party: Dictionary, campaign_over: bool) -> void:
+	clear_sheet()
+	_talking = false
+	bargain_box = null
+	_loot_button = null
+	_loot_note = null
+	party_id = int(party["id"])
+	add_heading("Debrief")
+	var heading := "Back from \"%s\"" % party["quest_title"]
+	if str(party.get("kind", "quest")) != "quest":
+		heading = "Back from going after the party on \"%s\"" % party["quest_title"]
+	body.add_child(UiKit.wrapped(heading, UiKit.INK, 17))
+	body.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT))
+	body.add_child(UiKit.wrapped("The sheet is blank until you open the debrief. Questions are free once it is open.",
+		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+	var seal := StampBox.new("OpenDebrief", ["seal"], "Seal here to open the debrief")
+	seal.area = panel
+	seal.custom_minimum_size = Vector2(200, 40)
+	if campaign_over:
+		seal.set_ready(false, "The campaign is over.")
+	seal.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: open_requested.emit(party_id))
+	var later := UiKit.button("Not now", "CloseBlankDebrief")
+	later.pressed.connect(close)
+	add_buttons([later]).add_child(seal)
+	open()
+
+
+## True while the blank sheet waits for the seal.
+func is_blank() -> bool:
+	return visible and find_child("OpenDebrief", true, false) != null
 
 
 ## Opens on a news run's or a rescue's report.

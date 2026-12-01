@@ -82,6 +82,8 @@ func test_a_returned_party_waits_at_the_counter_with_a_debrief_bubble() -> void:
 	assert_eq((main.hall.person_for("a3") as Person).goal_scale, Person.FAR, "who stayed is out in the hall")
 
 	debrief.pressed.emit()
+	assert_true(main.debrief_dialog.is_blank(), "Debrief lays the blank sheet on the desk")
+	main.press_stamp("seal", main.debrief_dialog.find_child("OpenDebrief", true, false))
 	assert_null(main.hall.waiting_card_for(party_id), "the bubble goes once debriefed")
 	var a1 := main.hall.person_for("a1") as Person
 	var a2 := main.hall.person_for("a2") as Person

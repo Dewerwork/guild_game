@@ -196,6 +196,10 @@ func _run() -> void:
 		var waiting: Array = main.sim.view()["waiting_debrief"]
 		if not waiting.is_empty():
 			var party_id := int(waiting[0]["id"])
+			# The blank sheet, waiting for the guild seal.
+			main.open_blank_debrief(party_id)
+			await _settle()
+			_save(out_dir.path_join("debrief_blank.png"))
 			var result: Dictionary = main.sim.debrief(party_id)
 			main.refresh()
 			if result.has("conversation"):
@@ -217,7 +221,7 @@ func _run() -> void:
 
 
 ## The books on the desk, someone with their option tags open, the shelf of
-## files, and talk overheard at a table.
+## files and its drawer, the seal in hand, and talk overheard at a table.
 func _desk_screens(main: Main, out_dir: String) -> void:
 	main._on_tracking_book()
 	await _settle()
@@ -238,8 +242,18 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 	await main.go_to_shelf()
 	await _settle()
 	_save(out_dir.path_join("shelf.png"))
+	# The drawer pulled out, with the Missing and Deceased stamps.
+	main.shelf_view.open_drawer(true)
+	await _settle()
+	_save(out_dir.path_join("drawer.png"))
 	main.view_manager.back()
 	await _settle()
+	# The guild seal picked up from the rack, held over the desk.
+	main.stamp_hand.pick_up("seal")
+	main.stamp_hand.get_node("HeldStamp").position = Vector2(620, 420)
+	await _settle()
+	_save(out_dir.path_join("held_seal.png"))
+	main.stamp_hand.put_back()
 	# Talk overheard at a table, in bubbles over the two speakers.
 	var overheard: Array = main.sim.view().get("overheard", [])
 	if not overheard.is_empty():

@@ -24,8 +24,9 @@ const ConversationView := preload("res://ui/conversation_view.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
 
 ## Where the notepad lies on the desk.
-const RECT := Rect2(16, HallScene.HEIGHT + 8, 360, 720 - HallScene.HEIGHT - 16)
-const PAGE_HEIGHT := 318.0
+## It stops short of the front strip, where the stamp rack lies.
+const RECT := Rect2(16, HallScene.HEIGHT + 8, 360, 720 - 84 - HallScene.HEIGHT - 8)
+const PAGE_HEIGHT := 250.0
 
 var conversation: ConversationView
 ## The conversation on the pad, by its key.

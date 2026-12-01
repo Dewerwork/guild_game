@@ -1,8 +1,10 @@
 extends "res://ui/modal.gd"
 ## The tracking book, opened from the desk (DSK-2): every party away, when it
 ## left, when it is expected back, and whether it is Away, Overdue, or
-## Missing. An overdue party can be marked missing, and a missing party marked
-## dead; both are stamped, in red, inside the open book. Anyone can be sent
+## Missing. An overdue party is marked missing by pressing the Missing stamp
+## on its entry, and a missing party marked dead with the Deceased stamp; both
+## are kept in the drawer under the desk (STP-6), and fetching one is the
+## confirmation. The marks stay on the entry. Anyone can be sent
 ## after a party for news or to bring them home; what they find is written in.
 ##
 ## Each party gets a ruled entry: who went and their status, then the quest,
@@ -14,9 +16,15 @@ signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
 signal search_requested(party_id: int)
 
+const StampBox := preload("res://ui/desk/stamp_box.gd")
+const StampHolder := preload("res://ui/desk/stamp_holder.gd")
+
 ## Party id -> its entry, for stamping.
 var _rows: Dictionary = {}
 var campaign_over: bool = false
+## The marks pressed on a party's entry: party id -> Array of {stamp, x, y,
+## tilt}. Main sets it from the layout record.
+var marks_for: Callable = func(_party_id: int) -> Array: return []
 
 
 func _init() -> void:
@@ -35,16 +43,18 @@ func show_view(view: Dictionary) -> void:
 	_rows.clear()
 	var title := add_heading("Tracking book")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var parties: Array = view["tracking"]
 	var away: Array = view["examiner"]["away"]
 	if parties.is_empty() and away.is_empty():
 		body.add_child(UiKit.wrapped("No parties are away.", UiKit.INK_FAINT))
 	campaign_over = view["campaign_over"]
 	for party: Dictionary in parties:
-		var entry := _entry(party, can_stamp)
-		_rows[int(party["id"])] = entry
-		body.add_child(entry)
+		var holder := StampHolder.new()
+		holder.name = "Entry_%d" % int(party["id"])
+		holder.add_child(_entry(party, holder))
+		_rows[int(party["id"])] = holder
+		body.add_child(holder)
+		holder.show_marks.call_deferred(marks_for.call(int(party["id"])))
 	for candidate: Dictionary in away:
 		body.add_child(_quarry_entry(candidate))
 	var done := UiKit.button("Close", "CloseTrackingBook")
@@ -58,7 +68,7 @@ func row_for(party_id: int) -> Control:
 	return _rows.get(party_id)
 
 
-func _entry(party: Dictionary, can_stamp: bool) -> Control:
+func _entry(party: Dictionary, holder: Control) -> Control:
 	var party_id := int(party["id"])
 	var status := str(party["status"])
 	var entry := PanelContainer.new()
@@ -96,17 +106,24 @@ func _entry(party: Dictionary, can_stamp: bool) -> Control:
 			what = "Rescue for the party on “%s”" % party["quest_title"]
 	bottom.add_child(UiKit.wrapped("%s  ·  left day %d  ·  expected day %d" % [
 		what, party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, 14))
+	# The drawer's stamps, pressed anywhere on the entry.
 	if status == "Overdue" and not party.get("can_mark_dead", false):
-		var missing := UiKit.stamp_button("Mark missing", "Missing_%d" % party_id)
-		missing.disabled = not can_stamp
+		var missing := StampBox.new("Missing_%d" % party_id, ["missing"], "Missing stamp here")
+		missing.area = holder
+		missing.custom_minimum_size = Vector2(140, 32)
 		missing.size_flags_vertical = Control.SIZE_SHRINK_END
-		missing.pressed.connect(func() -> void: mark_missing_requested.emit(party_id))
+		if campaign_over:
+			missing.set_ready(false, "The campaign is over.")
+		missing.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_missing_requested.emit(party_id))
 		bottom.add_child(missing)
 	elif party.get("can_mark_dead", status == "Missing"):
-		var dead := UiKit.stamp_button("Mark dead", "Dead_%d" % party_id)
-		dead.disabled = not can_stamp
+		var dead := StampBox.new("Dead_%d" % party_id, ["deceased"], "Deceased stamp here")
+		dead.area = holder
+		dead.custom_minimum_size = Vector2(140, 32)
 		dead.size_flags_vertical = Control.SIZE_SHRINK_END
-		dead.pressed.connect(func() -> void: mark_dead_requested.emit(party_id))
+		if campaign_over:
+			dead.set_ready(false, "The campaign is over.")
+		dead.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_dead_requested.emit(party_id))
 		bottom.add_child(dead)
 
 	var news := str(party.get("news", ""))

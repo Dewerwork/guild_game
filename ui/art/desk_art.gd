@@ -257,3 +257,63 @@ static func ring() -> Texture2D:
 			Pixel.px(img, 0, y, P.RED_2)
 			Pixel.px(img, 6, y, P.RED_2)
 		return img)
+
+
+## A rubber stamp standing on the rack: a turned wooden knob on a short neck
+## over its rubber block. The seal is larger, with a brass collar. Rank
+## stamps are told apart by the letter written over them.
+static func stamp(kind: String) -> Texture2D:
+	return _kept("stamp_%s" % ("seal" if kind == "seal" else "plain" if kind in ["missing", "deceased"] else "rank"),
+		func() -> Image:
+			var seal := kind == "seal"
+			var w := 16 if seal else 12
+			var img := Pixel.blank(w, 18)
+			var mid := w / 2
+			# The knob.
+			Pixel.ellipse(img, mid - 0.5, 3.0, 3.5 if seal else 2.5, 2.6, P.WOOD_5)
+			Pixel.px(img, mid - 1, 1, P.WOOD_6)
+			# The neck, and the seal's brass collar.
+			Pixel.rect(img, mid - 1, 5, 2, 6, P.WOOD_4)
+			if seal:
+				Pixel.rect(img, mid - 3, 9, 6, 2, P.BRASS_1)
+				Pixel.hline(img, mid - 3, 9, 6, P.BRASS_2)
+			# The block, with the red rubber under it.
+			Pixel.rect(img, 1, 11, w - 2, 4, P.WOOD_3)
+			Pixel.hline(img, 1, 11, w - 2, P.WOOD_4)
+			Pixel.rect(img, 1, 15, w - 2, 2, P.RED_1)
+			Pixel.hline(img, 1, 16, w - 2, P.RED_0)
+			Pixel.outline(img, P.OUTLINE)
+			return img)
+
+
+## The stamp as it is held over the paper, tilted a little toward the pad.
+static func stamp_held(kind: String) -> Texture2D:
+	return stamp(kind)
+
+
+## The ink pad in its tin: dark and wet while there are slots to spend, dry
+## and pale once there are none (STP-8).
+static func ink_pad(dry: bool) -> Texture2D:
+	return _kept("ink_pad_%s" % dry, func() -> Image:
+		var img := Pixel.blank(22, 9)
+		_shadow(img, 0, 1, 21, 8)
+		Pixel.rect(img, 0, 1, 21, 7, P.IRON_1)
+		Pixel.hline(img, 0, 1, 21, P.IRON_2)
+		Pixel.rect(img, 2, 2, 17, 4, Color("c9b79a") if dry else Color("3a1110"))
+		if not dry:
+			Pixel.hline(img, 2, 2, 17, Color("5e1a17"))
+		Pixel.frame(img, 0, 1, 21, 7, P.IRON_0)
+		return img)
+
+
+## The wooden rack the stamps stand in, `w` art pixels long.
+static func stamp_rack(w: int) -> Texture2D:
+	return _kept("stamp_rack_%d" % w, func() -> Image:
+		var img := Pixel.blank(w, 6)
+		_shadow(img, 0, 1, w - 1, 5)
+		Pixel.rect(img, 0, 1, w - 1, 4, P.WOOD_3)
+		Pixel.hline(img, 0, 1, w - 1, P.WOOD_5)
+		Pixel.hline(img, 0, 4, w - 1, P.WOOD_1)
+		Pixel.frame(img, 0, 1, w - 1, 4, P.WOOD_0)
+		return img)
+

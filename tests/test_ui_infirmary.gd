@@ -29,15 +29,26 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> BaseButton:
-	return (main if root == null else root).find_child(node_name, true, false) as BaseButton
+func _find(node_name: String, root: Node = null) -> Variant:
+	var search_root: Node = main if root == null else root
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
+
+
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
-	assert_true(button != null and button.is_visible_in_tree() and not button.disabled, "%s can be pressed" % node_name)
-	if button != null and not button.disabled:
-		button.pressed.emit()
+	var button: Variant = _find(node_name, root)
+	assert_true(_enabled(button), "%s can be pressed" % node_name)
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
+		(button as BaseButton).pressed.emit()
 
 
 func _first_in_hall() -> String:
@@ -93,15 +104,22 @@ func test_the_file_shows_what_is_on_file_and_her_clearance() -> void:
 	_start()
 	var id := _first_in_hall()
 	C.give(main.sim, id, "deep_cut")
+	# The assessment order and the fitness slip lie in the Infirmary (L3-3).
+	assert_null(main.file_dialog.find_child("Assess", true, false), "not in the file")
+	_press("Infirmary")
+	main.infirmary_dialog.select_for_assessment(id)
+	_press("Assess", main.infirmary_dialog)
+	_press("CloseInfirmary", main.infirmary_dialog)
 	main._on_open_file(id)
-	_press("Assess", main.file_dialog)
 	var health := main.file_dialog.find_child("Health", true, false)
 	assert_not_null(health)
 	assert_string_contains(_text_under(health), "Deep cut")
 	var clearance := main.file_dialog.find_child("Clearance", true, false) as Label
 	assert_string_contains(clearance.text, "Sister Thole will sign them fit on day")
 	assert_not_null(main.file_dialog.find_child("Report", true, false))
-	_press("SignFit", main.file_dialog)
+	assert_null(main.file_dialog.find_child("SignFit", true, false), "the fitness slip is in the Infirmary")
+	_press("Infirmary")
+	_press("SignFit_%s" % id, main.infirmary_dialog)
 	assert_true(main.sim.find_adventurer(id).signed_fit)
 	assert_eq(main.sim.inquiry_record.size(), 1)
 

@@ -24,20 +24,26 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _find(node_name: String, root: Node = null) -> BaseButton:
+func _find(node_name: String, root: Node = null) -> Variant:
 	var search_root: Node = main if root == null else root
-	return search_root.find_child(node_name, true, false) as BaseButton
+	return search_root.find_child(H.box_name(node_name), true, false)
 
 
-func _enabled(button: BaseButton) -> bool:
-	return button != null and button.is_visible_in_tree() and not button.disabled
+func _enabled(button: Variant) -> bool:
+	return button is Control and (button as Control).is_visible_in_tree() and not bool(button.get("disabled"))
 
 
+## Presses a button, or a stamp box (L3) the way the clerk would: picks up
+## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
-	var button := _find(node_name, root)
+	var button: Variant = _find(node_name, root)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
-	if _enabled(button):
-		button.pressed.emit()
+	if not _enabled(button):
+		return
+	if H.is_box(button):
+		main.press_stamp(H.stamp_for(button, node_name), button)
+	else:
+		(button as BaseButton).pressed.emit()
 
 
 ## Clicks someone in the hall or at the counter, then presses one of their tags.
@@ -174,6 +180,7 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	main.sim.end_day()
 	main.refresh()
 	_press("Debrief_%d" % party_id)
+	_press("OpenDebrief", main.debrief_dialog)
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
 	assert_false(party.loot.is_empty(), "a clean success brings something back")
@@ -237,6 +244,7 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	for party: Dictionary in main.sim.view()["waiting_debrief"]:
 		if party["kind"] == "news":
 			_press("Debrief_%d" % party["id"])
+			_press("OpenDebrief", main.debrief_dialog)
 			report = _texts(main.debrief_dialog)
 	assert_false(report.is_empty(), "the runner comes back to report")
 	assert_false(report.contains("True rank"), "a news run has no rank or pay to file")
@@ -253,6 +261,7 @@ func _debrief_on_screen() -> int:
 	H.end_days(main.sim, 3)
 	main.refresh()
 	_press("Debrief_%d" % party_id)
+	_press("OpenDebrief", main.debrief_dialog)
 	return party_id
 
 

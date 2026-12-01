@@ -7,18 +7,22 @@ extends "res://ui/views/view.gd"
 ##
 ## Clicking a folder pulls it, and the view tilts back up with the file open
 ## on the desk. A folder can be dragged along its shelf; the order is kept in
-## the layout record, never in the simulation. The drawer at the bottom is
-## drawn shut; it opens in L3. Up arrow or Esc goes back to the desk.
+## the layout record, never in the simulation. The drawer at the bottom holds
+## the Missing and Deceased stamps (STP-6): click it open and pick one up;
+## fetching it is the confirmation. Up arrow or Esc goes back to the desk.
 ##
 ## Reads only files_view().
 
 signal folder_pulled(adventurer_id: String)
 signal folder_moved(section: String, adventurer_id: String, to_index: int)
+## A stamp was picked up from the drawer: "missing" or "deceased".
+signal drawer_stamp_chosen(stamp: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 const Layout := preload("res://ui/layout.gd")
+const DeskArt := preload("res://ui/art/desk_art.gd")
 
 const SECTIONS := ["roster", "away", "closed"]
 const TITLES := {"roster": "On the roster", "away": "Away", "closed": "Closed"}
@@ -67,6 +71,8 @@ var _rows: Dictionary = {}
 var _counts: Dictionary = {}
 var _overlay: Control
 var _rows_shown: Array[Dictionary] = []
+var _drawer: Button
+var _drawer_stamps: Control
 
 
 func _init() -> void:
@@ -122,20 +128,70 @@ func _init() -> void:
 		scroll.add_child(row)
 		_rows[section] = row
 
-	var drawer := TextureRect.new()
-	drawer.name = "Drawer"
-	drawer.texture = ShelfArt.drawer(140, 22)
-	drawer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	drawer.position = Vector2(640 - 210, 640)
-	drawer.tooltip_text = "The drawer, where the Missing and Deceased stamps are kept. It is locked for now."
-	drawer.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(drawer)
+	_drawer = Button.new()
+	_drawer.name = "Drawer"
+	_drawer.icon = ShelfArt.drawer(140, 22)
+	_drawer.flat = true
+	_drawer.focus_mode = Control.FOCUS_NONE
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		_drawer.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_drawer.position = Vector2(640 - 210, 636)
+	_drawer.tooltip_text = "The drawer, where the Missing and Deceased stamps are kept."
+	_drawer.pressed.connect(func() -> void: open_drawer(not _drawer_stamps.visible))
+	add_child(_drawer)
+	# The drawer pulled out: the two stamps lying in it, to pick up.
+	_drawer_stamps = Control.new()
+	_drawer_stamps.name = "DrawerStamps"
+	_drawer_stamps.position = Vector2(640 - 200, 560)
+	_drawer_stamps.size = Vector2(400, 72)
+	_drawer_stamps.visible = false
+	add_child(_drawer_stamps)
+	var tray := Panel.new()
+	var inside := StyleBoxFlat.new()
+	inside.bg_color = Color(0.16, 0.10, 0.07)
+	inside.border_color = Color(0.45, 0.30, 0.18)
+	inside.set_border_width_all(3)
+	tray.add_theme_stylebox_override("panel", inside)
+	tray.size = _drawer_stamps.size
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drawer_stamps.add_child(tray)
+	var x := 40.0
+	for kind: String in ["missing", "deceased"]:
+		var stamp := Button.new()
+		stamp.name = "Stamp_%s" % kind
+		stamp.icon = DeskArt.stamp(kind)
+		stamp.text = kind.to_upper()
+		stamp.flat = true
+		stamp.focus_mode = Control.FOCUS_NONE
+		stamp.add_theme_color_override("font_color", UiKit.TEXT)
+		stamp.add_theme_color_override("font_hover_color", UiKit.TEXT)
+		stamp.add_theme_font_override("font", UiKit.bold_font())
+		stamp.add_theme_font_size_override("font_size", 13)
+		stamp.tooltip_text = "The %s stamp. Press it on an entry in the tracking book. Fetching it is the confirmation." \
+			% kind.capitalize()
+		stamp.position = Vector2(x, 8)
+		stamp.pressed.connect(func() -> void: drawer_stamp_chosen.emit(kind))
+		_drawer_stamps.add_child(stamp)
+		x += 180.0
 
 	_overlay = Control.new()
 	_overlay.name = "Sliding"
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_overlay)
+
+
+## Pulls the drawer out, or pushes it shut.
+func open_drawer(on: bool) -> void:
+	_drawer_stamps.visible = on
+
+
+func is_drawer_open() -> bool:
+	return _drawer_stamps.visible
+
+
+func left() -> void:
+	open_drawer(false)
 
 
 ## Shows every file the clerk holds, each on its shelf, in the clerk's order.

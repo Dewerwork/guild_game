@@ -1,15 +1,17 @@
 extends "res://ui/modal.gd"
 ## The dispatch form: the chosen quest, a tick box for each available
 ## adventurer, the armoury's gear and consumables to send with them (one
-## each), and a Stamp button. It gives no advice and no warnings, except
-## what is on file: anyone Sister Thole has not cleared is marked, and
-## ticking them asks the clerk to sign them fit over her advice.
+## each), and a box for the guild seal, which dispatches them (L3). It gives
+## no advice and no warnings, except what is on file: anyone Sister Thole has
+## not cleared is marked, and ticking them brings out a fitness slip for them,
+## "Against advice", which the seal signs (L3-3).
 
 signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 signal sign_fit_requested(adventurer_id: String)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Figures := preload("res://ui/art/figures.gd")
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 
 ## Set by the main screen. Returns the hidden fit breakdown for the F3 overlay;
 ## called only while the overlay is showing.
@@ -28,7 +30,7 @@ var _kit: Dictionary = {}
 var _count: Label
 var _error: Label
 var _debug: Label
-var _stamp: Button
+var _stamp: StampBox
 ## Ids of those ticked who are not cleared and not signed fit.
 var _uncleared: Dictionary = {}
 var _ask: HBoxContainer
@@ -144,9 +146,9 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 			(_ticks[_asking_for] as CheckBox).button_pressed = false
 		_ask.visible = false)
 	_ask.add_child(no)
-	var yes := UiKit.stamp_button("Sign fit", "SignFitHere")
-	yes.disabled = int(view["slots_left"]) <= 0
-	yes.pressed.connect(func() -> void: sign_fit_requested.emit(_asking_for))
+	var yes := StampBox.new("SignFitHere", ["seal"], "Seal here: fit, against advice")
+	yes.custom_minimum_size = Vector2(170, 40)
+	yes.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_fit_requested.emit(_asking_for))
 	_ask.add_child(yes)
 	foot.add_child(_ask)
 	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
@@ -158,10 +160,13 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 
 	var cancel := UiKit.button("Cancel", "Cancel")
 	cancel.pressed.connect(close)
-	_stamp = UiKit.stamp_button("Stamp", "Stamp")
-	_stamp.custom_minimum_size = Vector2(120, 0)
-	_stamp.pressed.connect(func() -> void: stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))
-	add_buttons([cancel, _stamp])
+	# The guild seal, pressed anywhere on the form, dispatches them.
+	_stamp = StampBox.new("Stamp", ["seal"], "Seal here to dispatch")
+	_stamp.area = panel
+	_stamp.custom_minimum_size = Vector2(160, 40)
+	_stamp.pressed_with.connect(func(_seal: String, _at: Vector2) -> void:
+		stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))
+	add_buttons([cancel]).add_child(_stamp)
 
 	_update()
 	open()
@@ -174,7 +179,7 @@ func quest_id() -> String:
 ## Asks to sign someone fit over Sister Thole's advice before they can go.
 func _ask_sign(adventurer_id: String) -> void:
 	_asking_for = adventurer_id
-	_ask_label.text = "Sign %s fit over Sister Thole's advice?" % _uncleared[adventurer_id]
+	_ask_label.text = "Fitness slip: %s. Against advice: Sister Thole has not cleared them." % _uncleared[adventurer_id]
 	_ask.visible = true
 
 
@@ -211,7 +216,8 @@ func _update() -> void:
 	if not kit.is_empty():
 		_count.text += " %d carrying something from the armoury." % kit.size()
 	var waiting := ids.any(func(id: String) -> bool: return _uncleared.has(id))
-	_stamp.disabled = ids.size() < _party_min or ids.size() > _party_max or kit.size() > ids.size() or waiting
+	var ready := ids.size() >= _party_min and ids.size() <= _party_max and kit.size() <= ids.size() and not waiting
+	_stamp.set_ready(ready, "Tick the party first" if ids.is_empty() else "Not ready to dispatch")
 	if waiting:
 		_count.text += " Someone ticked is not cleared."
 	if kit.size() > ids.size():

@@ -2,20 +2,22 @@ extends "res://ui/modal.gd"
 ## The search order: send someone after a party in the tracking book.
 ## One runner goes for news and comes back with it. A rescue goes in to bring
 ## them home: it can save people who would otherwise die, if it gets there in
-## time and gets through, and it can go badly for the rescuers.
+## time and gets through, and it can go badly for the rescuers. The guild
+## seal sends them: in the news box or the rescue box (L3-4).
 
 signal search_requested(party_id: int, kind: String, member_ids: Array)
 
+const StampBox := preload("res://ui/desk/stamp_box.gd")
 const Figures := preload("res://ui/art/figures.gd")
 
 var party_id: int = 0
 var _ticks: Dictionary = {}
 var _party_max: int = 4
-var _can_stamp: bool = true
+var _campaign_over: bool = false
 var _count: Label
 var _error: Label
-var _news: Button
-var _rescue: Button
+var _news: StampBox
+var _rescue: StampBox
 
 
 func _init() -> void:
@@ -27,7 +29,7 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 	party_id = int(row["id"])
 	_ticks.clear()
 	_party_max = int(view["party_max"])
-	_can_stamp = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	_campaign_over = view["campaign_over"]
 	add_heading("Search order")
 
 	body.add_child(UiKit.title("After %s" % ", ".join(PackedStringArray(row["members"])), UiKit.INK, 18))
@@ -66,11 +68,18 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 
 	var cancel := UiKit.button("Cancel", "CancelSearch")
 	cancel.pressed.connect(close)
-	_news = UiKit.stamp_button("Send for news", "SendNews")
-	_news.pressed.connect(func() -> void: search_requested.emit(party_id, "news", selected_ids()))
-	_rescue = UiKit.stamp_button("Send a rescue", "SendRescue")
-	_rescue.pressed.connect(func() -> void: search_requested.emit(party_id, "rescue", selected_ids()))
-	add_buttons([cancel, _news, _rescue])
+	# Two boxes for the guild seal: a runner for news, or a rescue (L3-4).
+	_news = StampBox.new("SendNews", ["seal"], "Seal here: send for news")
+	_news.custom_minimum_size = Vector2(160, 40)
+	_news.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
+		search_requested.emit(party_id, "news", selected_ids()))
+	_rescue = StampBox.new("SendRescue", ["seal"], "Seal here: send a rescue")
+	_rescue.custom_minimum_size = Vector2(160, 40)
+	_rescue.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
+		search_requested.emit(party_id, "rescue", selected_ids()))
+	var buttons := add_buttons([cancel])
+	buttons.add_child(_news)
+	buttons.add_child(_rescue)
 	_update()
 	open()
 
@@ -90,5 +99,6 @@ func show_error(text: String) -> void:
 func _update() -> void:
 	var count := selected_ids().size()
 	_count.text = "%d ticked. A news run is one runner; a rescue is 1 to %d." % [count, _party_max]
-	_news.disabled = not _can_stamp or count != 1
-	_rescue.disabled = not _can_stamp or count < 1 or count > _party_max
+	_news.set_ready(not _campaign_over and count == 1, "Tick one runner" if not _campaign_over else "The campaign is over.")
+	_rescue.set_ready(not _campaign_over and count >= 1 and count <= _party_max,
+		"Tick 1 to %d to go" % _party_max if not _campaign_over else "The campaign is over.")
