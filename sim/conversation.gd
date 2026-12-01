@@ -200,6 +200,7 @@ func snapshot() -> Dictionary:
 		"asked": asked.duplicate(),
 		"flags": flags.duplicate(),
 		"patience": patience,
+		"patience_start": patience_start,
 		"ended": ended,
 		"end_reason": end_reason,
 		"rng_state": str(rng.state),

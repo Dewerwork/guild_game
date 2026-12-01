@@ -750,6 +750,7 @@ func validate() -> Array[String]:
 		for tag: String in classes[cls]:
 			if not tags.has(tag):
 				problems.append("Class %s covers unknown tag %s." % [cls, tag])
+	problems.append_array(ClassRoles.validate(self))
 	var quest_fields := ["id", "title", "client_text", "claimed_rank", "true_rank", "visible_tags",
 		"hidden_hazards", "party_size", "distance_days", "work_days", "reward", "deadline_days"]
 	var seen_ids: Dictionary = {}

@@ -154,6 +154,7 @@ func snapshot() -> Dictionary:
 		"ceiling_percent": ceiling_percent,
 		"client_patience": client_patience,
 		"belief_rumour": belief_rumour,
+		"belief_rumour_tag": belief_rumour_tag,
 		"belief_difficulty": belief_difficulty,
 		"belief_party": belief_party,
 	}

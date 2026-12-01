@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1089 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1106 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -700,6 +700,25 @@ Passing Tests       581
 Check that the number of tests is what you expect, that nothing is listed as
 failing, and that no `ERROR` or `WARNING` lines appear above the results.
 
+### The golden master
+
+`tests/test_golden_campaigns.gd` plays three whole campaigns with every
+feature on and checks they end exactly as recorded in
+`tests/fixtures/golden_campaigns.json`. It is what makes a refactor safe: a
+refactor rearranges the code and must leave it passing. When it fails it
+names the parts of the game that ended differently.
+
+If you meant to change what the game does (a rule, the content in `data/`,
+or the random player), record it again and say so in your commit:
+
+```bash
+godot --headless -s tools/record_golden.gd --path .
+```
+
+Never record again just to make a refactor's test pass. The campaigns and
+their settings are in `tools/golden.gd`. They use the tests' fixed tuning,
+so changing numbers in `data/tuning.json` does not touch them.
+
 ## 5. Watch a random campaign
 
 `tools/play_month.gd` plays the campaign with random legal actions, like a
@@ -1067,7 +1086,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
   fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
                    SIL Open Font License files
-tests/           GUT tests for everything in sim/, a test that plays a month
+tests/           GUT tests for everything in sim/, a test that every variable
+                 is in its class's snapshot or listed with the reason it need not
+                 be (test_snapshot_complete.gd), a test that plays a month
                  through the screen's tags and buttons, tests for the hall and its
                  art, the desk, the views, the tags, the window, the counter, the
                  notepad, speech bubbles, the shelf, stamping, pinning and the board,
@@ -1086,7 +1107,9 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  the conversation system's requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
-                 numbers over many campaigns), and screenshot.gd
+                 numbers over many campaigns), screenshot.gd, and golden.gd with
+                 record_golden.gd (the golden master's campaigns, and the script
+                 that records them)
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
@@ -1183,6 +1206,12 @@ the numbers in its section 15. The rest are this build's.
   20 copper, plus their share of each completed quest less what they send
   home. The desk pays for assessments you order and for treating anything a
   guild quest did; they pay for the rest, and may refuse for the cost.
+- An injury from an attribute test, a drill, a Magic Room reading or training
+  is theirs to pay for, even when the desk ordered it. Only quests, and exams
+  the desk paid for, bill the desk. This is a decision, not an oversight.
+- Anyone hurt in one of the guild's rooms (an exam, a test, a drill, a reading
+  or training) is carried to the infirmary and gets bed rest if a bed is free.
+  The bed is billed by that injury, not by any older one they carry.
 - A bed is paid for each night by whoever pays for the treatment. They go
   home when nothing being treated is left; temple healing cures the next
   morning, surgery after its bed days. With no bed free, bed rest happens at
@@ -3243,6 +3272,7 @@ ahead of rooms stage 7, without her bias rules.
 | `id`, `name`, `short_name`, `people`, `age`, `post` | Who they are. `short_name` is how the screen names them, such as "Sister Thole" |
 | `signs_as` | Optional: how they sign an exam, such as "H. Tallis" |
 | `room` | `infirmary`, `testing`, `yard`, `magic` or `away` |
+| `counts_partly_martial` | Optional, `true` if left out: whether they count a partly martial class (a Rogue, in `data/class_roles.json`) as martial when a bias rule asks. Jory Brask's is `false` |
 | `start` | Their `loyalty`, `morale`, `trust` (in you) and `liking`, 0 to 100 |
 | `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c`; for the Magic Room `font`, `circle`, `lantern`, `lantern_bargain_marks`, `appraisal`, `ward_upkeep`, `training_wizards` and `training_other_casters` |
 | `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |

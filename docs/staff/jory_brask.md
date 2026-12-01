@@ -133,7 +133,7 @@ Loud, warm, generous and stubborn, sentimental about courage and blind about his
 
 ### Bias
 
-He goes by the class on file, because that is what he believes. Martial means Fighter, Barbarian, Paladin, Ranger or Monk. Caster means Wizard, Sorcerer, Warlock, Bard, Cleric or Druid.
+He goes by the class on file, because that is what he believes. Martial means Fighter, Barbarian, Paladin, Ranger or Monk. The guild's list (`data/class_roles.json`) counts a Rogue as partly martial; Jory does not count a Rogue at all, which his sheet records as `"counts_partly_martial": false`. Caster means Wizard, Sorcerer, Warlock, Bard, Cleric or Druid.
 
 1. **Brave fighters go on.** In any yard test, drill or bout, he will not call it on a martial candidate with Courage 60 or more until they are badly hurt.
 1. **Casters are glass.** He calls a caster's body test one round early, and writes their Strength and Constitution one band low.

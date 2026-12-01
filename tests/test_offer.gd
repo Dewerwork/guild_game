@@ -145,10 +145,8 @@ func test_someone_who_asked_for_the_job_agrees_unasked() -> void:
 		{"intake.min_slips_per_day": 1, "intake.max_slips_per_day": 1, "work_requests.max_per_day": 1})
 	var sim := Simulation.new(data, 1)
 	sim.tuning = sim.tuning.with_overrides(REFUSALS)
-	sim.data.tuning = sim.tuning
 	H.post_and_pin(sim, "q1", "D")
 	sim.tuning = sim.tuning.with_overrides({"work_requests.chance_percent": 100})
-	sim.data.tuning = sim.tuning
 	sim.end_day()
 	assert_eq(str(sim.request_quests.get("a1", "")), "q1", "a1 came asking for q1")
 	for id: String in ["a1", "a2"]:
@@ -158,7 +156,6 @@ func test_someone_who_asked_for_the_job_agrees_unasked() -> void:
 	assert_eq(_answer(result, "a1")["reason"], "asked_for_it")
 	assert_false(_answer(sim.offer("q1", ["a2"]), "a2")["agrees"], "someone else as low refuses")
 	sim.tuning = sim.tuning.with_overrides({"work_requests.chance_percent": 0})
-	sim.data.tuning = sim.tuning
 	sim.end_day()
 	assert_false(sim.offer("q1", ["a1"])["all_agree"], "the next day, they are asked like anyone")
 

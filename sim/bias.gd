@@ -72,8 +72,6 @@ const RULES: Array[String] = ["low_spirits", "late_clearing", "no_temple_healing
 	"calls_distress", "pushes_incomplete", "claim_on_file", "yard_calls", "never_call_brave", "generous_bout",
 	"pushes_brave", "nerve", "no_excuses", "never_calls", "charm_low", "tidy_high", "file_lies", "glass",
 	"fighter_led", "borrowed_power", "untutored_blood", "collegium", "folk_working"]
-## The classes Jory counts as fighters. Everyone else is "glass".
-const MARTIAL: Array[String] = ["Fighter", "Barbarian", "Paladin", "Ranger", "Monk"]
 ## Courage at or above which Jory counts a fighter brave.
 const BRAVE_AT := 60
 ## Courage at or above which Thava's nerve rule gains a step.
@@ -121,14 +119,23 @@ static func clearing_days(staff: Staff, bad: bool, tuning: Tuning) -> int:
 	return tuning.get_int("infirmary.late_clearing_bad_days" if bad else "infirmary.late_clearing_days")
 
 
-## Martial by the class on file, which is what Jory goes by.
-static func is_martial(adventurer: Adventurer) -> bool:
-	return MARTIAL.has(adventurer.adventurer_class)
+## Martial by the class on file, which is what staff go by, and as this member
+## of staff sees it: the guild's list (ClassRoles), except that someone whose
+## sheet says "counts_partly_martial": false does not count the partly martial.
+## Jory does not count a Rogue; everyone else not martial is "glass" to him.
+static func is_martial(adventurer: Adventurer, staff: Staff) -> bool:
+	return ClassRoles.is_martial(adventurer.adventurer_class, counts_partly_martial(staff))
+
+
+## False if this member of staff does not count the partly martial (a Rogue)
+## as martial. True for anyone whose sheet does not say, and for nobody.
+static func counts_partly_martial(staff: Staff) -> bool:
+	return staff == null or bool(staff.def.get("counts_partly_martial", true))
 
 
 ## A martial candidate with the courage Jory will not stop.
-static func is_brave_fighter(adventurer: Adventurer, tuning: Tuning) -> bool:
-	return is_martial(adventurer) and adventurer.temperament("courage", tuning) >= BRAVE_AT
+static func is_brave_fighter(adventurer: Adventurer, staff: Staff, tuning: Tuning) -> bool:
+	return is_martial(adventurer, staff) and adventurer.temperament("courage", tuning) >= BRAVE_AT
 
 
 ## True if this member of staff stops the exam now, by their rules.
@@ -141,8 +148,8 @@ static func calls(staff: Staff, adventurer: Adventurer, run_rank: int, worst: in
 	if has(staff, "never_calls"):
 		return run_rank <= data.rank_value("B") and worst >= 2
 	if has(staff, "yard_calls"):
-		if is_martial(adventurer):
-			if has(staff, "never_call_brave") and is_brave_fighter(adventurer, data.tuning):
+		if is_martial(adventurer, staff):
+			if has(staff, "never_call_brave") and is_brave_fighter(adventurer, staff, data.tuning):
 				return worst >= 2
 			return worst >= 1
 		return lost_now or worst >= 1
@@ -155,7 +162,7 @@ static func calls(staff: Staff, adventurer: Adventurer, run_rank: int, worst: in
 static func pushes(staff: Staff, adventurer: Adventurer, part_margin: int, extra_in_part: int, tuning: Tuning) -> bool:
 	if staff == null:
 		return false
-	if has(staff, "pushes_brave") and is_brave_fighter(adventurer, tuning) and part_margin <= 0:
+	if has(staff, "pushes_brave") and is_brave_fighter(adventurer, staff, tuning) and part_margin <= 0:
 		return true
 	return has(staff, "pushes_incomplete") and extra_in_part == 0 and (part_margin == 0 or part_margin == -1)
 
@@ -180,7 +187,7 @@ static func test_shift(staff: Staff, adventurer: Adventurer, formats: Array, att
 			and adventurer.temperament("discipline", tuning) >= TIDY_DISCIPLINE_AT:
 		shift += 1
 		reasons.append("Neat, ordered answers. Read a band high.")
-	if has(staff, "glass") and kind == "body" and not is_martial(adventurer) and GLASS_ATTRIBUTES.has(attribute_name):
+	if has(staff, "glass") and kind == "body" and not is_martial(adventurer, staff) and GLASS_ATTRIBUTES.has(attribute_name):
 		shift -= 1
 		reasons.append("A caster, by the file. Casters are glass: read a band low.")
 	return {"shift": shift, "reasons": reasons}
@@ -189,7 +196,7 @@ static func test_shift(staff: Staff, adventurer: Adventurer, formats: Array, att
 ## True if this proctor stops a caster's body test a step early: after a
 ## step they only just managed (glass).
 static func stops_glass_early(staff: Staff, adventurer: Adventurer, kind: String, scraped_through: bool) -> bool:
-	return has(staff, "glass") and kind == "body" and not is_martial(adventurer) and scraped_through
+	return has(staff, "glass") and kind == "body" and not is_martial(adventurer, staff) and scraped_through
 
 
 ## The classes folk_working dismisses.

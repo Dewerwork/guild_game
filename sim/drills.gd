@@ -240,7 +240,7 @@ static func verdict(members: Array[Adventurer], incidents: Array, judge: Staff, 
 		rank -= 1
 	if kinds.has("sleeps"):
 		rank -= 1
-	var fighter := Bias.has(judge, "fighter_led") and practice_leader != null and Bias.is_martial(practice_leader)
+	var fighter := Bias.has(judge, "fighter_led") and practice_leader != null and Bias.is_martial(practice_leader, judge)
 	if fighter:
 		rank += 1
 	return {"rank": clampi(rank, 0, ranks), "fighter": fighter}

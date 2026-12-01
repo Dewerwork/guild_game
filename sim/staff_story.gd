@@ -170,7 +170,8 @@ static func retirees(sim: Simulation, requirement: Dictionary) -> Array[Adventur
 			continue
 		if requirement.has("field_skill") and FieldSkills.rating(adventurer, str(requirement["field_skill"])) < int(requirement.get("at_least", 1)):
 			continue
-		if bool(requirement.get("martial", false)) and not Bias.MARTIAL.has(adventurer.class_best):
+		# A post that asks for a fighter wants a fully martial class, not a Rogue.
+		if bool(requirement.get("martial", false)) and not ClassRoles.is_martial(adventurer.class_best, false):
 			continue
 		out.append(adventurer)
 	return out
