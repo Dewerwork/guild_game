@@ -119,8 +119,10 @@ func entered() -> void:
 
 
 ## Shows the room's member of staff, {"id", "name", "figure"} or {}, and
-## whoever else is there: hall rows from the simulation's view.
-func show_people(staff: Dictionary, people: Array) -> void:
+## whoever else is there: hall rows from the simulation's view. Helpers are
+## the retired taken on as staff (R8; RM-8), drawn as they looked, beside the
+## member of staff; clicking one is clicking staff.
+func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	UiKit.clear(_people)
 	if not staff.is_empty():
 		var keeper := Person.new()
@@ -147,22 +149,43 @@ func show_people(staff: Dictionary, people: Array) -> void:
 			person_clicked.emit("adventurer", id, person.get_global_rect().get_center()))
 		_people.add_child(person)
 		if not str(row.get("doing", "")).is_empty():
-			var word := UiKit.label(str(row["doing"]), UiKit.TEXT, 12)
-			word.name = "Doing_%s" % id
-			var plate := UiKit.style(Color(0.11, 0.075, 0.05, 0.7), Color(0, 0, 0, 0), 2)
-			plate.content_margin_left = 5
-			plate.content_margin_right = 5
-			word.add_theme_stylebox_override("normal", plate)
-			word.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			word.reset_size()
-			word.position = Vector2(places[i].x - word.size.x / 2.0, places[i].y + 4)
-			_people.add_child(word)
+			_add_word(id, str(row["doing"]), places[i])
+	for i: int in range(helpers.size()):
+		var helper: Dictionary = helpers[i]
+		var helper_id := str(helper["id"])
+		var figure := Person.new()
+		figure.name = "Staff_%s" % helper_id
+		figure.setup(str(helper["of"]), str(helper["class"]), Figures.look_for(str(helper["of"])), str(helper["name"]).get_slice(" ", 0))
+		figure.drawn = str(helper.get("look", ""))
+		var at := staff_place() + Vector2(-110.0 * (i + 1), 20)
+		figure.place_at(at, Person.NEAR)
+		figure.tooltip_text = "%s\n%s" % [helper["name"], helper.get("post", "")]
+		figure.pressed.connect(func() -> void:
+			person_clicked.emit("staff", helper_id, figure.get_global_rect().get_center()))
+		_people.add_child(figure)
+		_add_word(helper_id, str(helper.get("post", "")), at)
+
+
+## A word under someone's feet: what they are doing, or their post.
+func _add_word(id: String, text: String, at: Vector2) -> void:
+	if text.is_empty():
+		return
+	var word := UiKit.label(text, UiKit.TEXT, 12)
+	word.name = "Doing_%s" % id
+	var plate := UiKit.style(Color(0.11, 0.075, 0.05, 0.7), Color(0, 0, 0, 0), 2)
+	plate.content_margin_left = 5
+	plate.content_margin_right = 5
+	word.add_theme_stylebox_override("normal", plate)
+	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	word.reset_size()
+	word.position = Vector2(at.x - word.size.x / 2.0, at.y + 4)
+	_people.add_child(word)
 
 
 ## Shows the room from the simulation's rooms view: its member of staff on
 ## duty, and who is there with a word for what they are doing.
 func show_room(row: Dictionary) -> void:
-	show_people(row.get("staff", {}), row.get("people", []))
+	show_people(row.get("staff", {}), row.get("people", []), row.get("helpers", []))
 
 
 ## Where people stand in this room, in order. Rooms override it.

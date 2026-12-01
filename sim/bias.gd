@@ -98,6 +98,14 @@ static func has(staff: Staff, rule: String) -> bool:
 	return false
 
 
+## True if the rule holds for this person: their story may have switched it
+## off for some people only (R8; Hester's talk with Nessa).
+static func has_for(staff: Staff, rule: String, adventurer: Adventurer) -> bool:
+	if not has(staff, rule):
+		return false
+	return adventurer == null or not (staff.bias_off_for.get(rule, []) as Array).has(adventurer.id)
+
+
 ## True if a hurt of the mind goes unlisted: low spirits, unless the clerk
 ## named it (a kind, "mind", or the condition's own id).
 static func hides_mind(staff: Staff, cond: Dictionary, look_for: String) -> bool:
@@ -201,7 +209,7 @@ static func is_sorcerer(adventurer: Adventurer) -> bool:
 ## the Font's own when font is true.
 static func reading_margins(staff: Staff, adventurer: Adventurer, font: bool) -> Array[String]:
 	var out: Array[String] = []
-	if has(staff, "borrowed_power") and is_warlock(adventurer):
+	if has_for(staff, "borrowed_power", adventurer) and is_warlock(adventurer):
 		out.append("borrowed; unreliable.")
 	if font and has(staff, "untutored_blood") and adventurer.class_best == "Sorcerer":
 		out.append("untutored blood-casting.")
@@ -219,7 +227,7 @@ static func circle_shift(staff: Staff, adventurer: Adventurer) -> Dictionary:
 	if has(staff, "collegium") and bool(adventurer.sheet.get("collegium", false)):
 		reserve += 1
 		reasons.append("Collegium-taught. Reserve read a band high.")
-	if has(staff, "borrowed_power") and is_warlock(adventurer):
+	if has_for(staff, "borrowed_power", adventurer) and is_warlock(adventurer):
 		control -= 1
 		reasons.append("Borrowed power. Control read a band low.")
 	if has(staff, "untutored_blood") and is_sorcerer(adventurer):

@@ -44,6 +44,16 @@
       "does": "Halves the chance of an accident in the Magic Room.",
       "effect": {"kind": "accidents", "percent": 50},
       "phase": "R7"
+    },
+    {
+      "id": "quiet_room",
+      "name": "The quiet room",
+      "room": "infirmary",
+      "cost": 0,
+      "does": "A curtained bed by the window, for the hurts that do not bleed. Sister Thole lists hurts of the mind, and assesses them at skill 2.",
+      "effect": {"kind": "story"},
+      "phase": "R8",
+      "story": true
     }
   ]
 }

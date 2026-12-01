@@ -90,6 +90,9 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 				out.append(_option("fit_limb", "Fit limb", "BedFitLimb_%s" % id))
 			out.append(_option("sit_with", "Sit with", "BedSitWith_%s" % id))
 		"staff":
+			# Talk to them where they work (R8; RM-5): a scene of their story
+			# waiting is heard first.
+			out.append(_option("staff_talk", "Hear them out" if _scene_waits(view, id) else "Talk", "StaffTalk_%s" % id))
 			match id:
 				"margery_thole":
 					out.append(_option("order_book", "Her order book", "OrderBook"))
@@ -283,3 +286,16 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and not _column.get_global_rect().has_point(click.global_position):
 		close()
+
+
+## True if this member of staff has a scene of their story waiting (R8).
+static func _scene_waits(view: Dictionary, staff_id: String) -> bool:
+	for row: Variant in (view.get("rooms", {}) as Dictionary).values():
+		var keeper: Dictionary = (row as Dictionary).get("staff", {})
+		if str(keeper.get("id", "")) == staff_id:
+			return bool(keeper.get("scene", false))
+		for helper: Dictionary in (row as Dictionary).get("helpers", []):
+			if str(helper["id"]) == staff_id:
+				return bool(helper.get("scene", false))
+	return false
+

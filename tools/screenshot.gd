@@ -26,7 +26,9 @@ extends SceneTree
 ##        the chit with a drill, and the Wrong Map in the yard with a twist;
 ##        and the Magic Room: the chit with a reading, the Circle part way and
 ##        read, a thing laid in the circle with its appraisal order, Hester's
-##        chalk ledger, and the hallway with a glow under the door.
+##        chalk ledger, and the hallway with a glow under the door; and the
+##        staff: Sister Thole's hand, played on walking into the Infirmary,
+##        her answer, and a retired adventurer taken on as her orderly.
 
 const MainScene := preload("res://ui/main.tscn")
 const StoreView := preload("res://ui/views/store_view.gd")
@@ -336,6 +338,7 @@ func _new_screens(main: Main, out_dir: String) -> void:
 	await _training_screens(main, out_dir)
 	await _drill_screens(main, out_dir)
 	await _magic_screens(main, out_dir)
+	await _staff_screens(main, out_dir)
 	await _test_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
@@ -642,6 +645,46 @@ func _magic_screens(main: Main, out_dir: String) -> void:
 	await _quiet(main)
 	_save(out_dir.path_join("ward_ledger.png"))
 	main.ward_ledger.close()
+	await main.view_manager.go("desk", "cut")
+	await _settle()
+
+
+## The staff (R8): Sister Thole's hand, played as a scene on walking into
+## the Infirmary, with its choices on the notepad; her answer; and someone
+## retired taken on as her orderly, at their post beside her.
+func _staff_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	var thole: Staff = sim.staff["margery_thole"]
+	thole.scene = {}
+	for beat_id: String in ["day_one", "low_spirits", "book_of_beds"]:
+		if not thole.fired_beats.has(beat_id):
+			thole.fired_beats.append(beat_id)
+	thole.fired_beats.erase("her_hand")
+	sim.room_looks["infirmary"] = maxi(3, int(sim.room_looks.get("infirmary", 0)))
+	StaffStory.check(sim)
+	main.refresh()
+	await main.view_manager.go("desk", "cut")
+	await main.enter_room("infirmary")
+	await _quiet(main)
+	_save(out_dir.path_join("staff_scene.png"))
+	main._on_choose(Simulation.staff_key("margery_thole"), "scene_1")
+	await _quiet(main)
+	_save(out_dir.path_join("staff_answer.png"))
+	main._on_choose(Simulation.staff_key("margery_thole"), "goodbye")
+	var retiree: Adventurer = null
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.on_roster and adventurer.alive and adventurer.is_in_town():
+			retiree = adventurer
+	if retiree == null:
+		return
+	retiree.retired = true
+	retiree.on_roster = false
+	sim.take_on_successor(retiree.id, "orderly")
+	main.refresh()
+	await main.view_manager.go("desk", "cut")
+	await main.enter_room("infirmary")
+	await _quiet(main)
+	_save(out_dir.path_join("successor.png"))
 	await main.view_manager.go("desk", "cut")
 	await _settle()
 

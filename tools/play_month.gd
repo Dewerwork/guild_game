@@ -101,6 +101,33 @@ static func event_lines(sim: Simulation) -> Array[String]:
 	return lines
 
 
+## The staff's stories (R8): each member's beats in the order they came,
+## the scene still waiting, the bias rules their story switched off, and the
+## retired taken on as staff.
+static func staff_lines(sim: Simulation) -> Array[String]:
+	var lines: Array[String] = []
+	for id: String in ["margery_thole", "jory_brask", "hugh_tallis", "hester_lune", "thava_sorn"]:
+		var member: Staff = sim.staff.get(id)
+		if member == null:
+			continue
+		var titles := PackedStringArray()
+		for fired: String in member.fired_beats:
+			titles.append(str(StaffStory.beat_of(member.def, fired.get_slice("|", 0)).get("title", fired)))
+		var off := PackedStringArray(member.bias_off)
+		for rule: Variant in member.bias_off_for:
+			off.append("%s for %s" % [rule, ", ".join(PackedStringArray(member.bias_off_for[rule]))])
+		lines.append("%s: %s%s%s%s." % [member.short_name, ", ".join(titles) if not titles.is_empty() else "no beats",
+			"; waiting: %s" % member.scene.get("title", "") if not member.scene.is_empty() else "",
+			"; bias off: %s" % ", ".join(off) if not off.is_empty() else "", "; gone" if member.gone else ""])
+	for row: Dictionary in sim.successors:
+		lines.append("Successor: %s, %s." % [sim.staff[str(row["id"])].name, str(row["kind"]).replace("_", " ")])
+	var linna := sim.find_adventurer("linna_kesh")
+	if linna != null:
+		lines.append("Linna Kesh ended at %s (Hester's patronage waits for C); Jory's bouts called right: %d." % [
+			sim.data.rank_letter(linna.true_rank), sim.staff["jory_brask"].count("bouts_called_right")])
+	return lines
+
+
 ## The Magic Room (R7): readings by kind and those refused, things
 ## appraised and found cursed, curses lent out, accidents in readings and
 ## training and the deaths among them, magic training weeks, and the week
@@ -239,6 +266,7 @@ static func exam_lines(sim: Simulation) -> Array[String]:
 		" (%s)" % ", ".join(PackedStringArray(sim.charters.map(func(charter: Dictionary) -> String: return str(charter["name"]))))
 			if not sim.charters.is_empty() else ""])
 	lines.append_array(magic_lines(sim))
+	lines.append_array(staff_lines(sim))
 	for start: Variant in sim.visits:
 		var visit: Dictionary = sim.visits[start]
 		var seats := 0

@@ -2,8 +2,11 @@ class_name Staff
 extends RefCounted
 ## One member of the guild's staff, such as Sister Thole, and how they stand
 ## today. Their record lives in data/staff/<id>.json; what changes here is
-## their spirits, their trust in the clerk, and which of their bias rules
-## their story has switched off.
+## their spirits, their trust in the clerk, which of their bias rules their
+## story has switched off (for everyone, or for some people only), skills it
+## has raised, the beats of their story that have happened, and the scene
+## waiting for the clerk in their room (R8). A successor taken on from the
+## retired has a record built from their adventurer data (RM-8).
 
 ## The voice lines every staff record has.
 const VOICE_KEYS: Array[String] = ["greeting", "report", "push", "stop", "overruled", "death", "goodbye", "signature"]
@@ -30,6 +33,23 @@ var bias_off: Array[String] = []
 var def: Dictionary = {}
 ## Counters their story reads, such as "mind_eased_in_bed".
 var counts: Dictionary = {}
+## Their story's beats that have happened, by id, and the day each did.
+var fired_beats: Array[String] = []
+var beat_days: Dictionary = {}
+## Bias rules their story has switched off for some people only:
+## rule -> [adventurer ids].
+var bias_off_for: Dictionary = {}
+## Skills their story has raised: key -> 0 to 3.
+var skill_overrides: Dictionary = {}
+## The scene waiting for the clerk in their room: {"beat", "lines", "choices",
+## "fill"}, or {} for none (R8).
+var scene: Dictionary = {}
+## The choice the clerk picked in the waiting scene, or -1.
+var scene_pick: int = -1
+## True once they have left the guild's staff (staff_leave).
+var gone: bool = false
+## What their story remembers in words: "dead_name", "died_on_visit".
+var notes: Dictionary = {}
 
 
 static func from_def(record: Dictionary) -> Staff:
@@ -47,9 +67,26 @@ static func from_def(record: Dictionary) -> Staff:
 	return staff
 
 
-## Their skill, 0 to 3, at assessing or treating something, such as "wounds".
+## Their skill, 0 to 3, at assessing or treating something, such as "wounds":
+## their record's, or what their story has raised it to.
 func skill(key: String) -> int:
+	if skill_overrides.has(key):
+		return int(skill_overrides[key])
 	return int((def.get("proctor_skills", {}) as Dictionary).get(key, 0))
+
+
+## Their skills, with their story's overrides.
+func skills() -> Dictionary:
+	var out: Dictionary = (def.get("proctor_skills", {}) as Dictionary).duplicate()
+	out.merge(skill_overrides, true)
+	return out
+
+
+## Their regard, -5 to +10, for one of the cast or the staff, or 0.
+func regard_for(id: String) -> int:
+	if (def.get("regard", {}) as Dictionary).has(id):
+		return int(def["regard"][id])
+	return int((def.get("staff_regard", {}) as Dictionary).get(id, 0))
 
 
 ## The first of their lines for this key, with {blanks} filled from fill.
@@ -87,6 +124,13 @@ func snapshot() -> Dictionary:
 		"flags": flags.duplicate(),
 		"bias_off": bias_off.duplicate(),
 		"counts": counts.duplicate(),
+		"fired_beats": fired_beats.duplicate(),
+		"beat_days": beat_days.duplicate(),
+		"bias_off_for": bias_off_for.duplicate(true),
+		"skill_overrides": skill_overrides.duplicate(),
+		"scene": scene.duplicate(true),
+		"gone": gone,
+		"notes": notes.duplicate(),
 	}
 
 
@@ -122,6 +166,14 @@ static func validate(data: GameData) -> Array[String]:
 				for key: Variant in (moves[event] as Dictionary):
 					if not ["loyalty", "morale", "trust", "liking"].has(str(key)):
 						problems.append("Staff %s's %s moves unknown %s." % [label, event, key])
+	for record: Dictionary in data.staff_defs:
+		var label := str(record.get("id", "?"))
+		problems.append_array(StaffStory.validate(data, record))
+		var moves: Dictionary = record.get("moves", {})
+		for row: Variant in record.get("what_moves", []):
+			var move := str((row as Dictionary).get("move", ""))
+			if move.is_empty() or (not moves.has(move) and not moves.has(move + "_low")):
+				problems.append("Staff %s's sheet row \"%s\" has no move." % [label, (row as Dictionary).get("event", "?")])
 	if data.staff_def("margery_thole").is_empty():
 		problems.append("data/staff has no record for margery_thole, who runs the infirmary.")
 	return problems
