@@ -25,8 +25,8 @@ const PLAIN_LINES := {
 const CAMPAIGN_OVER := "The campaign is over."
 const ASK_FIRST := "Ask them first."
 const BOOKED := "The room is booked for today."
-## Fixture effects that work in this phase; the rest wait for theirs (R3).
-const FIXTURE_KINDS_NOW: Array[String] = ["beds"]
+## The phases whose fixtures work now; the rest wait for theirs (R3, R4).
+const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4"]
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
@@ -38,6 +38,7 @@ const ACTIONS: Array[String] = [
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
+	"tell_reading",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -739,6 +740,8 @@ func debrief(party_id: int) -> Dictionary:
 	var completed := bool(party.tier["completed"])
 	var late := completed and quest.has_deadline() and party.return_day > quest.deadline_day()
 	var outcome := {"result": "", "payment": 0, "guild_fee": 0, "commission": 0, "share": 0, "injuries": [], "deaths": []}
+	if not completed or party.quest_settled:
+		_note_warnings_ignored(party, quest)
 
 	if party.quest_settled:
 		outcome["result"] = "written_off"
@@ -1965,6 +1968,10 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 	out["certified"] = data.rank_letter(adventurer.certified_rank) if adventurer.is_examined() else ""
 	out["petitioned"] = petitions.has(adventurer.id)
 	out["seen"] = _seen_of(adventurer.id)
+	out["readings"] = _readings_view(adventurer)
+	out["warnings"] = adventurer.warnings.duplicate(true)
+	out["cannot_read"] = _cannot_read_known(adventurer)
+	out["untold_report"] = adventurer.untold_run != 0
 	return out
 
 
@@ -2804,6 +2811,7 @@ func _run_morning() -> void:
 		if adventurer.busy_until > 0 and adventurer.busy_until <= calendar.day:
 			adventurer.busy_until = 0
 	_examiner_morning()
+	_deliver_test_reports()
 	_arrive_parties()
 	_heal_injuries()
 	_run_out_promises()
@@ -4451,8 +4459,15 @@ func room_of(adventurer: Adventurer) -> String:
 func _exam_room_of(adventurer_id: String) -> String:
 	for run: TestRun in runs:
 		if run.venue == "guild" and run.is_open() and run.candidates.has(adventurer_id) and not applicants.has(adventurer_id):
-			return str(data.exam_def(run.def_id).get("room", ""))
+			return _run_room(run)
 	return ""
+
+
+## The room a run is held in: an exam's, or a test format's.
+func _run_room(run: TestRun) -> String:
+	if run.kind == "test":
+		return str(data.test_format(run.format_id).get("room", ""))
+	return str(data.exam_def(run.def_id).get("room", ""))
 
 
 ## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Hester
@@ -4479,9 +4494,18 @@ func _examiner_here() -> bool:
 func _open_runs_in(room: String) -> Array[int]:
 	var out: Array[int] = []
 	for run: TestRun in runs:
-		if run.venue == "guild" and run.is_open() and str(data.exam_def(run.def_id).get("room", "")) == room:
+		if run.venue == "guild" and run.is_open() and _run_room(run) == room:
 			out.append(run.id)
 	return out
+
+
+## A word for what someone is doing in a room: sitting a test they are
+## booked for, or what the room's own day gives them.
+func _doing(adventurer: Adventurer, room: String) -> String:
+	var run := find_run(_open_run_for(adventurer.id))
+	if run != null and run.kind == "test":
+		return "sitting %s" % data.test_format(run.format_id)["name"]
+	return Rooms.doing(adventurer, room, rng_seed, calendar.day)
 
 
 ## Every room as anyone walking in would see it (R3): who is there and a
@@ -4501,7 +4525,7 @@ func rooms_view() -> Dictionary:
 			continue
 		(out[room]["people"] as Array).append({"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
 			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer),
-			"doing": Rooms.doing(adventurer, room, rng_seed, calendar.day),
+			"doing": _doing(adventurer, room),
 			"seen": str(observations.get("%d|%s|%s" % [calendar.day, room, adventurer.id], ""))})
 	for room: String in out:
 		out[room]["door"] = _door_words(room, out[room])
@@ -4510,9 +4534,11 @@ func rooms_view() -> Dictionary:
 
 ## What a door shows anyone passing (HAL-7).
 func _door_words(room: String, seen: Dictionary) -> Dictionary:
-	# Any exam under way shows on its door, the yard's D exam included.
+	# Any exam under way shows on its door, the yard's D exam included; a
+	# test, if that is all.
 	if not (seen["runs"] as Array).is_empty():
-		return {"text": "Exam in progress", "sign": "exam"}
+		var exam := (seen["runs"] as Array).any(func(run_id: int) -> bool: return find_run(run_id).kind != "test")
+		return {"text": "Exam in progress" if exam else "Test in progress", "sign": "exam"}
 	match room:
 		"testing":
 			if _examiner_here():
@@ -4549,7 +4575,7 @@ func look_in(room: String) -> Dictionary:
 		if not observations.has(key):
 			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning)
 			knowledge.add_watched(calendar.day, where, str(observations[key]), [adventurer.id])
-		seen.append({"id": adventurer.id, "name": adventurer.name, "doing": Rooms.doing(adventurer, where, rng_seed, calendar.day),
+		seen.append({"id": adventurer.id, "name": adventurer.name, "doing": _doing(adventurer, where),
 			"words": str(observations[key])})
 	return _done({"room": where, "seen": seen})
 
@@ -4565,9 +4591,9 @@ func _seen_of(adventurer_id: String) -> Array[Dictionary]:
 	return out
 
 
-## Sends someone to a room (WAT-2, WAT-3, WAT-5). Stamped. In R3 the only
-## purpose is "day": spend today in the yard or the Magic Room (R3-6); arg is
-## for later purposes. They may refuse, by trust, discipline and their regard
+## Sends someone to a room (WAT-2, WAT-3, WAT-5). Stamped. Purpose "day":
+## spend today in the yard or the Magic Room (R3-6). Purpose "test": sit the
+## attribute test format arg, in its room (R4-1; see _send_to_test). They may refuse, by trust, discipline and their regard
 ## for the room's staff; a refusal costs the slot and nothing else, and is
 ## filed with their reason in their own voice. Someone sent is busy for the
 ## day, as a booked candidate is.
@@ -4576,6 +4602,8 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	var where := Rooms.canonical(room)
+	if purpose == "test":
+		return _send_to_test(adventurer_id, where, arg)
 	if purpose != "day":
 		return _refuse("Nobody can be sent for that yet.")
 	if not ["yard", "magic"].has(where):
@@ -4692,7 +4720,7 @@ func fixtures_view() -> Array[Dictionary]:
 		var effect: Dictionary = fixture["effect"]
 		out.append({"id": fixture_id, "name": str(fixture["name"]), "room": str(fixture["room"]), "cost": int(fixture["cost"]),
 			"does": str(fixture["does"]), "bought": fixtures_bought.has(fixture_id),
-			"works": FIXTURE_KINDS_NOW.has(str(effect.get("kind", ""))) or effect.has("bookings"),
+			"works": FIXTURE_PHASES_NOW.has(str(fixture.get("phase", ""))) or effect.has("bookings"),
 			"phase": str(fixture.get("phase", ""))})
 	return out
 
@@ -5310,7 +5338,7 @@ func _react(adventurer: Adventurer, event: String, options: Dictionary = {}) -> 
 		"welcome_reason_at": tuning.get_int("bond.welcome_reason_at"),
 		"welcome_reason_morale": tuning.get_int("bond.welcome_reason_morale"),
 	}
-	if event == "sent_to_infirmary_unasked":
+	if event == "sent_to_infirmary_unasked" or event == "tested_often":
 		all["unasked_factor"] = _unasked_factor(adventurer)
 	all.merge(options, true)
 	Reactions.fire(adventurer, event, data.default_reactions, all)
@@ -6796,6 +6824,8 @@ func test_move(run_id: int, move: String, arg: String = "") -> Dictionary:
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	var run := find_run(run_id)
+	if run != null and run.kind == "test" and run.is_open():
+		return _test_move(run, move, arg)
 	if run == null or run.venue != "guild" or not run.is_open():
 		return _refuse("That exam is not running.")
 	var def := data.exam_def(run.def_id)
@@ -7224,14 +7254,14 @@ func _exam_to_infirmary(adventurer: Adventurer) -> void:
 	if beds.size() >= _bed_count() or adventurer.in_bed:
 		return
 	for cond: Dictionary in adventurer.conditions:
-		if str(cond["source"]).begins_with("exam:") and Conditions.heals(cond) \
+		if (str(cond["source"]).begins_with("exam:") or str(cond["source"]).begins_with("test:")) and Conditions.heals(cond) \
 				and (data.condition_def(str(cond["id"])).get("treatments", {}) as Dictionary).has("rest") \
 				and not (cond["treated"] as Array).has("rest"):
 			(cond["treated"] as Array).append("rest")
 			cond["bonus_left"] = int(cond["bonus_left"]) + int(data.condition_def(str(cond["id"]))["treatments"]["rest"].get("days_saved", 0))
 	if adventurer.conditions.any(func(cond: Dictionary) -> bool: return not (cond["treated"] as Array).is_empty()):
 		_admit(adventurer, _payer_for(adventurer, adventurer.conditions[0]))
-	_log("%s was taken to the infirmary after the exam." % adventurer.name)
+	_log("%s was taken to the infirmary." % adventurer.name)
 
 
 ## The report on an exam, in the signer's words (data/reports/exam.json).
@@ -7294,8 +7324,12 @@ func _report_text(words: Dictionary, key: String, fill: Dictionary, member: Staf
 
 ## Any exam still open at the end of the day is played out by whoever runs
 ## it (D10); one the clerk was running, by Hugh Tallis, who signs it (D30).
+## A test is played out by its proctor (R4).
 func _play_out_runs() -> void:
 	for run: TestRun in runs:
+		if run.kind == "test" and run.is_open():
+			_play_out_test(run)
+			continue
 		if run.venue != "guild" or not run.is_open():
 			continue
 		if run.proctor == "clerk":
@@ -7312,6 +7346,8 @@ func _play_out_runs() -> void:
 ## they went (won or lost, and any harm, never the numbers), what may be done
 ## now, and the result once there is one.
 func run_view(run: TestRun) -> Dictionary:
+	if run.kind == "test":
+		return _test_view(run)
 	var def := data.exam_def(run.def_id)
 	var adventurer := find_adventurer(run.candidate())
 	var parts := _exam_parts(run)
@@ -7760,3 +7796,763 @@ func examiner_view() -> Dictionary:
 		"away": away,
 		"results": results,
 	}
+
+
+# --- Attribute tests (R4) ------------------------------------------------------
+
+
+## Ways of telling someone what their last test report said (SOC-2).
+const TELLINGS: Array[String] = ["straight", "soften", "keep"]
+
+
+## Sends someone to sit an attribute test (R4-1): the format's room, booked
+## for the day, the desk paying the format's cost. They may refuse, as for
+## any room. Called by send_to_room with purpose "test".
+func _send_to_test(adventurer_id: String, where: String, format_id: String) -> Dictionary:
+	if not bool(tuning.value("tests.enabled")):
+		return _refuse("Nobody can be sent for that yet.")
+	var def := data.test_format(format_id)
+	if def.is_empty():
+		return _refuse("There is no such test.")
+	if str(def["room"]) != where:
+		return _refuse("%s is held in %s." % [def["name"], _test_room_words(def)])
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not adventurer.is_offered():
+		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
+	if _open_run_for(adventurer.id) != 0:
+		return _refuse("%s is sitting something already today." % adventurer.name)
+	var unsuited := AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer))
+	if not unsuited.is_empty():
+		return _refuse(unsuited)
+	var cost := int(def["cost"])
+	if not money.can_afford(cost):
+		return _refuse("The desk budget cannot cover %s." % def["name"])
+	var booking := _test_booking_room(def)
+	if bookings_left(booking) <= 0:
+		return _refuse(BOOKED)
+	if not _stamp("send_to_room"):
+		return _refuse(NO_SLOTS)
+	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning)
+	if not answer["follows"]:
+		var reason := _refusal_reason(adventurer, booking)
+		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
+			{"room": where, "purpose": "test", "reason": reason, "words": _test_room_words(def), "title": str(def["name"])})
+		var refused := _refused_room(adventurer, "sit %s" % def["name"])
+		refused["reason"] = reason
+		return refused
+	money.spend(cost)
+	_current_week().spending += cost
+	var run := _book_test(adventurer, def)
+	var window := tuning.get_int("tests.often_days")
+	var recent := adventurer.test_days.filter(func(day: int) -> bool: return calendar.day - day < window).size()
+	if recent == tuning.get_int("tests.often_count"):
+		_react(adventurer, "tested_often")
+	_log("Sent %s to %s for %s, run by %s." % [adventurer.name, _test_room_words(def), def["name"], _signer_name(run.proctor)])
+	return _done({"room": where, "run": run_view(run)})
+
+
+## Sets up a run of a test format for them today, and makes them busy until
+## the morning after it.
+func _book_test(adventurer: Adventurer, def: Dictionary) -> TestRun:
+	var run := TestRun.new()
+	run.id = _next_run_id
+	_next_run_id += 1
+	run.kind = "test"
+	run.def_id = str(def["id"])
+	run.format_id = run.def_id
+	run.formats_used.append(run.def_id)
+	run.attribute = str(def["attribute"])
+	run.venue = "market" if str(def["room"]) == "market" else "guild"
+	run.day_booked = calendar.day
+	run.candidates.append(adventurer.id)
+	run.proctor = str(def["proctor"])
+	run.signer = run.proctor
+	run.clerk_may_play = run.venue == "guild"
+	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
+	runs.append(run)
+	_take_booking(_test_booking_room(def))
+	adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + 1)
+	adventurer.room_today = str(def["room"])
+	adventurer.test_days.append(calendar.day)
+	return run
+
+
+## The room whose booking a format takes: the Market Errand takes Hugh's,
+## the Testing Room's.
+func _test_booking_room(def: Dictionary) -> String:
+	return "testing" if str(def["room"]) == "market" else str(def["room"])
+
+
+func _test_room_words(def: Dictionary) -> String:
+	return "the market" if str(def["room"]) == "market" else str(Rooms.NAMES.get(str(def["room"]), def["room"]))
+
+
+## True if the file knows they cannot read (ATT-3).
+func _cannot_read_known(adventurer: Adventurer) -> bool:
+	return adventurer.reads_known and not AttributeTests.reads(adventurer)
+
+
+func _test_ladder(def: Dictionary) -> Array:
+	return def.get("steps", tuning.value("tests.steps"))
+
+
+## The proctor's skill for a format, 0 to 3: their record's skill for the
+## format, else for its attribute, raised by any fixture bought for it (RM-7).
+func _test_skill(staff_id: String, def: Dictionary) -> int:
+	var member := _staff(staff_id)
+	if member == null:
+		return 0
+	var skills: Dictionary = member.def.get("proctor_skills", {})
+	var skill := int(skills.get(str(def["id"]), skills.get(str(def["attribute"]), 0)))
+	for fixture_id: String in fixtures_bought:
+		var effect: Dictionary = (data.fixtures.get(fixture_id, {}) as Dictionary).get("effect", {})
+		if str(effect.get("kind", "")) == "proctor_skill" and str(effect.get("staff", "")) == staff_id \
+				and (effect.get("formats", []) as Array).has(str(def["id"])):
+			skill = maxi(skill, int(effect.get("skill", 0)))
+	return clampi(skill, 0, 3)
+
+
+## A move in an attribute test (PLY-1 to PLY-6, R4). Free.
+##   "push":        the next step up the ladder.
+##   "hold":        the last step again, to narrow the reading.
+##   "change_tack": arg is another format for the same attribute in the
+##                  same room. The reading widens by a band.
+##   "ask":         arg is a question's id, in a format with questions (R4-2).
+##   "call":        stop now. The reading so far is written up.
+func _test_move(run: TestRun, move: String, arg: String) -> Dictionary:
+	var def := data.test_format(run.format_id)
+	if run.venue != "guild":
+		return _refuse("%s plays %s out in the market. The report will come to the desk." % [
+			_signer_name(run.proctor), def["name"]])
+	match move:
+		"call":
+			_end_test(run, "clerk")
+		"push":
+			if run.step >= _test_ladder(def).size():
+				return _refuse("That is the top of the ladder. Hold, or stop here.")
+			_test_attempt(run, run.step, false)
+		"hold":
+			if run.step <= 0:
+				return _refuse("Nothing has been tried yet. Push for the first step.")
+			_test_attempt(run, run.step - 1, true)
+		"change_tack":
+			var problem := _tack_problem(run, arg)
+			if not problem.is_empty():
+				return _refuse(problem)
+			_change_tack(run, arg)
+		"ask":
+			var problem := _ask_problem(run, def, arg)
+			if not problem.is_empty():
+				return _refuse(problem)
+			_test_ask(run, def, arg)
+		_:
+			return _refuse("That is not a move in this test.")
+	var out := {"run": run_view(run)}
+	if not run.is_open():
+		out["report"] = run.report.duplicate(true)
+	return _done(out)
+
+
+## One step of a test (ATT-1, ATT-4): the score the format sees (the
+## attribute, its fit, nerves, and noise by the proctor's skill) against the
+## step's threshold. A step past the true score risks harm: a condition on a
+## body test, distress on a mind test, which ends it. Then the candidate has
+## their say, and the proctor may call it by their rules.
+func _test_attempt(run: TestRun, index: int, hold: bool) -> void:
+	run.state = "running"
+	var adventurer := find_adventurer(run.candidate())
+	var def := data.test_format(run.format_id)
+	if (def.get("needs", []) as Array).has("reads") and not AttributeTests.reads(adventurer):
+		_cannot_read(run, adventurer)
+		return
+	if run.asked_to_stop:
+		run.log.append({"speaker": adventurer.name, "line": "No more. I've nothing left."})
+		return
+	var threshold := int(_test_ladder(def)[index])
+	var noise_row: Array = tuning.value("tests.noise_by_skill")
+	var spread := int(noise_row[clampi(_test_skill(run.proctor, def), 0, noise_row.size() - 1)])
+	var noise := run.rng.randi_range(-spread, spread) if spread > 0 else 0
+	var true_score := adventurer.attribute(run.attribute, tuning)
+	var score := true_score + int(AttributeTests.score_mods(adventurer, def, tuning)["total"]) + noise
+	var won := score >= threshold
+	var entry := {"part": str(def["name"]), "round": index + 1, "won": won, "harm": "", "note": "", "extra": hold,
+		"label": "Step %d%s: %s or better" % [index + 1, " again" if hold else "",
+			AttributeTests.band_name(AttributeTests.band_index(threshold))],
+		"threshold": threshold, "format": run.format_id, "hold": hold, "score": score, "noise": noise}
+	if not hold:
+		run.step = index + 1
+	var body := str(def["kind"]) == "body"
+	var harm_list: Array = def.get("harm", [])
+	var hurt := false
+	var distress := false
+	if threshold > true_score and (not body or not harm_list.is_empty()):
+		var risk := ((threshold - true_score + 1) / 2) * tuning.get_int("tests.risk_per_step_over")
+		var roll := run.rng.randi_range(1, 100)
+		entry["risk"] = risk
+		entry["harm_roll"] = roll
+		if roll <= risk:
+			hurt = body
+			distress = not body
+	run.log.append(entry)
+	if hurt:
+		_test_harm(run, adventurer, harm_list, entry)
+	if distress:
+		entry["note"] = "Distressed rather than challenged."
+		run.asked_to_stop = true
+		run.log.append({"speaker": adventurer.name, "line": "Stop. Please. I can't think."})
+		_end_test(run, run.proctor, "distress")
+		return
+	var failed := run.log.filter(func(row: Dictionary) -> bool: return row.has("threshold") and not bool(row["won"])).size()
+	if not won and not run.asked_to_stop and adventurer.temperament("courage", tuning) < 40 and failed >= 2:
+		run.asked_to_stop = true
+		run.log.append({"speaker": adventurer.name, "line": "Can we stop? Please. I'd like to stop."})
+	var proctor := _staff(run.proctor)
+	if proctor != null and Bias.calls(proctor, adventurer, 0, run.worst_harm, not won, run.asked_to_stop, data):
+		_end_test(run, proctor.id)
+
+
+## Harm from a step pushed too far on a body test (ATT-4): a condition from
+## the format's list, which everyone saw. Tests hurt; they never kill.
+func _test_harm(run: TestRun, adventurer: Adventurer, harm_list: Array, entry: Dictionary) -> void:
+	run.worst_harm = maxi(run.worst_harm, 1)
+	var cond_def := data.condition_def(str(harm_list[run.rng.randi_range(0, harm_list.size() - 1)]))
+	var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, run.rng), calendar.day, "test:%d" % run.id)
+	_reveal(cond)
+	run.harm_uids.append(int(cond["uid"]))
+	entry["harm"] = Conditions.label(cond).to_lower()
+
+
+## The Paper for someone who cannot read ends at once (ATT-3), and the file
+## knows it from now on.
+func _cannot_read(run: TestRun, adventurer: Adventurer) -> void:
+	adventurer.reads_known = true
+	run.log.append({"speaker": adventurer.name, "line": "I... is there another way to do this?"})
+	_end_test(run, run.proctor, "cannot_read")
+
+
+## Why the test cannot change to this format, or "".
+func _tack_problem(run: TestRun, format_id: String) -> String:
+	var def := data.test_format(format_id)
+	if def.is_empty():
+		return "There is no such test."
+	if format_id == run.format_id:
+		return "That is the test already under way."
+	if str(def["attribute"]) != run.attribute:
+		return "%s tests %s, not %s." % [def["name"], def["attribute"], run.attribute]
+	if str(def["room"]) != str(data.test_format(run.format_id)["room"]):
+		return "%s is not held here." % def["name"]
+	return AttributeTests.unsuited_reason(find_adventurer(run.candidate()), def,
+		_cannot_read_known(find_adventurer(run.candidate())))
+
+
+## Another format for the same attribute, carrying on from the same step;
+## the reading widens by a band (R4).
+func _change_tack(run: TestRun, format_id: String) -> void:
+	run.state = "running"
+	run.format_id = format_id
+	run.tacks += 1
+	if not run.formats_used.has(format_id):
+		run.formats_used.append(format_id)
+	run.log.append({"speaker": "You", "line": "Try %s instead." % data.test_format(format_id)["name"]})
+
+
+func _question(def: Dictionary, question_id: String) -> Dictionary:
+	for question: Dictionary in def.get("questions", []):
+		if str(question["id"]) == question_id:
+			return question
+	return {}
+
+
+func _ask_problem(run: TestRun, def: Dictionary, question_id: String) -> String:
+	if (def.get("questions", []) as Array).is_empty():
+		return "There is nothing to ask in %s." % def["name"]
+	if _question(def, question_id).is_empty():
+		return "That is not one of the questions."
+	if run.asked.has(question_id):
+		return "That has been asked."
+	return ""
+
+
+## Puts one of the format's fixed questions (PLY-3, R4-2): the answer shows
+## the field skill it probes. Someone dishonest who knows little bluffs, and
+## claims the rank they claimed at sign-up.
+func _test_ask(run: TestRun, def: Dictionary, question_id: String) -> void:
+	run.state = "running"
+	var adventurer := find_adventurer(run.candidate())
+	var question := _question(def, question_id)
+	run.asked.append(question_id)
+	var rating := FieldSkills.rating(adventurer, str(question["skill"]))
+	var bluff := rating < 2 and adventurer.temperament("honesty", tuning) < tuning.get_int("tests.lie_honesty_under")
+	var answer := "Answered well."
+	var line := "That I know. I've done it more than once."
+	if bluff:
+		line = "Oh, plenty of times. At %s, mind." % data.rank_letter(adventurer.claimed_rank)
+	elif rating == 1:
+		answer = "Answered, after a fashion."
+		line = "I know a bit. Not as much as I'd like."
+	elif rating <= 0:
+		answer = "Had no answer."
+		line = "I couldn't tell you."
+	run.log.append({"speaker": "You", "line": str(question["text"])})
+	run.log.append({"speaker": adventurer.name, "line": line})
+	run.log.append({"asked": question_id, "question": str(question["text"]), "answer": answer, "bluff": bluff,
+		"claimed": data.rank_letter(adventurer.claimed_rank)})
+
+
+## What the proctor would do next, and says (PLY-4), by their rules:
+## {"move": "push" | "hold" | "call", "line": their words, or ""}. Jory lets
+## a brave fighter go one more after a fail (pushes_brave) and stops a
+## caster who only just made a step (glass); Hugh asks again when the
+## answer spans two bands (pushes_incomplete).
+func _test_advice(run: TestRun) -> Dictionary:
+	var member := _staff(run.proctor)
+	var adventurer := find_adventurer(run.candidate())
+	var def := data.test_format(run.format_id)
+	var ladder := _test_ladder(def)
+	var steps := run.log.filter(func(row: Dictionary) -> bool: return row.has("threshold"))
+	var say := func(key: String) -> String: return member.line(key) if member != null else ""
+	if steps.is_empty():
+		return {"move": "push", "line": ""}
+	if run.asked_to_stop:
+		return {"move": "call", "line": say.call("stop")}
+	var last: Dictionary = steps.back()
+	if Bias.has(member, "pushes_brave") and Bias.is_brave_fighter(adventurer, tuning) and run.step < ladder.size():
+		var two_down := steps.size() >= 2 and not bool(last["won"]) and not bool((steps[steps.size() - 2] as Dictionary)["won"])
+		if not two_down:
+			return {"move": "push", "line": say.call("push")}
+	if bool(last["won"]):
+		var scraped := int(last["score"]) - int(last["threshold"]) <= 1
+		if Bias.stops_glass_early(member, adventurer, str(def["kind"]), scraped) or run.step >= ladder.size():
+			return {"move": "call", "line": say.call("stop")}
+		return {"move": "push", "line": say.call("push")}
+	var bands := AttributeTests.bands_of(AttributeTests.bounds(steps))
+	var tries_here := steps.filter(func(row: Dictionary) -> bool: return int(row["threshold"]) == int(last["threshold"])).size()
+	if Bias.has(member, "pushes_incomplete") and int(bands["high_band"]) != int(bands["low_band"]) and tries_here < 2:
+		return {"move": "hold", "line": say.call("push")}
+	return {"move": "call", "line": say.call("stop")}
+
+
+## A test still open at the end of the day is played out by its proctor
+## (D10), by their own advice; the Market Errand always is (R4-4).
+func _play_out_test(run: TestRun) -> void:
+	var guard := 0
+	while run.is_open() and guard < 40:
+		guard += 1
+		var advice := _test_advice(run)
+		match str(advice["move"]):
+			"push":
+				if run.step >= _test_ladder(data.test_format(run.format_id)).size():
+					_end_test(run, run.proctor)
+				else:
+					_test_attempt(run, run.step, false)
+			"hold":
+				_test_attempt(run, maxi(0, run.step - 1), true)
+			_:
+				_end_test(run, run.proctor)
+
+
+## Ends a test and writes it up (RPT-1 to RPT-8). why is "" for a test
+## stopped by whoever stopped it, "distress" or "cannot_read".
+func _end_test(run: TestRun, by: String, why: String = "") -> void:
+	if not run.is_open():
+		return
+	var member := _staff(by)
+	if why.is_empty():
+		if member != null:
+			run.log.append({"speaker": member.short_name, "line": member.line("stop")})
+		elif by == "clerk":
+			run.log.append({"speaker": "You", "line": "That will do. Thank you."})
+	run.called_by = by
+	run.state = "done"
+	_score_test(run, why)
+	_apply_test(run)
+
+
+## The reading (RPT-2 to RPT-4), with every reason that pulled it (CON-1):
+## each format's fit and nerves, the proctor's rules, and any change of
+## tack; what the test caught (RPT-5); rawness (RPT-6); and any lie the
+## file can prove (file_lies). Writes run.result.
+func _score_test(run: TestRun, why: String) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var member := _staff(run.proctor)
+	var steps := run.log.filter(func(row: Dictionary) -> bool: return row.has("threshold"))
+	var tried := not steps.is_empty() and why != "cannot_read"
+	var reasons: Array[String] = []
+	var shift := 0
+	if tried:
+		for format_id: String in run.formats_used:
+			if not steps.any(func(row: Dictionary) -> bool: return str(row["format"]) == format_id):
+				continue
+			for reason: String in AttributeTests.score_mods(adventurer, data.test_format(format_id), tuning)["reasons"]:
+				if not reasons.has(reason):
+					reasons.append(reason)
+		var pulled := Bias.test_shift(member, adventurer, run.formats_used, run.attribute,
+			str(data.test_format(run.def_id)["kind"]), tuning)
+		shift = int(pulled["shift"])
+		reasons.append_array(pulled["reasons"])
+		if run.tacks > 0:
+			reasons.append("Changed tack part way. The reading is wider for it.")
+	var bands := AttributeTests.bands_of(AttributeTests.bounds(steps), shift, run.tacks)
+	var lies: Array[String] = []
+	for row: Dictionary in run.log:
+		if bool(row.get("bluff", false)) and Bias.has(member, "file_lies") and adventurer.rank_on_file > 0 \
+				and adventurer.claimed_rank > adventurer.rank_on_file:
+			lies.append("they had done it at %s" % row["claimed"])
+	run.result = {
+		"tried": tried,
+		"reading": AttributeTests.words(bands) if tried else "not read",
+		"low_band": int(bands["low_band"]) if tried else -1,
+		"high_band": int(bands["high_band"]) if tried else -1,
+		"floor": bool(bands["floor"]) and tried,
+		"reasons": reasons,
+		"found": _test_catches(run, adventurer) if why != "cannot_read" else [],
+		"raw": tried and AttributeTests.is_raw(adventurer, run.attribute, tuning),
+		"lies": lies,
+		"ended": why,
+		"called": false,
+		"died": false,
+	}
+
+
+## What the formats played caught (RPT-5), each on its chance by the
+## proctor's skill: hidden conditions (made known, and written as found in a
+## test, R4-3), dreads, a misfiled class, a brave face over low spirits, and
+## talents that show under pressure. Conditions, dreads and weaknesses go
+## on file as warnings (RPT-7).
+func _test_catches(run: TestRun, adventurer: Adventurer) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var defaults: Array = data.tests_meta.get("catch_by_skill", [0, 0, 0, 0])
+	var steps := run.log.filter(func(row: Dictionary) -> bool: return row.has("threshold"))
+	for format_id: String in run.formats_used:
+		if not steps.any(func(row: Dictionary) -> bool: return str(row["format"]) == format_id):
+			continue
+		var def := data.test_format(format_id)
+		var skill := _test_skill(run.proctor, def)
+		for entry: Dictionary in def.get("catches", []):
+			var targets := _catch_targets(adventurer, entry)
+			if targets.is_empty() or run.rng.randi_range(1, 100) > AttributeTests.catch_chance(entry, skill, defaults):
+				continue
+			for target: Dictionary in targets:
+				if found.any(func(seen: Dictionary) -> bool: return str(seen["words"]) == str(target["words"])):
+					continue
+				if target.has("uid"):
+					var cond := adventurer.find_condition(int(target["uid"]))
+					var hiding := _is_hiding(cond)
+					_reveal(cond)
+					_write_found(adventurer, cond, "test", run.proctor, true, hiding)
+				found.append(target)
+	return found
+
+
+## What a catch could find in someone, if it is there to find.
+func _catch_targets(adventurer: Adventurer, entry: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match str(entry["find"]):
+		"condition":
+			var kinds: Array = entry.get("kinds", [])
+			var places: Array = entry.get("places", [])
+			for cond: Dictionary in adventurer.conditions:
+				if bool(cond["known"]) or (not kinds.is_empty() and not kinds.has(str(cond["kind"]))) \
+						or (not places.is_empty() and not places.has(str(cond["place"]))):
+					continue
+				out.append({"find": "condition", "uid": int(cond["uid"]), "words": _condition_words(cond),
+					"warn": true, "tags": ["*"]})
+		"dread":
+			for tag: Variant in entry.get("dreads", []):
+				if adventurer.dreads.has(str(tag)):
+					out.append({"find": "dread", "words": str(entry.get("words", "a dread of %s" % data.tag_label(str(tag)).to_lower())),
+						"warn": true, "tags": [str(tag)]})
+		"class":
+			if adventurer.is_misfiled() and (entry.get("classes", []) as Array).has(adventurer.class_best):
+				out.append({"find": "class", "words": "more %s than %s, by the look of it" % [adventurer.class_best,
+					adventurer.adventurer_class], "warn": false, "tags": []})
+		"talent":
+			for talent_id: Variant in entry.get("talents", []):
+				if adventurer.talent_ids().has(str(talent_id)):
+					out.append({"find": "talent", "words": str((data.talents.get(str(talent_id), {}) as Dictionary).get(
+						"label", talent_id)).to_lower(), "warn": false, "tags": []})
+		"masks_morale":
+			if adventurer.masks_morale:
+				out.append({"find": "masks_morale", "words": str(entry.get("words", "a brave face over low spirits")),
+					"warn": false, "tags": []})
+	return out
+
+
+## What a finished test does: the reading on file (with a note for a
+## stale one, later), warnings, the event, harm to the Infirmary, and the
+## report, laid on the desk the next morning.
+func _apply_test(run: TestRun) -> void:
+	var adventurer := find_adventurer(run.candidate())
+	var def := data.test_format(run.def_id)
+	var result := run.result
+	var member := _staff(run.proctor)
+	var signs := _signer_name(run.proctor)
+	if bool(result["tried"]):
+		adventurer.readings.push_front({"attribute": run.attribute, "reading": str(result["reading"]),
+			"low_band": int(result["low_band"]), "high_band": int(result["high_band"]), "floor": bool(result["floor"]),
+			"day": calendar.day, "format": str(def["name"]), "proctor": signs, "reasons": (result["reasons"] as Array).duplicate(),
+			"rank_at": adventurer.true_rank, "run": run.id})
+	for target: Dictionary in result["found"]:
+		if bool(target["warn"]):
+			adventurer.warnings.append({"day": calendar.day, "run": run.id, "kind": str(target["find"]),
+				"words": str(target["words"]), "tags": (target["tags"] as Array).duplicate(), "by": signs})
+	if bool(result["tried"]) and not bool(result["floor"]) \
+			and int(result["high_band"]) <= tuning.get_int("tests.weakness_band_at_most"):
+		var weak_tags: Array = (data.tests_meta.get("weakness_tags", {}) as Dictionary).get(run.attribute, [])
+		adventurer.warnings.append({"day": calendar.day, "run": run.id, "kind": "weakness",
+			"words": "%s read %s" % [run.attribute.capitalize(), str(result["reading"]).to_lower()],
+			"tags": weak_tags.duplicate(), "by": signs})
+	_write_event("attribute_tested", 1, {adventurer.id: "tested", EventLog.CLERK: "ordered_test"},
+		{"attribute": run.attribute, "band": str(result["reading"]), "reasons": (result["reasons"] as Array).duplicate(),
+			"format": str(def["name"]), "title": str(def["name"]), "words": run.attribute})
+	if run.worst_harm > 0:
+		var labels: Array[String] = []
+		for uid: int in run.harm_uids:
+			var cond := adventurer.find_condition(uid)
+			if not cond.is_empty():
+				labels.append(Conditions.label(cond).to_lower())
+		_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "test", "condition": _join_names(labels),
+			"title": str(def["name"])})
+		if run.venue == "guild":
+			_exam_to_infirmary(adventurer)
+	run.report = _test_report(run, adventurer, member)
+	adventurer.reports.push_front(run.report)
+	adventurer.untold_run = run.id
+	run.report_day = calendar.day + 1
+	_log("%s sat %s: %s, %s." % [adventurer.name, def["name"], run.attribute.capitalize(), str(result["reading"]).to_lower()])
+
+
+## The report on a test, in the proctor's voice (data/reports/test.json):
+## the reading, every reason, what was caught, the answers, any lie the file
+## proves, and any harm; signed, not sealed.
+func _test_report(run: TestRun, adventurer: Adventurer, member: Staff) -> Dictionary:
+	var words := data.report_lines("test", run.signer)
+	var def := data.test_format(run.def_id)
+	var result := run.result
+	var fill := {"format": str(def["name"]), "name": adventurer.name, "attribute": run.attribute.capitalize(),
+		"reading": str(result["reading"])}
+	var lines: Array[String] = [_report_text(words, "opening", fill, member)]
+	match str(result["ended"]):
+		"cannot_read":
+			lines.append(_report_text(words, "cannot_read", fill, member))
+		"distress":
+			lines.append(_report_text(words, "distress", fill, member))
+	if bool(result["tried"]):
+		lines.append(_report_text(words, "reading", fill, member))
+	for reason: String in result["reasons"]:
+		lines.append(_report_text(words, "reason", fill.merged({"reason": reason}, true), member))
+	if Bias.is_charmer(member, adventurer) and run.attribute != "charisma":
+		lines.append(_report_text(words, "charm", fill, member))
+	for target: Dictionary in result["found"]:
+		lines.append(_report_text(words, "found", fill.merged({"found": str(target["words"])}, true), member))
+	if bool(result["raw"]):
+		lines.append(_report_text(words, "raw", fill, member))
+	for row: Dictionary in run.log:
+		if row.has("asked"):
+			lines.append(_report_text(words, "asked", fill.merged({"question": row["question"], "answer": row["answer"]}, true), member))
+	for said: String in result["lies"]:
+		lines.append(_report_text(words, "lie", fill.merged({"said": said}, true), member))
+	if run.worst_harm > 0:
+		var labels: Array[String] = []
+		for uid: int in run.harm_uids:
+			var cond := adventurer.find_condition(uid)
+			if not cond.is_empty():
+				labels.append(Conditions.label(cond).to_lower())
+		lines.append(_report_text(words, "hurt", fill.merged({"harm": _join_names(labels)}, true), member))
+	var low := bool(result["tried"]) and not bool(result["floor"]) and int(result["high_band"]) <= 2
+	lines.append(_report_text(words, "signature_low" if low and words.has("signature_low") else "signature", fill, member))
+	return {
+		"day": calendar.day,
+		"kind": "test",
+		"by": member.short_name if member != null else run.signer,
+		"title": str(words.get("title", "{format}: {name}")).format(fill),
+		"lines": lines.filter(func(text: String) -> bool: return not text.is_empty()),
+		"run": run.id,
+	}
+
+
+## Each morning, yesterday's test reports are laid on the desk, signed by
+## their proctor (R4.4).
+func _deliver_test_reports() -> void:
+	for run: TestRun in runs:
+		if run.kind != "test" or run.report_sent or run.report_day <= 0 or run.report_day > calendar.day:
+			continue
+		run.report_sent = true
+		var adventurer := find_adventurer(run.candidate())
+		notices.append({"type": "test_report", "name": adventurer.name, "adventurer_id": adventurer.id, "run_id": run.id,
+			"report": run.report.duplicate(true)})
+
+
+## A quest that failed, for anyone a test report had warned about on work
+## it bears on (RPT-7): the inquiry record names the report.
+func _note_warnings_ignored(party: Party, quest: Quest) -> void:
+	var tags: Array[String] = []
+	tags.append_array(quest.visible_tags)
+	tags.append_array(quest.hidden_hazards)
+	for member_id: String in party.member_ids:
+		var adventurer := find_adventurer(member_id)
+		for warning: Dictionary in adventurer.warnings:
+			if int(warning["day"]) > party.depart_day:
+				continue
+			var on: Array = warning["tags"]
+			if not on.has("*") and not on.any(func(tag: Variant) -> bool: return tags.has(str(tag))):
+				continue
+			var run := find_run(int(warning["run"]))
+			inquiry_record.append({
+				"day": calendar.day,
+				"kind": "warning_ignored",
+				"who": [member_id],
+				"detail": "Sent on \"%s\" after %s's report of day %d: %s." % [quest.title, warning["by"], warning["day"],
+					warning["words"]],
+				"refs": {"run": int(warning["run"]), "party": party.id, "quest": quest.id,
+					"report": str(run.report.get("title", "")) if run != null else ""},
+			})
+			break
+
+
+## Tells someone what their last test report said (SOC-2): "straight",
+## "soften", or "keep" it on file unsaid. Free. Offered on the notepad in
+## their next talk.
+func tell_reading(adventurer_id: String, how: String) -> Dictionary:
+	_record("tell_reading", [adventurer_id, how])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or adventurer.untold_run == 0:
+		return _refuse("There is no report to tell them about.")
+	if not TELLINGS.has(how):
+		return _refuse("Tell them straight, soften it, or keep it on file.")
+	var run := find_run(adventurer.untold_run)
+	adventurer.untold_run = 0
+	var fill := {"attribute": run.attribute.capitalize() if run != null else "", "reading": str(run.result.get("reading", "")).to_lower() if run != null else ""}
+	var said := ""
+	var reply := ""
+	match how:
+		"straight":
+			_react(adventurer, "rating_explained")
+			said = "The report has your %s at %s. Here is what it says, and why." % [fill["attribute"].to_lower(), fill["reading"]]
+			reply = "Fair enough. I'd rather know."
+		"soften":
+			_react(adventurer, "reading_softened")
+			said = "The report on your %s is fair. Nothing that work won't mend." % fill["attribute"].to_lower()
+			reply = "Thank you. I think."
+		"keep":
+			_react(adventurer, "reading_kept")
+	return _done({"said": said, "reply": reply})
+
+
+## What the screen may show of a test: the format, the candidate, the steps
+## as they went (passed or failed, and any harm; never the scores), what
+## may be done now with the proctor's advice, and the reading once over.
+func _test_view(run: TestRun) -> Dictionary:
+	var def := data.test_format(run.format_id)
+	var adventurer := find_adventurer(run.candidate())
+	var member := _staff(run.proctor)
+	var ladder := _test_ladder(def)
+	var log_rows: Array[Dictionary] = []
+	for entry: Dictionary in run.log:
+		var row := entry.duplicate()
+		for hidden: String in ["score", "noise", "risk", "harm_roll", "bluff", "threshold", "claimed"]:
+			row.erase(hidden)
+		log_rows.append(row)
+	var moves: Array[Dictionary] = []
+	var advice := ""
+	var advised := ""
+	var advice_line := ""
+	if run.is_open() and run.clerk_may_play:
+		if run.step < ladder.size():
+			moves.append({"id": "push", "label": "Begin" if run.step == 0 else "Push: the next step", "arg": ""})
+		if run.step > 0:
+			moves.append({"id": "hold", "label": "Hold: the same step again", "arg": ""})
+		for other_id: String in _tack_options(run):
+			moves.append({"id": "change_tack", "label": "Change tack: %s" % data.test_format(other_id)["name"], "arg": other_id})
+		for question: Dictionary in def.get("questions", []):
+			if not run.asked.has(str(question["id"])):
+				moves.append({"id": "ask", "label": "Ask: %s" % question["text"], "arg": str(question["id"])})
+		moves.append({"id": "call", "label": "Stop here", "arg": ""})
+		var next := _test_advice(run)
+		advised = str(next["move"])
+		if not str(next["line"]).is_empty() and member != null:
+			advice = "%s: %s" % [member.short_name, next["line"]]
+			advice_line = str(next["line"])
+	var position := ""
+	if run.venue != "guild" and run.is_open():
+		position = "Played out in the market"
+	elif run.state == "booked":
+		position = "Not begun"
+	elif run.is_open():
+		position = "Step %d of %d" % [mini(run.step, ladder.size()), ladder.size()]
+	var out := {
+		"id": run.id,
+		"kind": "test",
+		"exam": str(def["name"]),
+		"format": run.format_id,
+		"booked": str(data.test_format(run.def_id)["name"]),
+		"attribute": run.attribute.capitalize(),
+		"rank": "",
+		"text": str(def.get("text", "")),
+		"venue": run.venue,
+		"room": str(def["room"]),
+		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
+			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+		"proctor": member.name if member != null else run.proctor,
+		"clerk_may_play": run.clerk_may_play,
+		"state": run.state,
+		"position": position,
+		"log": log_rows,
+		"moves": moves,
+		"advice": advice,
+		"advised": advised,
+		"advice_line": advice_line,
+		"advice_by": member.name if member != null else "",
+		"asked_to_stop": run.asked_to_stop,
+		"return_day": 0,
+	}
+	if not run.is_open() and not run.result.is_empty():
+		out["result"] = {"reading": str(run.result["reading"]), "words": str(run.result["reading"]), "passed": false,
+			"called": false, "died": false, "band": "", "reasons": (run.result["reasons"] as Array).duplicate(),
+			"found": (run.result["found"] as Array).map(func(target: Dictionary) -> String: return str(target["words"]))}
+		out["report"] = run.report.duplicate(true)
+	return out
+
+
+## The formats the test could change to: the same attribute, the same room,
+## suiting them.
+func _tack_options(run: TestRun) -> Array[String]:
+	var out: Array[String] = []
+	for format_id: String in data.test_order:
+		if _tack_problem(run, format_id).is_empty():
+			out.append(format_id)
+	return out
+
+
+## Every test format that suits someone, for the Send to chit (R4.4):
+## {id, name, attribute, room, cost, time, proctor, text}.
+func tests_for(adventurer_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var adventurer := find_adventurer(adventurer_id)
+	if adventurer == null or not bool(tuning.value("tests.enabled")):
+		return out
+	for format_id: String in data.test_order:
+		var def := data.test_format(format_id)
+		if not AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer)).is_empty():
+			continue
+		out.append({"id": format_id, "name": str(def["name"]), "attribute": str(def["attribute"]).capitalize(),
+			"room": str(def["room"]), "room_words": _test_room_words(def), "cost": int(def["cost"]),
+			"time": str(AttributeTests.TIMES.get(str(def["time"]), def["time"])), "proctor": _signer_name(str(def["proctor"])),
+			"text": str(def["text"])})
+	return out
+
+
+## The readings on someone's file (R4), newest first, each with a note once
+## a rise in rank may have made it stale.
+func _readings_view(adventurer: Adventurer) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for reading: Dictionary in adventurer.readings:
+		var row := reading.duplicate(true)
+		row.erase("rank_at")
+		row.erase("run")
+		row["stale"] = adventurer.true_rank > int(reading["rank_at"])
+		row["note"] = "They have risen a rank since; this may be out of date." if row["stale"] else ""
+		out.append(row)
+	return out

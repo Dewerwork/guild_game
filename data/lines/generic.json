@@ -38,13 +38,16 @@
     "condition_worsened": "{people}'s {words} got worse: {condition}.",
     "sent_to_room": "Sent {people} to {words} for the day.",
     "refused_room": "{people} would not go to {words}.",
+    "attribute_tested": "{people} sat {title}: {words} read {band}.",
     "condition_found_infirmary": "Sister Thole found {condition} on {people}.",
     "condition_found_desk": "{people} owned up to {condition} at the desk.",
+    "condition_found_test": "{people}'s {condition} showed in a test.",
     "condition_worsened_trip": "{people}'s {words} was worse for the trip: {condition}.",
     "died_infirmary": "{people} died in the infirmary, of {condition}.",
     "died_town": "{people} died in town, of {condition}.",
     "died_exam": "{people} died sitting {title}.",
-    "hurt_exam": "{people} came out of {title} {condition}."
+    "hurt_exam": "{people} came out of {title} {condition}.",
+    "hurt_test": "{people} was hurt in {title}: {condition}."
   },
   "answers": {
     "granted": "the desk said yes",
@@ -3168,6 +3171,23 @@
       "text": [
         "You had me spend the day in {title}. I did.",
         "A day in {title}, on your say-so. Fair enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.attribute_tested_tested.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "attribute_tested"
+        },
+        {
+          "role": "tested"
+        }
+      ],
+      "text": [
+        "About {title}. Did I do all right?",
+        "That business in {title}. I've been wondering what they wrote."
       ],
       "draft": true
     },

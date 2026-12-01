@@ -12,12 +12,17 @@
     "exams_f_to_d": 3,
     "intelligence": 3,
     "wisdom": 3,
-    "charisma": 1
+    "charisma": 1,
+    "puzzle_box": 2,
+    "sand_tray": 1
   },
   "bias": [
     {"rule": "calls_distress"},
     {"rule": "pushes_incomplete"},
-    {"rule": "claim_on_file"}
+    {"rule": "claim_on_file"},
+    {"rule": "charm_low"},
+    {"rule": "tidy_high"},
+    {"rule": "file_lies"}
   ],
   "voice": {
     "greeting": ["Clerk. Your pencils."],

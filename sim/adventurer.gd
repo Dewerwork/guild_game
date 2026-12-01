@@ -142,6 +142,17 @@ var sat_with_day: int = 0
 ## or the room of an exam they sit; "" before the day's choice, or with
 ## rooms.daily_places off (everyone in town is in the hall).
 var room_today: String = ""
+## Attribute tests (R4): the readings on file, newest first: {"attribute",
+## "reading", "low_band", "high_band", "floor", "day", "format", "proctor",
+## "reasons", "rank_at", "run"}; warnings a report filed (RPT-7): {"day",
+## "run", "kind", "words", "tags"}, "*" in tags bearing on any quest; the
+## days they were booked for a test; whether the file knows they cannot
+## read; and the test whose report they have not been told, or 0.
+var readings: Array[Dictionary] = []
+var warnings: Array[Dictionary] = []
+var test_days: Array[int] = []
+var reads_known: bool = false
+var untold_run: int = 0
 
 # --- Hidden: spirits and money ----------------------------------------------------
 ## 0 to 100. Loyalty to the guild: whether they stay with it. What the
@@ -630,6 +641,11 @@ func snapshot() -> Dictionary:
 		"reports": reports.duplicate(true),
 		"sat_with_day": sat_with_day,
 		"room_today": room_today,
+		"readings": readings.duplicate(true),
+		"warnings": warnings.duplicate(true),
+		"test_days": test_days.duplicate(),
+		"reads_known": reads_known,
+		"untold_run": untold_run,
 		"place": place,
 		"alive": alive,
 		"on_roster": on_roster,

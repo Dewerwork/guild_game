@@ -423,6 +423,38 @@ func _rooms(sim: Simulation) -> void:
 				break
 	if day > 7 and _slots(sim) > 1 and not sim.fixtures_bought.has("two_more_beds") and int(sim.view()["desk_budget"]) >= 90:
 		sim.buy_fixture("two_more_beds")
+	_tests(sim, day)
+
+
+## Attribute tests (R4): every third day someone free sits a test that suits
+## them, played a few steps and stopped, or left to the proctor overnight;
+## anyone with a report not yet told is told it, one way or another.
+func _tests(sim: Simulation, day: int) -> void:
+	for row: Dictionary in sim.view()["hall"]:
+		var adventurer := sim.find_adventurer(str(row["id"]))
+		if adventurer != null and adventurer.untold_run != 0 and rng.randf() < 0.6:
+			sim.tell_reading(adventurer.id, Simulation.TELLINGS[rng.randi_range(0, Simulation.TELLINGS.size() - 1)])
+	if day % 3 != 1 or _slots(sim) <= 1 or int(sim.view()["desk_budget"]) < 40:
+		return
+	for row: Dictionary in sim.view()["hall"]:
+		if not row["available"]:
+			continue
+		var formats := sim.tests_for(str(row["id"]))
+		if formats.is_empty():
+			return
+		var pick: Dictionary = formats[rng.randi_range(0, formats.size() - 1)]
+		var booked := sim.send_to_room(str(row["id"]), str(pick["room"]), "test", str(pick["id"]))
+		if booked["ok"] and str(booked["run"]["venue"]) == "guild" and rng.randf() < 0.7:
+			var run_id := int(booked["run"]["id"])
+			for i: int in range(rng.randi_range(1, 5)):
+				var moves: Array = sim.run_view(sim.find_run(run_id)).get("moves", [])
+				if moves.is_empty():
+					break
+				var move: Dictionary = moves[rng.randi_range(0, moves.size() - 1)]
+				sim.test_move(run_id, str(move["id"]), str(move.get("arg", "")))
+			if sim.find_run(run_id).is_open() and rng.randf() < 0.5:
+				sim.test_move(run_id, "call")
+		return
 
 
 ## Offers the job, and sends the party if everyone agrees (L5).

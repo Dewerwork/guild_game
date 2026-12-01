@@ -43,6 +43,11 @@ const EVENTS: Array[String] = [
 	# Sent to the infirmary without asking (WAT-6, SOC-4): read through
 	# temperament, as care or as distrust (see Simulation._react).
 	"sent_to_infirmary_unasked",
+	# Attribute tests (R4): tested often (WAT-6, SOC-4), read through
+	# temperament as being sent to the infirmary unasked is; and a report
+	# softened or kept on file rather than told straight (SOC-2), which
+	# fires rating_explained.
+	"tested_often", "reading_softened", "reading_kept",
 ]
 ## Events that take the id of another adventurer after a colon.
 const NAMES_SOMEONE: Array[String] = ["paired_with"]
@@ -104,7 +109,7 @@ static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, op
 		adventurer.fired_once.append(event)
 	var morale_change := int(entry.get("morale", 0))
 	var trust_change := int(entry.get("trust", 0))
-	if from_defaults and event == "sent_to_infirmary_unasked":
+	if from_defaults and (event == "sent_to_infirmary_unasked" or event == "tested_often"):
 		# Care to the disciplined, distrust to the ambitious and wayward, and
 		# nothing to anyone else.
 		trust_change *= int(options.get("unasked_factor", 0))

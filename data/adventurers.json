@@ -223,6 +223,15 @@
     "sent_to_infirmary_unasked": {
       "trust": 2
     },
+    "tested_often": {
+      "trust": 2
+    },
+    "reading_softened": {
+      "liking": 2
+    },
+    "reading_kept": {
+      "trust": -1
+    },
     "friend_died_in_town": {
       "morale": -4
     },

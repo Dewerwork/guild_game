@@ -236,6 +236,33 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 ## and roll (and harm roll), and the result's margins and reasons. Then each
 ## visit of the examiner: nominations with seniority, the other desks'
 ## nominees, the seats, and who waits.
+## An attribute test's steps (R4): each threshold, the score the format
+## saw and its noise, any harm roll against the risk, and the reading with
+## its reasons and what it caught.
+static func _test_lines(run: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	var steps := PackedStringArray()
+	for entry: Dictionary in run["log"]:
+		if not entry.has("threshold"):
+			continue
+		var text := "%s %d%s: %d vs %d (noise %+d) %s" % [entry["format"], entry["round"], " held" if entry.get("hold", false) else "",
+			int(entry["score"]), int(entry["threshold"]), int(entry["noise"]), "passed" if entry["won"] else "failed"]
+		if entry.has("harm_roll"):
+			text += " (harm %d/%d%s)" % [entry["harm_roll"], entry["risk"], ": " + str(entry["harm"]) if not str(entry["harm"]).is_empty() else ""]
+		steps.append(text)
+	if not steps.is_empty():
+		lines.append("    " + ", ".join(steps))
+	var result: Dictionary = run["result"]
+	if not result.is_empty():
+		var reasons: Array = result.get("reasons", [])
+		var found: Array = (result.get("found", []) as Array).map(func(target: Dictionary) -> String: return str(target["words"]))
+		lines.append("    %s: %s%s%s%s" % [str(run.get("attribute", "")).capitalize(), result["reading"],
+			", stopped by %s" % run["called_by"] if not str(run["called_by"]).is_empty() else "",
+			"; " + "; ".join(PackedStringArray(reasons)) if not reasons.is_empty() else "",
+			"; caught " + ", ".join(PackedStringArray(found)) if not found.is_empty() else ""])
+	return lines
+
+
 static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 	var lines: Array[String] = []
 	var runs: Array = debug.get("runs", [])
@@ -243,12 +270,15 @@ static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 	if runs.is_empty() and visits.is_empty():
 		return lines
 	lines.append("")
-	lines.append("EXAMS")
+	lines.append("EXAMS AND TESTS")
 	for run: Dictionary in runs:
 		var who := str(names.get(str(run["candidates"][0]), run["candidates"][0])) if not (run["candidates"] as Array).is_empty() else "?"
 		lines.append("#%d %s (%s): %s, %s, run by %s, signed by %s%s" % [run["id"], run["def_id"], run["venue"], who,
 			run["state"], run["proctor"], run["signer"] if not str(run["signer"]).is_empty() else "nobody yet",
 			", paid by %s" % run["paid_by"] if run["paid_by"] != "desk" else ""])
+		if str(run.get("kind", "")) == "test":
+			lines.append_array(_test_lines(run))
+			continue
 		var rounds := PackedStringArray()
 		for entry: Dictionary in run["log"]:
 			if not entry.has("won"):

@@ -1,7 +1,8 @@
 extends Control
-## An exam played in its room (R3; ROM-3): the candidate stands in front,
-## the proctor beside them (unless the clerk runs it), and the margin, the
-## round log and, at the end, the result and report are chalked on a slate.
+## An exam or an attribute test played in its room (R3, R4; ROM-3): the
+## candidate stands in front, the proctor beside them (unless the clerk runs
+## it), and the position, the round or step log and, at the end, the result
+## or reading and the report are chalked on a slate.
 ## What the proctor and candidate say comes in bubbles, and the moves are on
 ## the notepad: both are Main's. Laid over a room as its overlay.
 
@@ -98,14 +99,19 @@ func _init() -> void:
 ## proctor's advice, the round log, and the result once it is over.
 func show_run(run: Dictionary) -> void:
 	run_id = int(run["id"])
-	_title.text = "%s  ·  %s exam" % [run["exam"], run["rank"]]
+	var test := str(run.get("kind", "")) == "test"
+	_title.text = "%s  ·  %s" % [run["exam"], run["attribute"]] if test else "%s  ·  %s exam" % [run["exam"], run["rank"]]
 	var candidate: Dictionary = run["candidate"]
-	_who.text = "You run it and sign it." if run["clerk_may_play"] else \
-		"%s runs it and signs it. You may watch, or call it." % run["proctor"]
+	if test:
+		_who.text = "%s proctors it and signs the report. You choose the moves." % run["proctor"]
+	else:
+		_who.text = "You run it and sign it." if run["clerk_may_play"] else \
+			"%s runs it and signs it. You may watch, or call it." % run["proctor"]
 	_purpose.text = str(run["text"])
 	_position.text = str(run["position"])
 	_position.visible = not _position.text.is_empty()
-	_advice.text = str(run["advice"])
+	# A test's advice comes in the proctor's bubble; an exam's is chalked up.
+	_advice.text = str(run["advice"]) if not test else ""
 	_advice.visible = not _advice.text.is_empty()
 	_stop.text = "%s has asked to stop." % candidate["name"] if run["asked_to_stop"] and run.get("result") == null else ""
 	_stop.visible = not _stop.text.is_empty()
@@ -143,10 +149,10 @@ func log_texts() -> Array[String]:
 	return out
 
 
-## The word stamped on a finished exam.
+## The word stamped on a finished exam. A test is signed, not stamped.
 static func stamp_word(run: Dictionary) -> String:
 	var result: Dictionary = run.get("result", {})
-	if result.is_empty():
+	if result.is_empty() or str(run.get("kind", "")) == "test":
 		return ""
 	if result["died"]:
 		return "DIED"
@@ -169,13 +175,14 @@ func _show_log(entries: Array) -> void:
 			caption.add_theme_font_override("font", UiKit.bold_font())
 			_log.add_child(caption)
 		var line := UiKit.hbox(8)
-		var said := UiKit.wrapped("Round %d%s: %s" % [entry["round"], ", one more" if entry.get("extra", false) else "",
-			entry["label"]], CHALK, 13)
+		var step := entry.has("format")
+		var said := UiKit.wrapped(str(entry["label"]) if step else "Round %d%s: %s" % [entry["round"],
+			", one more" if entry.get("extra", false) else "", entry["label"]], CHALK, 13)
 		said.name = "LogText"
 		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(said)
 		var won: bool = entry["won"]
-		var verdict := "Won" if won else "Lost"
+		var verdict := ("Passed" if won else "Failed") if step else ("Won" if won else "Lost")
 		if not str(entry.get("harm", "")).is_empty():
 			verdict += ", " + str(entry["harm"]).replace("_", " ")
 		var mark := UiKit.label(verdict, CHALK if won else Color(0.98, 0.6, 0.5), 13)
@@ -199,7 +206,9 @@ func _show_result(run: Dictionary) -> void:
 	var result: Variant = run.get("result")
 	if not result is Dictionary:
 		return
-	var word := UiKit.label(str(result["words"]).to_upper() if not result["called"] else "STOPPED", Color(0.98, 0.55, 0.45), 22)
+	var test := str(run.get("kind", "")) == "test"
+	var word := UiKit.label(str(result["words"]).to_upper() if not result["called"] else "STOPPED",
+		CHALK if test else Color(0.98, 0.55, 0.45), 22)
 	word.name = "ResultWord"
 	word.add_theme_font_override("font", UiKit.HEADING_FONT)
 	_result.add_child(word)

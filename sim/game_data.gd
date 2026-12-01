@@ -112,6 +112,12 @@ var desks: Dictionary = {}
 var fixtures: Dictionary = {}
 ## Fixture ids in file order.
 var fixture_order: Array[String] = []
+## The attribute test formats (R4), by id, from tests.json; see AttributeTests.
+var tests: Dictionary = {}
+## Test format ids in file order.
+var test_order: Array[String] = []
+## The rest of tests.json: catch_by_skill and weakness_tags.
+var tests_meta: Dictionary = {}
 
 var _quests_by_id: Dictionary = {}
 
@@ -243,6 +249,14 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		for def: Variant in (fixtures_doc as Dictionary).get("fixtures", []):
 			data.fixtures[str((def as Dictionary).get("id", ""))] = def
 			data.fixture_order.append(str((def as Dictionary).get("id", "")))
+	var tests_doc: Variant = extras.get("tests", read_json(DATA_DIR.path_join("tests.json")))
+	if tests_doc is Dictionary:
+		for def: Variant in (tests_doc as Dictionary).get("formats", []):
+			data.tests[str((def as Dictionary).get("id", ""))] = def
+			data.test_order.append(str((def as Dictionary).get("id", "")))
+		for key: String in (tests_doc as Dictionary):
+			if key != "formats" and key != "about":
+				data.tests_meta[key] = tests_doc[key]
 	return data
 
 
@@ -639,6 +653,11 @@ func exam_def(id: String) -> Dictionary:
 	return {}
 
 
+## A test format by id, or {}.
+func test_format(id: String) -> Dictionary:
+	return tests.get(id, {})
+
+
 func staff_def(id: String) -> Dictionary:
 	for record: Dictionary in staff_defs:
 		if str(record.get("id", "")) == id:
@@ -740,6 +759,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_treatments())
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Exams.validate(self))
+	problems.append_array(AttributeTests.validate(self))
 	problems.append_array(_validate_desks())
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):

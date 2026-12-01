@@ -40,6 +40,8 @@ func show_notice(notice: Dictionary) -> void:
 			_seat_list(notice)
 		"exam_report":
 			_exam_report(notice)
+		"test_report":
+			_test_report(notice)
 	var next := UiKit.button("Close", "NoticeNext")
 	next.custom_minimum_size = Vector2(110, 0)
 	next.pressed.connect(func() -> void:
@@ -254,4 +256,13 @@ func _seat_list(notice: Dictionary) -> void:
 
 func _exam_report(notice: Dictionary) -> void:
 	add_heading("The examiner's report")
+	body.add_child(InfirmaryDialog.report_panel(notice["report"]))
+
+
+## A test report laid on the desk the morning after (R4.4): signed by the
+## proctor, not sealed by the clerk. It is kept in their file under Reports.
+func _test_report(notice: Dictionary) -> void:
+	add_heading("A report from %s" % str((notice["report"] as Dictionary).get("by", "the proctor")))
+	body.add_child(UiKit.wrapped("Left on the desk overnight. It is in %s's file under Reports." % notice["name"],
+		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	body.add_child(InfirmaryDialog.report_panel(notice["report"]))

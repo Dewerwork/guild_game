@@ -19,7 +19,9 @@ extends SceneTree
 ##        its exam controls, an exam run by Hugh Tallis mid-way and finished,
 ##        the file after, the examiner's visit announced, a file with
 ##        Nominate, the seat list, the tracking book with someone at the
-##        quarry, the examiner's report, and F3 with the exams.
+##        quarry, the examiner's report, and F3 with the exams. Before the
+##        exams, the attribute tests: the Send to chit with its tests, and a
+##        Lift in the yard part way and read.
 
 const MainScene := preload("res://ui/main.tscn")
 const StoreView := preload("res://ui/views/store_view.gd")
@@ -324,6 +326,7 @@ func _new_screens(main: Main, out_dir: String) -> void:
 	_save(out_dir.path_join("stock_ledger.png"))
 	main.armoury_dialog.close()
 	await _infirmary_screens(main, out_dir)
+	await _test_screens(main, out_dir)
 	await _exam_screens(main, out_dir)
 	var view: Dictionary = main.sim.view()
 	if not (view["traders"] as Array).is_empty():
@@ -469,6 +472,42 @@ func _exam_screens(main: Main, out_dir: String) -> void:
 	_save(out_dir.path_join("exam_report.png"))
 	while main.notice_dialog.visible:
 		main.notice_dialog.close()
+
+
+## Attribute tests (R4): the Send to chit listing the tests that suit
+## someone, a Lift in the yard part way with Jory's advice, and its reading.
+func _test_screens(main: Main, out_dir: String) -> void:
+	var sim := main.sim
+	sim.calendar.slots_left = maxi(sim.calendar.slots_left, 3)
+	var free: Array = sim.view()["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
+	if free.is_empty() or not bool(sim.tuning.value("tests.enabled")):
+		return
+	var id := str(free[free.size() - 1]["id"])
+	main.refresh()
+	main.open_send_chit(id)
+	main.send_chit.choose_test("lift")
+	await _settle()
+	_save(out_dir.path_join("send_chit_tests.png"))
+	var result := sim.send_to_room(id, "yard", "test", "lift")
+	main.send_chit.close()
+	if not result["ok"]:
+		return
+	var run_id := int(result["run"]["id"])
+	await main._open_exam(run_id, {})
+	for i: int in range(3):
+		if sim.find_run(run_id).is_open():
+			main._on_exam_move(run_id, "push")
+	await _settle()
+	_save(out_dir.path_join("attribute_test.png"))
+	for i: int in range(6):
+		if sim.find_run(run_id).is_open() and sim.find_run(run_id).step < 7:
+			main._on_exam_move(run_id, "push")
+	if sim.find_run(run_id).is_open():
+		main._on_exam_move(run_id, "call")
+	await _settle()
+	_save(out_dir.path_join("attribute_test_result.png"))
+	main._close_exam()
+	await _settle()
 
 
 ## Plays the open exam on, a move at a time, up to `moves` moves or its end.

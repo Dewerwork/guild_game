@@ -739,5 +739,19 @@
     "care_discipline_at": 75,
     "distrust_ambition_at": 65,
     "distrust_discipline_below": 40
+  },
+  "tests": {
+    "enabled": false,
+    "steps": [8, 10, 12, 14, 16, 18, 20],
+    "noise_by_skill": [2, 2, 1, 0],
+    "risk_per_step_over": 15,
+    "raw_growth_at": 50,
+    "raw_score_under": 14,
+    "nerve_courage_under": 40,
+    "nerve_ambition_at": 60,
+    "often_count": 3,
+    "often_days": 14,
+    "lie_honesty_under": 50,
+    "weakness_band_at_most": 1
   }
 }

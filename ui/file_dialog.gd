@@ -134,6 +134,10 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	if not exams.is_empty():
 		sheet_column.add_child(_caption("Exams"))
 		sheet_column.add_child(_exam_rows(exams, view))
+	var readings: Array = adventurer.get("readings", [])
+	if not readings.is_empty() or bool(adventurer.get("cannot_read", false)):
+		sheet_column.add_child(_caption("Readings"))
+		sheet_column.add_child(_reading_rows(readings, bool(adventurer.get("cannot_read", false))))
 
 	var company: Array = adventurer.get("company", [])
 	if not company.is_empty():
@@ -318,6 +322,26 @@ func _exam_rows(exams: Array, view: Dictionary) -> Control:
 			argue.pressed.connect(func() -> void: argue_requested.emit(run_id))
 			row.add_child(argue)
 		rows.add_child(row)
+	return rows
+
+
+## The Readings table (R4): each attribute test on file, newest first, with
+## its band, day, test and proctor, every reason that pulled it, and a note
+## once a rise in rank may have made it stale.
+static func _reading_rows(readings: Array, cannot_read: bool) -> Control:
+	var rows := UiKit.vbox(1)
+	rows.name = "Readings"
+	if cannot_read:
+		rows.add_child(UiKit.wrapped("Cannot read.", UiKit.INK_WARN, UiKit.SMALL_SIZE))
+	for reading: Dictionary in readings:
+		var line := UiKit.wrapped("%s  ·  %s  ·  day %d, %s, signed %s" % [str(reading["attribute"]).capitalize(),
+			reading["reading"], int(reading["day"]), reading["format"], reading["proctor"]], UiKit.INK, 14)
+		line.name = "Reading_%s" % reading["attribute"]
+		rows.add_child(line)
+		for reason: Variant in reading.get("reasons", []):
+			rows.add_child(UiKit.wrapped("    %s" % reason, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		if bool(reading.get("stale", false)):
+			rows.add_child(UiKit.wrapped("    %s" % reading["note"], UiKit.INK_WARN, UiKit.SMALL_SIZE))
 	return rows
 
 

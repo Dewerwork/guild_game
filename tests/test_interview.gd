@@ -307,12 +307,14 @@ func test_talking_at_the_desk_never_moves_the_main_rolls() -> void:
 
 func test_random_months_use_every_action_and_replay_exactly() -> void:
 	var used := {}
+	# Attribute tests are on, as in the game (they are off in the fixture).
+	var on := {"tests.enabled": true}
 	for month_seed: int in [3, 5, 8, 13, 2]:
-		var sim := Simulation.new(H.content_data(), month_seed)
+		var sim := Simulation.new(H.content_data(on), month_seed)
 		RandomPlayer.new(month_seed).play_campaign(sim)
 		for action: Dictionary in sim.action_log:
 			used[str(action["action"])] = true
-		var replay := Simulation.new(H.content_data(), month_seed)
+		var replay := Simulation.new(H.content_data(on), month_seed)
 		for action: Dictionary in sim.action_log:
 			replay.apply_action(action)
 		assert_eq(JSON.stringify(replay.snapshot()), JSON.stringify(sim.snapshot()), "month %d replays" % month_seed)

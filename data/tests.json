@@ -1,0 +1,336 @@
+{
+  "about": "Attribute tests (R4; ATT-1 to ATT-5, RPT-1 to RPT-8). Each format tests one attribute in one room. time is half_day, day or overnight; cost is copper from the desk budget. kind is body (Jory Brask, the yard) or mind (Hugh Tallis, the Testing Room and the market). needs lists what someone must have for the format to suit them: reads (not known unable to read), legs (no known loss of a leg or foot), hands (no known loss of a hand or arm). fit moves the score a test sees, each with the reason the report gives. catches lists what the format can find, with a chance by the proctor's skill, 0 to 3 (default catch_by_skill). harm lists the conditions a body test can leave. questions are what Ask can put (the Oral, the Panel, the Angry Client), each probing a field skill. steps, if present, replaces tests.steps. A reading no better than tuning tests.weakness_band_at_most (1, Poor) is a weakness, filed as a warning that bears on quests with its weakness_tags.",
+  "catch_by_skill": [10, 35, 65, 90],
+  "weakness_tags": {
+    "strength": ["heavy_combat"],
+    "dexterity": ["traps"],
+    "constitution": ["wilderness"],
+    "intelligence": ["arcane"],
+    "wisdom": ["undead", "wilderness"],
+    "charisma": ["negotiation"]
+  },
+  "formats": [
+    {
+      "id": "lift",
+      "name": "The Lift",
+      "attribute": "strength",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "Rising weights.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["hands"],
+      "fit": [],
+      "catches": [
+        {"find": "condition", "kinds": ["lasting", "wound"], "places": ["torso", "arm", "body"], "words": "strain, an old back injury"}
+      ],
+      "harm": ["bruised_ribs", "dislocated_shoulder"]
+    },
+    {
+      "id": "rope",
+      "name": "The Rope",
+      "attribute": "strength",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "A tug against the yard team.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["hands"],
+      "fit": [],
+      "catches": [
+        {"find": "talent", "talents": ["hold_the_line", "shield_wall", "broad_back"], "words": "who will not let go"}
+      ],
+      "harm": ["bruised_ribs", "sprained_ankle"]
+    },
+    {
+      "id": "wall",
+      "name": "The Wall",
+      "attribute": "strength",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "A climb in armour.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": ["hands", "legs"],
+      "fit": [
+        {"dread": "flying", "add": -2, "reason": "Froze halfway up. Afraid of heights."}
+      ],
+      "catches": [
+        {"find": "dread", "dreads": ["flying"], "chance": [100, 100, 100, 100], "words": "fear of heights"}
+      ],
+      "harm": ["sprained_ankle", "twisted_knee", "bruised_ribs"]
+    },
+    {
+      "id": "bags",
+      "name": "The Bags",
+      "attribute": "dexterity",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "Dodging swinging sandbags.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["legs"],
+      "fit": [],
+      "catches": [
+        {"find": "talent", "talents": ["first_through_the_door", "quick_hands"], "words": "nerve"}
+      ],
+      "harm": ["bruised_ribs", "concussion"]
+    },
+    {
+      "id": "pin_board",
+      "name": "The Pin Board",
+      "attribute": "dexterity",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "Fiddly tasks against a sand-glass.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["hands"],
+      "fit": [],
+      "catches": [
+        {"find": "condition", "kinds": ["lasting", "loss", "wound"], "places": ["hand", "arm"], "words": "old hand wounds"},
+        {"find": "condition", "kinds": ["mind"], "places": ["mind"], "words": "the shakes"}
+      ],
+      "harm": []
+    },
+    {
+      "id": "lockbox",
+      "name": "The Lockbox",
+      "attribute": "dexterity",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "Open it before the glass runs out.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": ["hands"],
+      "fit": [
+        {"field_skill": "locks_and_devices", "at": 2, "add": 2, "reason": "Knows a lock from the inside."}
+      ],
+      "catches": [
+        {"find": "class", "classes": ["Rogue"], "words": "a thief's hands"},
+        {"find": "talent", "talents": ["quick_fingers"], "words": "a thief's hands"}
+      ],
+      "harm": []
+    },
+    {
+      "id": "short_run",
+      "name": "The Short Run",
+      "attribute": "constitution",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "Laps of the yard.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["legs"],
+      "fit": [],
+      "catches": [],
+      "harm": ["sprained_ankle", "exhaustion"]
+    },
+    {
+      "id": "long_march",
+      "name": "The Long March",
+      "attribute": "constitution",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "A full day carrying a load.",
+      "time": "day",
+      "cost": 15,
+      "needs": ["legs"],
+      "fit": [],
+      "catches": [
+        {"find": "condition", "kinds": ["lasting", "wound", "sickness"], "chance": [40, 70, 100, 100], "words": "chronic injuries, old wounds, illness"}
+      ],
+      "harm": ["exhaustion", "sprained_ankle", "twisted_knee"]
+    },
+    {
+      "id": "cold_night",
+      "name": "The Cold Night",
+      "attribute": "constitution",
+      "room": "yard",
+      "kind": "body",
+      "proctor": "jory_brask",
+      "text": "A night in the unheated loft.",
+      "time": "overnight",
+      "cost": 10,
+      "needs": [],
+      "fit": [],
+      "catches": [
+        {"find": "condition", "kinds": ["sickness", "magical"], "chance": [30, 60, 90, 100], "words": "illness, frailty, a sickness starting"}
+      ],
+      "harm": ["marsh_fever", "exhaustion"]
+    },
+    {
+      "id": "paper",
+      "name": "The Paper",
+      "attribute": "intelligence",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "A written exam.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["reads"],
+      "fit": [],
+      "catches": []
+    },
+    {
+      "id": "oral",
+      "name": "The Oral",
+      "attribute": "intelligence",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "Spoken questions.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": [],
+      "fit": [],
+      "catches": [
+        {"find": "talent", "talents": ["archivist", "lecturer", "the_plan", "quick_study"], "words": "book learning against quick wits"}
+      ],
+      "questions": [
+        {"id": "barrow", "text": "What keeps the dead in a barrow?", "skill": "lore"},
+        {"id": "fever", "text": "How do you treat a marsh fever on the road?", "skill": "medicine"},
+        {"id": "false_floor", "text": "How would you find a false floor?", "skill": "locks_and_devices"},
+        {"id": "moon", "text": "What does a ring round the moon tell you?", "skill": "survival"}
+      ]
+    },
+    {
+      "id": "puzzle_box",
+      "name": "The Puzzle Box",
+      "attribute": "intelligence",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "No words at all.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": ["hands"],
+      "fit": [],
+      "catches": [
+        {"find": "talent", "talents": ["quick_hands", "quick_fingers"], "words": "clever hands"}
+      ]
+    },
+    {
+      "id": "watch",
+      "name": "The Watch",
+      "attribute": "wisdom",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "An hour in a dim room, then report everything.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": [],
+      "fit": [],
+      "catches": [
+        {"find": "condition", "kinds": ["mind", "magical"], "places": ["mind", "body"], "words": "voices nobody else hears"},
+        {"find": "talent", "talents": ["grave_sense", "lantern_eyes"], "words": "voices nobody else hears"}
+      ]
+    },
+    {
+      "id": "staged_lie",
+      "name": "The Staged Lie",
+      "attribute": "wisdom",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "An actor tells a story with a flaw in it.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": [],
+      "fit": [],
+      "catches": [
+        {"find": "masks_morale", "words": "a brave face over low spirits"}
+      ]
+    },
+    {
+      "id": "sand_tray",
+      "name": "The Sand Tray",
+      "attribute": "wisdom",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "Read the tracks.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": [],
+      "fit": [
+        {"field_skill": "survival", "at": 2, "add": 2, "reason": "A countryman's eye for tracks."}
+      ],
+      "catches": [
+        {"find": "class", "classes": ["Ranger", "Druid"], "words": "a countryman's eye"}
+      ]
+    },
+    {
+      "id": "angry_client",
+      "name": "The Angry Client",
+      "attribute": "charisma",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "Calm a hired actor.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": [],
+      "fit": [
+        {"field_skill": "persuasion", "at": 2, "add": 1, "reason": "Talks people round for a living."}
+      ],
+      "catches": [
+        {"find": "masks_morale", "words": "a temper under the smile"}
+      ],
+      "questions": [
+        {"id": "cheated", "text": "The client says he was cheated. What do you say first?", "skill": "persuasion"},
+        {"id": "promise", "text": "He wants a promise you cannot keep. Do you make it?", "skill": "deception"},
+        {"id": "dog", "text": "His dog goes for you. What do you do?", "skill": "animal_handling"}
+      ]
+    },
+    {
+      "id": "panel",
+      "name": "The Panel",
+      "attribute": "charisma",
+      "room": "testing",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "Present yourself to three senior members.",
+      "time": "half_day",
+      "cost": 10,
+      "needs": [],
+      "fit": [],
+      "catches": [
+        {"find": "talent", "talents": ["steady_voice", "lecturer", "mentor"], "words": "who freezes before authority"}
+      ],
+      "questions": [
+        {"id": "why_you", "text": "Why should the guild send you and not another?", "skill": "persuasion"},
+        {"id": "last_job", "text": "Tell us about your last job, and what went wrong.", "skill": "deception"},
+        {"id": "roads", "text": "Name three roads out of Thornwick and what is on them.", "skill": "survival"}
+      ]
+    },
+    {
+      "id": "market_errand",
+      "name": "The Market Errand",
+      "attribute": "charisma",
+      "room": "market",
+      "kind": "mind",
+      "proctor": "hugh_tallis",
+      "text": "Get a tradesperson to give a discount. Played out in the market, and reported.",
+      "time": "half_day",
+      "cost": 5,
+      "needs": [],
+      "fit": [
+        {"field_skill": "deception", "at": 2, "add": 1, "reason": "A liar's ease at a stall."}
+      ],
+      "catches": [
+        {"find": "talent", "talents": ["patter", "silver_tongue"], "words": "a liar's ease"}
+      ]
+    }
+  ]
+}

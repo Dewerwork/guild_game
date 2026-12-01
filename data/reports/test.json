@@ -1,0 +1,33 @@
+{
+  "hugh_tallis": {
+    "title": "{format}: {name}",
+    "opening": "@report",
+    "reading": "{attribute}: {reading}.",
+    "reason": "Opinion: {reason}",
+    "charm": "Pleasant manner; unverified.",
+    "found": "Observed: {found}.",
+    "raw": "Untrained, will come on with work.",
+    "asked": "Asked: {question} {answer}",
+    "lie": "Said {said}. The file says otherwise.",
+    "distress": "Stopped: distressed rather than challenged. I finished the sentence I was writing first.",
+    "cannot_read": "Could not read the paper. Noted on file.",
+    "hurt": "Injured during it: {harm}. Sent to Sister Thole.",
+    "signature": "@signature"
+  },
+  "jory_brask": {
+    "title": "{format}: {name}",
+    "opening": "@report",
+    "reading": "{attribute}: {reading}.",
+    "reason": "{reason}",
+    "charm": "",
+    "found": "Saw it plain: {found}.",
+    "raw": "Untrained. Will come on with work.",
+    "asked": "Asked: {question} {answer}",
+    "lie": "Said {said}. Not what the file says.",
+    "distress": "Stopped. Had enough.",
+    "cannot_read": "Couldn't read it.",
+    "hurt": "Hurt doing it: {harm}. Sent to Sister Thole.",
+    "signature": "@signature",
+    "signature_low": "@signature_fail"
+  }
+}
