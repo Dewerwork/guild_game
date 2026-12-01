@@ -1,23 +1,22 @@
-extends "res://ui/modal.gd"
-## The debrief. A quest party's is a talk: they give the gist, and the clerk
-## asks what they want to know. The conversation runs down the left; the
-## debrief sheet on the right fills in as they answer: what the job really
-## was, how each of them did, the pay, and what they brought back, which the
-## clerk can tick and haggle over. Talking is free. File it when done;
-## anything unsold goes elsewhere.
+extends "res://ui/desk/desk_paper.gd"
+## The debrief sheet, lying on the desk (L2). A quest party's debrief is a
+## talk: the party stand side by side at the counter and give the gist, and
+## the clerk asks what they want to know on the notepad; each answer comes in
+## a bubble from whoever says it. The sheet fills in as they answer: what the
+## job really was, how each of them did, the pay, and what they brought back,
+## which the clerk can tick and haggle over on the haggle bar at its foot.
+## Talking is free. File it when done; anything unsold goes elsewhere.
 ##
 ## A news run or a rescue just reports what it found.
 ##
 ## Reads only conversation_view() and view().
 
-signal choice_requested(key: String, choice_id: String)
 signal picks_requested(party_id: int, picks: Array)
 signal strike_requested(key: String, at: int)
 signal buy_loot_requested(party_id: int)
 signal file_requested(party_id: int)
 
 const Figures := preload("res://ui/art/figures.gd")
-const ConversationView := preload("res://ui/conversation_view.gd")
 const BargainBox := preload("res://ui/bargain_box.gd")
 
 const BAND_WORDS := {"carried": "carried the party", "held": "held their own", "struggled": "struggled", "froze": "froze"}
@@ -25,20 +24,21 @@ const BAND_WORDS := {"carried": "carried the party", "held": "held their own", "
 ## How long a newly told fact glows. Tests may set 0.
 var flash_seconds: float = 0.6
 var party_id: int = 0
-var conversation: ConversationView
 var bargain_box: BargainBox
+## Whether a quest party's talk is going on, rather than a report.
+var _talking: bool = false
 
 var _loot_button: Button
 var _loot_note: Label
 var _mood: Label
 var _sheet: VBoxContainer
-var _sheet_scroll: ScrollContainer
 var _error: Label
 var _last_sheet: Dictionary = {}
 
 
 func _init() -> void:
-	super(640.0)
+	super(860.0)
+	name = "DebriefSheetPaper"
 
 
 ## Opens on a quest party's debrief, just stamped.
@@ -47,7 +47,7 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	var sheet: Dictionary = talk["sheet"]
 	party_id = int(sheet["party_id"])
 	_last_sheet = {}
-	panel.custom_minimum_size = Vector2(1180.0, 0.0)
+	_talking = true
 
 	var header := UiKit.hbox(14)
 	head.add_child(header)
@@ -57,9 +57,9 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(titles)
 	var heading := UiKit.heading("Debrief")
-	heading.add_theme_font_size_override("font_size", 26)
+	heading.add_theme_font_size_override("font_size", 22)
 	titles.add_child(heading)
-	titles.add_child(UiKit.title("%s  ·  %s" % [sheet["quest_title"], sheet["outcome"]], UiKit.INK, 17))
+	titles.add_child(UiKit.wrapped("%s  ·  %s" % [sheet["quest_title"], sheet["outcome"]], UiKit.INK, 16))
 	_mood = UiKit.label("", UiKit.INK_FAINT, UiKit.TITLE_SIZE)
 	_mood.name = "Mood"
 	_mood.add_theme_font_override("font", UiKit.bold_font())
@@ -67,32 +67,19 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	header.add_child(_mood)
 	head.add_child(heading_rule())
 
-	# The talk on the left and the sheet on the right, each scrolling on its own.
-	var parts := add_columns([{"scroll": false, "ratio": 1.15}, {"scroll": false, "ratio": 1.0}])
-	conversation = ConversationView.new(150.0, 230.0)
-	conversation.name = "Conversation"
-	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	conversation.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.debrief_key(party_id), choice_id))
-	parts[0].add_child(conversation)
-
+	# The sheet scrolls as the paper's middle; the haggle bar is at its foot.
 	var paper := PanelContainer.new()
 	var paper_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
 	paper_box.set_corner_radius_all(2)
 	paper.add_theme_stylebox_override("panel", paper_box)
 	paper.name = "DebriefSheet"
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parts[1].add_child(paper)
-	var right := UiKit.vbox(8)
-	paper.add_child(right)
-	var sheet_scroll := UiKit.paper_scroll(4)
-	_sheet_scroll = sheet_scroll
-	_sheet = sheet_scroll.list
-	right.add_child(sheet_scroll)
+	body.add_child(paper)
+	_sheet = UiKit.vbox(4)
+	paper.add_child(_sheet)
 	bargain_box = BargainBox.new()
 	bargain_box.struck.connect(func(at: int) -> void: strike_requested.emit(Simulation.debrief_key(party_id), at))
-	right.add_child(bargain_box)
+	foot.add_child(bargain_box)
 
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
 	foot.add_child(_error)
@@ -111,15 +98,14 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 ## Shows the talk and the sheet as they stand now.
 func show_debrief(talk: Dictionary, view: Dictionary) -> void:
 	var sheet: Dictionary = talk.get("sheet", {})
-	if sheet.is_empty() or conversation == null:
+	if sheet.is_empty() or not _talking:
 		return
 	var mood := str(talk.get("mood", ""))
 	_mood.text = mood
 	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood))
-	conversation.show_conversation(talk)
-	var scrolled := _sheet_scroll.scroll_vertical
+	var scrolled := middle.keep_place()
 	_show_sheet(sheet, int(view.get("desk_budget", 0)), bool(talk["ended"]))
-	_sheet_scroll.set_deferred("scroll_vertical", scrolled)
+	middle.restore_place(scrolled)
 	var haggle: Dictionary = sheet.get("bargain", {})
 	var price_text := ""
 	if not haggle.is_empty():
@@ -148,11 +134,10 @@ func show_loot_result(ok: bool, text: String) -> void:
 ## Opens on a news run's or a rescue's report.
 func open_report(report: Dictionary, members: Array = [], _budget: int = 0) -> void:
 	clear_sheet()
-	conversation = null
+	_talking = false
 	bargain_box = null
 	_loot_button = null
 	_loot_note = null
-	panel.custom_minimum_size = Vector2(640.0, 0.0)
 	add_heading("Debrief")
 	body.add_child(UiKit.title("%s  ·  %s" % [report["quest_title"], report["outcome"]], UiKit.INK, 18))
 	if not members.is_empty():
@@ -188,7 +173,7 @@ func open_report(report: Dictionary, members: Array = [], _budget: int = 0) -> v
 
 func close() -> void:
 	super()
-	conversation = null
+	_talking = false
 	bargain_box = null
 	_loot_button = null
 	_loot_note = null
@@ -196,7 +181,7 @@ func close() -> void:
 
 ## True while a quest party's talk is on screen.
 func is_talking() -> bool:
-	return visible and conversation != null
+	return visible and _talking
 
 
 # --- The sheet -----------------------------------------------------------------

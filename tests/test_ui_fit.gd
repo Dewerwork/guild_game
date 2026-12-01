@@ -197,8 +197,18 @@ func test_the_posting_form_at_its_longest() -> void:
 		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
 			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
 				main._on_choose(key, str(choice["id"]))
-	main.interview_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
+	main.interview_dialog.show_view(talk, main.sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.interview_dialog, "the posting form")
+	await _check(main.notepad, "the notepad at the posting form")
+	# With the client's file opened beside it, each takes half the desk.
+	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main.file_dialog.open_file(entry, H.worst_file_view(main.sim.view()))
+	await _check(main.interview_dialog, "the posting form beside a file")
+	await _check(main.file_dialog, "a file beside the posting form")
+	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.interview_dialog.panel.get_global_rect()),
+		"side by side, not on top of each other")
 
 
 func test_the_sign_up_form_at_its_longest() -> void:
@@ -208,8 +218,11 @@ func test_the_sign_up_form_at_its_longest() -> void:
 		for choice: Dictionary in main.sim.conversation_view(key).get("choices", []):
 			if str(choice["id"]).begins_with("ask_") and not main.sim.conversation_view(key)["ended"]:
 				main._on_choose(key, str(choice["id"]))
-	main.sign_up_dialog.show_view(H.padded_talk(main.sim.conversation_view(key), 60, 12), main.sim.view())
+	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
+	main.sign_up_dialog.show_view(talk, main.sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.sign_up_dialog, "the sign-up form")
+	await _check(main.notepad, "the notepad at the sign-up form")
 
 
 ## Twenty in town and everything the data knows in the armoury.
@@ -272,7 +285,11 @@ func test_a_debrief_at_its_longest() -> void:
 	sheet["loot_state"] = "haggling"
 	sheet["bargain"] = {"price": 240, "opening": 300, "phase": "strike", "needle": 50, "bands": []}
 	main.debrief_dialog.show_debrief(talk, sim.view())
+	main.notepad.show_conversation(talk)
 	await _check(main.debrief_dialog, "the debrief")
+	await _check(main.notepad, "the notepad at the debrief")
+	main.lift_papers(true)
+	await _check(main.debrief_dialog, "the debrief lifted over the hall")
 
 
 func test_a_bill_of_sale_at_its_longest() -> void:
@@ -282,8 +299,10 @@ func test_a_bill_of_sale_at_its_longest() -> void:
 	var trader: Dictionary = (view["traders"][0] as Dictionary).duplicate(true)
 	trader["stock"] = H.every_item(main.sim.data)
 	trader["wants"] = H.every_item(main.sim.data)
+	main._on_trade("t1")
 	main.trade_dialog.open_for(trader, view, H.padded_talk(main.sim.conversation_view(Simulation.trade_key("t1")), 60, 0))
 	await _check(main.trade_dialog, "the bill of sale")
+	await _check(main.notepad, "the notepad at the bill")
 
 
 func test_the_infirmary_full() -> void:

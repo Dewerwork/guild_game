@@ -50,10 +50,16 @@ func _init(width: float = 620.0) -> void:
 	panel.resized.connect(_place_panel)
 
 
-## Gives the paper its place on the desk, lying down.
+## Gives the paper its place on the desk, lying down. A paper given half the
+## desk keeps narrower margins.
 func set_place(rect: Rect2) -> void:
 	place = rect
 	panel.custom_minimum_size.x = minf(wanted_width, rect.size.x)
+	var sheet := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if sheet != null:
+		var margin := 14.0 if rect.size.x < 600.0 else 26.0
+		sheet.content_margin_left = margin
+		sheet.content_margin_right = margin
 	_queue_fit()
 	_place_panel()
 

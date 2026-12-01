@@ -217,3 +217,64 @@ func test_typing_in_the_notes_never_picks_a_choice() -> void:
 	await wait_process_frames(1)
 	assert_eq(main.notepad.conversation.line_texts().size(), said, "nothing said")
 	assert_string_contains(notes.text, "1", "the key went into the notes")
+
+
+# --- The other dealings (CTR-14) --------------------------------------------------------
+
+
+func test_a_client_steps_up_with_the_form_on_the_desk_and_steps_back_on_step_away() -> void:
+	main.skip_moves = true
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	main._on_see_client(quest_id)
+	var client := main.hall.client_for(quest_id) as Person
+	assert_eq(client.goal.x, HallScene.TALK_X, "the client stands at the talking spot")
+	assert_true(main.interview_dialog.visible, "the posting form lies on the desk")
+	assert_gte(main.interview_dialog.panel.get_global_rect().position.y, HallScene.HEIGHT, "below the hall")
+	assert_true(main.notepad.is_open(), "the questions are on the notepad")
+	assert_false(main.bubbles.shown().is_empty(), "and the client speaks in bubbles")
+	(main.interview_dialog.find_child("StepAway", true, false) as BaseButton).pressed.emit()
+	assert_true(main.counter().is_empty())
+	assert_ne(client.goal.x, HallScene.TALK_X, "they step back to wait")
+	main._on_see_client(quest_id)
+	assert_eq(main.counter()["id"], quest_id, "and can be seen again")
+
+
+func test_closing_a_counter_paper_with_esc_sends_them_back() -> void:
+	main.skip_moves = true
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	main._on_see_client(quest_id)
+	main._input(_key(KEY_ESCAPE))
+	assert_true(main.counter().is_empty(), "Esc puts the client aside")
+	assert_false(main.interview_dialog.visible, "with the form")
+
+
+func test_in_a_debrief_the_tail_points_at_whoever_answers() -> void:
+	main.skip_moves = true
+	var sim := H.quiet_sim({"distance_days": 1, "work_days": 1, "visible_tags": ["beasts"]},
+		[H.adventurer("a1", "Fighter", "D", {"name": "Hal Brenner"}), H.adventurer("a2", "Cleric", "D", {"name": "Wenna Tull"})])
+	main.use_simulation(sim)
+	main.debrief_dialog.flash_seconds = 0.0
+	var party_id := H.post_and_dispatch(sim, ["a1", "a2"], 40)
+	H.end_days(sim, 3)
+	main.refresh()
+	main._on_debrief(party_id)
+	assert_eq(main.counter()["kind"], "party")
+	var key := Simulation.debrief_key(party_id)
+	for choice: String in ["about_job", "ask_rank"]:
+		main._on_choose(key, choice)
+	var names := {"Hal Brenner": main.hall.person_for("a1"), "Wenna Tull": main.hall.person_for("a2")}
+	var transcript: Array = sim.conversation_view(key)["transcript"]
+	var checked := 0
+	for bubble: Control in main.bubbles.shown():
+		var index := int(str(bubble.name).trim_prefix("Bubble_"))
+		var line: Dictionary = transcript[index]
+		var tail := main.bubbles.tail_of(bubble)
+		if not names.has(str(line["name"])) or tail == null or not tail.visible:
+			continue
+		var speaker := names[str(line["name"])] as Control
+		assert_lt(absf(tail.get_global_rect().get_center().x - speaker.get_global_rect().get_center().x), 60.0,
+			"%s's words point at them" % line["name"])
+		checked += 1
+	assert_gt(checked, 0, "someone in the party answered")
+	(main.debrief_dialog.find_child("CloseDebrief", true, false) as BaseButton).pressed.emit()
+	assert_true(main.counter().is_empty(), "filed, the party goes back")

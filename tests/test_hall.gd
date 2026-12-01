@@ -82,7 +82,12 @@ func test_a_returned_party_waits_at_the_counter_with_a_debrief_bubble() -> void:
 
 	debrief.pressed.emit()
 	assert_null(main.hall.waiting_card_for(party_id), "the bubble goes once debriefed")
-	assert_eq((main.hall.person_for("a1") as Person).goal_scale, Person.FAR, "and the party goes back into the hall")
+	var a1 := main.hall.person_for("a1") as Person
+	var a2 := main.hall.person_for("a2") as Person
+	assert_eq(a1.goal_scale, Person.NEAR, "the party step up to the talking spot")
+	assert_lt(absf((a1.goal.x + a2.goal.x) / 2.0 - main.hall.TALK_X), 1.0, "side by side about it")
+	(main.debrief_dialog.find_child("CloseDebrief", true, false) as BaseButton).pressed.emit()
+	assert_eq(a1.goal_scale, Person.FAR, "and once it is filed, the party goes back into the hall")
 
 
 func test_people_sent_out_walk_out_and_free_their_name() -> void:

@@ -238,15 +238,13 @@ func _build() -> void:
 	add_child(debug_overlay)
 
 	interview_dialog = InterviewDialog.new()
-	interview_dialog.choice_requested.connect(_on_choose)
 	interview_dialog.rating_requested.connect(_on_form_rating)
 	interview_dialog.party_requested.connect(_on_form_party)
 	interview_dialog.post_requested.connect(_on_post)
 	interview_dialog.closed.connect(refresh)
-	add_child(interview_dialog)
+	_add_desk_paper(interview_dialog)
 
 	sign_up_dialog = SignUpDialog.new()
-	sign_up_dialog.choice_requested.connect(_on_choose)
 	sign_up_dialog.class_requested.connect(_on_sign_up_class)
 	sign_up_dialog.rating_requested.connect(_on_sign_up_rating)
 	sign_up_dialog.sign_requested.connect(_on_sign)
@@ -256,7 +254,7 @@ func _build() -> void:
 		sign_up_dialog.close()
 		_open_exam(run_id, {"kind": "sign_up", "id": applicant_id}))
 	sign_up_dialog.closed.connect(refresh)
-	add_child(sign_up_dialog)
+	_add_desk_paper(sign_up_dialog)
 
 	dispatch_dialog = DispatchDialog.new()
 	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
@@ -265,11 +263,10 @@ func _build() -> void:
 
 	debrief_dialog = DebriefDialog.new()
 	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
-	debrief_dialog.choice_requested.connect(_on_choose)
 	debrief_dialog.picks_requested.connect(_on_pick_loot)
 	debrief_dialog.strike_requested.connect(_on_haggle_strike)
 	debrief_dialog.file_requested.connect(_on_file_debrief)
-	add_child(debrief_dialog)
+	_add_desk_paper(debrief_dialog)
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.file_update_requested.connect(_on_file_update)
@@ -293,9 +290,8 @@ func _build() -> void:
 	trade_dialog.bill_requested.connect(_on_sign_bill)
 	trade_dialog.send_away_requested.connect(_on_send_trader_away)
 	trade_dialog.bill_changed.connect(_on_set_bill)
-	trade_dialog.choice_requested.connect(_on_choose)
 	trade_dialog.strike_requested.connect(_on_haggle_strike)
-	add_child(trade_dialog)
+	_add_desk_paper(trade_dialog)
 
 	armoury_dialog = ArmouryDialog.new()
 	add_child(armoury_dialog)
@@ -392,10 +388,7 @@ func _input(event: InputEvent) -> void:
 		var focused := get_viewport().gui_get_focus_owner()
 		if not (focused is TextEdit or focused is LineEdit):
 			# Tab lifts the papers on the desk over the hall, and puts them back (L2-3).
-			var up := not _top_desk_paper().lifted
-			for paper: DeskPaper in _desk_papers():
-				if paper.visible:
-					paper.lift(up)
+			lift_papers(not _top_desk_paper().lifted)
 			get_viewport().set_input_as_handled()
 
 
@@ -412,6 +405,8 @@ func _on_post(quest_id: String) -> void:
 		return
 	interview_dialog.show_view(result["conversation"], sim.view())
 	interview_dialog.set_stamping(true)
+	notepad.conversation.set_choices_enabled(false)
+	_talk_on(Simulation.intake_key(quest_id))
 	_stamp_then(interview_dialog.form_panel, "POSTED", func() -> void:
 		interview_dialog.close()
 		_report(result))
@@ -427,6 +422,8 @@ func _on_sign(adventurer_id: String) -> void:
 		return
 	sign_up_dialog.show_view(result["conversation"], sim.view())
 	sign_up_dialog.set_stamping(true)
+	notepad.conversation.set_choices_enabled(false)
+	_talk_on(Simulation.sign_up_key(adventurer_id))
 	_stamp_then(sign_up_dialog.form_panel, "SIGNED", func() -> void:
 		sign_up_dialog.close()
 		_report(result))
@@ -457,6 +454,8 @@ func _on_debrief(party_id: int) -> void:
 		_report(result)
 		if result.has("conversation"):
 			debrief_dialog.open_debrief(result["conversation"], sim.view())
+			_begin_counter("party", str(party_id), Simulation.debrief_key(party_id),
+				"Debrief: %s" % result["conversation"]["sheet"]["quest_title"], member_ids)
 		else:
 			debrief_dialog.open_report(result["report"], _members_in_hall(member_ids), int(sim.view()["desk_budget"])))
 
@@ -784,6 +783,8 @@ func _on_see_client(quest_id: String) -> void:
 		_report(result)
 		return
 	interview_dialog.open_for(result["conversation"], sim.view())
+	_begin_counter("client", quest_id, Simulation.intake_key(quest_id),
+		str(result["conversation"]["form"]["client_name"]))
 	refresh()
 
 
@@ -798,6 +799,8 @@ func _on_see_applicant(adventurer_id: String) -> void:
 		if applicant["id"] == adventurer_id:
 			looks_like = str(applicant["looks_like"])
 	sign_up_dialog.open_for(result["conversation"], sim.view(), looks_like)
+	_begin_counter("applicant", adventurer_id, Simulation.sign_up_key(adventurer_id),
+		str(result["conversation"]["form"]["name"]))
 	refresh()
 
 
@@ -819,6 +822,7 @@ func _after_sign_up(key: String, result: Dictionary) -> void:
 	if sign_up_dialog.visible and not shown.is_empty():
 		sign_up_dialog.show_view(shown, sim.view())
 		sign_up_dialog.show_error("" if result["ok"] else str(result["error"]))
+	_talk_on(key)
 	refresh()
 
 
@@ -836,6 +840,7 @@ func _after_interview(key: String, result: Dictionary) -> void:
 	if interview_dialog.visible and not shown.is_empty():
 		interview_dialog.show_view(shown, sim.view())
 		interview_dialog.show_error("" if result["ok"] else str(result["error"]))
+	_talk_on(key)
 	refresh()
 
 
@@ -856,7 +861,10 @@ func _on_trade(trader_id: String) -> void:
 	var view := sim.view()
 	for trader: Dictionary in view["traders"]:
 		if trader["id"] == trader_id:
-			trade_dialog.open_for(trader, view, sim.conversation_view(Simulation.trade_key(trader_id)))
+			var key := Simulation.trade_key(trader_id)
+			trade_dialog.open_for(trader, view, sim.conversation_view(key))
+			if not sim.conversation_view(key).is_empty():
+				_begin_counter("trader", trader_id, key, str(trader["name"]))
 			return
 	trade_dialog.close()
 
@@ -907,6 +915,8 @@ func _on_file_debrief(party_id: int) -> void:
 	var talk := sim.conversation_view(Simulation.debrief_key(party_id))
 	if not talk.is_empty() and not talk["ended"]:
 		_report(sim.end_debrief(party_id))
+	# The party go to the tables.
+	_end_counter()
 	debrief_dialog.close()
 	refresh()
 
@@ -916,6 +926,7 @@ func _after_debrief(key: String, result: Dictionary) -> void:
 	if debrief_dialog.is_talking() and not shown.is_empty():
 		debrief_dialog.show_debrief(shown, sim.view())
 		debrief_dialog.show_error("" if result["ok"] else str(result["error"]))
+	_talk_on(key)
 	refresh()
 
 
@@ -929,6 +940,7 @@ func _after_trade_talk(key: String, result: Dictionary) -> void:
 	if trade_dialog.visible and trade_dialog.trader_id == key.trim_prefix("trade:"):
 		trade_dialog.show_talk(sim.conversation_view(key))
 		trade_dialog.show_error("" if result["ok"] else str(result["error"]))
+	_talk_on(key)
 	refresh()
 
 
@@ -1162,6 +1174,7 @@ func _begin_counter(kind: String, id: String, key: String, title: String, member
 	_bubbled = 0 if said <= 3 else said - 2
 	_counter = {"kind": kind, "id": id, "key": key}
 	bubbles.clear()
+	notepad.conversation.set_choices_enabled(true)
 	hall.set_talking(kind, id, members)
 	_arrived = hall.is_talker_here()
 	notepad.open_for(title, view)
@@ -1237,17 +1250,40 @@ func _end_counter() -> void:
 		bubbles.clear()
 
 
+## Shows the counter talk again if `key` is the conversation going on there.
+func _talk_on(key: String) -> void:
+	if str(_counter.get("key", "")) == key:
+		_show_counter_talk()
+
+
 ## Puts the dealing at the counter aside for now: they go back to wait, and
-## the conversation stays open to take up again.
+## the conversation stays open to take up again. Their paper is put away.
 func _put_aside() -> void:
 	if _counter.is_empty():
 		return
+	var paper := _paper_for(str(_counter["kind"]))
 	_round += 1
 	_counter = {}
 	hall.end_talking()
 	notepad.close()
 	bubbles.clear()
+	if paper != null and paper.visible:
+		paper.close()
 	_arrange_papers()
+
+
+## The paper that lies on the desk while someone of this kind is at the counter.
+func _paper_for(kind: String) -> DeskPaper:
+	match kind:
+		"client":
+			return interview_dialog
+		"applicant":
+			return sign_up_dialog
+		"party":
+			return debrief_dialog
+		"trader":
+			return trade_dialog
+	return null
 
 
 ## Esc at the counter: a chat ends with a goodbye if one can be said;
@@ -1286,7 +1322,17 @@ func _add_desk_paper(paper: DeskPaper) -> void:
 			desk_view.move_child(paper, -1)
 			if notepad != null:
 				desk_view.move_child(notepad, -1)
+		elif not _counter.is_empty() and _paper_for(str(_counter["kind"])) == paper:
+			# Their paper put away: whoever is at the counter goes back to wait.
+			_put_aside()
 		_arrange_papers.call_deferred())
+
+
+## Lifts every open paper on the desk over the hall, or puts them down.
+func lift_papers(up: bool) -> void:
+	for paper: DeskPaper in _desk_papers():
+		if paper.visible:
+			paper.lift(up)
 
 
 ## Every desk paper, open or not, lowest first.
@@ -1336,8 +1382,7 @@ func _arrange_papers() -> void:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [interview_dialog, sign_up_dialog, dispatch_dialog, debrief_dialog,
-			notice_dialog, trade_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+	for dialog: Control in [dispatch_dialog, notice_dialog, armoury_dialog, infirmary_dialog, search_dialog,
 			exam_dialog, tracking_book, day_book]:
 		if dialog.visible:
 			return true

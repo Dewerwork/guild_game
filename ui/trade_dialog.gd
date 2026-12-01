@@ -1,7 +1,7 @@
-extends "res://ui/modal.gd"
-## A bill of sale with a visiting tradesperson. What they say runs down the
-## left; the bill is on the right: their goods, and what they would buy out of
-## the armoury. Tick what you want and check the totals. Once something is
+extends "res://ui/desk/desk_paper.gd"
+## A bill of sale with a visiting tradesperson, lying on the desk (L2). They
+## stand at the counter and talk in bubbles; the clerk asks on the notepad.
+## The bill holds their goods, and what they would buy out of the armoury. Tick what you want and check the totals. Once something is
 ## ticked you can ask them for better terms, once a visit, and haggle; the
 ## ticks hold still while you do. Signing is stamped; looking and talking are
 ## free.
@@ -11,15 +11,12 @@ extends "res://ui/modal.gd"
 signal bill_requested(trader_id: String, buy_uids: Array, sell_uids: Array)
 signal send_away_requested(trader_id: String)
 signal bill_changed(trader_id: String, buy_uids: Array, sell_uids: Array)
-signal choice_requested(key: String, choice_id: String)
 signal strike_requested(key: String, at: int)
 
 const Figures := preload("res://ui/art/figures.gd")
-const ConversationView := preload("res://ui/conversation_view.gd")
 const BargainBox := preload("res://ui/bargain_box.gd")
 
 var trader_id: String = ""
-var conversation: ConversationView
 var bargain_box: BargainBox
 var _buys: Dictionary = {}
 var _sells: Dictionary = {}
@@ -30,12 +27,11 @@ var _mood: Label
 var _totals: Label
 var _error: Label
 var _sign: Button
-## The column the talk is in, hidden until they talk.
-var _talk_column: VBoxContainer
 
 
 func _init() -> void:
-	super(1180.0)
+	super(860.0)
+	name = "BillOfSalePaper"
 
 
 ## Opens the bill. talk is conversation_view() of their talk, if they have one.
@@ -47,7 +43,6 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	_bill = talk.get("bill", {})
 	_budget = int(view["desk_budget"])
 	_can_stamp = int(view["slots_left"]) > 0 and not view["campaign_over"]
-	panel.custom_minimum_size = Vector2(1180.0, 0.0)
 	add_heading("Bill of sale")
 
 	var top := UiKit.hbox(14)
@@ -71,20 +66,8 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_mood)
 
-	# Their talk on the left, the bill on the right, each scrolling on its own.
-	var parts := add_columns([{"scroll": false, "ratio": 0.75}, {"scroll": false, "ratio": 1.0}])
-	_talk_column = parts[0]
-	conversation = ConversationView.new(150.0, 220.0)
-	conversation.name = "Conversation"
-	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	conversation.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.trade_key(trader_id), choice_id))
-	_talk_column.add_child(conversation)
-	if talk.is_empty():
-		conversation.visible = false
-		_talk_column.visible = false
-
-	var bill := parts[1]
+	# The bill scrolls as the paper's middle; the haggle bar is at its foot.
+	var bill := body
 	var lists := UiKit.hbox(16)
 	var picked_buys: Array = _bill.get("buys", [])
 	var picked_sells: Array = _bill.get("sells", [])
@@ -92,18 +75,16 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 		"They have nothing for you today."))
 	lists.add_child(_column("They would buy from the armoury", trader["wants"], "Sell", "offer", _sells, picked_sells,
 		"Nothing in the armoury is their trade. They buy %s." % ", ".join(PackedStringArray(trader["buys"])).to_lower()))
-	var scroll := UiKit.paper_scroll(0)
-	scroll.name = "Bill"
+	lists.name = "Bill"
 	lists.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.list.add_child(lists)
-	bill.add_child(scroll)
+	bill.add_child(lists)
 	bill.add_child(UiKit.rule())
 	_totals = UiKit.wrapped("", UiKit.INK)
 	_totals.name = "Totals"
 	foot.add_child(_totals)
 	bargain_box = BargainBox.new()
 	bargain_box.struck.connect(func(at: int) -> void: strike_requested.emit(Simulation.trade_key(trader_id), at))
-	bill.add_child(bargain_box)
+	foot.add_child(bargain_box)
 	bill.add_child(UiKit.wrapped("Prices follow how they feel about the guild. Every bill you sign warms them a little; a bill that sells something earns your commission.",
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
@@ -123,13 +104,9 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 
 ## Shows their talk and the bill's terms as they stand now.
 func show_talk(talk: Dictionary) -> void:
-	if conversation == null:
+	if bargain_box == null:
 		return
 	if not talk.is_empty():
-		conversation.visible = true
-		if _talk_column != null:
-			_talk_column.visible = true
-		conversation.show_conversation(talk)
 		_bill = talk.get("bill", {})
 		var mood := str(talk.get("mood", ""))
 		_mood.text = mood
@@ -150,9 +127,7 @@ func show_error(text: String) -> void:
 
 func close() -> void:
 	super()
-	conversation = null
 	bargain_box = null
-	_talk_column = null
 
 
 func _column(title_text: String, rows: Array, prefix: String, price_key: String, ticks: Dictionary,

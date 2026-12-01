@@ -53,6 +53,7 @@ func _run() -> void:
 	main.start_seed = game_seed
 	main.stamp_seconds = 0.0
 	main.use_settings = false
+	main.skip_moves = true
 	root.add_child(main)
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
@@ -77,6 +78,10 @@ func _run() -> void:
 				main._on_choose(key, choice_id)
 			await _settle()
 			_save(out_dir.path_join("interview.png"))
+			main.lift_papers(true)
+			await _settle()
+			_save(out_dir.path_join("interview_lifted.png"))
+			main.lift_papers(false)
 			main.interview_dialog.close_dialog()
 			view = main.sim.view()
 		var applicants: Array = view["applicants"]
@@ -125,22 +130,30 @@ func _run() -> void:
 		if not recruits.is_empty():
 			var recruit_id := str(recruits[0]["id"])
 			main.refresh()
-			main._on_open_file(recruit_id)
 			main._on_talk(recruit_id)
+			main._on_open_file(recruit_id)
 			main._on_choose(Simulation.chat_key(recruit_id), "see_to_kit")
 			await _settle()
 			_save(out_dir.path_join("kit_file.png"))
 			main.file_dialog.close_file()
+			main.leave_counter()
 			view = main.sim.view()
 		if not view["hall"].is_empty():
 			var adventurer_id := str(view["hall"][0]["id"])
-			main._on_open_file(adventurer_id)
 			main._on_talk(adventurer_id)
 			main._on_choose(Simulation.chat_key(adventurer_id), "yourself")
 			main._on_choose(Simulation.chat_key(adventurer_id), "keeping")
 			await _settle()
+			_save(out_dir.path_join("counter_talk.png"))
+			main.notepad.show_page(2)
+			await _settle()
+			_save(out_dir.path_join("notepad_transcript.png"))
+			main.notepad.show_page(1)
+			main._on_open_file(adventurer_id)
+			await _settle()
 			_save(out_dir.path_join("file.png"))
 			main.file_dialog.close_file()
+			main.leave_counter()
 		view = main.sim.view()
 		var free: Array = view["hall"].filter(func(a: Dictionary) -> bool: return a["available"])
 		if not free.is_empty():
@@ -155,7 +168,7 @@ func _run() -> void:
 			main._on_answer_request(asker.id)
 			await _settle()
 			_save(out_dir.path_join("request.png"))
-			main.file_dialog.close_file()
+			main._put_aside()
 			if not view["board"].is_empty():
 				# The same person, too low in spirits to go.
 				main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 100})
@@ -173,7 +186,7 @@ func _run() -> void:
 			main._on_answer_request("tamsin_ferrow")
 			await _settle()
 			_save(out_dir.path_join("story.png"))
-			main.file_dialog.close_file()
+			main._put_aside()
 			main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "the_letter"))
 			main._report({"ok": true})
 			await _settle()
@@ -189,6 +202,7 @@ func _run() -> void:
 				# A little back and forth: the true rank, any hazard, then the haul.
 				main.debrief_dialog.open_debrief(result["conversation"], main.sim.view())
 				var key := Simulation.debrief_key(party_id)
+				main._begin_counter("party", str(party_id), key, "Debrief", waiting[0]["member_ids"])
 				for choice_id: String in ["about_job", "ask_rank", "ask_hazards", "back_job", "about_loot", "ask_loot",
 						"talk_price", "arg_halfway"]:
 					main._on_choose(key, choice_id)
@@ -196,12 +210,14 @@ func _run() -> void:
 				main.debrief_dialog.open_report(result["report"], main._members_in_hall(waiting[0]["member_ids"]))
 			await _settle()
 			_save(out_dir.path_join("debrief.png"))
+			main._put_aside()
 			main.debrief_dialog.close()
 		await _new_screens(main, out_dir)
 	quit()
 
 
-## The books on the desk, and someone with their option tags open.
+## The books on the desk, someone with their option tags open, and talk
+## overheard at a table.
 func _desk_screens(main: Main, out_dir: String) -> void:
 	main._on_tracking_book()
 	await _settle()
@@ -218,6 +234,13 @@ func _desk_screens(main: Main, out_dir: String) -> void:
 		await _settle()
 		_save(out_dir.path_join("tags.png"))
 		main.option_tags.close()
+	# Talk overheard at a table, in bubbles over the two speakers.
+	var overheard: Array = main.sim.view().get("overheard", [])
+	if not overheard.is_empty():
+		main._on_overhear(int(overheard[0]["day"]), int(overheard[0]["index"]))
+		await _settle()
+		_save(out_dir.path_join("overheard.png"))
+		main.bubbles.clear()
 
 
 ## The stock ledger, the infirmary, and whichever of a tradesperson, a request at

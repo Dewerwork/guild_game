@@ -79,10 +79,10 @@ func _fill_form(quest_id: String, party_size: int = 1) -> bool:
 	var form: Dictionary = main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]
 	_press("FormRank_%s" % form["claimed_rank"], dialog)
 	_press("FormParty_%d" % party_size, dialog)
-	if _find("Choice_talk_fee", dialog) != null:
-		_press("Choice_talk_fee", dialog)
-	if not _interview_over(quest_id) and _find("Choice_accept_fee", dialog) != null:
-		_press("Choice_accept_fee", dialog)
+	if _find("Choice_talk_fee", main.notepad) != null:
+		_press("Choice_talk_fee", main.notepad)
+	if not _interview_over(quest_id) and _find("Choice_accept_fee", main.notepad) != null:
+		_press("Choice_accept_fee", main.notepad)
 	return not _interview_over(quest_id)
 
 
@@ -139,8 +139,8 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			var dialog := main.interview_dialog
 			assert_true(_find("PostForm", dialog).disabled, "Post waits for the form")
 			for question: String in ["ask_hands", "ask_tried", "ask_else"]:
-				if rng.randf() < 0.3 and _find("Choice_" + question, dialog) != null and not _interview_over(quest_id):
-					_press("Choice_" + question, dialog)
+				if rng.randf() < 0.3 and _find("Choice_" + question, main.notepad) != null and not _interview_over(quest_id):
+					_press("Choice_" + question, main.notepad)
 					counts["questions"] += 1
 			if _interview_over(quest_id):
 				_press("CloseInterview", dialog)
@@ -276,21 +276,21 @@ func test_the_form_fills_in_as_the_client_talks() -> void:
 	var quest_id := str(main.sim.view()["desk"][0]["id"])
 	var dialog := main.interview_dialog
 	_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
-	assert_eq(dialog.conversation.line_texts().size(), 3, "the opener, the pitch and the logistics")
+	assert_eq(main.notepad.conversation.line_texts().size(), 3, "the opener, the pitch and the logistics")
 	var form_text := _texts(dialog.form_panel)
 	var title := str(main.sim.quests[quest_id].title)
 	assert_has(form_text, title, "the title is on the form")
 	assert_has(form_text, "Fee: not yet discussed")
-	_press("Choice_talk_fee", dialog)
+	_press("Choice_talk_fee", main.notepad)
 	var offer := int(main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["offer"])
 	assert_has(_texts(dialog.form_panel), "Fee: they offer %d copper" % offer)
-	assert_string_contains(dialog.conversation.line_texts()[-1], str(offer), "the client names the figure")
+	assert_string_contains(main.notepad.conversation.line_texts()[-1], str(offer), "the client names the figure")
 	_press("StepAway", dialog)
 	assert_false(dialog.visible)
 	_press("Client_%s" % quest_id)
 	assert_eq(_find("SeeClient_%s" % quest_id, main.option_tags).text, "1. Carry on", "the desk remembers the conversation")
 	_press("SeeClient_%s" % quest_id, main.option_tags)
-	assert_eq(dialog.conversation.line_texts().size(), 5, "it picks up where it left off")
+	assert_eq(main.notepad.conversation.line_texts().size(), 5, "it picks up where it left off")
 
 
 func test_a_number_key_says_a_line_at_the_desk() -> void:
@@ -314,10 +314,10 @@ func test_a_client_who_walks_out_leaves_only_close() -> void:
 		{"interview.patience_min": 1, "interview.patience_max": 1})
 	main.use_simulation(sim)
 	_tag("Client_q1", "SeeClient_q1")
-	_press("Choice_ask_hands", main.interview_dialog)
-	assert_eq(main.interview_dialog.conversation.line_texts()[-1], "A client walks out.")
+	_press("Choice_ask_hands", main.notepad)
+	assert_eq(main.notepad.conversation.line_texts()[-1], "A client walks out.")
 	assert_null(_find("PostForm", main.interview_dialog), "nothing left to post")
-	assert_null(_find("Choice_ask_tried", main.interview_dialog), "nothing left to say")
+	assert_null(_find("Choice_ask_tried", main.notepad), "nothing left to say")
 	_press("CloseInterview", main.interview_dialog)
 	assert_false(main.interview_dialog.visible)
 	assert_null(main.hall.client_for("q1"), "gone from the counter")
@@ -371,7 +371,7 @@ func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 	assert_true(_fill_form(slip_id))
 	_press("PostForm", main.interview_dialog)
 	assert_eq(main.effects.mouse_filter, Control.MOUSE_FILTER_STOP, "clicks are held from the moment of stamping")
-	assert_true(_find("Choice_ask_hands", main.interview_dialog) == null or _find("Choice_ask_hands", main.interview_dialog).disabled,
+	assert_true(_find("Choice_ask_hands", main.notepad) == null or _find("Choice_ask_hands", main.notepad).disabled,
 		"and the conversation's choices too")
 	await wait_process_frames(6)
 	var posted := main.effects.find_child("StampMark", true, false) as Control
@@ -473,7 +473,7 @@ func test_tamsin_signs_up_at_the_desk_and_walks_into_the_hall() -> void:
 	_tag("Applicant_tamsin_ferrow", "SeeApplicant_tamsin_ferrow")
 	assert_true(dialog.visible, "the sign-up form opens")
 	assert_false(_enabled(_find("SignForm", dialog)), "Sign waits for a class and a rank")
-	_press("Choice_ask_experience", dialog)
+	_press("Choice_ask_experience", main.notepad)
 	_press("FormClass_Fighter", dialog)
 	_press("FormRank_F", dialog)
 	var slots := int(main.sim.view()["slots_left"])

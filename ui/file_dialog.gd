@@ -186,10 +186,18 @@ func open_file(adventurer: Dictionary, view: Dictionary, here: bool = true) -> v
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)
 	done.pressed.connect(close_file)
-	var row := add_buttons([done])
+	add_buttons([done])
 	if not in_town:
 		open()
 		return
+	# The orders sit in the file under its kit, wrapping onto a second line
+	# when the file is narrow (D16).
+	var row := HFlowContainer.new()
+	row.name = "Orders"
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 6)
+	left.add_child(row)
+	left.move_child(row, kit_line.get_index() + 1)
 	var stampable: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
 	var assess_cost := int(view["infirmary"]["assess_cost"])
 	var assess := UiKit.stamp_button("Assess (%d c)" % assess_cost, "Assess")
@@ -358,8 +366,10 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 		if str(entry["id"]) == adventurer_id:
 			nominated = str(entry["rank"])
 	var certified := str(adventurer["certified"])
-	var visit_row := UiKit.hbox(8)
+	var visit_row := HFlowContainer.new()
 	visit_row.name = "ExaminerRow"
+	visit_row.add_theme_constant_override("h_separation", 8)
+	visit_row.add_theme_constant_override("v_separation", 6)
 	if examiner["open"] and nominated.is_empty():
 		visit_row.add_child(UiKit.label("Examiner", UiKit.INK))
 		var picker := OptionButton.new()

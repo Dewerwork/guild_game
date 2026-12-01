@@ -1,6 +1,7 @@
-extends "res://ui/modal.gd"
-## Seeing an applicant at the front desk. The conversation runs down the left;
-## the sign-up form on the right fills itself in as they talk. The clerk's own
+extends "res://ui/desk/desk_paper.gd"
+## Seeing an applicant at the counter (L2): they stand at the talking spot and
+## talk in bubbles, the clerk asks on the notepad, and the sign-up form lies on
+## the desk and fills itself in as they talk. The clerk's own
 ## judgement, the class and the rank to put on file, goes on the form directly,
 ## and the applicant reacts to each. They may sit The Mark, the F exam, here
 ## (stamped, paid from the desk budget), and the clerk runs it. Sign is stamped
@@ -8,7 +9,6 @@ extends "res://ui/modal.gd"
 ##
 ## Reads only conversation_view() and view().
 
-signal choice_requested(key: String, choice_id: String)
 signal class_requested(adventurer_id: String, cls: String)
 signal rating_requested(adventurer_id: String, rating: String)
 signal sign_requested(adventurer_id: String)
@@ -16,11 +16,9 @@ signal mark_requested(adventurer_id: String)
 signal mark_open_requested(run_id: int)
 signal closed
 
-const ConversationView := preload("res://ui/conversation_view.gd")
 const Figures := preload("res://ui/art/figures.gd")
 
 var adventurer_id: String = ""
-var conversation: ConversationView
 ## The sign-up form's paper, where the SIGNED and ORDERED stamps land.
 var form_panel: PanelContainer
 ## How long a newly filled line on the form glows. Tests may set 0.
@@ -38,8 +36,8 @@ var _stamping: bool = false
 
 
 func _init() -> void:
-	super(1180.0)
-	panel.custom_minimum_size = Vector2(1180.0, 0.0)
+	super(860.0)
+	name = "SignUpFormPaper"
 	var header := UiKit.hbox(14)
 	head.add_child(header)
 	var frame := PanelContainer.new()
@@ -56,9 +54,10 @@ func _init() -> void:
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(who)
 	_name = UiKit.heading("")
-	_name.add_theme_font_size_override("font_size", 26)
+	_name.add_theme_font_size_override("font_size", 22)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_name)
-	_about = UiKit.label("Wants to sign up with the guild", UiKit.INK_FAINT)
+	_about = UiKit.wrapped("Wants to sign up with the guild", UiKit.INK_FAINT)
 	who.add_child(_about)
 	_mood = UiKit.label("", UiKit.INK_FAINT, UiKit.TITLE_SIZE)
 	_mood.name = "Mood"
@@ -67,22 +66,14 @@ func _init() -> void:
 	header.add_child(_mood)
 	head.add_child(heading_rule())
 
-	# The talk on the left; the form on the right, scrolling on its own.
-	var parts := add_columns([{"scroll": false, "ratio": 1.2}, {"scroll": true, "ratio": 1.0}])
-	conversation = ConversationView.new(150.0, 230.0)
-	conversation.name = "Conversation"
-	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	conversation.choice_pressed.connect(func(choice_id: String) -> void:
-		choice_requested.emit(Simulation.sign_up_key(adventurer_id), choice_id))
-	parts[0].add_child(conversation)
-
+	# The form scrolls as the paper's middle.
 	form_panel = PanelContainer.new()
 	var form_box := UiKit.style(Color(1, 1, 1, 0.35), Color(UiKit.INK, 0.45), 12)
 	form_box.set_corner_radius_all(2)
 	form_panel.add_theme_stylebox_override("panel", form_box)
 	form_panel.name = "SignUpForm"
 	form_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parts[1].add_child(form_panel)
+	body.add_child(form_panel)
 	_form = UiKit.vbox(5)
 	form_panel.add_child(_form)
 
@@ -110,8 +101,6 @@ func show_view(talk: Dictionary, view: Dictionary) -> void:
 	var mood := str(talk.get("mood", ""))
 	_mood.text = mood
 	_mood.add_theme_color_override("font_color", UiKit.mood_color(mood))
-	conversation.show_conversation(talk)
-	conversation.set_choices_enabled(not _stamping)
 	_show_form(form, talk, view)
 	_show_buttons(form, talk, view)
 	_last_form = form.duplicate(true)
@@ -124,12 +113,13 @@ func show_error(text: String) -> void:
 ## Holds every control still while a stamp shows.
 func set_stamping(on: bool) -> void:
 	_stamping = on
-	conversation.set_choices_enabled(not on)
 	for node: Node in find_children("*", "BaseButton", true, false):
 		(node as BaseButton).disabled = on or (node as BaseButton).disabled
 
 
 func close() -> void:
+	# The paper is built once and kept between applicants: only put away.
+	lift(false)
 	visible = false
 	adventurer_id = ""
 
@@ -269,8 +259,11 @@ func _show_buttons(form: Dictionary, talk: Dictionary, view: Dictionary) -> void
 		hint = "Hear them out first."
 	elif missing.is_empty() and int(view["slots_left"]) <= 0:
 		hint = "No time slots left today to sign them."
-	_buttons.add_child(UiKit.label(hint, UiKit.INK_FAINT))
-	_buttons.add_child(UiKit.spacer())
+	# The hint wraps, so the form fits half the desk beside a file.
+	var said := UiKit.wrapped(hint, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	said.name = "FormHint"
+	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_buttons.add_child(said)
 	if int(form["mark_run"]) > 0:
 		var back := UiKit.button("Back to The Mark", "BackToMark")
 		back.pressed.connect(func() -> void: mark_open_requested.emit(int(form["mark_run"])))
