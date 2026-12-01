@@ -34,7 +34,7 @@ func _init() -> void:
 	double_rule.color = Color(UiKit.STAMP_RED, 0.55)
 	double_rule.custom_minimum_size = Vector2(0, 2)
 	column.add_child(double_rule)
-	_scroll = UiKit.scroll_list(0)
+	_scroll = UiKit.paper_scroll(0)
 	_list = _scroll.get_child(0)
 	column.add_child(_scroll)
 

@@ -21,6 +21,8 @@ const MAX_HOTKEYS := 9
 var fade_seconds: float = 0.18
 
 var _scroll: ScrollContainer
+## The choices' own scrolling area, when the conversation has one.
+var choice_scroll: ScrollContainer
 var _lines: VBoxContainer
 var _choices: VBoxContainer
 var _key: String = ""
@@ -38,7 +40,9 @@ var _recall_rows: VBoxContainer
 
 
 ## choices_height above 0 puts the choices (and the recall note) in a
-## scrolling area that tall, for a chat whose topics can run long.
+## scrolling area as tall as they are, up to that, for a chat whose topics
+## can run long. The transcript takes the rest of the height it is given, at
+## least transcript_height.
 func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> void:
 	add_theme_constant_override("separation", 8)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -48,7 +52,7 @@ func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> voi
 	frame.add_theme_stylebox_override("panel", sheet)
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(frame)
-	_scroll = UiKit.scroll_list(8)
+	_scroll = UiKit.paper_scroll(8)
 	_scroll.name = "Transcript"
 	# The dialog centres its panel at its smallest size, so a scroll area
 	# needs a height of its own or it collapses to nothing.
@@ -58,14 +62,13 @@ func _init(transcript_height: float = 240.0, choices_height: float = 0.0) -> voi
 	_scroll.get_v_scroll_bar().changed.connect(_follow_down)
 	var holder: Container = self
 	if choices_height > 0.0:
-		var choice_scroll := ScrollContainer.new()
-		choice_scroll.name = "ChoiceScroll"
-		choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		choice_scroll.custom_minimum_size = Vector2(0, choices_height)
-		add_child(choice_scroll)
-		holder = UiKit.vbox(6)
-		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choice_scroll.add_child(holder)
+		var choices := UiKit.paper_scroll(6)
+		choices.name = "ChoiceScroll"
+		choices.size_flags_vertical = Control.SIZE_SHRINK_END
+		add_child(choices)
+		choices.fit_to_content(choices_height)
+		choice_scroll = choices
+		holder = choices.list
 	_recall_note = PanelContainer.new()
 	_recall_note.name = "RecallNote"
 	_recall_note.add_theme_stylebox_override("panel", UiKit.paper_style(10))

@@ -40,34 +40,31 @@ var _shown_entries: int = 0
 
 func _init() -> void:
 	super(1100.0)
-	panel.custom_minimum_size = Vector2(1100.0, 640.0)
 	_title = add_heading("")
 	_title.name = "ExamTitle"
-	_who = UiKit.label("", UiKit.INK_FAINT)
-	body.add_child(_who)
+	_who = UiKit.wrapped("", UiKit.INK_FAINT)
+	head.add_child(_who)
 
-	var columns := UiKit.hbox(18)
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(columns)
+	# The round log on the left fills the middle's height; the candidate's
+	# side on the right scrolls on its own.
+	var parts := add_columns([{"scroll": false, "ratio": 1.4}, {"scroll": true, "ratio": 1.0, "separation": 6}])
 
 	var frame := PanelContainer.new()
 	var sheet := UiKit.style(UiKit.PAPER_DARK, Color(UiKit.INK, 0.35), 8)
 	sheet.set_corner_radius_all(3)
 	frame.add_theme_stylebox_override("panel", sheet)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frame.size_flags_stretch_ratio = 1.4
-	columns.add_child(frame)
-	_scroll = UiKit.scroll_list(4)
-	_scroll.name = "RoundLog"
-	_scroll.custom_minimum_size = Vector2(0, 380)
-	_log = _scroll.get_child(0)
-	frame.add_child(_scroll)
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parts[0].add_child(frame)
+	var log_scroll := UiKit.paper_scroll(4)
+	log_scroll.name = "RoundLog"
+	_scroll = log_scroll
+	_log = log_scroll.list
+	frame.add_child(log_scroll)
 	_scroll.get_v_scroll_bar().changed.connect(func() -> void:
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value))
 
-	var right := UiKit.vbox(6)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(right)
+	var right := parts[1]
 	var top := UiKit.hbox(14)
 	right.add_child(top)
 	var figure_frame := PanelContainer.new()
@@ -105,10 +102,10 @@ func _init() -> void:
 	result_panel.add_child(_result)
 
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 	_moves = UiKit.hbox(10)
 	_moves.name = "Moves"
-	body.add_child(_moves)
+	foot.add_child(_moves)
 
 
 ## Opens on a run. The dialog keeps its parts between runs.

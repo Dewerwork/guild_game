@@ -40,12 +40,10 @@ func _init() -> void:
 	cork.add_theme_constant_override("margin_top", 1)
 	cork.add_theme_constant_override("margin_bottom", 3)
 	add_child(cork)
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	cork.add_child(_scroll)
-	var column := UiKit.vbox(0)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(column)
+	var scroll := UiKit.paper_scroll(0)
+	_scroll = scroll
+	cork.add_child(scroll)
+	var column := scroll.list
 	# Room above the first row for its pins.
 	var pin_room := Control.new()
 	pin_room.custom_minimum_size = Vector2(0, 7)

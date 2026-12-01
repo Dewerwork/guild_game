@@ -30,6 +30,8 @@ var _mood: Label
 var _totals: Label
 var _error: Label
 var _sign: Button
+## The column the talk is in, hidden until they talk.
+var _talk_column: VBoxContainer
 
 
 func _init() -> void:
@@ -38,7 +40,7 @@ func _init() -> void:
 
 ## Opens the bill. talk is conversation_view() of their talk, if they have one.
 func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	trader_id = str(trader["id"])
 	_buys.clear()
 	_sells.clear()
@@ -49,7 +51,7 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	add_heading("Bill of sale")
 
 	var top := UiKit.hbox(14)
-	body.add_child(top)
+	head.add_child(top)
 	top.add_child(UiKit.picture(Figures.bust(Figures.townsfolk_for(trader_id), Figures.look_for(trader_id), "Healthy", 3)))
 	var who := UiKit.vbox(2)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -69,20 +71,20 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 	_mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_mood)
 
-	var columns := UiKit.hbox(14)
-	body.add_child(columns)
-	conversation = ConversationView.new(170.0)
+	# Their talk on the left, the bill on the right, each scrolling on its own.
+	var parts := add_columns([{"scroll": false, "ratio": 0.75}, {"scroll": false, "ratio": 1.0}])
+	_talk_column = parts[0]
+	conversation = ConversationView.new(150.0, 220.0)
 	conversation.name = "Conversation"
-	conversation.size_flags_stretch_ratio = 0.75
+	conversation.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	conversation.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(Simulation.trade_key(trader_id), choice_id))
-	columns.add_child(conversation)
+	_talk_column.add_child(conversation)
 	if talk.is_empty():
 		conversation.visible = false
+		_talk_column.visible = false
 
-	var bill := UiKit.vbox(8)
-	bill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(bill)
+	var bill := parts[1]
 	var lists := UiKit.hbox(16)
 	var picked_buys: Array = _bill.get("buys", [])
 	var picked_sells: Array = _bill.get("sells", [])
@@ -90,23 +92,22 @@ func open_for(trader: Dictionary, view: Dictionary, talk: Dictionary = {}) -> vo
 		"They have nothing for you today."))
 	lists.add_child(_column("They would buy from the armoury", trader["wants"], "Sell", "offer", _sells, picked_sells,
 		"Nothing in the armoury is their trade. They buy %s." % ", ".join(PackedStringArray(trader["buys"])).to_lower()))
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, 260)
+	var scroll := UiKit.paper_scroll(0)
+	scroll.name = "Bill"
 	lists.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(lists)
+	scroll.list.add_child(lists)
 	bill.add_child(scroll)
 	bill.add_child(UiKit.rule())
 	_totals = UiKit.wrapped("", UiKit.INK)
 	_totals.name = "Totals"
-	bill.add_child(_totals)
+	foot.add_child(_totals)
 	bargain_box = BargainBox.new()
 	bargain_box.struck.connect(func(at: int) -> void: strike_requested.emit(Simulation.trade_key(trader_id), at))
 	bill.add_child(bargain_box)
 	bill.add_child(UiKit.wrapped("Prices follow how they feel about the guild. Every bill you sign warms them a little; a bill that sells something earns your commission.",
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 
 	var away := UiKit.button("Send away", "TradeSendAway")
 	away.pressed.connect(func() -> void: send_away_requested.emit(trader_id))
@@ -126,6 +127,8 @@ func show_talk(talk: Dictionary) -> void:
 		return
 	if not talk.is_empty():
 		conversation.visible = true
+		if _talk_column != null:
+			_talk_column.visible = true
 		conversation.show_conversation(talk)
 		_bill = talk.get("bill", {})
 		var mood := str(talk.get("mood", ""))
@@ -149,6 +152,7 @@ func close() -> void:
 	super()
 	conversation = null
 	bargain_box = null
+	_talk_column = null
 
 
 func _column(title_text: String, rows: Array, prefix: String, price_key: String, ticks: Dictionary,

@@ -2,7 +2,7 @@ extends "res://ui/modal.gd"
 ## The adventurer file: their likeness, name, the class and rank on file
 ## (with what they claimed, and whether an exam certified it), condition, pay earned,
 ## past quests and exams in words, and the player's own notes, which start with
-## what they said at sign-up. A chat sits beside it. Talk is free. Their health
+## what they said at sign-up. The file scrolls on the left; a chat sits beside it. Talk is free. Their health
 ## shows what is on file: conditions, a word for how tired they look, Sister
 ## Thole's clearance, and her reports. An assessment and a signature over her
 ## advice are stamped; sitting with them is free.
@@ -49,16 +49,15 @@ func _init() -> void:
 
 
 func open_file(adventurer: Dictionary, view: Dictionary) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	adventurer_id = str(adventurer["id"])
 	_campaign_over = view["campaign_over"]
 	add_heading("Adventurer file")
 
-	var columns := UiKit.hbox(22)
-	body.add_child(columns)
-	var left := UiKit.vbox(8)
-	left.custom_minimum_size = Vector2(540, 0)
-	columns.add_child(left)
+	# The file on the left scrolls on its own, orders and all (D16); the chat
+	# on the right keeps its own scrolling transcript.
+	var parts := add_columns([{"scroll": true, "ratio": 1.3, "min_width": 560.0}, {"scroll": false, "ratio": 1.0}])
+	var left := parts[0]
 
 	var top := UiKit.hbox(18)
 	left.add_child(top)
@@ -148,15 +147,15 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_notes.placeholder_text = "Anything you want to remember about them. Notes last for this session."
 	_notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_notes.custom_minimum_size = Vector2(0, 78)
-	_notes.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# The box grows with what is written, so the file scrolls, not the box.
+	_notes.scroll_fit_content_height = true
 	left.add_child(_notes)
 
-	var right := UiKit.vbox(8)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(right)
+	var right := parts[1]
 	right.add_child(_caption("Talk"))
-	chat = ConversationView.new(180.0, 250.0)
+	chat = ConversationView.new(150.0, 250.0)
 	chat.name = "Chat"
+	chat.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chat_key = Simulation.chat_key(adventurer_id)
 	chat.choice_pressed.connect(func(choice_id: String) -> void:
 		choice_requested.emit(chat_key, choice_id))
@@ -172,15 +171,15 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	_talk.pressed.connect(func() -> void: talk_requested.emit(adventurer_id))
 	right.add_child(_talk)
 
-	right.add_child(_caption("On file"))
+	left.add_child(_caption("On file"))
 	var on_file := UiKit.hbox(8)
 	on_file.add_child(UiKit.label("Class", UiKit.INK))
 	on_file.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
 	on_file.add_child(UiKit.label("Rank", UiKit.INK))
 	var rank_now := str(adventurer["rank_on_file"]) if not str(adventurer["rank_on_file"]).is_empty() else str(adventurer["claimed_rank"])
 	on_file.add_child(_picker("FileRank", view["ranks"], rank_now, "rank"))
-	right.add_child(on_file)
-	_exam_controls(right, adventurer, view)
+	left.add_child(on_file)
+	_exam_controls(left, adventurer, view)
 
 	# What they carry, on one line: anything seen to says so.
 	var kit_words := PackedStringArray()
@@ -192,18 +191,18 @@ func open_file(adventurer: Dictionary, view: Dictionary) -> void:
 	var kit_line := UiKit.wrapped("Kit: %s" % (", ".join(kit_words) if not kit_words.is_empty() else "nothing of note"),
 		UiKit.INK, UiKit.SMALL_SIZE)
 	kit_line.name = "Kit"
-	right.add_child(kit_line)
+	left.add_child(kit_line)
 
 	# Reports, newest first: the latest in full, the rest by title.
 	var reports: Array = adventurer["reports"]
 	if not reports.is_empty():
-		right.add_child(_caption("Reports"))
-		right.add_child(InfirmaryDialog.report_panel(reports[0]))
+		left.add_child(_caption("Reports"))
+		left.add_child(InfirmaryDialog.report_panel(reports[0]))
 		for older: Dictionary in reports.slice(1, 4):
-			right.add_child(UiKit.label("Day %d  ·  %s" % [older["day"], older["title"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+			left.add_child(UiKit.wrapped("Day %d  ·  %s" % [older["day"], older["title"]], UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 
 	var done := UiKit.button("Close", "CloseFile")
 	done.custom_minimum_size = Vector2(100, 0)

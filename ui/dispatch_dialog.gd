@@ -43,7 +43,7 @@ func _init() -> void:
 ## Opens the form for a slip. Anyone in preselect starts ticked, such as
 ## someone just told they could go on it.
 func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	_quest_id = str(slip["id"])
 	_party_min = int(view["party_min"])
 	_party_max = int(view["party_max"])
@@ -131,7 +131,7 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 	_warning = UiKit.wrapped("", UiKit.INK_DANGER, UiKit.SMALL_SIZE)
 	_warning.name = "PromiseWarning"
 	_warning.visible = false
-	body.add_child(_warning)
+	foot.add_child(_warning)
 	_ask = UiKit.hbox(8)
 	_ask.name = "AskSignFit"
 	_ask.visible = false
@@ -148,13 +148,13 @@ func open_for(slip: Dictionary, view: Dictionary, preselect: Array = []) -> void
 	yes.disabled = int(view["slots_left"]) <= 0
 	yes.pressed.connect(func() -> void: sign_fit_requested.emit(_asking_for))
 	_ask.add_child(yes)
-	body.add_child(_ask)
-	_count = UiKit.label("", UiKit.INK_FAINT)
-	body.add_child(_count)
+	foot.add_child(_ask)
 	_debug = UiKit.wrapped("", UiKit.INK_WARN, UiKit.SMALL_SIZE)
 	body.add_child(_debug)
+	_count = UiKit.wrapped("", UiKit.INK_FAINT)
+	foot.add_child(_count)
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 
 	var cancel := UiKit.button("Cancel", "Cancel")
 	cancel.pressed.connect(close)

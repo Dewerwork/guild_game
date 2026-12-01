@@ -23,7 +23,7 @@ func _init() -> void:
 
 
 func open_for(row: Dictionary, view: Dictionary) -> void:
-	UiKit.clear(body)
+	clear_sheet()
 	party_id = int(row["id"])
 	_ticks.clear()
 	_party_max = int(view["party_max"])
@@ -59,10 +59,10 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 	body.add_child(roster)
 	if not any_free:
 		body.add_child(UiKit.wrapped("Nobody in the hall is free to go.", UiKit.INK_FAINT))
-	_count = UiKit.label("", UiKit.INK_FAINT)
-	body.add_child(_count)
+	_count = UiKit.wrapped("", UiKit.INK_FAINT)
+	foot.add_child(_count)
 	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	body.add_child(_error)
+	foot.add_child(_error)
 
 	var cancel := UiKit.button("Cancel", "CancelSearch")
 	cancel.pressed.connect(close)

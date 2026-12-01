@@ -44,7 +44,7 @@ func _press(node_name: String, root: Node = null) -> void:
 func _dismiss_notices() -> Array[String]:
 	var seen: Array[String] = []
 	while main.notice_dialog.visible:
-		seen.append((main.notice_dialog.body.get_child(0) as Label).text)
+		seen.append((main.notice_dialog.head.get_child(0) as Label).text)
 		_press("NoticeNext", main.notice_dialog)
 	return seen
 
@@ -583,7 +583,7 @@ func test_an_ending_shows_the_scene_then_says_where_they_went_once() -> void:
 	main._report({"ok": true})
 	var shown: Array[String] = []
 	while main.notice_dialog.visible:
-		for label: Node in main.notice_dialog.body.find_children("*", "Label", true, false):
+		for label: Node in main.notice_dialog.find_children("*", "Label", true, false):
 			shown.append((label as Label).text)
 		_press("NoticeNext", main.notice_dialog)
 	assert_has(shown, "Left the guild")

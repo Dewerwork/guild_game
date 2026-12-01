@@ -28,7 +28,7 @@ func _init() -> void:
 	add_child(column)
 	_heading = UiKit.heading("Front desk", UiKit.TEXT)
 	column.add_child(_heading)
-	_scroll = UiKit.scroll_list(10)
+	_scroll = UiKit.paper_scroll(10)
 	_list = _scroll.get_child(0)
 	column.add_child(_scroll)
 

@@ -15,7 +15,7 @@ func _init() -> void:
 	add_child(column)
 	_heading = UiKit.heading("Day log")
 	column.add_child(_heading)
-	_scroll = UiKit.scroll_list(0)
+	_scroll = UiKit.paper_scroll(0)
 	_list = _scroll.get_child(0)
 	column.add_child(_scroll)
 

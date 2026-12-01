@@ -301,3 +301,194 @@ static func _open_menu_for(sim: Simulation, key: String, choice_id: String) -> v
 		menu = "about_party"
 	if _offered(sim, key, menu):
 		sim.choose(key, menu)
+
+
+# --- Worst cases for the fit test (tests/test_ui_fit.gd) ------------------------
+
+## A long, ordinary sentence to pad papers with.
+const LONG_WORDS := "The north road was washed out past the mill, so we went round by the old quarry and lost a day to it, then another to the rain."
+
+
+## Text of this many characters, in words.
+static func long_text(characters: int) -> String:
+	var out := ""
+	while out.length() < characters:
+		out += LONG_WORDS + " "
+	return out.left(characters)
+
+
+## The longest description on any of the cast's sheets.
+static func longest_description(data: GameData) -> String:
+	var best := ""
+	for sheet: Dictionary in data.adventurers:
+		var text := str(sheet.get("description", ""))
+		if text.length() > best.length():
+			best = text
+	return best if not best.is_empty() else long_text(400)
+
+
+## A conversation as conversation_view() shows it, padded to `lines` lines
+## said and `topics` more topics to raise, from a real one.
+static func padded_talk(talk: Dictionary, lines: int, topics: int) -> Dictionary:
+	var out := talk.duplicate(true)
+	var transcript: Array = out.get("transcript", [])
+	var name := "Someone"
+	for line: Dictionary in transcript:
+		if str(line.get("speaker", "")) != "clerk" and not str(line.get("name", "")).is_empty():
+			name = str(line["name"])
+	while transcript.size() < lines:
+		var theirs := transcript.size() % 2 == 0
+		transcript.append({"can_recall": theirs, "index": transcript.size(), "name": name if theirs else "",
+			"speaker": "adventurer" if theirs else "clerk", "text": LONG_WORDS, "aside": "(they look away)" if theirs else ""})
+	out["transcript"] = transcript
+	var choices: Array = out.get("choices", [])
+	var headings := ["Them", "Work", "Quests", "People"]
+	var goodbye: Array = choices.filter(func(c: Dictionary) -> bool: return str(c["id"]) == "goodbye")
+	choices = choices.filter(func(c: Dictionary) -> bool: return str(c["id"]) != "goodbye")
+	for i: int in range(topics):
+		choices.append({"heading": headings[i % headings.size()], "id": "pad_topic_%d" % i, "more": false,
+			"text": "\"The Long Business of the %d Drowned Bells at Sallow Fen\"" % i, "topic": true})
+	choices.append_array(goodbye)
+	out["choices"] = choices
+	out["ended"] = false
+	return out
+
+
+## A condition as the file and the infirmary show it, from conditions.json.
+static func condition_view(def: Dictionary, uid: int) -> Dictionary:
+	var treatments: Array = (def.get("treatments", {}) as Dictionary).keys()
+	return {"fitted": "", "id": str(def["id"]), "kind": str(def["kind"]), "lasting": def.get("heal_days") == null,
+		"name": str(def["name"]), "note": str(def.get("note", "")), "severity": "Serious", "treated": [],
+		"treatments": treatments, "uid": uid}
+
+
+## The most conditions anyone can carry at once: one in each place, a hurt of
+## the mind among them.
+static func many_conditions(data: GameData) -> Array:
+	var out: Array = []
+	var places := {}
+	var ids: Array = data.conditions.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var def: Dictionary = data.conditions[id]
+		var place := str((def.get("places", ["body"]) as Array)[0])
+		if places.has(place) or str(def["id"]) in ["hurt", "badly_hurt"]:
+			continue
+		places[place] = true
+		out.append(condition_view(def, out.size() + 1))
+	return out
+
+
+## An adventurer's row in the hall at its longest: a long description and
+## history, long notes, full kit, every condition, every order the file can
+## show, and an exam history beside an unexamined rank.
+static func worst_file_entry(entry: Dictionary, data: GameData) -> Dictionary:
+	var out := entry.duplicate(true)
+	out["description"] = longest_description(data)
+	out["notes"] = long_text(2000)
+	var history: Array = []
+	for i: int in range(40):
+		history.append({"condition": "badly hurt" if i % 3 == 0 else "unhurt", "day": i + 1,
+			"outcome": "Costly success", "quest": "The Long Business of the Drowned Bells at Sallow Fen"})
+	out["history"] = history
+	out["kit"] = [{"item": "Aldric's militia sword", "state": "notched, needs seeing to"},
+		{"item": "Old guild shield", "state": "dented"}, {"item": "Healing draught", "state": ""},
+		{"item": "Yew longbow", "state": "string frayed"}]
+	out["conditions"] = many_conditions(data)
+	out["held"] = true
+	out["signed_fit"] = false
+	out["waiting_debrief"] = true
+	out["in_bed"] = true
+	out["examined"] = false
+	out["certified"] = "A"
+	out["petitioned"] = false
+	out["rank_line"] = "D, unexamined"
+	out["open_run"] = 0
+	out["busy"] = false
+	var exams: Array = []
+	for i: int in range(6):
+		exams.append({"day": i + 2, "rank": "DCBAAS"[i], "words": "passed well, with credit in every part",
+			"signed_by": "Hugh Tallis", "run": 900 + i, "reexam": i % 2 == 0})
+	out["exams"] = exams
+	out["company"] = ["Odo Pell", "Tamsin Ferrow", "Sister Maelis", "Corvin Ashby", "Linna Kesh", "Ivo Kesh"]
+	out["promises"] = [long_text(120), long_text(160), long_text(90)]
+	var reports: Array = []
+	for i: int in range(4):
+		reports.append({"day": 10 + i, "title": "Assessment", "kind": "assessment", "by": "Sister Thole",
+			"lines": [long_text(220), long_text(180), long_text(140), "M. Thole"]})
+	out["reports"] = reports
+	return out
+
+
+## The view the worst file is opened against: the examiner's nominations open,
+## her results on file waiting to be argued, and slots and coin to spare.
+static func worst_file_view(view: Dictionary) -> Dictionary:
+	var out := view.duplicate(true)
+	var results: Array = []
+	for i: int in range(6):
+		results.append({"run_id": 900 + i, "argued": false})
+	out["examiner"].merge({"announced": true, "open": true, "start_day": 24, "end_day": 28, "close_day": 22,
+		"start_day_of_month": 24, "end_day_of_month": 28, "results": results, "nominations": []}, true)
+	out["slots_left"] = 8
+	out["desk_budget"] = 900
+	return out
+
+
+## An item as the stock ledger and a bill of sale list it.
+static func item_view(data: GameData, item_id: String, uid: int, status: String) -> Dictionary:
+	var def := data.item_def(item_id)
+	return {"category": str(def.get("category", "")), "description": str(def.get("description", "")), "item": item_id,
+		"kind": str(def.get("kind", "gear")), "name": str(def.get("name", item_id)), "price": 999, "offer": 999,
+		"uid": uid, "wear": "worn" if uid % 3 == 0 else "sound", "in_store": status.is_empty(),
+		"status": status if not status.is_empty() else "In store", "restores": def.get("restores", [])}
+
+
+## Every item the data knows, some lent and some lost.
+static func every_item(data: GameData) -> Array:
+	var out: Array = []
+	var ids: Array = data.items.keys()
+	ids.sort()
+	for i: int in range(ids.size()):
+		var status := ""
+		if i % 5 == 1:
+			status = "With the party on \"The Long Business of the Drowned Bells at Sallow Fen\""
+		elif i % 7 == 2:
+			status = "Lost with the party on \"The Witch of Sallow Fen\""
+		out.append(item_view(data, str(ids[i]), 500 + i, status))
+	return out
+
+
+## The tracking book at its fullest: ten parties away, each with news and
+## someone gone after it.
+static func worst_tracking() -> Array:
+	var out: Array = []
+	for i: int in range(10):
+		out.append({"can_mark_dead": i % 2 == 0, "expected_return_day": 3, "id": 700 + i, "kind": "quest",
+			"known_return_day": 0, "left_day": 1, "members": ["Sister Maelis", "Corvin Ashby", "Tamsin Ferrow", "Odo Pell"],
+			"news": LONG_WORDS, "quest_id": "q%03d" % i, "quest_title": "The Long Business of the Drowned Bells at Sallow Fen",
+			"searching": true, "status": "Missing" if i % 2 == 0 else "Overdue"})
+	return out
+
+
+## The longest scene in any of the cast's stories, as a story notice.
+static func longest_story_notice(data: GameData) -> Dictionary:
+	var best: Dictionary = {}
+	var best_length := -1
+	for sheet: Dictionary in data.adventurers:
+		for beat: Variant in sheet.get("arc", []):
+			if not beat is Dictionary:
+				continue
+			var branches: Array = (beat as Dictionary).get("branches", [])
+			for branch: int in range(-1, branches.size()):
+				var lines: Array = []
+				var length := 0
+				for line: Variant in Story.opening_lines(beat, branch):
+					var speaker := str((line as Dictionary).get("speaker", ""))
+					lines.append({"name": str(sheet.get("name", "")) if speaker == "self" else ("Someone" if speaker == "other" else ""),
+						"text": str(line["text"])})
+					length += str(line["text"]).length()
+				if length > best_length:
+					best_length = length
+					best = {"type": "story", "id": str(sheet.get("id", "")), "name": str(sheet.get("name", "")),
+						"title": str((beat as Dictionary).get("title", "")), "lines": lines}
+	return best
