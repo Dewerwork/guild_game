@@ -151,16 +151,21 @@ func test_the_seal_does_each_papers_action() -> void:
 	_ready_the_form(quest_id)
 	main.press_stamp("seal", _box("PostForm", main.interview_dialog))
 	main._on_dispatch_requested(quest_id)
-	(main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)[0] as CheckBox).button_pressed = true
+	for row: Dictionary in main.sim.view()["hall"]:
+		if row["available"] and main.sim.find_adventurer(str(row["id"])).morale > 40 and main.called_over().is_empty():
+			main.call_over(str(row["id"]))
+	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
 	_pick("seal")
-	assert_eq(await _press_on(main.dispatch_dialog.panel), "done", "anywhere on the dispatch form")
+	assert_eq(await _press_on(main.dispatch_form.panel), "done", "anywhere on the dispatch form, once all agree")
 	assert_eq(main.sim.view()["tracking"].size(), 1, "dispatched")
 	# The search order, with its two boxes: a runner for news.
 	var party_id := int(main.sim.view()["tracking"][0]["id"])
 	main._on_search_order(party_id)
-	(main.search_dialog.find_children("Searcher_*", "CheckBox", true, false)[0] as CheckBox).button_pressed = true
+	for row: Dictionary in main.sim.view()["hall"]:
+		if row["available"] and main.called_over().is_empty():
+			main.call_over(str(row["id"]))
 	_pick("seal")
-	assert_eq(await _press_on(_box("SendNews", main.search_dialog)), "done", "the news box")
+	assert_eq(await _press_on(_box("SendNews", main.search_order)), "done", "the news box")
 	assert_true(bool(main.sim.view()["tracking"][0]["searching"]), "a runner goes")
 
 

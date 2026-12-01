@@ -44,14 +44,14 @@ func test_a_hurt_adventurer_can_be_sent_out_but_costs_five_fit() -> void:
 	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, sim.tuning)
 	assert_true(sim.find_adventurer("a1").is_available())
 	assert_eq(int(sim.debug_fit_preview("q1", ["a1"])["fit"]), healthy - 5)
-	assert_true(sim.dispatch("q1", ["a1"])["ok"])
+	assert_true(H.send(sim, "q1", ["a1"])["ok"])
 
 
 func test_a_badly_hurt_adventurer_cannot_be_sent_out() -> void:
 	var sim := H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")])
 	H.post(sim, "q1", "D")
 	sim.find_adventurer("a1").injure(Adventurer.Condition.BADLY_HURT, sim.tuning)
-	assert_false(sim.dispatch("q1", ["a1"])["ok"])
+	assert_false(H.send(sim, "q1", ["a1"])["ok"])
 	assert_eq(sim.calendar.slots_left, 7, "a refused dispatch uses no slot")
 
 
@@ -62,12 +62,12 @@ func test_a_returned_party_waits_for_its_debrief_before_going_out_again() -> voi
 	H.post(sim, "q1", "D")
 	H.post(sim, "q2", "D")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	assert_true(sim.view()["hall"][0]["waiting_debrief"])
-	assert_false(sim.dispatch("q2", ["a1"])["ok"], "not before the debrief")
+	assert_false(H.send(sim, "q2", ["a1"])["ok"], "not before the debrief")
 	sim.debrief(party_id)
-	assert_true(sim.dispatch("q2", ["a1"])["ok"], "free after the debrief")
+	assert_true(H.send(sim, "q2", ["a1"])["ok"], "free after the debrief")
 
 
 func test_deaths_are_reported_at_the_debrief_and_leave_the_roster() -> void:

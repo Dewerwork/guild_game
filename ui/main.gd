@@ -26,7 +26,7 @@ const ShelfView := preload("res://ui/views/shelf_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
-const DispatchDialog := preload("res://ui/dispatch_dialog.gd")
+const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const InterviewDialog := preload("res://ui/interview_dialog.gd")
 const SignUpDialog := preload("res://ui/sign_up_dialog.gd")
 const DebriefDialog := preload("res://ui/debrief_dialog.gd")
@@ -35,7 +35,7 @@ const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 const InfirmaryDialog := preload("res://ui/infirmary_dialog.gd")
-const SearchDialog := preload("res://ui/search_dialog.gd")
+const SearchOrder := preload("res://ui/desk/search_order.gd")
 const ExamDialog := preload("res://ui/exam_dialog.gd")
 const DebugOverlay := preload("res://ui/debug_overlay.gd")
 const StampMark := preload("res://ui/stamp_mark.gd")
@@ -57,6 +57,8 @@ var start_seed: int = -1
 var start_data: GameData = null
 ## How long a stamp mark shows before the screen moves on. Tests set 0.
 var stamp_seconds: float = 0.7
+## Seconds between one answer to an offer and the next, said at the counter.
+const ANSWER_GAP := 0.7
 ## Whether to read and write the player's settings file (window size and the
 ## like). Tests and tools set false, so they never touch it.
 var use_settings: bool = true
@@ -79,7 +81,14 @@ var day_book: DayBook
 var option_tags: OptionTags
 var interview_dialog: InterviewDialog
 var sign_up_dialog: SignUpDialog
-var dispatch_dialog: DispatchDialog
+var dispatch_form: DispatchForm
+## The paper out on the desk that people are called over for (L5), and who
+## has been: {"kind": "dispatch", "quest", "called"} for the dispatch form,
+## {"kind": "search", "party", "quest": "search:<id>", "called"} for a search
+## order; or {} while neither is out.
+var _calling: Dictionary = {}
+## Counts offers, so answers still being said stop when a new one is made.
+var _offer_round: int = 0
 var debrief_dialog: DebriefDialog
 var file_dialog: AdventurerFile
 ## The clerk's side of a conversation at the counter, on the desk.
@@ -98,7 +107,7 @@ var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
 var infirmary_dialog: InfirmaryDialog
-var search_dialog: SearchDialog
+var search_order: SearchOrder
 var exam_dialog: ExamDialog
 var debug_overlay: DebugOverlay
 ## The top layer, where stamp marks land. Blocks clicks while a stamp shows.
@@ -165,8 +174,12 @@ func _ready() -> void:
 ## to set up particular situations.
 func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
-	dispatch_dialog.fit_preview = sim.debug_fit_preview
-	dispatch_dialog.warnings_for = sim.promise_warnings
+	dispatch_form.fit_preview = sim.debug_fit_preview
+	dispatch_form.warnings_for = sim.promise_warnings
+	for paper: DeskPaper in [dispatch_form, search_order]:
+		if paper.visible:
+			paper.close()
+	_calling = {}
 	_notices.clear()
 	_month_summary = {}
 	_kept_papers.clear()
@@ -306,10 +319,12 @@ func _build() -> void:
 	sign_up_dialog.closed.connect(refresh)
 	_add_desk_paper(sign_up_dialog)
 
-	dispatch_dialog = DispatchDialog.new()
-	dispatch_dialog.stamp_requested.connect(_on_stamp_dispatch)
-	dispatch_dialog.sign_fit_requested.connect(_on_dispatch_sign_fit)
-	add_child(dispatch_dialog)
+	dispatch_form = DispatchForm.new()
+	dispatch_form.offer_requested.connect(_on_offer)
+	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
+	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
+	_add_desk_paper(dispatch_form)
+	dispatch_form.visibility_changed.connect(_on_calling_paper_shown.bind(dispatch_form))
 
 	debrief_dialog = DebriefDialog.new()
 	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
@@ -359,9 +374,10 @@ func _build() -> void:
 	exam_dialog.closed.connect(_on_exam_closed)
 	add_child(exam_dialog)
 
-	search_dialog = SearchDialog.new()
-	search_dialog.search_requested.connect(_on_send_search)
-	add_child(search_dialog)
+	search_order = SearchOrder.new()
+	search_order.search_requested.connect(_on_send_search)
+	_add_desk_paper(search_order)
+	search_order.visibility_changed.connect(_on_calling_paper_shown.bind(search_order))
 
 	tracking_book = TrackingBook.new()
 	tracking_book.mark_missing_requested.connect(_on_mark_missing)
@@ -418,6 +434,8 @@ func refresh() -> void:
 		tracking_book.show_view(view)
 	if day_book.visible:
 		day_book.show_view(view)
+	if not _calling.is_empty():
+		_show_calling(view)
 	_note_shelf_changes()
 	if view_manager.current() == "shelf":
 		shelf_view.show_files(sim.files_view())
@@ -431,8 +449,8 @@ func refresh() -> void:
 
 func toggle_debug() -> void:
 	debug_overlay.visible = not debug_overlay.visible
-	dispatch_dialog.debug_enabled = debug_overlay.visible
-	dispatch_dialog.refresh_debug()
+	dispatch_form.debug_enabled = debug_overlay.visible
+	dispatch_form.refresh_debug()
 	refresh()
 
 
@@ -520,15 +538,142 @@ func _on_sign(adventurer_id: String) -> void:
 		_report(result))
 
 
+## The seal on the dispatch form, once everyone has agreed (DSP-7): the party
+## is sent, and walks out by the front door.
 func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> void:
 	var result := sim.dispatch(quest_id, member_ids, kit_uids)
 	if not result["ok"]:
-		dispatch_dialog.show_error(str(result["error"]))
+		dispatch_form.show_error(str(result["error"]))
 		_report(result)
 		return
-	_stamp_then(dispatch_dialog.panel, "DISPATCHED", func() -> void:
-		dispatch_dialog.close()
+	_stamp_then(dispatch_form.panel, "DISPATCHED", func() -> void:
+		dispatch_form.close()
 		_report(result))
+
+
+## "Offer the job" on the dispatch form: each one at the counter answers, in
+## a bubble, one after another, and a tick or a cross goes by their name.
+## Free (DSP-1).
+func _on_offer(quest_id: String, member_ids: Array, kit_uids: Array) -> void:
+	var result := sim.offer(quest_id, member_ids, kit_uids)
+	if not result["ok"]:
+		dispatch_form.show_error(str(result["error"]))
+		refresh()
+		return
+	dispatch_form.show_answers(result["answers"])
+	refresh()
+	_offer_round += 1
+	var round := _offer_round
+	bubbles.clear()
+	var said := 0
+	for answer: Dictionary in result["answers"]:
+		var line := str(answer.get("line", ""))
+		if line.is_empty():
+			continue
+		if said > 0 and not hall.skip_moves and is_inside_tree():
+			await get_tree().create_timer(ANSWER_GAP).timeout
+			if round != _offer_round:
+				return
+		var name_said := _name_of(str(answer["id"]))
+		bubbles.say({"speaker": str(answer["id"]), "name": name_said, "text": line, "index": said},
+			hall.anchor_for(name_said))
+		said += 1
+
+
+## Opens the dispatch form for a slip, from the tray or the board: the slip
+## is laid on the desk, with the form under it, and the tags on people in
+## the hall gain Call over. Anyone in `call` is called over at once, such as
+## someone just told they could go on it, or a chartered party.
+func _open_dispatch(quest_id: String, call: Array = []) -> void:
+	var view := sim.view()
+	var slip := {}
+	# From the board or from the slip tray (L4-1).
+	for row: Dictionary in view["board"] + view["desk_slips"]:
+		if row["id"] == quest_id:
+			slip = row
+	if slip.is_empty():
+		return
+	if view_manager.current() != "desk":
+		await view_manager.go("desk", "pull_out" if view_manager.current() == "board" else "cut")
+	_put_aside()
+	_put_away_calling()
+	_calling = {"kind": "dispatch", "quest": quest_id, "called": [] as Array[String]}
+	dispatch_form.open_for(slip, view)
+	for id: Variant in call:
+		call_over(str(id))
+	_show_calling(sim.view())
+
+
+## Calls someone in the hall over to the counter for the job on the form
+## (DSP-5). Up to a party's most stand there, side by side.
+func call_over(adventurer_id: String) -> void:
+	if _calling.is_empty():
+		return
+	var called: Array = _calling["called"]
+	if called.has(adventurer_id):
+		return
+	if called.size() >= int(sim.view()["party_max"]):
+		desk_view.show_message("The counter takes %d at most. Send someone back first." % int(sim.view()["party_max"]))
+		return
+	called.append(adventurer_id)
+	_show_calling(sim.view())
+
+
+## Sends someone at the counter back to their place (DSP-5).
+func send_back(adventurer_id: String) -> void:
+	if _calling.is_empty():
+		return
+	(_calling["called"] as Array).erase(adventurer_id)
+	_show_calling(sim.view())
+
+
+## Who has been called over, at the counter and on the form.
+func called_over() -> Array[String]:
+	var out: Array[String] = []
+	if not _calling.is_empty():
+		out.assign(_calling["called"])
+	return out
+
+
+## The dispatch form or search order put away: whoever was called over goes
+## back to their place.
+func _on_calling_paper_shown(paper: DeskPaper) -> void:
+	if paper.visible or _calling.is_empty():
+		return
+	if (paper == search_order) != (str(_calling.get("kind", "")) == "search"):
+		return
+	_calling = {}
+	_offer_round += 1
+	bubbles.clear()
+	if str(hall.talking().get("kind", "")) == "called":
+		hall.end_talking()
+	refresh()
+
+
+## Puts away whichever paper people are being called over for.
+func _put_away_calling() -> void:
+	for paper: DeskPaper in [dispatch_form, search_order]:
+		if paper.visible:
+			paper.close()
+
+
+## Shows who is called over: walking to the counter, and on the form.
+func _show_calling(view: Dictionary) -> void:
+	if _calling.is_empty():
+		return
+	var in_hall := {}
+	for row: Dictionary in view["hall"]:
+		if not row["waiting_debrief"]:
+			in_hall[str(row["id"])] = true
+	var called: Array = _calling["called"]
+	for id: Variant in called.duplicate():
+		if not in_hall.has(str(id)):
+			called.erase(id)
+	hall.set_talking("called", str(_calling["quest"]), called)
+	if str(_calling["kind"]) == "search":
+		search_order.show_counter(called, view)
+	else:
+		dispatch_form.show_counter(called, view)
 
 
 ## Debrief in a party's bubble: the blank debrief sheet lies on the desk, for
@@ -746,20 +891,20 @@ func _on_file_order(adventurer_id: String, order: String) -> void:
 		_on_open_file(adventurer_id))
 
 
-## Ticking someone on the dispatch form whom Sister Thole has not cleared,
-## and signing them fit: the stamp lands on the form, which opens again with
-## the same people ticked.
+## The seal on the fitness slip beside someone Sister Thole has kept back:
+## they are signed fit, against advice, before the offer (L3-3). The mark
+## lands on the slip, and the form shows them cleared.
 func _on_dispatch_sign_fit(adventurer_id: String) -> void:
-	var quest_id := dispatch_dialog.quest_id()
-	var ticked := dispatch_dialog.selected_ids()
+	var box := dispatch_form.find_child("SignFit_%s" % adventurer_id, true, false) as Control
+	var at := stamp_hand.take_press_point()
 	var result := sim.sign_fit(adventurer_id)
 	if not result["ok"]:
-		dispatch_dialog.show_error(str(result["error"]))
+		dispatch_form.show_error(str(result["error"]))
 		_report(result)
 		return
-	_stamp_then(dispatch_dialog.panel, "SIGNED FIT", func() -> void:
+	_stamp_then(box if box != null else dispatch_form.panel, "SIGNED FIT", func() -> void:
 		_report(result)
-		_open_dispatch(quest_id, ticked))
+		_show_calling(sim.view()), at)
 
 
 ## The Missing stamp, fetched from the drawer, pressed on an overdue entry
@@ -803,11 +948,11 @@ func _on_sign_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> void
 func _on_send_search(party_id: int, kind: String, member_ids: Array) -> void:
 	var result := sim.send_search(party_id, kind, member_ids)
 	if not result["ok"]:
-		search_dialog.show_error(str(result["error"]))
+		search_order.show_error(str(result["error"]))
 		_report(result)
 		return
-	_stamp_then(search_dialog.panel, "SENT", func() -> void:
-		search_dialog.close()
+	_stamp_then(search_order.panel, "SENT", func() -> void:
+		search_order.close()
 		_report(result))
 
 
@@ -855,15 +1000,28 @@ func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 	if kind == "party":
 		open_blank_debrief(int(id))
 		return
-	var options := OptionTags.options_for(kind, id, sim.view())
+	var options := OptionTags.options_for(kind, id, _tag_view())
 	var figure := hall.figure_for(kind, id)
 	var around := figure.get_global_rect() if figure != null else Rect2(at - Vector2(20, 40), Vector2(40, 80))
 	option_tags.open_for(kind, id, options, around)
 
 
+## The view the tags are offered from: the simulation's, and who is called
+## over for the dispatch form out on the desk.
+func _tag_view() -> Dictionary:
+	var view := sim.view()
+	if not _calling.is_empty():
+		view["calling"] = {"quest": _calling["quest"], "called": called_over()}
+	return view
+
+
 ## A tag was picked: the handler the card's button had.
 func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 	match option_id:
+		"call_over":
+			call_over(id)
+		"send_back":
+			send_back(id)
 		"talk":
 			_on_talk(id)
 		"file":
@@ -976,15 +1134,6 @@ func _on_dispatch_requested(quest_id: String) -> void:
 	_open_dispatch(quest_id, [])
 
 
-func _open_dispatch(quest_id: String, preselect: Array) -> void:
-	var view := sim.view()
-	# From the board or from the slip tray (L4-1).
-	for slip: Dictionary in view["board"] + view["desk_slips"]:
-		if slip["id"] == quest_id:
-			dispatch_dialog.open_for(slip, view, preselect)
-			return
-
-
 ## Opens a bill of sale with a visiting tradesperson.
 func _on_trade(trader_id: String) -> void:
 	var view := sim.view()
@@ -1010,11 +1159,23 @@ func _on_armoury() -> void:
 
 
 ## Opens a search order for a party in the tracking book.
+## Send after them, from a tracking book entry (DSP-6): the book is put
+## away and a search order lies on the desk. Whoever goes is called over to
+## the counter, as for a dispatch; searchers are not asked.
 func _on_search_order(party_id: int) -> void:
 	var view := sim.view()
 	for row: Dictionary in view["tracking"]:
 		if int(row["id"]) == party_id:
-			search_dialog.open_for(row, view)
+			if tracking_book.visible:
+				tracking_book.close()
+			if view_manager.current() != "desk":
+				await view_manager.go("desk", "cut")
+			_put_aside()
+			_put_away_calling()
+			_calling = {"kind": "search", "party": party_id, "quest": "search:%d" % party_id,
+				"called": [] as Array[String]}
+			search_order.open_for(row, view)
+			_show_calling(sim.view())
 			return
 
 
@@ -1517,6 +1678,7 @@ func _typing() -> bool:
 func _begin_counter(kind: String, id: String, key: String, title: String, members: Array = []) -> void:
 	if not _counter.is_empty() and str(_counter["key"]) != key:
 		_put_aside()
+	_put_away_calling()
 	_round += 1
 	_overheard_key = ""
 	var view := sim.conversation_view(key)
@@ -1757,7 +1919,7 @@ func _keep_mark(paper: String, holder: Control, word: String, at: Vector2) -> vo
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [dispatch_dialog, notice_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+	for dialog: Control in [notice_dialog, armoury_dialog, infirmary_dialog,
 			exam_dialog, tracking_book, day_book]:
 		if dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
@@ -1796,7 +1958,7 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [dispatch_dialog, notice_dialog, armoury_dialog, infirmary_dialog, search_dialog,
+	for dialog: Control in [notice_dialog, armoury_dialog, infirmary_dialog,
 			exam_dialog, tracking_book, day_book]:
 		if dialog.visible:
 			return true

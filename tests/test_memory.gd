@@ -29,7 +29,7 @@ func test_bram_and_hal_come_away_from_the_same_heavy_combat_quest_feeling_opposi
 		[_cast_sheet("bram_oxley"), _cast_sheet("hal_dray")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["bram_oxley", "hal_dray"], 20)
-	var party_id := int(sim.dispatch("q1", ["bram_oxley", "hal_dray"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["bram_oxley", "hal_dray"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
 	var bram := _memory_of(sim.find_adventurer("bram_oxley"), sim, "quest_returned")
@@ -66,7 +66,7 @@ func test_their_own_bad_injury_is_a_defining_memory_with_a_floor() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
 	H.post(sim, "q1", "D", 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	sim.find_party(party_id).fates["a1"] = Outcome.FATE_BADLY_HURT
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)

@@ -37,9 +37,10 @@ paperwork on the desk below.
 | 18. The counter and the shelf (layout phase L2 of `docs/design/full-build-plan.md`) | **Done.** Whoever you deal with walks to the talking spot at the counter and speaks in speech bubbles, while you pick what to say on a notepad on the desk; a returned party stands side by side, and each answer comes from whoever gives it. The posting form, sign-up form, debrief sheet, bill of sale and file lie on the desk with the hall in view, and lift over it on Tab. Overheard talk plays in bubbles over the table. The down arrow tilts to a shelf of every file kept (on the roster, away, closed), whose order you arrange. The simulation gained one view function, `files_view()` |
 | 19. Stamping by hand (layout phase L3 of `docs/design/full-build-plan.md`) | **Done.** Every red button is gone. The guild seal and the rank stamps stand in a rack at the front of the desk; Missing and Deceased are in the drawer under it. A stamp is picked up and pressed on the paper, in the faint box where it is expected, and does what the button did; the mark stays where it was pressed, and on a file or a tracking book entry it is there again next time. The ink pad goes dry with no time slot left. Enter can seal the open paper. Nothing in `sim/` changed |
 | 20. The quest board (layout phase L4 of `docs/design/full-build-plan.md`) | **Done.** A sealed posting form becomes a slip in the slip tray; the clerk carries it to the board and pins it where they like. Slips overlap, move, go to the back, lift on hover, change pin colour, and come down again; lapsed ones go grey and into the basket. The hall's board shows the same slips small. Someone asking for a quest takes its slip to the counter and pins it back if refused. Dispatched slips are clipped in the tracking book; filed ones go on the spike. The simulation gained `desk_slips`, `pin_quest` and `take_down`; adventurers ask only for what is pinned |
+| 21. Dispatch in person (layout phase L5 of `docs/design/full-build-plan.md`) | **Done.** The dispatch form lies on the desk under the slip. People are called over to the counter from their tags, up to four, and sent back the same way, with kit picked beside each name. **Offer the job** is free: each answers in a bubble, a tick or a cross goes by their name, and the same ask gets the same answer all day. The seal sends them only once everyone has a tick, and they walk out by the front door. Sister Thole's fitness slip is sealed at the counter. Search orders lie on the desk too, with their runner or rescue party called over. The simulation gained `offer`; `dispatch` sends only a party that agreed |
 
-825 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
-the layout's phases L5 and L6, then the rooms' phases R3 to R8 on the layout,
+847 tests pass headless. Next, as `docs/design/full-build-plan.md` orders it:
+the layout's phase L6, then the rooms' phases R3 to R8 on the layout,
 then your room (L7).
 
 ## What you need
@@ -133,15 +134,15 @@ scroll it, and its buttons stay put at its foot.
 | The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again. The Infirmary's bed board: a peg for each bed, pushed in when the bed is taken, and a chalk tick for each person Sister Thole is keeping back; hover over it for who is in each bed. A slip for each exam open today, naming the candidate and the exam. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click the bed board to go into the **Infirmary**. Click an exam slip to go back to that exam. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
 | The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store | Click a book to open it |
 | The desk, along the front | The message slip: why something was refused | Click it to put it aside |
-| Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form warns in red ink when the party would break a promise; you can still stamp it |
+| Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form lies on the desk under the slip; it warns in red ink when the party at the counter would break a promise, and you can still seal it |
 | Your hands, at the bottom right | What you are carrying: a slip in each, from view to view | Click a hand to use its slip next |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
-| The counter | The talking spot in the middle, where whoever you deal with stands; a party you debrief stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
+| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). With a dispatch form or a search order on the desk, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
+| The counter | The talking spot in the middle, where whoever you deal with stands; a party you debrief, or up to four you have called over for a job or a search, stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
 | The notepad, on the left of the desk while someone is at the counter | Page one (**Say**): the topics under their headings, **Others...**, the **Warm**, **Businesslike** and **Pressing** tabs, and the numbered lines you can say. Page two (**Said**): everything said so far. What they say shows in bubbles over the counter, your own words in tan bubbles over the desk edge | Pick a line, or press its number. Click one of their lines or bubbles to remember what you know about it, on a note beside the pad. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
-| Papers on the desk | The posting form, the sign-up form, the debrief sheet, the bill of sale, or a file, lying on the desk at most 400 pixels tall. A file can lie beside a form, each taking half | **Tab**, or a click on a paper's top edge, lifts the papers over the hall and puts them back. **Esc** puts the top one away |
+| Papers on the desk | The posting form, the sign-up form, the debrief sheet, the bill of sale, the dispatch form, a search order, or a file, lying on the desk at most 326 pixels tall. A file can lie beside a form, each taking half | **Tab**, or a click on a paper's top edge, lifts the papers over the hall and puts them back. **Esc** puts the top one away |
 | The shelf, under the desk | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). A shelf with more folders than show scrolls sideways. The drawer at the bottom is shut for now | **Down arrow** from the desk. Click a folder to lay its file on the desk. Drag a folder along its shelf to put it where you like. Click the drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The stamp rack, along the front of the desk | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is always in reach, over any paper or dialog | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
-| Tracking book, opened from the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. The marks pressed on each entry | **Send after them**. Press the **Missing** stamp on an overdue party's entry, then the **Deceased** stamp; both are in the drawer under the desk |
+| Tracking book, opened from the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. The marks pressed on each entry | **Send after them**: the book is put away and a search order lies on the desk. Press the **Missing** stamp on an overdue party's entry, then the **Deceased** stamp; both are in the drawer under the desk |
 | Day book, opened from the desk | What happened today | Nothing |
 
 Tags open beside the person, numbered: the number keys pick one, and Esc or
@@ -210,25 +211,34 @@ book entry it is still there next time. Buttons are free, in black ink.
      **Step away** leaves them waiting; **Turn away** sends them off for free.
    - Number keys 1 to 9 pick the numbered lines on the notepad, but never
      while you are typing in a file's notes.
-3. Click a slip, on the board or in the slip tray, and choose **Dispatch**;
-   tick one to four adventurers, and press
-   the guild seal on the form. The form gives no advice. Below the roster you can tick gear
-   and consumables from the guild's armoury to send with them, one each. Gear
-   is lent and comes back with the party; a consumable is used up. Who you
-   send together matters: some
-   people work well together and some do not, and each person's talents and
-   temperament play their part. Someone in low spirits, facing a job they
-   dread, or sent far above their rank without the nerve for it may refuse,
-   which costs nothing but the time it took to ask. Someone Sister Thole is
-   keeping back is marked "not cleared"; ticking them brings out a fitness
-   slip for them, "Against advice", and the seal on it signs them fit over
-   her advice (see the infirmary, below).
+3. Click a slip, on the board or in the slip tray, and choose **Dispatch**:
+   the slip lies on the desk with the dispatch form under it. Click people in
+   the hall and choose **Call over**; up to four stand at the counter and
+   are written on the form (**Send back** on their tag returns them). Beside
+   each name you can pick one piece of gear or a consumable from the guild's
+   armoury. Gear is lent and comes back with the party; a consumable is used
+   up. The form gives no advice. Press **Offer the job**: each answers in turn,
+   in a bubble, and a tick or a cross goes by their name. Asking is free, and
+   the same question gets the same answer all day. Change who is at the
+   counter, or the kit, and the marks are cleared: ask again. Once every
+   name has a tick, press the guild seal on the form to send them; they walk
+   out by the front door. Who you send together matters: some people work
+   well together and some do not, and each person's talents and temperament
+   play their part. Someone in low spirits, facing a job they dread, sent far
+   above their rank without the nerve for it, made to go with someone they
+   hold a grudge against or without their spouse, or grieving, says no.
+   Someone who cannot go out at all (a known injury that bars it, a bed in
+   the Infirmary, a test booked) stands greyed at the counter with the
+   reason, and is not asked. Someone Sister Thole is keeping back shows her
+   note, with a fitness slip beside them: the seal on it signs them fit over
+   her advice before you ask (see the infirmary, below).
    - Some mornings someone from the hall comes to the desk asking for work,
      sometimes for a particular quest; then they go to the board first and
      take its slip down to bring it to you. Click them and choose **Answer**:
      they step up and ask, and you answer on the notepad. Say no, and they
      pin the slip back where it was. Say yes and the dispatch
-     form opens with them on it; say no with
+     form opens with them already at the counter: they asked for it, so they
+     agree without being asked. Or say no with
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
@@ -308,7 +318,10 @@ book entry it is still there next time. Buttons are free, in black ink.
    marked dead with the **Deceased** stamp, which takes its members off the
    roster. If they walk back in,
    the desk owes them back pay.
-7. **Send after them** on any party in the tracking book, at any time. One
+7. **Send after them** on any party in the tracking book, at any time. The
+   book is put away and a search order lies on the desk; call the runner or
+   the rescue party over to the counter as for a dispatch, and press the
+   seal in the news box or the rescue box. Searchers are not asked. One
    runner goes for news and comes back with what they saw, which is written
    into the book. A rescue of one to four goes in to bring them home: if it
    gets there in time and gets through, it saves everyone who would have
@@ -734,7 +747,10 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
                    stamp_holder.gd (a lasting paper with its marks), quest_slip.gd
-                   (a posted quest's slip, on the board, in the tray or in hand)
+                   (a posted quest's slip, on the board, in the tray or in hand),
+                   dispatch_form.gd (the dispatch form at the counter, with kit
+                   beside each name and a tick or a cross for each answer),
+                   search_order.gd (the search order, at the counter)
   bubbles.gd       Speech bubbles at the counter and over the tables
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
@@ -752,12 +768,12 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   sign_up_dialog.gd     The sign-up form, lying on the desk while an applicant is seen
   haggle_bar.gd, bargain_box.gd
                    The haggle's bar with its sweeping needle, and the box around it
-  dispatch_dialog.gd, debrief_dialog.gd, file_dialog.gd,
-  notice_dialog.gd The dispatch form (with kit), the debrief sheet and the adventurer
-                   file (both on the desk), and summaries, back-from-the-dead,
-                   departure, examiner, wedding and farewell notices
-  trade_dialog.gd, armoury_dialog.gd, search_dialog.gd
-                   The bill of sale (on the desk), the stock ledger, and the search order
+  debrief_dialog.gd, file_dialog.gd, notice_dialog.gd
+                   The debrief sheet and the adventurer file (both on the desk),
+                   and summaries, back-from-the-dead, departure, examiner,
+                   wedding and farewell notices
+  trade_dialog.gd, armoury_dialog.gd
+                   The bill of sale (on the desk), and the stock ledger
   infirmary_dialog.gd  Sister Thole's room: beds, who she is keeping back, orders, reports
   exam_dialog.gd   An exam as it happens: the round log, the candidate, numbered moves,
                    and the result stamped with the report
@@ -1284,7 +1300,8 @@ Where the plan was silent:
   drop-down are gone: a rank stamp does their work. The class and party size
   stay as buttons. The file's Assess and Sign fit went to the Infirmary.
 - Debrief and the board's Dispatch are free and in black ink: they lay out
-  a paper, and the seal on it is what is stamped.
+  a paper, and the seal on it is what is stamped. From L5, Offer the job is
+  free and in black ink too.
 - Marks kept on a lasting paper (a file, a tracking book entry) are drawn
   where they were pressed, kept inside the paper. A mark's tilt comes from
   the paper and how many marks it has, never from a random draw.
@@ -1324,6 +1341,47 @@ Where the plan was silent:
   order, and so every campaign, is as before; only the count of actions
   taken goes up, since pinning and taking down are actions.
 - The hands sit at the bottom right of every view, clear of the stamp rack.
+
+**Dispatch in person (layout phase L5)**
+
+`docs/design/full-build-plan.md` asks for these, and the build has them:
+
+- `offer(quest_id, member_ids, kit_uids)`: free, recorded, with dispatch's
+  checks, then each member answers by the refusal rules dispatch used. It
+  returns each answer (`id`, `agrees`, `line`, `reason`, `person`, `tag`)
+  and `all_agree`, and keeps them in `offers`, by quest (DSP-1, SIM-4).
+- An answer holds for the day: kept by the day, the quest, the one asked and
+  the others asked with them, sorted. Its words come from a generator
+  seeded from those four, never the main one (DSP-8).
+- A refusal's effects (the day book line, what the clerk saw for a later
+  promise) land the first time that person refuses that quest that day,
+  and not again (DSP-9).
+- Someone who asked for the quest agrees without being asked (DSP-4).
+- The seal takes on the form only when every name has a tick (DSP-7).
+
+Where the plan was silent, or the code had it otherwise:
+
+- A refusal already cost no time slot before L5 (DSP-3 was the code's
+  rule), so nothing changed there.
+- Everyone at the counter is asked, not only up to the first no.
+- "Someone who asked" means they asked for that quest today; the next day
+  they are asked like anyone. A condition is not a choice: an unknown one
+  that bars going out still stops them, and they own up to it (D27).
+- Someone greyed at the counter (a known barring condition, a bed, a booked
+  test, resting) or kept back by Sister Thole stops the offer and the seal
+  until they are sent back or signed fit.
+- Kit is chosen from a list beside each name. A piece given to someone else
+  moves to them. Changing the kit clears the marks, since an offer covers
+  its kit.
+- Searchers are not asked through `offer`; `send_search` keeps its own check
+  as before, so anyone who would refuse the job refuses the search, for free.
+- Yes is said aloud too, from the sheet's `will_go` voice or the default
+  lines in `adventurers.json`; someone who asked for the job says nothing.
+- The random player offers before each dispatch, and sends the party only
+  if all agree. Six-month campaigns for seeds 42 and 7 give the same report
+  as before except the count of actions; seed 1234 differs from its first
+  month, because a requester it sent alone now goes where before they
+  refused (DSP-4).
 
 **The hall**
 
@@ -1452,11 +1510,14 @@ Where the plan was silent:
 - Answering is free. Yes fires `request_granted`; no fires
   `refused_with_reason` or `refused_no_reason`. A request still open at the
   end of the day counts as a no without a reason.
-- A dispatch is refused, for free, if anyone in the party has morale at or
-  below `refusal.morale_at`; or a dreaded tag on the slip and morale at or
+- A job offered (`offer`) is turned down, for free, by anyone with morale at
+  or below `refusal.morale_at`; or a dreaded tag on the slip and morale at or
   below `refusal.dread_morale_at`; or a quest rated `refusal.rank_gap` or more
   above their rank on file and courage below `refusal.brave_at`. Someone whose
   sheet says `never_refuses` always goes. There is no randomness in it.
+  `dispatch` asks nobody: it sends only a party that was offered the job
+  today, with that kit, and all agreed; otherwise it is refused with "Ask
+  them first.", for free.
 - At the end of each week, anyone in town with loyalty at or below
   `loyalty.leave_at` leaves the guild, as does anyone whose `leaves_with`
   names someone gone (Linna, if Ivo goes). Someone away on a quest stays
@@ -1951,7 +2012,7 @@ weddings, and the end of things. Nothing explicit, in lines or in data.
   spouse they will not go without (`never_split`), and grief. These are said
   from the line bank's `wont_go` lines with a `reason` condition and a
   `{person}` (a sheet's own first, then `generic.json`); the old reasons keep
-  the sheet's `wont_go` voice. The dispatch result carries `reason` and
+  the sheet's `wont_go` voice. Each answer to an offer carries `reason` and
   `person`, so tools can count refusals by cause.
 
 **Promises (conversation system, stage 2)**
@@ -2195,7 +2256,7 @@ Ferrow's is the model. The JSON holds:
 | `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes` | Their lines in the hall |
 | `facts` | Their backstory, as facts (below) |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `will_go` (saying yes to a job offered at the counter), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |

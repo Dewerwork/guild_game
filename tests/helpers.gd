@@ -187,7 +187,24 @@ static func post_and_pin(sim: Simulation, quest_id: String, rating: String, part
 static func post_and_dispatch(sim: Simulation, member_ids: Array, margin: int, kit_uids: Array = []) -> int:
 	post(sim, "q1", "D")
 	force_margin_with_kit(sim, "q1", member_ids, margin, kit_uids)
-	return int(sim.dispatch("q1", member_ids, kit_uids)["party_id"])
+	return int(send(sim, "q1", member_ids, kit_uids)["party_id"])
+
+
+## Offers the quest to the party and, if all agree, dispatches them: what
+## dispatch() alone did before L5. A refusal comes back as dispatch used to
+## give it: {"ok": false, "error": "<name> won't go: “<line>”", "refused_by",
+## "reason", "person"}, for the first who said no.
+static func send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	var offered := sim.offer(quest_id, member_ids, kit_uids)
+	if not offered["ok"]:
+		return offered
+	if not offered["all_agree"]:
+		for answer: Dictionary in offered["answers"]:
+			if not answer["agrees"]:
+				var who := sim.find_adventurer(str(answer["id"]))
+				return {"ok": false, "error": "%s won't go: “%s”" % [who.name, answer["line"]],
+					"refused_by": str(answer["id"]), "reason": str(answer["reason"]), "person": str(answer["person"])}
+	return sim.dispatch(quest_id, member_ids, kit_uids)
 
 
 ## force_margin for a party that will carry this kit.

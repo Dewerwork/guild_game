@@ -41,12 +41,27 @@ func _init() -> void:
 ## "adventurer" (in the hall, or at the counter asking for work or a word),
 ## "party" (a returned party's bubble), "client", "applicant" or "trader";
 ## or a slip: "desk_slip" (in the slip tray), "board_slip" (pinned) or
-## "lapsed_slip" (grey on the board).
+## "lapsed_slip" (grey on the board). A view carrying "calling" ({"quest",
+## "called"}, from the screen: a dispatch form is out) adds Call over or Send
+## back on adventurers.
 ## Each is {"id", "label", "stamps", "enabled", "why", "node"}.
 static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match person_kind:
 		"adventurer":
+			# With a dispatch form out on the desk, anyone can be called over to
+			# the counter for the job, and sent back again (DSP-5).
+			var calling: Dictionary = view.get("calling", {})
+			if not calling.is_empty():
+				var called: Array = calling["called"]
+				if called.has(id):
+					out.append(_option("send_back", "Send back", "SendBack_%s" % id))
+				else:
+					var over := _option("call_over", "Call over", "CallOver_%s" % id)
+					if called.size() >= int(view["party_max"]):
+						over["enabled"] = false
+						over["why"] = "The counter takes %d at most." % int(view["party_max"])
+					out.append(over)
 			var asking := _asking(id, view)
 			if asking.is_empty():
 				out.append(_option("talk", "Talk", "Talk_%s" % id))

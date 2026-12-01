@@ -54,7 +54,7 @@ func test_a_bad_pressing_on_sours_corvin_on_hal_and_a_broken_promise_costs_the_c
 	assert_true(str(warnings[0]).begins_with("You promised Corvin you would keep them from Hal until day"), str(warnings))
 	var clerk_trust := corvin.trust
 	H.force_margin(sim, "q1", ["corvin_ashby", "hal_dray"], 20)
-	var result := sim.dispatch("q1", ["corvin_ashby", "hal_dray"])
+	var result := H.send(sim, "q1", ["corvin_ashby", "hal_dray"])
 	assert_true(result["ok"], str(result.get("error", "")))
 	assert_eq(corvin.promises, [], "the promise is broken")
 	assert_eq(corvin.trust, clerk_trust - 12, "promise.broken_trust")

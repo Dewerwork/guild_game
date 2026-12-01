@@ -5,6 +5,7 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
+const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const TRADER_ONLY := {"traders": {"traders": [H.TEST_TRADER]}}
 const TRADER_DAILY := {"trade.visit_chance_percent": 100, "trade.stock_most_of_each": 1}
 
@@ -148,27 +149,35 @@ func test_the_armoury_lists_everything_and_where_it_is() -> void:
 	assert_string_contains(_texts(main.armoury_dialog), "With the party on \"Test quest q1\"")
 
 
-func test_kit_ticked_on_the_dispatch_form_goes_with_the_party() -> void:
+func test_kit_beside_each_name_goes_with_the_party_one_piece_each() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D"), H.adventurer("a2", "Fighter", "D")]))
-	H.post(main.sim, "q1", "D")
+	H.post(main.sim, "q1", "D", 2)
 	main.refresh()
-	main._on_dispatch_requested("q1")
-	var form := main.dispatch_dialog
+	main._open_dispatch("q1", ["a1", "a2"])
+	var form := main.dispatch_form
 	var shield := H.stored_uid(main.sim, "guild_shield")
-	var draughts: Array[int] = []
-	for entry: Dictionary in main.sim.armoury:
-		if entry["item"] == "healing_draught":
-			draughts.append(int(entry["uid"]))
-	_tick("Tick_a1", form)
-	_tick("Kit_%d" % shield, form)
-	_tick("Kit_%d" % draughts[0], form)
-	assert_true(_find("Stamp", form).disabled, "two things for one adventurer is too many")
-	(form.find_child("Kit_%d" % draughts[0], true, false) as CheckBox).button_pressed = false
+	var draught := H.stored_uid(main.sim, "healing_draught")
+	_pick_kit(form, "a1", draught)
+	_pick_kit(form, "a1", shield)
+	assert_eq(form.selected_kit(), [shield] as Array[int], "one piece each: the shield replaces the draught")
+	_pick_kit(form, "a2", shield)
+	assert_eq(form.selected_kit(), [shield] as Array[int], "the shield moves to a2")
+	var a1_kit := form.find_child("Kit_a1", true, false) as OptionButton
+	assert_eq(int(a1_kit.get_item_metadata(a1_kit.selected)), -1, "a1 carries nothing now")
+	_press("Offer", form)
 	_press("Stamp", form)
 	assert_false(form.visible)
 	var party: Party = main.sim.parties[0]
 	assert_eq(PackedStringArray(party.kit), PackedStringArray(["guild_shield"]))
 	assert_eq(main.sim.find_stored(shield)["lent"], party.id, "the shield is lent")
+
+
+func _pick_kit(form: Control, adventurer_id: String, uid: int) -> void:
+	var picker := form.find_child("Kit_%s" % adventurer_id, true, false) as OptionButton
+	assert_not_null(picker, "a kit list beside %s" % adventurer_id)
+	var index := DispatchForm.kit_index(picker, uid)
+	picker.select(index)
+	picker.item_selected.emit(index)
 
 
 func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
@@ -221,18 +230,23 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	main.refresh()
 	_press("TrackingBook")
 	_press("Search_%d" % party_id, main.tracking_book)
-	var dialog := main.search_dialog
-	assert_true(dialog.visible)
-	assert_true(_find("SendNews", dialog).disabled, "nobody ticked yet")
-	_tick("Searcher_a2", dialog)
-	_tick("Searcher_a3", dialog)
+	await wait_process_frames(1)
+	var dialog := main.search_order
+	assert_true(dialog.visible, "the search order lies on the desk (DSP-6)")
+	assert_false(main.tracking_book.visible, "the book is put away to call people over")
+	assert_true(_find("SendNews", dialog).disabled, "nobody at the counter yet")
+	_tag("File_a2", "CallOver_a2")
+	_tag("File_a3", "CallOver_a3")
+	assert_eq(str(main.hall.talking()["kind"]), "called", "they come to the counter")
 	assert_true(_find("SendNews", dialog).disabled, "a news run is one runner")
 	assert_false(_find("SendRescue", dialog).disabled, "but two can go as a rescue")
-	(dialog.find_child("Searcher_a3", true, false) as CheckBox).button_pressed = false
+	_tag("File_a3", "SendBack_a3")
 	var slots := main.sim.calendar.slots_left
 	_press("SendNews", dialog)
 	assert_false(dialog.visible)
-	assert_eq(main.sim.calendar.slots_left, slots - 1, "the order is stamped")
+	assert_eq(main.sim.calendar.slots_left, slots - 1, "the order is sealed, and nobody was asked")
+	assert_true(main.called_over().is_empty())
+	_press("TrackingBook")
 	assert_null(_find("Search_%d" % party_id, main.tracking_book), "nobody else goes while someone is out")
 	assert_string_contains(_texts(main.tracking_book), "Someone has gone after them.")
 	assert_string_contains(_texts(main.tracking_book), "News run after the party on")

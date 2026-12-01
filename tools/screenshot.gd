@@ -118,13 +118,18 @@ func _run() -> void:
 			main.refresh()
 			view = main.sim.view()
 		if not view["board"].is_empty():
+			# Two called over to the counter and offered the job: their answers
+			# in bubbles, and a tick or a cross by each name.
 			main._on_dispatch_requested(str(view["board"][0]["id"]))
-			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)
-			for i: int in range(mini(2, ticks.size())):
-				(ticks[i] as CheckBox).button_pressed = true
+			for row: Dictionary in view["hall"]:
+				if row["available"] and main.called_over().size() < 2:
+					main.call_over(str(row["id"]))
+			await _settle()
+			_save(out_dir.path_join("dispatch_called.png"))
+			main._on_offer(str(view["board"][0]["id"]), main.called_over(), [])
 			await _settle()
 			_save(out_dir.path_join("dispatch.png"))
-			main.dispatch_dialog.close()
+			main.dispatch_form.close()
 		# A recruit's file, with kit, and their kit raised in a chat.
 		var recruits: Array = view["hall"].filter(func(a: Dictionary) -> bool: return not (a["kit"] as Array).is_empty())
 		if not recruits.is_empty():
@@ -172,12 +177,12 @@ func _run() -> void:
 			if not view["board"].is_empty():
 				# The same person, too low in spirits to go.
 				main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 100})
-				main._on_dispatch_requested(str(view["board"][0]["id"]))
-				(main.dispatch_dialog.find_child("Tick_%s" % asker.id, true, false) as CheckBox).button_pressed = true
-				main._on_stamp_dispatch(str(view["board"][0]["id"]), [asker.id])
+				main.sim.request_quests.erase(asker.id)
+				main._open_dispatch(str(view["board"][0]["id"]), [asker.id])
+				main._on_offer(str(view["board"][0]["id"]), [asker.id], [])
 				await _settle()
 				_save(out_dir.path_join("refused.png"))
-				main.dispatch_dialog.close()
+				main.dispatch_form.close()
 		# A story beat: Tamsin wanting a word, and a letter from home as a notice.
 		var tamsin := main.sim.find_adventurer("tamsin_ferrow")
 		if tamsin != null and tamsin.on_roster and tamsin.is_in_town():
@@ -294,12 +299,12 @@ func _new_screens(main: Main, out_dir: String) -> void:
 		main.trade_dialog.close()
 	if not (view["tracking"] as Array).is_empty():
 		main._on_search_order(int(view["tracking"][0]["id"]))
-		var ticks := main.search_dialog.find_children("Searcher_*", "CheckBox", true, false)
-		if not ticks.is_empty():
-			(ticks[0] as CheckBox).button_pressed = true
+		for row: Dictionary in main.sim.view()["hall"]:
+			if not row["waiting_debrief"] and main.called_over().size() < 2:
+				main.call_over(str(row["id"]))
 		await _settle()
 		_save(out_dir.path_join("search.png"))
-		main.search_dialog.close()
+		main.search_order.close()
 
 
 ## The infirmary with someone in a bed and someone kept back, her report on
@@ -333,13 +338,10 @@ func _infirmary_screens(main: Main, out_dir: String) -> void:
 		_post(sim, str(sim.view()["desk"][0]["id"]))
 		board = sim.view()["board"]
 	if not board.is_empty():
-		main._open_dispatch(str(board[0]["id"]), [])
-		var tick := main.dispatch_dialog.find_child("Tick_%s" % kept.id, true, false) as CheckBox
-		if tick != null:
-			tick.button_pressed = true
+		main._open_dispatch(str(board[0]["id"]), [kept.id])
 		await _settle()
 		_save(out_dir.path_join("dispatch_sign_fit.png"))
-		main.dispatch_dialog.close()
+		main.dispatch_form.close()
 
 
 ## An exam ordered from a file and run by Hugh Tallis, mid-way and done; then

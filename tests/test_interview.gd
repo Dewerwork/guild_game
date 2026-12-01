@@ -274,7 +274,7 @@ func test_the_client_pays_the_agreed_fee_and_the_debrief_tells_the_true_party_si
 	sim.choose(KEY, "haggle_small")
 	sim.post_quest("q1")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var report: Dictionary = sim.debrief(party_id)["report"]
 	assert_eq(report["payment"], 110, "the haggled fee, not the opening offer")

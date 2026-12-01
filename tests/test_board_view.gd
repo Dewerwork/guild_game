@@ -138,7 +138,7 @@ func test_taking_down_puts_it_in_hand_and_the_tray_offers_dispatch_and_pinning_b
 	for tag: String in ["PickUp_%s" % id, "Dispatch_%s" % id]:
 		assert_not_null(main.option_tags.find_child(tag, true, false), "%s offered" % tag)
 	(main.option_tags.find_child("Dispatch_%s" % id, true, false) as BaseButton).pressed.emit()
-	assert_true(main.dispatch_dialog.visible, "dispatched from the tray (L4-1)")
+	assert_true(main.dispatch_form.visible, "dispatched from the tray (L4-1)")
 
 
 func test_a_lapsed_slip_goes_grey_and_into_the_basket() -> void:
@@ -221,7 +221,7 @@ func test_a_dispatched_slip_is_clipped_and_a_filed_one_goes_on_the_spike() -> vo
 	main.refresh()
 	_pin("q1", Vector2(300, 250))
 	H.force_margin_with_kit(sim, "q1", ["a1"], 40, [])
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	main.refresh()
 	assert_eq(str(main.layout.slip("q1")["state"]), "clipped")
 	main._on_tracking_book()

@@ -133,18 +133,17 @@ func test_the_dispatch_form_asks_to_sign_someone_fit_who_is_not_cleared() -> voi
 	C.give(sim, id, "deep_cut")
 	sim.assess(id)
 	main.refresh()
-	main._open_dispatch(quest_id, [])
-	var tick := main.dispatch_dialog.find_child("Tick_%s" % id, true, false) as CheckBox
-	assert_string_contains(tick.text, "not cleared")
-	tick.button_pressed = true
-	var ask := main.dispatch_dialog.find_child("AskSignFit", true, false) as Control
-	assert_true(ask.visible, "ticking them asks for a signature")
-	assert_true((_find("Stamp", main.dispatch_dialog)).disabled, "not until signed")
-	_press("SignFitHere", main.dispatch_dialog)
+	main._open_dispatch(quest_id, [id])
+	var note := main.dispatch_form.find_child("Note_%s" % id, true, false) as Label
+	assert_string_contains(note.text, "Sister Thole", "her note beside their name")
+	assert_true(main.dispatch_form.find_child("SignFit_%s" % id, true, false) != null, "and a fitness slip")
+	assert_true(bool(_find("Offer", main.dispatch_form).disabled), "not asked until signed")
+	assert_true((_find("Stamp", main.dispatch_form)).disabled, "nor sent")
+	_press("SignFit_%s" % id, main.dispatch_form)
 	assert_true(sim.find_adventurer(id).signed_fit)
-	tick = main.dispatch_dialog.find_child("Tick_%s" % id, true, false) as CheckBox
-	assert_true(tick.button_pressed, "the form opens again with them ticked")
-	assert_string_contains(tick.text, "signed fit by you")
+	note = main.dispatch_form.find_child("Note_%s" % id, true, false) as Label
+	assert_string_contains(note.text, "Signed fit by you")
+	assert_eq(main.called_over(), [id] as Array[String], "still at the counter")
 
 
 func test_a_death_in_town_brings_a_notice() -> void:

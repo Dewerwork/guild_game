@@ -57,7 +57,7 @@ func test_saying_yes_hands_back_the_quest_for_the_dispatch_form() -> void:
 	assert_eq(result["dispatch_quest"], "q2")
 	assert_true(sim.view()["requests"].is_empty())
 	assert_eq(sim.find_adventurer("a1").morale, 54)
-	assert_true(sim.dispatch("q2", ["a1"])["ok"], "and they can be sent")
+	assert_true(H.send(sim, "q2", ["a1"])["ok"], "and they can be sent")
 
 
 func test_a_refusal_with_a_reason_and_without_one() -> void:

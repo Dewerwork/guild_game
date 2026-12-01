@@ -23,6 +23,7 @@ const PLAIN_LINES := {
 	"last_words": "Tell them I tried.",
 }
 const CAMPAIGN_OVER := "The campaign is over."
+const ASK_FIRST := "Ask them first."
 
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
@@ -33,7 +34,7 @@ const ACTIONS: Array[String] = [
 	"assess", "treat", "sign_fit", "discharge", "fit_limb", "sit_with",
 	"order_exam", "test_move", "nominate", "argue_result", "petition",
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
-	"pin_quest", "take_down",
+	"pin_quest", "take_down", "offer",
 ]
 
 var data: GameData
@@ -118,6 +119,16 @@ var farewell_reasons: Dictionary = {}
 ## Adventurer id -> {"day", "reason", "tag", "person"}: the last refusal the
 ## clerk saw on the dispatch form. What the clerk saw, so a promise can follow it.
 var refusals_seen: Dictionary = {}
+## Quest id -> today's offer of it (DSP-1): {"day", "members": sorted ids,
+## "kit": sorted uids, "answers", "all_agree"}. dispatch() sends only a party
+## whose offer today covers exactly them and that kit, with everyone agreed.
+var offers: Dictionary = {}
+## Every answer given today, by "day|quest|member|the others, sorted" (DSP-8):
+## {"id", "agrees", "line", "reason", "person", "tag"}. Asked again in the same
+## company, they say the same.
+var offer_answers: Dictionary = {}
+## "day|quest|member" for each refusal already taken to heart today (DSP-9).
+var refusals_noted: Dictionary = {}
 ## Every line anyone may say in a chat. See LineBank.
 var line_bank: LineBank
 ## Conversation key -> the last lines chosen in it, with why, for the F3
@@ -478,8 +489,9 @@ func set_file(adventurer_id: String, field: String, value: Variant) -> Dictionar
 
 
 ## Sends a party out on a posted quest. Stamped. The outcome is decided now
-## and stays hidden until the debrief. Anyone who will not go says why, for
-## free, and nobody is sent.
+## and stays hidden until the debrief. Nobody is asked here: the party must
+## have been offered the job today, with this kit, and all agreed (offer());
+## otherwise it is refused, for free.
 ##
 ## kit_uids are armoury items to send with them, at most one per member:
 ## gear is lent and comes back with the party, consumables are used up.
@@ -511,16 +523,11 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	for adventurer: Adventurer in members:
 		if adventurer.held and not adventurer.signed_fit:
 			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
-	for adventurer: Adventurer in members:
-		var refusal := _refusal(adventurer, quest, members)
-		if not refusal.is_empty():
-			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
-			refusals_seen[adventurer.id] = {"day": calendar.day, "reason": str(refusal["reason"]), "tag": str(refusal.get("tag", "")),
-				"person": str(refusal.get("person", ""))}
-			return _done_refused("%s won't go: “%s”" % [adventurer.name, refusal["line"]],
-				{"refused_by": adventurer.id, "reason": str(refusal["reason"]), "person": str(refusal.get("person", ""))})
+	if not _offer_covers(quest_id, ids, uids):
+		return _refuse(ASK_FIRST)
 	if not _stamp("dispatch"):
 		return _refuse(NO_SLOTS)
+	offers.erase(quest_id)
 
 	var party := _resolve_party(quest, members, kit_items)
 	parties.append(party)
@@ -555,6 +562,120 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		_join_names(_names_of(ids)), quest.title,
 		" with %s" % _item_list(kit_items) if not kit_items.is_empty() else "", party.expected_return_day])
 	return _done({"party_id": party.id})
+
+
+## Offers a posted quest to a party at the counter (DSP-1, SIM-4). Free. The
+## same checks as dispatch(), then each member says yes or no, and why, by the
+## refusal rules dispatch() used to apply. Returns {"answers": [{"id",
+## "agrees", "line", "reason", "person", "tag"}], "all_agree"}, and keeps it
+## in offers, so dispatch() can send them. An answer holds all day for the
+## same company (DSP-8); a refusal is taken to heart once a day (DSP-9).
+## Someone who asked for this quest today agrees unasked (DSP-4).
+func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	var ids := _unique_ids(member_ids)
+	var uids := _unique_uids(kit_uids)
+	_record("offer", [quest_id, ids.duplicate(), uids.duplicate()])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not board.has(quest_id) and not desk_slips.has(quest_id):
+		return _refuse("That quest is not posted.")
+	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	if checked.has("error"):
+		return _refuse(str(checked["error"]))
+	var members: Array[Adventurer] = []
+	members.assign(checked["members"])
+	if uids.size() > members.size():
+		return _refuse("Each adventurer can carry one thing from the armoury.")
+	for uid: int in uids:
+		var entry := find_stored(uid)
+		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
+			return _refuse("That is not in the armoury.")
+		if str(data.item_def(str(entry["item"])).get("kind", "")) == "limb":
+			return _refuse("A fitted limb is for the infirmary, not the road.")
+	var quest: Quest = quests[quest_id]
+	for adventurer: Adventurer in members:
+		if adventurer.held and not adventurer.signed_fit:
+			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
+	var answers: Array[Dictionary] = []
+	var all_agree := true
+	for adventurer: Adventurer in members:
+		var answer := _answer_offer(adventurer, quest, members)
+		answers.append(answer)
+		all_agree = all_agree and bool(answer["agrees"])
+	offers[quest_id] = {"day": calendar.day, "members": _sorted_ids(ids), "kit": _sorted_uids(uids),
+		"answers": answers.duplicate(true), "all_agree": all_agree}
+	return _done({"answers": answers.duplicate(true), "all_agree": all_agree})
+
+
+## One member's answer to an offer: kept from earlier today in the same
+## company, or asked now and kept.
+func _answer_offer(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+	var others: Array[String] = []
+	for other: Adventurer in members:
+		if other != adventurer:
+			others.append(other.id)
+	others.sort()
+	var key := "%d|%s|%s|%s" % [calendar.day, quest.id, adventurer.id, ",".join(others)]
+	if offer_answers.has(key):
+		return (offer_answers[key] as Dictionary).duplicate(true)
+	var answer := {"id": adventurer.id, "agrees": true, "line": "", "reason": "", "person": "", "tag": ""}
+	var asked_for_it := str(request_quests.get(adventurer.id, "")) == quest.id and adventurer.last_request_day == calendar.day
+	# A condition is not a choice: even someone who asked for the job cannot
+	# go out with one that bars it, and says so (D27).
+	var refusal := _refusal(adventurer, quest, members, key) if not asked_for_it \
+		or (adventurer.is_barred(false) and not adventurer.is_barred(true)) else {}
+	if refusal.is_empty():
+		answer["reason"] = "asked_for_it" if asked_for_it else ""
+		answer["line"] = "" if asked_for_it else _will_go_line(adventurer, key)
+	else:
+		answer["agrees"] = false
+		answer["line"] = str(refusal["line"])
+		answer["reason"] = str(refusal["reason"])
+		answer["person"] = str(refusal.get("person", ""))
+		answer["tag"] = str(refusal.get("tag", ""))
+		var noted := "%d|%s|%s" % [calendar.day, quest.id, adventurer.id]
+		if not refusals_noted.has(noted):
+			refusals_noted[noted] = true
+			_log("%s would not go on \"%s\"." % [adventurer.name, quest.title])
+			refusals_seen[adventurer.id] = {"day": calendar.day, "reason": answer["reason"], "tag": answer["tag"],
+				"person": answer["person"]}
+	offer_answers[key] = answer
+	return answer.duplicate(true)
+
+
+## What someone says when they will go, from their sheet's voice or the
+## default, picked by the ask (its day, quest and company).
+func _will_go_line(adventurer: Adventurer, key: String) -> String:
+	var lines := adventurer.voice_lines("will_go")
+	if lines.is_empty():
+		lines = data.default_voice.get("will_go", [])
+	if lines.is_empty():
+		return "I'll go."
+	return str(lines[absi(("will_go:" + key).hash()) % lines.size()])
+
+
+## True if today's offer of the quest covers exactly these members and this
+## kit, and every one of them agreed.
+func _offer_covers(quest_id: String, ids: Array[String], uids: Array[int]) -> bool:
+	var offered: Dictionary = offers.get(quest_id, {})
+	return not offered.is_empty() and int(offered["day"]) == calendar.day and bool(offered["all_agree"]) \
+		and offered["members"] == _sorted_ids(ids) and offered["kit"] == _sorted_uids(uids)
+
+
+static func _sorted_ids(ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for value: Variant in ids:
+		out.append(str(value))
+	out.sort()
+	return out
+
+
+static func _sorted_uids(uids: Array) -> Array[int]:
+	var out: Array[int] = []
+	for value: Variant in uids:
+		out.append(int(value))
+	out.sort()
+	return out
 
 
 ## Hears a returned party's report. Stamped. Reveals the quest's true rank
@@ -1262,10 +1383,10 @@ func _price_bill(trader: Market.Trader, buys: Array[int], sells: Array[int]) -> 
 		var entry := find_stored(uid)
 		if entry.is_empty() or int(entry["lent"]) != 0 or entry["lost"]:
 			return _refuse("That is not in the armoury to sell.")
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
-		if offer <= 0:
+		var pays := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if pays <= 0:
 			return _refuse("%s does not buy %s." % [trader.name, data.item_name(str(entry["item"])).to_lower()])
-		earn += offer
+		earn += pays
 	return {"ok": true, "spend": spend, "earn": earn}
 
 
@@ -1446,6 +1567,9 @@ func end_day() -> Dictionary:
 		_log("The campaign is over.")
 		return _done()
 	calendar.advance()
+	offers.clear()
+	offer_answers.clear()
+	refusals_noted.clear()
 	day_log.clear()
 	day_log.append_array(_carried_log)
 	_carried_log.clear()
@@ -1634,6 +1758,7 @@ func view() -> Dictionary:
 		"stories": story_rows,
 		"board": board_view,
 		"desk_slips": desk_slip_view,
+		"offers": offers.duplicate(true),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -1726,6 +1851,7 @@ func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
 			"treated": (cond["treated"] as Array).duplicate(),
 			"treatments": treatments if named else [] as Array[String],
 			"fitted": str(cond["fitted"]),
+			"bars": bool(cond["bars_dispatch"]),
 		})
 	return out
 
@@ -1767,6 +1893,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"clear_day": _clearance_estimate(adventurer),
 		"signed_fit": adventurer.signed_fit,
 		"in_bed": adventurer.in_bed,
+		"resting": adventurer.resting,
 		"look": _look_of(adventurer),
 		"reports": adventurer.reports.duplicate(true),
 		"waiting_debrief": adventurer.place == Adventurer.Place.WAITING_DEBRIEF,
@@ -1874,9 +2001,9 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 	for entry: Dictionary in armoury:
 		if int(entry["lent"]) != 0 or entry["lost"]:
 			continue
-		var offer := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
-		if offer > 0:
-			wants.append(_item_row(entry, {"offer": offer}))
+		var pays := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
+		if pays > 0:
+			wants.append(_item_row(entry, {"offer": pays}))
 	var categories: Array[String] = []
 	for category: Variant in def.get("buys", {}):
 		categories.append(str(data.item_categories.get(category, category)))
@@ -2588,6 +2715,9 @@ func snapshot() -> Dictionary:
 		"farewells_pending": farewells_pending.duplicate(true),
 		"farewell_reasons": farewell_reasons.duplicate(true),
 		"refusals_seen": refusals_seen.duplicate(true),
+		"offers": offers.duplicate(true),
+		"offer_answers": offer_answers.duplicate(true),
+		"refusals_noted": refusals_noted.duplicate(),
 	}
 
 
@@ -3381,7 +3511,10 @@ func _refusal_line(adventurer: Adventurer, quest: Quest, party_size: int = 1) ->
 ## spirits, a dread, a job far above their rank, a grudge against someone
 ## in the party (refusal.grudge_at), a spouse they will not go without
 ## (never_split, unless the spouse is hurt, away or dead), and grief.
-func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) -> Dictionary:
+##
+## ask_key, when given, seeds the line from the ask itself (DSP-8): its day,
+## quest, the one asked and the company.
+func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer], ask_key: String = "") -> Dictionary:
 	var reason := ""
 	var person := ""
 	var dreaded := ""
@@ -3435,20 +3568,21 @@ func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer]) 
 		person = adventurer.grieving_for
 	if reason.is_empty():
 		return {}
-	return {"reason": reason, "person": person, "tag": dreaded, "line": _wont_go_line(adventurer, reason, person)}
+	return {"reason": reason, "person": person, "tag": dreaded, "line": _wont_go_line(adventurer, reason, person, ask_key)}
 
 
 ## What they say when they will not go. A refusal that names someone (a
 ## grudge, a spouse, grief) comes from the line bank's wont_go lines, in
 ## their voice where the sheet has one; the rest from the sheet's voice.
-func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "") -> String:
+func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: String = "", ask_key: String = "") -> String:
 	if LineBank.BANK_REASONS.has(reason):
 		var other := find_adventurer(person_id)
 		var facts := {"reason": reason, "person": person_id, "condition": adventurer.condition_name().to_lower().replace(" ", "_"),
 			"morale_band": Reactions.morale_band(adventurer.morale, tuning), "trust": adventurer.trust, "liking": adventurer.liking}
 		var query := {"speaker": adventurer.id, "kind": "wont_go", "topic": "", "approach": "", "facts": facts, "need_condition": false}
 		var rng := RandomNumberGenerator.new()
-		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash()
+		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash() if ask_key.is_empty() \
+			else ("%d|wont_go:%s" % [rng_seed, ask_key]).hash()
 		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
 			tuning.get_int("talk.repeat_days"), rng)
 		if picked.has("line"):
@@ -4756,9 +4890,9 @@ func _request_context(asking: Adventurer, conversation: Conversation) -> Object:
 	if kind == "farewell":
 		var pending: Dictionary = farewell_reasons.get(asking.id, {})
 		var reason := str(pending.get("reason", "loyalty"))
-		var offer := Farewell.promise_kind(reason)
+		var promise := Farewell.promise_kind(reason)
 		return Farewell.new(data, asking, conversation, tuning, reason, str(pending.get("follows", "")),
-			promise_clerk_words(asking, offer, "") if not offer.is_empty() else "")
+			promise_clerk_words(asking, promise, "") if not promise.is_empty() else "")
 	var wanted: Quest = null
 	var quest_id := str(request_quests.get(asking.id, ""))
 	if board.has(quest_id):

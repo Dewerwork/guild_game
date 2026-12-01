@@ -100,7 +100,7 @@ func test_each_month_rates_only_the_quests_debriefed_in_it() -> void:
 	var sim := _campaign(2, [H.quest("q1"), H.quest("q2")], [H.adventurer("a1", "Cleric", "D")])
 	H.post(sim, "q1", "D")
 	H.force_margin(sim, "q1", ["a1"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1"])["party_id"])
 	H.end_days_until(sim, 4)
 	sim.debrief(party_id)
 	assert_eq(sim.month_summary(1)["rating_accuracy"]["rated"], 1)

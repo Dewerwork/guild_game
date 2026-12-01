@@ -41,7 +41,7 @@ func test_nobody_asks_for_a_slip_on_the_desk() -> void:
 func test_a_slip_on_the_desk_can_still_be_dispatched() -> void:
 	var sim := _sim()
 	H.post(sim, "q1", "D")
-	var result := sim.dispatch("q1", ["a1"])
+	var result := H.send(sim, "q1", ["a1"])
 	assert_true(result["ok"], "dispatched from the desk (L4-1)")
 	assert_false(sim.desk_slips.has("q1"))
 	assert_false(sim.board.has("q1"))

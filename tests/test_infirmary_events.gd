@@ -140,7 +140,7 @@ func test_a_refusal_at_the_desk_makes_a_condition_known_and_writes_it() -> void:
 	var sim := _sim()
 	H.post(sim, "q1", "D")
 	var leg := C.give(sim, "a1", "broken_leg", false)
-	var refused := sim.dispatch("q1", ["a1"])
+	var refused := H.send(sim, "q1", ["a1"])
 	assert_false(refused["ok"], "the refusal is as before")
 	assert_true(leg["known"])
 	var found := _of_type(sim, "condition_found")
@@ -150,7 +150,7 @@ func test_a_refusal_at_the_desk_makes_a_condition_known_and_writes_it() -> void:
 	assert_eq(found[0]["facts"]["by"], "")
 	assert_eq(found[0]["size"], 2, "severity 3")
 	assert_eq(_entry(sim, int(found[0]["id"]))["words"], "Adventurer a1 owned up to broken leg at the desk.")
-	sim.dispatch("q1", ["a1"])
+	H.send(sim, "q1", ["a1"])
 	assert_eq(_of_type(sim, "condition_found").size(), 1, "known now, so not found again")
 
 
@@ -451,7 +451,7 @@ func test_every_new_event_reads_cleanly_in_the_file() -> void:
 		"cracked_ribs", {"untreated": {"after_days": 1, "chance_percent": 100, "becomes": "punctured_lung"}})})
 	H.post(sim, "q1", "D")
 	C.give(sim, "a2", "broken_leg", false)
-	sim.dispatch("q1", ["a2"])
+	H.send(sim, "q1", ["a2"])
 	var hidden := C.give(sim, "a3", "cracked_ribs", false)
 	hidden["hidden"] = true
 	C.give(sim, "a1", "deep_cut", false)

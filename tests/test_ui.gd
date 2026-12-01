@@ -224,18 +224,26 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			# Click the slip on the board, and choose Dispatch.
 			main.open_slip_tags(str(slip["id"]), Rect2(400, 300, 20, 20))
 			_press("Dispatch_%s" % slip["id"], main.option_tags)
-			assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
-			# Anyone Sister Thole has not cleared would need signing fit first; leave them.
-			var ticks := main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false).filter(
-				func(tick: Node) -> bool: return not (tick as CheckBox).text.contains("not cleared"))
-			if ticks.is_empty():
-				_press("Cancel", main.dispatch_dialog)
+			assert_true(main.dispatch_form.visible, "the dispatch form lies on the desk")
+			# Call people over from the hall. Anyone Sister Thole has not
+			# cleared would need signing fit first; leave them.
+			var free: Array[String] = []
+			for row: Dictionary in main.sim.view()["hall"]:
+				if row["available"] and not (row["held"] and not row["signed_fit"]):
+					free.append(str(row["id"]))
+			if free.is_empty():
+				_press("Cancel", main.dispatch_form)
 				break
-			assert_true(_find("Stamp", main.dispatch_dialog).disabled, "Stamp waits for a tick")
-			for i: int in range(rng.randi_range(1, mini(3, ticks.size()))):
-				(ticks[i] as CheckBox).button_pressed = true
-			_press("Stamp", main.dispatch_dialog)
-			assert_false(main.dispatch_dialog.visible, "the form closes once stamped")
+			for i: int in range(rng.randi_range(1, mini(3, free.size()))):
+				_tag("File_%s" % free[i], "CallOver_%s" % free[i])
+			assert_true(_find("Stamp", main.dispatch_form).disabled, "the seal waits for their answers")
+			_press("Offer", main.dispatch_form)
+			if not _enabled(_find("Stamp", main.dispatch_form)):
+				# Someone said no: put the form away, for free.
+				_press("Cancel", main.dispatch_form)
+				continue
+			_press("Stamp", main.dispatch_form)
+			assert_false(main.dispatch_form.visible, "the form is done with once sealed")
 			counts["dispatches"] += 1
 
 		notices.append_array(_press_end_day())
@@ -395,6 +403,14 @@ func test_a_party_marked_dead_that_walks_back_in_brings_a_notice() -> void:
 	assert_eq(main.sim.money.desk_budget, 150, "back pay")
 
 
+## Someone in the hall who will go today.
+func _willing() -> String:
+	for row: Dictionary in main.sim.view()["hall"]:
+		if row["available"] and not row["held"] and main.sim.find_adventurer(str(row["id"])).morale > 40:
+			return str(row["id"])
+	return ""
+
+
 func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 	main.stamp_seconds = 0.25
 	var slip_id := str(main.sim.view()["desk"][0]["id"])
@@ -416,17 +432,18 @@ func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 	assert_false(main.interview_dialog.visible, "then it closes")
 
 	main._on_dispatch_requested(slip_id)
-	(main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false)[0] as CheckBox).button_pressed = true
-	_press("Stamp", main.dispatch_dialog)
+	main.call_over(_willing())
+	_press("Offer", main.dispatch_form)
+	_press("Stamp", main.dispatch_form)
 	await wait_process_frames(6)
 	assert_not_null(main.effects.find_child("StampMark", true, false), "the form is stamped")
 	var mark := main.effects.find_child("StampMark", true, false) as Control
-	assert_true(main.dispatch_dialog.panel.get_global_rect().has_point(mark.get_global_rect().get_center()),
+	assert_true(main.dispatch_form.panel.get_global_rect().has_point(mark.get_global_rect().get_center()),
 		"the mark lands on the form")
-	assert_true(main.dispatch_dialog.visible, "and stays open while the stamp shows")
+	assert_true(main.dispatch_form.visible, "and stays on the desk while the stamp shows")
 	assert_eq(main.effects.mouse_filter, Control.MOUSE_FILTER_STOP, "clicks are held while it shows")
 	await wait_seconds(0.4)
-	assert_false(main.dispatch_dialog.visible, "then it closes")
+	assert_false(main.dispatch_form.visible, "then it is done with")
 	assert_eq(main.effects.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 
 
@@ -479,8 +496,9 @@ func test_no_debug_text_is_on_screen_without_f3() -> void:
 	var board: Array = main.sim.view()["board"]
 	if not board.is_empty():
 		main._on_dispatch_requested(str(board[0]["id"]))
-		for tick: Node in main.dispatch_dialog.find_children("Tick_*", "CheckBox", true, false):
-			(tick as CheckBox).button_pressed = true
+		for row: Dictionary in main.sim.view()["hall"]:
+			if row["available"]:
+				main.call_over(str(row["id"]))
 	var shown: Array[String] = []
 	for node: Node in main.find_children("*", "Control", true, false):
 		var control := node as Control
@@ -549,9 +567,10 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 	assert_eq(main.notepad.key, Simulation.request_key("a01"))
 	_press("Choice_grant", main.notepad)
 	assert_false(main.notepad.is_open(), "the talk is over")
-	assert_true(main.dispatch_dialog.visible, "the dispatch form opens")
-	var tick := main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox
-	assert_true(tick.button_pressed, "with them already ticked")
+	assert_true(main.dispatch_form.visible, "the dispatch form lies on the desk")
+	assert_eq(main.called_over(), ["a01"] as Array[String], "with them already called over")
+	_press("Offer", main.dispatch_form)
+	assert_eq(main.dispatch_form.mark_of("a01"), "yes", "they asked for it, so they agree unasked (DSP-4)")
 
 
 func test_a_curt_no_sends_them_back_to_their_seat() -> void:
@@ -569,11 +588,12 @@ func test_a_refusal_shows_on_the_dispatch_form() -> void:
 	main.sim.tuning = main.sim.tuning.with_overrides({"refusal.morale_at": 20})
 	main.sim.find_adventurer("a01").morale = 5
 	main._on_dispatch_requested(quest_id)
-	(main.dispatch_dialog.find_child("Tick_a01", true, false) as CheckBox).button_pressed = true
-	_press("Stamp", main.dispatch_dialog)
-	assert_true(main.dispatch_dialog.visible, "the form stays open")
-	var shown := main.dispatch_dialog.find_children("*", "Label", true, false).any(
-		func(label: Label) -> bool: return label.text.contains("won't go"))
+	main.call_over("a01")
+	_press("Offer", main.dispatch_form)
+	assert_eq(main.dispatch_form.mark_of("a01"), "no")
+	assert_false(_enabled(_find("Stamp", main.dispatch_form)), "the seal will not take")
+	var shown := main.dispatch_form.find_children("*", "Label", true, false).any(
+		func(label: Label) -> bool: return label.text.contains("Won't go"))
 	assert_true(shown, "with their refusal on it")
 
 

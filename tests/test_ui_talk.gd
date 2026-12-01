@@ -64,7 +64,7 @@ func _back_from_a_job() -> void:
 	], {"talk.recent_topics_shown": 1})
 	H.post(sim, "q1", "D", 3)
 	H.force_margin(sim, "q1", ["a1", "a2", "a3"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2", "a3"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2", "a3"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
 	main.use_simulation(sim)
@@ -216,15 +216,16 @@ func test_the_dispatch_form_warns_in_red_when_a_party_would_break_a_promise() ->
 	assert_has(listed, "Promised to keep them from Corvin until day 29.")
 	_press("CloseFile", main.file_dialog)
 	main._on_dispatch_requested("q1")
-	var warning := _find("PromiseWarning", main.dispatch_dialog) as Label
-	assert_false(warning.visible, "nothing ticked yet")
-	(_find("Tick_a", main.dispatch_dialog) as CheckBox).button_pressed = true
-	(_find("Tick_b", main.dispatch_dialog) as CheckBox).button_pressed = true
+	var warning := _find("PromiseWarning", main.dispatch_form) as Label
+	assert_false(warning.visible, "nobody called over yet")
+	main.call_over("a")
+	main.call_over("b")
 	assert_true(warning.visible)
 	assert_eq(warning.text, "You promised Linna you would keep them from Corvin until day 29.")
 	assert_eq(warning.get_theme_color("font_color"), UiKit.INK_DANGER, "in red ink")
-	assert_true(_enabled(_find("Stamp", main.dispatch_dialog)), "the clerk can still stamp it")
-	(_find("Tick_b", main.dispatch_dialog) as CheckBox).button_pressed = false
+	_press("Offer", main.dispatch_form)
+	assert_true(_enabled(_find("Stamp", main.dispatch_form)), "the clerk can still seal it")
+	main.send_back("b")
 	assert_false(warning.visible)
 
 

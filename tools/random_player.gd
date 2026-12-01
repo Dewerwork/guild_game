@@ -120,7 +120,7 @@ func play_day(sim: Simulation) -> void:
 		_shuffle(available)
 		var max_size := mini(sim.tuning.get_int("party.max_size"), available.size())
 		var size := rng.randi_range(sim.tuning.get_int("party.min_size"), max_size)
-		sim.dispatch(str(quest["id"]), available.slice(0, size), _kit(sim, size))
+		_send(sim, str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
 	sim.end_day()
 
@@ -401,6 +401,13 @@ func _search(sim: Simulation, party_id: int) -> void:
 		sim.send_search(party_id, "rescue", available.slice(0, rng.randi_range(1, mini(3, available.size()))))
 
 
+## Offers the job, and sends the party if everyone agrees (L5).
+func _send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array) -> void:
+	var offered := sim.offer(quest_id, member_ids, kit_uids)
+	if offered["ok"] and offered["all_agree"]:
+		sim.dispatch(quest_id, member_ids, kit_uids)
+
+
 ## A random handful of armoury items for a party of `size`.
 func _kit(sim: Simulation, size: int) -> Array[int]:
 	var out: Array[int] = []
@@ -455,7 +462,7 @@ func _answer_request(sim: Simulation, adventurer_id: String) -> void:
 	if roll < 0.5 and offered.has("grant"):
 		var result := sim.choose(key, "grant")
 		if result.has("dispatch_quest") and _slots(sim) > 0:
-			sim.dispatch(str(result["dispatch_quest"]), [adventurer_id])
+			_send(sim, str(result["dispatch_quest"]), [adventurer_id], [])
 	elif roll < 0.85 and offered.has("refuse_reason"):
 		sim.choose(key, "refuse_reason")
 	elif roll < 0.95 and offered.has("refuse_curt"):

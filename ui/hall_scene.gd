@@ -514,7 +514,8 @@ func _talk_places() -> Dictionary:
 			out[applicant_key(str(_talking["id"]))] = TALK_X
 		"trader":
 			out[trader_key(str(_talking["id"]))] = TALK_X
-		"party":
+		"party", "called":
+			# A returned party, or people called over for a job (L5), side by side.
 			var ids: Array = _talking.get("members", [])
 			for i: int in range(ids.size()):
 				out[str(ids[i])] = roundf(TALK_X + (i - (ids.size() - 1) / 2.0) * TALK_MEMBER_GAP)
@@ -588,7 +589,7 @@ func is_talker_here() -> bool:
 func anchor_for(speaker_name: String = "") -> Vector2:
 	var keys := _talk_places().keys()
 	var chosen := ""
-	if str(_talking.get("kind", "")) == "party" and not speaker_name.is_empty():
+	if str(_talking.get("kind", "")) in ["party", "called"] and not speaker_name.is_empty():
 		for key: Variant in keys:
 			var person := _figure_by_key(str(key))
 			if person != null and _full_names.get(str(key), "") == speaker_name:

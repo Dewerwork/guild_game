@@ -49,7 +49,7 @@ func test_finishing_a_quest_together_moves_liking_and_stared_at_doubles_it() -> 
 	])
 	H.post(sim, "q1", "D", 3)
 	H.force_margin(sim, "q1", ["a", "b", "c"], 20)
-	var party_id := int(sim.dispatch("q1", ["a", "b", "c"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a", "b", "c"])["party_id"])
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	sim.debrief(party_id)
 	var a := sim.find_adventurer("a")

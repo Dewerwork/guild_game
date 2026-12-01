@@ -333,3 +333,21 @@ static func spike(slips: int) -> Texture2D:
 			Pixel.hline(img, 2 + (i % 2), y + 1, 10, PAPER_SHADE)
 		return img)
 
+
+
+## A tick or a cross written in ink beside a name on the dispatch form (DSP-7):
+## a yes, or a no.
+static func answer_mark(yes: bool) -> Texture2D:
+	return _kept("answer_%s" % yes, func() -> Image:
+		var img := Pixel.blank(12, 12)
+		var ink := Color("2a2118") if yes else Color("8e2a1c")
+		if yes:
+			for i: int in range(4):
+				Pixel.rect(img, 1 + i, 6 + i, 2, 2, ink)
+			for i: int in range(7):
+				Pixel.rect(img, 4 + i, 8 - i, 2, 2, ink)
+		else:
+			for i: int in range(9):
+				Pixel.rect(img, 1 + i, 1 + i, 2, 2, ink)
+				Pixel.rect(img, 9 - i, 1 + i, 2, 2, ink)
+		return img)

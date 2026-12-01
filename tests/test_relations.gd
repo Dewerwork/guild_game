@@ -34,7 +34,7 @@ func _bare(id: String, sheet: Dictionary = {}) -> Adventurer:
 func _quest_together(sim: Simulation, ids: Array, margin: int = 20) -> Party:
 	H.post(sim, "q1", "D", ids.size())
 	H.force_margin(sim, "q1", ids, margin)
-	var party_id := int(sim.dispatch("q1", ids)["party_id"])
+	var party_id := int(H.send(sim, "q1", ids)["party_id"])
 	return sim.find_party(party_id)
 
 

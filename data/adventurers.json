@@ -37,6 +37,12 @@
       "I'm not going out on that. Not today.",
       "No. Ask me again when I've slept on it."
     ],
+    "will_go": [
+      "I'll go.",
+      "Count me in.",
+      "Aye, I'll take it.",
+      "When do we leave?"
+    ],
     "grown": [
       "I'm getting the hang of this.",
       "That felt easier than it should have.",

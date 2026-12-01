@@ -700,7 +700,7 @@ func validate() -> Array[String]:
 	for key: String in ["hurt", "badly_hurt"]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
-	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "grown", "refuses_room",
+	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "will_go", "grown", "refuses_room",
 			"cannot_pay", "barred", "last_words"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)

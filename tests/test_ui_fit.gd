@@ -245,7 +245,12 @@ func test_the_dispatch_form_with_twenty_in_town_and_every_item() -> void:
 	H.post(sim, "q1", "D")
 	main.refresh()
 	main._open_dispatch("q1", [])
-	await _check(main.dispatch_dialog, "the dispatch form")
+	# Four at the counter, each with kit beside them and an answer by their name.
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and main.called_over().size() < 4:
+			main.call_over(str(row["id"]))
+	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
+	await _check(main.dispatch_form, "the dispatch form")
 
 
 func test_the_search_order_with_twenty_in_town() -> void:
@@ -253,7 +258,10 @@ func test_the_search_order_with_twenty_in_town() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a00"], 10)
 	main.refresh()
 	main._on_search_order(party_id)
-	await _check(main.search_dialog, "the search order")
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and main.called_over().size() < 4:
+			main.call_over(str(row["id"]))
+	await _check(main.search_order, "the search order")
 
 
 func test_the_shelf_at_its_fullest() -> void:

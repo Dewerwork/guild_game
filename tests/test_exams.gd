@@ -328,6 +328,6 @@ func test_a_booked_candidate_is_busy_until_the_morning() -> void:
 	H.post(sim, "q1", "D")
 	sim.order_exam("a1", "D")
 	assert_false(sim.adventurer_view(sim.find_adventurer("a1"))["available"])
-	assert_false(sim.dispatch("q1", ["a1"])["ok"])
+	assert_false(H.send(sim, "q1", ["a1"])["ok"])
 	sim.end_day()
 	assert_true(sim.adventurer_view(sim.find_adventurer("a1"))["available"])

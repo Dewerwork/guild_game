@@ -58,7 +58,7 @@ func test_each_adventurer_carries_one_thing() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")])
 	H.post(sim, "q1", "D")
 	var two := [H.stored_uid(sim, "guild_shield"), H.stored_uid(sim, "healing_draught")]
-	var result := sim.dispatch("q1", ["a1"], two)
+	var result := H.send(sim, "q1", ["a1"], two)
 	assert_false(result["ok"])
 	assert_eq(sim.calendar.slots_left, 7, "nothing stamped")
 

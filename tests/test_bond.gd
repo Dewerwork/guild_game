@@ -100,7 +100,7 @@ func _blame_sim(posted: String, true_rank: String, chemistry: int) -> Simulation
 	])
 	H.post(sim, "q1", posted, 2)
 	H.force_margin(sim, "q1", ["a1", "a2"], 20)
-	var party_id := int(sim.dispatch("q1", ["a1", "a2"])["party_id"])
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
 	var party := sim.find_party(party_id)
 	party.fates["a2"] = Outcome.FATE_BADLY_HURT
 	H.end_days_until(sim, party.return_day)

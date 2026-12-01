@@ -104,8 +104,8 @@ func test_solo_only_refuses_to_go_with_others_but_goes_alone() -> void:
 	var sim := _sim([], {"never_refuses": true}, [H.adventurer("a2", "Cleric", "D")])
 	sim.find_adventurer("a1").story_flags.append("solo_only")
 	H.post(sim, "q1", "D")
-	assert_false(sim.dispatch("q1", ["a1", "a2"])["ok"], "not with someone else")
-	assert_true(sim.dispatch("q1", ["a1"])["ok"], "alone is fine")
+	assert_false(H.send(sim, "q1", ["a1", "a2"])["ok"], "not with someone else")
+	assert_true(H.send(sim, "q1", ["a1"])["ok"], "alone is fine")
 
 
 func test_beats_can_follow_one_another_and_wait_for_flags() -> void:
