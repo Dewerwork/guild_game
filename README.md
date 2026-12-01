@@ -700,6 +700,25 @@ Passing Tests       581
 Check that the number of tests is what you expect, that nothing is listed as
 failing, and that no `ERROR` or `WARNING` lines appear above the results.
 
+### The golden master
+
+`tests/test_golden_campaigns.gd` plays three whole campaigns with every
+feature on and checks they end exactly as recorded in
+`tests/fixtures/golden_campaigns.json`. It is what makes a refactor safe: a
+refactor rearranges the code and must leave it passing. When it fails it
+names the parts of the game that ended differently.
+
+If you meant to change what the game does (a rule, the content in `data/`,
+or the random player), record it again and say so in your commit:
+
+```bash
+godot --headless -s tools/record_golden.gd --path .
+```
+
+Never record again just to make a refactor's test pass. The campaigns and
+their settings are in `tools/golden.gd`. They use the tests' fixed tuning,
+so changing numbers in `data/tuning.json` does not touch them.
+
 ## 5. Watch a random campaign
 
 `tools/play_month.gd` plays the campaign with random legal actions, like a
@@ -1088,7 +1107,9 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  the conversation system's requirements and stage 1 build brief
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
-                 numbers over many campaigns), and screenshot.gd
+                 numbers over many campaigns), screenshot.gd, and golden.gd with
+                 record_golden.gd (the golden master's campaigns, and the script
+                 that records them)
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
