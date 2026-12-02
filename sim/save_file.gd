@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 1
+const VERSION := 2
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -89,9 +89,23 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 
 
 ## The steps that bring an older save up to date: version -> a function
-## taking and returning {"game", "screen"} at the next version. None yet.
+## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {}
+	return {1: _from_1}
+
+
+## Version 1 kept copies of what the Journal and the runs already hold: the
+## yard log (once for the guild, once on each file), who was asked to make up
+## with whom, the exchanges overheard, and the days each person was tested.
+## Version 2 looks them up instead.
+static func _from_1(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	for gone: String in ["yard_log", "mediated_on", "heard_exchanges"]:
+		game.erase(gone)
+	for adventurer: Dictionary in game.get("adventurers", []):
+		adventurer.erase("yard_log")
+		adventurer.erase("test_days")
+	return saved
 
 
 ## Runs a save through each step from one version to another.

@@ -130,7 +130,7 @@ static func headline(sim: Simulation) -> Dictionary:
 		"alive": alive,
 		"events": sim.events.events.size(),
 		"runs": runs,
-		"yard_log_lines": sim.yard_log.size(),
+		"yard_log_lines": sim.yard_lines().size(),
 	}
 
 

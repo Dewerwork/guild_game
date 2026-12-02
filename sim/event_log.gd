@@ -115,10 +115,17 @@ const OTHER_PART := {
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"events": "then",
+	"events": "then", "_by_type": "derived", "_by_person": "derived",
 }
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {"_by_type": SaveState.DERIVED, "_by_person": SaveState.DERIVED}
 
 var events: Array[Dictionary] = []
+## Type -> the ids of its events, and person id -> the ids of the events they
+## had a part in, each in the order they happened. Kept up as events are
+## written and built again after a load.
+var _by_type: Dictionary = {}
+var _by_person: Dictionary = {}
 
 
 ## Writes an event and returns its id. people is {id: part} in the order the
@@ -143,7 +150,54 @@ func write(day: int, type: String, size: int, people: Dictionary, facts: Diction
 		"clerk_knows": clerk_knows,
 	}
 	events.append(event)
+	_index(event)
 	return int(event["id"])
+
+
+func _index(event: Dictionary) -> void:
+	var type := str(event["type"])
+	if not _by_type.has(type):
+		_by_type[type] = [] as Array[int]
+	(_by_type[type] as Array).append(int(event["id"]))
+	for id: Variant in event["people"]:
+		if not _by_person.has(id):
+			_by_person[id] = [] as Array[int]
+		(_by_person[id] as Array).append(int(event["id"]))
+
+
+## After a load: the indexes are built again from the events.
+func load_extra(_saved: Dictionary) -> void:
+	_by_type.clear()
+	_by_person.clear()
+	for event: Dictionary in events:
+		_index(event)
+
+
+## Every event of a type, in the order they happened.
+func of_type(type: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: int in _by_type.get(type, []):
+		out.append(events[id - 1])
+	return out
+
+
+## Every event someone had a part in (not as a witness), in order; of one
+## type, if given.
+func with(person_id: String, type: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: int in _by_person.get(person_id, []):
+		if type.is_empty() or str(events[id - 1]["type"]) == type:
+			out.append(events[id - 1])
+	return out
+
+
+## Every event after a day, in order. Events are written in day order, so
+## this reads back from the end and no further.
+func after(day: int) -> Array[Dictionary]:
+	var start := events.size()
+	while start > 0 and int(events[start - 1]["day"]) > day:
+		start -= 1
+	return events.slice(start)
 
 
 ## The event with this id, or {}. Read it; never change it.

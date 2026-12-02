@@ -153,7 +153,6 @@ var room_today: String = ""
 ## read; and the test whose report they have not been told, or 0.
 var readings: Array[Dictionary] = []
 var warnings: Array[Dictionary] = []
-var test_days: Array[int] = []
 var reads_known: bool = false
 var untold_run: int = 0
 ## Training (R5): the focus set for them, {"focus": "attribute:dexterity" (or
@@ -166,7 +165,6 @@ var training_focus: Dictionary = {}
 var yard_days: int = 0
 var training_progress: Dictionary = {}
 var trained_skills: Dictionary = {}
-var yard_log: Array[Dictionary] = []
 ## The day they last drilled the Wrong Map (R6; PTY-5), or 0.
 var map_drilled_day: int = 0
 ## What the Font showed of them (R7): {"source", "class", "spark"}, or {}.
@@ -656,9 +654,9 @@ const FIELD_KINDS := {
 	"applicant_patience": "temporary", "conditions": "now", "next_condition_uid": "meta", "fatigue": "now",
 	"held": "clerk", "hold_bad": "clerk", "clear_day": "clerk", "signed_fit": "clerk", "in_bed": "now",
 	"bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk", "sat_with_day": "then",
-	"room_today": "temporary", "readings": "clerk", "warnings": "clerk", "test_days": "then", "reads_known": "clerk",
+	"room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
-	"trained_skills": "now", "yard_log": "clerk", "map_drilled_day": "then", "font_found": "clerk", "loyalty": "now",
+	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "loyalty": "now",
 	"morale": "now", "morale_base": "content", "trust": "now", "liking": "now", "earned": "derived", "coin": "now",
 	"funds": "now", "dreads": "now", "seeks": "content", "avoids": "content", "masks_morale": "now",
 	"fired_once": "then", "sheet": "content", "memories": "then", "pending_memories": "temporary",

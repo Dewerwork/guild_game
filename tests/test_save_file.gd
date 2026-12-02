@@ -108,6 +108,8 @@ func test_an_old_save_is_brought_up_to_date_a_version_at_a_time() -> void:
 	var stuck := SaveFile.upgrade({"game": {}}, 0, 3, steps)
 	assert_string_contains(str(stuck["error"]), "old format (0)")
 	assert_eq(SaveFile.steps().size(), SaveFile.VERSION - 1, "one step for each version before this one")
+	for version: int in range(1, SaveFile.VERSION):
+		assert_true(SaveFile.steps().has(version), "a step from version %d" % version)
 
 
 func test_a_save_is_written_whole_and_read_back() -> void:
@@ -119,3 +121,27 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_eq(SaveFile.read(path).get_string_from_utf8(), "second")
 	DirAccess.remove_absolute(path)
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
+
+
+## tests/fixtures/save_v1.save was written by the game as it was at format
+## version 1: campaign 2 of the golden master, 1012 actions in, a few actions
+## into a day. Brought up to date and played on, it ends as that campaign
+## does played straight through.
+func test_a_version_1_save_is_brought_up_to_date_and_plays_on() -> void:
+	var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v1.save")
+	assert_eq(int(SaveFile.header_of(bytes)["version"]), 1)
+	var back := SaveFile.unpack(bytes, "v1-fixture")
+	assert_true(back["ok"], str(back.get("error", "")))
+	var game: Dictionary = back["game"]
+	assert_false(game.has("yard_log") or game.has("mediated_on"), "the copies version 1 kept are gone")
+	assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
+	var campaign: Dictionary = Golden.CAMPAIGNS[1]
+	var straight := Golden.play(campaign)
+	var actions: Array = straight.action_log
+	var loaded := Simulation.from_save(Golden.data_for(campaign), game)
+	assert_eq(loaded.action_log.size(), 1012)
+	assert_gt(loaded.yard_lines().size(), 0, "the yard log is read from the Journal")
+	for i: int in range(1012, actions.size()):
+		loaded.apply_action(actions[i])
+	assert_eq(Golden.changed_parts(Golden.digests(straight), Golden.digests(loaded)), [] as Array[String],
+		"the old save, played on, ends as the campaign does")

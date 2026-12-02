@@ -96,7 +96,7 @@ func test_left_alone_they_train_what_they_enjoy() -> void:
 	_to_week_end(sim)
 	var event: Dictionary = sim.events.events.filter(func(row: Dictionary) -> bool: return row["type"] == "trained_week")[0]
 	assert_eq(str(event["facts"]["focus"]), "constitution", "their best attribute (TRN-2)")
-	assert_string_contains(str(adventurer.yard_log[0]["line"]), "Worked alone", "nobody paid for Jory")
+	assert_string_contains(str(_yard(sim, adventurer.id)[0]["line"]), "Worked alone", "nobody paid for Jory")
 
 
 func test_gains_stop_at_twenty_and_three_and_never_touch_experience() -> void:
@@ -109,7 +109,7 @@ func test_gains_stop_at_twenty_and_three_and_never_touch_experience() -> void:
 	var rank := sim.find_adventurer("a1").true_rank
 	_to_week_end(sim)
 	assert_eq(int(sim.find_adventurer("a1").attributes["strength"]), 20)
-	assert_string_contains(str(sim.find_adventurer("a1").yard_log[0]["line"]), "as good as it gets")
+	assert_string_contains(str(_yard(sim, "a1")[0]["line"]), "as good as it gets")
 	assert_eq(FieldSkills.rating(sim.find_adventurer("a2"), "athletics"), 3)
 	assert_eq(sim.find_adventurer("a1").xp, xp, "no experience (R5-2)")
 	assert_eq(sim.find_adventurer("a1").true_rank, rank)
@@ -117,11 +117,11 @@ func test_gains_stop_at_twenty_and_three_and_never_touch_experience() -> void:
 	# and 10 make a rating.
 	var a3 := sim.find_adventurer("a3")
 	assert_eq(int(a3.training_progress["field:athletics"]), 5)
-	assert_string_contains(str(a3.yard_log[0]["line"]), "coming on at athletics")
+	assert_string_contains(str(_yard(sim, a3.id)[0]["line"]), "coming on at athletics")
 	_train(sim, "a3", "field:athletics")
 	_to_week_end(sim)
 	assert_eq(FieldSkills.rating(a3, "athletics"), 2, "a rating up after two weeks")
-	assert_string_contains(str(a3.yard_log[0]["line"]), "got athletics now")
+	assert_string_contains(str(_yard(sim, a3.id)[0]["line"]), "got athletics now")
 
 
 func test_a_tag_skill_trains_toward_its_next_rating() -> void:
@@ -145,8 +145,8 @@ func test_six_weeks_retraining_makes_the_class_on_file_their_best() -> void:
 			assert_true(adventurer.is_misfiled(), "still misfiled after %d weeks" % (week + 1))
 	assert_false(adventurer.is_misfiled(), "a Barbarian now (R5-1)")
 	assert_eq(adventurer.class_best, "Barbarian")
-	assert_string_contains(str(adventurer.yard_log[0]["line"]), "The file's right at last")
-	assert_string_contains(str(adventurer.yard_log[1]["line"]), "Week 5 of 6")
+	assert_string_contains(str(_yard(sim, adventurer.id)[0]["line"]), "The file's right at last")
+	assert_string_contains(str(_yard(sim, adventurer.id)[1]["line"]), "Week 5 of 6")
 
 
 func test_who_pays_for_jory() -> void:
@@ -161,8 +161,8 @@ func test_who_pays_for_jory() -> void:
 	assert_eq(budget - sim.money.desk_budget, 10, "the desk, for the focus it set")
 	assert_eq(sim.find_adventurer("a2").coin, 20, "their own coin, for their own")
 	assert_eq(sim.find_adventurer("a3").coin, 30, "or they decline")
-	assert_string_contains(str(sim.find_adventurer("a3").yard_log[0]["line"]), "Worked alone")
-	assert_false(str(sim.find_adventurer("a2").yard_log[0]["line"]).contains("Worked alone"))
+	assert_string_contains(str(_yard(sim, "a3")[0]["line"]), "Worked alone")
+	assert_false(str(_yard(sim, "a2")[0]["line"]).contains("Worked alone"))
 
 
 func test_training_worn_out_risks_a_strain() -> void:
@@ -178,7 +178,7 @@ func test_training_worn_out_risks_a_strain() -> void:
 	assert_eq(strained.size(), 1)
 	assert_true(bool(strained[0]["known"]), "Jory saw it")
 	assert_true(Simulation.STRAINS.has(str(strained[0]["id"])))
-	assert_string_contains(str(adventurer.yard_log[0]["line"]), "pulled something")
+	assert_string_contains(str(_yard(sim, adventurer.id)[0]["line"]), "pulled something")
 	var rested := _sim([_sure("strength")], {"training.strain_percent": 100})
 	_train(rested, "a1", "attribute:strength")
 	_to_week_end(rested)
@@ -211,7 +211,7 @@ func test_sparring_moves_feelings_and_can_start_a_mentorship() -> void:
 	var changed := sim.events.events.filter(func(event: Dictionary) -> bool:
 		return event["type"] == "relation_changed" and str(event["facts"]["to"]) == "mentor")
 	assert_eq(changed.size(), 1, "written as relation_changed")
-	assert_string_contains(str(elder.yard_log[0]["line"]), "Spars with Adventurer")
+	assert_string_contains(str(_yard(sim, elder.id)[0]["line"]), "Spars with Adventurer")
 	var sparred := sim.events.events.filter(func(event: Dictionary) -> bool:
 		return event["type"] == "trained_week" and (event["people"] as Dictionary).get("a2", "") == "sparred")
 	assert_false(sparred.is_empty(), "the partner sparred")
@@ -235,13 +235,13 @@ func test_the_yard_log_tells_the_truth() -> void:
 	_to_week_end(sim)
 	var up := sim.find_adventurer("a1")
 	assert_eq(int(up.attributes["dexterity"]), 13)
-	assert_eq(str(up.yard_log[0]["line"]), "Adventurer's hands are quicker. Won't thank me for saying it.")
-	assert_string_contains(str(sim.find_adventurer("a2").yard_log[0]["line"]), "Nothing to show for it yet")
+	assert_eq(str(_yard(sim, up.id)[0]["line"]), "Adventurer's hands are quicker. Won't thank me for saying it.")
+	assert_string_contains(str(_yard(sim, "a2")[0]["line"]), "Nothing to show for it yet")
 	var board: Dictionary = sim.view()["training"]
 	assert_eq(board["log"].size(), 2, "a line per trainee on the board")
 	assert_eq(int(board["week"]), 1)
 	var file := sim.adventurer_view(up)
-	assert_eq(str(file["yard_log"][0]["line"]), str(up.yard_log[0]["line"]), "copied to the file")
+	assert_eq(str(file["yard_log"][0]["line"]), str(_yard(sim, up.id)[0]["line"]), "copied to the file")
 	var lines := sim.knowledge.entries.map(func(entry: Dictionary) -> String: return str(entry["words"]))
 	assert_true(lines.any(func(line: String) -> bool: return line.begins_with("Adventurer a1 trained in the yard.")),
 		"the clerk knows, through the yard log")
@@ -258,7 +258,7 @@ func test_a_month_of_training_replays_exactly() -> void:
 	for action: Dictionary in sim.action_log:
 		replay.apply_action(action)
 	assert_eq(JSON.stringify(replay.snapshot()), JSON.stringify(sim.snapshot()))
-	assert_false(sim.yard_log.is_empty())
+	assert_false(sim.yard_lines().is_empty())
 
 
 func test_the_options_offer_retraining_once_the_font_has_shown_another_class() -> void:
@@ -272,3 +272,8 @@ func test_the_options_offer_retraining_once_the_font_has_shown_another_class() -
 	assert_true(misfiled.has("field:athletics"))
 	var filed := sim.training_options("a2").map(func(row: Dictionary) -> String: return str(row["focus"]))
 	assert_false(filed.any(func(focus: String) -> bool: return focus.begins_with("class:")))
+
+
+## Someone's yard log, newest first, as their file shows it.
+func _yard(sim: Simulation, adventurer_id: String) -> Array:
+	return sim.file_view(adventurer_id)["yard_log"]

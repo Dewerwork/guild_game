@@ -51,10 +51,10 @@ const FIELD_KINDS := {
 	"requests": "now", "request_quests": "now", "stories": "now", "deaths_seen": "clerk", "board": "now",
 	"desk_slips": "now", "parties": "holds", "weeks": "holds", "day_log": "temporary", "notices": "temporary",
 	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
-	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "yard_log": "clerk", "events": "holds",
+	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
 	"knowledge": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
-	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk", "heard_exchanges": "clerk",
-	"mediated_on": "then", "request_kinds": "now", "request_people": "now", "farewells_pending": "now",
+	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk",
+	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
 	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
 	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
@@ -176,7 +176,8 @@ var requests: Array[String] = []
 var request_quests: Dictionary = {}
 ## Ids of adventurers at the desk for a word about their story, first to ask first.
 var stories: Array[String] = []
-## Every death the desk has learned of: {"day", "id"}.
+## Every death the desk has learned of, when it took them off the roster:
+## {"day", "id"}. Not in the Journal: it depends on who was on the roster then.
 var deaths_seen: Array[Dictionary] = []
 var board: Array[String] = []
 ## Quests posted but not pinned to the board (L4): their slips lie on the
@@ -212,7 +213,6 @@ var quests_together: Dictionary = {}
 ## yard log, oldest first: {"week", "day", "id", "name", "line"}.
 var sparring: Dictionary = {}
 var spar_weeks: Dictionary = {}
-var yard_log: Array[Dictionary] = []
 ## Everything that has happened, as it really happened. See EventLog.
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
@@ -229,10 +229,6 @@ var exchange_bank: ExchangeBank
 ## Exchanges the clerk has read, by overheard_key(): {"day", "index", "a", "b",
 ## "interaction", "lines", "event", "exchange_id"}. They stay readable.
 var overheard: Dictionary = {}
-## Exchange id -> the day the clerk last read it, for the 7-day rule.
-var heard_exchanges: Dictionary = {}
-## "asker>other" -> the day the clerk last asked them to patch things up.
-var mediated_on: Dictionary = {}
 ## Adventurer id -> why they are at the desk: "work", "with", "not_with" or "farewell".
 var request_kinds: Dictionary = {}
 ## Adventurer id -> the person a with or not_with request names.
@@ -1411,8 +1407,6 @@ func overhear(day: int, index: int) -> Dictionary:
 		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
 			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
 			"exchange_id": str(exchange.get("exchange_id", ""))}
-		if not str(exchange.get("exchange_id", "")).is_empty():
-			heard_exchanges[str(exchange["exchange_id"])] = day
 		var words := PackedStringArray()
 		for line: Dictionary in lines:
 			if not str(line.get("text", "")).is_empty():
@@ -2236,7 +2230,10 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["seen"] = _seen_of(adventurer.id, index)
 	out["readings"] = _readings_view(adventurer)
 	out["font"] = adventurer.font_found.duplicate()
-	out["yard_log"] = adventurer.yard_log.duplicate(true)
+	var yard_log: Array[Dictionary] = []
+	for row: Dictionary in yard_lines(adventurer.id):
+		yard_log.push_front({"week": row["week"], "day": row["day"], "line": row["line"], "room": row["room"]})
+	out["yard_log"] = yard_log
 	out["training"] = {} if adventurer.training_focus.is_empty() else {
 		"focus": _focus_words(str(adventurer.training_focus["focus"])), "until_week": int(adventurer.training_focus["until_week"])}
 	out["warnings"] = adventurer.warnings.duplicate(true)
@@ -5079,11 +5076,12 @@ func _hall_life() -> void:
 	var picker := RandomNumberGenerator.new()
 	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
 	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
+	var heard := heard_exchange_days()
 	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
 		var exchange := hall_exchanges[index]
 		var a := find_adventurer(str(exchange["a"]))
 		var b := find_adventurer(str(exchange["b"]))
-		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard_exchanges,
+		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard,
 			calendar.day, tuning.get_int("talk.repeat_days"), picker)
 		exchange["audible"] = true
 		exchange["read"] = false
@@ -5138,7 +5136,6 @@ func known_fallings_out(adventurer_id: String) -> Array[String]:
 ## by mediate.liking and they sit with the other next morning, once every
 ## side that holds something has let it go; if not, trust in the clerk falls. Either way it is a mediated event. Returns {"worked", "percent"}.
 func mediate(adventurer: Adventurer, other: Adventurer, approach: String, roll: int) -> Dictionary:
-	mediated_on[Relations.direction_key(adventurer.id, other.id)] = calendar.day
 	var percent := tuning.get_int("mediate.base_percent")
 	percent += maxi(0, adventurer.trust - 50) / 2
 	percent += maxi(0, adventurer.temperament("empathy", tuning) - 50) / 4
@@ -8333,7 +8330,7 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 	_current_week().spending += cost
 	var run := _book_test(adventurer, def)
 	var window := tuning.get_int("tests.often_days")
-	var recent := adventurer.test_days.filter(func(day: int) -> bool: return calendar.day - day < window).size()
+	var recent := test_days_of(adventurer.id).filter(func(day: int) -> bool: return calendar.day - day < window).size()
 	if recent == tuning.get_int("tests.often_count"):
 		_react(adventurer, "tested_often")
 	_log("Sent %s to %s for %s, run by %s." % [adventurer.name, _test_room_words(def), def["name"], _signer_name(run.proctor)])
@@ -8362,7 +8359,6 @@ func _book_test(adventurer: Adventurer, def: Dictionary) -> TestRun:
 	_take_booking(_test_booking_room(def))
 	adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + 1)
 	adventurer.room_today = str(def["room"])
-	adventurer.test_days.append(calendar.day)
 	return run
 
 
@@ -9426,9 +9422,6 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 	var partner := find_adventurer(str(week_out.get("partner", "")))
 	if partner != null:
 		line += str(words.get("sparring", "")).format({"partner": HallTalk.short_name(partner.name)})
-	adventurer.yard_log.push_front({"week": week, "day": calendar.day, "line": line, "room": "magic" if magic else "yard"})
-	yard_log.append({"week": week, "day": calendar.day, "id": adventurer.id, "name": adventurer.name, "line": line,
-		"room": "magic" if magic else "yard"})
 	var people := {adventurer.id: "trained"}
 	if partner != null:
 		people[partner.id] = "sparred"
@@ -9436,10 +9429,55 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 		"result": str(week_out["result"]), "words": line, "room": "magic" if magic else "yard"})
 
 
+## The yard log (TRN-4), from the Journal: a line for each week someone
+## trained, oldest first: {"week", "day", "id", "name", "line", "room"}. For
+## one person if given.
+func yard_lines(adventurer_id: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for event: Dictionary in events.of_type("trained_week") if adventurer_id.is_empty() else events.with(adventurer_id, "trained_week"):
+		for id: Variant in event["people"]:
+			if str(event["people"][id]) != "trained" or (not adventurer_id.is_empty() and str(id) != adventurer_id):
+				continue
+			var trainee := find_adventurer(str(id))
+			out.append({"week": calendar.week_on(int(event["day"])), "day": int(event["day"]), "id": str(id),
+				"name": trainee.name if trainee != null else str(id), "line": str(event["facts"].get("words", "")),
+				"room": str(event["facts"].get("room", "yard"))})
+	return out
+
+
+## The days someone was booked for an attribute test, from the runs.
+func test_days_of(adventurer_id: String) -> Array[int]:
+	var out: Array[int] = []
+	for run: TestRun in runs:
+		if run.kind == "test" and run.candidates.has(adventurer_id):
+			out.append(run.day_booked)
+	return out
+
+
+## Exchange id -> the day the clerk last overheard it, from what was overheard.
+func heard_exchange_days() -> Dictionary:
+	var out := {}
+	for key: Variant in overheard:
+		var exchange_id := str((overheard[key] as Dictionary).get("exchange_id", ""))
+		if not exchange_id.is_empty():
+			out[exchange_id] = maxi(int(out.get(exchange_id, 0)), int(overheard[key]["day"]))
+	return out
+
+
+## Whether the clerk asked this person today to make it up with the other.
+func mediated_today(adventurer_id: String, other_id: String) -> bool:
+	for event: Dictionary in events.with(adventurer_id, "mediated"):
+		if int(event["day"]) == calendar.day and str(event["people"].get(adventurer_id, "")) == "asked" \
+				and str(event["people"].get(other_id, "")) == "about":
+			return true
+	return false
+
+
 ## What the screen may show of training: the foci and pairs set, and Jory's
 ## yard log for the latest week, a line per trainee (R5.3).
 func training_view() -> Dictionary:
 	var latest := 0
+	var yard_log := yard_lines()
 	for entry: Dictionary in yard_log:
 		if str(entry.get("room", "yard")) == "yard":
 			latest = maxi(latest, int(entry["week"]))

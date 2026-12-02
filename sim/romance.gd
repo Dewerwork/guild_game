@@ -153,9 +153,7 @@ static func breakup_percent(sim: Simulation, a: Adventurer, b: Adventurer) -> in
 static func strains(sim: Simulation, a: Adventurer, b: Adventurer) -> Array[String]:
 	var out: Array[String] = []
 	var since := sim.calendar.day - sim.calendar.days_per_week
-	for event: Dictionary in sim.events.events:
-		if int(event["day"]) <= since:
-			continue
+	for event: Dictionary in sim.events.after(since):
 		var people: Dictionary = event["people"]
 		if not people.has(a.id) or not people.has(b.id):
 			continue

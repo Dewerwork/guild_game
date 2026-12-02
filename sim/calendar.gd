@@ -57,6 +57,12 @@ func week() -> int:
 	return (month() - 1) * weeks_in_month() + week_of_month()
 
 
+## The week a day falls in, numbered as week() numbers them.
+func week_on(on_day: int) -> int:
+	var in_month := (on_day - 1) % days_in_month
+	return floori(float(on_day - 1) / float(days_in_month)) * weeks_in_month() + floori(float(in_month) / float(days_per_week)) + 1
+
+
 func day_of_week() -> int:
 	return (day_of_month() - 1) % days_per_week + 1
 
