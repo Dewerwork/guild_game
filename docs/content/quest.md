@@ -1,0 +1,61 @@
+# A quest
+
+A job a client brings to the desk. The slip shows what the client says; the truth is in `true_rank`, `hidden_hazards` and `party_size`.
+
+**Where it goes:** `data/quests/<id>.json`, one quest per file. Ids are `q` and three digits; the pool is drawn in file-name order, so add new quests at the end.
+
+## Blank record
+
+```json
+{
+  "id": "q049",
+  "title": "",
+  "client": {
+    "name": "",
+    "about": ""
+  },
+  "client_text": "",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": null,
+  "rumours": {},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}
+```
+
+## Fields
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `id` | yes | The file's name without `.json` |
+| `title` | yes | The words on the slip |
+| `client` | yes | `name` and `about`: who brings it, and a few words on them |
+| `client_text` | yes | What the client says, in their own voice |
+| `claimed_rank` | yes | The rank the client says it is, F to S |
+| `true_rank` | yes | The rank it really is. Hidden until a debrief tells it |
+| `visible_tags` | yes | Tags the slip shows, from `data/classes.json` |
+| `hidden_hazards` | yes | Tags the slip does not show. Never also visible |
+| `party_size` | yes | How many the job really needs. Hidden |
+| `distance_days` | yes | Days each way |
+| `work_days` | yes | Days of work there |
+| `reward` | yes | The client's fee in copper |
+| `deadline_days` | yes | Days until it lapses, or `null` for none |
+| `rumours` | no | Tag -> a line the client lets slip about a hidden hazard |
+| `place` | no | A place id from `data/places/`, or `""`. Nothing reads it yet |
+| `cause` | no | Leave `""`: there are no causes yet |
+| `season` | no | `spring`, `summer`, `autumn`, `winter`, or `""` for any. Nothing reads it yet |
+| `threat` | no | Leave `""`: there are no threats yet |
+
+## What checks it
+
+- `Quest.validate` (`sim/quest.gd`), for example: `Quest q049 has season monsoon; a season is one of spring, summer, autumn, winter, or "" for any.`
+- `GameData.validate`: the file is named by its id.

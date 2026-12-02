@@ -1,0 +1,45 @@
+# Adding content
+
+Everything the game is about lives in `data/` as JSON. Adding a quest, a
+place or a person is adding a file; no code changes. This folder has a blank
+record and a field list for each kind.
+
+| To add | Copy the blank from | Put it in |
+| --- | --- | --- |
+| A quest | [quest.md](quest.md) | `data/quests/` |
+| A place | [place.md](place.md) | `data/places/` |
+| A townsperson | [townsperson.md](townsperson.md) | `data/townsfolk/` |
+| An adventurer | [adventurer.md](adventurer.md) | `data/cast/` |
+| A member of staff | [staff.md](staff.md) | `data/staff/` |
+| A threat | [threat.md](threat.md) | not loaded yet |
+
+## The rules
+
+1. **One record per file, named by its id.** `hal_dray.json` holds the record
+   whose `id` is `hal_dray`. The game checks this.
+2. **JSON has no comments.** The field lists here are the comments. Keep
+   notes for other writers in a record's `about`.
+3. **Code never names a person, a place or a quest.** If someone needs a
+   rule of their own, it goes on a record:
+   - a member of staff reacts to something: a `reactions` entry on their
+     record (see [staff.md](staff.md));
+   - a member of staff does a job: the `posts` on their record;
+   - an adventurer's story: a beat on their sheet.
+   `tests/test_no_content_ids.gd` fails if an id or a name from `data/`
+   turns up in `sim/` or `ui/`.
+4. **Swapping a member of staff is moving their posts.** Give the new record
+   the old one's `posts`; nothing else names them.
+
+## Checking your work
+
+The game checks all content when it starts and says what is wrong in plain
+words. To check without starting it, from the project folder:
+
+```
+godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gselect=test_data.gd
+godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gselect=test_no_content_ids.gd
+```
+
+A changed or added quest, adventurer or member of staff changes how the
+recorded campaigns play out, so the golden master is recorded again
+(`tools/record_golden.gd`) and the commit says why.
