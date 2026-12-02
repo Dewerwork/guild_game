@@ -75,6 +75,15 @@ const ANSWER_GAP := 0.7
 ## Whether to read and write the player's settings file (window size and the
 ## like). Tests and tools set false, so they never touch it.
 var use_settings: bool = true
+## Where the campaign is saved, if a test sets it. Left "", the game saves
+## to SaveFile.PATH when it keeps settings and has a window, and tests and
+## tools save nowhere.
+var save_path: String = ""
+## The card at the start that offers the saved campaign.
+var start_card: PanelContainer = null
+var _content_fingerprint: String = ""
+## The saved campaign found at the start, unpacked, while the card offers it.
+var _found_save: Dictionary = {}
 ## The player's settings, or settings kept in memory when use_settings is off.
 var settings: Settings
 var sim: Simulation
@@ -216,6 +225,7 @@ func _ready() -> void:
 		push_error(problem)
 	_build()
 	use_simulation(Simulation.new(data, _pick_seed()))
+	_offer_saved_campaign()
 
 
 ## Plays on with a different simulation. The game uses this once; tests use it
@@ -286,6 +296,117 @@ func toggle_fullscreen() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_window()
+		save_campaign()
+
+
+# --- Saving and continuing ---------------------------------------------------------
+
+
+## Where this game saves, or "" for nowhere.
+func _save_file() -> String:
+	if not save_path.is_empty():
+		return save_path
+	return SaveFile.PATH if use_settings and DisplayServer.get_name() != "headless" else ""
+
+
+## What the screen keeps that a save needs: where things were put (the
+## layout), notices not yet read and papers kept in the tray, the doors
+## opened, and the words of the notices pinned to the board.
+func screen_state() -> Dictionary:
+	return {"layout": layout.to_dict(), "notices": _notices.duplicate(true), "month_summary": _month_summary.duplicate(true),
+		"kept_papers": _kept_papers.duplicate(true), "doors_opened": _doors_opened.duplicate(),
+		"board_notices": board_view.notices()}
+
+
+## Saves the campaign: each morning, and when the window closes. Not while
+## the card at the start still offers an older one. Returns "" or what went
+## wrong, which is also shown on the desk.
+func save_campaign() -> String:
+	var path := _save_file()
+	if path.is_empty() or sim == null or (start_card != null and start_card.visible):
+		return ""
+	if _content_fingerprint.is_empty():
+		_content_fingerprint = SaveFile.fingerprint()
+	var problem := SaveFile.write(path, SaveFile.pack(sim.snapshot(), screen_state(), _content_fingerprint))
+	if not problem.is_empty():
+		desk_view.show_message(problem)
+	return problem
+
+
+## Plays on from a saved campaign: the game as it was, and the screen's
+## things where they were left. The clerk is back at the desk.
+func continue_campaign(game: Dictionary, screen: Dictionary) -> void:
+	use_simulation(Simulation.from_save(sim.data, game))
+	layout.from_dict(screen.get("layout", {}))
+	_notices.assign(screen.get("notices", []))
+	_month_summary = (screen.get("month_summary", {}) as Dictionary).duplicate(true)
+	_kept_papers.assign(screen.get("kept_papers", []))
+	_doors_opened = (screen.get("doors_opened", {}) as Dictionary).duplicate()
+	board_view.use_notices(screen.get("board_notices", {}))
+	if hands != null:
+		hands.keep_only([])
+	refresh()
+
+
+## At the start: if there is a saved campaign, a card offers it. One that
+## cannot be read is set aside under another name, and the card says why.
+func _offer_saved_campaign() -> void:
+	var path := _save_file()
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return
+	_content_fingerprint = SaveFile.fingerprint()
+	var found := SaveFile.unpack(SaveFile.read(path), _content_fingerprint)
+	var problem := str(found.get("error", ""))
+	if found["ok"]:
+		var gone := SaveFile.missing(found["game"], sim.data)
+		if not gone.is_empty():
+			problem = "The saved campaign needs things the game no longer has: %s." % ", ".join(PackedStringArray(gone.slice(0, 5)))
+	if not problem.is_empty():
+		DirAccess.rename_absolute(path, path + ".unreadable")
+		_show_start_card({}, problem + " It has been set aside, not deleted.")
+		return
+	_found_save = found
+	_show_start_card(found["header"], str(found["warning"]))
+
+
+func _show_start_card(header: Dictionary, words: String) -> void:
+	start_card = UiKit.paper(16)
+	start_card.name = "StartCard"
+	start_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	start_card.custom_minimum_size = Vector2(420, 0)
+	start_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	start_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var body := UiKit.vbox(10)
+	start_card.add_child(body)
+	body.add_child(UiKit.title("A campaign in progress" if not header.is_empty() else "The saved campaign"))
+	if not words.is_empty():
+		var note := UiKit.wrapped(words, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+		note.name = "StartNote"
+		body.add_child(note)
+	var buttons := UiKit.hbox(12)
+	body.add_child(buttons)
+	if not header.is_empty():
+		var go_on := UiKit.button("Continue, day %d" % int(header.get("day", 1)), "ContinueCampaign")
+		go_on.pressed.connect(func() -> void:
+			var found := _found_save
+			_close_start_card()
+			continue_campaign(found["game"], found["screen"]))
+		buttons.add_child(go_on)
+	var fresh := UiKit.button("New campaign", "NewCampaign")
+	fresh.pressed.connect(func() -> void:
+		# Starting over replaces the saved campaign at the next save: ask once.
+		if not header.is_empty() and fresh.text == "New campaign":
+			fresh.text = "Start over, and lose that one?"
+			return
+		_close_start_card())
+	buttons.add_child(fresh)
+	add_child(start_card)
+
+
+func _close_start_card() -> void:
+	_found_save = {}
+	start_card.visible = false
+	start_card.queue_free()
 
 
 func _pick_seed() -> int:
@@ -1795,6 +1916,7 @@ func _on_end_day() -> void:
 	if not _exam.is_empty():
 		_close_exam()
 	_report(sim.end_day())
+	save_campaign()
 	# The morning: people walk the hallway to the rooms they spend the day in (HAL-8).
 	var going := {}
 	for row: Dictionary in sim.view()["hall"]:
