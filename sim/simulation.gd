@@ -1934,7 +1934,7 @@ func _build_view() -> Dictionary:
 		"armoury": armoury_view(),
 		"loot_offers": loot_offers,
 		"search_window_days": tuning.get_int("search.rescue_window_days"),
-		"infirmary": infirmary_view(),
+		"infirmary": infirmary_view(index),
 		"examiner": examiner_view(),
 		"exam_costs": tuning.value("exams.cost").duplicate(),
 		"exam_authority": _clerk_authority(),
@@ -1955,21 +1955,24 @@ func _open_run_views() -> Array[Dictionary]:
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
 ## keeping back, anyone else with something on file, and what each treatment
-## costs. Known conditions only.
-func infirmary_view() -> Dictionary:
+## costs. Known conditions only. index is _hall_index(), for view(), which has
+## gathered it once; left out, it is gathered here.
+func infirmary_view(index: Dictionary = {}) -> Dictionary:
+	if index.is_empty():
+		index = _hall_index()
 	var nurse := _thole()
 	var bed_rows: Array[Dictionary] = []
 	for adventurer_id: String in beds:
-		bed_rows.append(adventurer_view(find_adventurer(adventurer_id)))
+		bed_rows.append(adventurer_view(find_adventurer(adventurer_id), index))
 	var held_rows: Array[Dictionary] = []
 	var other_rows: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.in_bed:
 			continue
 		if adventurer.held:
-			held_rows.append(adventurer_view(adventurer))
+			held_rows.append(adventurer_view(adventurer, index))
 		elif not adventurer.known_conditions().is_empty():
-			other_rows.append(adventurer_view(adventurer))
+			other_rows.append(adventurer_view(adventurer, index))
 	var treatment_rows: Array[Dictionary] = []
 	for id: String in data.treatments:
 		var how: Dictionary = data.treatments[id]
@@ -5159,7 +5162,7 @@ func _table_of(adventurer_id: String) -> int:
 	return -1
 
 
-## What view() needs to know about everyone in the hall, gathered in one pass
+## What view() needs to know about everyone it shows, gathered in one pass
 ## over what the clerk knows and one over the runs, instead of one pass per
 ## person: who each has been seen sitting with lately (for _company_of), what
 ## the clerk has seen of each on looking in, newest first (for _seen_of), and

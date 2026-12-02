@@ -107,6 +107,8 @@ const NOT_SAVED := {
 		"_cap_totals": BETWEEN_STEPS,
 		"_worked_out": "derived: what each pair's kind was last worked out from",
 		"_profiles": "derived: each person's part of that, kept to compare at once",
+		"_lines": "derived: the tuning's relations lines, read once",
+		"_lines_from": "derived: the tuning those lines were read from",
 	},
 	"Calendar": {
 		"days_in_month": SETTINGS,

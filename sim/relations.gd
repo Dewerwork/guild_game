@@ -24,6 +24,9 @@ extends RefCounted
 const FIELDS: Array[String] = ["liking", "trust", "respect", "attraction"]
 ## Kinds, strongest first: a pair is the strongest kind whose test holds.
 const KINDS: Array[String] = ["kin", "like_kin", "feud", "grudge", "mentor", "rivals", "close_friends", "friends", "none"]
+## The relations lines in tuning.json that kind_for reads.
+const LINES: Array[String] = ["grudge_at", "friends_at", "close_at", "close_trust_at", "rival_ambition_at",
+	"rival_respect_at", "mentor_rank_gap", "mentor_empathy_at", "mentor_respect_at", "mentor_quests"]
 ## Kinds whose coming and going is remembered, as a relation_changed event.
 const REMEMBERED_KINDS: Array[String] = ["friends", "close_friends", "grudge", "feud", "mentor", "rivals"]
 const ROMANCES: Array[String] = ["", "courting", "couple", "married"]
@@ -54,6 +57,10 @@ var _worked_out: Dictionary = {}
 ## Id -> their last profile (profile_of), kept so that an unchanged profile
 ## is the same array as before and compares at once. Derived, never saved.
 var _profiles: Dictionary = {}
+## The relations lines kind_for reads (LINES), from the tuning _lines_from.
+## Derived, never saved.
+var _lines: Dictionary = {}
+var _lines_from: Tuning = null
 
 
 static func direction_key(a_id: String, b_id: String) -> String:
@@ -298,14 +305,62 @@ static func _by_first(keys: Dictionary, mark: String, both_ways: bool) -> Dictio
 ## The strongest kind that holds. With hysteresis h, the current kind holds
 ## while its test is within h of the line, and another kind takes over only
 ## when its test passes by h. With h of 0, the lines are read as written.
+## Nobody is anything to someone they have no feelings about.
 func kind_for(a: Adventurer, b: Adventurer, current: String, tuning: Tuning, quests_together: Dictionary, h: int) -> String:
+	var ab: Dictionary = a.relations.get(b.id, {})
+	var ba: Dictionary = b.relations.get(a.id, {})
+	if ab.is_empty() or ba.is_empty():
+		return "none"
+	var line := _lines_of(tuning)
+	var grudge_at: int = line["grudge_at"]
+	var friends_at: int = line["friends_at"]
+	var ab_liking := int(ab["liking"])
+	var ba_liking := int(ba["liking"])
 	for kind: String in KINDS:
-		if kind == "none":
-			return kind
 		var slack := 0 if h == 0 else (-h if kind == current else h)
-		if _holds(kind, a, b, tuning, quests_together, slack):
+		var holds := false
+		match kind:
+			"kin":
+				holds = is_kin(a, b)
+			"like_kin":
+				holds = is_like_kin(a, b)
+			"feud":
+				holds = ab_liking <= grudge_at - slack and ba_liking <= grudge_at - slack
+			"grudge":
+				holds = ab_liking <= grudge_at - slack or ba_liking <= grudge_at - slack
+			"mentor":
+				holds = _mentor_holds(a, b, ba, line, tuning, quests_together, slack) \
+					or _mentor_holds(b, a, ab, line, tuning, quests_together, slack)
+			"rivals":
+				var ambition_at: int = line["rival_ambition_at"]
+				var respect_at: int = line["rival_respect_at"]
+				holds = a.temperament("ambition", tuning) >= ambition_at and b.temperament("ambition", tuning) >= ambition_at \
+					and int(ab["respect"]) >= respect_at + slack and int(ba["respect"]) >= respect_at + slack \
+					and ab_liking > grudge_at + slack and ba_liking > grudge_at + slack \
+					and ab_liking < friends_at - slack and ba_liking < friends_at - slack \
+					and absi(a.rank_on_file - b.rank_on_file) <= 1
+			"close_friends":
+				var close_at: int = line["close_at"]
+				var trust_at: int = line["close_trust_at"]
+				holds = ab_liking >= close_at + slack and ba_liking >= close_at + slack \
+					and int(ab["trust"]) >= trust_at + slack and int(ba["trust"]) >= trust_at + slack
+			"friends":
+				holds = ab_liking >= friends_at + slack and ba_liking >= friends_at + slack
+			"none":
+				return kind
+		if holds:
 			return kind
 	return "none"
+
+
+## The relations lines kind_for reads, read from the tuning once.
+func _lines_of(tuning: Tuning) -> Dictionary:
+	if tuning != _lines_from:
+		_lines = {}
+		for line_name: String in LINES:
+			_lines[line_name] = tuning.get_int("relations." + line_name)
+		_lines_from = tuning
+	return _lines
 
 
 static func is_kin(a: Adventurer, b: Adventurer) -> bool:
@@ -422,52 +477,18 @@ func snapshot() -> Dictionary:
 	return {"pairs": pairs.duplicate(true), "touched": touched.duplicate(), "sat_together": sat_together.duplicate()}
 
 
-func _holds(kind: String, a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, slack: int) -> bool:
-	var ab: Dictionary = a.relations.get(b.id, {})
-	var ba: Dictionary = b.relations.get(a.id, {})
-	if ab.is_empty() or ba.is_empty():
-		return false
-	var grudge_at := tuning.get_int("relations.grudge_at")
-	var friends_at := tuning.get_int("relations.friends_at")
-	match kind:
-		"kin":
-			return is_kin(a, b)
-		"like_kin":
-			return is_like_kin(a, b)
-		"feud":
-			return _at_most(int(ab["liking"]), grudge_at, slack) and _at_most(int(ba["liking"]), grudge_at, slack)
-		"grudge":
-			return _at_most(int(ab["liking"]), grudge_at, slack) or _at_most(int(ba["liking"]), grudge_at, slack)
-		"mentor":
-			return _mentor_holds(a, b, tuning, quests_together, slack) or _mentor_holds(b, a, tuning, quests_together, slack)
-		"rivals":
-			var ambition_at := tuning.get_int("relations.rival_ambition_at")
-			var respect_at := tuning.get_int("relations.rival_respect_at")
-			return a.temperament("ambition", tuning) >= ambition_at and b.temperament("ambition", tuning) >= ambition_at \
-				and _at_least(int(ab["respect"]), respect_at, slack) and _at_least(int(ba["respect"]), respect_at, slack) \
-				and int(ab["liking"]) > grudge_at + slack and int(ba["liking"]) > grudge_at + slack \
-				and int(ab["liking"]) < friends_at - slack and int(ba["liking"]) < friends_at - slack \
-				and absi(a.rank_on_file - b.rank_on_file) <= 1
-		"close_friends":
-			var close_at := tuning.get_int("relations.close_at")
-			var trust_at := tuning.get_int("relations.close_trust_at")
-			return _at_least(int(ab["liking"]), close_at, slack) and _at_least(int(ba["liking"]), close_at, slack) \
-				and _at_least(int(ab["trust"]), trust_at, slack) and _at_least(int(ba["trust"]), trust_at, slack)
-		"friends":
-			return _at_least(int(ab["liking"]), friends_at, slack) and _at_least(int(ba["liking"]), friends_at, slack)
-	return false
-
-
 ## elder is younger's mentor: two ranks up or more, with the Mentor talent or
-## empathy enough, respected by the younger, after quests together.
-static func _mentor_holds(elder: Adventurer, younger: Adventurer, tuning: Tuning, quests_together: Dictionary, slack: int) -> bool:
-	if elder.rank_on_file - younger.rank_on_file < tuning.get_int("relations.mentor_rank_gap"):
+## empathy enough, respected by the younger (younger_feels, the younger's
+## feelings for the elder), after quests together.
+static func _mentor_holds(elder: Adventurer, younger: Adventurer, younger_feels: Dictionary, line: Dictionary,
+		tuning: Tuning, quests_together: Dictionary, slack: int) -> bool:
+	if elder.rank_on_file - younger.rank_on_file < int(line["mentor_rank_gap"]):
 		return false
-	if not elder.talent_ids().has("mentor") and elder.temperament("empathy", tuning) < tuning.get_int("relations.mentor_empathy_at"):
+	if not _has_mentor_talent(elder) and elder.temperament("empathy", tuning) < int(line["mentor_empathy_at"]):
 		return false
-	if not _at_least(int(younger.relations[elder.id]["respect"]), tuning.get_int("relations.mentor_respect_at"), slack):
+	if int(younger_feels["respect"]) < int(line["mentor_respect_at"]) + slack:
 		return false
-	return int(quests_together.get(Chemistry.pair_key(elder.id, younger.id), 0)) >= tuning.get_int("relations.mentor_quests")
+	return int(quests_together.get(Chemistry.pair_key(elder.id, younger.id), 0)) >= int(line["mentor_quests"])
 
 
 ## For a grudge, who holds it (the lower liking); for a mentor pair, the mentor.
@@ -478,14 +499,6 @@ static func _who_for(kind: String, a: Adventurer, b: Adventurer) -> String:
 		"mentor":
 			return a.id if a.rank_on_file > b.rank_on_file else b.id
 	return ""
-
-
-static func _at_least(value: int, line: int, slack: int) -> bool:
-	return value >= line + slack
-
-
-static func _at_most(value: int, line: int, slack: int) -> bool:
-	return value <= line - slack
 
 
 static func _toward(value: int, home: int, step: int) -> int:
