@@ -1,0 +1,15 @@
+{
+  "id": "q020",
+  "title": "Wisps on the Marsh Path",
+  "client": {"name": "Mags Reedy", "about": "ferrywoman at Marsh End"},
+  "client_text": "Wisps have been leading travellers off the marsh path. Everyone who follows them ends up at the same hollow, oddly enough, where someone has been brewing something strong.",
+  "claimed_rank": "E",
+  "true_rank": "F",
+  "visible_tags": ["arcane", "wilderness"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 1,
+  "reward": 200,
+  "deadline_days": null
+}

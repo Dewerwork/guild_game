@@ -1,0 +1,16 @@
+{
+  "id": "q036",
+  "title": "The Drowned Chapel",
+  "client": {"name": "Brother Aldous", "about": "of the lake priory"},
+  "client_text": "When the lake drops in autumn, the roof of the old chapel shows above the water. Something rings the bell down there at night. The brothers want their relics back.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["undead", "wilderness"],
+  "hidden_hazards": ["traps"],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 410,
+  "deadline_days": null,
+  "rumours": {"traps": "The brothers sealed the chapel against looters before the water came. They were clever brothers."}
+}

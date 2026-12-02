@@ -8,7 +8,7 @@ const STATUS_NAMES: Array[String] = ["At the desk", "Posted", "Away", "Completed
 
 ## This run of the quest: its file id in month 1, then "<file id>-m<month>".
 var id: String = ""
-## The quest's id in quests.json.
+## The quest's id: its file name in data/quests/.
 var def_id: String = ""
 var title: String = ""
 var client_text: String = ""

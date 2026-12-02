@@ -1,0 +1,18 @@
+{
+  "id": "q025",
+  "title": "The Smugglers' Cove",
+  "client": {"name": "Jory Penhale", "about": "harbourmaster at Gull Cove"},
+  "client_text": "Smugglers use the old cove and have strung it with tripwires. Run them off, and the reeve will look the other way about anything you find. The reeve's cousin may be among them, so do not hurt that one.",
+  "claimed_rank": "E",
+  "true_rank": "D",
+  "visible_tags": ["heavy_combat", "traps"],
+  "hidden_hazards": ["negotiation"],
+  "party_size": 3,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 230,
+  "deadline_days": 14,
+  "rumours": {
+    "negotiation": "Half the village drinks what comes in through that cove. They won't thank anyone for spoiling it."
+  }
+}

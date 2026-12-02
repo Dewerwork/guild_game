@@ -929,7 +929,7 @@ The other data files hold content:
 | File | Holds |
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
-| `data/quests.json` | 48 quests, ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard |
+| `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The pool is drawn in file-name order |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
@@ -971,8 +971,9 @@ The other data files hold content:
 ```
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
 data/            JSON content and tuning numbers, including conditions.json and
-                 treatments.json, staff/ (one record per member of staff) and
-                 reports/ (report templates, by kind and by who writes them)
+                 treatments.json, quests/ (one quest per file), staff/ (one
+                 record per member of staff) and reports/ (report templates,
+                 by kind and by who writes them)
 sim/             The simulation: plain GDScript, no nodes or UI, testable headless
   simulation.gd    The whole game state and every player action. The screen reads only view()
                    and conversation_view().

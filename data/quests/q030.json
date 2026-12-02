@@ -1,0 +1,15 @@
+{
+  "id": "q030",
+  "title": "The Witch of Sallow Fen",
+  "client": {"name": "Sela Brann", "about": "alewife at Sallow"},
+  "client_text": "The witch of Sallow Fen has cursed our well, or so says the headman. She says we still owe her for the last cure. Settle it one way or another.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["arcane", "negotiation"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 400,
+  "deadline_days": null
+}

@@ -1,0 +1,15 @@
+{
+  "id": "q035",
+  "title": "Something in the Orchard",
+  "client": {"name": "Hester Pike", "about": "keeper of the Pike orchard"},
+  "client_text": "An owlbear is in my orchard. My son saw it. Well, he saw feathers, and something ate every apple on the low branches.",
+  "claimed_rank": "D",
+  "true_rank": "E",
+  "visible_tags": ["beasts"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 380,
+  "deadline_days": 8
+}

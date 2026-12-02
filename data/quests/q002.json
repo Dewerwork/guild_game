@@ -1,0 +1,15 @@
+{
+  "id": "q002",
+  "title": "The Toll Bridge Squabble",
+  "client": {"name": "Marta Clew", "about": "carter from Hennet"},
+  "client_text": "Two families both claim the toll on the Hennet bridge, and now neither lets anyone cross. Somebody sensible needs to talk them round before market day.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["negotiation"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": null
+}
