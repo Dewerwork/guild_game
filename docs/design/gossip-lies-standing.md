@@ -168,13 +168,15 @@ It is checked when the rumour reaches them. Being caught writes an event, `clerk
 
 | Who | Effect (draft) | Fades? |
 |---|---|---|
-| The one it was about, if it was unkind | trust -6, liking -4, loyalty -2 | Trust and liking return by the usual drift |
+| The one it was about, if it was unkind | trust -6, liking -4, loyalty -2 | Trust and liking come back at 1 a week; loyalty does not |
 | The one it was about, if it favoured them | morale +3 | |
-| Anyone else who learns the clerk was caught | trust -2 | Returns by the usual drift |
+| Anyone else who learns the clerk was caught | trust -2 | Comes back at 1 a week |
 | Anyone else, if it favoured its subject | 20% chance of morale +1 | |
 | The clerk's next review | One mark against, however many learn of it (section 5) | Cleared at that review |
 
 Morale and loyalty are not touched for bystanders. The loss of trust is personal to the clerk, apart from loyalty to the guild (GOS-14).
+
+**How a loss fades.** Nothing in the game today brings trust or liking back by itself: only morale drifts. So a fading loss is new: each is kept on the person as an amount still owed back, and one point returns each week until it is repaid. It is used only for these losses.
 
 Telling a private fact from someone's file (section 2.2) is caught by the same test with one change: the person it is about always has direct knowledge.
 
@@ -205,7 +207,7 @@ Each entry fades with the memory or belief it comes from, by the usual half-live
 
 ### 3.2 What it does
 
-- **Trust and loyalty settle toward it.** Today trust and liking drift back toward fixed points. With this, the point trust settles at moves by `reputation.trust_percent` of the person's view (draft 30%), and loyalty by `reputation.loyalty_percent` (draft 15%). So a clerk with a bad name finds trust harder to keep, without a sudden drop.
+- **It moves trust and loyalty as it is learned.** The person an event happened to already reacts to it (the existing reactions). What is new is everyone else: when someone comes to know of something the clerk did, by seeing it or by hearing of it, their trust in the clerk moves by the entry's `others` value, and their loyalty by `reputation.loyalty_percent` of that (draft 50%). It happens once per person and event. If the belief is later corrected or dropped, the move is undone. So a clerk's name travels with the gossip, and a false story costs trust until it is put right.
 - **What people say.** Greetings and asides gain conditions on the view: warm, wary or cold. A person with a cold view may refuse the "talk" topic.
 - **The review.** The average view across the roster and staff is one of the four things the monthly review weighs (section 5).
 
@@ -375,7 +377,7 @@ Each is one PR, playable, and changes the game on purpose, so its golden masters
 |---|---|---|
 | 1 | **Gossip between people.** `tellable` and `juice` on event types, the `heard` part, the daily telling step, drift, effects on the listener. The "What's the talk?" topic and the overheard `gossip` exchange. | In a replayed campaign, people hold beliefs about events they were not at, with chains; a hard fact never differs along any chain; the clerk can hear a rumour and its source. |
 | 2 | **The clerk's part.** Passing on, starting, inventing, quashing, and being caught. | Each of the three quashes works and fails by its rule; an invented rumour that reaches someone with direct knowledge writes `clerk_caught` once; the mild costs apply and fade. |
-| 3 | **The clerk's reputation.** `reputation` on event types, the view per person, its pull on where trust and loyalty settle, and the lines that show it. | The view equals a sum recomputed from the Journal and beliefs in a test; a false rumour moves it and a correction moves it back. |
+| 3 | **The clerk's reputation.** `reputation` on event types, the view per person, the move in trust and loyalty when someone learns of what the clerk did, and the lines that show it. | The view equals a sum recomputed from the Journal and beliefs in a test; a false rumour moves it and a correction moves it back. |
 | 4 | **Lies, dodges and holding back.** The shared choice, lies as unreal events, contradictions, and catching by rank. Debrief shading moves onto it. | A liar repeats the same lie; a contradiction from the files is offered only when the clerk holds one; at each rank the right mark appears and never on a dodge. |
 | 5 | **The career.** Ranks, what each changes, the monthly review, warnings and dismissal. | A scripted run of good months earns a rank; a run of poor months ends the campaign; the read score follows the rank. |
 | 6 | **The guild's standing.** After the Town. | Section 6. |
@@ -401,8 +403,8 @@ All first drafts, to be tuned in play. They go in `data/tuning.json` under `goss
 | `gossip.caught.subject` | trust -6, liking -4, loyalty -2 | An unkind rumour's subject |
 | `gossip.caught.others_trust` | -2 | Anyone else who learns of it |
 | `reputation.cap` | 50 | Bounds of a person's view |
-| `reputation.trust_percent` | 30 | How far the view moves where trust settles |
-| `reputation.loyalty_percent` | 15 | And loyalty |
+| `reputation.loyalty_percent` | 50 | The share of a move in trust that loyalty also moves |
+| `gossip.caught.return_per_week` | 1 | How fast a fading loss comes back |
 | `honesty.lie_gap` | 20 | Gap at which a dishonest person lies, not dodges |
 | `clerk.read_scores` | none, 12, 14, 15, 17, 18 | By rank |
 | `clerk.aside_from_rank`, `clerk.italics_from_rank` | 1, 4 | HON-6 |
