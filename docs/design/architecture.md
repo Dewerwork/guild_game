@@ -298,11 +298,11 @@ At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is
 
 | What | Budget | At the end of phase 5 |
 |---|---|---|
-| A night, on average | Under 100 ms | NIGHT_MEAN |
-| A night, at worst | Under 250 ms | NIGHT_MOST |
-| `view()`, rebuilt | Under 16 ms (one frame) | VIEW_MEAN |
-| Save | Under 0.5 s | SAVE_MS |
-| Memory after a year | Under 150 MB | MEMORY_MB |
+| A night, on average | Under 100 ms | 36.8 ms |
+| A night, at worst | Under 250 ms | 132.7 ms |
+| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most |
+| Save | Under 0.5 s | 0.17 s |
+| Memory after a year | Under 150 MB | 136 MB |
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 
