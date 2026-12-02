@@ -9434,24 +9434,23 @@ func training_view() -> Dictionary:
 		"sparring": spars}
 
 
-## The foci the Send to chit can offer someone (R5.3): every attribute short
-## of 20, every field and tag skill short of 3, and the class on file while
-## it is not their best: [{"focus", "words", "group"}].
+## The foci the Send to chit can offer someone (R5.3): every attribute,
+## every field and quest skill, and the class on file once the Font has shown
+## another: [{"focus", "words", "group"}]. By what the clerk knows only: who
+## is already at their best at something is for the yard to report.
 func training_options(adventurer_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not bool(tuning.value("training.enabled")):
 		return out
 	for attribute_name: String in Attributes.NAMES:
-		if int(adventurer.attributes.get(attribute_name, tuning.get_int("attributes.baseline"))) < 20:
-			out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})
+		out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})
 	for skill_name: String in FieldSkills.ALL:
-		if FieldSkills.rating(adventurer, skill_name) < 3:
-			out.append({"focus": "field:%s" % skill_name, "words": skill_name.replace("_", " ").capitalize(), "group": "Field skill"})
+		out.append({"focus": "field:%s" % skill_name, "words": skill_name.replace("_", " ").capitalize(), "group": "Field skill"})
 	for tag: String in data.tags:
-		if int(adventurer.skills.get(tag, 0)) < 3:
-			out.append({"focus": "skill:%s" % tag, "words": data.tag_label(tag), "group": "Quest skill"})
-	if adventurer.is_misfiled():
+		out.append({"focus": "skill:%s" % tag, "words": data.tag_label(tag), "group": "Quest skill"})
+	var font_class := str(adventurer.font_found.get("class", ""))
+	if not font_class.is_empty() and font_class != adventurer.adventurer_class:
 		out.append({"focus": "class:%s" % adventurer.adventurer_class, "words": "Retrain as a %s" % adventurer.adventurer_class,
 			"group": "Class"})
 	return out

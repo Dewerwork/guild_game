@@ -12,11 +12,7 @@ const Golden := preload("res://tools/golden.gd")
 const STOPS: Array[int] = [6, 13, 20, 27, 41, 55]
 ## Leaks known and not yet fixed: "Class.field" -> why. The test fails on a
 ## leak not listed, and on a listed one that no longer leaks.
-const KNOWN_LEAKS := {
-	"Adventurer.class_best": "training_options offers retraining only to someone filed in the wrong class",
-	"Adventurer.skills": "training_options leaves out a quest skill already at its best",
-	"Adventurer.attributes": "training_options leaves out an attribute already at its best",
-}
+const KNOWN_LEAKS := {}
 
 var _rng := RandomNumberGenerator.new()
 
