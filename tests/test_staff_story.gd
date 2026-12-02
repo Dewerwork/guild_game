@@ -222,7 +222,7 @@ func test_the_bout_veteran_fights_in_jorys_place() -> void:
 	sim.end_day()
 	assert_eq(str(jory.scene["beat"]), "the_bout_veteran")
 	_hear(sim, "jory_brask", 1)
-	assert_eq(sim._opponent_of({"opponent": "jory_brask"}), "bout_veteran_r1", "the veteran fights the bout")
+	assert_eq(sim._opponent_of({"opponent": "d_bout_opponent"}), "bout_veteran_r1", "the veteran fights the bout")
 	assert_eq(str(sim.staff["bout_veteran_r1"].def["room"]), "yard")
 
 

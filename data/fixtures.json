@@ -6,7 +6,7 @@
       "room": "testing",
       "cost": 60,
       "does": "Hugh Tallis proctors the Oral and the Panel at skill 3.",
-      "effect": {"kind": "proctor_skill", "staff": "hugh_tallis", "formats": ["oral", "panel"], "skill": 3},
+      "effect": {"kind": "proctor_skill", "post": "examiner", "formats": ["oral", "panel"], "skill": 3},
       "phase": "R4"
     },
     {
@@ -15,7 +15,7 @@
       "room": "yard",
       "cost": 40,
       "does": "Jory Brask proctors the Long March at skill 3, and the yard takes one more booking a day.",
-      "effect": {"kind": "proctor_skill", "staff": "jory_brask", "formats": ["long_march"], "skill": 3, "bookings": 1},
+      "effect": {"kind": "proctor_skill", "post": "yard_master", "formats": ["long_march"], "skill": 3, "bookings": 1},
       "phase": "R4"
     },
     {
@@ -24,7 +24,7 @@
       "room": "magic",
       "cost": 120,
       "does": "Hester Lune reads bargain-marks on the Lantern at skill 3.",
-      "effect": {"kind": "proctor_skill", "staff": "hester_lune", "formats": ["lantern_bargain_marks"], "skill": 3},
+      "effect": {"kind": "proctor_skill", "post": "warden", "formats": ["lantern_bargain_marks"], "skill": 3},
       "phase": "R7"
     },
     {

@@ -62,7 +62,7 @@
           "id": "bout",
           "name": "The Bout",
           "tags": ["heavy_combat"],
-          "opponent": "jory_brask",
+          "opponent": "d_bout_opponent",
           "rounds": [
             {"label": "First exchange", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
             {"label": "Pressed hard", "attributes": ["constitution"], "skill": "heavy_combat"},
@@ -147,7 +147,7 @@
           "id": "proving",
           "name": "The Proving Ground",
           "tags": ["heavy_combat"],
-          "opponent": "thava_sorn",
+          "opponent": "visiting_examiner",
           "rounds": [
             {"label": "She comes in hard", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
             {"label": "No ground given", "attributes": ["constitution"], "skill": "heavy_combat"},
@@ -174,7 +174,7 @@
           "id": "second_proving",
           "name": "The Second Proving",
           "tags": ["heavy_combat", "flying"],
-          "opponent": "thava_sorn",
+          "opponent": "visiting_examiner",
           "rounds": [
             {"label": "Two blades at once", "attributes": ["strength", "dexterity"], "skill": "heavy_combat"},
             {"label": "No ground given", "attributes": ["constitution"], "skill": "heavy_combat"},

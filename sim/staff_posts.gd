@@ -72,4 +72,10 @@ static func validate(data: GameData) -> Array[String]:
 			problems.append("No member of staff holds the %s post. Its holder: %s" % [post, POSTS[post]])
 		elif holders.size() > 1:
 			problems.append("The %s post is held by %s; each post has one holder." % [post, " and ".join(holders)])
+	for fixture_id: Variant in data.fixtures:
+		var effect: Variant = (data.fixtures[fixture_id] as Dictionary).get("effect", {})
+		if effect is Dictionary and str((effect as Dictionary).get("kind", "")) == "proctor_skill" \
+				and holders_in(data, str((effect as Dictionary).get("post", ""))).is_empty():
+			problems.append("Fixture %s raises the skill of %s, which is not a post anyone on the staff holds." % [
+				fixture_id, (effect as Dictionary).get("post", "nobody")])
 	return problems
