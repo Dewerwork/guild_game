@@ -275,7 +275,7 @@ Hot and cold memories, and the knows-event index, turned out not to be needed ye
 - **`kind_for` reads once what every kind needs:** the pair's feelings and the tuning's relations lines.
 - **The hall looks up who is courting once a day.** It had scanned every pair twice for each pair at a table.
 
-The everyday golden master and the full year at scale are identical before and after. The full year at scale now runs in about 6 minutes instead of 15.
+The everyday golden master and the full year at scale are identical before and after. The slow test of the full year at scale now runs in about 4 minutes instead of 15.
 
 **What the numbers say:**
 - **Week-end nights are within budget at the 95th percentile** (113 ms against 150). The worst night is one of 336 and varies by about a quarter between runs. This benchmark run put it at 172 ms; two more replays of the same campaign put it at 118 and 129 ms, with no night over 150. The weekly drift is still most of a week-end night.
