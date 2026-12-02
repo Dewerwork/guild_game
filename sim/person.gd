@@ -30,6 +30,8 @@ var liking: int = 50
 ## Ids of the story beats that have happened to them.
 var fired_beats: Array[String] = []
 
+## Flags their story and the rules have set, such as "solo_only".
+var flags: Array[String] = []
 ## Temperament scores a milestone has changed: trait -> 0 to 100.
 var temperament_overrides: Dictionary = {}
 
@@ -54,6 +56,16 @@ func shift(changes: Dictionary) -> Dictionary:
 	return moved
 
 
+## Sets a flag, once.
+func set_flag(flag: String) -> void:
+	if not flags.has(flag):
+		flags.append(flag)
+
+
+func clear_flag(flag: String) -> void:
+	flags.erase(flag)
+
+
 ## A temperament score, 0 to 100: as a milestone changed it, from their
 ## record, or temperament.default for anyone whose record does not give one.
 func temperament(trait_name: String, tuning: Tuning) -> int:
@@ -68,7 +80,8 @@ func temperament(trait_name: String, tuning: Tuning) -> int:
 ## What kind of thing each variable here is (FieldKinds).
 const PERSON_FIELD_KINDS := {
 	"id": "meta", "name": "content", "people": "content", "age": "content", "loyalty": "now", "morale": "now",
-	"trust": "now", "liking": "now", "fired_beats": "then", "temperament_overrides": "now",
+	"trust": "now", "liking": "now", "fired_beats": "then", "flags": "now",
+	"temperament_overrides": "now",
 }
 ## The variables here that a save leaves out, and why (SaveState).
 const PERSON_SAVE_SKIP := {

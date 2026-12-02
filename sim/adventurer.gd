@@ -239,8 +239,6 @@ var voice_overrides: Dictionary = {}
 var kit: Array[Dictionary] = []
 
 # --- Their story ------------------------------------------------------------------
-## Flags their story has set, such as "solo_only".
-var story_flags: Array[String] = []
 ## Completed quests, all told.
 var completed_quests: int = 0
 ## What their last debrief was like, for story beats that follow one:
@@ -642,7 +640,7 @@ const FIELD_KINDS := {
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now",
-	"voice_overrides": "now", "kit": "now", "story_flags": "now", "completed_quests": "derived",
+	"voice_overrides": "now", "kit": "now", "completed_quests": "derived",
 	"last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now", "left_reason": "then",
 	"grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now", "away_since": "then", "promises": "now",
 	"relations": "now", "liking_start": "then", "fund_override": "now", "sends_home_override": "now",

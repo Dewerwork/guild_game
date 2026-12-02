@@ -105,7 +105,7 @@ static func holds(sim: Simulation, member: Staff, conditions: Dictionary) -> boo
 				ok = other != null and other.alive and other.true_rank >= sim.data.rank_value(str(value["rank"]))
 			"flag_of":
 				var flagged := sim.find_adventurer(str(value["id"]))
-				ok = flagged != null and flagged.story_flags.has(str(value["flag"]))
+				ok = flagged != null and flagged.flags.has(str(value["flag"]))
 			"filed_as_of":
 				var filed := sim.find_adventurer(str(value["id"]))
 				ok = filed != null and filed.on_roster and filed.adventurer_class == str(value["class"])
@@ -251,14 +251,13 @@ static func apply(sim: Simulation, member: Staff, effects: Dictionary, scene: Di
 			"move":
 				member.move(str(value))
 			"flag":
-				if not member.flags.has(str(value)):
-					member.flags.append(str(value))
+				member.set_flag(str(value))
 			"clear_flag":
-				member.flags.erase(str(value))
+				member.clear_flag(str(value))
 			"flag_of":
 				var flagged := sim.find_adventurer(str(value["id"]))
-				if flagged != null and not flagged.story_flags.has(str(value["flag"])):
-					flagged.story_flags.append(str(value["flag"]))
+				if flagged != null:
+					flagged.set_flag(str(value["flag"]))
 			"bias_off":
 				if value is Dictionary:
 					var rule := str(value["rule"])

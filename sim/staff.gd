@@ -17,7 +17,6 @@ const ROOMS: Array[String] = ["infirmary", "testing", "yard", "magic", "away"]
 
 var short_name: String = ""
 var room: String = ""
-var flags: Array[String] = []
 ## Ids of their bias rules their story has switched off.
 var bias_off: Array[String] = []
 ## Their record, as loaded.
@@ -109,7 +108,7 @@ func add_count(key: String) -> void:
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"short_name": "content", "room": "content", "flags": "now", "bias_off": "now", "def": "content",
+	"short_name": "content", "room": "content", "bias_off": "now", "def": "content",
 	"counts": "derived", "beat_days": "then", "bias_off_for": "now", "skill_overrides": "now", "scene": "temporary",
 	"scene_pick": "temporary", "gone": "now", "notes": "then",
 }

@@ -124,7 +124,7 @@ func test_hester_offers_linna_patronage_when_she_reaches_c() -> void:
 	assert_eq(str(hester.scene["beat"]), "linna", "R8 done-when")
 	var lines := _hear(sim, "hester_lune")
 	assert_true(_said(lines, "I will stand for you"), str(lines))
-	assert_true(linna.story_flags.has("hester_patron"), "the way to Linna's dream is open")
+	assert_true(linna.flags.has("hester_patron"), "the way to Linna's dream is open")
 
 
 func test_the_quiet_room_ends_low_spirits_and_gives_her_mind_skill_two() -> void:
