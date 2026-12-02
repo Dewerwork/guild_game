@@ -35,10 +35,6 @@ var rank_on_file: int = 0
 var skills: Dictionary = {}
 var greetings: Array[String] = []
 var goodbyes: Array[String] = []
-## Their backstory, as facts the game can ask about: {"id", "kind", "privacy",
-## "feeling", "people", "places", "brief", "tell"}. Read from the sheet; never
-## written to. See GameData.FACT_KINDS.
-var facts: Array[Dictionary] = []
 var hints: Array[String] = []
 ## The worst of their healing wounds, sickness and fatigue conditions, as the
 ## old three: HEALTHY, HURT (severity 1 or 2) or BADLY_HURT (3 or 4). The
@@ -55,8 +51,6 @@ var heal_days_left: int:
 				most = maxi(most, int(cond["heal_left"]))
 		return most
 var place: Place = Place.IN_TOWN
-## The truth: false once the adventurer has died, whether or not anyone knows.
-var alive: bool = true
 ## False once the desk takes them off the roster: reported dead, or marked
 ## dead. Also false for an applicant until they are signed.
 var on_roster: bool = true
@@ -109,10 +103,6 @@ var rating_explained: bool = false
 var applicant_patience: int = 0
 
 # --- Conditions and fatigue --------------------------------------------------------
-## Every condition they carry, as made by Conditions.make(), oldest first.
-var conditions: Array[Dictionary] = []
-## The uid the next condition they gain will take.
-var next_condition_uid: int = 1
 ## 0 to 100. Rises with work, falls with rest. Hidden; the file shows a word.
 var fatigue: int = 0
 ## Sister Thole is keeping them back: she has assessed or treated them and
@@ -167,35 +157,12 @@ var map_drilled_day: int = 0
 var font_found: Dictionary = {}
 
 # --- Hidden: spirits and money ----------------------------------------------------
-## Where morale settles: each morning it drifts back toward this, moved by
-## their memories (Memory.resting_point).
-var morale_base: int = 50
-## Copper earned from completed quests, all told.
-var earned: int = 0
-## Their own copper: what they pay for themselves with. Hidden.
-var coin: int = 0
-## Fund id -> copper put toward it, such as the mill fund.
-var funds: Dictionary = {}
-## Tags they dread being sent on.
-var dreads: Array[String] = []
-## Tags of work they look for, and work they would rather not do.
-var seeks: Array[String] = []
-var avoids: Array[String] = []
 ## True if their answer to "How are you keeping?" never shows low spirits.
 var masks_morale: bool = false
-## Reactions marked "once" that have already happened.
-var fired_once: Array[String] = []
 ## Everything in their character sheet, as loaded. Later systems read from here.
 var sheet: Dictionary = {}
 
 # --- Memory -----------------------------------------------------------------------
-## Their memories of events, oldest first, never removed. See Memory.
-var memories: Array[Dictionary] = []
-## Events they were part of while away from town: {"event": id, "part": String}.
-## They form the memory on the day they come back.
-var pending_memories: Array[Dictionary] = []
-## How long they hold on to things, as a percent of a memory's usual half-life.
-var holds_on: int = 100
 
 # --- Talk ---------------------------------------------------------------------------
 ## "<line id>#<variant>" -> the day the clerk last heard them say it.
@@ -261,11 +228,6 @@ var grieving_bereaved: bool = false
 var away_since: int = 0
 ## Promises the clerk has made them, open: {"kind", "person", "tag", "until", "made", "words", "event"} (Promises).
 var promises: Array[Dictionary] = []
-## How they feel about each other person on the roster: id -> {"liking",
-## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
-var relations: Dictionary = {}
-## Id -> where their liking for that person started, for drift.
-var liking_start: Dictionary = {}
 ## A fund their story has given them, or closed: replaces the sheet's.
 var fund_override: Dictionary = {}
 ## The share of their pay sent toward their fund, if their story changed it, or -1.
@@ -459,36 +421,6 @@ func fatigue_band(tuning: Tuning) -> int:
 	return band
 
 
-## Adds a new condition of this definition and returns it.
-func add_condition(def: Dictionary, where: String, day: int, source: String) -> Dictionary:
-	var cond := Conditions.make(def, where, day, source, next_condition_uid)
-	next_condition_uid += 1
-	conditions.append(cond)
-	return cond
-
-
-func find_condition(uid: int) -> Dictionary:
-	for cond: Dictionary in conditions:
-		if int(cond["uid"]) == uid:
-			return cond
-	return {}
-
-
-func remove_condition(uid: int) -> void:
-	for i: int in range(conditions.size()):
-		if int(conditions[i]["uid"]) == uid:
-			conditions.remove_at(i)
-			return
-
-
-func known_conditions() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for cond: Dictionary in conditions:
-		if cond["known"]:
-			out.append(cond)
-	return out
-
-
 func record() -> Dictionary:
 	return sheet
 
@@ -617,45 +549,36 @@ func heal_one_day() -> Array[Dictionary]:
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"adventurer_class": "clerk", "class_claimed": "content", "class_best": "now",
-	"true_rank": "now", "claimed_rank": "content", "rank_on_file": "clerk",
-	"skills": "now", "greetings": "content", "goodbyes": "content", "facts": "content", "hints": "content",
-	"condition": "derived", "heal_days_left": "derived", "place": "now", "alive": "now", "on_roster": "now",
+	"adventurer_class": "clerk", "class_claimed": "content", "class_best": "now", "true_rank": "now",
+	"claimed_rank": "content", "rank_on_file": "clerk", "skills": "now", "greetings": "content", "goodbyes": "content",
+	"hints": "content", "condition": "derived", "heal_days_left": "derived", "place": "now", "on_roster": "now",
 	"certified_rank": "clerk", "first_certified_rank": "clerk", "certified_day": "clerk", "certified_by": "clerk",
 	"certified_signer": "clerk", "exams": "clerk", "exam_wait": "now", "busy_until": "temporary",
 	"completed_at_rank": "derived", "returned_day": "then", "history": "clerk", "notes": "clerk", "told_facts": "clerk",
 	"chats": "then", "arrives_day": "then", "sheet_from": "then", "signed_day": "then", "form_open": "temporary",
 	"form_class": "temporary", "form_rating": "temporary", "form_notes": "clerk", "rating_explained": "temporary",
-	"applicant_patience": "temporary", "conditions": "now", "next_condition_uid": "meta", "fatigue": "now",
-	"held": "clerk", "hold_bad": "clerk", "clear_day": "clerk", "signed_fit": "clerk", "in_bed": "now",
-	"bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk", "sat_with_day": "then",
-	"room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
+	"applicant_patience": "temporary", "fatigue": "now", "held": "clerk", "hold_bad": "clerk", "clear_day": "clerk",
+	"signed_fit": "clerk", "in_bed": "now", "bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk",
+	"sat_with_day": "then", "room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
-	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", 
-	"morale_base": "content", "earned": "derived", "coin": "now",
-	"funds": "now", "dreads": "now", "seeks": "content", "avoids": "content", "masks_morale": "now",
-	"fired_once": "then", "sheet": "content", "memories": "then", "pending_memories": "temporary",
-	"holds_on": "content", "heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
+	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "masks_morale": "now",
+	"sheet": "content", "heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
-	"growth_speed": "content", "attributes": "now", "extra_talents": "now",
-	"voice_overrides": "now", "kit": "now", "completed_quests": "derived",
-	"last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now", "left_reason": "then",
-	"grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now", "away_since": "then", "promises": "now",
-	"relations": "now", "liking_start": "then", "fund_override": "now", "sends_home_override": "now",
+	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",
+	"completed_quests": "derived", "last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now",
+	"left_reason": "then", "grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now",
+	"away_since": "then", "promises": "now", "fund_override": "now", "sends_home_override": "now",
 	"story_beat": "temporary", "story_branch": "temporary", "story_pick": "temporary",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
 const MIXED := {
-	"conditions": "the truth of each condition, and whether the clerk knows it (known, named, hidden)",
 	"exams": "the file's record of each exam, and its hidden margin",
 	"readings": "the file's reading, and the true rank it was taken at",
-	"memories": "what they remember, and whether they have told the clerk",
 	"history": "what the Journal has of each quest, and what they admitted to at the debrief",
 	"promises": "what is owed now, and when and how it was promised",
-	"relations": "how they feel now",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
@@ -663,13 +586,8 @@ const SAVE_SKIP := {
 	"claimed_rank": SaveState.FROM_DATA,
 	"greetings": SaveState.FROM_DATA,
 	"goodbyes": SaveState.FROM_DATA,
-	"facts": SaveState.FROM_DATA,
 	"hints": SaveState.FROM_DATA,
-	"morale_base": SaveState.FROM_DATA,
-	"seeks": SaveState.FROM_DATA,
-	"avoids": SaveState.FROM_DATA,
 	"sheet": SaveState.FROM_DATA,
-	"holds_on": SaveState.FROM_DATA,
 	"potential": SaveState.FROM_DATA,
 	"growth_speed": SaveState.FROM_DATA,
 	"condition": SaveState.COMPUTED,

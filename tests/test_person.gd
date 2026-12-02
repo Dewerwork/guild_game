@@ -53,3 +53,31 @@ func test_anyone_answers_for_their_temperament_from_their_record() -> void:
 	var adventurer := sim.adventurers[0]
 	assert_eq(adventurer.record(), adventurer.sheet)
 	assert_eq(Person.new().temperament("courage", sim.tuning), sim.tuning.get_int("temperament.default"))
+
+
+func test_staff_carry_what_every_person_has_and_it_is_saved() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	var member: Staff = sim.staff.values()[0]
+	assert_true(member.alive)
+	assert_eq([member.memories.size(), member.conditions.size(), member.relations.size(), member.coin], [0, 0, 0, 0])
+	member.coin = 12
+	member.set_flag("made_up")
+	var cond := member.add_condition(sim.data.conditions.values()[0], "town", 1, "test")
+	assert_eq(member.find_condition(int(cond["uid"])), cond)
+	var loaded := Simulation.from_save(H.content_data(), sim.snapshot())
+	var again: Staff = loaded.staff[member.id]
+	assert_eq(again.coin, 12)
+	assert_has(again.flags, "made_up")
+	assert_eq(again.conditions.size(), 1)
+	assert_eq(again.next_condition_uid, member.next_condition_uid)
+
+
+func test_the_rules_for_memory_and_reactions_take_any_person() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	var member: Staff = sim.staff.values()[0]
+	var event := {"id": 1, "day": 1, "type": "signed_on", "size": 2, "people": {member.id: "signed"}, "facts": {},
+		"quest": "", "witnesses": []}
+	var feeling := Memory.appraise(member, event, "signed", sim.data.appraisal, sim.tuning)
+	assert_gt(int(feeling["valence"]), 0, "a member of staff can be asked how an event would feel")
+	assert_eq(Reactions.fire(member, "no_such_event", {}), Reactions.NOTHING)
+	assert_eq(Relations.is_kin(member, sim.adventurers[0]), false)

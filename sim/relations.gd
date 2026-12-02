@@ -113,7 +113,7 @@ func kind_of(a_id: String, b_id: String) -> String:
 ## Moves a's feelings for b. deltas: any of FIELDS -> change. While a cap is
 ## set, the total change from that quest is held within relations.quest_cap.
 ## Returns the changes applied.
-func change(a: Adventurer, b: Adventurer, deltas: Dictionary, tuning: Tuning) -> Dictionary:
+func change(a: Person, b: Person, deltas: Dictionary, tuning: Tuning) -> Dictionary:
 	var feelings: Variant = a.relations.get(b.id)
 	if not feelings is Dictionary:
 		return {}
@@ -215,9 +215,9 @@ static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tun
 
 ## a's sheet says they can be drawn to b's gender: drawn_to lists it as the
 ## sheets write it ("women" for "woman", "men" for "man"), or word for word.
-static func _drawn_to(a: Adventurer, b: Adventurer) -> bool:
-	var wants: Variant = a.sheet.get("drawn_to", [])
-	var gender := str(b.sheet.get("gender", ""))
+static func _drawn_to(a: Person, b: Person) -> bool:
+	var wants: Variant = a.record().get("drawn_to", [])
+	var gender := str(b.record().get("gender", ""))
 	if not wants is Array or gender.is_empty():
 		return false
 	var plural: String = str({"man": "men", "woman": "women"}.get(gender, gender))
@@ -368,21 +368,21 @@ func _lines_of(tuning: Tuning) -> Dictionary:
 	return _lines
 
 
-static func is_kin(a: Adventurer, b: Adventurer) -> bool:
+static func is_kin(a: Person, b: Person) -> bool:
 	return _sheet_list(a, "kin").has(b.id) or _sheet_list(b, "kin").has(a.id)
 
 
-static func is_like_kin(a: Adventurer, b: Adventurer) -> bool:
+static func is_like_kin(a: Person, b: Person) -> bool:
 	return _sheet_list(a, "like_kin").has(b.id) or _sheet_list(b, "like_kin").has(a.id)
 
 
 ## How well suited two people are, 0 to 100, from their temperaments, tastes
 ## and life stage. A sheet's compatibility entry for the other wins.
-static func compatibility(a: Adventurer, b: Adventurer, tuning: Tuning) -> int:
+static func compatibility(a: Person, b: Person, tuning: Tuning) -> int:
 	for pair: Array in [[a, b], [b, a]]:
-		var own: Variant = (pair[0] as Adventurer).sheet.get("compatibility", {})
-		if own is Dictionary and (own as Dictionary).has((pair[1] as Adventurer).id):
-			return clampi(int(own[(pair[1] as Adventurer).id]), 0, 100)
+		var own: Variant = (pair[0] as Person).record().get("compatibility", {})
+		if own is Dictionary and (own as Dictionary).has((pair[1] as Person).id):
+			return clampi(int(own[(pair[1] as Person).id]), 0, 100)
 	var score := 50.0
 	for trait_name: String in COMPATIBILITY_TRAITS:
 		score -= float(absi(a.temperament(trait_name, tuning) - b.temperament(trait_name, tuning))) / tuning.get_float("compatibility.trait_divisor")
@@ -406,11 +406,11 @@ static func compatibility(a: Adventurer, b: Adventurer, tuning: Tuning) -> int:
 
 
 ## Their age in human years: age times romance.age_factor for their people.
-static func life_age(adventurer: Adventurer, tuning: Tuning) -> float:
+static func life_age(person: Person, tuning: Tuning) -> float:
 	var factor := 1.0
-	if tuning.has("romance.age_factor." + adventurer.people):
-		factor = tuning.get_float("romance.age_factor." + adventurer.people)
-	return float(adventurer.age) * factor
+	if tuning.has("romance.age_factor." + person.people):
+		factor = tuning.get_float("romance.age_factor." + person.people)
+	return float(person.age) * factor
 
 
 ## Each week, feelings nothing moved drift back: liking toward where it
@@ -534,13 +534,13 @@ static func _toward(value: int, home: int, step: int) -> int:
 	return value
 
 
-static func _sheet_number(adventurer: Adventurer, field: String, other_id: String) -> int:
-	var entries: Variant = adventurer.sheet.get(field, {})
+static func _sheet_number(person: Person, field: String, other_id: String) -> int:
+	var entries: Variant = person.record().get(field, {})
 	if entries is Dictionary and (entries as Dictionary).has(other_id):
 		return int(entries[other_id])
 	return 0
 
 
-static func _sheet_list(adventurer: Adventurer, field: String) -> Array:
-	var entries: Variant = adventurer.sheet.get(field, [])
+static func _sheet_list(person: Person, field: String) -> Array:
+	var entries: Variant = person.record().get(field, [])
 	return entries if entries is Array else []

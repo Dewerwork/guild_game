@@ -17,7 +17,7 @@ static func pair_key(a_id: String, b_id: String) -> String:
 
 ## How a feels about b: their liking for them, over relations.liking_per_chemistry.
 ## Before they have feelings for each other, where those would start.
-static func feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
+static func feeling(a: Person, b: Person, tuning: Tuning) -> float:
 	if a.relations.has(b.id):
 		return float(a.relations[b.id]["liking"]) / tuning.get_float("relations.liking_per_chemistry")
 	return starting_feeling(a, b, tuning)
@@ -25,8 +25,8 @@ static func feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
 
 ## Where a's feeling for b starts: the sheet's chemistry number, or, for a
 ## stranger, both people's sociability and b's Charisma.
-static func starting_feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> float:
-	var chemistry: Variant = a.sheet.get("chemistry", {})
+static func starting_feeling(a: Person, b: Person, tuning: Tuning) -> float:
+	var chemistry: Variant = a.record().get("chemistry", {})
 	if chemistry is Dictionary and (chemistry as Dictionary).has(b.id):
 		return float(chemistry[b.id])
 	var social := float(a.temperament("sociability", tuning) + b.temperament("sociability", tuning)) / 2.0
@@ -34,7 +34,7 @@ static func starting_feeling(a: Adventurer, b: Adventurer, tuning: Tuning) -> fl
 
 
 ## What a's talents add to working with b, by b's temperament.
-static func talent_adjustment(a: Adventurer, b: Adventurer, combined: Dictionary, tuning: Tuning) -> float:
+static func talent_adjustment(a: Person, b: Person, combined: Dictionary, tuning: Tuning) -> float:
 	var total := 0.0
 	for rule: Dictionary in combined["cohesion_by_trait"].get(a.id, []):
 		var score := b.temperament(str(rule.get("trait", "")), tuning)
@@ -43,7 +43,7 @@ static func talent_adjustment(a: Adventurer, b: Adventurer, combined: Dictionary
 
 
 ## One pair's chemistry: both feelings averaged, plus talents.
-static func pair(a: Adventurer, b: Adventurer, combined: Dictionary, tuning: Tuning) -> float:
+static func pair(a: Person, b: Person, combined: Dictionary, tuning: Tuning) -> float:
 	var feelings := (feeling(a, b, tuning) + feeling(b, a, tuning)) / 2.0
 	var talents := (talent_adjustment(a, b, combined, tuning) + talent_adjustment(b, a, combined, tuning)) / 2.0
 	return feelings + talents

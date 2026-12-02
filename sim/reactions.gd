@@ -1,7 +1,7 @@
 class_name Reactions
 extends RefCounted
 ## How loyalty, morale and the bond with the clerk move when something
-## happens to an adventurer.
+## happens to an person.
 ##
 ## The simulation names what happened, such as "paid" or "party_member_hurt".
 ## The adventurer's own sheet says how they take it, under "reactions"; anyone
@@ -66,8 +66,8 @@ static func is_known(event: String) -> bool:
 
 
 ## The entry that says how this adventurer takes the event, or {} if nothing changes.
-static func entry_for(adventurer: Adventurer, event: String, defaults: Dictionary) -> Dictionary:
-	var own: Variant = adventurer.sheet.get("reactions", {})
+static func entry_for(person: Person, event: String, defaults: Dictionary) -> Dictionary:
+	var own: Variant = person.record().get("reactions", {})
 	if own is Dictionary and (own as Dictionary).get(event) is Dictionary:
 		return own[event]
 	if defaults.get(event) is Dictionary:
@@ -97,16 +97,16 @@ const NOTHING := {"loyalty": 0, "morale": 0, "trust": 0, "liking": 0}
 ##     the clerk; at trust of welcome_reason_at or more, a refusal with a reason
 ##     gives welcome_reason_morale instead.
 ## Returns the changes applied: {"loyalty", "morale", "trust", "liking"}.
-static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, options: Dictionary = {}) -> Dictionary:
-	var entry := entry_for(adventurer, event, defaults)
+static func fire(person: Person, event: String, defaults: Dictionary, options: Dictionary = {}) -> Dictionary:
+	var entry := entry_for(person, event, defaults)
 	if entry.is_empty():
 		return NOTHING.duplicate()
-	var own: Variant = adventurer.sheet.get("reactions", {})
+	var own: Variant = person.record().get("reactions", {})
 	var from_defaults := not (own is Dictionary and (own as Dictionary).has(event))
 	if entry.get("once", false):
-		if adventurer.fired_once.has(event):
+		if person.fired_once.has(event):
 			return NOTHING.duplicate()
-		adventurer.fired_once.append(event)
+		person.fired_once.append(event)
 	var morale_change := int(entry.get("morale", 0))
 	var trust_change := int(entry.get("trust", 0))
 	if from_defaults and (event == "sent_to_infirmary_unasked" or event == "tested_often"):
@@ -118,11 +118,11 @@ static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, op
 	if from_defaults and BY_AMBITION.has(event) and options.has("ambition"):
 		morale_change = roundi(float(morale_change) * float(options["ambition"]) / 50.0)
 	if REFUSALS.has(event):
-		morale_change = refusal_morale(event, morale_change, adventurer.trust, options)
+		morale_change = refusal_morale(event, morale_change, person.trust, options)
 	var cushion := int(options.get("morale_cushion", 0))
 	if morale_change < 0 and cushion > 0:
 		morale_change = -floori(float(-morale_change * (100 - cushion)) / 100.0)
-	return adventurer.shift({"loyalty": int(entry.get("loyalty", 0)), "morale": morale_change, "trust": trust_change,
+	return person.shift({"loyalty": int(entry.get("loyalty", 0)), "morale": morale_change, "trust": trust_change,
 		"liking": int(entry.get("liking", 0))})
 
 
@@ -137,11 +137,11 @@ static func refusal_morale(event: String, change: int, trust: int, options: Dict
 
 
 ## Each morning, morale moves one step back toward where it settles.
-static func drift(adventurer: Adventurer, step: int, settles_at: int) -> void:
-	if adventurer.morale < settles_at:
-		adventurer.morale = mini(adventurer.morale + step, settles_at)
-	elif adventurer.morale > settles_at:
-		adventurer.morale = maxi(adventurer.morale - step, settles_at)
+static func drift(person: Person, step: int, settles_at: int) -> void:
+	if person.morale < settles_at:
+		person.morale = mini(person.morale + step, settles_at)
+	elif person.morale > settles_at:
+		person.morale = maxi(person.morale - step, settles_at)
 
 
 ## "high", "steady" or "low", by the thresholds in tuning.

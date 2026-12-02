@@ -35,6 +35,48 @@ var flags: Array[String] = []
 ## Temperament scores a milestone has changed: trait -> 0 to 100.
 var temperament_overrides: Dictionary = {}
 
+
+# --- Life, tastes, bonds, memories, conditions and coin -------------------------
+# Staff carry these empty until the game gives them a use.
+## Their backstory, as facts the game can ask about: {"id", "kind", "privacy",
+## "feeling", "people", "places", "brief", "tell"}. Read from the sheet; never
+## written to. See GameData.FACT_KINDS.
+var facts: Array[Dictionary] = []
+## The truth: false once they have died, whether or not anyone knows.
+var alive: bool = true
+## Every condition they carry, as made by Conditions.make(), oldest first.
+var conditions: Array[Dictionary] = []
+## The uid the next condition they gain will take.
+var next_condition_uid: int = 1
+## Where morale settles: each morning it drifts back toward this, moved by
+## their memories (Memory.resting_point).
+var morale_base: int = 50
+## Copper earned from completed quests, all told.
+var earned: int = 0
+## Their own copper: what they pay for themselves with. Hidden.
+var coin: int = 0
+## Fund id -> copper put toward it, such as the mill fund.
+var funds: Dictionary = {}
+## Tags they dread being sent on.
+var dreads: Array[String] = []
+## Tags of work they look for, and work they would rather not do.
+var seeks: Array[String] = []
+var avoids: Array[String] = []
+## Reactions marked "once" that have already happened.
+var fired_once: Array[String] = []
+## Their memories of events, oldest first, never removed. See Memory.
+var memories: Array[Dictionary] = []
+## Events they were part of while away from town: {"event": id, "part": String}.
+## They form the memory on the day they come back.
+var pending_memories: Array[Dictionary] = []
+## How long they hold on to things, as a percent of a memory's usual half-life.
+var holds_on: int = 100
+## How they feel about each other person on the roster: id -> {"liking",
+## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
+var relations: Dictionary = {}
+## Id -> where their liking for that person started, for drift.
+var liking_start: Dictionary = {}
+
 ## The four spirits, in the order they are written everywhere.
 const SPIRITS: Array[String] = ["loyalty", "morale", "trust", "liking"]
 
@@ -54,6 +96,36 @@ func shift(changes: Dictionary) -> Dictionary:
 		set(spirit, clampi(old + int(changes.get(spirit, 0)), 0, 100))
 		moved[spirit] = int(get(spirit)) - old
 	return moved
+
+
+## Adds a new condition of this definition and returns it.
+func add_condition(def: Dictionary, where: String, day: int, source: String) -> Dictionary:
+	var cond := Conditions.make(def, where, day, source, next_condition_uid)
+	next_condition_uid += 1
+	conditions.append(cond)
+	return cond
+
+
+func find_condition(uid: int) -> Dictionary:
+	for cond: Dictionary in conditions:
+		if int(cond["uid"]) == uid:
+			return cond
+	return {}
+
+
+func remove_condition(uid: int) -> void:
+	for i: int in range(conditions.size()):
+		if int(conditions[i]["uid"]) == uid:
+			conditions.remove_at(i)
+			return
+
+
+func known_conditions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cond: Dictionary in conditions:
+		if cond["known"]:
+			out.append(cond)
+	return out
 
 
 ## Sets a flag, once.
@@ -82,10 +154,26 @@ const PERSON_FIELD_KINDS := {
 	"id": "meta", "name": "content", "people": "content", "age": "content", "loyalty": "now", "morale": "now",
 	"trust": "now", "liking": "now", "fired_beats": "then", "flags": "now",
 	"temperament_overrides": "now",
+	"facts": "content", "alive": "now", "conditions": "now", "next_condition_uid": "meta", "morale_base": "content",
+	"earned": "derived", "coin": "now", "funds": "now", "dreads": "now", "seeks": "content", "avoids": "content",
+	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
+	"now", "liking_start": "then",
+}
+## Variables here whose records mix two kinds, and what they mix. They are
+## split when knowledge is built (architecture, phase 5).
+const PERSON_MIXED := {
+	"conditions": "the truth of each condition, and whether the clerk knows it (known, named, hidden)",
+	"memories": "what they remember, and whether they have told the clerk",
+	"relations": "how they feel now",
 }
 ## The variables here that a save leaves out, and why (SaveState).
 const PERSON_SAVE_SKIP := {
 	"name": SaveState.FROM_DATA,
 	"people": SaveState.FROM_DATA,
 	"age": SaveState.FROM_DATA,
+	"facts": SaveState.FROM_DATA,
+	"morale_base": SaveState.FROM_DATA,
+	"seeks": SaveState.FROM_DATA,
+	"avoids": SaveState.FROM_DATA,
+	"holds_on": SaveState.FROM_DATA,
 }
