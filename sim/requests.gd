@@ -8,19 +8,15 @@ extends RefCounted
 ## and day, so asking twice in a day gets the same answer, and no other roll
 ## moves. Their regard for the room's member of staff counts too (WAT-5).
 
-## Who keeps each room, whose regard counts when someone is sent there.
-const KEEPERS := {"infirmary": "margery_thole", "yard": "jory_brask", "testing": "hugh_tallis",
-	"magic": "hester_lune", "cellar": "hugh_tallis"}
-
-
-## {"follows": bool, "chance": int}.
+## {"follows": bool, "chance": int}. keeper_id is the member of staff who
+## keeps the room (Rooms.KEEPER_POSTS), whose regard counts; "" for none.
 static func follows(adventurer: Adventurer, room: String, purpose: String, sim_seed: int, day: int,
-		tuning: Tuning) -> Dictionary:
+		tuning: Tuning, keeper_id: String = "") -> Dictionary:
 	var chance := tuning.get_int("requests.follow_base") \
 		+ floori(float(adventurer.trust - 50) * tuning.get_float("requests.trust_weight_percent") / 100.0) \
 		+ floori(float(adventurer.temperament("discipline", tuning) - 50) * tuning.get_float("requests.discipline_weight_percent") / 100.0)
-	if KEEPERS.has(room):
-		chance += floori(float(adventurer.regard_for(str(KEEPERS[room])) - 50)
+	if not keeper_id.is_empty():
+		chance += floori(float(adventurer.regard_for(keeper_id) - 50)
 			* tuning.get_float("requests.regard_weight_percent") / 100.0)
 	chance = clampi(chance, tuning.get_int("requests.follow_min"), 100)
 	var picker := RandomNumberGenerator.new()
