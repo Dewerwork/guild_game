@@ -44,6 +44,12 @@ const EVENTS := {
 	"died_on_work_at_passed_rank": ["rank"],
 	"certified_failed_in_field": [],
 	"charmer_proved_sound": [],
+	"warlock_sent_to_train": [],
+	"trainee_improved": [],
+	"magic_room_accident": [],
+	"desk_paid_wards": [],
+	"wards_lapsed": [],
+	"refiled": ["who", "class"],
 }
 
 

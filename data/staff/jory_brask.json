@@ -127,7 +127,10 @@
     {"on": "beaten_in_bout", "move": "beaten_in_bout", "count": "beaten"},
     {"on": "caster_body_held", "move": "caster_passed_body_test"},
     {"on": "examiner_visit_began", "move": "thava_arrives"},
-    {"on": "died_on_work_at_passed_rank", "when": {"rank": "D"}, "move": "passed_died_on_d_work"}
+    {"on": "died_on_work_at_passed_rank", "when": {"rank": "D"}, "move": "passed_died_on_d_work"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Fighter"}, "move": "hal_filed_fighter"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Monk"}, "move": "hal_or_bram_refiled"},
+    {"on": "refiled", "when": {"who": "bram_oxley", "class": "Druid"}, "move": "hal_or_bram_refiled"}
   ],
   "summary": "A retired B-rank fighter who runs the yard at full voice, fights the D bout himself, and has not stopped a brave fighter since the one he did.",
   "glance": {
