@@ -78,6 +78,11 @@ func topic_choices() -> Array[Dictionary]:
 		var def: Dictionary = topics.get(topic_id, {})
 		out.append({"id": topic_id, "text": str(def.get("label", topic_id)), "heading": str(def.get("heading", "")),
 			"topic": true, "more": false})
+	# What's the talk? Offered to everyone: what they say depends on what they believe.
+	if bool(sim.tuning.value("gossip.enabled")):
+		var talk_def: Dictionary = topics.get("talk", {})
+		out.append({"id": "talk", "text": str(talk_def.get("label", "talk")), "heading": str(talk_def.get("heading", "")),
+			"topic": true, "more": false})
 	var quest_def: Dictionary = topics.get("quest", {})
 	var quest_ids := sim.known_quests_of(adventurer.id)
 	for i: int in range(quest_ids.size()):
@@ -135,6 +140,8 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _yourself(approach)
 		"work":
 			out = _work(approach)
+		"talk":
+			out = _talk(approach)
 		"quest":
 			out = _quest(subject, approach)
 		"person":
@@ -174,14 +181,15 @@ func bank_line(kind: String) -> Dictionary:
 
 ## The memory they would open with: the strongest unfaded one, not yet told
 ## to the clerk, at or above memory.volunteer_at. Someone who hides low
-## spirits never opens with a bad one. {} if none.
+## spirits never opens with a bad one, and nobody opens with news they were
+## only told of (Gossip). {} if none.
 ## told: the events they have already told the clerk of (ClerkKnowledge.told_by).
 static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	var at_least := tuning.get_float("memory.volunteer_at")
 	var best_strength := 0.0
 	for memory: Dictionary in who.memories:
-		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0):
+		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0) or Gossip.is_heard(memory):
 			continue
 		# Fading only lowers a memory, so it is never stronger than its floor
 		# or its strength when learned: one that could not win is passed by
@@ -194,6 +202,17 @@ static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dicti
 			best = memory
 			best_strength = strength
 	return best
+
+
+## What's the talk? They tell the clerk the one rumour they would tell them
+## first (Gossip.tellable, the clerk as listener, their trust in and liking
+## of the clerk as the bond), leaving out what they have already told the
+## clerk. Something on file, or heard from someone else, is still told.
+func _talk(approach: String) -> Array[Dictionary]:
+	var ranked := Gossip.tellable(sim, adventurer, null, float(adventurer.trust + adventurer.liking) / 2.0)
+	if ranked.is_empty():
+		return _one(_line("answer", "talk.nothing", approach, _self_facts(), {}, {}))
+	return _one(_rumour_line(ranked[0]["memory"], approach))
 
 
 func _keeping(approach: String) -> Array[Dictionary]:
@@ -350,6 +369,8 @@ func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
 	var types: Array = []
 	for memory: Dictionary in adventurer.memories:
 		var event := sim.events.find(int(memory["event"]))
+		if Gossip.is_heard(memory):
+			continue
 		if event["quest"] == quest_id and int(event["day"]) == int(back_event["day"]) and EventLog.INCIDENTS.has(str(event["type"])):
 			incidents.append(memory)
 			types.append(str(event["type"]))
@@ -408,29 +429,52 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 			continue
 		if shared.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(shared, sim.calendar.day):
 			shared = memory
-	if not shared.is_empty():
+	if not shared.is_empty() and Gossip.is_heard(shared):
+		out.append(_rumour_line(shared, approach))
+	elif not shared.is_empty():
 		var info := _memory_info(shared, person_id)
 		out.append(_line("answer", "person.shared", approach, info["facts"], info["values"], info["refs"]))
 	return out
 
 
-## Their newest memory of an event that passes the test, or {}.
+## Their newest memory of an event that passes the test, or {}: of one they
+## were in or saw, never news they were told of.
 func _latest_memory(test: Callable) -> Dictionary:
 	for i: int in range(adventurer.memories.size() - 1, -1, -1):
 		var memory: Dictionary = adventurer.memories[i]
-		if test.call(sim.events.find(int(memory["event"]))):
+		if not Gossip.is_heard(memory) and test.call(sim.events.find(int(memory["event"]))):
 			return memory
 	return {}
 
 
 func _memory_line(kind: String, topic: String, approach: String, memory: Dictionary) -> Dictionary:
+	if Gossip.is_heard(memory):
+		return _rumour_line(memory, approach)
 	var info := _memory_info(memory)
 	return _line(kind, topic, approach, info["facts"], info["values"], info["refs"])
 
 
+## They tell the clerk a rumour they remember, as they believe it and naming
+## whom they had it from: never in a line written for someone who was there.
+## The clerk now holds it as from them (Gossip.clerk_believes); what they
+## said reaches the clerk's knowledge as a rumour (ClerkKnowledge.add_heard).
+func _rumour_line(memory: Dictionary, approach: String) -> Dictionary:
+	var event := sim.events.find(int(memory["event"]))
+	var heard := Gossip.is_heard(memory)
+	var row := sim.beliefs.latest(adventurer.id, int(event["id"])) if heard else {}
+	var said := RumourWords.info(sim, adventurer, Gossip.believed(sim, adventurer.id, event), int(memory["valence"]),
+		str(row.get("from", "")), not heard, str(memory["part"]))
+	var facts := _self_facts()
+	facts.merge(said["facts"], true)
+	var line := _line("rumour", "", approach, facts, said["values"], said["refs"])
+	if not line.is_empty():
+		Gossip.clerk_believes(sim, adventurer.id, event, row.get("changes", {}))
+	return line
+
+
 ## What a line about this memory may ask about, the words to fill it with,
 ## and what it refers to. about_id names who the line is about, if the
-## event has someone else in it.
+## event has someone else in it. Never for a heard memory: see _rumour_line.
 func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 	var event := sim.events.find(int(memory["event"]))
 	var event_facts: Dictionary = event["facts"]

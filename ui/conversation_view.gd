@@ -196,8 +196,10 @@ static func recall_text(entry: Dictionary) -> String:
 			how = "%s said" % str(entry.get("from", "they"))
 		"file":
 			how = "on file"
+		"rumour":
+			how = "%s passed it on" % str(entry.get("from", "someone"))
 	var words := str(entry.get("words", ""))
-	if entry.get("how", "") == "heard":
+	if entry.get("how", "") == "heard" or entry.get("how", "") == "rumour":
 		words = "\u201c%s\u201d" % words
 	return "Day %d, %s: %s" % [int(entry.get("day", 0)), how, words]
 

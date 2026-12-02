@@ -21,6 +21,10 @@ extends RefCounted
 const CONDITIONS: Array[String] = ["liking_both_at_least", "liking_both_below", "liking_at_most", "kind", "romance",
 	"compatibility_at_least", "feud", "grieving", "morale_band", "condition"]
 const KEYS: Array[String] = ["id", "interaction", "people", "when", "lines", "draft", "about"]
+## The blanks a line may fill: the two names everywhere, and in a gossip
+## exchange the rumour as the teller says it and whom they had it from.
+const PLACEHOLDERS: Array[String] = ["a", "b"]
+const GOSSIP_PLACEHOLDERS: Array[String] = ["rumour", "source"]
 ## Interactions where a acts on b, so a written pair's order matters.
 const ONE_SIDED: Array[String] = ["teasing", "comfort", "mentoring"]
 ## The liking bands the fallbacks must cover: the lower of the two likings.
@@ -100,8 +104,10 @@ func choose(interaction: String, a: Adventurer, b: Adventurer, facts: Dictionary
 
 ## The exchange as said: [{"speaker": "a" | "b", "name", "text", "aside"}],
 ## with {a} and {b} filled with their short names, one variant picked.
-func fill(exchange: Dictionary, a: Adventurer, b: Adventurer, rng: RandomNumberGenerator) -> Array[Dictionary]:
+## extra: other blanks to fill, such as a gossip exchange's {rumour} and {source}.
+func fill(exchange: Dictionary, a: Adventurer, b: Adventurer, rng: RandomNumberGenerator, extra: Dictionary = {}) -> Array[Dictionary]:
 	var names := {"a": HallTalk.short_name(a.name), "b": HallTalk.short_name(b.name)}
+	names.merge(extra)
 	var full := {"a": a.name, "b": b.name}
 	var out: Array[Dictionary] = []
 	for line: Dictionary in exchange["lines"]:
@@ -181,6 +187,12 @@ func validate() -> Array[String]:
 					problems.append("%s uses an em or en dash." % where)
 				if said.contains("[i]") or said.contains("*"):
 					problems.append("%s uses italics, which are kept for caught lies." % where)
+				for found: RegExMatch in RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(said):
+					var blank := found.get_string(1)
+					if GOSSIP_PLACEHOLDERS.has(blank) and exchange["interaction"] != Gossip.EXCHANGE:
+						problems.append("%s uses {%s}, which only a gossip exchange fills." % [where, blank])
+					elif not PLACEHOLDERS.has(blank) and not GOSSIP_PLACEHOLDERS.has(blank):
+						problems.append("%s uses unknown placeholder {%s}." % [where, blank])
 			if not aside.is_empty() and not (aside.begins_with("(") and aside.ends_with(")")):
 				problems.append("%s has an aside that is not in brackets." % where)
 	for interaction: String in HallLife.INTERACTIONS:
@@ -236,7 +248,10 @@ static func _people_fit(exchange: Dictionary, a: Adventurer, b: Adventurer, inte
 
 
 static func _fill(text: String, names: Dictionary) -> String:
-	return text.replace("{a}", str(names["a"])).replace("{b}", str(names["b"]))
+	var out := text
+	for key: Variant in names:
+		out = out.replace("{%s}" % key, str(names[key]))
+	return out
 
 
 func _add(def: Dictionary, source: String) -> void:

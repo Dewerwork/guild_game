@@ -11,8 +11,10 @@ extends RefCounted
 ##    "words": what the clerk would write down}
 ## "saw": the clerk was there or did it. "report": it was in a debrief
 ## report. "heard": someone said it in a conversation. "file": it is on file.
+## "rumour": someone passed on news of it, in a chat or overheard at a table;
+## nothing marks a rumour true or false.
 
-const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard", "watched"]
+const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard", "watched", "rumour"]
 ## The blanks in the file's wording that are filled with the event's fact of
 ## the same name, as it stands; and every blank the wording may use.
 const FACT_BLANKS: Array[String] = ["rank", "class", "field", "filed", "title", "words", "band", "result"]
@@ -178,8 +180,12 @@ func add_watched(day: int, room: String, words: String, about: Array) -> void:
 		"conversation": "", "line": -1, "words": words})
 
 
-## Someone said a line in a conversation. refs: {"events", "facts", "people"}.
+## Someone said a line in a conversation. refs: {"events", "facts", "people"},
+## and "rumour": true for a rumour they passed on, which is kept as one.
 func add_heard(day: int, from_id: String, key: String, line_index: int, words: String, refs: Dictionary) -> void:
+	if bool(refs.get("rumour", false)):
+		add_rumour(day, from_id, key, line_index, words, refs)
+		return
 	var events: Array = []
 	for id: Variant in refs.get("events", []):
 		events.append(int(id))
@@ -194,6 +200,20 @@ func add_heard(day: int, from_id: String, key: String, line_index: int, words: S
 		falling_out.append(str(id))
 	_add({"day": day, "how": "heard", "from": from_id, "events": events, "facts": facts,
 		"about": about, "conversation": key, "line": line_index, "words": words, "falling_out": falling_out})
+
+
+## Someone passed on news of an event: in a chat (key and line_index name the
+## line) or at a table the clerk overheard (line_index -1). from_id is whom
+## the clerk had it from; words are as they said it.
+func add_rumour(day: int, from_id: String, key: String, line_index: int, words: String, refs: Dictionary) -> void:
+	var events: Array = []
+	for id: Variant in refs.get("events", []):
+		events.append(int(id))
+	var about: Array = []
+	for id: Variant in refs.get("people", []):
+		about.append(str(id))
+	_add({"day": day, "how": "rumour", "from": from_id, "events": events, "facts": [],
+		"about": about, "conversation": key, "line": line_index, "words": words})
 
 
 ## The clerk overheard two people at a table. key is the overheard record's
@@ -230,7 +250,8 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 			if facts.has(str(id)):
 				shares = true
 		for id: Variant in entry["about"]:
-			if people.has(str(id)) and (entry["how"] == "heard" or entry["how"] == "overheard" or (entry["events"] as Array).is_empty()):
+			if people.has(str(id)) and (entry["how"] == "heard" or entry["how"] == "overheard" or entry["how"] == "rumour" \
+					or (entry["events"] as Array).is_empty()):
 				shares = true
 		if shares:
 			out.append(entry)
@@ -279,7 +300,7 @@ func quests_sent_on(person_id: String, journal: EventLog) -> Array[String]:
 	var out: Array[String] = []
 	for i: int in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[i]
-		if entry["how"] == "heard":
+		if entry["how"] == "heard" or entry["how"] == "rumour":
 			continue
 		for event_id: Variant in entry["events"]:
 			var event := journal.find(int(event_id))
@@ -296,12 +317,12 @@ func people_linked_to(person_id: String, journal: EventLog) -> Array:
 	for i: int in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[i]
 		var found: Array = []
-		if entry["how"] == "heard" and entry["from"] == person_id:
+		if (entry["how"] == "heard" or entry["how"] == "rumour") and entry["from"] == person_id:
 			found = entry["about"]
 		elif (entry["how"] == "overheard" or (entry["how"] == "saw" and (entry["events"] as Array).is_empty())) \
 				and (entry["about"] as Array).has(person_id):
 			found = entry["about"]
-		elif entry["how"] != "heard":
+		elif entry["how"] != "heard" and entry["how"] != "rumour":
 			for event_id: Variant in entry["events"]:
 				var event := journal.find(int(event_id))
 				var people: Dictionary = event["people"]

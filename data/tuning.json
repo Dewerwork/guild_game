@@ -824,5 +824,20 @@
     "rent_per_week": 6,
     "food_per_week": 4,
     "furnishings_per_visit": 2
+  },
+  "gossip": {
+    "enabled": true,
+    "tells_per_day": 2,
+    "base_percent": 10,
+    "exchange_juice_at": 4,
+    "score": {"bond": 30, "sociable": 20, "discreet": 20, "juice_per_point": 8, "size_per_point": 4, "fresh": 15, "close_to_home": 15, "cap": 85},
+    "exaggerate_percent": 15,
+    "exaggerate_undisciplined_percent": 10,
+    "wrong_reason_percent": 10,
+    "wrong_person_percent": 5,
+    "wrong_person_grudge_percent": 10,
+    "share_morale": 1,
+    "share_liking": 1,
+    "feelings_percent": 50
   }
 }

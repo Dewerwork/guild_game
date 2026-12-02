@@ -1,6 +1,6 @@
 {
   "id": "hall_exchange",
-  "parts": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil", "rival", "courter", "sitter", "saw"],
+  "parts": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil", "rival", "courter", "sitter", "teller", "listener", "saw"],
   "other_side": {
     "banterer": "banterer",
     "talker": "talker",
@@ -13,7 +13,9 @@
     "pupil": "mentor",
     "rival": "rival",
     "courter": "courter",
-    "sitter": "sitter"
+    "sitter": "sitter",
+    "teller": "listener",
+    "listener": "teller"
   },
   "appraisal": {
     "banterer": {"valence": 10, "strength": 15},
@@ -28,6 +30,8 @@
     "rival": {"valence": 5, "strength": 15},
     "courter": {"valence": 25, "strength": 30},
     "sitter": {"valence": 0, "strength": 5},
+    "teller": {"valence": 8, "strength": 15},
+    "listener": {"valence": 5, "strength": 15},
     "saw": {"by": "interaction", "argument": {"valence": -10, "strength": 15}, "comfort": {"valence": 5, "strength": 10}, "default": {"valence": 0, "strength": 8}}
   }
 }

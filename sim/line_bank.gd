@@ -19,7 +19,8 @@ extends RefCounted
 ## approach. The highest wins; ties go to the line heard longest ago, then to
 ## the conversation's generator.
 
-const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go"]
+const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
+	"rumour"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -29,7 +30,7 @@ const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
-	"person.relation", "work.with", "work.not_with", "mediate", "promise",
+	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk.nothing",
 ]
 ## Which kinds take a topic. The rest take none.
 const TOPIC_KINDS: Array[String] = ["answer", "decline"]
@@ -47,14 +48,19 @@ const CONDITIONS: Array[String] = [
 	# Where the remembered event happened: its "where" fact (infirmary, exam,
 	# town, desk and so on), or "quest" for an event on a job with none.
 	"where",
+	# A rumour (RumourWords): whether the speaker was there, whether their
+	# version changed in the telling, whether it is about themselves, and
+	# whether anyone is blamed in it.
+	"first_hand", "drifted", "about_self", "blamed",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until", "title"]
+	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
-	"item": "kit", "title": "the exam",
+	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
+	"reason": "had their reasons",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -187,7 +193,8 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
-		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked":
+		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
+				"about_self", "blamed":
 			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))
@@ -430,4 +437,20 @@ static func coverage_probes() -> Array[Dictionary]:
 		add.call("wont_go", "", {"reason": reason, "person": "x"})
 	for kind: String in Promises.KINDS:
 		add.call("answer", "promise", {"promise_kind": kind, "person": "x"})
+	# A rumour, for every tellable type, as told by each part that remembers
+	# it and by someone told of it, in each valence band.
+	add.call("answer", "talk.nothing", {})
+	for type: String in EventLog.TYPES:
+		if not EventLog.is_tellable(type):
+			continue
+		var parts: Array = (EventLog.TYPES[type] as Array).duplicate()
+		parts.append(EventLog.HEARD_PART)
+		for part: String in parts:
+			if EventLog.CLERK_PARTS.has(part) or EventLog.UNREMEMBERED_PARTS.has(part):
+				continue
+			var first_hand := part != EventLog.HEARD_PART
+			for band: String in VALENCE_BANDS:
+				add.call("rumour", "", {"event_type": type, "role": part, "valence": VALENCE_BANDS[band],
+					"first_hand": first_hand, "drifted": false, "blamed": false, "days_since": 1,
+					"about_self": first_hand and str(EventLog.MAIN_PART.get(type, "")) == part})
 	return out

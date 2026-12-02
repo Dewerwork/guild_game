@@ -533,7 +533,7 @@ func _validate_talk() -> Array[String]:
 	var problems: Array[String] = []
 	var topics: Dictionary = talk_topics.get("topics", {})
 	var headings: Array = talk_topics.get("headings", [])
-	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person"]:
+	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person", "talk"]:
 		if not topics.has(topic_id):
 			problems.append("data/talk/topics.json has no topic %s." % topic_id)
 	var approach_ids: Array = (talk_approaches.get("approaches", {}) as Dictionary).keys()

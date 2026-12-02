@@ -134,6 +134,31 @@
           "You have my word on it."
         ]
       }
+    },
+    "talk": {
+      "heading": "People",
+      "label": "What's the talk?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "What's the talk?",
+          "Heard anything lately?"
+        ],
+        "businesslike": [
+          "Anything going round the hall I should know?",
+          "What are people saying?"
+        ],
+        "pressing": [
+          "Something's going round. What is it?",
+          "Out with it. What's the talk?"
+        ]
+      },
+      "reasons": {
+        "loyalty": "had had enough of the place",
+        "follows": "went after someone they cared for",
+        "grief": "couldn't stay after losing someone",
+        "story": "had their own reasons"
+      }
     }
   }
 }

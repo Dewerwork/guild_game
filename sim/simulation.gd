@@ -1417,6 +1417,7 @@ func overhear(day: int, index: int) -> Dictionary:
 				words.append("%s: %s" % [line["name"], line["text"]])
 		knowledge.add_overheard(day, key, [exchange["a"], exchange["b"]],
 			" ".join(words) if not words.is_empty() else "They sat together without saying much.", int(exchange.get("event", 0)))
+		Gossip.overheard(self, exchange, key)
 		exchange["read"] = true
 	return _done({"conversation": conversation_view(key)})
 
@@ -5043,7 +5044,8 @@ func _hall_life() -> void:
 		exchange["audible"] = true
 		exchange["read"] = false
 		exchange["exchange_id"] = str(picked["exchange"]["id"]) if picked.has("exchange") else ""
-		exchange["lines"] = exchange_bank.fill(picked["exchange"], a, b, picker) if picked.has("exchange") else []
+		exchange["lines"] = exchange_bank.fill(picked["exchange"], a, b, picker, Gossip.exchange_values(self, exchange, picker)) \
+			if picked.has("exchange") else []
 
 
 ## What is true of a pair, for choosing what they say to each other.

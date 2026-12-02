@@ -2578,6 +2578,89 @@
         }
       ],
       "draft": true
+    },
+    {
+      "id": "generic.gossip.warm",
+      "interaction": "gossip",
+      "when": [
+        {
+          "liking_both_at_least": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "Have you heard? {rumour}",
+            "You'll never guess. {rumour}"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "No! Truly?",
+            "Well, I never."
+          ]
+        },
+        {
+          "by": "a",
+          "aside": "({a} leans in closer.)"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.gossip.cool",
+      "interaction": "gossip",
+      "when": [
+        {
+          "liking_both_at_least": 0
+        },
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "{rumour}",
+            "Did you hear? {rumour}"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Is that so.",
+            "Huh. I hadn't heard."
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.gossip.cold",
+      "interaction": "gossip",
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You'll want to know this, whatever you think of me. {rumour}"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I'll make up my own mind."
+          ]
+        }
+      ],
+      "draft": true
     }
   ]
 }
