@@ -1,0 +1,14 @@
+{
+  "id": "jealous",
+  "parts": ["jealous", "of", "with"],
+  "other_side": {
+    "jealous": "of",
+    "of": "jealous",
+    "with": "jealous"
+  },
+  "appraisal": {
+    "jealous": {"valence": -30, "strength": 45},
+    "of": {"valence": 0, "strength": 20},
+    "with": {"valence": -10, "strength": 25}
+  }
+}

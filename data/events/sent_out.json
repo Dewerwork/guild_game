@@ -1,0 +1,16 @@
+{
+  "id": "sent_out",
+  "parts": ["member", "sent_them"],
+  "clerk_parts": ["sent_them"],
+  "file": {
+    "subject": "member",
+    "wording": "Sent {people} out on \"{quest}\"."
+  },
+  "appraisal": {
+    "member": {"valence": 5, "strength": 15}
+  },
+  "relations": [
+    {"about": "Sent out with someone they hold a grudge against", "from": "member", "to": "member", "from_holds_grudge": true, "liking": -3}
+  ],
+  "tastes": "visible"
+}

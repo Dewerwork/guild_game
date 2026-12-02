@@ -86,6 +86,23 @@ func is_open() -> bool:
 	return state == "booked" or state == "running"
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"id": "meta", "kind": "now", "def_id": "now", "rank": "now", "venue": "now", "day_booked": "then",
+	"candidates": "now", "proctor": "now", "signer": "now", "clerk_may_play": "now", "ordered_by": "now",
+	"paid_by": "now", "part": "temporary", "in_part": "temporary", "set_won": "temporary", "extra_won": "temporary",
+	"extra_played": "temporary", "extra_used": "temporary", "log": "then", "state": "now", "worst_harm": "then",
+	"harm_uids": "then", "asked_to_stop": "temporary", "called_by": "then", "result": "then", "report": "clerk",
+	"seat_day": "now", "return_day": "now", "settled": "now", "argued": "clerk", "attribute": "now", "format_id": "now",
+	"step": "temporary", "tacks": "temporary", "formats_used": "then", "asked": "temporary", "report_day": "then",
+	"report_sent": "clerk", "drill": "temporary", "rng": "meta",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"log": "the run as it happened, with the rolls the screen never shows",
+}
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {"rng": "RandomNumberGenerator"}
 

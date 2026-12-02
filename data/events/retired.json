@@ -1,0 +1,17 @@
+{
+  "id": "retired",
+  "parts": ["retired", "spouse"],
+  "other_side": {
+    "retired": "spouse",
+    "spouse": "retired"
+  },
+  "file": {
+    "subject": "retired",
+    "other": "spouse",
+    "wording": "{people} retired from the roster, to keep house with {other}."
+  },
+  "appraisal": {
+    "retired": {"valence": 40, "strength": 60},
+    "spouse": {"valence": 30, "strength": 50}
+  }
+}

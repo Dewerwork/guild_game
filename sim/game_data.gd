@@ -83,14 +83,16 @@ var item_categories: Dictionary = {}
 var loot_tables: Dictionary = {}
 ## Item ids the guild's armoury holds on day 1.
 var starting_armoury: Array[String] = []
-## How people feel about what happens to them, from data/memory/appraisal.json. See Memory.
+## How people feel about what happens to them: "base", each part's feeling by
+## event type, and "tastes"' "events", from the event types (data/events/);
+## the rest from data/memory/appraisal.json. See Memory.
 var appraisal: Dictionary = {}
 ## The hall chat's topics and approaches, from data/talk/.
 var talk_topics: Dictionary = {}
 var talk_approaches: Dictionary = {}
-## The lines anyone may say, and the clerk's file wording, from data/lines/generic.json. See LineBank.
+## The lines anyone may say, and the words for the clerk's answers, from data/lines/generic.json. See LineBank.
 var lines_generic: Dictionary = {}
-## What events do to how people feel about each other, from data/relations/events.json. See Relations.
+## What events do to how people feel about each other, from the event types (data/events/). See Relations.
 var relations_rules: Array = []
 ## What passes between people at a table, from data/relations/interactions.json. See HallLife.
 var interactions: Dictionary = {}
@@ -253,15 +255,17 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data.dialogs = dialog_graphs if not dialog_graphs.is_empty() else load_dialogs()
 	data._load_items(extras.get("items", read_json(DATA_DIR.path_join("items.json"))))
 	var appraisal_doc: Variant = extras.get("appraisal", read_json(DATA_DIR.path_join("memory/appraisal.json")))
-	data.appraisal = appraisal_doc if appraisal_doc is Dictionary else {}
+	data.appraisal = (appraisal_doc as Dictionary).duplicate() if appraisal_doc is Dictionary else {}
+	data.appraisal["base"] = EventLog.appraisals()
+	var tastes: Dictionary = (data.appraisal.get("tastes", {}) as Dictionary).duplicate() if data.appraisal.get("tastes") is Dictionary else {}
+	tastes["events"] = EventLog.tastes()
+	data.appraisal["tastes"] = tastes
+	data.relations_rules = EventLog.relation_rules()
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
 			["talk_promises", "talk/promises.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
-	var relations_doc: Variant = extras.get("relations_events", read_json(DATA_DIR.path_join("relations/events.json")))
-	if relations_doc is Dictionary and (relations_doc as Dictionary).get("rules") is Array:
-		data.relations_rules = relations_doc["rules"]
 	var interactions_doc: Variant = extras.get("interactions", read_json(DATA_DIR.path_join("relations/interactions.json")))
 	if interactions_doc is Dictionary and (interactions_doc as Dictionary).get("interactions") is Dictionary:
 		data.interactions = interactions_doc["interactions"]
@@ -833,6 +837,9 @@ func validate() -> Array[String]:
 		if not Reactions.is_known(str(event)) or str(event).contains(":"):
 			problems.append("adventurers.json has a default reaction to unknown event %s." % event)
 		problems.append_array(_validate_reaction_entry("adventurers.json's default reaction to %s" % event, default_reactions[event]))
+	var event_files: Array = []
+	var event_records := read_records(EventLog.DIR, event_files)
+	problems.append_array(EventLog.validate(event_records, event_files))
 	problems.append_array(Memory.validate(appraisal, TEMPERAMENT))
 	for fixture_id: String in fixture_order:
 		var fixture: Dictionary = fixtures[fixture_id]
@@ -843,7 +850,6 @@ func validate() -> Array[String]:
 			problems.append("Fixture %s is for a room the guild does not have: %s." % [fixture_id, fixture.get("room", "")])
 	problems.append_array(_validate_furnishings())
 	problems.append_array(_validate_talk())
-	problems.append_array(Relations.validate_rules(relations_rules))
 	problems.append_array(HallLife.validate(interactions))
 	problems.append_array(ExchangeBank.new(self).validate())
 	problems.append_array(Promises.validate(talk_promises))

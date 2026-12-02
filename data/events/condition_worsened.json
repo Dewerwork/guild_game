@@ -1,0 +1,14 @@
+{
+  "id": "condition_worsened",
+  "parts": ["worsened"],
+  "file": {
+    "subject": "worsened",
+    "wording": "{people}'s {words} got worse: {condition}.",
+    "wording_by_place": {
+      "trip": "{people}'s {words} was worse for the trip: {condition}."
+    }
+  },
+  "appraisal": {
+    "worsened": {"valence": -35, "strength": 50}
+  }
+}

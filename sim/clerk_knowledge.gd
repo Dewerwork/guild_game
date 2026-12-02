@@ -13,28 +13,17 @@ extends RefCounted
 ## report. "heard": someone said it in a conversation. "file": it is on file.
 
 const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard"]
-## Events the clerk learns from a debrief report rather than being there,
-## when they happened on a quest. The same events in the guild, such as a
-## death in a bed or a hurt in an exam, the clerk saw (A6).
-const REPORTED: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "quest_returned", "rescued"]
-## For the file's wording: the part of whoever the event is mainly about,
-## and of the other side, for {people} and {other}.
-const MAIN_PART := {
-	"signed_on": "signed", "turned_away": "turned_away", "filed": "filed", "sent_out": "member",
-	"pressed_on": "pressed_on", "took_the_blow": "shielded", "hurt": "hurt", "died": "died",
-	"found_dread": "faced", "rose_a_rank": "grew", "quest_returned": "member", "rescued": "rescued",
-	"marked_missing": "missing", "marked_dead": "marked_dead", "came_back": "came_back", "asked_for_work": "asked",
-	"kit_seen_to": "kit_owner", "pay_carried_home": "sender", "sat_exam": "sat", "left_guild": "left",
-	"story_scene": "told", "confided": "confided", "pressed_hard": "pressed", "relation_changed": "party",
-	"mediated": "asked", "married": "spouse", "retired": "retired",
-	"promise_made": "promised", "promise_kept": "promised", "promise_broken": "promised", "farewell": "leaving",
-	"condition_found": "found", "treated": "treated", "overruled_infirmary": "signed_fit", "condition_worsened": "worsened",
-	"sent_to_room": "sent", "refused_room": "refused", "attribute_tested": "tested",
-	"trained_week": "trained", "drill_run": "drilled", "chartered": "chartered",
-	"reading_taken": "read",
+## The blanks in the file's wording that are filled with the event's fact of
+## the same name, as it stands; and every blank the wording may use.
+const FACT_BLANKS: Array[String] = ["rank", "class", "field", "filed", "title", "words", "band", "result"]
+const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", "answer", "item", "tag", "rank", "class",
+	"field", "filed", "title", "words", "band", "result"]
+
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"entries": "clerk",
 }
-const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
-	"retired": "spouse", "trained_week": "sparred"}
 
 var entries: Array[Dictionary] = []
 
@@ -46,7 +35,7 @@ func add_event(day: int, event: Dictionary, words: String) -> void:
 	for id: Variant in event["people"]:
 		if str(id) != EventLog.CLERK:
 			about.append(str(id))
-	var how := "report" if REPORTED.has(str(event["type"])) and not str(event["quest"]).is_empty() else "saw"
+	var how := "report" if EventLog.is_reported(str(event["type"])) and not str(event["quest"]).is_empty() else "saw"
 	entries.append({"day": day, "how": how, "from": "", "events": [int(event["id"])], "facts": [],
 		"about": about, "conversation": "", "line": -1, "words": words})
 
@@ -133,34 +122,30 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 	return out
 
 
-## The clerk's file wording for an event, from generic.json's "file" templates.
-## An event with a "where" fact, such as a death in the infirmary, reads the
-## template "<type>_<where>" when there is one, and "<type>" when not (A5).
+## The clerk's file wording for an event, from its type's record
+## (data/events/). An event with a "where" fact, such as a death in the
+## infirmary, reads the wording for that place when the record has one (A5).
 static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, quest_titles: Dictionary,
 		data: GameData) -> String:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
-	var templates: Dictionary = wording.get("file", {})
-	var template := str(templates.get(type, type))
-	if facts.has("where") and templates.has("%s_%s" % [type, facts["where"]]):
-		template = str(templates["%s_%s" % [type, facts["where"]]])
+	var file := EventLog.file_of(type)
+	var template := str(file.get("wording", type))
+	var by_place: Variant = file.get("wording_by_place", {})
+	if facts.has("where") and by_place is Dictionary and (by_place as Dictionary).has(str(facts["where"])):
+		template = str(by_place[str(facts["where"])])
 	var values := {
-		"people": _names_in(event, str(MAIN_PART.get(type, "")), names),
-		"other": _names_in(event, str(OTHER_PART.get(type, "")), names),
+		"people": _names_in(event, str(file.get("subject", "")), names),
+		"other": _names_in(event, str(file.get("other", "")), names),
 		"quest": str(quest_titles.get(str(event["quest"]), "a job")),
 		"tier": str(facts.get("tier_name", "")).to_lower(),
 		"condition": str(facts.get("condition", "")).to_lower(),
-		"rank": str(facts.get("rank", "")),
-		"class": str(facts.get("class", "")),
-		"field": str(facts.get("field", "")),
-		"filed": str(facts.get("filed", "")),
 		"answer": str((wording.get("answers", {}) as Dictionary).get(str(facts.get("answer", "")), "")),
 		"item": str(facts.get("item", "kit")),
-		"title": str(facts.get("title", "")),
 		"tag": data.tag_label(str(facts.get("tag", ""))).to_lower() if facts.has("tag") and data.tags.has(str(facts["tag"])) else "",
-		"words": str(facts.get("words", "")),
-		"band": str(facts.get("band", "")),
 	}
+	for key: String in FACT_BLANKS:
+		values[key] = str(facts.get(key, ""))
 	var out := template
 	for key: String in values:
 		out = out.replace("{%s}" % key, str(values[key]))

@@ -151,6 +151,27 @@ func status_name(day: int) -> String:
 	return "Away"
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"id": "meta", "kind": "now", "target_party_id": "now", "quest_id": "now", "member_ids": "now", "depart_day": "then",
+	"expected_return_day": "clerk", "return_day": "now", "returns": "now", "work_days": "now", "fit": "then",
+	"roll": "then", "margin": "then", "tier": "then", "fates": "then", "state": "now", "marked_missing": "clerk",
+	"marked_dead": "clerk", "quest_settled": "now", "report": "clerk", "talents": "then", "pressed_on_by": "then",
+	"spared": "then", "kit": "now", "gear_uids": "now", "loot": "now", "loot_price": "now", "loot_day": "then",
+	"loot_bought": "now", "soaked": "then", "loot_wear": "then", "loot_said": "clerk", "loot_told": "temporary",
+	"loot_picks": "temporary", "loot_opening": "temporary", "loot_declined": "temporary", "loot_settled": "now",
+	"bargain": "holds", "lead_id": "temporary", "seller_id": "temporary", "member_bands": "then", "file_gaps": "then",
+	"said_bands": "clerk", "debrief_notes": "clerk", "finding": "then", "news": "clerk", "known_dead_ids": "clerk",
+	"known_return_day": "clerk", "confirmed_lost": "clerk", "searched": "clerk", "rescued_ids": "then",
+	"overruled_ids": "clerk", "overrule_fit": "then", "cleared_ids": "clerk", "above_file_by": "then",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"fates": "decided when they leave, true only once they are back",
+	"state": "the truth of where they are, on one object with the tracking book and the debrief sheet",
+}
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {"bargain": "Bargain"}
 

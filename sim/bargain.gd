@@ -34,6 +34,15 @@ const DECLINED := "declined"
 const ZONE_GAP := 20
 const PLACING_TRIES := 20
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"key": "meta", "rounds": "temporary", "strikes": "temporary", "phase": "temporary", "argument": "temporary",
+	"terms": "temporary", "zones": "temporary", "last": "temporary", "last_at": "temporary", "walked": "temporary",
+	"limit": "temporary", "temper": "temporary", "temper_start": "temporary", "strength": "temporary",
+	"shrink_percent": "temporary", "seed_text": "meta",
+}
+
 var key: String = ""
 ## Strikes allowed, and taken so far.
 var rounds: int = 3

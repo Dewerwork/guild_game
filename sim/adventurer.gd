@@ -153,7 +153,6 @@ var room_today: String = ""
 ## read; and the test whose report they have not been told, or 0.
 var readings: Array[Dictionary] = []
 var warnings: Array[Dictionary] = []
-var test_days: Array[int] = []
 var reads_known: bool = false
 var untold_run: int = 0
 ## Training (R5): the focus set for them, {"focus": "attribute:dexterity" (or
@@ -166,7 +165,6 @@ var training_focus: Dictionary = {}
 var yard_days: int = 0
 var training_progress: Dictionary = {}
 var trained_skills: Dictionary = {}
-var yard_log: Array[Dictionary] = []
 ## The day they last drilled the Wrong Map (R6; PTY-5), or 0.
 var map_drilled_day: int = 0
 ## What the Font showed of them (R7): {"source", "class", "spark"}, or {}.
@@ -641,6 +639,49 @@ func heal_one_day() -> Array[Dictionary]:
 	return healed
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"id": "now", "name": "content", "adventurer_class": "clerk", "class_claimed": "content", "class_best": "now",
+	"people": "content", "age": "content", "true_rank": "now", "claimed_rank": "content", "rank_on_file": "clerk",
+	"skills": "now", "greetings": "content", "goodbyes": "content", "facts": "content", "hints": "content",
+	"condition": "derived", "heal_days_left": "derived", "place": "now", "alive": "now", "on_roster": "now",
+	"certified_rank": "clerk", "first_certified_rank": "clerk", "certified_day": "clerk", "certified_by": "clerk",
+	"certified_signer": "clerk", "exams": "clerk", "exam_wait": "now", "busy_until": "temporary",
+	"completed_at_rank": "derived", "returned_day": "then", "history": "clerk", "notes": "clerk", "told_facts": "clerk",
+	"chats": "then", "arrives_day": "then", "sheet_from": "then", "signed_day": "then", "form_open": "temporary",
+	"form_class": "temporary", "form_rating": "temporary", "form_notes": "clerk", "rating_explained": "temporary",
+	"applicant_patience": "temporary", "conditions": "now", "next_condition_uid": "meta", "fatigue": "now",
+	"held": "clerk", "hold_bad": "clerk", "clear_day": "clerk", "signed_fit": "clerk", "in_bed": "now",
+	"bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk", "sat_with_day": "then",
+	"room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
+	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
+	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "loyalty": "now",
+	"morale": "now", "morale_base": "content", "trust": "now", "liking": "now", "earned": "derived", "coin": "now",
+	"funds": "now", "dreads": "now", "seeks": "content", "avoids": "content", "masks_morale": "now",
+	"fired_once": "then", "sheet": "content", "memories": "then", "pending_memories": "temporary",
+	"holds_on": "content", "heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
+	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
+	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
+	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
+	"growth_speed": "content", "attributes": "now", "temperament_overrides": "now", "extra_talents": "now",
+	"voice_overrides": "now", "kit": "now", "fired_beats": "then", "story_flags": "now", "completed_quests": "derived",
+	"last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now", "left_reason": "then",
+	"grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now", "away_since": "then", "promises": "now",
+	"relations": "now", "liking_start": "then", "fund_override": "now", "sends_home_override": "now",
+	"story_beat": "temporary", "story_branch": "temporary", "story_pick": "temporary",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"conditions": "the truth of each condition, and whether the clerk knows it (known, named, hidden)",
+	"exams": "the file's record of each exam, and its hidden margin",
+	"readings": "the file's reading, and the true rank it was taken at",
+	"memories": "what they remember, and whether they have told the clerk",
+	"history": "what the Journal has of each quest, and what they admitted to at the debrief",
+	"promises": "what is owed now, and when and how it was promised",
+	"relations": "how they feel now",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"name": SaveState.FROM_DATA,

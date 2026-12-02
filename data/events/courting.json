@@ -1,0 +1,12 @@
+{
+  "id": "courting",
+  "parts": ["approached", "approached_by"],
+  "other_side": {
+    "approached": "approached_by",
+    "approached_by": "approached"
+  },
+  "appraisal": {
+    "approached": {"valence": 40, "strength": 50},
+    "approached_by": {"valence": 35, "strength": 50}
+  }
+}

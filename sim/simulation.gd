@@ -43,6 +43,40 @@ const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy",
 	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
 	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"data": "content", "tuning": "content", "rng": "meta", "rng_seed": "meta", "calendar": "holds", "money": "holds",
+	"adventurers": "holds", "quests": "holds", "quest_pool": "now", "intake": "now", "applicants": "now",
+	"requests": "now", "request_quests": "now", "stories": "now", "deaths_seen": "clerk", "board": "now",
+	"desk_slips": "now", "parties": "holds", "weeks": "holds", "day_log": "temporary", "notices": "temporary",
+	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
+	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
+	"knowledge": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
+	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk",
+	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
+	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
+	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
+	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
+	"talk_traces": "meta", "line_log": "meta", "forced_rolls": "meta", "_adventurer_index": "derived",
+	"_party_index": "derived", "_run_index": "derived", "_trader_index": "derived", "cache_views": "meta",
+	"_view_revision": "derived", "_cached_view": "derived", "_cached_revision": "derived", "measuring": "meta",
+	"step_times": "meta", "staff": "holds", "beds": "now", "inquiry_record": "then", "hidden_at_debrief": "then",
+	"deaths_in_town": "derived", "grieved_in_town": "then", "bed_nights": "then", "runs": "holds", "clerk_rank": "now",
+	"request_exams": "now", "visits": "now", "petitions": "now", "_next_run_id": "meta", "_next_nomination": "meta",
+	"_next_party_id": "meta", "_carried_log": "temporary", "_next_uid": "meta", "_last_trader_id": "meta",
+	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
+	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
+	"living_paid_week": "now", "arrears": "now", "furnishings": "now",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"overheard": "what the clerk heard, and the id of the true event",
+	"inquiry_record": "worked out from hidden truth, kept as words",
+	"visits": "the visit now, and what happened on it",
+	"armoury": "what is in store, and what the desk believes lost",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"data": SaveState.SETTINGS,
@@ -142,7 +176,8 @@ var requests: Array[String] = []
 var request_quests: Dictionary = {}
 ## Ids of adventurers at the desk for a word about their story, first to ask first.
 var stories: Array[String] = []
-## Every death the desk has learned of: {"day", "id"}.
+## Every death the desk has learned of, when it took them off the roster:
+## {"day", "id"}. Not in the Journal: it depends on who was on the roster then.
 var deaths_seen: Array[Dictionary] = []
 var board: Array[String] = []
 ## Quests posted but not pinned to the board (L4): their slips lie on the
@@ -178,7 +213,6 @@ var quests_together: Dictionary = {}
 ## yard log, oldest first: {"week", "day", "id", "name", "line"}.
 var sparring: Dictionary = {}
 var spar_weeks: Dictionary = {}
-var yard_log: Array[Dictionary] = []
 ## Everything that has happened, as it really happened. See EventLog.
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
@@ -195,10 +229,6 @@ var exchange_bank: ExchangeBank
 ## Exchanges the clerk has read, by overheard_key(): {"day", "index", "a", "b",
 ## "interaction", "lines", "event", "exchange_id"}. They stay readable.
 var overheard: Dictionary = {}
-## Exchange id -> the day the clerk last read it, for the 7-day rule.
-var heard_exchanges: Dictionary = {}
-## "asker>other" -> the day the clerk last asked them to patch things up.
-var mediated_on: Dictionary = {}
 ## Adventurer id -> why they are at the desk: "work", "with", "not_with" or "farewell".
 var request_kinds: Dictionary = {}
 ## Adventurer id -> the person a with or not_with request names.
@@ -1377,8 +1407,6 @@ func overhear(day: int, index: int) -> Dictionary:
 		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
 			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
 			"exchange_id": str(exchange.get("exchange_id", ""))}
-		if not str(exchange.get("exchange_id", "")).is_empty():
-			heard_exchanges[str(exchange["exchange_id"])] = day
 		var words := PackedStringArray()
 		for line: Dictionary in lines:
 			if not str(line.get("text", "")).is_empty():
@@ -2202,7 +2230,10 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["seen"] = _seen_of(adventurer.id, index)
 	out["readings"] = _readings_view(adventurer)
 	out["font"] = adventurer.font_found.duplicate()
-	out["yard_log"] = adventurer.yard_log.duplicate(true)
+	var yard_log: Array[Dictionary] = []
+	for row: Dictionary in JournalLookups.yard_lines(self, adventurer.id):
+		yard_log.push_front({"week": row["week"], "day": row["day"], "line": row["line"], "room": row["room"]})
+	out["yard_log"] = yard_log
 	out["training"] = {} if adventurer.training_focus.is_empty() else {
 		"focus": _focus_words(str(adventurer.training_focus["focus"])), "until_week": int(adventurer.training_focus["until_week"])}
 	out["warnings"] = adventurer.warnings.duplicate(true)
@@ -4487,7 +4518,7 @@ func relation(a_id: String, b_id: String) -> Dictionary:
 
 
 ## What an event does to how people feel about each other, by the rules in
-## data/relations/events.json, applied in roster order; then any change of
+## its type's record (data/events/), applied in roster order; then any change of
 ## kind it brought about.
 func _relate_from_event(event: Dictionary) -> void:
 	var type := str(event["type"])
@@ -5045,11 +5076,12 @@ func _hall_life() -> void:
 	var picker := RandomNumberGenerator.new()
 	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
 	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
+	var heard := JournalLookups.heard_exchange_days(self)
 	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
 		var exchange := hall_exchanges[index]
 		var a := find_adventurer(str(exchange["a"]))
 		var b := find_adventurer(str(exchange["b"]))
-		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard_exchanges,
+		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard,
 			calendar.day, tuning.get_int("talk.repeat_days"), picker)
 		exchange["audible"] = true
 		exchange["read"] = false
@@ -5104,7 +5136,6 @@ func known_fallings_out(adventurer_id: String) -> Array[String]:
 ## by mediate.liking and they sit with the other next morning, once every
 ## side that holds something has let it go; if not, trust in the clerk falls. Either way it is a mediated event. Returns {"worked", "percent"}.
 func mediate(adventurer: Adventurer, other: Adventurer, approach: String, roll: int) -> Dictionary:
-	mediated_on[Relations.direction_key(adventurer.id, other.id)] = calendar.day
 	var percent := tuning.get_int("mediate.base_percent")
 	percent += maxi(0, adventurer.trust - 50) / 2
 	percent += maxi(0, adventurer.temperament("empathy", tuning) - 50) / 4
@@ -5283,6 +5314,8 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id, clerk_knows)
 	var event := events.find(event_id)
 	if clerk_knows:
+		if not EventLog.file_of(type).has("wording"):
+			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
 		knowledge.add_event(calendar.day, event, ClerkKnowledge.describe(event, data.lines_generic, _name_map(), _quest_titles(), data))
 	for person_id: String in EventLog.rememberers(event):
 		var adventurer := find_adventurer(person_id)
@@ -8299,7 +8332,7 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 	_current_week().spending += cost
 	var run := _book_test(adventurer, def)
 	var window := tuning.get_int("tests.often_days")
-	var recent := adventurer.test_days.filter(func(day: int) -> bool: return calendar.day - day < window).size()
+	var recent := JournalLookups.test_days_of(self, adventurer.id).filter(func(day: int) -> bool: return calendar.day - day < window).size()
 	if recent == tuning.get_int("tests.often_count"):
 		_react(adventurer, "tested_often")
 	_log("Sent %s to %s for %s, run by %s." % [adventurer.name, _test_room_words(def), def["name"], _signer_name(run.proctor)])
@@ -8328,7 +8361,6 @@ func _book_test(adventurer: Adventurer, def: Dictionary) -> TestRun:
 	_take_booking(_test_booking_room(def))
 	adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + 1)
 	adventurer.room_today = str(def["room"])
-	adventurer.test_days.append(calendar.day)
 	return run
 
 
@@ -9392,9 +9424,6 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 	var partner := find_adventurer(str(week_out.get("partner", "")))
 	if partner != null:
 		line += str(words.get("sparring", "")).format({"partner": HallTalk.short_name(partner.name)})
-	adventurer.yard_log.push_front({"week": week, "day": calendar.day, "line": line, "room": "magic" if magic else "yard"})
-	yard_log.append({"week": week, "day": calendar.day, "id": adventurer.id, "name": adventurer.name, "line": line,
-		"room": "magic" if magic else "yard"})
 	var people := {adventurer.id: "trained"}
 	if partner != null:
 		people[partner.id] = "sparred"
@@ -9406,6 +9435,7 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 ## yard log for the latest week, a line per trainee (R5.3).
 func training_view() -> Dictionary:
 	var latest := 0
+	var yard_log := JournalLookups.yard_lines(self)
 	for entry: Dictionary in yard_log:
 		if str(entry.get("room", "yard")) == "yard":
 			latest = maxi(latest, int(entry["week"]))

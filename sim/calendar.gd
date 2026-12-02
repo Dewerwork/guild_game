@@ -11,6 +11,12 @@ extends RefCounted
 ## in the calendar follows them yet.
 const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"day": "now", "slots_left": "now", "days_in_month": "content", "days_per_week": "content",
+	"slots_per_day": "content", "months_in_campaign": "content",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"days_in_month": SaveState.SETTINGS, "days_per_week": SaveState.SETTINGS,
 	"slots_per_day": SaveState.SETTINGS, "months_in_campaign": SaveState.SETTINGS}
@@ -49,6 +55,12 @@ func week_of_month() -> int:
 ## The week's number across the whole campaign, starting at 1.
 func week() -> int:
 	return (month() - 1) * weeks_in_month() + week_of_month()
+
+
+## The week a day falls in, numbered as week() numbers them.
+func week_on(on_day: int) -> int:
+	var in_month := (on_day - 1) % days_in_month
+	return floori(float(on_day - 1) / float(days_in_month)) * weeks_in_month() + floori(float(in_month) / float(days_per_week)) + 1
 
 
 func day_of_week() -> int:

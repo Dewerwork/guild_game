@@ -1,0 +1,12 @@
+{
+  "id": "signed_on",
+  "parts": ["signed", "signed_them"],
+  "clerk_parts": ["signed_them"],
+  "file": {
+    "subject": "signed",
+    "wording": "Signed {people} on as {class}, rank {rank}."
+  },
+  "appraisal": {
+    "signed": {"valence": 30, "strength": 40}
+  }
+}

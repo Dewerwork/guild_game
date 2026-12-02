@@ -91,7 +91,7 @@ func topic_choices() -> Array[Dictionary]:
 	# A falling-out the clerk knows of can be patched up, once a day per pair.
 	var patch_def: Dictionary = topics.get("patch", {})
 	for other_id: String in sim.known_fallings_out(adventurer.id):
-		if int(sim.mediated_on.get(Relations.direction_key(adventurer.id, other_id), -1)) == sim.calendar.day:
+		if JournalLookups.mediated_today(sim, adventurer.id, other_id):
 			continue
 		out.append({"id": "patch:" + other_id, "text": str(patch_def.get("label", "Patch it up with {person}")).replace("{person}", short_name(sim.find_adventurer(other_id).name)),
 			"heading": str(patch_def.get("heading", "People")), "topic": true, "more": false})

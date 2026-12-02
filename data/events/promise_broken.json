@@ -1,0 +1,12 @@
+{
+  "id": "promise_broken",
+  "parts": ["promised", "promised_them"],
+  "clerk_parts": ["promised_them"],
+  "file": {
+    "subject": "promised",
+    "wording": "Broke the promise to {people} {words}."
+  },
+  "appraisal": {
+    "promised": {"valence": -45, "strength": 70}
+  }
+}

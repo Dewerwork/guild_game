@@ -1,0 +1,13 @@
+{
+  "id": "trained_week",
+  "parts": ["trained", "sparred"],
+  "file": {
+    "subject": "trained",
+    "other": "sparred",
+    "wording": "{people} trained in the yard. Jory's log: {words}"
+  },
+  "appraisal": {
+    "trained": {"valence": 5, "strength": 10},
+    "sparred": {"valence": 0, "strength": 10}
+  }
+}

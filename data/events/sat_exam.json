@@ -1,0 +1,12 @@
+{
+  "id": "sat_exam",
+  "parts": ["sat", "ordered_exam"],
+  "clerk_parts": ["ordered_exam"],
+  "file": {
+    "subject": "sat",
+    "wording": "{people} sat the {rank} exam: {result}."
+  },
+  "appraisal": {
+    "sat": {"valence": 5, "strength": 30}
+  }
+}

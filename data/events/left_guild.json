@@ -1,0 +1,14 @@
+{
+  "id": "left_guild",
+  "parts": ["left", "in_hall"],
+  "witness_subject": "left",
+  "cannot_open": ["left"],
+  "file": {
+    "subject": "left",
+    "wording": "{people} left the guild."
+  },
+  "appraisal": {
+    "left": {"valence": -10, "strength": 60},
+    "in_hall": {"valence": -20, "strength": 35, "half_life_percent": 50}
+  }
+}

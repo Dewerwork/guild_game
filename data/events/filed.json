@@ -1,0 +1,12 @@
+{
+  "id": "filed",
+  "parts": ["filed", "filed_them"],
+  "clerk_parts": ["filed_them"],
+  "file": {
+    "subject": "filed",
+    "wording": "Put {people} on file: {field} {filed}."
+  },
+  "appraisal": {
+    "filed": {"by": "direction", "below": {"valence": -30, "strength": 40}, "below_explained": {"valence": -15, "strength": 30}, "above": {"valence": 25, "strength": 35}, "at": {"valence": 10, "strength": 20}, "away": {"valence": -25, "strength": 40}, "back": {"valence": 20, "strength": 30}, "default": {"valence": 0, "strength": 15}}
+  }
+}

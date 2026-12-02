@@ -1,0 +1,12 @@
+{
+  "id": "overruled_infirmary",
+  "parts": ["signed_fit", "signed_them_fit"],
+  "clerk_parts": ["signed_them_fit"],
+  "file": {
+    "subject": "signed_fit",
+    "wording": "You signed {people} fit over Sister Thole's advice, with {words}."
+  },
+  "appraisal": {
+    "signed_fit": {"valence": 15, "strength": 35}
+  }
+}

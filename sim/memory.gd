@@ -8,7 +8,8 @@ extends RefCounted
 ##    "learned": day, "valence": -100 to 100, "strength": 0 to 100,
 ##    "floor": the least it fades to, "half_life": days, "told_clerk": bool}
 ##
-## How they feel about it comes from data/memory/appraisal.json, in this order:
+## How they feel about it comes from the event type's record (data/events/)
+## and data/memory/appraisal.json, in this order:
 ##   1. base: valence and strength for the event type and their part;
 ##   2. temperament: rules that shift or amplify it by a trait;
 ##   3. tastes: a quest carrying something they seek, avoid or dread;
@@ -184,35 +185,15 @@ static func base_for(sheet_morale: int, adventurer: Adventurer, tuning: Tuning) 
 	return sheet_morale - roundi(clampf(backstory_pull(adventurer, tuning), -cap, cap))
 
 
-## Checks appraisal.json: every event type and part someone can play has a
-## base feeling, and every rule names a real trait, event and part.
+## Checks appraisal.json's temperament rules: each names a real trait, event
+## and part. Each part's own feeling is checked with its event type (EventLog).
 static func validate(rules: Dictionary, traits: Array) -> Array[String]:
 	var problems: Array[String] = []
-	var base: Variant = rules.get("base", {})
-	if not base is Dictionary:
-		return ["appraisal.json has no base feelings."]
-	for type: String in EventLog.TYPES:
-		for part: String in EventLog.TYPES[type]:
-			if EventLog.CLERK_PARTS.has(part) or EventLog.UNREMEMBERED_PARTS.has(part):
-				continue
-			var entry := _base(rules, type, part)
-			if entry.is_empty():
-				problems.append("appraisal.json has no base feeling for %s as %s." % [type, part])
-			elif entry.has("by") and not entry.has("default"):
-				problems.append("appraisal.json: %s as %s splits by %s but has no default." % [type, part, entry["by"]])
-	for type: Variant in base:
-		if not EventLog.TYPES.has(str(type)):
-			problems.append("appraisal.json has a base feeling for unknown event %s." % type)
 	for rule: Variant in rules.get("temperament", []):
 		if not rule is Dictionary or not traits.has(str((rule as Dictionary).get("trait", ""))):
 			problems.append("appraisal.json has a temperament rule with an unknown trait.")
 			continue
 		problems.append_array(_validate_events(rule.get("events", {}), "a %s rule" % rule["trait"]))
-	var tastes: Variant = rules.get("tastes", {})
-	if tastes is Dictionary:
-		for type: Variant in (tastes as Dictionary).get("events", {}):
-			if not EventLog.TYPES.has(str(type)):
-				problems.append("appraisal.json: tastes name unknown event %s." % type)
 	return problems
 
 

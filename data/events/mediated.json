@@ -1,0 +1,18 @@
+{
+  "id": "mediated",
+  "parts": ["asked", "about", "mediated"],
+  "clerk_parts": ["mediated"],
+  "other_side": {
+    "asked": "about",
+    "about": "asked"
+  },
+  "file": {
+    "subject": "asked",
+    "other": "about",
+    "wording": "Asked {people} to make it up with {other}."
+  },
+  "appraisal": {
+    "asked": {"by": "worked", "true": {"valence": 15, "strength": 25}, "false": {"valence": -10, "strength": 20}, "default": {"valence": 0, "strength": 20}},
+    "about": {"by": "worked", "true": {"valence": 10, "strength": 20}, "false": {"valence": 0, "strength": 10}, "default": {"valence": 0, "strength": 10}}
+  }
+}

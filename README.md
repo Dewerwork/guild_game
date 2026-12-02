@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1179 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1198 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -780,7 +780,20 @@ says why not, so a new variable is saved the day it is added.
   is set aside as `campaign.save.unreadable`, not deleted.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
-  `SaveFile.steps()` that brings the old shape up to the new one.
+  `SaveFile.steps()` that brings the old shape up to the new one. The format
+  is at version 2. The step from version 1 drops four copies of history that
+  are now looked up, and `tests/fixtures/save_v1.save` is a real version-1
+  save that a test loads, brings up to date and plays on.
+
+Every variable of every state class also says what kind of thing it is, in
+the class's `FIELD_KINDS` (`sim/field_kinds.gd`): the world as it is now
+(`now`), a record of what happened (`then`), what the clerk wrote or was
+told (`clerk`), set from the data (`content`), work in progress
+(`temporary`), worked out from the rest (`derived`), a holder of other state
+(`holds`), or bookkeeping such as the seed (`meta`). `MIXED` lists the
+records that still mix two kinds. `tests/test_field_kinds.gd` fails when a
+new variable has no kind, and `tests/test_tallies.gd` checks each stored
+tally against the Journal.
 
 `tests/test_save_load.gd` is the proof that nothing is missing from a save:
 it plays campaigns with every feature on, saving and loading some thirty
@@ -974,13 +987,13 @@ The other data files hold content:
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
-| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the clerk's file wording for each event (`file`), used by recall |
+| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/memory/appraisal.json` | How people feel about what happens to them: a base feeling for each event and part, temperament rules, tastes, and closeness (see `sim/memory.gd`) |
-| `data/relations/events.json` | What events do to how people feel about each other: who toward whom, and by how much (see `sim/relations.gd`) |
+| `data/events/` | The 47 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
@@ -1022,7 +1035,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   bargain.gd       One haggle: cases, the bar's zones, strikes, temper, and the hidden limit
   trade_talk.gd    Talking terms with a tradesperson over a bill of sale
   reactions.gd     How loyalty, morale, trust and liking move when things happen to someone
-  event_log.gd     Everything that has happened, written once as it really happened
+  event_log.gd     Everything that has happened, written once as it really happened; the
+                   event types, read from data/events/, and their validator
+  journal_lookups.gd  The yard log, test days and what was overheard, looked up from
+                   the one place each is written
+  field_kinds.gd   The kinds of state: every variable of every state class says which it is
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
   relations.gd     How each person feels about each other, what moves it, and what each
@@ -1350,8 +1367,8 @@ rest are this build's.
 | `died` | A death in a bed, at home or in an exam, with `where` (`infirmary`, `town` or `exam`) and, in an exam, its `title` (N3) | Them; the others in a bed (`saw`); the rest of town (`in_hall`) | 5 |
 | `hurt` | Someone comes out of an exam hurt or badly hurt, once for the run, after `sat_exam`, with `where` `exam` and the exam's `title` (A4) | Them | 2, or 3 badly hurt |
 
-- Everyone in these events remembers them, by the drafts in
-  `data/memory/appraisal.json`, and can open a chat with them, by the draft
+- Everyone in these events remembers them, by the drafts on each type's
+  record in `data/events/`, and can open a chat with them, by the draft
   openers in `data/lines/generic.json`. An exam injury uses the quest's
   condition names, `Hurt` and `Badly hurt`, so the quest's appraisals and the
   floor for a bad injury apply.
@@ -2677,8 +2694,8 @@ The conversation system's requirements and its stage 1 brief are in
 
 - Everything that happens is written to the event log once, as it really
   happened, and never changed. Each person in it forms their own memory: how
-  good or bad it was to them and how strongly it sits, from
-  `data/memory/appraisal.json`. Their sheet's own `appraisal` entry wins
+  good or bad it was to them and how strongly it sits, from the event type's
+  record in `data/events/` and the rules in `data/memory/appraisal.json`. Their sheet's own `appraisal` entry wins
   outright, the way a sheet's own reactions do.
 - Bram's sheet has one: he is glad to be filed as anything but a Barbarian,
   and sorry to be filed back as one. Tamsin's makes the guild carrying her
@@ -2756,8 +2773,8 @@ build changed one:
   the sheets wrote, within 0.1. A test checks every pair of the eighteen and
   the cohesion of several parties.
 - The fixed warmth per quest together is gone. Finishing a quest together
-  moves liking, trust and respect by the rules in
-  `data/relations/events.json`: +3, +2, +2 for a job that went well; +2, +3,
+  moves liking, trust and respect by the rules on the event types' records
+  (`relations`, in `data/events/`): +3, +2, +2 for a job that went well; +2, +3,
   +1 for a costly one; trust +1 for a retreat; -2 all round for a bad failure
   or a disaster. A blow taken, pressing on, a rescue, a friend seen hurt,
   being sent out with someone they hold a grudge against, a friend walking
@@ -3227,8 +3244,8 @@ topic and valence band, and an opener for every event someone can remember.
 ## Adding content
 
 `docs/content/` has a blank record and a field list for each kind of content
-(a quest, a place, a townsperson, an adventurer, a member of staff) and a
-short how-to. The rule throughout: code never names a person, a place or a
+(a quest, a place, a townsperson, an adventurer, a member of staff, an event
+type) and a short how-to. The rule throughout: code never names a person, a place or a
 quest. Anything one of them needs is a field, a flag or a reaction on a
 record, and `tests/test_no_content_ids.gd` keeps it so; the few conditions
 and the like that the rules rely on are listed in `sim/content_hooks.gd`.
@@ -3257,7 +3274,7 @@ Ferrow's is the model. The JSON holds:
 | `seeks`, `avoids` | Tags of work they look for, and would rather not do |
 | `trust`, `liking` | Optional: where their bond with the clerk starts (otherwise `bond.trust_start`, and `bond.liking_start` nudged by sociability) |
 | `lines` | Their own lines for chats in the hall (see "Writing lines") |
-| `appraisal` | Optional: how they feel about an event their own way, as in `data/memory/appraisal.json`'s `base`: `{"filed": {"filed": {"away": {"valence": 50, "strength": 60}}}}` |
+| `appraisal` | Optional: how they feel about an event their own way, as in an event type's `appraisal` (`data/events/`), by type: `{"filed": {"filed": {"away": {"valence": 50, "strength": 60}}}}` |
 | `holds_on` | Optional: how long they hold on to things, as a percent of a memory's usual half-life (default 100) |
 | `leaves_with` | Optional: the id of someone they would leave the guild with (a spouse, or a partner or kin they like enough, is followed without it) |
 | `gender`, `drawn_to` | For romance: `"man"`, `"woman"` or another word, and the genders they can be drawn to (`["women"]`, `["men", "women"]`, `[]`). Without `drawn_to` they take no part. Part 6 writes these for the cast |

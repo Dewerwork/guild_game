@@ -7,8 +7,9 @@ extends RefCounted
 ## as behaviour, with where and why. A field in neither is the clerk's own
 ## record, plain to anyone in the hall, or the desk's bookkeeping.
 ##
-## Only people, quests and parties are sorted so far; the rest of the game's
-## state is sorted when every field is classified (architecture, phase 3).
+## It covers people, quests, parties, the staff, tradespeople and haggles.
+## What kind of thing every variable is, hidden or not, is in each class's
+## FIELD_KINDS (FieldKinds).
 
 ## Class -> {field: how the test may change it}: "percent" 0 to 100, "rank" a
 ## rank's number, "class" a class name, "ratings" tag -> 0 to 3, "scores"
@@ -52,6 +53,17 @@ const HIDDEN := {
 		"return_day": "amount",
 		"returns": "flag",
 	},
+	"Staff": {
+		"loyalty": "percent",
+		"morale": "percent",
+		"trust": "percent",
+		"liking": "percent",
+	},
+	## While a haggle is on.
+	"Bargain": {
+		"limit": "amount",
+		"strength": "word",
+	},
 }
 
 ## Class -> {field: where the screen shows it, and why that is meant}.
@@ -61,6 +73,12 @@ const SHOWN := {
 		"memories": "something on their mind shows in the hall, as behaviour, until they have told it",
 		"masks_morale": "whether what is on their mind shows in the hall",
 		"alive": "who is in town is plain; a death away is not known until it is reported",
+	},
+	"Trader": {
+		"standing": "their attitude at the counter, as a word",
+	},
+	"Bargain": {
+		"temper": "the haggler's mood, as a word",
 	},
 	"Quest": {
 		"true_rank": "the month's review scores the clerk's ratings against it: the guild's own channel, by design",

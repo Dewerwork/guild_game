@@ -1,0 +1,14 @@
+{
+  "id": "rose_a_rank",
+  "parts": ["grew"],
+  "file": {
+    "subject": "grew",
+    "wording": "{people} has grown."
+  },
+  "appraisal": {
+    "grew": {"valence": 35, "strength": 45}
+  },
+  "relations": [
+    {"about": "A rival rose a rank", "from": "hall", "to": "grew", "pair_kind": "rivals", "liking": -3, "respect": 5}
+  ]
+}

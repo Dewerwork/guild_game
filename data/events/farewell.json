@@ -1,0 +1,12 @@
+{
+  "id": "farewell",
+  "parts": ["leaving", "heard"],
+  "clerk_parts": ["heard"],
+  "file": {
+    "subject": "leaving",
+    "wording": "{people} came to the desk to say goodbye. {words}"
+  },
+  "appraisal": {
+    "leaving": {"by": "stayed", "true": {"valence": 25, "strength": 50}, "false": {"valence": -5, "strength": 40}, "default": {"valence": 0, "strength": 40}}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "reading_taken",
+  "parts": ["read", "ordered_reading"],
+  "clerk_parts": ["ordered_reading"],
+  "file": {
+    "subject": "read",
+    "wording": "Hester Lune read {people} at {title}: {words}"
+  },
+  "appraisal": {
+    "read": {"valence": -5, "strength": 20}
+  }
+}

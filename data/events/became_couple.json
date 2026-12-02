@@ -1,0 +1,10 @@
+{
+  "id": "became_couple",
+  "parts": ["partner"],
+  "other_side": {
+    "partner": "partner"
+  },
+  "appraisal": {
+    "partner": {"valence": 50, "strength": 60}
+  }
+}

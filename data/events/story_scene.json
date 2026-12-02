@@ -1,0 +1,14 @@
+{
+  "id": "story_scene",
+  "parts": ["told", "with", "heard"],
+  "clerk_parts": ["heard"],
+  "witness_subject": "told",
+  "file": {
+    "subject": "told",
+    "wording": "{people}: {title}."
+  },
+  "appraisal": {
+    "told": {"by": "beat", "default": {"valence": 0, "strength": 30}},
+    "with": {"by": "beat", "default": {"valence": 0, "strength": 30}}
+  }
+}

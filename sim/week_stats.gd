@@ -1,5 +1,14 @@
 class_name WeekStats
 extends RefCounted
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"week": "meta", "month": "meta", "week_of_month": "meta", "completed": "derived", "failed": "derived",
+	"expired": "derived", "injuries": "derived", "deaths": "derived", "complaints": "derived", "walked_out": "derived",
+	"signed": "derived", "applicants_lost": "derived", "departures": "derived", "earnings": "derived",
+	"spending": "derived", "rescued": "derived", "sales": "derived", "purchases": "derived",
+}
+
 ## The running figures for one week, shown in its summary.
 
 ## The week's number across the campaign.

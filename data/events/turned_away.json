@@ -1,0 +1,14 @@
+{
+  "id": "turned_away",
+  "parts": ["turned_away", "walked_out", "turned_them_away"],
+  "clerk_parts": ["turned_them_away"],
+  "cannot_open": ["turned_away", "walked_out"],
+  "file": {
+    "subject": "turned_away",
+    "wording": "{people} left the desk without signing."
+  },
+  "appraisal": {
+    "turned_away": {"valence": -40, "strength": 50},
+    "walked_out": {"valence": -20, "strength": 30}
+  }
+}
