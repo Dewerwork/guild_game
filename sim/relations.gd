@@ -47,9 +47,9 @@ var _cap: int = -1
 ## Id -> multiplier on liking changes while the cap is set (a talent's warm_up).
 var liking_scale: Dictionary = {}
 var _cap_totals: Dictionary = {}
-## Pair key -> what its kind was last worked out from (_fingerprint), for
-## update_kind. Derived, so never saved: after a load, each pair is worked
-## out once more.
+## Pair key -> [what its kind was last worked out from (_fingerprint), the
+## kind, who], for update_kind. Derived, so never saved: after a load, each
+## pair is worked out once more.
 var _worked_out: Dictionary = {}
 
 
@@ -220,8 +220,9 @@ func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: 
 	var record: Dictionary = found if found is Dictionary else {}
 	if record.is_empty():
 		return {}
-	var together := int(quests_together.get(key, 0))
-	if _worked_out.get(key, []) == _fingerprint(a, b, record, tuning, together):
+	var inputs := _fingerprint(a, b, tuning, int(quests_together.get(key, 0)))
+	var last: Variant = _worked_out.get(key)
+	if last is Array and last[1] == record["kind"] and last[2] == record.get("who") and last[0] == inputs:
 		return {}
 	var now := kind_for(a, b, str(record["kind"]), tuning, quests_together, tuning.get_int("relations.hysteresis"))
 	record["who"] = _who_for(now, a, b)
@@ -230,16 +231,16 @@ func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: 
 		out = {"from": str(record["kind"]), "to": now}
 		record["kind"] = now
 		record["since"] = day
-	_worked_out[key] = _fingerprint(a, b, record, tuning, together)
+	_worked_out[key] = [inputs, record["kind"], record["who"]]
 	return out
 
 
-## Everything kind_for and _who_for read about a pair, in the order asked
-## (their ties go to the first): each one's liking, trust and respect for the
-## other, their ranks on file, their time together, their ambition and
-## empathy, whether each has the Mentor talent, kinship, the pair's kind and
-## who now, and the tuning in use.
-static func _fingerprint(a: Adventurer, b: Adventurer, record: Dictionary, tuning: Tuning, together: int) -> Array:
+## Everything kind_for and _who_for read about a pair besides its kind and
+## who now, in the order asked (their ties go to the first): each one's
+## liking, trust and respect for the other, their ranks on file, their time
+## together, their ambition and empathy, whether each has the Mentor talent,
+## kinship, and the tuning in use.
+static func _fingerprint(a: Adventurer, b: Adventurer, tuning: Tuning, together: int) -> Array:
 	var ab: Dictionary = a.relations.get(b.id, {})
 	var ba: Dictionary = b.relations.get(a.id, {})
 	return [a.id, b.id,
@@ -248,7 +249,7 @@ static func _fingerprint(a: Adventurer, b: Adventurer, record: Dictionary, tunin
 		a.temperament("ambition", tuning), b.temperament("ambition", tuning),
 		a.temperament("empathy", tuning), b.temperament("empathy", tuning),
 		_has_mentor_talent(a), _has_mentor_talent(b), is_kin(a, b), is_like_kin(a, b),
-		record.get("kind"), record.get("who"), tuning.get_instance_id()]
+		tuning.get_instance_id()]
 
 
 ## As talent_ids().has("mentor"), without building the list.
