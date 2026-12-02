@@ -9016,15 +9016,17 @@ func tests_for(adventurer_id: String) -> Array[Dictionary]:
 
 
 ## The readings on someone's file (R4), newest first, each with a note once
-## a rise in rank may have made it stale.
+## an exam passed since may have made it stale.
 func _readings_view(adventurer: Adventurer) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for reading: Dictionary in adventurer.readings:
 		var row := reading.duplicate(true)
 		row.erase("rank_at")
 		row.erase("run")
-		row["stale"] = adventurer.true_rank > int(reading["rank_at"])
-		row["note"] = "They have risen a rank since; this may be out of date." if row["stale"] else ""
+		# By what the file knows: an exam passed since the reading. Their true
+		# rank is not the screen's to tell.
+		row["stale"] = adventurer.certified_day > int(reading["day"])
+		row["note"] = "They have been certified since; this may be out of date." if row["stale"] else ""
 		out.append(row)
 	return out
 
