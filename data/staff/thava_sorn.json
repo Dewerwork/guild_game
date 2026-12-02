@@ -2,6 +2,8 @@
   "id": "thava_sorn",
   "name": "Thava Sorn",
   "short_name": "Thava Sorn",
+  "called": "Thava",
+  "figure": "Paladin",
   "signs_as": "T. Sorn",
   "people": "Dragonborn",
   "age": 46,
@@ -716,6 +718,7 @@
       "id": "saltmarch",
       "title": "Saltmarch",
       "waits_for": "maren_reason",
+      "waits_for_words": "why Maren Voss left Saltmarch",
       "text": "On her second visit she asks what you know about why Maren Voss left Saltmarch.",
       "when": {
         "visit_number": 2,

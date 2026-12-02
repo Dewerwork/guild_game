@@ -92,7 +92,8 @@ static func doing(adventurer: Adventurer, room: String, sim_seed: int, day: int)
 ## What the clerk sees on looking in (WAT-1, WAT-4): a sentence built from
 ## the truth of them (their attributes, tiredness, spirits, what ails them),
 ## never a band or a number. The same words all day.
-static func observe(adventurer: Adventurer, room: String, sim_seed: int, day: int, tuning: Tuning) -> String:
+static func observe(adventurer: Adventurer, room: String, sim_seed: int, day: int, tuning: Tuning,
+		yard_master: String = "the Yardmaster") -> String:
 	var who := HallTalk.short_name(adventurer.name)
 	var base := tuning.get_int("attributes.baseline")
 	var high := func(name_of: String) -> bool: return adventurer.attribute(name_of, tuning) >= base + 3
@@ -113,7 +114,7 @@ static func observe(adventurer: Adventurer, room: String, sim_seed: int, day: in
 			if hidden:
 				lines.append("%s favoured one side, and would not say why.")
 			if adventurer.temperament("courage", tuning) >= 70:
-				lines.append("%s took on Jory himself, lost, and asked for another go.")
+				lines.append("%s took on " + yard_master + " himself, lost, and asked for another go.")
 			if lines.is_empty():
 				lines.append("%s went through the drills and kept at them.")
 		"magic":

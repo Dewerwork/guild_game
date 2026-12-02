@@ -46,7 +46,6 @@ const WAITS_FOR := {
 	"threats": "the threats",
 	"clerk_rank": "the clerk's rank: the Grey Book and promotions",
 	"inquiries": "Chapter inquiries",
-	"maren_reason": "why Maren Voss left Saltmarch",
 	"physician": "the bishop's physician, a member of staff with the opposite bias",
 }
 const SPEAKERS: Array[String] = ["self", "other", "narrator"]
@@ -315,7 +314,8 @@ static func waiting(data: GameData) -> Array[String]:
 		for entry: Variant in record.get("arc", []):
 			if entry is Dictionary and (entry as Dictionary).has("waits_for"):
 				out.append("Waiting: %s's beat \"%s\" waits for %s." % [record.get("short_name", record.get("id", "?")),
-					entry.get("title", entry.get("id", "?")), WAITS_FOR.get(str(entry["waits_for"]), entry["waits_for"])])
+					entry.get("title", entry.get("id", "?")),
+					entry.get("waits_for_words", WAITS_FOR.get(str(entry["waits_for"]), entry["waits_for"]))])
 	return out
 
 
@@ -335,7 +335,7 @@ static func validate(data: GameData, record: Dictionary) -> Array[String]:
 		if id.is_empty() or ids.has(id):
 			problems.append("Staff %s has a beat with no id, or one used twice." % label)
 		ids[id] = true
-		if beat.has("waits_for") and not WAITS_FOR.has(str(beat["waits_for"])):
+		if beat.has("waits_for") and not WAITS_FOR.has(str(beat["waits_for"])) and not beat.has("waits_for_words"):
 			problems.append("%s waits for an unknown system." % at)
 		for key: Variant in beat.get("when", {}):
 			if not CONDITIONS.has(str(key)):
