@@ -9028,8 +9028,8 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	var until := calendar.week() + tuning.get_int("training.focus_weeks") - 1
 	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk", "room": where}
 	adventurer.room_today = where
-	if where == "magic" and Bias.is_warlock(adventurer) and _post("warden") != null:
-		_post("warden").move("warlock_training_ordered")
+	if where == "magic" and Bias.is_warlock(adventurer):
+		_tell(_post("warden"), "warlock_sent_to_train")
 	var out := {"room": where, "focus": focus, "partner": ""}
 	if partner != null:
 		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning, _keeper_id("yard"))
@@ -9224,8 +9224,8 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			else:
 				out["result"] = "class_progress"
 	if room == "magic":
-		if str(out["result"]) in ["up", "skill_up"] and str(teacher["id"]) == _post_id("warden"):
-			_post("warden").move("caster_improved")
+		if str(out["result"]) in ["up", "skill_up"]:
+			_tell(_staff(str(teacher["id"])), "trainee_improved")
 		var accident := _magic_accident(adventurer, picker, 0, "training:%d" % week)
 		if not accident.is_empty():
 			out["result"] = "accident_death" if bool(accident["died"]) else "accident"
@@ -10496,9 +10496,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	var chance := _accident_percent() + 10.0 * float(pushed_past)
 	if float(picker.randi_range(1, 100)) > chance:
 		return {}
-	var hester := _post("warden")
-	if hester != null:
-		hester.move("magic_room_accident")
+	_tell(_post("warden"), "magic_room_accident")
 	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
 		var cause := {"name": "An accident in the Magic Room", "place": "body", "known": true, "hidden": false, "aware": true}
 		_die_in_town(adventurer, cause)
@@ -10598,11 +10596,10 @@ func _ward_week() -> void:
 	ward_state = "held" if held else "lapsed"
 	var full_before := not ward_ledger.is_empty() and int(ward_ledger.back()["desk"]) >= weekly
 	ward_ledger.append({"week": calendar.week(), "desk": desk, "hester": hers, "held": held})
-	if hester != null:
-		if desk >= weekly and not full_before:
-			hester.move("desk_pays_wards")
-		if was == "held" and not held:
-			hester.move("wards_lapse")
+	if desk >= weekly and not full_before:
+		_tell(hester, "desk_paid_wards")
+	if was == "held" and not held:
+		_tell(hester, "wards_lapsed")
 	if was == "held" and not held:
 		_log("The Magic Room's wards have lapsed: the chalk was not paid for.")
 
@@ -10879,9 +10876,11 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	notices.append({"type": "back_from_dead", "party_id": 0, "quest_title": "", "names": [adventurer.name], "back_pay": 0,
 		"theirs": true})
 	_log("%s walked into the hall. Marked dead by another desk years ago, she was never on your caseload; no back pay is owed." % adventurer.name)
-	# Her paperwork is his, and so is her exam: the Panel, with him.
-	var panel := data.test_format("panel")
-	if not panel.is_empty() and member.id == _post_id("examiner"):
+	# Their paperwork is this member's, and so is their exam, as the record
+	# says (the Panel, with Hugh).
+	var test_id := str(member.def.get("returning_test", ""))
+	var panel := data.test_format(test_id) if not test_id.is_empty() else {}
+	if not panel.is_empty():
 		var run := _book_test(adventurer, panel)
 		run.proctor = member.id
 		run.signer = member.id
@@ -10898,14 +10897,7 @@ func _refile(adventurer: Adventurer, cls: String) -> void:
 		_react(adventurer, "filed_other_class")
 	_write_filed(adventurer, "class", cls, false)
 	_log("Re-filed %s as %s %s." % [adventurer.name, SignUp._article_for_word(cls), cls])
-	var jory := _post("yard_master")
-	if jory != null:
-		if adventurer.id == "hal_dray" and cls == "Fighter":
-			jory.move("hal_filed_fighter")
-		elif (adventurer.id == "hal_dray" and cls == "Monk") or (adventurer.id == "bram_oxley" and cls == "Druid"):
-			jory.move("hal_or_bram_refiled")
-	if adventurer.id == "isaura_vell" and cls == "Sorcerer" and _post("warden") != null:
-		_post("warden").move("isaura_filed_sorcerer")
+	_tell_all("refiled", {"who": adventurer.id, "class": cls})
 
 
 # --- Your room: living costs and furnishings (L7) -------------------------------

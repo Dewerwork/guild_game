@@ -8,6 +8,7 @@
   "post": "Examiner",
   "room": "testing",
   "posts": ["examiner"],
+  "returning_test": "panel",
   "start": {
     "loyalty": 70,
     "morale": 40,
