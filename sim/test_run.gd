@@ -86,46 +86,9 @@ func is_open() -> bool:
 	return state == "booked" or state == "running"
 
 
+## The variables that hold other objects (SaveState).
+const SAVE_OBJECTS := {"rng": "RandomNumberGenerator"}
+
+
 func snapshot() -> Dictionary:
-	return {
-		"id": id,
-		"kind": kind,
-		"def_id": def_id,
-		"rank": rank,
-		"venue": venue,
-		"day_booked": day_booked,
-		"candidates": candidates.duplicate(),
-		"proctor": proctor,
-		"signer": signer,
-		"clerk_may_play": clerk_may_play,
-		"ordered_by": ordered_by,
-		"paid_by": paid_by,
-		"part": part,
-		"in_part": in_part,
-		"set_won": set_won.duplicate(),
-		"extra_won": extra_won.duplicate(),
-		"extra_played": extra_played.duplicate(),
-		"extra_used": extra_used,
-		"log": log.duplicate(true),
-		"state": state,
-		"worst_harm": worst_harm,
-		"harm_uids": harm_uids.duplicate(),
-		"asked_to_stop": asked_to_stop,
-		"called_by": called_by,
-		"result": result.duplicate(true),
-		"report": report.duplicate(true),
-		"seat_day": seat_day,
-		"return_day": return_day,
-		"settled": settled,
-		"argued": argued,
-		"attribute": attribute,
-		"format_id": format_id,
-		"step": step,
-		"tacks": tacks,
-		"formats_used": formats_used.duplicate(),
-		"asked": asked.duplicate(),
-		"report_day": report_day,
-		"report_sent": report_sent,
-		"drill": drill.duplicate(true),
-		"rng_state": str(rng.state),
-	}
+	return SaveState.write(self)

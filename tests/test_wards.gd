@@ -27,10 +27,10 @@ func test_each_week_the_desk_pays_its_share_and_hester_the_rest() -> void:
 	var budget := sim.money.desk_budget
 	_to_week_end(sim)
 	assert_eq(budget - sim.money.desk_budget, 10, "wards.desk_share")
-	assert_eq(sim.hester_purse, 230, "Hester's ten from her 240")
+	assert_eq(sim.warden_purse, 230, "Hester's ten from her 240")
 	assert_eq(sim.ward_state, "held")
 	var ledger: Array = sim.wards_view()["ledger"]
-	assert_eq(ledger.back(), {"week": 1, "desk": 10, "hester": 10, "held": true})
+	assert_eq(ledger.back(), {"week": 1, "desk": 10, "warden": 10, "held": true})
 	assert_eq(str(sim.wards_view()["chalk"]), "worn", "held, but on her money")
 
 
@@ -42,7 +42,7 @@ func test_her_purse_runs_dry_around_month_six() -> void:
 		if sim.ward_state == "lapsed":
 			lapsed_week = sim.calendar.week()
 	assert_eq(sim.calendar.month_of_week(lapsed_week), 6, "R7-2: week %d" % lapsed_week)
-	assert_eq(sim.hester_purse, 0)
+	assert_eq(sim.warden_purse, 0)
 	assert_eq(str(sim.wards_view()["chalk"]), "broken")
 
 
@@ -53,7 +53,7 @@ func test_paying_in_full_keeps_the_wards_and_pleases_her() -> void:
 	assert_true(sim.set_ward_share(20)["ok"])
 	assert_eq(sim.calendar.slots_left, sim.tuning.get_int("calendar.slots_per_day"), "free (R7-4)")
 	_to_week_end(sim)
-	assert_eq(sim.hester_purse, 240, "she pays nothing")
+	assert_eq(sim.warden_purse, 240, "she pays nothing")
 	assert_eq(str(sim.wards_view()["chalk"]), "fresh")
 	assert_gt(hester.loyalty, loyalty, "the desk paying in full")
 	assert_eq(int(sim.set_ward_share(99)["share"]), 20, "no more than the wards cost")

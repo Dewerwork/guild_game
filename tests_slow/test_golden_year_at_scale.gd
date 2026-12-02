@@ -63,3 +63,26 @@ func test_the_year_uses_every_room() -> void:
 		for kind: String in Golden.RUN_KINDS:
 			assert_gt(int((headline["runs"] as Dictionary).get(kind, 0)), 0, "the year ran no %s" % kind)
 		assert_gt(int(headline["yard_log_lines"]), 0, "the year trained nobody")
+
+
+## Saved and loaded six times across the year (at the end of a day, and at
+## whatever action falls a quarter of the way into the next), the year still
+## ends as it did played straight through.
+func test_the_year_survives_being_saved_and_loaded() -> void:
+	for played: Dictionary in _played:
+		var recorded: Dictionary = played["recorded"]
+		var actions: Array = (played["sim"] as Simulation).action_log
+		var stops := {}
+		for part: int in [1, 2, 3]:
+			var at := actions.size() * part / 4
+			while str(actions[at]["action"]) != "end_day":
+				at += 1
+			stops[at] = true
+			stops[at + 40] = true
+		var sim := Simulation.new(Golden.data_for(recorded), int(recorded["sim_seed"]))
+		for i: int in range(actions.size()):
+			sim.apply_action(actions[i])
+			if stops.has(i):
+				sim = Simulation.from_save(Golden.data_for(recorded), bytes_to_var(var_to_bytes(sim.snapshot())))
+		var changed := Golden.changed_parts(Golden.digests(played["sim"]), Golden.digests(sim))
+		assert_eq(changed, [] as Array[String], "After saving and loading, the year ended differently in: %s" % ", ".join(changed))

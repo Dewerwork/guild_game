@@ -477,8 +477,21 @@ static func validate_rules(rules: Variant) -> Array[String]:
 	return problems
 
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {
+	"cap_key": SaveState.BETWEEN_STEPS,
+	"_cap": SaveState.BETWEEN_STEPS,
+	"liking_scale": SaveState.BETWEEN_STEPS,
+	"_cap_totals": SaveState.BETWEEN_STEPS,
+	"_worked_out": SaveState.DERIVED,
+	"_profiles": SaveState.DERIVED,
+	"_lines": SaveState.DERIVED,
+	"_lines_from": SaveState.DERIVED,
+}
+
+
 func snapshot() -> Dictionary:
-	return {"pairs": pairs.duplicate(true), "touched": touched.duplicate(), "sat_together": sat_together.duplicate()}
+	return SaveState.write(self)
 
 
 ## elder is younger's mentor: two ranks up or more, with the Mentor talent or

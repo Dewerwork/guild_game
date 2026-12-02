@@ -11,6 +11,9 @@ const NoIds := preload("res://tests/test_no_content_ids.gd")
 const ALSO := {
 	"new": "Main makes the game",
 	"cache_views": "Main turns the view cache on",
+	"snapshot": "Main saves the campaign: the whole state, as plain data it never reads",
+	"from_save": "Main continues a saved campaign",
+	"data": "Main loads a save onto the content the game is running",
 }
 ## Methods the screen calls by name, with call(), and whose they are.
 const CALLED_BY_NAME := {
@@ -22,6 +25,7 @@ const OTHER_CLASSES := {
 	"GameData": [["load_default"], "Main loads the content and checks it at the start"],
 	"Rooms": [["NAMES"], "the rooms' names, which are words, not state"],
 	"Chemistry": [["pair_key"], "the F3 overlay reads pairs from debug_view"],
+	"SaveFile": [["PATH", "fingerprint", "pack", "unpack", "missing", "write", "read"], "Main writes and reads the save file"],
 }
 
 var _code: Array = []

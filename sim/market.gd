@@ -23,6 +23,10 @@ const BARGAIN_DEFAULTS := {"temper": 4, "limit_percent": 10, "shrink_percent": 0
 ## One tradesperson's visit, and their standing, which lasts all month.
 class Trader:
 	extends RefCounted
+	## The variables a save leaves out, and why, and those that hold other
+	## objects (SaveState).
+	const SAVE_SKIP := {"name": SaveState.FROM_DATA, "trade": SaveState.FROM_DATA}
+	const SAVE_OBJECTS := {"bargain": "Bargain"}
 	var id: String = ""
 	var name: String = ""
 	var trade: String = ""
@@ -50,21 +54,7 @@ class Trader:
 	var walk_noted: bool = false
 
 	func snapshot() -> Dictionary:
-		return {
-			"id": id,
-			"standing": standing,
-			"visiting": visiting,
-			"visit_day": visit_day,
-			"bills": bills,
-			"stock": stock.duplicate(true),
-			"furnishings": furnishings.duplicate(),
-			"greeting": greeting,
-			"bill_buys": bill_buys.duplicate(),
-			"bill_sells": bill_sells.duplicate(),
-			"bargain": bargain.snapshot() if bargain != null else {},
-			"haggled": haggled,
-			"walk_noted": walk_noted,
-		}
+		return SaveState.write(self)
 
 
 static func attitude(standing: int, tuning: Tuning) -> String:

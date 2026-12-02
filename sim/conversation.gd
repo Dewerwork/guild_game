@@ -191,20 +191,21 @@ func mood(restless_percent: int, losing_percent: int) -> String:
 	return graph.moods[mini(index, graph.moods.size() - 1)]
 
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {
+	"graph": "content; saved by name as graph_id (save_extra)",
+}
+## The variables that hold other objects (SaveState).
+const SAVE_OBJECTS := {"rng": "RandomNumberGenerator"}
+
+
 func snapshot() -> Dictionary:
-	return {
-		"key": key,
-		"started": started,
-		"node_id": node_id,
-		"transcript": transcript.duplicate(true),
-		"asked": asked.duplicate(),
-		"flags": flags.duplicate(),
-		"patience": patience,
-		"patience_start": patience_start,
-		"ended": ended,
-		"end_reason": end_reason,
-		"rng_state": str(rng.state),
-	}
+	return SaveState.write(self)
+
+
+## Which dialogue it runs, by name: the graph itself is content.
+func save_extra() -> Dictionary:
+	return {"graph_id": graph.id if graph != null else ""}
 
 
 # --- Walking the graph -------------------------------------------------------

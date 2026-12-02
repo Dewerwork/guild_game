@@ -240,12 +240,12 @@ func test_events_are_never_changed_after_they_are_written() -> void:
 	var player := RandomPlayer.new(5)
 	for i: int in range(14):
 		player.play_day(sim)
-	var early := sim.events.snapshot()
+	var early: Array = sim.events.snapshot()["events"]
 	assert_gt(early.size(), 20, "plenty happened")
 	while not sim.campaign_over:
 		player.play_day(sim)
 	assert_gt(sim.events.events.size(), early.size())
-	assert_eq_deep(sim.events.snapshot().slice(0, early.size()), early)
+	assert_eq_deep((sim.events.snapshot()["events"] as Array).slice(0, early.size()), early)
 
 
 func test_every_event_written_in_a_campaign_is_a_known_type_with_known_parts() -> void:

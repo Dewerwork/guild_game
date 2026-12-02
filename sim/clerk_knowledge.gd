@@ -180,5 +180,5 @@ static func _names_in(event: Dictionary, part: String, names: Dictionary) -> Str
 	return "%s and %s" % [", ".join(PackedStringArray(found.slice(0, found.size() - 1))), found[found.size() - 1]]
 
 
-func snapshot() -> Array[Dictionary]:
-	return entries.duplicate(true)
+func snapshot() -> Dictionary:
+	return SaveState.write(self)

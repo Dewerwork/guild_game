@@ -201,6 +201,17 @@ func add_notice(id: String, title: String, text: String) -> void:
 	redraw()
 
 
+## The words of every pinned notice, by its key, for a save.
+func notices() -> Dictionary:
+	return _notices.duplicate(true)
+
+
+## Pins the notices a save held; where each sits is in the layout.
+func use_notices(saved: Dictionary) -> void:
+	_notices = saved.duplicate(true)
+	redraw()
+
+
 func has_notice(id: String) -> bool:
 	return _notices.has("notice:" + id)
 

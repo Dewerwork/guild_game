@@ -109,7 +109,7 @@ func show_wards(wards: Dictionary) -> void:
 	var lines := PackedStringArray(["Wards: %d c a week" % int(wards["weekly"]), "Desk pays %d c" % int(wards["share"])])
 	if not ledger.is_empty():
 		var last: Dictionary = ledger.back()
-		lines.append("Week %d: desk %d, H. %d%s" % [int(last["week"]), int(last["desk"]), int(last["hester"]),
+		lines.append("Week %d: desk %d, H. %d%s" % [int(last["week"]), int(last["desk"]), int(last["warden"]),
 			"" if bool(last["held"]) else ". LAPSED"])
 	else:
 		lines.append("Nothing paid yet.")

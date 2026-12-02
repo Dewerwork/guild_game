@@ -232,7 +232,7 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 	if bool(wards.get("enabled", false)):
 		lines.append("")
 		lines.append("WARDS: %s, the Warden's purse %d, desk share %d, accidents %.1f%%" % [wards["state"],
-			int(wards["hester_purse"]), int(wards["share"]), float(wards["accident_percent"])])
+			int(wards["warden_purse"]), int(wards["share"]), float(wards["accident_percent"])])
 
 	lines.append("")
 	lines.append("DESK AND BOARD")

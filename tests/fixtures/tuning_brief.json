@@ -815,7 +815,7 @@
   "wards": {
     "weekly_cost": 20,
     "desk_share": 10,
-    "hester_purse": 240,
+    "warden_purse": 240,
     "accident_percent": 5,
     "lapsed_death_percent": 5
   },

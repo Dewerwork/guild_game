@@ -11,6 +11,10 @@ extends RefCounted
 ## in the calendar follows them yet.
 const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {"days_in_month": SaveState.SETTINGS, "days_per_week": SaveState.SETTINGS,
+	"slots_per_day": SaveState.SETTINGS, "months_in_campaign": SaveState.SETTINGS}
+
 var day: int = 1
 var slots_left: int = 0
 var days_in_month: int = 0

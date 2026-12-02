@@ -141,7 +141,7 @@ Content sets where things start, and play changes them.
 
 ### 2.7 Save, load and staying deterministic
 
-**The save** holds the World, the Journal, Knowledge, each area's random state, the clock, and the screen state the build plan already puts in it: the layout record and notices not yet read.
+**The save** holds the World, the Journal, Knowledge, each area's random state, the clock, and the screen state the build plan already puts in it: the layout record and notices not yet read. (Built in phase 2; the README's "Saving" section says how it works today.)
 
 **The file is written with Godot's binary `var_to_bytes`, compressed.** JSON turns numbers into floats, loses large integers and turns number keys into text. `.tres` files can carry scripts, so they're unsafe for saves.
 
@@ -311,7 +311,7 @@ Each phase ships on its own and is guarded by the tests above.
 | 0.5 | **Speed fixes that leave the game unchanged.** Done (section 6.4). | A mean night at scale cut from 149 to 69 ms; the golden masters identical | Small |
 | 0.6 | **Next speed work.** Done (section 6.4): `view()` cached behind one revision counter and cheaper to rebuild, and the weekly drift skips pairs whose kind cannot have changed. | Week-end nights within budget at the 95th percentile; `view()` from 25.6 to 5.8 ms, just over its 5 ms budget | Small |
 | 1 | **Content groundwork** (game-scope §5.3). Done: staff are found by post and react by their records (`sim/staff_posts.gd`, `sim/staff_reactions.gd`); one file per quest, place and townsperson; templates in `docs/content/`; and three guard tests: no content id in code, the **UI allowlist**, and the **scramble test** over the hidden truths of people, quests and parties (`sim/visibility.gd`). The scramble found four leaks, now fixed. Sorting the rest of the state into public and hidden is part of phase 3. | Content without code; leaks blocked | Medium |
-| 2 | **World container, generic serializer, load, save versioning and the round-trip test.** When the serializer changes, the old and new snapshots are recorded together in one commit. | Save/load, a version-1 item | Medium |
+| 2 | **Generic serializer, load, save versioning and the round-trip test.** Done: one serializer for all state (`sim/save_state.gd`), `Simulation.from_save`, the save file with its header, fingerprint and version steps (`sim/save_file.gd`), autosave each morning and on quit, and a card to continue at the start. The round trip is tested some thirty times across a campaign, in the middle of days too, and across a year at scale. The **World container** was left out on purpose: state stays where it lives until areas move out of `Simulation` (phase 6). Tombstones for removed content were not needed: a save that uses something gone is refused with its name. | Save/load, a version-1 item | Medium |
 | 3 | **Classify every field** as truth now, truth then, clerk record, from content, or temporary (extending `test_snapshot_complete.gd`'s tables). Then the Journal becomes the only history, event types move to data, and backstory becomes events. | One vocabulary; histories as look-ups | Medium to large |
 | 4 | **The `Person` base class.** `Adventurer` and `Staff` extend it, then `Townsperson` and `Client`. | One model for everyone | Medium |
 | 5 | **Beliefs about events, channels, clerk records, and views built from knowledge.** | The base for rumour, lies, the map and standing | Large |
