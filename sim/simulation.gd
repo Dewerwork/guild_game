@@ -842,8 +842,8 @@ func debrief(party_id: int) -> Dictionary:
 				adventurer.on_roster = false
 				week.deaths += 1
 				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
-			if party.cleared_ids.has(member_id) and _thole() != null:
-				_thole().move("cleared_died")
+			if party.cleared_ids.has(member_id):
+				_tell(_thole(), "cleared_then_died")
 			continue
 		survivors.append(adventurer)
 		adventurer.place = Adventurer.Place.IN_TOWN
@@ -4967,7 +4967,7 @@ func buy_fixture(fixture_id: String) -> Dictionary:
 	_log("Bought %s for %s, for %d copper." % [str(fixture["name"]).to_lower(), Rooms.NAMES.get(str(fixture["room"]), fixture["room"]), cost])
 	for member: Staff in staff.values():
 		if member.room == str(fixture["room"]) and not member.gone:
-			member.move("room_fitted")
+			_tell(member, "room_fitted")
 	return _done({"fixture": fixture_id})
 
 
@@ -6416,8 +6416,8 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", 
 	_reveal(cause)
 	var words: Array = adventurer.sheet.get("last_words", [])
 	var last := str(words[0]) if not words.is_empty() else _voice_line(adventurer, "last_words")
-	if was_in_bed and nurse != null:
-		nurse.move("death_in_bed")
+	if was_in_bed:
+		_tell(nurse, "died_in_bed")
 	notices.append({
 		"type": "died_in_town",
 		"id": adventurer.id,
@@ -6560,12 +6560,10 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 	if bed_rule != "none" and not at_home and not adventurer.in_bed:
 		_admit(adventurer, payer)
 	adventurer.held = true
-	var nurse := _thole()
-	if treatment_id == "temple" and nurse != null:
-		nurse.move("temple_ordered")
-	if treatment_id == "wardwork" and str(cond["id"]) == "curse" and str(cond.get("found_where", "")) == "lantern" \
-			and _post("warden") != null:
-		_post("warden").move("curse_lifted_in_time")
+	# How the Infirmary's keeper and the Warden take the order (R8).
+	var ordered := {"treatment": treatment_id, "condition": str(cond["id"]), "found_where": str(cond.get("found_where", ""))}
+	_tell(_thole(), "treatment_ordered", ordered)
+	_tell(_post("warden"), "treatment_ordered", ordered)
 	if payer == "desk":
 		_react(adventurer, "cared_for")
 	_write_treated(adventurer, cond, treatment_id, payer, at_home)
@@ -6686,10 +6684,7 @@ func sit_with(adventurer_id: String) -> Dictionary:
 	else:
 		Conditions.become(worst, data.condition_def(eases), calendar.day)
 		_log("You sat with %s a while. Less %s now; %s." % [adventurer.name, was, str(worst["name"]).to_lower()])
-	var nurse := _thole()
-	if adventurer.in_bed and nurse != null:
-		nurse.add_count("mind_eased_in_bed")
-		nurse.move("mind_eased")
+	_tell(_thole(), "mind_eased", {"in_bed": adventurer.in_bed})
 	return _done({"adventurer": adventurer_view(adventurer)})
 
 
@@ -6705,7 +6700,7 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 	var deception := FieldSkills.rating(adventurer, "deception")
 	var names_mind := look_for == "mind" or str(data.condition_def(look_for).get("kind", "")) == "mind"
 	if names_mind:
-		nurse.move("mind_named")
+		_tell(nurse, "mind_named")
 	for cond: Dictionary in adventurer.conditions:
 		var kind := str(cond["kind"])
 		var skill := nurse.skill(str(Conditions.SKILL_FOR_KIND[kind]))
@@ -6880,8 +6875,7 @@ func _update_holds() -> void:
 		if adventurer.signed_fit:
 			continue
 		adventurer.cleared_by_staff = true
-		if nurse != null:
-			nurse.move("let_date_stand")
+		_tell(nurse, "clearing_date_kept")
 		_log("Sister Thole signed %s fit for duty." % adventurer.name)
 
 
@@ -7048,8 +7042,7 @@ func _settle_overrules(party: Party, outcome: Dictionary) -> void:
 		return
 	var nurse := _thole()
 	if outcome["result"] == "completed":
-		if nurse != null:
-			nurse.move("overrule_went_well")
+		_tell(nurse, "signed_fit_over_advice", {"went_well": true})
 		for member_id: String in party.overruled_ids:
 			var adventurer := find_adventurer(member_id)
 			if adventurer.alive and adventurer.temperament("ambition", tuning) >= 60:
@@ -7066,8 +7059,7 @@ func _settle_overrules(party: Party, outcome: Dictionary) -> void:
 			_worsen_one(adventurer)
 		elif costly:
 			_react(adventurer, "overrule_failed_party")
-	if nurse != null:
-		nurse.move("overrule_failed")
+	_tell(nurse, "signed_fit_over_advice", {"went_well": false})
 
 
 ## How far above each member's file the quest was rated (EXM-18). Sending
@@ -7113,6 +7105,17 @@ func _post(post: String, include_gone: bool = false) -> Staff:
 ## The id of the record holding a post, whether or not they have left, or "".
 func _post_id(post: String) -> String:
 	return StaffPosts.id_of(staff, post)
+
+
+## Tells a member of staff what happened, for their record's reactions to
+## take as it says (StaffReactions). Nobody, nothing.
+func _tell(member: Staff, event: String, details: Dictionary = {}) -> void:
+	StaffReactions.tell(member, event, details)
+
+
+## Tells everyone on the staff who has not left what happened.
+func _tell_all(event: String, details: Dictionary = {}) -> void:
+	StaffReactions.tell_all(staff, event, details)
 
 
 ## The id of whoever keeps a room (Rooms.KEEPER_POSTS), whether or not they

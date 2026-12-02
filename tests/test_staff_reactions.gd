@@ -152,3 +152,54 @@ func test_a_brave_fighter_let_finish_and_hurt_is_counted_by_the_yard_master() ->
 	assert_eq(_spirits(jory), _moved(jory, before, "let_brave_finish"))
 	assert_eq(jory.count("brave_let_run"), 1)
 	assert_eq(jory.count("beaten"), 0)
+
+
+## A member of staff with a made-up record, to try the reactions on.
+func _member(reactions: Array) -> Staff:
+	return Staff.from_def({"id": "made_up", "name": "Made Up", "start": {"loyalty": 50, "morale": 50, "trust": 50, "liking": 50},
+		"moves": {"pleased": {"morale": 5}, "stung": {"trust": -4}}, "reactions": reactions})
+
+
+func test_every_fitting_reaction_fires_in_order_with_its_count() -> void:
+	var member := _member([{"on": "room_fitted", "move": "pleased"},
+		{"on": "signed_fit_over_advice", "when": {"went_well": false}, "move": "stung", "count": "stings"},
+		{"on": "signed_fit_over_advice", "when": {"went_well": true}, "move": "pleased"}])
+	assert_true(StaffReactions.tell(member, "room_fitted"))
+	assert_eq(member.morale, 55)
+	assert_true(StaffReactions.tell(member, "signed_fit_over_advice", {"went_well": false}))
+	assert_eq([member.trust, member.morale, member.count("stings")], [46, 55, 1])
+	assert_false(StaffReactions.tell(member, "died_in_bed"), "no reaction to it")
+	assert_false(StaffReactions.tell(member, "signed_fit_over_advice"), "a detail it asks about is missing")
+	assert_false(StaffReactions.tell(null, "room_fitted"), "nobody to tell")
+
+
+func test_telling_everyone_skips_whoever_has_left() -> void:
+	var here := _member([{"on": "room_fitted", "move": "pleased"}])
+	var gone := _member([{"on": "room_fitted", "move": "pleased"}])
+	gone.gone = true
+	assert_true(StaffReactions.tell_all({"here": here, "gone": gone}, "room_fitted"))
+	assert_eq([here.morale, gone.morale], [55, 50])
+
+
+func _reaction_problems(reactions: Variant) -> Array[String]:
+	var records: Array = []
+	for record: Dictionary in GameData.load_default().staff_defs:
+		var copy := record.duplicate(true)
+		if copy["id"] == "hugh_tallis":
+			copy["reactions"] = reactions
+		records.append(copy)
+	return StaffReactions.validate(H.custom_data([], [], {}, {"staff": records}))
+
+
+func test_the_real_reactions_are_valid_and_each_mistake_has_its_own_message() -> void:
+	assert_eq(StaffReactions.validate(GameData.load_default()), [] as Array[String])
+	assert_has(_reaction_problems("all"), "Staff hugh_tallis: reactions must be a list.")
+	assert_has(_reaction_problems(["x"]), "Staff hugh_tallis has a reaction that is not an object.")
+	assert_has(_reaction_problems([{"on": "sneezed", "move": "edda_chapter"}]),
+		"Staff hugh_tallis's reaction to sneezed: sneezed is not an event the game tells staff of.")
+	assert_has(_reaction_problems([{"on": "mind_named", "when": {"colour": "red"}, "move": "edda_chapter"}]),
+		"Staff hugh_tallis's reaction to mind_named asks about colour, which mind_named does not come with.")
+	assert_has(_reaction_problems([{"on": "mind_named"}]), "Staff hugh_tallis's reaction to mind_named has neither a move nor a count.")
+	assert_has(_reaction_problems([{"on": "mind_named", "move": "danced"}]),
+		"Staff hugh_tallis's reaction to mind_named fires a move the record lacks, danced.")
+	assert_has(_reaction_problems([{"on": "mind_named", "count": ""}]), "Staff hugh_tallis's reaction to mind_named counts nothing.")
