@@ -178,4 +178,5 @@ static func validate(data: GameData) -> Array[String]:
 			if move.is_empty() or (not moves.has(move) and not moves.has(move + "_low")):
 				problems.append("Staff %s's sheet row \"%s\" has no move." % [label, (row as Dictionary).get("event", "?")])
 	problems.append_array(StaffPosts.validate(data))
+	problems.append_array(StaffReactions.validate(data))
 	return problems

@@ -112,6 +112,17 @@
       "morale": -3
     }
   },
+  "reactions": [
+    {"on": "cleared_then_died", "move": "cleared_died"},
+    {"on": "room_fitted", "move": "room_fitted"},
+    {"on": "died_in_bed", "move": "death_in_bed"},
+    {"on": "treatment_ordered", "when": {"treatment": "temple"}, "move": "temple_ordered"},
+    {"on": "mind_eased", "when": {"in_bed": true}, "move": "mind_eased", "count": "mind_eased_in_bed"},
+    {"on": "mind_named", "move": "mind_named"},
+    {"on": "clearing_date_kept", "move": "let_date_stand"},
+    {"on": "signed_fit_over_advice", "when": {"went_well": true}, "move": "overrule_went_well"},
+    {"on": "signed_fit_over_advice", "when": {"went_well": false}, "move": "overrule_failed"}
+  ],
   "summary": "The temple's best nurse, sent to the guild by a bishop who wanted her gone, who will mend anything that bleeds and nothing that does not.",
   "glance": {
     "People": "Human",
