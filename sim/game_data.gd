@@ -621,9 +621,6 @@ func _validate_desks() -> Array[String]:
 
 func _validate_treatments() -> Array[String]:
 	var problems: Array[String] = []
-	for id: String in ["rest", "care", "temple", "surgery", "fitted_limb", "talking", "wardwork"]:
-		if not treatments.has(id):
-			problems.append("treatments.json has no %s." % id)
 	for id: String in treatments:
 		var def: Dictionary = treatments[id]
 		if str(def.get("name", "")).is_empty():
@@ -857,6 +854,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_traders())
 	problems.append_array(Conditions.validate(self))
 	problems.append_array(_validate_treatments())
+	problems.append_array(ContentHooks.validate(self))
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Townsfolk.validate(self))

@@ -2581,8 +2581,8 @@ func _on_appraise(uid: int) -> void:
 	_stamp_then(appraisal_order.panel, "APPRAISED", func() -> void:
 		appraisal_order.close()
 		_report(result)
-		var hester: Dictionary = (sim.view()["rooms"]["magic"] as Dictionary).get("staff", {})
-		var who := str(hester.get("name", StaffNames.full("warden")))
+		var keeper: Dictionary = (sim.view()["rooms"]["magic"] as Dictionary).get("staff", {})
+		var who := str(keeper.get("name", StaffNames.full("warden")))
 		bubbles.visible = true
 		bubbles.say({"speaker": StaffNames.id_in("warden"), "name": who, "text": UiKit.speech(str(result["words"])), "index": 0},
 			magic_room_view.anchor_for(who)))
