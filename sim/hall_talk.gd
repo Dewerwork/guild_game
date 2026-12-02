@@ -182,6 +182,12 @@ static func opener_memory(who: Adventurer, day: int, tuning: Tuning) -> Dictiona
 	for memory: Dictionary in who.memories:
 		if bool(memory["told_clerk"]) or (who.masks_morale and int(memory["valence"]) < 0):
 			continue
+		# Fading only lowers a memory, so it is never stronger than its floor
+		# or its strength when learned: one that could not win is passed by
+		# without working out how far it has faded.
+		var most := maxf(float(memory["floor"]), float(memory["strength"]))
+		if most < at_least or (not best.is_empty() and most <= best_strength):
+			continue
 		var strength := Memory.effective(memory, day)
 		if strength >= at_least and (best.is_empty() or strength > best_strength):
 			best = memory

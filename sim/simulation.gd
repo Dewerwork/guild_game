@@ -5173,32 +5173,33 @@ func _hall_index() -> Dictionary:
 	var company := {}
 	var seen := {}
 	var since := calendar.day - tuning.get_int("hall.company_days")
-	for entry: Dictionary in knowledge.entries:
-		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
-			continue
-		var about: Array = entry["about"]
-		var counted := {}
-		for id: Variant in about:
-			if counted.has(str(id)):
-				continue
-			counted[str(id)] = true
-			var counts: Dictionary = company.get(str(id), {})
-			for other_id: Variant in about:
-				if other_id != id:
-					counts[other_id] = int(counts.get(other_id, 0)) + 1
-			company[str(id)] = counts
+	# Newest first, for the seen rows; the company counts do not mind the order.
 	for i: int in range(knowledge.entries.size() - 1, -1, -1):
 		var entry: Dictionary = knowledge.entries[i]
-		if str(entry["how"]) != "watched":
-			continue
-		var counted := {}
-		for id: Variant in entry["about"]:
-			if counted.has(str(id)):
+		var how := str(entry["how"])
+		if how == "saw":
+			if not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
 				continue
-			counted[str(id)] = true
-			var rows: Array = seen.get(str(id), [])
-			rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
-			seen[str(id)] = rows
+			var about: Array = entry["about"]
+			var counted := {}
+			for id: Variant in about:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var counts: Dictionary = company.get(str(id), {})
+				for other_id: Variant in about:
+					if other_id != id:
+						counts[other_id] = int(counts.get(other_id, 0)) + 1
+				company[str(id)] = counts
+		elif how == "watched":
+			var counted := {}
+			for id: Variant in entry["about"]:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var rows: Array = seen.get(str(id), [])
+				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+				seen[str(id)] = rows
 	var open_runs := {}
 	for run: TestRun in runs:
 		if run.venue == "guild" and run.is_open():
