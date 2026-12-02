@@ -43,6 +43,17 @@ const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy",
 	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
 	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
+## What the screen may call besides the ACTIONS (tests/test_ui_allowlist.gd):
+## what it may read,
+const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
+	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
+	"take_notices", "recall"]
+## the keys it may build for a conversation,
+const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
+	"staff_key"]
+## and, for the F3 overlay only, the truth.
+const SCREEN_DEBUG: Array[String] = ["debug_view", "debug_fit_preview"]
+
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief",
@@ -7124,6 +7135,13 @@ func _name(post: String, form: String = "short_name") -> String:
 		"called":
 			return str(member.def.get("called", member.short_name))
 	return member.short_name
+
+
+## Someone's file by their id, for the screen: adventurer_view() of them, or
+## {} if there is nobody of that id.
+func file_view(adventurer_id: String) -> Dictionary:
+	var adventurer := find_adventurer(adventurer_id)
+	return adventurer_view(adventurer) if adventurer != null else {}
 
 
 ## The staff for the screen (ui/staff_names.gd): everyone's names and the

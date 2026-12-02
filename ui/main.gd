@@ -525,7 +525,7 @@ func _build() -> void:
 	hands.changed.connect(func() -> void: _show_slips(sim.view()))
 	add_child(hands)
 	stamp_hand = StampHand.new()
-	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not sim.campaign_over
+	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not _over()
 	stamp_hand.cover = top_dialog
 	stamp_hand.missed.connect(_on_stamp_missed)
 	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
@@ -705,8 +705,8 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = [
 	hall.via_hallway(member_ids)
 	var walkers: Array = []
 	for id: Variant in member_ids:
-		var adventurer := sim.find_adventurer(str(id))
-		walkers.append({"id": str(id), "class": adventurer.adventurer_class, "condition": adventurer.known_condition_name()})
+		var file := sim.file_view(str(id))
+		walkers.append({"id": str(id), "class": str(file["class"]), "condition": str(file["condition"])})
 	hallway_view.walk_people(walkers, "armoury")
 	_stamp_then(dispatch_form.panel, "DISPATCHED", func() -> void:
 		dispatch_form.close()
@@ -844,7 +844,7 @@ func open_blank_debrief(party_id: int) -> void:
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if int(party["id"]) == party_id:
 			_debrief_quest[party_id] = str(party.get("quest_id", ""))
-			debrief_dialog.open_blank(party, sim.campaign_over)
+			debrief_dialog.open_blank(party, _over())
 			return
 
 
@@ -1576,10 +1576,9 @@ func _on_open_file(adventurer_id: String) -> void:
 			adventurer = row
 			here = true
 	if adventurer.is_empty():
-		var found := sim.find_adventurer(adventurer_id)
-		if found == null:
+		adventurer = sim.file_view(adventurer_id)
+		if adventurer.is_empty():
 			return
-		adventurer = sim.adventurer_view(found)
 	file_dialog.open_file(adventurer, view, here)
 	file_dialog.pages.show_marks.call_deferred(layout.stamps_on("file:" + adventurer_id))
 	_arrange_papers()
@@ -1725,10 +1724,9 @@ func _with_tellings(view: Dictionary) -> Dictionary:
 	var key := str(view.get("key", ""))
 	if not key.begins_with("adventurer:") or bool(view.get("ended", false)):
 		return view
-	var adventurer := sim.find_adventurer(key.trim_prefix("adventurer:"))
-	if adventurer == null or adventurer.untold_run == 0:
+	var file := sim.file_view(key.trim_prefix("adventurer:"))
+	if file.is_empty() or not bool(file["untold_report"]):
 		return view
-	var file := sim.adventurer_view(adventurer)
 	var about := "the report"
 	if not (file["readings"] as Array).is_empty():
 		var reading: Dictionary = file["readings"][0]
@@ -1788,8 +1786,8 @@ func _on_file_closed(adventurer_id: String, notes: String) -> void:
 
 
 func _keep_notes(adventurer_id: String, notes: String) -> void:
-	var adventurer := sim.find_adventurer(adventurer_id)
-	if adventurer != null and adventurer.notes != notes:
+	var file := sim.file_view(adventurer_id)
+	if not file.is_empty() and str(file["notes"]) != notes:
 		sim.set_notes(adventurer_id, notes)
 
 
@@ -1824,7 +1822,7 @@ func _report(result: Dictionary) -> void:
 	var room: RoomView = rooms.get(view_manager.current())
 	if room != null:
 		room.say_note("" if result["ok"] else str(result["error"]))
-	if sim.campaign_over:
+	if _over():
 		desk_view.show_message("The campaign is over.")
 	_show_next_notice()
 
@@ -1868,7 +1866,7 @@ func _on_tray() -> void:
 		return
 	if not _notices.is_empty():
 		_show_next_notice()
-	elif sim.campaign_over:
+	elif _over():
 		_on_month_summary()
 	elif not _kept_papers.is_empty():
 		notice_dialog.show_notice(_kept_papers.back())
@@ -2385,7 +2383,7 @@ func open_send_chit(adventurer_id: String) -> void:
 	_lay_paper(send_chit, here)
 	var partners: Array = (sim.view()["hall"] as Array).filter(func(other: Dictionary) -> bool:
 		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
-	send_chit.open_for(row, sim.campaign_over, sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
+	send_chit.open_for(row, _over(), sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
 		sim.drill_options(), sim.reading_options(adventurer_id), sim.training_rooms(adventurer_id))
 
 
@@ -2465,7 +2463,7 @@ func _on_fixture_clicked(fixture_id: String, _at: Vector2) -> void:
 	for row: Dictionary in sim.view()["fixtures"]:
 		if str(row["id"]) == fixture_id:
 			_lay_paper(fixture_order, view_manager.view_of(view_manager.current()))
-			fixture_order.open_for(row, int(sim.view()["desk_budget"]), sim.campaign_over)
+			fixture_order.open_for(row, int(sim.view()["desk_budget"]), _over())
 
 
 # --- Your room (L7) --------------------------------------------------------------
@@ -2474,7 +2472,7 @@ func _on_fixture_clicked(fixture_id: String, _at: Vector2) -> void:
 ## Turns in for the night from your own bed (OWN-3): the day ends, and the
 ## morning starts at the desk.
 func turn_in() -> void:
-	if sim.campaign_over:
+	if _over():
 		own_room_view.say_note("The campaign is over.")
 		return
 	_on_end_day()
@@ -2485,7 +2483,7 @@ func turn_in() -> void:
 ## Opens the strongbox: the purse, what is due, and arrears, with Pay.
 func open_strongbox() -> void:
 	_lay_paper(strongbox_paper, own_room_view)
-	strongbox_paper.open_for(sim.view()["living"], sim.campaign_over)
+	strongbox_paper.open_for(sim.view()["living"], _over())
 
 
 ## Pays the week's room and board from the purse (free).
@@ -2495,7 +2493,7 @@ func _on_pay_living() -> void:
 	if not result["ok"]:
 		strongbox_paper.show_error(str(result["error"]))
 		return
-	strongbox_paper.open_for(sim.view()["living"], sim.campaign_over)
+	strongbox_paper.open_for(sim.view()["living"], _over())
 
 
 ## A spot in your room: put the furnishing in hand down there, or, empty
@@ -2568,7 +2566,7 @@ func open_appraisal_order(uid: int) -> void:
 		return
 	var view := sim.view()
 	_lay_paper(appraisal_order, magic_room_view)
-	appraisal_order.open_for(row, int(view["wards"]["appraise_cost"]), int(view["desk_budget"]), sim.campaign_over)
+	appraisal_order.open_for(row, int(view["wards"]["appraise_cost"]), int(view["desk_budget"]), _over())
 
 
 ## The seal on the appraisal order: Hester reads it, and says what she found.
@@ -2591,7 +2589,7 @@ func _on_appraise(uid: int) -> void:
 ## Hester's chalk ledger, taken down from the wall (R7-4).
 func open_ward_ledger() -> void:
 	_lay_paper(ward_ledger, magic_room_view)
-	ward_ledger.open_for(sim.view()["wards"], sim.campaign_over)
+	ward_ledger.open_for(sim.view()["wards"], _over())
 
 
 ## The desk's share of the wards, set at her ledger (free).
@@ -2601,7 +2599,7 @@ func _on_ward_share(copper: int) -> void:
 	if not result["ok"]:
 		ward_ledger.show_error(str(result["error"]))
 		return
-	ward_ledger.open_for(sim.view()["wards"], sim.campaign_over)
+	ward_ledger.open_for(sim.view()["wards"], _over())
 	refresh()
 
 
@@ -2873,9 +2871,14 @@ func counter() -> Dictionary:
 	return _counter.duplicate()
 
 
+## Whether the campaign has ended, as the view says.
+func _over() -> bool:
+	return bool(sim.view()["campaign_over"])
+
+
 func _name_of(adventurer_id: String) -> String:
-	var adventurer := sim.find_adventurer(adventurer_id)
-	return adventurer.name if adventurer != null else adventurer_id
+	var file := sim.file_view(adventurer_id)
+	return str(file["name"]) if not file.is_empty() else adventurer_id
 
 
 # --- Papers on the desk ------------------------------------------------------------
@@ -2985,7 +2988,7 @@ func top_dialog() -> Control:
 ## A press that did nothing: a dry pad says so on the message slip.
 func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
 	if why == "dry":
-		desk_view.show_message("The ink pad is dry: no time slots are left today." if not sim.campaign_over
+		desk_view.show_message("The ink pad is dry: no time slots are left today." if not _over()
 			else "The campaign is over.")
 
 
