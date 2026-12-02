@@ -1,0 +1,72 @@
+class_name TripEvents
+extends RefCounted
+## What happened on the road, and the return, written to the Journal for a
+## party being debriefed: who would not turn back, whom a talent spared, who
+## was hurt, who died, who met a hidden hazard they dread, and the return
+## itself. Built only from what the simulation already decided.
+
+
+## Writes the trip's events. returned holds the facts of the return.
+static func write(sim: Simulation, party: Party, quest: Quest, returned: Dictionary) -> void:
+	var survivors := party.survivor_ids()
+	# One quest can only move a pair's feelings so far (relations.quest_cap).
+	sim.relations.set_cap("party:%d" % party.id, party.talents.get("warm_up", {}))
+	if not party.pressed_on_by.is_empty():
+		var pressing := {party.pressed_on_by: "pressed_on"}
+		for member_id: String in party.member_ids:
+			if member_id != party.pressed_on_by:
+				pressing[member_id] = "member"
+		var went_badly := not bool(returned.get("completed", false)) \
+			or party.member_ids.any(func(id: String) -> bool: return party.fates[id] != Outcome.FATE_NONE)
+		sim._write_event("pressed_on", 3, pressing, {"went_badly": went_badly}, survivors, quest.id)
+	for save: Dictionary in party.spared:
+		sim._write_event("took_the_blow", 4 if bool(save["life"]) else 3,
+			{str(save["holder"]): "shielded", str(save["spared"]): "spared"}, {"life": bool(save["life"])},
+			survivors, quest.id, false)
+	for member_id: String in party.member_ids:
+		var fate: String = party.fates[member_id]
+		if fate != Outcome.FATE_HURT and fate != Outcome.FATE_BADLY_HURT:
+			continue
+		var badly := fate == Outcome.FATE_BADLY_HURT
+		var hurt_people := {member_id: "hurt"}
+		for other_id: String in survivors:
+			if other_id != member_id:
+				hurt_people[other_id] = "saw"
+		sim._write_event("hurt", 3 if badly else 2, hurt_people,
+			{"condition": Adventurer.CONDITION_NAMES[Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT]},
+			survivors, quest.id)
+	for member_id: String in party.member_ids:
+		if party.fates[member_id] != Outcome.FATE_DEAD:
+			continue
+		var died_people := {member_id: "died"}
+		for other_id: String in survivors:
+			died_people[other_id] = "saw"
+		var hall := sim._in_hall(died_people)
+		for adventurer_id: String in hall:
+			died_people[adventurer_id] = "in_hall"
+		sim._write_event("died", 5, died_people, {}, survivors + hall, quest.id)
+	Grief.on_deaths(sim, party.member_ids.filter(func(id: String) -> bool: return party.fates[id] == Outcome.FATE_DEAD))
+	for member_id: String in survivors:
+		var adventurer := sim.find_adventurer(member_id)
+		for tag: String in adventurer.dreads:
+			if quest.hidden_hazards.has(tag):
+				sim._write_event("found_dread", 3, {member_id: "faced"}, {"tag": tag}, survivors, quest.id, false)
+				break
+	var people := {}
+	for member_id: String in survivors:
+		people[member_id] = "member"
+	people[EventLog.CLERK] = "debriefed"
+	var tier_id := str(party.tier.get("id", ""))
+	var size_path := "memory.quest_size_by_tier." + tier_id
+	var facts := returned.duplicate(true)
+	facts.merge({
+		"tier": tier_id,
+		"tier_name": str(party.tier.get("name", "")),
+		"posted_rank": sim.data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
+		"true_rank": sim.data.rank_letter(quest.true_rank),
+		"tags": quest.visible_tags.duplicate(),
+		"hidden": quest.hidden_hazards.duplicate(),
+	}, true)
+	sim._write_event("quest_returned", sim.tuning.get_int(size_path) if sim.tuning.has(size_path) else 2, people, facts,
+		survivors, quest.id)
+	sim.relations.clear_cap()
