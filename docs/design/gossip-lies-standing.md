@@ -69,7 +69,7 @@ Someone told of an event forms a memory of it, and that memory must never be mis
 
 Once a day, in the hall, for each pair at a table, before the pair's exchange for the day is drawn. Later, when the Town has places where people meet, the same step runs for each place.
 
-A rumour with juice 4 or more that passes becomes the pair's exchange for the day (section 1.7), the way a courtship approach does today. Otherwise their exchange is drawn as usual.
+A rumour with juice 4 or more that passes becomes the pair's exchange for the day (section 1.7), unless one of them makes a courtship approach, which still comes first. Otherwise their exchange is the one drawn as usual.
 
 **Limits, which also keep it cheap:**
 
@@ -77,7 +77,7 @@ A rumour with juice 4 or more that passes becomes the pair's exchange for the da
 - A person tells only what they remember: an unfaded memory of something they lived, saw or heard of. A memory that has faded is no longer passed on, so no separate rule for stale news is needed.
 - Nobody is told what they already know.
 
-Gossip draws on a generator of its own, so adding it changes none of the hall's existing draws.
+Gossip draws on a generator of its own, and every pair still makes its usual draws even when a rumour takes the exchange's place. So with gossip switched off the hall is exactly what it was. With it on, later exchanges can differ, and should: gossip moves feelings, and feelings decide what a pair does.
 
 ### 1.4 Whether it passes (GOS-3)
 
@@ -121,16 +121,16 @@ Lists of reasons are needed only on tellable types that mark a reason soft.
 
 | Effect | Rule | Draft |
 |---|---|---|
-| Sharing lifts both | Teller and listener each gain morale, and a little liking for each other, once a day per pair. | morale +1, liking +1 |
+| Sharing lifts both | Teller and listener each gain morale, and a little liking for each other, once a day per pair. This is the only lift, whether or not the rumour is also the pair's exchange for the day. | morale +1, liking +1 |
 | The news itself | The listener forms a heard memory (section 1.2). How it feels is the type's own `heard_of` appraisal, scaled by how much they like the people it is about. | per type |
-| How they feel about the people in it | Only the type's rules written for onlookers apply (from `saw`, `in_hall` or the hall), at `gossip.feelings_percent`, using the believed facts. A listener is not treated as having been on the job. | 50% |
+| How they feel about the people in it | Only the type's rules written for onlookers apply (from `saw` or `in_hall`), at `gossip.feelings_percent`, using the believed facts. A listener is not treated as having been on the job. Rules for the whole hall do not apply either: they already moved everyone in town when it happened. | 50% |
 | Loyalty | News of how the guild treated someone moves the listener by the reputation rules in section 3. | see section 3 |
 
 Each tellable type's `heard_of` appraisal is the one place that says how strongly second-hand news lands. There is no second scaling of the memory.
 
 ### 1.7 What the player sees (GOS-10)
 
-- **A new topic in the chat: "What's the talk?"** (`talk`). The person tells one rumour they remember that they would tell the clerk, chosen by the same score with the clerk as listener, using their trust in and liking of the clerk for the bond.
+- **A new topic in the chat: "What's the talk?"** (`talk`). The person tells one rumour they remember that they would tell the clerk, chosen by the same score with the clerk as listener, using their trust in and liking of the clerk for the bond. They leave out only what they themselves have already told the clerk. Something the clerk has on file, or has heard from someone else, is still told: that is how a rumour comes to sit beside the file's version.
 - **They say where it came from.** The line names the teller: "Hob says Bram froze on the Mill Road job." Someone who was there says so: "I was there. He froze."
 - **The clerk now knows it.** The clerk gets a belief row with `how: gossip` and `from` the speaker, and a knowledge entry, so it appears in recall and can be asked about under "person".
 - **Overheard talk.** A new hall exchange, `gossip`, joins the nine. Its two parts are `teller` and `listener`. When the clerk overhears it, its lines carry the rumour, and the clerk learns it as from the teller.
@@ -456,7 +456,7 @@ Limits agreed for 100 people: a night under 100 ms on average and 250 ms at wors
 
 - **The telling step** is the only new daily cost. With 4 tables of 3 today, it is 12 pairs. At scale, with tables in proportion, about 100 pairs a day, each scoring the teller's unfaded memories against one listener. A person holds a few dozen. Estimate: 3 to 6 ms a day.
 - **Reputation** is kept up to date as beliefs are added, not recomputed each day.
-- **Beliefs grow.** About 150 hearsay rows in a two-month campaign today. With gossip, an estimate of 20 to 40 thousand rows over a year at scale, around 4 MB. A row whose knower's memory of the event has faded, and which no other row's chain passes through, can be dropped; this is designed in from the first build step.
+- **Beliefs grow.** About 150 hearsay rows in a two-month campaign today. With gossip, an estimate of 20 to 40 thousand rows over a year at scale, around 4 MB. Nothing is dropped at first. A faded memory is still told when the clerk asks, from its row, so dropping a row would turn a drifted story back into the true one. If the benchmark calls for it, only rows that changed nothing may go.
 - The one benchmark at the end of the gossip PRs confirms or corrects these.
 
 ## 11. Tests
