@@ -97,7 +97,9 @@ static func steps() -> Dictionary:
 ## Version 1 kept copies of what the Journal and the runs already hold: the
 ## yard log (once for the guild, once on each file), who was asked to make up
 ## with whom, the exchanges overheard, and the days each person was tested.
-## Version 2 looks them up instead.
+## Version 2 looks them up instead. Version 1 also left the result out of the
+## clerk's file line for an exam ("sat the D exam: {result}."); it is filled
+## here from the exam's event.
 static func _from_1(saved: Dictionary) -> Dictionary:
 	var game: Dictionary = saved["game"]
 	for gone: String in ["yard_log", "mediated_on", "heard_exchanges"]:
@@ -105,6 +107,14 @@ static func _from_1(saved: Dictionary) -> Dictionary:
 	for adventurer: Dictionary in game.get("adventurers", []):
 		adventurer.erase("yard_log")
 		adventurer.erase("test_days")
+	var events: Array = (game.get("events", {}) as Dictionary).get("events", [])
+	for entry: Dictionary in (game.get("knowledge", {}) as Dictionary).get("entries", []):
+		if not str(entry.get("words", "")).contains("{result}"):
+			continue
+		for event_id: Variant in entry.get("events", []):
+			if int(event_id) >= 1 and int(event_id) <= events.size():
+				var facts: Dictionary = (events[int(event_id) - 1] as Dictionary).get("facts", {})
+				entry["words"] = str(entry["words"]).replace("{result}", str(facts.get("result", "")))
 	return saved
 
 

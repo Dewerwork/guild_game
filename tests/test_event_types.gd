@@ -70,6 +70,9 @@ func test_the_clerks_file_wording_comes_from_the_record_by_place() -> void:
 	assert_eq(say.call(on_road), "%s died on \"a job\"." % who.name)
 	assert_eq(say.call(in_bed), "%s died in the infirmary, of fever." % who.name)
 	assert_eq(say.call(elsewhere), say.call(on_road), "a place with no wording of its own reads the plain one")
+	var exam := {"id": 2, "day": 1, "type": "sat_exam", "people": {who.id: "sat"}, "facts": {"rank": "D", "result": "passed"},
+		"quest": "", "witnesses": []}
+	assert_eq(say.call(exam), "%s sat the D exam: passed." % who.name, "every blank in the wording is filled")
 
 
 func test_each_mistake_in_a_record_has_its_own_message() -> void:
@@ -121,6 +124,9 @@ func test_each_mistake_in_the_file_wording_has_its_own_message() -> void:
 		"%s's file wording uses {people}, but the file names no subject." % where)
 	assert_has(_problems("rescued", func(r: Dictionary) -> void: r["file"]["wording_by_place"] = {"town": 4}),
 		"%s's file has wording that is not text." % where)
+	var unfilled := _problems("rescued", func(r: Dictionary) -> void: r["file"]["wording"] = "{people}, by {other}, in {weather}.")
+	assert_eq(unfilled.size(), 1)
+	assert_string_starts_with(unfilled[0], "%s's file wording has the blank {weather}, which the game does not fill; the blanks are people, " % where)
 	assert_has(_problems("rescued", func(r: Dictionary) -> void: r["file"] = "words"), "%s: file must be an object." % where)
 
 

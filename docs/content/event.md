@@ -62,7 +62,7 @@ Only `id` and `parts` are required. Leave out any other field the type does not 
 
 ## Blanks in the file wording
 
-`{people}`, `{other}`, `{quest}`, `{tier}`, `{condition}`, `{rank}`, `{class}`, `{field}`, `{filed}`, `{answer}`, `{item}`, `{title}`, `{tag}`, `{words}`, `{band}`. Apart from the two names and the quest, each is filled from the event's fact of the same name.
+`{people}`, `{other}`, `{quest}`, `{tier}`, `{condition}`, `{rank}`, `{class}`, `{field}`, `{filed}`, `{answer}`, `{item}`, `{title}`, `{tag}`, `{words}`, `{band}`, `{result}`. Apart from the two names and the quest, each is filled from the event's fact of the same name.
 
 ## Relations rules
 

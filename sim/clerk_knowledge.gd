@@ -13,6 +13,12 @@ extends RefCounted
 ## report. "heard": someone said it in a conversation. "file": it is on file.
 
 const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard"]
+## The blanks in the file's wording that are filled with the event's fact of
+## the same name, as it stands; and every blank the wording may use.
+const FACT_BLANKS: Array[String] = ["rank", "class", "field", "filed", "title", "words", "band", "result"]
+const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", "answer", "item", "tag", "rank", "class",
+	"field", "filed", "title", "words", "band", "result"]
+
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
@@ -134,17 +140,12 @@ static func describe(event: Dictionary, wording: Dictionary, names: Dictionary, 
 		"quest": str(quest_titles.get(str(event["quest"]), "a job")),
 		"tier": str(facts.get("tier_name", "")).to_lower(),
 		"condition": str(facts.get("condition", "")).to_lower(),
-		"rank": str(facts.get("rank", "")),
-		"class": str(facts.get("class", "")),
-		"field": str(facts.get("field", "")),
-		"filed": str(facts.get("filed", "")),
 		"answer": str((wording.get("answers", {}) as Dictionary).get(str(facts.get("answer", "")), "")),
 		"item": str(facts.get("item", "kit")),
-		"title": str(facts.get("title", "")),
 		"tag": data.tag_label(str(facts.get("tag", ""))).to_lower() if facts.has("tag") and data.tags.has(str(facts["tag"])) else "",
-		"words": str(facts.get("words", "")),
-		"band": str(facts.get("band", "")),
 	}
+	for key: String in FACT_BLANKS:
+		values[key] = str(facts.get(key, ""))
 	var out := template
 	for key: String in values:
 		out = out.replace("{%s}" % key, str(values[key]))

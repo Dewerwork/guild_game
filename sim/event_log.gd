@@ -270,11 +270,25 @@ static func _file_problems(where: String, record: Dictionary, parts: Array) -> A
 		if not wording is String or (wording as String).is_empty():
 			problems.append("%s's file has wording that is not text." % where)
 			continue
+		for blank: String in _blanks_in(wording):
+			if not ClerkKnowledge.BLANKS.has(blank):
+				problems.append("%s's file wording has the blank {%s}, which the game does not fill; the blanks are %s." % [
+					where, blank, ", ".join(PackedStringArray(ClerkKnowledge.BLANKS))])
 		if (wording as String).contains("{people}") and not (file as Dictionary).has("subject"):
 			problems.append("%s's file wording uses {people}, but the file names no subject." % where)
 		if (wording as String).contains("{other}") and not (file as Dictionary).has("other"):
 			problems.append("%s's file wording uses {other}, but the file names no other." % where)
 	return problems
+
+
+## The names in {braces} in a wording.
+static func _blanks_in(wording: String) -> Array[String]:
+	var out: Array[String] = []
+	var blank := RegEx.new()
+	blank.compile("\\{([^{}]*)\\}")
+	for hit: RegExMatch in blank.search_all(wording):
+		out.append(hit.get_string(1))
+	return out
 
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
