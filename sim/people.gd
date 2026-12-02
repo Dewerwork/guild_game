@@ -1,0 +1,29 @@
+class_name People
+extends RefCounted
+## Finding anyone by id, whoever they are. Adventurers and staff are still
+## kept in their own lists on Simulation; this asks both, so a rule that
+## works on a Person need not know which list someone is in.
+
+
+## The person with this id, or null: an adventurer, or a member of staff.
+## Like the lists themselves, it answers for the dead and for those who have
+## left; ask the person whether they are still here.
+static func find(sim: Simulation, id: String) -> Person:
+	var adventurer := sim.find_adventurer(id)
+	if adventurer != null:
+		return adventurer
+	return sim.staff.get(id)
+
+
+## Their name, or the id itself for nobody the game knows.
+static func name_of(sim: Simulation, id: String) -> String:
+	var person := find(sim, id)
+	return person.name if person != null else id
+
+
+## Everyone, adventurers first and then staff, each in their list's order.
+static func everyone(sim: Simulation) -> Array[Person]:
+	var out: Array[Person] = []
+	out.assign(sim.adventurers)
+	out.append_array(sim.staff.values())
+	return out

@@ -8,9 +8,8 @@ const H := preload("res://tests/helpers.gd")
 
 func test_an_adventurer_and_a_member_of_staff_are_both_people() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
-	var everyone: Array[Person] = []
-	everyone.assign(sim.adventurers)
-	everyone.append_array(sim.staff.values())
+	var everyone := People.everyone(sim)
+	assert_eq(everyone.size(), sim.adventurers.size() + sim.staff.size())
 	assert_gt(everyone.size(), 10)
 	for person: Person in everyone:
 		assert_false(person.id.is_empty())
@@ -81,3 +80,20 @@ func test_the_rules_for_memory_and_reactions_take_any_person() -> void:
 	assert_gt(int(feeling["valence"]), 0, "a member of staff can be asked how an event would feel")
 	assert_eq(Reactions.fire(member, "no_such_event", {}), Reactions.NOTHING)
 	assert_eq(Relations.is_kin(member, sim.adventurers[0]), false)
+
+
+func test_anyone_is_found_by_id_whichever_list_they_are_in() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	var adventurer := sim.adventurers[0]
+	var member: Staff = sim.staff.values()[0]
+	assert_eq(People.find(sim, adventurer.id), adventurer)
+	assert_eq(People.find(sim, member.id), member)
+	assert_null(People.find(sim, "nobody_at_all"))
+	assert_eq(People.name_of(sim, member.id), member.name)
+	assert_eq(People.name_of(sim, "nobody_at_all"), "nobody_at_all")
+	member.gone = true
+	assert_eq(People.find(sim, member.id), member, "someone who has left is still found")
+	var ids := {}
+	for person: Person in People.everyone(sim):
+		assert_false(ids.has(person.id), "%s is one person" % person.id)
+		ids[person.id] = true

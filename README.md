@@ -781,9 +781,20 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 2. The step from version 1 drops four copies of history that
-  are now looked up, and `tests/fixtures/save_v1.save` is a real version-1
-  save that a test loads, brings up to date and plays on.
+  is at version 3. The step from version 1 drops four copies of history that
+  are now looked up; the step from 2 renames an adventurer's `story_flags`
+  to `flags`. `tests/fixtures/save_v1.save` and `save_v2.save` are real
+  saves from those versions that a test loads, brings up to date and plays
+  on.
+
+An adventurer and a member of staff are both a `Person` (`sim/person.gd`),
+which holds what everyone has: identity, the four spirits, temperament,
+flags, tastes, how they feel about others, memories, conditions and coin.
+Staff carry the last five empty until the game gives them a use. Rules that
+need only what a Person has (`Memory`, `Reactions`, `Chemistry`) take any
+Person. A class that extends another lists only its own variables in its
+tables; the base class's are named with a prefix (`PERSON_FIELD_KINDS`,
+`PERSON_SAVE_SKIP`) and merged in.
 
 Every variable of every state class also says what kind of thing it is, in
 the class's `FIELD_KINDS` (`sim/field_kinds.gd`): the world as it is now
@@ -1040,6 +1051,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   journal_lookups.gd  The yard log, test days and what was overheard, looked up from
                    the one place each is written
   field_kinds.gd   The kinds of state: every variable of every state class says which it is
+  person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
+                   memories, conditions and coin. Adventurer and Staff extend it
+  people.gd        Finding anyone by id, whichever list they are in
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
   relations.gd     How each person feels about each other, what moves it, and what each
