@@ -106,6 +106,7 @@ const NOT_SAVED := {
 		"liking_scale": BETWEEN_STEPS,
 		"_cap_totals": BETWEEN_STEPS,
 		"_worked_out": "derived: what each pair's kind was last worked out from",
+		"_profiles": "derived: each person's part of that, kept to compare at once",
 	},
 	"Calendar": {
 		"days_in_month": SETTINGS,

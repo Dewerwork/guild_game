@@ -4539,8 +4539,9 @@ func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
 ## by nobody else: it shows only in what they say and do.
 ## together is _time_together(), for a caller that works through many pairs
 ## and has worked it out once; left out, it is worked out here.
-func _update_kind(a: Adventurer, b: Adventurer, together: Variant = null) -> void:
-	var changed := relations.update_kind(a, b, tuning, together if together != null else _time_together(), calendar.day)
+func _update_kind(a: Adventurer, b: Adventurer, together: Variant = null, profiles: Dictionary = {}) -> void:
+	var changed := relations.update_kind(a, b, tuning, together if together != null else _time_together(), calendar.day,
+		profiles)
 	if changed.is_empty():
 		return
 	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
@@ -4564,10 +4565,13 @@ func _drift_relations() -> void:
 	if measuring:
 		started = _add_time(&"_drift_relations: feelings", started)
 	var together := _time_together()
+	var profiles := {}
+	for adventurer: Adventurer in adventurers:
+		profiles[adventurer.id] = relations.profile_of(adventurer, tuning)
 	for i: int in range(adventurers.size()):
 		for j: int in range(i + 1, adventurers.size()):
 			if adventurers[i].relations.has(adventurers[j].id):
-				_update_kind(adventurers[i], adventurers[j], together)
+				_update_kind(adventurers[i], adventurers[j], together, profiles)
 	if measuring:
 		_add_time(&"_drift_relations: kinds", started)
 

@@ -51,6 +51,9 @@ var _cap_totals: Dictionary = {}
 ## kind, who], for update_kind. Derived, so never saved: after a load, each
 ## pair is worked out once more.
 var _worked_out: Dictionary = {}
+## Id -> their last profile (profile_of), kept so that an unchanged profile
+## is the same array as before and compares at once. Derived, never saved.
+var _profiles: Dictionary = {}
 
 
 static func direction_key(a_id: String, b_id: String) -> String:
@@ -214,13 +217,18 @@ static func _drawn_to(a: Adventurer, b: Adventurer) -> bool:
 ##
 ## Worked out from the same things as last time (see _fingerprint), a pair's
 ## kind and who come out the same, so then nothing is worked out again.
-func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, day: int) -> Dictionary:
+## profiles is id -> profile_of, for a caller that works through many pairs
+## and has worked those out once; anyone not in it is worked out here.
+func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, day: int,
+		profiles: Dictionary = {}) -> Dictionary:
 	var key := Chemistry.pair_key(a.id, b.id)
 	var found: Variant = pairs.get(key, {})
 	var record: Dictionary = found if found is Dictionary else {}
 	if record.is_empty():
 		return {}
-	var inputs := _fingerprint(a, b, tuning, int(quests_together.get(key, 0)))
+	var a_profile: Array = profiles[a.id] if profiles.has(a.id) else profile_of(a, tuning)
+	var b_profile: Array = profiles[b.id] if profiles.has(b.id) else profile_of(b, tuning)
+	var inputs := _fingerprint(a, b, a_profile, b_profile, tuning, int(quests_together.get(key, 0)))
 	var last: Variant = _worked_out.get(key)
 	if last is Array and last[1] == record["kind"] and last[2] == record.get("who") and last[0] == inputs:
 		return {}
@@ -236,20 +244,29 @@ func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: 
 
 
 ## Everything kind_for and _who_for read about a pair besides its kind and
-## who now, in the order asked (their ties go to the first): each one's
-## liking, trust and respect for the other, their ranks on file, their time
-## together, their ambition and empathy, whether each has the Mentor talent,
-## kinship, and the tuning in use.
-static func _fingerprint(a: Adventurer, b: Adventurer, tuning: Tuning, together: int) -> Array:
+## who now: each one's liking, trust and respect for the other, their time
+## together, both profiles in the order asked (ties go to the first), and the
+## tuning in use.
+static func _fingerprint(a: Adventurer, b: Adventurer, a_profile: Array, b_profile: Array, tuning: Tuning,
+		together: int) -> Array:
 	var ab: Dictionary = a.relations.get(b.id, {})
 	var ba: Dictionary = b.relations.get(a.id, {})
-	return [a.id, b.id,
-		ab.get("liking"), ab.get("trust"), ab.get("respect"), ba.get("liking"), ba.get("trust"), ba.get("respect"),
-		a.rank_on_file, b.rank_on_file, together,
-		a.temperament("ambition", tuning), b.temperament("ambition", tuning),
-		a.temperament("empathy", tuning), b.temperament("empathy", tuning),
-		_has_mentor_talent(a), _has_mentor_talent(b), is_kin(a, b), is_like_kin(a, b),
-		tuning.get_instance_id()]
+	return [ab.get("liking"), ab.get("trust"), ab.get("respect"), ba.get("liking"), ba.get("trust"), ba.get("respect"),
+		together, a_profile, b_profile, tuning.get_instance_id()]
+
+
+## Everything kind_for and _who_for read about one person besides their
+## feelings: their id, rank on file, ambition and empathy, whether they have
+## the Mentor talent, and their kin and like kin (copies, so a later change to
+## the sheet shows). The same array as last time when nothing has changed.
+func profile_of(who: Adventurer, tuning: Tuning) -> Array:
+	var now := [who.id, who.rank_on_file, who.temperament("ambition", tuning), who.temperament("empathy", tuning),
+		_has_mentor_talent(who), _sheet_list(who, "kin").duplicate(), _sheet_list(who, "like_kin").duplicate()]
+	var last: Variant = _profiles.get(who.id)
+	if last is Array and last == now:
+		return last
+	_profiles[who.id] = now
+	return now
 
 
 ## As talent_ids().has("mentor"), without building the list.
