@@ -401,7 +401,7 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 				order.set_ready(false, "The desk budget cannot cover it.")
 			var authority: int = (view["ranks"] as Array).find(view["exam_authority"])
 			if (view["ranks"] as Array).find(letter) > authority:
-				hint.text = "Above your authority: Hugh Tallis will run the %s exam and sign it." % letter
+				hint.text = "Above your authority: %s will run the %s exam and sign it." % [StaffNames.short("examiner"), letter]
 			else:
 				hint.text = "You run the %s exam and sign it." % letter
 			if adventurer["busy"]:

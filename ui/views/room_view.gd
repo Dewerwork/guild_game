@@ -27,8 +27,6 @@ const PEOPLE_PLACES: Array[Vector2] = [Vector2(700, 600), Vector2(800, 610), Vec
 	Vector2(1000, 615), Vector2(500, 600), Vector2(760, 560), Vector2(860, 565), Vector2(560, 560), Vector2(960, 568),
 	Vector2(460, 566), Vector2(1100, 580)]
 ## How each member of staff is drawn, with the hall's figures.
-const STAFF_FIGURES := {"margery_thole": "Cleric", "jory_brask": "Fighter", "hugh_tallis": "Elder",
-	"hester_lune": "Wizard", "thava_sorn": "Paladin"}
 
 var room_id: String = ""
 ## The room's name in the simulation's rooms view ("yard" for the Training
@@ -127,7 +125,7 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	if not staff.is_empty():
 		var keeper := Person.new()
 		keeper.name = "Staff_%s" % str(staff["id"])
-		keeper.setup(str(staff["id"]), str(staff.get("figure", STAFF_FIGURES.get(str(staff["id"]), "Elder"))),
+		keeper.setup(str(staff["id"]), str(staff.get("figure", StaffNames.figure_of(str(staff["id"])))),
 			Figures.look_for(str(staff["id"])), str(staff.get("name", "")).get_slice(" ", 0))
 		keeper.tooltip_text = str(staff.get("name", ""))
 		keeper.place_at(staff_place(), Person.NEAR)

@@ -310,7 +310,7 @@ func _person_row(id: String, row: Dictionary) -> Control:
 	if greyed:
 		note.text = why_not(row)
 	elif _held(row):
-		note.text = "Sister Thole: not cleared to go out. She will sign them fit on day %d." % int(row.get("clear_day", 0))
+		note.text = "%s: not cleared to go out. She will sign them fit on day %d." % [StaffNames.short("infirmary_keeper"), int(row.get("clear_day", 0))]
 	elif bool(row.get("signed_fit", false)):
 		note.text = "Signed fit by you, against advice."
 		note.add_theme_color_override("font_color", UiKit.INK_FAINT)

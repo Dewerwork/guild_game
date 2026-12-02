@@ -98,7 +98,7 @@ func anchor_for(full_name: String) -> Vector2:
 ## "Sister Thole will sign them fit on day 9", or why she will not need to.
 static func clearance_text(adventurer: Dictionary) -> String:
 	if adventurer.get("signed_fit", false):
-		return "Signed fit over Sister Thole's advice"
+		return "Signed fit over %s's advice" % StaffNames.short("infirmary_keeper")
 	if adventurer.get("held", false):
-		return "Sister Thole will sign them fit on day %d" % adventurer["clear_day"]
+		return "%s will sign them fit on day %d" % [StaffNames.short("infirmary_keeper"), adventurer["clear_day"]]
 	return "Fit for duty"

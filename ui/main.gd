@@ -556,6 +556,7 @@ func _build() -> void:
 ## Redraws the view on screen and any book open on the desk from the
 ## simulation's public view.
 func refresh() -> void:
+	StaffNames.use(sim.staff_view())
 	var view := sim.view()
 	desk_view.tray_papers = _notices.size() + _kept_papers.size()
 	_keep_slips_in_step(view)
@@ -2453,7 +2454,8 @@ func _on_order_drill(adventurer_id: String, arg: String) -> void:
 		send_chit.close()
 		_report(result)
 		if drill_id == "party_exam":
-			desk_view.show_message("Jory Brask and Hugh Tallis will judge them over two days. Their report comes to the desk after.")
+			desk_view.show_message("%s and %s will judge them over two days. Their report comes to the desk after." % [
+				StaffNames.short("yard_master"), StaffNames.short("examiner")])
 		else:
 			_open_exam(int(result["run"]["id"]), {}))
 
@@ -2536,7 +2538,7 @@ func _on_buy_furnishing(trader_id: String, furnishing_id: String) -> void:
 func lay_in_circle() -> void:
 	var item := hands.next_item()
 	if item.is_empty() or str(item.get("kind", "")) != "thing":
-		magic_room_view.say_note("Carry something here to lay it in the circle for Hester to appraise.")
+		magic_room_view.say_note("Carry something here to lay it in the circle for %s to appraise." % StaffNames.called("warden"))
 		return
 	var uid := int(item["uid"])
 	_put_thing_down(uid, "magic_room")
@@ -2580,9 +2582,9 @@ func _on_appraise(uid: int) -> void:
 		appraisal_order.close()
 		_report(result)
 		var hester: Dictionary = (sim.view()["rooms"]["magic"] as Dictionary).get("staff", {})
-		var who := str(hester.get("name", "Magister Hester Lune"))
+		var who := str(hester.get("name", StaffNames.full("warden")))
 		bubbles.visible = true
-		bubbles.say({"speaker": "hester_lune", "name": who, "text": UiKit.speech(str(result["words"])), "index": 0},
+		bubbles.say({"speaker": StaffNames.id_in("warden"), "name": who, "text": UiKit.speech(str(result["words"])), "index": 0},
 			magic_room_view.anchor_for(who)))
 
 
@@ -2625,7 +2627,7 @@ func argue_with_examiner() -> void:
 				var room: RoomView = rooms.get(view_manager.current())
 				var name_said := str(sim.view()["examiner"]["name"])
 				bubbles.visible = true
-				bubbles.say({"speaker": "thava_sorn", "name": name_said, "text": UiKit.speech(str(result["line"])), "index": 0},
+				bubbles.say({"speaker": StaffNames.id_in("visiting_examiner"), "name": name_said, "text": UiKit.speech(str(result["line"])), "index": 0},
 					room.anchor_for(name_said) if room != null else Vector2(640, 300))
 			return
 

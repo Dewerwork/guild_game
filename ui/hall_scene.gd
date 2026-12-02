@@ -441,7 +441,7 @@ func _tooltip(adventurer: Dictionary, reason: String = "") -> String:
 	if adventurer.get("in_bed", false):
 		lines.append("In a bed in the infirmary")
 	elif adventurer.get("held", false):
-		lines.append("Not yet cleared by Sister Thole")
+		lines.append("Not yet cleared by %s" % StaffNames.short("infirmary_keeper"))
 	if adventurer["waiting_debrief"]:
 		lines.append("Waiting for a debrief")
 	if adventurer.get("retired", false):

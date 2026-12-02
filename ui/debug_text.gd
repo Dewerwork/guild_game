@@ -142,7 +142,7 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 		if adventurer.get("in_bed", false):
 			health += ", in bed"
 		if adventurer.get("held", false):
-			health += ", held by Thole until day %d" % adventurer["clear_day"]
+			health += ", held in the Infirmary until day %d" % adventurer["clear_day"]
 		if adventurer.get("signed_fit", false):
 			health += ", signed fit by you"
 		for cond: Dictionary in adventurer.get("conditions", []):
@@ -231,7 +231,7 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 	var wards: Dictionary = debug.get("wards", {})
 	if bool(wards.get("enabled", false)):
 		lines.append("")
-		lines.append("WARDS: %s, Hester's purse %d, desk share %d, accidents %.1f%%" % [wards["state"],
+		lines.append("WARDS: %s, the Warden's purse %d, desk share %d, accidents %.1f%%" % [wards["state"],
 			int(wards["hester_purse"]), int(wards["share"]), float(wards["accident_percent"])])
 
 	lines.append("")
