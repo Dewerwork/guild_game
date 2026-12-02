@@ -26,6 +26,10 @@ const POSTS := {
 	"warden": "Keeps the Magic Room and teaches in it. Does readings and appraisals, and keeps the wards.",
 	"visiting_examiner": "Comes from the regional Chapter: runs and signs exams away from the guild, keeps the Testing Room on her visits, and fights the bout in the A and S exams.",
 }
+## The words for each post, for text that names a post nobody holds.
+const TITLES := {"infirmary_keeper": "the Infirmarian", "yard_master": "the Yardmaster",
+	"d_bout_opponent": "the D bout's opponent", "examiner": "the Examiner", "warden": "the Warden",
+	"visiting_examiner": "the visiting examiner"}
 ## The posts the game needs held, each by exactly one record.
 const REQUIRED: Array[String] = ["infirmary_keeper", "yard_master", "d_bout_opponent", "examiner", "warden",
 	"visiting_examiner"]

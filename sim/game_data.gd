@@ -888,12 +888,12 @@ func _validate_drills() -> Array[String]:
 			for read: Variant in (beat as Dictionary).get("reads", []):
 				if not words.keys().any(func(key: Variant) -> bool: return str(key) == str(read) or str(key).begins_with("%s_" % read)):
 					problems.append("Drill %s reads %s, which has no words." % [drill_id, read])
-		var jory: Variant = def.get("jory_twist", {})
-		if jory is Dictionary and not (jory as Dictionary).is_empty():
-			if not drill_twists.has(str(jory.get("twist", ""))):
-				problems.append("Drill %s's Jory twist is unknown: %s." % [drill_id, jory.get("twist", "")])
-			if int(jory.get("beat", 0)) >= (def.get("beats", []) as Array).size():
-				problems.append("Drill %s's Jory twist comes after its last beat." % drill_id)
+		var twist: Variant = def.get("staff_twist", {})
+		if twist is Dictionary and not (twist as Dictionary).is_empty():
+			if not drill_twists.has(str(twist.get("twist", ""))):
+				problems.append("Drill %s's staff twist is unknown: %s." % [drill_id, twist.get("twist", "")])
+			if int(twist.get("beat", 0)) >= (def.get("beats", []) as Array).size():
+				problems.append("Drill %s's staff twist comes after its last beat." % drill_id)
 		for cond_id: Variant in def.get("harm", []):
 			if condition_def(str(cond_id)).is_empty():
 				problems.append("Drill %s can leave an unknown condition: %s." % [drill_id, cond_id])

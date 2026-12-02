@@ -2,6 +2,8 @@
   "id": "hester_lune",
   "name": "Magister Hester Lune",
   "short_name": "Hester Lune",
+  "called": "Hester",
+  "figure": "Wizard",
   "signs_as": "H. Lune",
   "people": "Gnome",
   "age": 168,

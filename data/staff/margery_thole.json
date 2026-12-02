@@ -2,6 +2,8 @@
   "id": "margery_thole",
   "name": "Sister Margery Thole",
   "short_name": "Sister Thole",
+  "called": "Sister Thole",
+  "figure": "Cleric",
   "people": "Human",
   "age": 58,
   "post": "Infirmarian",
@@ -64,7 +66,8 @@
     ],
     "signature": [
       "M. Thole, Infirmary. The bed's theirs till I say."
-    ]
+    ],
+    "walkout": ["Walked out of my bed this morning. Against advice. Noted."]
   },
   "moves": {
     "let_date_stand": {
