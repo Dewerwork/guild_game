@@ -159,8 +159,6 @@ var font_found: Dictionary = {}
 # --- Hidden: spirits and money ----------------------------------------------------
 ## True if their answer to "How are you keeping?" never shows low spirits.
 var masks_morale: bool = false
-## Everything in their character sheet, as loaded. Later systems read from here.
-var sheet: Dictionary = {}
 
 # --- Memory -----------------------------------------------------------------------
 
@@ -421,10 +419,6 @@ func fatigue_band(tuning: Tuning) -> int:
 	return band
 
 
-func record() -> Dictionary:
-	return sheet
-
-
 ## Every talent they have: those on their sheet, and any gained since.
 func talent_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -562,7 +556,7 @@ const FIELD_KINDS := {
 	"sat_with_day": "then", "room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
 	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "masks_morale": "now",
-	"sheet": "content", "heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
+	"heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
@@ -587,7 +581,6 @@ const SAVE_SKIP := {
 	"greetings": SaveState.FROM_DATA,
 	"goodbyes": SaveState.FROM_DATA,
 	"hints": SaveState.FROM_DATA,
-	"sheet": SaveState.FROM_DATA,
 	"potential": SaveState.FROM_DATA,
 	"growth_speed": SaveState.FROM_DATA,
 	"condition": SaveState.COMPUTED,

@@ -19,8 +19,12 @@ var short_name: String = ""
 var room: String = ""
 ## Ids of their bias rules their story has switched off.
 var bias_off: Array[String] = []
-## Their record, as loaded.
-var def: Dictionary = {}
+## Their record, as loaded: Person's sheet, by the name staff code uses.
+var def: Dictionary:
+	get:
+		return sheet
+	set(value):
+		sheet = value
 ## Counters their story reads, such as "mind_eased_in_bed".
 var counts: Dictionary = {}
 ## The day each beat of their story happened, by id (see fired_beats).
@@ -92,9 +96,6 @@ func line(key: String, fill: Dictionary = {}) -> String:
 func move(event: String) -> void:
 	shift((def.get("moves", {}) as Dictionary).get(event, {}))
 
-
-func record() -> Dictionary:
-	return def
 
 
 func count(key: String) -> int:

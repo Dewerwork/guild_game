@@ -67,7 +67,7 @@ static func is_known(event: String) -> bool:
 
 ## The entry that says how this adventurer takes the event, or {} if nothing changes.
 static func entry_for(person: Person, event: String, defaults: Dictionary) -> Dictionary:
-	var own: Variant = person.record().get("reactions", {})
+	var own: Variant = person.sheet.get("reactions", {})
 	if own is Dictionary and (own as Dictionary).get(event) is Dictionary:
 		return own[event]
 	if defaults.get(event) is Dictionary:
@@ -101,7 +101,7 @@ static func fire(person: Person, event: String, defaults: Dictionary, options: D
 	var entry := entry_for(person, event, defaults)
 	if entry.is_empty():
 		return NOTHING.duplicate()
-	var own: Variant = person.record().get("reactions", {})
+	var own: Variant = person.sheet.get("reactions", {})
 	var from_defaults := not (own is Dictionary and (own as Dictionary).has(event))
 	if entry.get("once", false):
 		if person.fired_once.has(event):

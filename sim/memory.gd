@@ -252,7 +252,7 @@ static func _pick(entry: Dictionary, facts: Dictionary) -> Dictionary:
 ## Their sheet's own feeling about this, or {}. It mirrors the base: an
 ## entry with a valence, or entries for each value of the fact the base splits by.
 static func _sheet_entry(person: Person, type: String, part: String, facts: Dictionary, rules: Dictionary) -> Dictionary:
-	var block: Variant = person.record().get("appraisal", {})
+	var block: Variant = person.sheet.get("appraisal", {})
 	if not block is Dictionary or not (block as Dictionary).get(type) is Dictionary:
 		return {}
 	var entry: Variant = (block[type] as Dictionary).get(part)

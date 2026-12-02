@@ -30,6 +30,10 @@ var liking: int = 50
 ## Ids of the story beats that have happened to them.
 var fired_beats: Array[String] = []
 
+## The content record they were made from, as loaded: an adventurer's
+## sheet, a member of staff's record. Read it; never change it. A plain
+## variable, not a method: it is read in the game's hottest loops.
+var sheet: Dictionary = {}
 ## Flags their story and the rules have set, such as "solo_only".
 var flags: Array[String] = []
 ## Temperament scores a milestone has changed: trait -> 0 to 100.
@@ -79,12 +83,6 @@ var liking_start: Dictionary = {}
 
 ## The four spirits, in the order they are written everywhere.
 const SPIRITS: Array[String] = ["loyalty", "morale", "trust", "liking"]
-
-
-## The content record they were made from: an adventurer's sheet, a member
-## of staff's record. Read it; never change it.
-func record() -> Dictionary:
-	return {}
 
 
 ## Moves their spirits by {"loyalty", "morale", "trust", "liking"}, each kept
@@ -143,7 +141,7 @@ func clear_flag(flag: String) -> void:
 func temperament(trait_name: String, tuning: Tuning) -> int:
 	if temperament_overrides.has(trait_name):
 		return int(temperament_overrides[trait_name])
-	var scores: Variant = record().get("temperament", {})
+	var scores: Variant = sheet.get("temperament", {})
 	if scores is Dictionary and (scores as Dictionary).has(trait_name):
 		return int(scores[trait_name])
 	return tuning.get_int("temperament.default")
@@ -152,7 +150,7 @@ func temperament(trait_name: String, tuning: Tuning) -> int:
 ## What kind of thing each variable here is (FieldKinds).
 const PERSON_FIELD_KINDS := {
 	"id": "meta", "name": "content", "people": "content", "age": "content", "loyalty": "now", "morale": "now",
-	"trust": "now", "liking": "now", "fired_beats": "then", "flags": "now",
+	"trust": "now", "liking": "now", "fired_beats": "then", "sheet": "content", "flags": "now",
 	"temperament_overrides": "now",
 	"facts": "content", "alive": "now", "conditions": "now", "next_condition_uid": "meta", "morale_base": "content",
 	"earned": "derived", "coin": "now", "funds": "now", "dreads": "now", "seeks": "content", "avoids": "content",
@@ -171,6 +169,7 @@ const PERSON_SAVE_SKIP := {
 	"name": SaveState.FROM_DATA,
 	"people": SaveState.FROM_DATA,
 	"age": SaveState.FROM_DATA,
+	"sheet": SaveState.FROM_DATA,
 	"facts": SaveState.FROM_DATA,
 	"morale_base": SaveState.FROM_DATA,
 	"seeks": SaveState.FROM_DATA,

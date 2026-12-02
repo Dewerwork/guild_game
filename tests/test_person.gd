@@ -44,13 +44,13 @@ func test_spirits_move_within_0_to_100_and_say_how_far_they_went() -> void:
 func test_anyone_answers_for_their_temperament_from_their_record() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
 	var member: Staff = sim.staff.values()[0]
-	var scores: Dictionary = member.record()["temperament"]
+	var scores: Dictionary = member.sheet["temperament"]
 	var trait_name := str(scores.keys()[0])
 	assert_eq(member.temperament(trait_name, sim.tuning), int(scores[trait_name]))
 	member.temperament_overrides[trait_name] = 7
 	assert_eq(member.temperament(trait_name, sim.tuning), 7, "what a milestone changed wins")
 	var adventurer := sim.adventurers[0]
-	assert_eq(adventurer.record(), adventurer.sheet)
+	assert_eq(adventurer.sheet, adventurer.sheet)
 	assert_eq(Person.new().temperament("courage", sim.tuning), sim.tuning.get_int("temperament.default"))
 
 

@@ -26,7 +26,7 @@ static func feeling(a: Person, b: Person, tuning: Tuning) -> float:
 ## Where a's feeling for b starts: the sheet's chemistry number, or, for a
 ## stranger, both people's sociability and b's Charisma.
 static func starting_feeling(a: Person, b: Person, tuning: Tuning) -> float:
-	var chemistry: Variant = a.record().get("chemistry", {})
+	var chemistry: Variant = a.sheet.get("chemistry", {})
 	if chemistry is Dictionary and (chemistry as Dictionary).has(b.id):
 		return float(chemistry[b.id])
 	var social := float(a.temperament("sociability", tuning) + b.temperament("sociability", tuning)) / 2.0

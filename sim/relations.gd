@@ -216,8 +216,8 @@ static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tun
 ## a's sheet says they can be drawn to b's gender: drawn_to lists it as the
 ## sheets write it ("women" for "woman", "men" for "man"), or word for word.
 static func _drawn_to(a: Person, b: Person) -> bool:
-	var wants: Variant = a.record().get("drawn_to", [])
-	var gender := str(b.record().get("gender", ""))
+	var wants: Variant = a.sheet.get("drawn_to", [])
+	var gender := str(b.sheet.get("gender", ""))
 	if not wants is Array or gender.is_empty():
 		return false
 	var plural: String = str({"man": "men", "woman": "women"}.get(gender, gender))
@@ -380,7 +380,7 @@ static func is_like_kin(a: Person, b: Person) -> bool:
 ## and life stage. A sheet's compatibility entry for the other wins.
 static func compatibility(a: Person, b: Person, tuning: Tuning) -> int:
 	for pair: Array in [[a, b], [b, a]]:
-		var own: Variant = (pair[0] as Person).record().get("compatibility", {})
+		var own: Variant = (pair[0] as Person).sheet.get("compatibility", {})
 		if own is Dictionary and (own as Dictionary).has((pair[1] as Person).id):
 			return clampi(int(own[(pair[1] as Person).id]), 0, 100)
 	var score := 50.0
@@ -535,12 +535,12 @@ static func _toward(value: int, home: int, step: int) -> int:
 
 
 static func _sheet_number(person: Person, field: String, other_id: String) -> int:
-	var entries: Variant = person.record().get(field, {})
+	var entries: Variant = person.sheet.get(field, {})
 	if entries is Dictionary and (entries as Dictionary).has(other_id):
 		return int(entries[other_id])
 	return 0
 
 
 static func _sheet_list(person: Person, field: String) -> Array:
-	var entries: Variant = person.record().get(field, [])
+	var entries: Variant = person.sheet.get(field, [])
 	return entries if entries is Array else []
