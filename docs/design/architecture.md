@@ -292,14 +292,17 @@ The everyday golden master and the full year at scale are identical before and a
 - **Today's memories** (Dictionaries, never deleted) could reach 15–50 MB in a year on their own.
 - **Beliefs and memories therefore sit behind one store class.** It starts as ordinary arrays and moves to packed columns only if phase 0's benchmark calls for it, with nothing outside the class changing.
 
-### Budgets (agreed; measured against in section 6.4)
+### Budgets (agreed; measured once at the end of each phase)
 
-| What | Budget |
-|---|---|
-| A night | Under 150 ms, behind the existing nightfall transition or on a worker thread |
-| `view()` | Under 5 ms, cached and rebuilt only when something changed (one revision counter) |
-| Save | Under 0.5 s |
-| Memory after a year | Under 150 MB |
+At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is crossed.
+
+| What | Budget | At the end of phase 5 |
+|---|---|---|
+| A night, on average | Under 100 ms | 36.8 ms |
+| A night, at worst | Under 250 ms | 132.7 ms |
+| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most |
+| Save | Under 0.5 s | 0.17 s |
+| Memory after a year | Under 150 MB | 136 MB |
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 
@@ -316,7 +319,7 @@ Each phase ships on its own and is guarded by the tests above.
 | 2 | **Generic serializer, load, save versioning and the round-trip test.** Done: one serializer for all state (`sim/save_state.gd`), `Simulation.from_save`, the save file with its header, fingerprint and version steps (`sim/save_file.gd`), autosave each morning and on quit, and a card to continue at the start. The round trip is tested some thirty times across a campaign, in the middle of days too, and across a year at scale. The **World container** was left out on purpose: state stays where it lives until areas move out of `Simulation` (phase 6). Tombstones for removed content were not needed: a save that uses something gone is refused with its name. | Save/load, a version-1 item | Medium |
 | 3 | **Field kinds, one history, event types as data.** Done. Every variable of every state class says what it is (`FIELD_KINDS`, `sim/field_kinds.gd`): the world now, what happened, a clerk's record, content, temporary, derived, a holder, or bookkeeping; records that mix two kinds are listed in `MIXED`. Four stored copies of history became look-ups over the Journal and the runs (`sim/journal_lookups.gd`), with indexes by person and by type in the Journal; the save format went to version 2 with the first real upgrade step. Each event type is one record in `data/events/`. **Left for phase 5:** backstory as events, and splitting the mixed records. **Kept separate on purpose:** the reactions and the staff events stay their own lists, so nothing new is remembered or filed. **Kept stored:** the tallies, each checked against the Journal by a test, and the list of deaths the clerk saw, which depends on who was on the roster that day and cannot be read back from the Journal. | One vocabulary; histories as look-ups | Medium to large |
 | 4 | **The `Person` base class.** Done for adventurers and staff (`sim/person.gd`): identity, spirits, temperament, flags, tastes, bonds, memories, conditions and coin live on `Person`, and `Memory`, `Reactions`, `Chemistry` and the parts of `Relations` that need no rank take any `Person`. Spirits move through one `Person.shift`; flags are one list (save format version 3). `People.find` finds anyone by id. **Staff carry memories, relations, conditions and coin empty:** nothing gives them any yet. **Left for the Town:** `Townsperson` and `Client`, which become people when something first uses them. Adventurers and staff are still two lists on `Simulation`. | One model for everyone | Medium |
-| 5 | **Beliefs about events, channels, clerk records, and views built from knowledge.** | The base for rumour, lies, the map and standing | Large |
+| 5 | **The base for knowledge.** Done, as a lean base. Event types mark which facts are soft and which are hidden from the clerk; everything else is hard. What the clerk knows has one home (`sim/clerk_knowledge.gd`): nothing else reads its entries, and the clerk's side came out of conditions, exams, readings and memories. `sim/beliefs.gd` keeps what people believe of events they were not at, with the truth beside anything told differently, and refuses a change to a hard fact; it records today's hall news and shaded debriefs. Backstory is events before day 1. **Not built, by decision:** gossip, lie detection, standing, and views built from knowledge; these are designed together next. **Left mixed:** quests and parties still hold the clerk's side beside the truth. **Open:** whether the clerk's knowledge entries merge into the belief store, best decided with gossip. | The base for rumour, lies, the map and standing | Large |
 | 6 | **Areas out of `Simulation`**, one at a time, each just before its data is restructured, starting with Rooms. | Small files; 1 to 3 places per new kind of thing | Large, in steps |
 | 7+ | **New systems built in this shape:** Region and navigation, Town, Career and standing, gossip (C3), lies (C4), field notes, seasons. | The version-1 scope | |
 

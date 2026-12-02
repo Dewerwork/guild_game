@@ -159,15 +159,16 @@ static func memory_pull(person: Person, day: int, tuning: Tuning) -> float:
 	return total
 
 
-## How far their backstory pulls where morale settles: formative facts and
-## losses with a feeling, at memory.backstory_strength, never fading.
+## How far their backstory pulls where morale settles: backstory events of
+## formative things and losses, with a feeling, at memory.backstory_strength, never fading.
 static func backstory_pull(person: Person, tuning: Tuning) -> float:
 	var percent := tuning.get_float("memory.morale_pull_percent")
 	var strength := tuning.get_float("memory.backstory_strength")
 	var total := 0.0
-	for fact: Dictionary in person.facts:
-		if BACKSTORY_KINDS.has(str(fact.get("kind", ""))) and fact.has("feeling"):
-			total += float(fact["feeling"]) * strength * percent / 10000.0
+	for event: Dictionary in person.backstory:
+		var facts: Dictionary = event["facts"]
+		if BACKSTORY_KINDS.has(str(facts["kind"])) and facts.has("feeling"):
+			total += float(facts["feeling"]) * strength * percent / 10000.0
 	return total
 
 

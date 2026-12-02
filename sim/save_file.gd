@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 5
+const VERSION := 6
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -174,6 +174,22 @@ static func _from_4(saved: Dictionary) -> Dictionary:
 	knowledge["conditions_on_file"] = on_file
 	knowledge["conditions_unnamed"] = unnamed
 	game["knowledge"] = knowledge
+	return saved
+
+
+## Version 5 had no beliefs. Hall news is rebuilt from the Journal: everyone
+## an event lists as in the hall knows of it by hearsay, from that day. What
+## a party shaded at a debrief before the save is not rebuilt: who said it
+## was not kept. The truth and what was said are still on the party.
+static func _from_5(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	var rows: Array = []
+	for event: Dictionary in (game.get("events", {}) as Dictionary).get("events", []):
+		for id: Variant in event["people"]:
+			if str(event["people"][id]) == "in_hall":
+				rows.append({"knower": str(id), "event": int(event["id"]), "how": "hearsay", "from": "",
+					"day": int(event["day"]), "changes": {}, "truth": {}})
+	game["beliefs"] = {"rows": rows, "unreal": []}
 	return saved
 
 

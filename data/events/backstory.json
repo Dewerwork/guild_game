@@ -1,0 +1,9 @@
+{
+  "id": "backstory",
+  "about": "Something from before they came to the guild: a fact on their sheet, as an event before day 1. The game builds these from the sheets; nothing writes one in play. kind and privacy (open, guarded or secret) are hard facts.",
+  "parts": ["lived"],
+  "cannot_open": ["lived"],
+  "appraisal": {
+    "lived": {"by": "kind", "default": {"valence": 0, "strength": 0}}
+  }
+}

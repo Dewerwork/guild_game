@@ -21,6 +21,16 @@ static func yard_lines(sim: Simulation, adventurer_id: String = "") -> Array[Dic
 	return out
 
 
+## The event of a quest's party coming home, the latest if it went out more
+## than once, or {}.
+static func return_of(sim: Simulation, quest_id: String) -> Dictionary:
+	var returns := sim.events.of_type("quest_returned")
+	for i: int in range(returns.size() - 1, -1, -1):
+		if str(returns[i]["quest"]) == quest_id:
+			return returns[i]
+	return {}
+
+
 ## The days someone was booked for an attribute test, from the runs.
 static func test_days_of(sim: Simulation, adventurer_id: String) -> Array[int]:
 	var out: Array[int] = []

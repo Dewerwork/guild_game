@@ -135,6 +135,7 @@ static func _counts(sim: Simulation) -> Dictionary:
 		"events": sim.events.events.size(),
 		"memories": memories,
 		"clerk_knows": sim.knowledge.entries.size(),
+		"beliefs": sim.beliefs.rows.size(),
 		"pairs": sim.relations.pairs.size(),
 		"runs": sim.runs.size(),
 		"parties": sim.parties.size(),

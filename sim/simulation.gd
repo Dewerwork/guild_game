@@ -52,7 +52,7 @@ const FIELD_KINDS := {
 	"desk_slips": "now", "parties": "holds", "weeks": "holds", "day_log": "temporary", "notices": "temporary",
 	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
 	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
-	"knowledge": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
+	"knowledge": "holds", "beliefs": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
 	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk",
 	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
@@ -104,6 +104,7 @@ const SAVE_OBJECTS := {
 	"money": "Money",
 	"events": "EventLog",
 	"knowledge": "ClerkKnowledge",
+	"beliefs": "Beliefs",
 	"relations": "Relations",
 	"adventurers": "[Adventurer]",
 	"quests": "{Quest}",
@@ -217,6 +218,7 @@ var spar_weeks: Dictionary = {}
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
+var beliefs := Beliefs.new()
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -346,7 +348,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 		return
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
-		knowledge.file_open_conditions(adventurers.back())
+		People.settle(self, adventurers.back())
 	for adventurer: Adventurer in adventurers:
 		if adventurer.on_roster:
 			_ensure_relations(adventurer)
@@ -381,6 +383,7 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 		"Trader": sim._load_trader, "Conversation": sim._load_conversation,
 		"Calendar": func(_record: Dictionary, _key: Variant) -> Object: return Calendar.new(game_data.tuning),
 	})
+	People.rebuild_backstory(sim)
 	return sim
 
 
@@ -5217,6 +5220,7 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
 	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id)
 	var event := events.find(event_id)
+	beliefs.note_hall_news(event, calendar.day)
 	if clerk_knows:
 		if not EventLog.file_of(type).has("wording"):
 			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
@@ -5464,11 +5468,11 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 	for quest_id: String in board + desk_slips + intake:
 		others.append(quests[quest_id])
 	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
-		"budget": money.desk_budget,
-		"quests_together": quests_together,
+		"budget": money.desk_budget, "quests_together": quests_together,
 		"others": others,
 		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
 		"file": knowledge,
+		"beliefs": beliefs, "back_event": JournalLookups.return_of(self, party.quest_id), "day": calendar.day,
 	})
 
 
@@ -10851,7 +10855,7 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	if str(def.get("id", "")) != adventurer_id:
 		return
 	var adventurer := Adventurer.from_def(GameData._complete_sheet(def, data.classes), data)
-	knowledge.file_open_conditions(adventurer)
+	People.settle(self, adventurer)
 	adventurer.sheet_from = member.id
 	adventurer.arrives_day = calendar.day
 	adventurer.signed_day = calendar.day

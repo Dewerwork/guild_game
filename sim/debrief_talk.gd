@@ -64,6 +64,11 @@ var others: Array = []
 var bargain_seed: String = ""
 ## The clerk's knowledge, for what is on file about the party.
 var file: ClerkKnowledge = null
+## Where what the clerk is told is kept when it is not how things were, the
+## event of the party's return that it is told about, and today.
+var beliefs: Beliefs = null
+var back_event: Dictionary = {}
+var day: int = 0
 
 var _answerer: Adventurer = null
 var _subject: Adventurer = null
@@ -86,6 +91,9 @@ func _init(game_data: GameData, who: Party, job: Quest, everyone: Array, talk: C
 	others = setting.get("others", [])
 	bargain_seed = str(setting.get("bargain_seed", ""))
 	file = setting.get("file", ClerkKnowledge.new())
+	beliefs = setting.get("beliefs", null)
+	back_event = setting.get("back_event", {})
+	day = int(setting.get("day", 0))
 
 
 func spec() -> Dictionary:
@@ -533,7 +541,17 @@ func eff_ask_about(arg: Variant) -> void:
 	if party.fates.get(_subject.id, "") == Outcome.FATE_DEAD:
 		return
 	var band := str(party.member_bands.get(_subject.id, "held"))
-	party.said_bands[_subject.id] = shade(band, _answerer, _subject, data.tuning)
+	var said := shade(band, _answerer, _subject, data.tuning)
+	party.said_bands[_subject.id] = said
+	if said != band:
+		_told_otherwise(_answerer, {"member_bands": {_subject.id: said}}, {"member_bands": {_subject.id: band}})
+
+
+## The clerk was told something of the party's return that is not how it
+## was: kept as the clerk's belief, with the truth beside it (HON-4).
+func _told_otherwise(teller: Adventurer, changes: Dictionary, truth: Dictionary) -> void:
+	if beliefs != null and not back_event.is_empty():
+		beliefs.add_once(EventLog.CLERK, back_event, "told", teller.id if teller != null else "", day, changes, truth)
 
 
 ## How someone says another did. An honest teller says it as it was. Anyone
@@ -566,8 +584,13 @@ func eff_tell(arg: Variant) -> void:
 				quest.told.append(what)
 			if is_honest(_answerer_or_lead(), data.tuning):
 				quest.hazards_reported = true
+			elif not quest.hidden_hazards.is_empty():
+				_told_otherwise(_answerer_or_lead(), {"hazards": []}, {"hazards": quest.hidden_hazards.duplicate()})
 		"loot":
 			party.loot_told = true
+			if party.loot_said != party.loot_wear:
+				_told_otherwise(_member(party.seller_id), {"loot_wear": party.loot_said.duplicate()},
+					{"loot_wear": party.loot_wear.duplicate()})
 
 
 ## Asked what it is like out there, they may pass on talk from the road about

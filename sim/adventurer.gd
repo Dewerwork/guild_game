@@ -255,6 +255,7 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	for fact: Variant in def.get("facts", []):
 		if fact is Dictionary:
 			adventurer.facts.append(fact)
+	adventurer.make_backstory()
 	adventurer.arrives_day = int(def.get("arrives_day", 0))
 	adventurer.loyalty = int(def.get("loyalty", data.tuning.get_int("loyalty.default_start")))
 	adventurer.morale = int(def.get("morale", data.tuning.get_int("morale.default_start")))

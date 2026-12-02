@@ -21,6 +21,20 @@ static func name_of(sim: Simulation, id: String) -> String:
 	return person.name if person != null else id
 
 
+## Someone joins the game: what they arrive with and do not hide goes on
+## the clerk's file, and their backstory into the Journal.
+static func settle(sim: Simulation, adventurer: Adventurer) -> void:
+	sim.knowledge.file_open_conditions(adventurer)
+	sim.events.add_backstory(adventurer)
+
+
+## After a load: everyone's backstory is built again from the content.
+static func rebuild_backstory(sim: Simulation) -> void:
+	sim.events.before.clear()
+	for adventurer: Adventurer in sim.adventurers:
+		sim.events.add_backstory(adventurer)
+
+
 ## Everyone, adventurers first and then staff, each in their list's order.
 static func everyone(sim: Simulation) -> Array[Person]:
 	var out: Array[Person] = []

@@ -46,6 +46,9 @@ var temperament_overrides: Dictionary = {}
 ## "feeling", "people", "places", "brief", "tell"}. Read from the sheet; never
 ## written to. See GameData.FACT_KINDS.
 var facts: Array[Dictionary] = []
+## The same backstory as events before day 1, one for each fact
+## (make_backstory). The Journal gives each its id. Not saved.
+var backstory: Array[Dictionary] = []
 ## The truth: false once they have died, whether or not anyone knows.
 var alive: bool = true
 ## Every condition they carry, as made by Conditions.make(), oldest first.
@@ -128,6 +131,21 @@ func known_conditions(file: ClerkKnowledge) -> Array[Dictionary]:
 	return out
 
 
+## Makes their backstory into events before day 1, one for each fact:
+##   {"id": 0 until the Journal takes it, "day": 0, "type": "backstory",
+##    "size": 1, "people": {their id: "lived"}, "quest": "", "witnesses": [],
+##    "facts": {"fact": the fact's id, "kind", "privacy", and "feeling" if
+##              the sheet gives one}}
+func make_backstory() -> void:
+	backstory.clear()
+	for fact: Dictionary in facts:
+		var about := {"fact": str(fact.get("id", "")), "kind": str(fact.get("kind", "")), "privacy": str(fact.get("privacy", ""))}
+		if fact.has("feeling"):
+			about["feeling"] = fact["feeling"]
+		backstory.append({"id": 0, "day": 0, "type": "backstory", "size": 1, "people": {id: "lived"}, "quest": "",
+			"facts": about, "witnesses": []})
+
+
 ## Sets a flag, once.
 func set_flag(flag: String) -> void:
 	if not flags.has(flag):
@@ -158,6 +176,7 @@ const PERSON_FIELD_KINDS := {
 	"earned": "derived", "coin": "now", "funds": "now", "dreads": "now", "seeks": "content", "avoids": "content",
 	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
 	"now", "liking_start": "then",
+	"backstory": "content",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
@@ -175,4 +194,5 @@ const PERSON_SAVE_SKIP := {
 	"seeks": SaveState.FROM_DATA,
 	"avoids": SaveState.FROM_DATA,
 	"holds_on": SaveState.FROM_DATA,
+	"backstory": SaveState.FROM_DATA,
 }
