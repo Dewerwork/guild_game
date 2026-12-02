@@ -19,6 +19,10 @@ const ALIASES := {"training_yard": "yard", "magic_room": "magic", "testing_room"
 const NAMES := {"hall": "the hall", "yard": "the yard", "magic": "the Magic Room", "infirmary": "the Infirmary",
 	"testing": "the Testing Room", "cellar": "the Cellar"}
 const CASTERS: Array[String] = ["Sorcerer", "Warlock", "Wizard", "Cleric", "Druid", "Bard"]
+## The post whose holder keeps each room, whose regard counts when someone
+## is sent there or chooses where to spend the day (see StaffPosts).
+const KEEPER_POSTS := {"infirmary": "infirmary_keeper", "yard": "yard_master", "testing": "examiner",
+	"magic": "warden", "cellar": "examiner"}
 ## What people are seen doing in a room.
 const DOING := {
 	"yard": ["sparring", "lifting", "running the wall", "at the butts", "drilling"],
@@ -37,8 +41,8 @@ static func canonical(room: String) -> String:
 ## Where they choose to spend today: the hall, the yard or the Magic Room,
 ## weighed by temperament, class, tiredness, how they are, and their regard
 ## for the room's staff, on their own daily generator.
-static func choose(adventurer: Adventurer, sim_seed: int, day: int, tuning: Tuning) -> String:
-	var weights := day_weights(adventurer, tuning)
+static func choose(adventurer: Adventurer, sim_seed: int, day: int, tuning: Tuning, keepers: Dictionary = {}) -> String:
+	var weights := day_weights(adventurer, tuning, keepers)
 	var total := 0
 	for room: String in DAY_ROOMS:
 		total += int(weights[room])
@@ -52,8 +56,9 @@ static func choose(adventurer: Adventurer, sim_seed: int, day: int, tuning: Tuni
 	return "hall"
 
 
-## The weight of each room for the day's choice, each at least 1.
-static func day_weights(adventurer: Adventurer, tuning: Tuning) -> Dictionary:
+## The weight of each room for the day's choice, each at least 1. keepers is
+## room -> the id of whoever keeps it, whose regard counts.
+static func day_weights(adventurer: Adventurer, tuning: Tuning, keepers: Dictionary = {}) -> Dictionary:
 	var w := func(key: String) -> int: return tuning.get_int("rooms.weights.%s" % key)
 	var hall: int = w.call("hall") + roundi(float(adventurer.temperament("sociability", tuning) - 50) * w.call("sociable_hall") / 50.0)
 	var yard: int = w.call("yard")
@@ -63,8 +68,8 @@ static func day_weights(adventurer: Adventurer, tuning: Tuning) -> Dictionary:
 	if CASTERS.has(adventurer.adventurer_class):
 		magic += w.call("class_lean")
 	var keen := roundi(float(adventurer.temperament("discipline", tuning) - 50) * w.call("discipline_rooms") / 50.0)
-	yard += keen + roundi(float(adventurer.regard_for("jory_brask") - 50) * w.call("regard") / 50.0)
-	magic += keen + roundi(float(adventurer.regard_for("hester_lune") - 50) * w.call("regard") / 50.0)
+	yard += keen + roundi(float(adventurer.regard_for(str(keepers.get("yard", ""))) - 50) * w.call("regard") / 50.0)
+	magic += keen + roundi(float(adventurer.regard_for(str(keepers.get("magic", ""))) - 50) * w.call("regard") / 50.0)
 	if adventurer.fatigue_band(tuning) >= 2:
 		hall += w.call("tired_hall")
 		yard = yard / 2

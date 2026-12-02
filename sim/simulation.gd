@@ -4621,6 +4621,7 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 ## hall. Runs before hall life, which seats only those in the hall.
 func _choose_rooms() -> void:
 	var daily := bool(tuning.value("rooms.daily_places"))
+	var keepers := {"yard": _keeper_id("yard"), "magic": _keeper_id("magic")}
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
 			adventurer.room_today = ""
@@ -4631,7 +4632,7 @@ func _choose_rooms() -> void:
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
 		elif daily:
-			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning)
+			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers)
 		else:
 			adventurer.room_today = "hall"
 
@@ -4672,9 +4673,9 @@ func _run_room(run: TestRun) -> String:
 ## Lune; Thava Sorn in the Testing Room during her visit; Hugh in the Cellar
 ## while an exam is held there. {} for nobody.
 func _keeper_of(room: String) -> Dictionary:
-	var keeper := str(Requests.KEEPERS.get(room, ""))
+	var keeper := _keeper_id(room)
 	if room == "testing" and _examiner_here():
-		keeper = "thava_sorn"
+		keeper = _post_id("visiting_examiner")
 	if room == "cellar" and _open_runs_in("cellar").is_empty():
 		keeper = ""
 	var member := _staff(keeper)
@@ -4869,7 +4870,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 		return _refuse("%s is there already." % adventurer.name)
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, where)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -4890,7 +4891,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 ## the room's staff.
 func _refusal_reason(adventurer: Adventurer, room: String) -> String:
 	var against := {"trust": adventurer.trust - 50, "discipline": adventurer.temperament("discipline", tuning) - 50,
-		"regard": adventurer.regard_for(str(Requests.KEEPERS.get(room, ""))) - 50}
+		"regard": adventurer.regard_for(_keeper_id(room)) - 50}
 	var worst := "trust"
 	for key: String in ["discipline", "regard"]:
 		if int(against[key]) < int(against[worst]):
@@ -6471,7 +6472,7 @@ func _voice_line(adventurer: Adventurer, key: String) -> String:
 
 
 func _thole() -> Staff:
-	return staff.get("margery_thole")
+	return _post("infirmary_keeper", true)
 
 
 ## Sister Thole examines them. Stamped; the desk pays. look_for may name a
@@ -6495,7 +6496,7 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 		return _refuse("The desk budget cannot cover an assessment.")
 	if not _stamp("assess"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be assessed")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	money.spend(cost)
@@ -6541,7 +6542,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("treat"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be treated")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	if payer != "desk" and adventurer.coin < cost:
@@ -7101,6 +7102,23 @@ func find_run(run_id: int) -> TestRun:
 func _staff(staff_id: String) -> Staff:
 	var member: Staff = staff.get(staff_id)
 	return member if member != null and not member.gone else null
+
+
+## The member of staff holding a post (StaffPosts); include_gone keeps
+## someone who has left, as their record does.
+func _post(post: String, include_gone: bool = false) -> Staff:
+	return StaffPosts.holder(staff, post, include_gone)
+
+
+## The id of the record holding a post, whether or not they have left, or "".
+func _post_id(post: String) -> String:
+	return StaffPosts.id_of(staff, post)
+
+
+## The id of whoever keeps a room (Rooms.KEEPER_POSTS), whether or not they
+## have left, or "" for a room nobody keeps.
+func _keeper_id(room: String) -> String:
+	return _post_id(str(Rooms.KEEPER_POSTS.get(room, "")))
 
 
 ## Books an exam for someone today. Stamped; the desk pays (EXM-7). The clerk
@@ -8223,7 +8241,7 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 		return _refuse(BOOKED)
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning, _keeper_id(booking))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, booking)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -8998,7 +9016,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse("Spar with someone else in town.")
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, where)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -9013,7 +9031,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		_staff("hester_lune").move("warlock_training_ordered")
 	var out := {"room": where, "focus": focus, "partner": ""}
 	if partner != null:
-		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning)
+		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning, _keeper_id("yard"))
 		if partner_answer["follows"]:
 			sparring[Chemistry.pair_key(adventurer.id, partner.id)] = {"a": adventurer.id, "b": partner.id, "until_week": until}
 			if partner.is_offered():
@@ -9246,7 +9264,7 @@ func _enjoyed_focus(adventurer: Adventurer, picker: RandomNumberGenerator) -> St
 ## training_martial, anyone else at training_other.
 ## {"id": staff id or "", "skill": 0 to 3, "paid_by": "desk", their id, or ""}.
 func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yard") -> Dictionary:
-	var jory := _staff("jory_brask" if room != "magic" else "hester_lune")
+	var jory := _post("yard_master" if room != "magic" else "warden")
 	var none := {"id": "", "skill": 0, "paid_by": ""}
 	if jory == null:
 		return none
@@ -10235,7 +10253,7 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
 	var refused_why := ""
-	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning, _keeper_id("magic"))["follows"]:
 		refused_why = _refusal_reason(adventurer, "magic")
 	elif which != "circle":
 		refused_why = _consent_problem(adventurer, which)
