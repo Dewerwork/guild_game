@@ -90,7 +90,7 @@ func test_an_assessment_that_finds_a_hidden_condition_writes_it_once() -> void:
 	assert_true(event["facts"]["hiding"], "they knew, and kept it from the guild")
 	assert_eq(event["facts"]["by"], "margery_thole", "staff are named in facts (A9)")
 	assert_eq(event["size"], 1, "severity 1 or 2")
-	assert_true(event["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(event["id"])))
 	assert_eq(_entry(sim, int(event["id"]))["how"], "saw")
 	assert_eq(_entry(sim, int(event["id"]))["words"], "Sister Thole found cracked ribs on Adventurer a1.")
 	assert_true(_remembers(sim, "a1", int(event["id"])))
@@ -124,7 +124,7 @@ func test_a_walk_in_is_found_without_the_clerk() -> void:
 	assert_eq(found.size(), 1)
 	assert_eq_deep(found[0]["people"], {"a1": "found"})  # nobody sent them
 	assert_eq(found[0]["facts"]["where"], "infirmary")
-	assert_true(found[0]["clerk_knows"], "her report is on file")
+	assert_true(sim.knowledge.knows_event(int(found[0]["id"])), "her report is on file")
 
 
 func test_what_is_found_is_sized_by_severity() -> void:
@@ -171,7 +171,7 @@ func test_a_hidden_condition_that_gets_too_bad_to_hide_is_found_in_town() -> voi
 	assert_eq(found.size(), 1)
 	assert_lt(int(worse[0]["id"]), int(found[0]["id"]), "worse first, then found")
 	assert_eq(worse[0]["facts"]["where"], "untreated")
-	assert_true(worse[0]["clerk_knows"], "known after the change")
+	assert_true(sim.knowledge.knows_event(int(worse[0]["id"])), "known after the change")
 	assert_eq(found[0]["facts"]["where"], "town")
 	assert_true(found[0]["facts"]["hiding"])
 	assert_eq_deep(found[0]["people"], {"a1": "found"})
@@ -192,7 +192,7 @@ func test_a_known_condition_getting_worse_is_known_to_the_clerk() -> void:
 	assert_eq(worse[0]["facts"]["severity"], 3)
 	assert_eq(worse[0]["facts"]["where"], "untreated")
 	assert_eq(worse[0]["size"], 2)
-	assert_true(worse[0]["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(worse[0]["id"])))
 	assert_eq(_entry(sim, int(worse[0]["id"]))["words"], "Adventurer a1's cracked ribs got worse: punctured lung.")
 	assert_eq(_of_type(sim, "condition_found").size(), 0, "it was known already")
 
@@ -215,7 +215,7 @@ func test_a_hidden_condition_getting_worse_stays_hidden_from_the_clerk_but_not_f
 	assert_false(knee["known"], "a stiff knee can still be hidden")
 	var worse := _of_type(sim, "condition_worsened")
 	assert_eq(worse.size(), 1)
-	assert_false(worse[0]["clerk_knows"])
+	assert_false(sim.knowledge.knows_event(int(worse[0]["id"])))
 	assert_true(_entry(sim, int(worse[0]["id"])).is_empty())
 	assert_true(_remembers(sim, "a1", int(worse[0]["id"])), "they feel it")
 	assert_eq(_of_type(sim, "condition_found").size(), 0)
@@ -238,7 +238,7 @@ func test_worse_for_the_trip_is_written_whether_it_changes_or_opens_again() -> v
 	assert_eq(reopened.size(), 1, "nothing worse to become, so it opens again")
 	assert_eq(reopened[0]["facts"]["condition"], "sprained ankle, opened again")
 	assert_eq(reopened[0]["facts"]["words"], "sprained ankle")
-	assert_true(reopened[0]["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(reopened[0]["id"])))
 
 
 # --- treated ------------------------------------------------------------------
@@ -257,7 +257,7 @@ func test_a_treatment_is_written_when_it_begins() -> void:
 	assert_eq(event["facts"]["paid_by"], "guild", "a quest did it, so the desk pays")
 	assert_false(event["facts"]["at_home"])
 	assert_eq(event["size"], 1)
-	assert_true(event["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(event["id"])))
 	assert_eq(_entry(sim, int(event["id"]))["words"], "Adventurer a1 was given nursing care for cracked ribs.")
 	H.end_days(sim, 10)
 	assert_eq(_of_type(sim, "treated").size(), 1, "not again when it ends")
@@ -316,7 +316,7 @@ func test_signing_fit_over_her_advice_is_an_event_beside_the_record() -> void:
 	assert_eq(signed[0]["facts"]["words"], "deep cut (arm)", "as the inquiry record lists them")
 	assert_eq(signed[0]["facts"]["by"], "margery_thole")
 	assert_eq(signed[0]["size"], 2)
-	assert_true(signed[0]["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(signed[0]["id"])))
 	assert_eq(_entry(sim, int(signed[0]["id"]))["words"],
 		"You signed Adventurer a1 fit over Sister Thole's advice, with deep cut (arm).")
 	var record := sim.inquiry_record.filter(func(entry: Dictionary) -> bool: return entry["kind"] == "overrule")

@@ -3,9 +3,9 @@ extends GutTest
 ## file, with at most a thin function left in Simulation. Lower LIMIT when
 ## code moves out; raising it needs a reason in the commit.
 
-## 11130 since phase 3: the class has to list the kind of each of its own
-## variables (FIELD_KINDS), which is declaration, not new work.
-const LIMIT := 11130
+## Raised once, by 20 in phase 3, for the table of kinds of the class's own
+## variables; lowered in phase 5 as the clerk's knowledge questions moved out.
+const LIMIT := 11040
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:

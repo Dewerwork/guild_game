@@ -6,6 +6,7 @@
     "asked": "about",
     "about": "asked"
   },
+  "hidden_facts": ["percent"],
   "file": {
     "subject": "asked",
     "other": "about",

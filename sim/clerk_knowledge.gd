@@ -12,7 +12,7 @@ extends RefCounted
 ## "saw": the clerk was there or did it. "report": it was in a debrief
 ## report. "heard": someone said it in a conversation. "file": it is on file.
 
-const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard"]
+const HOWS: Array[String] = ["saw", "report", "heard", "file", "overheard", "watched"]
 ## The blanks in the file's wording that are filled with the event's fact of
 ## the same name, as it stands; and every blank the wording may use.
 const FACT_BLANKS: Array[String] = ["rank", "class", "field", "filed", "title", "words", "band", "result"]
@@ -22,10 +22,32 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"entries": "clerk",
+	"entries": "clerk", "_known_events": "derived",
 }
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
 
+## Read these through the questions below; add to them only through the
+## add_ functions, one for each way the clerk can learn something.
 var entries: Array[Dictionary] = []
+## Event id -> true for every event an entry points at. Kept up as entries
+## are added and built again after a load.
+var _known_events: Dictionary = {}
+
+
+func _add(entry: Dictionary) -> void:
+	if not HOWS.has(str(entry["how"])):
+		push_error("The clerk cannot learn something by \"%s\"; the ways are %s." % [entry["how"], ", ".join(PackedStringArray(HOWS))])
+	entries.append(entry)
+	for event_id: Variant in entry["events"]:
+		_known_events[int(event_id)] = true
+
+
+func load_extra(_saved: Dictionary) -> void:
+	_known_events.clear()
+	for entry: Dictionary in entries:
+		for event_id: Variant in entry["events"]:
+			_known_events[int(event_id)] = true
 
 
 ## The clerk learns of an event as it is written: being there, or from the
@@ -36,7 +58,7 @@ func add_event(day: int, event: Dictionary, words: String) -> void:
 		if str(id) != EventLog.CLERK:
 			about.append(str(id))
 	var how := "report" if EventLog.is_reported(str(event["type"])) and not str(event["quest"]).is_empty() else "saw"
-	entries.append({"day": day, "how": how, "from": "", "events": [int(event["id"])], "facts": [],
+	_add({"day": day, "how": how, "from": "", "events": [int(event["id"])], "facts": [],
 		"about": about, "conversation": "", "line": -1, "words": words})
 
 
@@ -46,7 +68,7 @@ func add_seen(day: int, words: String, about: Array) -> void:
 	var ids: Array = []
 	for id: Variant in about:
 		ids.append(str(id))
-	entries.append({"day": day, "how": "saw", "from": "", "events": [], "facts": [], "about": ids,
+	_add({"day": day, "how": "saw", "from": "", "events": [], "facts": [], "about": ids,
 		"conversation": "", "line": -1, "words": words})
 
 
@@ -56,7 +78,7 @@ func add_watched(day: int, room: String, words: String, about: Array) -> void:
 	var ids: Array = []
 	for id: Variant in about:
 		ids.append(str(id))
-	entries.append({"day": day, "how": "watched", "from": room, "events": [], "facts": [], "about": ids,
+	_add({"day": day, "how": "watched", "from": room, "events": [], "facts": [], "about": ids,
 		"conversation": "", "line": -1, "words": words})
 
 
@@ -74,7 +96,7 @@ func add_heard(day: int, from_id: String, key: String, line_index: int, words: S
 	var falling_out: Array = []
 	for id: Variant in refs.get("falling_out", []):
 		falling_out.append(str(id))
-	entries.append({"day": day, "how": "heard", "from": from_id, "events": events, "facts": facts,
+	_add({"day": day, "how": "heard", "from": from_id, "events": events, "facts": facts,
 		"about": about, "conversation": key, "line": line_index, "words": words, "falling_out": falling_out})
 
 
@@ -84,16 +106,13 @@ func add_overheard(day: int, key: String, about: Array, words: String, event_id:
 	var ids: Array = []
 	for id: Variant in about:
 		ids.append(str(id))
-	entries.append({"day": day, "how": "overheard", "from": "", "events": [event_id] if event_id > 0 else [], "facts": [],
+	_add({"day": day, "how": "overheard", "from": "", "events": [event_id] if event_id > 0 else [], "facts": [],
 		"about": ids, "conversation": key, "line": -1, "words": words})
 
 
 ## True if the clerk knows of this event.
 func knows_event(event_id: int) -> bool:
-	for entry: Dictionary in entries:
-		if (entry["events"] as Array).has(event_id):
-			return true
-	return false
+	return _known_events.has(event_id)
 
 
 ## Entries that share any of these refs, newest first, leaving out the line
@@ -120,6 +139,166 @@ func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Arr
 		if shares:
 			out.append(entry)
 	return out
+
+
+# --- What the clerk knows, as questions -----------------------------------------
+# Every reader asks one of these; none reads the entries itself. journal is
+# the Journal, for the events an entry points at.
+
+
+## How many times in the days after since the clerk refused this person's
+## request for work.
+func work_refusals(person_id: String, since: int, journal: EventLog) -> int:
+	var count := 0
+	for entry: Dictionary in entries:
+		if int(entry["day"]) <= since:
+			continue
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			if event.get("type", "") == "asked_for_work" and (event["people"] as Dictionary).get(person_id, "") == "asked" \
+					and str((event["facts"] as Dictionary).get("kind", "work")) == "work" \
+					and str((event["facts"] as Dictionary).get("answer", "")).begins_with("refused"):
+				count += 1
+	return count
+
+
+## Whether the clerk knows these two are together: one of them said so, or
+## the clerk saw them married.
+func knows_couple(a_id: String, b_id: String, journal: EventLog) -> bool:
+	var key := Chemistry.pair_key(a_id, b_id)
+	for entry: Dictionary in entries:
+		if (entry["facts"] as Array).has("romance:" + key):
+			return true
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			if event.get("type", "") == "married" and (event["people"] as Dictionary).has(a_id) \
+					and (event["people"] as Dictionary).has(b_id):
+				return true
+	return false
+
+
+## The quests the clerk sent this person on, most recent first; a quest may
+## be listed more than once.
+func quests_sent_on(person_id: String, journal: EventLog) -> Array[String]:
+	var out: Array[String] = []
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		if entry["how"] == "heard":
+			continue
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			if event["type"] == "sent_out" and (event["people"] as Dictionary).get(person_id, "") == "member":
+				out.append(str(event["quest"]))
+	return out
+
+
+## Everyone the clerk has seen this person with, sent them out with, or
+## heard them name, most recent first. It may list them, and others, more
+## than once.
+func people_linked_to(person_id: String, journal: EventLog) -> Array:
+	var out: Array = []
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		var found: Array = []
+		if entry["how"] == "heard" and entry["from"] == person_id:
+			found = entry["about"]
+		elif (entry["how"] == "overheard" or (entry["how"] == "saw" and (entry["events"] as Array).is_empty())) \
+				and (entry["about"] as Array).has(person_id):
+			found = entry["about"]
+		elif entry["how"] != "heard":
+			for event_id: Variant in entry["events"]:
+				var event := journal.find(int(event_id))
+				var people: Dictionary = event["people"]
+				if event["type"] == "sent_out" and people.get(person_id, "") == "member":
+					found = people.keys()
+		out.append_array(found)
+	return out
+
+
+## What the clerk has seen of someone on looking in on a room, newest first:
+## [{"day", "room", "words"}].
+func watched_of(person_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		if str(entry["how"]) == "watched" and (entry["about"] as Array).has(person_id):
+			out.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+	return out
+
+
+## The fallings-out the clerk knows of for this person: {"with": ids, oldest
+## first, from an argument overheard or a name they gave as not to go out
+## with; "settled": {id: true} for those the clerk saw patched up}.
+func fallings_out_of(person_id: String, journal: EventLog) -> Dictionary:
+	var with: Array = []
+	var settled := {}
+	for entry: Dictionary in entries:
+		var others: Array = []
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			var facts: Dictionary = event.get("facts", {})
+			if event.get("type", "") == "hall_exchange" and str(facts.get("interaction", "")) == "argument" \
+					and entry["how"] == "overheard" and (entry["about"] as Array).has(person_id):
+				others = entry["about"]
+			if event.get("type", "") == "mediated" and bool(facts.get("worked", false)) \
+					and (event["people"] as Dictionary).get(person_id, "") == "asked":
+				settled[str(facts.get("with", ""))] = true
+		if entry["how"] == "heard" and entry["from"] == person_id:
+			others = entry.get("falling_out", [])
+		with.append_array(others)
+	return {"with": with, "settled": settled}
+
+
+## Who this person was seen sitting with since a day, and how often:
+## other id -> times.
+func company_of(person_id: String, since: int) -> Dictionary:
+	var counts := {}
+	for entry: Dictionary in entries:
+		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+			continue
+		var about: Array = entry["about"]
+		if not about.has(person_id):
+			continue
+		for other_id: Variant in about:
+			if other_id != person_id:
+				counts[other_id] = int(counts.get(other_id, 0)) + 1
+	return counts
+
+
+## For everyone at once, in one pass: {"company": id -> what company_of
+## gives since that day, "seen": id -> what watched_of gives}. Someone named
+## twice in one entry is counted once, as asking alone counts them.
+func hall_index(since: int) -> Dictionary:
+	var company := {}
+	var seen := {}
+	# Newest first, for the seen rows; the company counts do not mind the order.
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		var how := str(entry["how"])
+		if how == "saw":
+			if not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+				continue
+			var about: Array = entry["about"]
+			var counted := {}
+			for id: Variant in about:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var counts: Dictionary = company.get(str(id), {})
+				for other_id: Variant in about:
+					if other_id != id:
+						counts[other_id] = int(counts.get(other_id, 0)) + 1
+				company[str(id)] = counts
+		elif how == "watched":
+			var counted := {}
+			for id: Variant in entry["about"]:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var rows: Array = seen.get(str(id), [])
+				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+				seen[str(id)] = rows
+	return {"company": company, "seen": seen}
 
 
 ## The clerk's file wording for an event, from its type's record

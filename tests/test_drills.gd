@@ -141,7 +141,7 @@ func test_the_report_is_words_only_under_its_headings() -> void:
 	var events := sim.events.events.filter(func(event: Dictionary) -> bool: return event["type"] == "drill_run")
 	assert_eq(events.size(), 1)
 	assert_eq(events[0]["people"], {"a1": "drilled", "a2": "drilled", "a3": "drilled"})
-	assert_true(bool(events[0]["clerk_knows"]))
+	assert_true(sim.knowledge.knows_event(int(events[0]["id"])))
 	sim.end_day()
 	assert_true(sim.take_notices().any(func(notice: Dictionary) -> bool: return notice["type"] == "test_report"),
 		"the paper on the desk the next morning")

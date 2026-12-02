@@ -82,7 +82,7 @@ func test_a_test_writes_attribute_tested_and_the_clerk_knows() -> void:
 	assert_eq(str(event["facts"]["format"]), "The Lift")
 	assert_true(event["facts"].has("reasons"))
 	assert_eq(int(event["size"]), 1)
-	assert_true(bool(event["clerk_knows"]))
+	assert_true(sim.knowledge.knows_event(int(event["id"])))
 	var lines := sim.knowledge.entries.map(func(entry: Dictionary) -> String: return str(entry["words"]))
 	assert_true(lines.has("Adventurer a1 sat The Lift: strength read %s." % run.result["reading"]), str(lines))
 

@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 3
+const VERSION := 4
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2}
+	return {1: _from_1, 2: _from_2, 3: _from_3}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -125,6 +125,15 @@ static func _from_2(saved: Dictionary) -> Dictionary:
 		if adventurer.has("story_flags"):
 			adventurer["flags"] = adventurer["story_flags"]
 			adventurer.erase("story_flags")
+	return saved
+
+
+## Version 3 kept on each event whether the clerk knew of it when it was
+## written. That is the clerk's knowledge to answer (ClerkKnowledge), and it
+## went stale when the clerk heard of the event later, so it is dropped.
+static func _from_3(saved: Dictionary) -> Dictionary:
+	for event: Dictionary in ((saved["game"] as Dictionary).get("events", {}) as Dictionary).get("events", []):
+		event.erase("clerk_knows")
 	return saved
 
 

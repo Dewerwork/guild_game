@@ -4,6 +4,7 @@
   "incident": true,
   "witness_subject": "hurt",
   "reported": true,
+  "soft_facts": ["condition"],
   "file": {
     "subject": "hurt",
     "wording": "{people} came back from \"{quest}\" {condition}.",

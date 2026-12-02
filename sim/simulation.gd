@@ -3565,15 +3565,8 @@ func promise_offers(adventurer: Adventurer) -> Array[Dictionary]:
 			add.call("no_tag", str(seen["tag"]))
 		elif seen["reason"] == "grieving":
 			add.call("rest", "")
-	for entry: Dictionary in knowledge.entries:
-		if calendar.day - int(entry["day"]) >= week:
-			continue
-		for event_id: Variant in entry["events"]:
-			var event := events.find(int(event_id))
-			if event.get("type", "") == "asked_for_work" and (event["people"] as Dictionary).get(adventurer.id, "") == "asked" \
-					and str((event["facts"] as Dictionary).get("kind", "work")) == "work" \
-					and str((event["facts"] as Dictionary).get("answer", "")).begins_with("refused"):
-				add.call("work_soon", "")
+	for i: int in range(knowledge.work_refusals(adventurer.id, calendar.day - week, events)):
+		add.call("work_soon", "")
 	return out
 
 
@@ -3584,16 +3577,7 @@ func _known_partner_of(adventurer: Adventurer) -> String:
 	var partner_id := relations.romance_partner(adventurer.id)
 	if partner_id.is_empty():
 		return ""
-	var key := Chemistry.pair_key(adventurer.id, partner_id)
-	for entry: Dictionary in knowledge.entries:
-		if (entry["facts"] as Array).has("romance:" + key):
-			return partner_id
-		for event_id: Variant in entry["events"]:
-			var event := events.find(int(event_id))
-			if event.get("type", "") == "married" and (event["people"] as Dictionary).has(adventurer.id) \
-					and (event["people"] as Dictionary).has(partner_id):
-				return partner_id
-	return ""
+	return partner_id if knowledge.knows_couple(adventurer.id, partner_id, events) else ""
 
 
 ## The dispatch form's red ink: each promise this party would break, in words.
@@ -4428,15 +4412,9 @@ func _learn_from_lines(key: String, from_index: int) -> void:
 ## clerk sent them. Built from the clerk's knowledge only.
 func known_quests_of(adventurer_id: String) -> Array[String]:
 	var out: Array[String] = []
-	for i: int in range(knowledge.entries.size() - 1, -1, -1):
-		var entry: Dictionary = knowledge.entries[i]
-		if entry["how"] == "heard":
-			continue
-		for event_id: Variant in entry["events"]:
-			var event := events.find(int(event_id))
-			if event["type"] == "sent_out" and (event["people"] as Dictionary).get(adventurer_id, "") == "member" \
-					and not out.has(str(event["quest"])) and quests.has(str(event["quest"])):
-				out.append(str(event["quest"]))
+	for quest_id: String in knowledge.quests_sent_on(adventurer_id, events):
+		if not out.has(quest_id) and quests.has(quest_id):
+			out.append(quest_id)
 	return out
 
 
@@ -4444,24 +4422,10 @@ func known_quests_of(adventurer_id: String) -> Array[String]:
 ## heard them name, most recent first. Built from the clerk's knowledge only.
 func known_people_of(adventurer_id: String) -> Array[String]:
 	var out: Array[String] = []
-	for i: int in range(knowledge.entries.size() - 1, -1, -1):
-		var entry: Dictionary = knowledge.entries[i]
-		var found: Array = []
-		if entry["how"] == "heard" and entry["from"] == adventurer_id:
-			found = entry["about"]
-		elif (entry["how"] == "overheard" or (entry["how"] == "saw" and (entry["events"] as Array).is_empty())) \
-				and (entry["about"] as Array).has(adventurer_id):
-			found = entry["about"]
-		elif entry["how"] != "heard":
-			for event_id: Variant in entry["events"]:
-				var event := events.find(int(event_id))
-				var people: Dictionary = event["people"]
-				if event["type"] == "sent_out" and people.get(adventurer_id, "") == "member":
-					found = people.keys()
-		for other_id: Variant in found:
-			var other := find_adventurer(str(other_id))
-			if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
-				out.append(other.id)
+	for other_id: Variant in knowledge.people_linked_to(adventurer_id, events):
+		var other := find_adventurer(str(other_id))
+		if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
+			out.append(other.id)
 	return out
 
 
@@ -4871,11 +4835,7 @@ func _seen_of(adventurer_id: String, index: Dictionary = {}) -> Array[Dictionary
 	if index.has("seen"):
 		out.assign((index["seen"] as Dictionary).get(adventurer_id, []))
 		return out
-	for i: int in range(knowledge.entries.size() - 1, -1, -1):
-		var entry: Dictionary = knowledge.entries[i]
-		if str(entry["how"]) == "watched" and (entry["about"] as Array).has(adventurer_id):
-			out.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
-	return out
+	return knowledge.watched_of(adventurer_id)
 
 
 ## Sends someone to a room (WAT-2, WAT-3, WAT-5). Stamped. Purpose "day":
@@ -5101,24 +5061,12 @@ func _exchange_facts(a: Adventurer, b: Adventurer) -> Dictionary:
 ## has already seen patched up is left out. Built from the clerk's knowledge only.
 func known_fallings_out(adventurer_id: String) -> Array[String]:
 	var out: Array[String] = []
-	var settled := {}
-	for entry: Dictionary in knowledge.entries:
-		var others: Array = []
-		for event_id: Variant in entry["events"]:
-			var event := events.find(int(event_id))
-			var facts: Dictionary = event.get("facts", {})
-			if event.get("type", "") == "hall_exchange" and str(facts.get("interaction", "")) == "argument" \
-					and entry["how"] == "overheard" and (entry["about"] as Array).has(adventurer_id):
-				others = entry["about"]
-			if event.get("type", "") == "mediated" and bool(facts.get("worked", false)) \
-					and (event["people"] as Dictionary).get(adventurer_id, "") == "asked":
-				settled[str(facts.get("with", ""))] = true
-		if entry["how"] == "heard" and entry["from"] == adventurer_id:
-			others = entry.get("falling_out", [])
-		for other_id: Variant in others:
-			var other := find_adventurer(str(other_id))
-			if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
-				out.append(other.id)
+	var known := knowledge.fallings_out_of(adventurer_id, events)
+	var settled: Dictionary = known["settled"]
+	for other_id: Variant in known["with"]:
+		var other := find_adventurer(str(other_id))
+		if other != null and other.id != adventurer_id and other.on_roster and not out.has(other.id):
+			out.append(other.id)
 	return out.filter(func(id: String) -> bool: return not settled.has(id))
 
 
@@ -5209,43 +5157,14 @@ func _table_of(adventurer_id: String) -> int:
 ## is the one those give asking alone: someone named twice in one entry is
 ## counted once, as asking alone counts them.
 func _hall_index() -> Dictionary:
-	var company := {}
-	var seen := {}
-	var since := calendar.day - tuning.get_int("hall.company_days")
-	# Newest first, for the seen rows; the company counts do not mind the order.
-	for i: int in range(knowledge.entries.size() - 1, -1, -1):
-		var entry: Dictionary = knowledge.entries[i]
-		var how := str(entry["how"])
-		if how == "saw":
-			if not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
-				continue
-			var about: Array = entry["about"]
-			var counted := {}
-			for id: Variant in about:
-				if counted.has(str(id)):
-					continue
-				counted[str(id)] = true
-				var counts: Dictionary = company.get(str(id), {})
-				for other_id: Variant in about:
-					if other_id != id:
-						counts[other_id] = int(counts.get(other_id, 0)) + 1
-				company[str(id)] = counts
-		elif how == "watched":
-			var counted := {}
-			for id: Variant in entry["about"]:
-				if counted.has(str(id)):
-					continue
-				counted[str(id)] = true
-				var rows: Array = seen.get(str(id), [])
-				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
-				seen[str(id)] = rows
+	var index := knowledge.hall_index(calendar.day - tuning.get_int("hall.company_days"))
 	var open_runs := {}
 	for run: TestRun in runs:
 		if run.venue == "guild" and run.is_open():
 			for candidate: String in run.candidates:
 				if not open_runs.has(candidate):
 					open_runs[candidate] = run.id
-	return {"company": company, "seen": seen, "open_runs": open_runs}
+	return {"company": index["company"], "seen": index["seen"], "open_runs": open_runs}
 
 
 ## The two or three people the clerk has seen them sit with most over the
@@ -5255,16 +5174,7 @@ func _company_of(adventurer: Adventurer, index: Dictionary = {}) -> Array[String
 	if index.has("company"):
 		counts = (index["company"] as Dictionary).get(adventurer.id, {})
 	else:
-		var since := calendar.day - tuning.get_int("hall.company_days")
-		for entry: Dictionary in knowledge.entries:
-			if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
-				continue
-			var about: Array = entry["about"]
-			if not about.has(adventurer.id):
-				continue
-			for other_id: Variant in about:
-				if other_id != adventurer.id:
-					counts[other_id] = int(counts.get(other_id, 0)) + 1
+		counts = knowledge.company_of(adventurer.id, calendar.day - tuning.get_int("hall.company_days"))
 	var ids := counts.keys()
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool:
 		if counts[x] != counts[y]:
@@ -5304,7 +5214,7 @@ func _rival_pairs(members: Array[Adventurer]) -> int:
 ## they come back; the dead form none. Returns the event's id.
 func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary = {},
 		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
-	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id, clerk_knows)
+	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id)
 	var event := events.find(event_id)
 	if clerk_knows:
 		if not EventLog.file_of(type).has("wording"):

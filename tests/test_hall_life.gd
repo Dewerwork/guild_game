@@ -137,7 +137,7 @@ func test_an_argument_is_remembered_by_both_and_seen_by_the_table() -> void:
 	var event := sim.events.find(int(arguments[0]["event"]))
 	assert_eq_deep(event["people"], {"a": "arguer", "b": "arguer"})
 	assert_eq_deep(event["witnesses"], ["c"])
-	assert_false(event["clerk_knows"], "nobody told the desk")
+	assert_false(sim.knowledge.knows_event(int(event["id"])), "nobody told the desk")
 	assert_eq(int(sim.find_adventurer("a").relations["b"]["liking"]), -5 - 4)
 	for id: String in ["a", "b", "c"]:
 		assert_true(sim.find_adventurer(id).memories.any(func(m: Dictionary) -> bool: return int(m["event"]) == int(event["id"])), id)

@@ -3,6 +3,7 @@
   "parts": ["left", "in_hall"],
   "witness_subject": "left",
   "cannot_open": ["left"],
+  "soft_facts": ["reason", "why"],
   "file": {
     "subject": "left",
     "wording": "{people} left the guild."

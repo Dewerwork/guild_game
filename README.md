@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1205 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1209 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -781,11 +781,12 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 3. The step from version 1 drops four copies of history that
+  is at version 4. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
-  to `flags`. `tests/fixtures/save_v1.save` and `save_v2.save` are real
-  saves from those versions that a test loads, brings up to date and plays
-  on.
+  to `flags`; the step from 3 drops a stale flag on each event that said
+  whether the clerk knew of it. `tests/fixtures/save_v1.save` to
+  `save_v3.save` are real saves from those versions that a test loads,
+  brings up to date and plays on.
 
 An adventurer and a member of staff are both a `Person` (`sim/person.gd`),
 which holds what everyone has: identity, the four spirits, temperament,
@@ -1003,7 +1004,7 @@ The other data files hold content:
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 47 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 47 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1041,7 +1042,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
-  clerk_knowledge.gd  Everything the clerk has seen, been told, or written down
+  clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
+                   questions the rest of the game asks of it; nothing else reads its entries
   debrief_talk.gd  A returning party's debrief: what they say, how they shade it, and their price
   bargain.gd       One haggle: cases, the bar's zones, strikes, temper, and the hidden limit
   trade_talk.gd    Talking terms with a tradesperson over a bill of sale

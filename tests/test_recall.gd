@@ -74,4 +74,29 @@ func test_the_clerks_knowledge_holds_only_events_the_clerk_was_told_of() -> void
 		if entry["how"] == "heard" or entry["how"] == "overheard":
 			continue
 		for event_id: Variant in entry["events"]:
-			assert_true(sim.events.find(int(event_id))["clerk_knows"], "entry %s" % entry)
+			var event := sim.events.find(int(event_id))
+			assert_true(EventLog.file_of(str(event["type"])).has("wording"), "a %s can be told to the clerk: %s" % [event["type"], entry])
+			assert_true(sim.knowledge.knows_event(int(event_id)))
+
+
+## Nothing but ClerkKnowledge reads its entries: every reader asks it a
+## question, so what the clerk knows has one home.
+func test_only_the_clerks_knowledge_reads_its_own_entries() -> void:
+	var found: Array[String] = []
+	for dir: String in ["res://sim", "res://ui", "res://ui/views", "res://ui/desk"]:
+		for file_name: String in DirAccess.get_files_at(dir):
+			if file_name.ends_with(".gd") and FileAccess.get_file_as_string(dir.path_join(file_name)).contains("knowledge.entries"):
+				found.append(dir.path_join(file_name))
+	assert_eq(found, [] as Array[String], "ask ClerkKnowledge a question; add one there if it is missing")
+
+
+func test_the_clerk_knows_of_an_event_after_a_load_as_before() -> void:
+	var sim := Simulation.new(H.content_data(), 4)
+	RandomPlayer.new(4).play_campaign(sim)
+	var loaded := Simulation.from_save(H.content_data(), sim.snapshot())
+	var known := 0
+	for event: Dictionary in sim.events.events:
+		assert_false(event.has("clerk_knows"), "whether the clerk knows is not part of what happened")
+		assert_eq(loaded.knowledge.knows_event(int(event["id"])), sim.knowledge.knows_event(int(event["id"])))
+		known += 1 if sim.knowledge.knows_event(int(event["id"])) else 0
+	assert_gt(known, 0)

@@ -20,6 +20,8 @@ A kind of thing that can happen and be remembered: someone was hurt, a party cam
   "other_side": {},
   "reported": false,
   "cannot_open": [],
+  "soft_facts": [],
+  "hidden_facts": [],
   "file": {
     "subject": "",
     "other": "",
@@ -52,6 +54,8 @@ Only `id` and `parts` are required. Leave out any other field the type does not 
 | `other_side` | For an event between two people: each part, and the part of the other side, as `{"shielded": "spared", "spared": "shielded"}`. |
 | `reported` | `true` when the clerk learns of it from a debrief report if it happened on a quest, and not by being there. |
 | `cannot_open` | Parts whose player can never be in the hall to open a chat with the memory, such as someone who walked out without signing. |
+| `soft_facts` | The facts that can differ between tellers: how big it was, who was to blame, why, in what order. Every fact not listed is hard and never changes in the telling: that it happened, who was there, a death, paperwork, the terms of a promise. An event's size is always soft. |
+| `hidden_facts` | Truth the event carries that the clerk is not told with it, such as a quest's true rank. The file wording may not use one. |
 | `file` | What the clerk's file says. Leave it out for a type the clerk is never told of directly. |
 | `file.subject`, `file.other` | The parts whose players' names fill `{people}` and `{other}`. |
 | `file.wording` | The line in the file. |

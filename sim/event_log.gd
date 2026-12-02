@@ -9,8 +9,9 @@ extends RefCounted
 ##   {"id": int, "day": int, "type": String, "size": 1 to 5,
 ##    "people": {person id: their part, ...},   "clerk" is the clerk's id
 ##    "quest": quest id or "", "facts": {...},
-##    "witnesses": [person ids who were there],
-##    "clerk_knows": bool}
+##    "witnesses": [person ids who were there]}
+## Whether the clerk knows of an event is the clerk's knowledge, not part of
+## what happened: ask ClerkKnowledge.knows_event.
 ## Everyone in people and witnesses forms a memory of it. A witness who is
 ## not in people takes the part "saw".
 
@@ -19,7 +20,8 @@ const CLERK := "clerk"
 const DIR := "res://data/events"
 ## What a record may say. See docs/content/event.md.
 const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
-	"witness_subject", "other_side", "reported", "cannot_open", "file", "appraisal", "relations", "tastes"]
+	"witness_subject", "other_side", "reported", "cannot_open", "soft_facts", "hidden_facts", "file", "appraisal",
+	"relations", "tastes"]
 const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
 ## Parts for someone who saw it happen to someone else, rather than lived it.
 const SEEN_PARTS: Array[String] = ["saw", "in_hall"]
@@ -107,6 +109,22 @@ static func can_open(type: String, part: String) -> bool:
 	return not (never is Array and (never as Array).has(part))
 
 
+## Whether a fact of this type is soft: one that can differ between tellers,
+## such as how big it was, who was to blame and why (MEM-13). Every other
+## fact is hard and never drifts (MEM-8): that it happened, who was there,
+## deaths, paperwork, the terms of a promise. An event's size is always soft.
+static func is_soft(type: String, fact: String) -> bool:
+	var soft: Variant = record(type).get("soft_facts", [])
+	return fact == "size" or (soft is Array and (soft as Array).has(fact))
+
+
+## Whether a fact of this type is truth the clerk is not told with the
+## event, such as the true rank of a quest come home.
+static func is_hidden(type: String, fact: String) -> bool:
+	var hidden: Variant = record(type).get("hidden_facts", [])
+	return hidden is Array and (hidden as Array).has(fact)
+
+
 ## How each part feels, by type: {type: {part: feeling}} (see Memory).
 static func appraisals() -> Dictionary:
 	var out := {}
@@ -184,6 +202,7 @@ static func validate(records: Array, files: Array = []) -> Array[String]:
 				var sides: Array = (pair[1] as Dictionary).get(part, [[], []])
 				(sides[0 if listed is Array and (listed as Array).has(part) else 1] as Array).append(type)
 				(pair[1] as Dictionary)[part] = sides
+		problems.append_array(_fact_problems(where, record))
 		problems.append_array(_part_problems(where, record, parts))
 		problems.append_array(_appraisal_problems(where, record, parts))
 		problems.append_array(_file_problems(where, record, parts))
@@ -197,6 +216,35 @@ static func validate(records: Array, files: Array = []) -> Array[String]:
 			if not (sides[0] as Array).is_empty() and not (sides[1] as Array).is_empty():
 				problems.append("The part %s is %s in %s but not in %s; a part's name means the same in every event type." % [
 					part, pair[1], ", ".join(PackedStringArray(sides[0])), ", ".join(PackedStringArray(sides[1]))])
+	return problems
+
+
+## The facts a record marks soft or hidden: lists of names, no fact in both,
+## and no hidden fact in the clerk's file wording.
+static func _fact_problems(where: String, record: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	for key: String in ["soft_facts", "hidden_facts"]:
+		var listed: Variant = record.get(key, [])
+		if not listed is Array:
+			problems.append("%s: %s must be a list of fact names." % [where, key])
+			continue
+		for fact: Variant in listed:
+			if not fact is String or (fact as String).is_empty():
+				problems.append("%s: %s has an entry that is not a fact name." % [where, key])
+	if not record.get("soft_facts", []) is Array or not record.get("hidden_facts", []) is Array:
+		return problems
+	for fact: Variant in record.get("hidden_facts", []):
+		if (record.get("soft_facts", []) as Array).has(fact):
+			problems.append("%s lists %s as both soft and hidden; a hidden fact is not told, so it cannot drift." % [where, fact])
+		var file: Variant = record.get("file", {})
+		if not file is Dictionary:
+			continue
+		var wordings: Array = [(file as Dictionary).get("wording", "")]
+		if (file as Dictionary).get("wording_by_place") is Dictionary:
+			wordings.append_array((file["wording_by_place"] as Dictionary).values())
+		for wording: Variant in wordings:
+			if wording is String and _blanks_in(wording).has(str(fact)):
+				problems.append("%s's file wording fills {%s}, which is one of its hidden facts." % [where, fact])
 	return problems
 
 
@@ -310,7 +358,7 @@ var _by_person: Dictionary = {}
 ## Writes an event and returns its id. people is {id: part} in the order the
 ## parts were played; witnesses are ids in order. Both are copied.
 func write(day: int, type: String, size: int, people: Dictionary, facts: Dictionary = {},
-		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
+		witnesses: Array = [], quest_id: String = "") -> int:
 	if not TYPES.has(type):
 		push_error("Unknown event type %s." % type)
 	var listed: Array[String] = []
@@ -326,7 +374,6 @@ func write(day: int, type: String, size: int, people: Dictionary, facts: Diction
 		"quest": quest_id,
 		"facts": facts.duplicate(true),
 		"witnesses": listed,
-		"clerk_knows": clerk_knows,
 	}
 	events.append(event)
 	_index(event)

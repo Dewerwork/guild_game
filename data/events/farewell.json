@@ -2,6 +2,7 @@
   "id": "farewell",
   "parts": ["leaving", "heard"],
   "clerk_parts": ["heard"],
+  "soft_facts": ["reason"],
   "file": {
     "subject": "leaving",
     "wording": "{people} came to the desk to say goodbye. {words}"

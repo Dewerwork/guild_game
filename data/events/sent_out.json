@@ -2,6 +2,7 @@
   "id": "sent_out",
   "parts": ["member", "sent_them"],
   "clerk_parts": ["sent_them"],
+  "hidden_facts": ["dread_for"],
   "file": {
     "subject": "member",
     "wording": "Sent {people} out on \"{quest}\"."
