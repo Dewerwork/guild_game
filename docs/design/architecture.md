@@ -242,20 +242,20 @@ Without changes, at about 100 people over 336 days:
 
 These are risks whichever structure is chosen. Phase 0.5 fixes the worst of them without changing the game (section 6.4).
 
-### Measured in phase 0, and after phase 0.5
+### Measured in phase 0, and after phases 0.5 and 0.6
 
 `tools/bench.gd` measures these. It plays the campaign with the random player, then replays it with measuring on, so the bot's own work isn't counted. "Today" is today's content with every feature on for 2 months (19 people). "Scale" is `tools/scale_world.gd`: 101 people for a full year of 336 days.
 
-| What | Today, before | Today, after 0.5 | Scale, before | Scale, after 0.5 | Budget |
-|---|---|---|---|---|---|
-| A night, mean | 3.8 ms | 3.1 ms | 149 ms | **69 ms** | under 150 ms |
-| A night, 95th percentile | 11.9 ms | 8.9 ms | 469 ms | **227 ms** | (over) |
-| A night, most | 13.0 ms | 10.2 ms | 553 ms | **279 ms** | (over) |
-| Hall life, a day | 1.35 ms | 1.10 ms | 82.8 ms | 33.7 ms | |
-| Relationship drift, a day (weekly) | 0.76 ms | 0.56 ms | 49.9 ms | 23.3 ms | |
-| `view()` | 1.4 ms | 1.4 ms | 27.9 ms | **25.6 ms** | under 5 ms |
-| One simulation's memory after play | 21 MB | 21 MB | 81 MB | 81 MB | under 150 MB |
-| Save: snapshot, bytes, compressed | 10 ms, 1.3 MB, 0.1 MB | same | 121 ms, 11.8 MB, 0.7 MB | same | under 0.5 s |
+| What | Today, before | Today, after 0.5 | Today, after 0.6 | Scale, before | Scale, after 0.5 | Scale, after 0.6 | Budget |
+|---|---|---|---|---|---|---|---|
+| A night, mean | 3.8 ms | 3.1 ms | 2.3 ms | 149 ms | 69 ms | **35.6 ms** | |
+| A night, 95th percentile | 11.9 ms | 8.9 ms | 6.5 ms | 469 ms | 227 ms | **113 ms** | under 150 ms |
+| A night, most | 13.0 ms | 10.2 ms | 7.4 ms | 553 ms | 279 ms | **172 ms** (see below) | under 150 ms |
+| Hall life, a day | 1.35 ms | 1.10 ms | 0.83 ms | 82.8 ms | 33.7 ms | 13.6 ms | |
+| Relationship drift, a day (weekly) | 0.76 ms | 0.56 ms | 0.32 ms | 49.9 ms | 23.3 ms | 9.2 ms | |
+| `view()`, a rebuild | 1.4 ms | 1.4 ms | 0.85 ms | 27.9 ms | 25.6 ms | **5.8 ms** | under 5 ms |
+| One simulation's memory after play | 21 MB | 21 MB | 21 MB | 81 MB | 81 MB | 84 MB | under 150 MB |
+| Save: snapshot, bytes, compressed | 10 ms, 1.3 MB, 0.1 MB | same | same | 121 ms, 11.8 MB, 0.7 MB | same | 102 ms, same | under 0.5 s |
 
 **What phase 0.5 did:**
 - Worked out time together once per weekly drift and once per hall day. It had been copied for every pair looked at, about 4,700 times a week at scale.
@@ -268,9 +268,18 @@ These are risks whichever structure is chosen. Phase 0.5 fixes the worst of them
 
 Hot and cold memories, and the knows-event index, turned out not to be needed yet. Both everyday golden masters and the full year at scale are identical before and after.
 
+**What phase 0.6 did:**
+- **Cached `view()` for the screen** behind one revision counter. Every action moves it on, as do `take_notices()`, a new tuning and `changed()`; `Main` turns the cache on, and tests and tools leave it off. In a debug build the kept view is read-only, which caught two places that wrote into a view they were given.
+- **Made one rebuild cheap.** Company, what was seen on looking in, and open exams are gathered in one pass for everyone (`_hall_index`), instead of one scan of what the clerk knows per person. The infirmary's rows use the same index. The hall's untold memories pass by any memory too weak to win without working out how far it has faded.
+- **The weekly drift skips pairs that cannot have changed.** "Pairs whose feelings moved" turned out to be nearly every pair, since the drift itself moves them. Instead, `update_kind` keeps a fingerprint of everything a pair's kind is worked out from: both people's feelings, ranks, time together, ambition and empathy, the Mentor talent, kinship, the current kind and the tuning. Each person's part is worked out once a week, not once per pair. When nothing has changed the answer cannot change, so it is not worked out again. Fingerprints are derived, never saved.
+- **`kind_for` reads once what every kind needs:** the pair's feelings and the tuning's relations lines.
+- **The hall looks up who is courting once a day.** It had scanned every pair twice for each pair at a table.
+
+The everyday golden master and the full year at scale are identical before and after. The full year at scale now runs in about 6 minutes instead of 15.
+
 **What the numbers say:**
-- **`view()` is now the biggest cost.** At scale it takes 25 ms, five times its budget, and the screen rebuilds it after every action. It builds a full file view and scans the memories of everyone in town. Caching it, rebuilt only when something changed, is the next step.
-- **Week-end nights are still over budget** at the 95th percentile and the worst. The weekly drift still asks `update_kind` about every related pair (about 4,700 at scale); next is to ask only for pairs whose feelings moved.
+- **Week-end nights are within budget at the 95th percentile** (113 ms against 150). The worst night is one of 336 and varies by about a quarter between runs. This benchmark run put it at 172 ms; two more replays of the same campaign put it at 118 and 129 ms, with no night over 150. The weekly drift is still most of a week-end night.
+- **`view()` is just over budget:** 5.8 ms a rebuild at scale, against 5 ms. Between actions the screen now reuses the kept view, so only the first call after a change pays this. What is left is mostly each person's row: their file copied (`adventurer_view`), what they have on their mind (`opener_memory`) and the index pass, about 1 to 1.5 ms each.
 - **Memory and save size are comfortably within budget,** so storage shape is not urgent. Beliefs can start as ordinary arrays.
 - **The random player loses most of the roster over a year:** 6 of 101 are alive at the end. Later months are therefore lighter than a real game would be, and nights fall from about 90 ms to about 45 ms. A more careful player for the scale world would keep the load honest.
 
@@ -300,7 +309,7 @@ Each phase ships on its own and is guarded by the tests above.
 |---|---|---|---|
 | 0 | **Measure and guard.** Done. A benchmark (`tools/bench.gd`) of each clock step, each action, `view()`, memory and save size, on today's game and on a synthetic world of 100 people over 12 months (`tools/scale_world.gd`). A **trace** in the golden master, which hashes each day's action results and its end-of-day view; unlike the snapshot digests, it survives storage changes. A slow full-year golden master at scale (`tests_slow/`). | Real numbers, and a guard that survives restructuring | Small |
 | 0.5 | **Speed fixes that leave the game unchanged.** Done (section 6.4). | A mean night at scale cut from 149 to 69 ms; the golden masters identical | Small |
-| 0.6 | **Next speed work:** cache `view()` behind one revision counter, and have the weekly drift ask only the pairs whose feelings moved. | `view()` and week-end nights within budget | Small |
+| 0.6 | **Next speed work.** Done (section 6.4): `view()` cached behind one revision counter and cheaper to rebuild, and the weekly drift skips pairs whose kind cannot have changed. | Week-end nights within budget at the 95th percentile; `view()` from 25.6 to 5.8 ms, just over its 5 ms budget | Small |
 | 1 | **Content groundwork** (game-scope §5.3): staff posts, the no-ids test, one file per quest, place and townsperson, and templates. Plus the **UI allowlist**, and **public and hidden tags with the scramble test**. | Content without code; leaks blocked | Medium |
 | 2 | **World container, generic serializer, load, save versioning and the round-trip test.** When the serializer changes, the old and new snapshots are recorded together in one commit. | Save/load, a version-1 item | Medium |
 | 3 | **Classify every field** as truth now, truth then, clerk record, from content, or temporary (extending `test_snapshot_complete.gd`'s tables). Then the Journal becomes the only history, event types move to data, and backstory becomes events. | One vocabulary; histories as look-ups | Medium to large |
