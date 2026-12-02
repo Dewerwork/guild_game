@@ -53,3 +53,44 @@ func test_each_mistake_has_its_own_message() -> void:
 	assert_eq(unknown.size(), 1)
 	assert_string_starts_with(unknown[0], "Staff hugh_tallis holds an unknown post, cook; the posts are ")
 	assert_has(_problems({"hugh_tallis": "examiner"}), "Staff hugh_tallis: posts must be a list.")
+
+
+func test_successors_live_on_the_records_that_take_them_on() -> void:
+	var data := GameData.load_default()
+	assert_eq(str(data.successor_kind("orderly")["room"]), "infirmary")
+	assert_eq(str(data.successor_kind("bout_veteran")["stands_in"]["post"]), "d_bout_opponent")
+	assert_true(data.successor_kind("cook").is_empty())
+	var sim := Simulation.new(H.content_data(), 1)
+	var stand_ins := StaffPosts.stand_ins_for(StaffPosts.holder(sim.staff, "d_bout_opponent"), "d_bout_opponent")
+	assert_eq(stand_ins, [["bout_veteran", "shoulder_gone"]] as Array[Array])
+
+
+func _with_successors(id: String, kinds: Variant) -> Array[String]:
+	var records: Array = []
+	for record: Dictionary in GameData.load_default().staff_defs:
+		var copy := record.duplicate(true)
+		if copy["id"] == id:
+			copy["successors"] = kinds
+		records.append(copy)
+	return StaffPosts.validate(H.custom_data([], [], {}, {"staff": records}))
+
+
+func test_each_successor_mistake_has_its_own_message() -> void:
+	var where := "Staff hugh_tallis's successor"
+	assert_has(_with_successors("hugh_tallis", {"orderly": {"post": "Clerk", "room": "testing", "skills": {}}}),
+		"Staff margery_thole's successor orderly is also on hugh_tallis's record; each kind belongs to one record.",
+		"reported on the later record, in file order")
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "", "room": "testing", "skills": {}}}),
+		"%s aide needs a post, the words for what they do." % where)
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "Aide", "room": "kitchen", "skills": {}}}),
+		"%s aide works in an unknown room." % where)
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "Aide", "room": "testing", "skills": {"oral": 5}}}),
+		"%s aide rates oral outside 0 to 3." % where)
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "Aide", "room": "testing",
+		"skills": {"oral": {"field_skill": "juggling"}}}}), "%s aide takes oral from an unknown field skill." % where)
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "Aide", "room": "testing", "skills": {},
+		"stands_in": {"post": "cook", "while_flag": ""}}}), "%s aide stands in for an unknown post." % where)
+	assert_has(_with_successors("hugh_tallis", {"aide": {"post": "Aide", "room": "testing", "skills": {},
+		"stands_in": {"post": "examiner", "while_flag": ""}}}), "%s aide stands in with no while_flag." % where)
+	assert_has(_with_successors("hugh_tallis", ["aide"]),
+		"Staff hugh_tallis: successors must be an object of kind -> what they do.")

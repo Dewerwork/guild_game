@@ -788,6 +788,17 @@ func townsperson_def(id: String) -> Dictionary:
 	return _def_in(_townsfolk_by_id, townsfolk, id)
 
 
+## A kind of successor a member of staff can take on (RM-8), from the
+## "successors" on their record: {"post", "room", "skills", "stands_in"}, or
+## {} if no record has it.
+func successor_kind(kind: String) -> Dictionary:
+	for record: Dictionary in staff_defs:
+		var kinds: Variant = record.get("successors", {})
+		if kinds is Dictionary and (kinds as Dictionary).get(kind) is Dictionary:
+			return kinds[kind]
+	return {}
+
+
 ## The town the guild stands in: the place marked home, or {} if there are
 ## no places.
 func home_place() -> Dictionary:

@@ -10799,17 +10799,20 @@ func alone_with(member: Staff, adventurer_id: String) -> bool:
 
 
 ## Who fights the bout in a part with an opponent: whoever holds the post
-## the part names, or once the D bout's opponent's shoulder has gone and a
-## veteran has been taken on, the veteran (RM-8). "" for no opponent.
+## the part names, or a successor standing in for them while they carry the
+## flag their record names (once Jory's shoulder has gone, the veteran;
+## RM-8). "" for no opponent.
 func _opponent_of(part_def: Variant) -> String:
 	var post := str((part_def as Dictionary).get("opponent", ""))
 	if post.is_empty():
 		return ""
-	if post == "d_bout_opponent":
-		var holder := _post(post, true)
-		if holder != null and holder.flags.has("shoulder_gone"):
+	var holder := _post(post, true)
+	if holder != null:
+		for stand_in: Array in StaffPosts.stand_ins_for(holder, post):
+			if not holder.flags.has(str(stand_in[1])):
+				continue
 			for row: Dictionary in successors:
-				if str(row["kind"]) == "bout_veteran" and _staff(str(row["id"])) != null:
+				if str(row["kind"]) == str(stand_in[0]) and _staff(str(row["id"])) != null:
 					return str(row["id"])
 	return _post_id(post)
 
@@ -10822,15 +10825,15 @@ func successor_of(adventurer_id: String) -> String:
 	return ""
 
 
-## Takes a retired adventurer on as staff (RM-8): an orderly under Sister
-## Thole, or the D bout's veteran in Jory Brask's place. Their staff record
-## is built from their adventurer data.
+## Takes a retired adventurer on as staff (RM-8), as a kind of successor
+## some member of staff's record offers (StaffPosts): an orderly in the
+## Infirmary, say, or a veteran for the D bout. Their staff record is built
+## from their adventurer data.
 func take_on_successor(adventurer_id: String, kind: String) -> void:
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.alive or not successor_of(adventurer_id).is_empty() \
-			or not StaffStory.SUCCESSORS.has(kind):
+	var post := data.successor_kind(kind)
+	if adventurer == null or not adventurer.alive or not successor_of(adventurer_id).is_empty() or post.is_empty():
 		return
-	var post: Dictionary = StaffStory.SUCCESSORS[kind]
 	var record := successor_record(adventurer, kind)
 	var member := Staff.from_def(record)
 	staff[member.id] = member
@@ -10841,34 +10844,10 @@ func take_on_successor(adventurer_id: String, kind: String) -> void:
 		"room": str(post["room"])})
 
 
-## A staff record built from an adventurer's (RM-8): their name, people and
-## age, the post and its room, their loyalty and morale, skills from their
-## own (Medicine for an orderly), no bias, and their own greetings and
-## goodbyes for the lines staff need.
+## The staff record for an adventurer taken on as this kind of successor
+## (StaffPosts.successor_record).
 func successor_record(adventurer: Adventurer, kind: String) -> Dictionary:
-	var post: Dictionary = StaffStory.SUCCESSORS[kind]
-	var medicine := FieldSkills.rating(adventurer, "medicine")
-	var skills := {}
-	if kind == "orderly":
-		skills = {"fatigue": mini(3, medicine), "wounds": mini(3, medicine), "sickness": maxi(0, medicine - 1), "care": mini(3, medicine)}
-	else:
-		skills = {"d_bout": 2, "strength": 1}
-	var hello := str(adventurer.greetings[0]) if not adventurer.greetings.is_empty() else "Clerk."
-	var bye := str(adventurer.goodbyes[0]) if not adventurer.goodbyes.is_empty() else "Mind how you go."
-	var voice := {}
-	for key: String in Staff.VOICE_KEYS:
-		voice[key] = [hello if key == "greeting" else (bye if key == "goodbye" else "")]
-	voice["report"] = ["Seen to, as asked."]
-	voice["push"] = ["Once more, then."]
-	voice["stop"] = ["That's enough. We stop here."]
-	voice["overruled"] = ["Your call, Clerk."]
-	voice["death"] = ["I'll sit with them a while."]
-	voice["signature"] = ["%s, %s." % [adventurer.name, post["post"]]]
-	return {"id": "%s_%s" % [kind, adventurer.id], "name": adventurer.name, "short_name": adventurer.name.get_slice(" ", 0),
-		"people": adventurer.people, "age": adventurer.age, "post": str(post["post"]), "room": str(post["room"]),
-		"start": {"loyalty": adventurer.loyalty, "morale": adventurer.morale, "trust": adventurer.trust, "liking": adventurer.liking},
-		"proctor_skills": skills, "bias": [], "voice": voice, "moves": {}, "successor_of": adventurer.id,
-		"class": adventurer.adventurer_class}
+	return StaffPosts.successor_record(adventurer, kind, data.successor_kind(kind))
 
 
 ## Someone else's dead walks back in (R8; Lark Penhallow): marked dead by
