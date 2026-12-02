@@ -12,5 +12,9 @@
   "work_days": 3,
   "reward": 820,
   "deadline_days": 15,
-  "rumours": {"flying": "Something roosts on that tower at dusk. It isn't a crow, whatever the drovers say."}
+  "rumours": {"flying": "Something roosts on that tower at dusk. It isn't a crow, whatever the drovers say."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

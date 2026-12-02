@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 850,
   "deadline_days": null,
-  "rumours": {"traps": "The old foreman bragged he'd left a surprise for anyone going after the silver seam."}
+  "rumours": {"traps": "The old foreman bragged he'd left a surprise for anyone going after the silver seam."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

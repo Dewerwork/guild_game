@@ -12,5 +12,9 @@
   "work_days": 1,
   "reward": 100,
   "deadline_days": 9,
-  "rumours": {"beasts": "There's a smell in the hollow now, like a wet dog. A very big wet dog."}
+  "rumours": {"beasts": "There's a smell in the hollow now, like a wet dog. A very big wet dog."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 200,
   "deadline_days": null,
-  "rumours": {"undead": "They buried his lordship's whole household in there with him, in the plague. In a hurry, I'm told."}
+  "rumours": {"undead": "They buried his lordship's whole household in there with him, in the plague. In a hurry, I'm told."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

@@ -11,5 +11,9 @@
   "distance_days": 1,
   "work_days": 3,
   "reward": 800,
-  "deadline_days": 16
+  "deadline_days": 16,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

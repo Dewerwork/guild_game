@@ -12,5 +12,9 @@
   "work_days": 1,
   "reward": 90,
   "deadline_days": 6,
-  "rumours": {"heavy_combat": "His sons broke a man's arm last spring over a barrel. A small barrel."}
+  "rumours": {"heavy_combat": "His sons broke a man's arm last spring over a barrel. A small barrel."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

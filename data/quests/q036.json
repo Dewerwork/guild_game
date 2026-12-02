@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 410,
   "deadline_days": null,
-  "rumours": {"traps": "The brothers sealed the chapel against looters before the water came. They were clever brothers."}
+  "rumours": {"traps": "The brothers sealed the chapel against looters before the water came. They were clever brothers."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

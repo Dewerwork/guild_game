@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 420,
   "deadline_days": 10,
-  "rumours": {"beasts": "Some say the raiders keep wolves. Others say the wolves keep them."}
+  "rumours": {"beasts": "Some say the raiders keep wolves. Others say the wolves keep them."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }
