@@ -300,7 +300,10 @@ var _next_uid: int = 1
 var _last_trader_id: String = ""
 
 
-func _init(game_data: GameData, new_seed: int) -> void:
+## A new campaign on this content and seed. With begin false nothing is
+## started: no roster, no stock, no first morning. That is for from_save(),
+## which fills everything in from a save.
+func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 	data = game_data
 	tuning = game_data.tuning
 	rng_seed = new_seed
@@ -309,6 +312,8 @@ func _init(game_data: GameData, new_seed: int) -> void:
 	money = Money.new(tuning)
 	line_bank = LineBank.new(data)
 	exchange_bank = ExchangeBank.new(data)
+	if not begin:
+		return
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
 	for adventurer: Adventurer in adventurers:
@@ -331,6 +336,57 @@ func _init(game_data: GameData, new_seed: int) -> void:
 		staff[member.id] = member
 	clerk_rank = tuning.get_int("clerk.start_rank")
 	_run_morning()
+
+
+## A campaign as it was saved (snapshot()), on this content. Everything that
+## comes from content (sheets, staff records, quest slips, dialogue graphs,
+## tuning) is taken from the content as it is now; SaveFile checks first that
+## nothing the save uses has gone. Playing on from here goes exactly as
+## playing on from the game that was saved (tests/test_save_load.gd).
+static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
+	var sim := Simulation.new(game_data, int(saved.get("rng_seed", 0)), false)
+	SaveState.read(sim, saved, {
+		"Adventurer": sim._load_adventurer, "Quest": sim._load_quest, "Staff": sim._load_staff,
+		"Trader": sim._load_trader, "Conversation": sim._load_conversation,
+		"Calendar": func(_record: Dictionary, _key: Variant) -> Object: return Calendar.new(game_data.tuning),
+	})
+	return sim
+
+
+## The sheet a saved adventurer is built on: theirs among the adventurers,
+## or the one on the record of the member of staff they came back to.
+func _load_adventurer(record: Dictionary, _key: Variant) -> Object:
+	var def := data.adventurer_def(str(record.get("id", "")))
+	var from := str(record.get("sheet_from", ""))
+	if not from.is_empty():
+		def = GameData._complete_sheet(data.staff_def(from).get("returning", {}), data.classes)
+	return Adventurer.from_def(def, data) if not def.is_empty() else null
+
+
+func _load_quest(record: Dictionary, key: Variant) -> Object:
+	var def := data.quest_def(str(record.get("def_id", "")))
+	return Quest.from_def(def, data, int(record.get("arrived_day", 0)), str(key)) if not def.is_empty() else null
+
+
+## A successor's record is in the save; anyone else's is content.
+func _load_staff(record: Dictionary, key: Variant) -> Object:
+	var def: Dictionary = record["record"] if record.has("record") else data.staff_def(str(key))
+	return Staff.from_def(def) if not def.is_empty() else null
+
+
+func _load_trader(record: Dictionary, _key: Variant) -> Object:
+	var def := data.trader_def(str(record.get("id", "")))
+	if def.is_empty():
+		return null
+	var trader := Market.Trader.new()
+	trader.name = str(def["name"])
+	trader.trade = str(def["trade"])
+	return trader
+
+
+func _load_conversation(record: Dictionary, key: Variant) -> Object:
+	var graph: DialogScript = data.dialogs.get(str(record.get("graph_id", "")))
+	return Conversation.new(graph, str(key), "") if graph != null else null
 
 
 # --- Player actions -------------------------------------------------------
