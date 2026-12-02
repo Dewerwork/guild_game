@@ -28,6 +28,21 @@ const BOOKED := "The room is booked for today."
 ## The phases whose fixtures work now; the rest wait for theirs (R3, R4).
 const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 
+## The clock: what each part of the day runs, in order. Each names a method
+## here. The order is part of the game (each step can draw on what the ones
+## before it did), so it is written out in full rather than left to whoever
+## registers first. end_day() runs the night and, after a week's last day,
+## the week's end; then the calendar turns and the morning runs.
+const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
+	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
+const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
+	&"_romance_week", &"_departures", &"_queue_week_summary"]
+const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
+	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
+	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
+	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
+	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief",
@@ -57,6 +72,7 @@ var data: GameData
 var tuning: Tuning:
 	set(value):
 		tuning = value
+		_view_revision += 1
 		if data != null:
 			data.tuning = value
 var rng := RandomNumberGenerator.new()
@@ -179,6 +195,25 @@ var talk_traces: Dictionary = {}
 var line_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
+## Ids to the adventurer, party, run and trader they name, for the find_
+## functions (see _indexed). Derived from the lists, so never saved.
+var _adventurer_index: Dictionary = {}
+var _party_index: Dictionary = {}
+var _run_index: Dictionary = {}
+var _trader_index: Dictionary = {}
+## The screen asks for view() several times between actions, so it may keep
+## the last one: cache_views is on only for the screen (Main). Tests and tools
+## that change the state directly leave it off. Every action starts and ends
+## by moving _view_revision on (_record, _done, _refuse), as do the tuning
+## setter, take_notices() and changed(). Not the game's state.
+var cache_views: bool = false
+var _view_revision: int = 0
+var _cached_view: Dictionary = {}
+var _cached_revision: int = -1
+## Measuring (tools/bench.gd): when on, _run_steps adds each clock step's
+## time, in microseconds, to step_times by its name. Not the game's state.
+var measuring: bool = false
+var step_times: Dictionary = {}
 ## Staff id -> Staff: the people who run the guild's rooms.
 var staff: Dictionary = {}
 ## The infirmary's beds: an adventurer id for each bed taken, in the order taken.
@@ -1618,20 +1653,9 @@ func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
-	_play_out_runs()
-	_count_yard_days()
-	_count_complaints()
-	_ignore_requests()
-	_close_debriefs()
-	_traders_pack_up()
+	_run_steps(NIGHT_STEPS)
 	if calendar.is_week_end():
-		_living_week()
-		_ward_week()
-		_train_week()
-		_drift_relations()
-		Romance.weekly(self)
-		_departures()
-		notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
+		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end():
@@ -1669,6 +1693,7 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 ## Returns and clears the notices the screen has not shown yet.
 func take_notices() -> Array[Dictionary]:
+	_view_revision += 1
 	var out := notices.duplicate(true)
 	notices.clear()
 	return out
@@ -1678,10 +1703,24 @@ func take_notices() -> Array[Dictionary]:
 
 
 func find_adventurer(adventurer_id: String) -> Adventurer:
-	for adventurer: Adventurer in adventurers:
-		if adventurer.id == adventurer_id:
-			return adventurer
-	return null
+	return _indexed(_adventurer_index, adventurers, adventurer_id)
+
+
+## Looks an id up in an index of a list that only ever grows: the first item
+## in the list with that id, as a search of the list would find. The index is
+## rebuilt when the list has grown since, or when what it holds no longer has
+## that id. Derived, so never saved.
+static func _indexed(index: Dictionary, list: Array, id: Variant) -> Variant:
+	var found: Variant = index.get(id)
+	if found != null and found.id == id:
+		return found
+	if found == null and index.size() == list.size():
+		return null
+	index.clear()
+	for item: Variant in list:
+		if not index.has(item.id):
+			index[item.id] = item
+	return index.get(id)
 
 
 static func chat_key(adventurer_id: String) -> String:
@@ -1717,10 +1756,7 @@ static func staff_key(staff_id: String) -> String:
 
 
 func find_party(party_id: int) -> Party:
-	for party: Party in parties:
-		if party.id == party_id:
-			return party
-	return null
+	return _indexed(_party_index, parties, party_id)
 
 
 # --- What the screen may see ----------------------------------------------
@@ -1730,15 +1766,58 @@ func find_party(party_id: int) -> Party:
 ## roll, no margin, no outcome before a
 ## debrief, and no hidden hazard before a debrief.
 func view() -> Dictionary:
+	if cache_views and _cached_revision == _view_revision:
+		return _cached_view
+	var out: Dictionary
+	if measuring:
+		var started := Time.get_ticks_usec()
+		out = _build_view()
+		_add_time(&"view: in all", started)
+	else:
+		out = _build_view()
+	if cache_views:
+		# Every caller gets this same view until the game changes, so in a
+		# debug build it is frozen: code that edits a view it was given fails
+		# loudly instead of changing the next caller's.
+		if OS.is_debug_build():
+			_freeze(out)
+		_cached_view = out
+		_cached_revision = _view_revision
+	return out
+
+
+## Tells the view cache the game has changed. Every action does; anything
+## that changes the state directly while cache_views is on calls it too.
+func changed() -> void:
+	_view_revision += 1
+
+
+## Makes a value read-only all the way down.
+static func _freeze(value: Variant) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			_freeze(value[key])
+		(value as Dictionary).make_read_only()
+	elif value is Array:
+		for item: Variant in value:
+			_freeze(item)
+		(value as Array).make_read_only()
+
+
+func _build_view() -> Dictionary:
+	var started := Time.get_ticks_usec() if measuring else 0
 	var hall: Array[Dictionary] = []
+	var index := _hall_index()
 	for adventurer: Adventurer in adventurers:
 		if adventurer.is_in_town():
-			var row := adventurer_view(adventurer)
+			var row := adventurer_view(adventurer, index)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
 			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
 			row["table"] = _table_of(adventurer.id)
 			row["room"] = room_of(adventurer)
 			hall.append(row)
+	if measuring:
+		_add_time(&"view: hall rows", started)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
 		desk.append(client_view(quests[quest_id]))
@@ -1855,7 +1934,7 @@ func view() -> Dictionary:
 		"armoury": armoury_view(),
 		"loot_offers": loot_offers,
 		"search_window_days": tuning.get_int("search.rescue_window_days"),
-		"infirmary": infirmary_view(),
+		"infirmary": infirmary_view(index),
 		"examiner": examiner_view(),
 		"exam_costs": tuning.value("exams.cost").duplicate(),
 		"exam_authority": _clerk_authority(),
@@ -1876,21 +1955,24 @@ func _open_run_views() -> Array[Dictionary]:
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
 ## keeping back, anyone else with something on file, and what each treatment
-## costs. Known conditions only.
-func infirmary_view() -> Dictionary:
+## costs. Known conditions only. index is _hall_index(), for view(), which has
+## gathered it once; left out, it is gathered here.
+func infirmary_view(index: Dictionary = {}) -> Dictionary:
+	if index.is_empty():
+		index = _hall_index()
 	var nurse := _thole()
 	var bed_rows: Array[Dictionary] = []
 	for adventurer_id: String in beds:
-		bed_rows.append(adventurer_view(find_adventurer(adventurer_id)))
+		bed_rows.append(adventurer_view(find_adventurer(adventurer_id), index))
 	var held_rows: Array[Dictionary] = []
 	var other_rows: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.in_bed:
 			continue
 		if adventurer.held:
-			held_rows.append(adventurer_view(adventurer))
+			held_rows.append(adventurer_view(adventurer, index))
 		elif not adventurer.known_conditions().is_empty():
-			other_rows.append(adventurer_view(adventurer))
+			other_rows.append(adventurer_view(adventurer, index))
 	var treatment_rows: Array[Dictionary] = []
 	for id: String in data.treatments:
 		var how: Dictionary = data.treatments[id]
@@ -1960,7 +2042,10 @@ func _look_of(adventurer: Adventurer) -> String:
 ## claimed, past quests, their pay, the clerk's notes, and whether an exam
 ## certified the rank on file. Never their true rank, best class, skills,
 ## loyalty or morale.
-func adventurer_view(adventurer: Adventurer) -> Dictionary:
+##
+## index is view()'s _hall_index(), so a hall of files is built from one
+## pass over what the clerk knows; left out, each file looks for itself.
+func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictionary:
 	var about: Variant = adventurer.sheet.get("about", {})
 	var out := {
 		"id": adventurer.id,
@@ -1989,7 +2074,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"history": adventurer.history.duplicate(true),
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
-		"company": _company_of(adventurer),
+		"company": _company_of(adventurer, index),
 		"retired": adventurer.retired,
 		"promises": adventurer.promises.map(func(promise: Dictionary) -> String: return "Promised %s." % promise["words"]),
 	}
@@ -2004,10 +2089,10 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		exams.append(row)
 	out["exams"] = exams
 	out["busy"] = adventurer.is_busy()
-	out["open_run"] = _open_run_for(adventurer.id)
+	out["open_run"] = _open_run_for(adventurer.id, index)
 	out["certified"] = data.rank_letter(adventurer.certified_rank) if adventurer.is_examined() else ""
 	out["petitioned"] = petitions.has(adventurer.id)
-	out["seen"] = _seen_of(adventurer.id)
+	out["seen"] = _seen_of(adventurer.id, index)
 	out["readings"] = _readings_view(adventurer)
 	out["font"] = adventurer.font_found.duplicate()
 	out["yard_log"] = adventurer.yard_log.duplicate(true)
@@ -2055,7 +2140,9 @@ func _exam_words(exam: Dictionary) -> String:
 
 
 ## The id of an exam in the guild they are sitting and is still open, or 0.
-func _open_run_for(adventurer_id: String) -> int:
+func _open_run_for(adventurer_id: String, index: Dictionary = {}) -> int:
+	if index.has("open_runs"):
+		return int((index["open_runs"] as Dictionary).get(adventurer_id, 0))
 	for run: TestRun in runs:
 		if run.venue == "guild" and run.is_open() and run.candidates.has(adventurer_id):
 			return run.id
@@ -2876,32 +2963,50 @@ func _trader_snapshots() -> Array[Dictionary]:
 
 
 func _run_morning() -> void:
-	_update_resting()
+	_run_steps(MORNING_STEPS)
+
+
+## Runs a part of the day's steps in order. While measuring (tools/bench.gd)
+## it also adds up how long each step takes; that changes nothing in the game.
+func _run_steps(steps: Array[StringName]) -> void:
+	for step: StringName in steps:
+		if not measuring:
+			call(step)
+			continue
+		var start := Time.get_ticks_usec()
+		call(step)
+		_add_time(step, start)
+
+
+## While measuring, adds the time since started to step_times under this
+## name. Returns the time now, to start the next part from.
+func _add_time(step: StringName, started: int) -> int:
+	var now := Time.get_ticks_usec()
+	step_times[step] = int(step_times.get(step, 0)) + now - started
+	return now
+
+
+## Anyone whose booked run or errand is over is free again.
+func _free_the_busy() -> void:
 	for adventurer: Adventurer in adventurers:
 		if adventurer.busy_until > 0 and adventurer.busy_until <= calendar.day:
 			adventurer.busy_until = 0
-	_examiner_morning()
-	_deliver_test_reports()
-	_arrive_parties()
-	_heal_injuries()
-	_run_out_promises()
-	_settle_spirits()
-	_run_infirmary()
-	_open_bookings()
-	_choose_rooms()
-	_hall_life()
+
+
+func _romance_day() -> void:
 	Romance.daily(self)
-	_tire_clients()
-	_tire_applicants()
-	_receive_slips()
-	_receive_applicants()
-	_expire_quests()
-	_receive_farewells()
-	_receive_requests()
-	_check_stories()
+
+
+func _romance_week() -> void:
+	Romance.weekly(self)
+
+
+func _staff_stories() -> void:
 	StaffStory.check(self)
-	_trader_visit()
-	_refill_patience()
+
+
+func _queue_week_summary() -> void:
+	notices.append({"type": "week_summary", "summary": week_summary(calendar.week())})
 
 
 ## Each morning one tradesperson may come in, never the same one two days
@@ -4435,8 +4540,11 @@ func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
 ## Works out what a pair are to each other now. A change into or out of a
 ## friendship, grudge, feud, mentorship or rivalry is remembered by both, and
 ## by nobody else: it shows only in what they say and do.
-func _update_kind(a: Adventurer, b: Adventurer) -> void:
-	var changed := relations.update_kind(a, b, tuning, _time_together(), calendar.day)
+## together is _time_together(), for a caller that works through many pairs
+## and has worked it out once; left out, it is worked out here.
+func _update_kind(a: Adventurer, b: Adventurer, together: Variant = null, profiles: Dictionary = {}) -> void:
+	var changed := relations.update_kind(a, b, tuning, together if together != null else _time_together(), calendar.day,
+		profiles)
 	if changed.is_empty():
 		return
 	if not Relations.REMEMBERED_KINDS.has(str(changed["from"])) and not Relations.REMEMBERED_KINDS.has(str(changed["to"])):
@@ -4455,11 +4563,20 @@ func _update_kinds_of(adventurer: Adventurer) -> void:
 ## At the end of each week, feelings nothing moved drift back toward where
 ## they started, and every pair's kind is looked at again.
 func _drift_relations() -> void:
+	var started := Time.get_ticks_usec() if measuring else 0
 	relations.drift_week(adventurers, tuning)
+	if measuring:
+		started = _add_time(&"_drift_relations: feelings", started)
+	var together := _time_together()
+	var profiles := {}
+	for adventurer: Adventurer in adventurers:
+		profiles[adventurer.id] = relations.profile_of(adventurer, tuning)
 	for i: int in range(adventurers.size()):
 		for j: int in range(i + 1, adventurers.size()):
 			if adventurers[i].relations.has(adventurers[j].id):
-				_update_kind(adventurers[i], adventurers[j])
+				_update_kind(adventurers[i], adventurers[j], together, profiles)
+	if measuring:
+		_add_time(&"_drift_relations: kinds", started)
 
 
 ## A story beat moves how someone feels about another: {"with": id, "liking", ...}.
@@ -4710,8 +4827,11 @@ func look_in(room: String) -> Dictionary:
 
 ## What the clerk has seen of someone on looking in, newest first:
 ## [{"day", "room", "words"}].
-func _seen_of(adventurer_id: String) -> Array[Dictionary]:
+func _seen_of(adventurer_id: String, index: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if index.has("seen"):
+		out.assign((index["seen"] as Dictionary).get(adventurer_id, []))
+		return out
 	for i: int in range(knowledge.entries.size() - 1, -1, -1):
 		var entry: Dictionary = knowledge.entries[i]
 		if str(entry["how"]) == "watched" and (entry["about"] as Array).has(adventurer_id):
@@ -5042,20 +5162,70 @@ func _table_of(adventurer_id: String) -> int:
 	return -1
 
 
+## What view() needs to know about everyone it shows, gathered in one pass
+## over what the clerk knows and one over the runs, instead of one pass per
+## person: who each has been seen sitting with lately (for _company_of), what
+## the clerk has seen of each on looking in, newest first (for _seen_of), and
+## the open run in the guild each is sitting (for _open_run_for). Each answer
+## is the one those give asking alone: someone named twice in one entry is
+## counted once, as asking alone counts them.
+func _hall_index() -> Dictionary:
+	var company := {}
+	var seen := {}
+	var since := calendar.day - tuning.get_int("hall.company_days")
+	# Newest first, for the seen rows; the company counts do not mind the order.
+	for i: int in range(knowledge.entries.size() - 1, -1, -1):
+		var entry: Dictionary = knowledge.entries[i]
+		var how := str(entry["how"])
+		if how == "saw":
+			if not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+				continue
+			var about: Array = entry["about"]
+			var counted := {}
+			for id: Variant in about:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var counts: Dictionary = company.get(str(id), {})
+				for other_id: Variant in about:
+					if other_id != id:
+						counts[other_id] = int(counts.get(other_id, 0)) + 1
+				company[str(id)] = counts
+		elif how == "watched":
+			var counted := {}
+			for id: Variant in entry["about"]:
+				if counted.has(str(id)):
+					continue
+				counted[str(id)] = true
+				var rows: Array = seen.get(str(id), [])
+				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+				seen[str(id)] = rows
+	var open_runs := {}
+	for run: TestRun in runs:
+		if run.venue == "guild" and run.is_open():
+			for candidate: String in run.candidates:
+				if not open_runs.has(candidate):
+					open_runs[candidate] = run.id
+	return {"company": company, "seen": seen, "open_runs": open_runs}
+
+
 ## The two or three people the clerk has seen them sit with most over the
 ## last hall.company_days days, by name. Never a number.
-func _company_of(adventurer: Adventurer) -> Array[String]:
+func _company_of(adventurer: Adventurer, index: Dictionary = {}) -> Array[String]:
 	var counts := {}
-	var since := calendar.day - tuning.get_int("hall.company_days")
-	for entry: Dictionary in knowledge.entries:
-		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
-			continue
-		var about: Array = entry["about"]
-		if not about.has(adventurer.id):
-			continue
-		for other_id: Variant in about:
-			if other_id != adventurer.id:
-				counts[other_id] = int(counts.get(other_id, 0)) + 1
+	if index.has("company"):
+		counts = (index["company"] as Dictionary).get(adventurer.id, {})
+	else:
+		var since := calendar.day - tuning.get_int("hall.company_days")
+		for entry: Dictionary in knowledge.entries:
+			if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+				continue
+			var about: Array = entry["about"]
+			if not about.has(adventurer.id):
+				continue
+			for other_id: Variant in about:
+				if other_id != adventurer.id:
+					counts[other_id] = int(counts.get(other_id, 0)) + 1
 	var ids := counts.keys()
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool:
 		if counts[x] != counts[y]:
@@ -5912,10 +6082,7 @@ func _stored_index(uid: int) -> int:
 
 
 func find_trader(trader_id: String) -> Market.Trader:
-	for trader: Market.Trader in traders:
-		if trader.id == trader_id:
-			return trader
-	return null
+	return _indexed(_trader_index, traders, trader_id)
 
 
 func _stock_index(trader: Market.Trader, uid: int) -> int:
@@ -5973,10 +6140,12 @@ func _log(text: String) -> void:
 
 
 func _record(action_name: String, args: Array) -> void:
+	_view_revision += 1
 	action_log.append({"action": action_name, "args": args.duplicate(true)})
 
 
 func _refuse(message: String) -> Dictionary:
+	_view_revision += 1
 	return {"ok": false, "error": message}
 
 
@@ -5987,6 +6156,7 @@ func _done_refused(message: String, extra: Dictionary) -> Dictionary:
 
 
 func _done(extra: Dictionary = {}) -> Dictionary:
+	_view_revision += 1
 	var out := {"ok": true}
 	out.merge(extra)
 	return out
@@ -6925,10 +7095,7 @@ func _note_above_file(party: Party, quest: Quest, members: Array[Adventurer]) ->
 
 
 func find_run(run_id: int) -> TestRun:
-	for run: TestRun in runs:
-		if run.id == run_id:
-			return run
-	return null
+	return _indexed(_run_index, runs, run_id)
 
 
 func _staff(staff_id: String) -> Staff:

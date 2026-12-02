@@ -49,6 +49,11 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	var seating := seat(sim, people, avoid)
 	var tables: Array = seating["tables"]
 	var exchanges: Array[Dictionary] = []
+	# Nothing in the hall changes quests or sparring, so this holds all day.
+	var together := sim._time_together()
+	# Who is courting, a couple or married, kept up to date below: in the
+	# hall only an approach starts a romance, between two who had none.
+	var partners := sim.relations.romance_partners()
 	for t: int in range(tables.size()):
 		var ids: Array = tables[t]
 		for i: int in range(ids.size()):
@@ -61,14 +66,16 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 				var kind_before := sim.relations.kind_of(a.id, b.id)
 				# An approach, when both are drawn and fond enough (Romance), is
 				# the day's exchange; otherwise one is drawn by weight.
-				var approach := Romance.approach(sim, a, b, rng)
+				var approach := Romance.approach(sim, a, b, rng, partners)
 				var picked := pick(sim, a, b, rng) if approach.is_empty() \
 					else _option(sim.data.interactions, "courting", approach["approacher"], approach["approached"])
 				var outcome := apply(sim, picked)
 				if not approach.is_empty():
 					Romance.begin_courting(sim, approach["approacher"], approach["approached"])
-				_draw(sim, a, b)
-				sim._update_kind(a, b)
+					partners[a.id] = b.id
+					partners[b.id] = a.id
+				_draw(sim, a, b, partners)
+				sim._update_kind(a, b, together)
 				if sim.relations.kind_of(a.id, b.id) != kind_before:
 					outcome["notable"] = true
 				outcome["table"] = t
@@ -116,19 +123,25 @@ static func seat(sim: Simulation, people: Array[Adventurer], avoid: Dictionary =
 	var join_at := float(tuning.get_int("hall.join_at"))
 	var alone_below := tuning.get_int("hall.alone_below")
 	var grudge_at := tuning.get_int("relations.grudge_at")
+	var place := {}
+	for i: int in range(people.size()):
+		if not place.has(people[i]):
+			place[people[i]] = i
 	var order := people.duplicate()
 	order.sort_custom(func(x: Adventurer, y: Adventurer) -> bool:
 		var sx := x.temperament("sociability", tuning)
 		var sy := y.temperament("sociability", tuning)
 		if sx != sy:
 			return sx > sy
-		return people.find(x) < people.find(y))
+		return int(place[x]) < int(place[y]))
+	# Nobody's romance changes while they are seated.
+	var partners := sim.relations.romance_partners()
 	var tables: Array = []
 	for i: int in range(count):
 		tables.append([])
 	var standing: Array = []
 	for person: Adventurer in order:
-		var partner := sim.relations.romance_partner(person.id)
+		var partner := str(partners.get(person.id, ""))
 		var chosen := -1
 		var best := -1.0e9
 		for t: int in range(count):
@@ -189,23 +202,34 @@ static func take_sides(sim: Simulation, people: Array[Adventurer]) -> Dictionary
 	var side_at := tuning.get_int("feud.side_at")
 	var step := tuning.get_int("feud.side_liking_per_day")
 	var avoid := {}
+	# Only pairs in a feud, taken in roster order (first by the earlier of the
+	# two, then the later), as a walk through every pair would meet them.
+	var place := {}
 	for i: int in range(sim.adventurers.size()):
-		for j: int in range(i + 1, sim.adventurers.size()):
-			var a := sim.adventurers[i]
-			var b := sim.adventurers[j]
-			if sim.relations.kind_of(a.id, b.id) != "feud":
+		if not place.has(sim.adventurers[i].id):
+			place[sim.adventurers[i].id] = i
+	var feuds: Array[Vector2i] = []
+	for key: Variant in sim.relations.pairs:
+		if str((sim.relations.pairs[key] as Dictionary).get("kind", "none")) != "feud":
+			continue
+		var ids := str(key).split("|")
+		if ids.size() == 2 and place.has(ids[0]) and place.has(ids[1]):
+			feuds.append(Vector2i(mini(place[ids[0]], place[ids[1]]), maxi(place[ids[0]], place[ids[1]])))
+	feuds.sort()
+	for feud: Vector2i in feuds:
+		var a := sim.adventurers[feud.x]
+		var b := sim.adventurers[feud.y]
+		for c: Adventurer in people:
+			if c == a or c == b:
 				continue
-			for c: Adventurer in people:
-				if c == a or c == b:
-					continue
-				var for_a := _liking(c, a.id) >= side_at
-				var for_b := _liking(c, b.id) >= side_at
-				if for_a and not for_b:
-					sim.relations.change(c, b, {"liking": -step}, tuning)
-					_avoid(avoid, c.id, b.id)
-				elif for_b and not for_a:
-					sim.relations.change(c, a, {"liking": -step}, tuning)
-					_avoid(avoid, c.id, a.id)
+			var for_a := _liking(c, a.id) >= side_at
+			var for_b := _liking(c, b.id) >= side_at
+			if for_a and not for_b:
+				sim.relations.change(c, b, {"liking": -step}, tuning)
+				_avoid(avoid, c.id, b.id)
+			elif for_b and not for_a:
+				sim.relations.change(c, a, {"liking": -step}, tuning)
+				_avoid(avoid, c.id, a.id)
 	return avoid
 
 
@@ -390,9 +414,10 @@ static func _option(defs: Dictionary, name: String, a: Adventurer, b: Adventurer
 
 
 ## Two people at a table who could be a couple grow a little drawn to each
-## other, faster the better suited they are.
-static func _draw(sim: Simulation, a: Adventurer, b: Adventurer) -> void:
-	if not Relations.can_be_drawn(a, b, sim.relations, sim.tuning):
+## other, faster the better suited they are. partners is as for
+## Relations.can_be_drawn().
+static func _draw(sim: Simulation, a: Adventurer, b: Adventurer, partners: Variant = null) -> void:
+	if not Relations.can_be_drawn(a, b, sim.relations, sim.tuning, partners):
 		return
 	var compatibility := int(sim.relations.pair_of(a.id, b.id).get("compatibility", 50))
 	var gain := roundi(sim.tuning.get_float("romance.attraction_per_day") * float(compatibility) / 50.0)

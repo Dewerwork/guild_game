@@ -144,12 +144,14 @@ func test_the_bell_rings_for_someone_new_at_the_counter_while_the_clerk_is_away(
 	main.refresh()
 	assert_false(main.bell_mark.visible, "nobody new")
 	sim._open_request(sim.find_adventurer("a1"))
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_true(main.bell_mark.visible, "someone came to the counter (SCR-8)")
 	main.view_manager.back()
 	await wait_process_frames(1)
 	assert_false(main.bell_mark.visible, "gone once the clerk is back")
 	sim._open_request(sim.find_adventurer("a2"))
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_false(main.bell_mark.visible, "at the desk the clerk sees them come")
 

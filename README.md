@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1106 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1113 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -702,11 +702,18 @@ failing, and that no `ERROR` or `WARNING` lines appear above the results.
 
 ### The golden master
 
-`tests/test_golden_campaigns.gd` plays three whole campaigns with every
-feature on and checks they end exactly as recorded in
+`tests/test_golden_campaigns.gd` plays three two-month campaigns with every
+feature on and checks they play out exactly as recorded in
 `tests/fixtures/golden_campaigns.json`. It is what makes a refactor safe: a
-refactor rearranges the code and must leave it passing. When it fails it
-names the parts of the game that ended differently.
+refactor rearranges the code and must leave it passing. It checks two things:
+
+- **How each campaign ended**, part by part. A failure names the parts of the
+  game that ended differently.
+- **Each day's trace:** every action's result and the view at the day's end,
+  replayed. A failure names the first day that went differently. The trace
+  does not depend on how the simulation stores its state, so it still holds
+  when a refactor changes the snapshot's layout. Then record again, in the
+  same commit as the change, and say so.
 
 If you meant to change what the game does (a rule, the content in `data/`,
 or the random player), record it again and say so in your commit:
@@ -718,6 +725,53 @@ godot --headless -s tools/record_golden.gd --path .
 Never record again just to make a refactor's test pass. The campaigns and
 their settings are in `tools/golden.gd`. They use the tests' fixed tuning,
 so changing numbers in `data/tuning.json` does not touch them.
+
+### The slow test: a full year at scale
+
+`tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
+about 100 people (`tools/scale_world.gd`, version 1's planned scale). It
+takes minutes, so it is not in the everyday suite. Run it before merging
+anything that restructures the simulation:
+
+```bash
+godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
+```
+
+Record it again with:
+
+```bash
+godot --headless -s tools/record_golden.gd --path . -- --scale
+```
+
+### The screen keeps its view
+
+The screen asks the simulation for `view()` several times between actions,
+so the simulation it uses keeps the last view until the game changes
+(`cache_views`, turned on by `Main`). Every action tells it so. A test that
+changes the game directly, rather than through an action (setting a field,
+calling a private method), and then refreshes the screen must call
+`sim.changed()` first, or it will see the view from before. The test
+helpers that change the game directly (`H.stock`, `C.give`) already do.
+`tests/test_view_cache.gd` covers the cache. In a debug build the kept view
+is read-only, so code that edits a view it was given fails at once: take a
+copy first (`duplicate(true)` to change what is inside it).
+
+### Measuring speed
+
+`tools/bench.gd` measures each night and morning step, each kind of action,
+each `view()`, memory, and how big a save would be. It replays the campaign
+with measuring on, so the random player's own work is not counted.
+
+```bash
+godot --headless -s tools/bench.gd --path .
+```
+
+```bash
+godot --headless -s tools/bench.gd --path . -- --scale
+```
+
+The first plays today's content for two months; the second the full year at
+scale. `--out=PATH` also writes the figures as JSON.
 
 ## 5. Watch a random campaign
 
@@ -1104,12 +1158,17 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  loose ends in detail), layout-requirements.md, layout-build-plan.md
                  (the layout's seven stages) and layout-stage-1-build-brief.md,
                  rooms-build-plan.md (the eight stages of rooms and testing), and
-                 the conversation system's requirements and stage 1 build brief
+                 the conversation system's requirements and stage 1 build brief;
+                 and architecture.md (proposed: how the simulation should be
+                 structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
                  report for play_month.gd --lines), relation_report.gd (stage 2's
-                 numbers over many campaigns), screenshot.gd, and golden.gd with
+                 numbers over many campaigns), screenshot.gd, golden.gd with
                  record_golden.gd (the golden master's campaigns, and the script
-                 that records them)
+                 that records them), bench.gd (measures speed, memory and save
+                 size) and scale_world.gd (a world of about 100 people for a year)
+tests_slow/      The slow tests, outside the everyday suite: the full year at scale
+                 (run with .gutconfig_slow.json)
 project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```

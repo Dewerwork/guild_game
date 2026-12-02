@@ -190,6 +190,7 @@ func test_the_visiting_examiner_sits_in_the_testing_room() -> void:
 	while not sim._examiner_here():
 		sim.end_day()
 		sim.find_adventurer("a1").room_today = "yard"
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_string_contains(main.hallway_view.door_for("testing_room").tooltip_text, "examiner", "her door says so")
 	var testing := await _go("testing_room")

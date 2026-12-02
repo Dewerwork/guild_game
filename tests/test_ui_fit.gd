@@ -275,6 +275,7 @@ func test_the_shelf_at_its_fullest() -> void:
 	main.use_simulation(sim)
 	for i: int in range(30, 40):
 		sim._leave_guild(sim.find_adventurer("a%02d" % i), "quit")
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await main.go_to_shelf()
 	await _check(main.shelf_view, "the shelf")
@@ -335,6 +336,7 @@ func test_the_stores_with_every_item_and_long_labels() -> void:
 	for store: String in ["armoury", "cellar"]:
 		for spot: Dictionary in StoreView.spots_of(store):
 			main.layout.set_label(str(spot["key"]), "W".repeat(30))
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await main.go_to_hallway(true)
 	for store: String in ["armoury", "cellar"]:
@@ -354,6 +356,7 @@ func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
 		sim._store(str(item_id))
 	for i: int in range(8):
 		sim._store("healing_draught", "sound", "counter")
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await _check(main.desk_view.find_child("DeskThings", true, false), "the things on the desk")
 	await _check(main.desk_view.find_child("CounterThings", true, false), "the things on the counter")
@@ -363,7 +366,7 @@ func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
 
 
 func test_the_stock_ledger_with_everything() -> void:
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	view["armoury"] = H.every_item(main.sim.data)
 	main.armoury_dialog.open_for(view)
 	await _check(main.armoury_dialog, "the stock ledger")
@@ -401,7 +404,7 @@ func test_a_debrief_at_its_longest() -> void:
 func test_a_bill_of_sale_at_its_longest() -> void:
 	main.use_simulation(H.quiet_sim({}, [H.adventurer("a1", "Cleric", "D")],
 		{"trade.visit_chance_percent": 100}, {"traders": {"traders": [H.TEST_TRADER]}}))
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	var trader: Dictionary = (view["traders"][0] as Dictionary).duplicate(true)
 	trader["stock"] = H.every_item(main.sim.data)
 	trader["wants"] = H.every_item(main.sim.data)
@@ -412,7 +415,7 @@ func test_a_bill_of_sale_at_its_longest() -> void:
 
 
 func test_the_infirmary_full() -> void:
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate(true)  # a deep copy: it writes into the rooms and files
 	var room: Dictionary = view["infirmary"]
 	var beds: Array = []
 	var held: Array = []
@@ -490,6 +493,7 @@ func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() ->
 	for week: int in range(1, 31):
 		sim.ward_ledger.append({"week": week, "desk": 10, "hester": 10 if week < 25 else 0, "held": week < 25})
 	sim.ward_state = "lapsed"
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await main.view_manager.go("magic_room")
 	var room: RoomView = main.rooms["magic_room"]
@@ -510,6 +514,7 @@ func test_your_room_with_every_spot_taken_and_the_strongbox_owing() -> void:
 	sim.arrears = 999
 	for id: String in sim.data.furnishing_order:
 		sim.furnishings.append({"uid": sim._new_uid(), "id": id, "room": "own_room"})
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await main.view_manager.go("stairs")
 	var room: RoomView = main.rooms["stairs"]
@@ -570,14 +575,14 @@ func test_the_notices_at_their_longest() -> void:
 
 
 func test_the_tracking_book_at_its_fullest() -> void:
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	view["tracking"] = H.worst_tracking()
 	main.tracking_book.open_book(view)
 	await _check(main.tracking_book, "the tracking book")
 
 
 func test_the_day_book_with_sixty_lines() -> void:
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	var lines: Array = []
 	for i: int in range(60):
 		lines.append("%d. %s" % [i + 1, H.LONG_WORDS])
@@ -597,7 +602,7 @@ func test_option_tags_at_every_edge() -> void:
 
 func test_the_desk_with_everything_on_it() -> void:
 	main.use_simulation(Simulation.new(H.content_data({"examiner.months_between": 1}), 11))
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	view["tracking"] = H.worst_tracking()
 	var lines: Array = []
 	for i: int in range(60):

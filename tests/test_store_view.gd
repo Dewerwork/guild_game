@@ -155,6 +155,7 @@ func test_more_things_than_slots_open_further_bays() -> void:
 	assert_false((store.find_child("BayBar", true, false) as Control).visible)
 	for i: int in range(store.per_bay()):
 		sim._store("smoked_rations", "sound", "armoury")
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_eq(store.bays(), 2, "a second bay, so there is always a free slot")
 	assert_true((store.find_child("BayBar", true, false) as Control).visible)

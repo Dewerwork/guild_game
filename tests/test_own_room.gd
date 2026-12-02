@@ -80,6 +80,7 @@ func test_pay_the_rent_set_down_a_rug_and_go_to_bed() -> void:
 	var trader := _visiting(sim)
 	assert_not_null(trader, "a tradesperson this morning")
 	trader.furnishings.assign(["wolf_rug"])
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	main._on_trade(trader.id)
 	_press("BuyFurnishing_wolf_rug", main.trade_dialog)
@@ -116,6 +117,7 @@ func test_pay_the_rent_set_down_a_rug_and_go_to_bed() -> void:
 func test_the_strongbox_says_what_the_view_says() -> void:
 	var sim := _start()
 	sim.arrears = 6
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	await _up_the_stairs()
 	_press("Strongbox", main.own_room_view)
 	var living: Dictionary = sim.view()["living"]
@@ -168,6 +170,7 @@ func test_the_window_shows_the_season_and_the_shelf_waits_for_letters() -> void:
 	await _up_the_stairs()
 	assert_eq(main.own_room_view.season, "Spring", "month 1")
 	sim.calendar.day = 3 * sim.calendar.days_in_month + 2
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_eq(main.own_room_view.season, "Summer", "month 4")
 	assert_string_contains((_find("Shelf", main.own_room_view) as Label).text, "No letters", "L7-4")

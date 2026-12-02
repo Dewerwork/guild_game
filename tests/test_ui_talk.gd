@@ -143,6 +143,7 @@ func test_someone_with_something_to_tell_comes_to_the_counter_until_they_tell_it
 func test_asides_show_under_the_line() -> void:
 	_back_from_a_job()
 	main.sim.find_adventurer("a2").injure(Adventurer.Condition.BADLY_HURT, main.sim.tuning)
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_open_chat("a2")
 	_press("Choice_keeping", main.notepad)

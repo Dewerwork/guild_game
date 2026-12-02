@@ -201,6 +201,7 @@ func test_with_no_slot_left_the_pad_is_dry_and_the_seal_leaves_a_faint_ring() ->
 	var quest_id := _see_client()
 	_ready_the_form(quest_id)
 	main.sim.calendar.slots_left = 0
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_true(main.stamp_rack.is_dry(), "the ink pad looks dry")
 	_pick("seal")

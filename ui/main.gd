@@ -222,6 +222,8 @@ func _ready() -> void:
 ## to set up particular situations.
 func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
+	# The screen asks for the view many times between actions; keep it.
+	sim.cache_views = true
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
@@ -1307,7 +1309,8 @@ func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 ## The view the tags are offered from: the simulation's, and who is called
 ## over for the dispatch form out on the desk.
 func _tag_view() -> Dictionary:
-	var view := sim.view()
+	# A copy: the simulation's view is shared with every other caller.
+	var view := sim.view().duplicate()
 	if not _calling.is_empty():
 		view["calling"] = {"quest": _calling["quest"], "called": called_over()}
 	# Where the clerk is: a room offers Come to the desk on people there.

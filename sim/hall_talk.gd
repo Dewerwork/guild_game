@@ -177,13 +177,21 @@ func bank_line(kind: String) -> Dictionary:
 ## spirits never opens with a bad one. {} if none.
 static func opener_memory(who: Adventurer, day: int, tuning: Tuning) -> Dictionary:
 	var best: Dictionary = {}
-	var best_strength := tuning.get_float("memory.volunteer_at")
+	var at_least := tuning.get_float("memory.volunteer_at")
+	var best_strength := 0.0
 	for memory: Dictionary in who.memories:
 		if bool(memory["told_clerk"]) or (who.masks_morale and int(memory["valence"]) < 0):
 			continue
+		# Fading only lowers a memory, so it is never stronger than its floor
+		# or its strength when learned: one that could not win is passed by
+		# without working out how far it has faded.
+		var most := maxf(float(memory["floor"]), float(memory["strength"]))
+		if most < at_least or (not best.is_empty() and most <= best_strength):
+			continue
 		var strength := Memory.effective(memory, day)
-		if strength >= best_strength and (best.is_empty() or strength > Memory.effective(best, day)):
+		if strength >= at_least and (best.is_empty() or strength > best_strength):
 			best = memory
+			best_strength = strength
 	return best
 
 

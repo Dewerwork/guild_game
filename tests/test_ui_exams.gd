@@ -256,6 +256,7 @@ func _to_the_quarry() -> String:
 			if row["id"] == id:
 				visit["seats"][sim.calendar.day] = [row]
 	sim._sit_today(visit)
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	return id
 
