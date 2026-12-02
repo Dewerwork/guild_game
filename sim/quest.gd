@@ -139,6 +139,26 @@ func status_name() -> String:
 	return STATUS_NAMES[status]
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"id": "meta", "def_id": "meta", "title": "content", "client_text": "content", "claimed_rank": "content",
+	"true_rank": "content", "visible_tags": "content", "hidden_hazards": "content", "party_size": "content",
+	"distance_days": "content", "work_days": "content", "reward": "content", "deadline_days": "content",
+	"arrived_day": "then", "status": "now", "player_rating": "clerk", "debriefed": "clerk", "debriefed_day": "then",
+	"hazards_reported": "clerk", "told": "clerk", "attempts": "derived", "client_name": "content",
+	"client_about": "content", "rumour_lines": "content", "form_open": "temporary", "recommended_party_size": "clerk",
+	"agreed_reward": "now", "notes": "clerk", "fee_open": "temporary", "offer_percent": "temporary",
+	"last_ask": "temporary", "haggle_result": "temporary", "argued_steps": "temporary", "ceiling_percent": "now",
+	"client_patience": "temporary", "belief_rumour": "now", "belief_rumour_tag": "now", "belief_difficulty": "now",
+	"belief_party": "now",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"status": "where the quest stands, on one object with the client's claim, the truth and the clerk's rating",
+	"agreed_reward": "the deal struck, which is also the slip's paperwork",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"title": SaveState.FROM_DATA,

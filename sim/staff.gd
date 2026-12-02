@@ -114,6 +114,14 @@ func add_count(key: String) -> void:
 	counts[key] = count(key) + 1
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"id": "meta", "name": "content", "short_name": "content", "room": "content", "loyalty": "now", "morale": "now",
+	"trust": "now", "liking": "now", "flags": "now", "bias_off": "now", "def": "content", "counts": "derived",
+	"fired_beats": "then", "beat_days": "then", "bias_off_for": "now", "skill_overrides": "now", "scene": "temporary",
+	"scene_pick": "temporary", "gone": "now", "notes": "then",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"name": SaveState.FROM_DATA,

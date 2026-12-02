@@ -36,6 +36,12 @@ const MAIN_PART := {
 const OTHER_PART := {"took_the_blow": "spared", "rescued": "rescuer", "relation_changed": "party", "mediated": "about",
 	"retired": "spouse", "trained_week": "sparred"}
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"entries": "clerk",
+}
+
 var entries: Array[Dictionary] = []
 
 

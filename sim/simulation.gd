@@ -43,6 +43,40 @@ const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy",
 	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
 	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"data": "content", "tuning": "content", "rng": "meta", "rng_seed": "meta", "calendar": "holds", "money": "holds",
+	"adventurers": "holds", "quests": "holds", "quest_pool": "now", "intake": "now", "applicants": "now",
+	"requests": "now", "request_quests": "now", "stories": "now", "deaths_seen": "clerk", "board": "now",
+	"desk_slips": "now", "parties": "holds", "weeks": "holds", "day_log": "temporary", "notices": "temporary",
+	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
+	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "yard_log": "clerk", "events": "holds",
+	"knowledge": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
+	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk", "heard_exchanges": "clerk",
+	"mediated_on": "then", "request_kinds": "now", "request_people": "now", "farewells_pending": "now",
+	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
+	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
+	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
+	"talk_traces": "meta", "line_log": "meta", "forced_rolls": "meta", "_adventurer_index": "derived",
+	"_party_index": "derived", "_run_index": "derived", "_trader_index": "derived", "cache_views": "meta",
+	"_view_revision": "derived", "_cached_view": "derived", "_cached_revision": "derived", "measuring": "meta",
+	"step_times": "meta", "staff": "holds", "beds": "now", "inquiry_record": "then", "hidden_at_debrief": "then",
+	"deaths_in_town": "derived", "grieved_in_town": "then", "bed_nights": "then", "runs": "holds", "clerk_rank": "now",
+	"request_exams": "now", "visits": "now", "petitions": "now", "_next_run_id": "meta", "_next_nomination": "meta",
+	"_next_party_id": "meta", "_carried_log": "temporary", "_next_uid": "meta", "_last_trader_id": "meta",
+	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
+	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
+	"living_paid_week": "now", "arrears": "now", "furnishings": "now",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"overheard": "what the clerk heard, and the id of the true event",
+	"inquiry_record": "worked out from hidden truth, kept as words",
+	"visits": "the visit now, and what happened on it",
+	"armoury": "what is in store, and what the desk believes lost",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"data": SaveState.SETTINGS,

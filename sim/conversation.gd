@@ -191,6 +191,13 @@ func mood(restless_percent: int, losing_percent: int) -> String:
 	return graph.moods[mini(index, graph.moods.size() - 1)]
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"key": "meta", "graph": "content", "started": "temporary", "node_id": "temporary", "transcript": "clerk",
+	"asked": "temporary", "flags": "temporary", "patience": "temporary", "patience_start": "temporary", "ended": "then",
+	"end_reason": "then", "rng": "meta",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"graph": "content; saved by name as graph_id (save_extra)",

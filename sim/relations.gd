@@ -477,6 +477,18 @@ static func validate_rules(rules: Variant) -> Array[String]:
 	return problems
 
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"pairs": "now", "touched": "temporary", "sat_together": "temporary", "cap_key": "temporary", "_cap": "temporary",
+	"liking_scale": "temporary", "_cap_totals": "temporary", "_worked_out": "derived", "_profiles": "derived",
+	"_lines": "derived", "_lines_from": "derived",
+}
+## Variables whose records mix two kinds, and what they mix. They are split
+## when knowledge is built (architecture, phase 5).
+const MIXED := {
+	"pairs": "what two people are to each other now, and since when",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
 	"cap_key": SaveState.BETWEEN_STEPS,

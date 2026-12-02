@@ -1,5 +1,11 @@
 class_name Money
 extends RefCounted
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"desk_budget": "now", "purse": "now",
+}
+
 ## The desk budget and the player's purse, in copper.
 ##
 ## Guild fees are paid into the desk budget, and exams and back pay come

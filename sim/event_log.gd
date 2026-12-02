@@ -112,6 +112,12 @@ const OTHER_PART := {
 	"retired": {"retired": "spouse", "spouse": "retired"},
 }
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"events": "then",
+}
+
 var events: Array[Dictionary] = []
 
 

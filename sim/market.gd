@@ -23,6 +23,14 @@ const BARGAIN_DEFAULTS := {"temper": 4, "limit_percent": 10, "shrink_percent": 0
 ## One tradesperson's visit, and their standing, which lasts all month.
 class Trader:
 	extends RefCounted
+	## What kind of thing each variable is (FieldKinds): the world now, what
+	## happened, the clerk's own record, content, work in progress, and so on.
+	const FIELD_KINDS := {
+		"id": "meta", "name": "content", "trade": "content", "standing": "now", "visiting": "now", "visit_day": "then",
+		"bills": "temporary", "stock": "temporary", "furnishings": "temporary", "greeting": "temporary",
+		"bill_buys": "temporary", "bill_sells": "temporary", "bargain": "holds", "haggled": "temporary",
+		"walk_noted": "temporary",
+	}
 	## The variables a save leaves out, and why, and those that hold other
 	## objects (SaveState).
 	const SAVE_SKIP := {"name": SaveState.FROM_DATA, "trade": SaveState.FROM_DATA}

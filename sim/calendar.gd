@@ -11,6 +11,12 @@ extends RefCounted
 ## in the calendar follows them yet.
 const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
+## What kind of thing each variable is (FieldKinds): the world now, what
+## happened, the clerk's own record, content, work in progress, and so on.
+const FIELD_KINDS := {
+	"day": "now", "slots_left": "now", "days_in_month": "content", "days_per_week": "content",
+	"slots_per_day": "content", "months_in_campaign": "content",
+}
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"days_in_month": SaveState.SETTINGS, "days_per_week": SaveState.SETTINGS,
 	"slots_per_day": SaveState.SETTINGS, "months_in_campaign": SaveState.SETTINGS}
