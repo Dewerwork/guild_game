@@ -789,6 +789,12 @@ says why not, so a new variable is saved the day it is added.
   by hearsay. `tests/fixtures/save_v1.save` to `save_v5.save` are real saves from those versions that a test loads,
   brings up to date and plays on.
 
+Everyone's backstory is also events before day 1: each fact on a sheet is a
+`backstory` event with a negative id, built from the content at the start
+and after a load, and never saved (`Person.make_backstory`,
+`EventLog.add_backstory`). To keep one in saved state, keep whose it is and
+the fact's id, since the event's id may differ between games.
+
 An adventurer and a member of staff are both a `Person` (`sim/person.gd`),
 which holds what everyone has: identity, the four spirits, temperament,
 flags, tastes, how they feel about others, memories, conditions and coin.
@@ -1005,7 +1011,7 @@ The other data files hold content:
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 47 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 48 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1056,6 +1062,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   journal_lookups.gd  The yard log, test days and what was overheard, looked up from
                    the one place each is written
   field_kinds.gd   The kinds of state: every variable of every state class says which it is
+  beliefs.gd       What people believe about events they were not at, or were told
+                   differently: hearsay in the hall, and what a party shades at its debrief,
+                   each with the truth beside it. Hard facts cannot be believed otherwise
   person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
                    memories, conditions and coin. Adventurer and Staff extend it
   people.gd        Finding anyone by id, whichever list they are in

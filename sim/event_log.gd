@@ -342,10 +342,10 @@ static func _blanks_in(wording: String) -> Array[String]:
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"events": "then", "_by_type": "derived", "_by_person": "derived",
+	"events": "then", "_by_type": "derived", "_by_person": "derived", "before": "content",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_by_type": SaveState.DERIVED, "_by_person": SaveState.DERIVED}
+const SAVE_SKIP := {"_by_type": SaveState.DERIVED, "_by_person": SaveState.DERIVED, "before": SaveState.FROM_DATA}
 
 var events: Array[Dictionary] = []
 ## Type -> the ids of its events, and person id -> the ids of the events they
@@ -353,6 +353,9 @@ var events: Array[Dictionary] = []
 ## written and built again after a load.
 var _by_type: Dictionary = {}
 var _by_person: Dictionary = {}
+## What happened to people before day 1: their backstory, as events with
+## negative ids (add_backstory). Built from the content, not saved.
+var before: Array[Dictionary] = []
 
 
 ## Writes an event and returns its id. people is {id: part} in the order the
@@ -426,11 +429,25 @@ func after(day: int) -> Array[Dictionary]:
 	return events.slice(start)
 
 
-## The event with this id, or {}. Read it; never change it.
+## The event with this id, or {}. Read it; never change it. A negative id is
+## a backstory event.
 func find(event_id: int) -> Dictionary:
+	if event_id < 0 and -event_id <= before.size():
+		return before[-event_id - 1]
 	if event_id < 1 or event_id > events.size():
 		return {}
 	return events[event_id - 1]
+
+
+## Takes someone's backstory events (Person.make_backstory) into the
+## Journal, giving each its id: negative, so no event of the campaign moves.
+## They are built from the content at the start and after a load, never
+## saved, so an id here may differ from one game to the next: to keep a
+## backstory event in saved state, keep whose it is and its fact's id.
+func add_backstory(person: Person) -> void:
+	for event: Dictionary in person.backstory:
+		event["id"] = -(before.size() + 1)
+		before.append(event)
 
 
 ## The part this person played, or "saw" for a witness, or "" if neither.

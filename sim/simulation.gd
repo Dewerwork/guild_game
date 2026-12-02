@@ -348,7 +348,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 		return
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
-		knowledge.file_open_conditions(adventurers.back())
+		People.settle(self, adventurers.back())
 	for adventurer: Adventurer in adventurers:
 		if adventurer.on_roster:
 			_ensure_relations(adventurer)
@@ -383,6 +383,7 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 		"Trader": sim._load_trader, "Conversation": sim._load_conversation,
 		"Calendar": func(_record: Dictionary, _key: Variant) -> Object: return Calendar.new(game_data.tuning),
 	})
+	People.rebuild_backstory(sim)
 	return sim
 
 
@@ -5467,8 +5468,7 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 	for quest_id: String in board + desk_slips + intake:
 		others.append(quests[quest_id])
 	return DebriefTalk.new(data, party, quests[party.quest_id], everyone, conversation, {
-		"budget": money.desk_budget,
-		"quests_together": quests_together,
+		"budget": money.desk_budget, "quests_together": quests_together,
 		"others": others,
 		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
 		"file": knowledge,
@@ -10855,7 +10855,7 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	if str(def.get("id", "")) != adventurer_id:
 		return
 	var adventurer := Adventurer.from_def(GameData._complete_sheet(def, data.classes), data)
-	knowledge.file_open_conditions(adventurer)
+	People.settle(self, adventurer)
 	adventurer.sheet_from = member.id
 	adventurer.arrives_day = calendar.day
 	adventurer.signed_day = calendar.day
