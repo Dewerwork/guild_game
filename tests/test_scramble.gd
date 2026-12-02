@@ -16,7 +16,6 @@ const KNOWN_LEAKS := {
 	"Adventurer.class_best": "training_options offers retraining only to someone filed in the wrong class",
 	"Adventurer.skills": "training_options leaves out a quest skill already at its best",
 	"Adventurer.attributes": "training_options leaves out an attribute already at its best",
-	"Adventurer.true_rank": "a reading on file is marked out of date by the true rank",
 }
 
 var _rng := RandomNumberGenerator.new()

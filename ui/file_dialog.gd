@@ -339,7 +339,7 @@ func _exam_rows(exams: Array, view: Dictionary) -> Control:
 
 ## The Readings table (R4): each attribute test on file, newest first, with
 ## its band, day, test and proctor, every reason that pulled it, and a note
-## once a rise in rank may have made it stale.
+## once an exam passed since may have made it stale.
 static func _reading_rows(readings: Array, cannot_read: bool) -> Control:
 	var rows := UiKit.vbox(1)
 	rows.name = "Readings"
