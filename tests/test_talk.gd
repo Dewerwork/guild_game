@@ -375,7 +375,7 @@ func test_patching_things_up_needs_a_roll_a_day_and_both_sides_for_a_feud() -> v
 	var mediated: Array = sure.events.events.filter(func(e: Dictionary) -> bool: return e["type"] == "mediated")
 	assert_eq(mediated.size(), 1)
 	assert_true(mediated[0]["facts"]["worked"])
-	assert_true(mediated[0]["clerk_knows"])
+	assert_true(sure.knowledge.knows_event(int(mediated[0]["id"])))
 	assert_false(sure.ask("adventurer:a1", "patch:a2", "warm")["ok"], "once a day")
 	assert_eq(Array(sure.known_fallings_out("a1")), [], "settled, as far as the clerk knows")
 	assert_eq(Array(sure.known_fallings_out("a2")), ["a1"], "the other side still stands")

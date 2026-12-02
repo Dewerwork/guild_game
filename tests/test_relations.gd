@@ -179,7 +179,7 @@ func test_the_other_rules_move_the_right_people() -> void:
 	assert_eq(int(sim.find_adventurer("hard").relations["hurt"]["liking"]), -58, "not a friend")
 
 	assert_eq(sim.relations.kind_of("rival", "rising"), "rivals", "both ambitious, same rank, neither warm nor cold")
-	var rose_id := sim.events.write(1, "rose_a_rank", 2, {"rising": "grew"}, {"rank": "C"}, [], "", false)
+	var rose_id := sim.events.write(1, "rose_a_rank", 2, {"rising": "grew"}, {"rank": "C"})
 	sim._relate_from_event(sim.events.find(rose_id))
 	var rival: Dictionary = sim.find_adventurer("rival").relations["rising"]
 	assert_eq([int(rival["liking"]), int(rival["respect"])], [-3, 55], "a rival rose a rank")
@@ -235,7 +235,7 @@ func test_kinds_change_only_past_the_line_by_the_hysteresis() -> void:
 	assert_eq(changes.size(), 1)
 	assert_eq_deep(changes[0]["facts"], {"from": "friends", "to": "none", "who": ""})
 	assert_eq_deep(changes[0]["people"], {"a1": "party", "a2": "party"})
-	assert_false(changes[0]["clerk_knows"], "nobody announces it")
+	assert_false(sim.knowledge.knows_event(int(changes[0]["id"])), "nobody announces it")
 	assert_true(a1.memories.any(func(m: Dictionary) -> bool: return int(m["event"]) == int(changes[0]["id"])), "but both remember")
 	a1.relations["a2"]["liking"] = 45
 	sim._update_kind(a1, a2)

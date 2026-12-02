@@ -79,7 +79,7 @@ static func event_lines(sim: Simulation) -> Array[String]:
 				or (["died", "hurt"].has(type) and not where.is_empty()):
 			var key := "%s|%s" % [type, where]
 			counts[key] = int(counts.get(key, 0)) + 1
-			if not bool(event["clerk_knows"]):
+			if not sim.knowledge.knows_event(int(event["id"])):
 				unknown += 1
 	var by_where := func(type: String) -> String:
 		var total := 0

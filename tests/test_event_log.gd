@@ -29,7 +29,7 @@ func test_signing_writes_signed_on_and_any_filing_away_from_the_claim() -> void:
 	var signed := _last(sim, "signed_on")
 	assert_eq_deep(signed["people"], {"ap": "signed", "clerk": "signed_them"})
 	assert_eq(signed["size"], 2)
-	assert_true(signed["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(signed["id"])))
 	var filed := _of_type(sim, "filed")
 	assert_eq(filed.size(), 2, "one for the class, one for the rank")
 	assert_eq(filed[0]["facts"]["field"], "class")
@@ -113,7 +113,7 @@ func test_a_debrief_writes_the_return_and_each_injury() -> void:
 	assert_true(party.fates[hurt_id] == Outcome.FATE_HURT)
 	assert_eq(hurt["facts"]["condition"], "Hurt")
 	assert_eq(hurt["people"].size(), 2, "the one hurt, and the other who saw it")
-	assert_true(hurt["clerk_knows"])
+	assert_true(sim.knowledge.knows_event(int(hurt["id"])))
 
 
 func test_a_death_is_seen_by_the_party_and_heard_of_by_the_hall() -> void:
@@ -145,7 +145,7 @@ func test_a_dread_met_as_a_hidden_hazard_is_not_known_to_the_clerk() -> void:
 	var faced := _last(sim, "found_dread")
 	assert_eq_deep(faced["people"], {"a1": "faced"})
 	assert_eq(faced["facts"]["tag"], "undead")
-	assert_false(faced["clerk_knows"])
+	assert_false(sim.knowledge.knows_event(int(faced["id"])))
 
 
 func test_pressing_on_and_a_talent_taking_the_blow_are_written() -> void:
@@ -162,7 +162,7 @@ func test_pressing_on_and_a_talent_taking_the_blow_are_written() -> void:
 	var blow := _last(sim, "took_the_blow")
 	assert_eq_deep(blow["people"], {"a1": "shielded", "a2": "spared"})
 	assert_eq(blow["size"], 4, "a life saved")
-	assert_false(blow["clerk_knows"], "the report never says so")
+	assert_false(sim.knowledge.knows_event(int(blow["id"])), "the report never says so")
 
 
 func test_shield_wall_records_whom_it_spared() -> void:

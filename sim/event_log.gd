@@ -9,8 +9,9 @@ extends RefCounted
 ##   {"id": int, "day": int, "type": String, "size": 1 to 5,
 ##    "people": {person id: their part, ...},   "clerk" is the clerk's id
 ##    "quest": quest id or "", "facts": {...},
-##    "witnesses": [person ids who were there],
-##    "clerk_knows": bool}
+##    "witnesses": [person ids who were there]}
+## Whether the clerk knows of an event is the clerk's knowledge, not part of
+## what happened: ask ClerkKnowledge.knows_event.
 ## Everyone in people and witnesses forms a memory of it. A witness who is
 ## not in people takes the part "saw".
 
@@ -357,7 +358,7 @@ var _by_person: Dictionary = {}
 ## Writes an event and returns its id. people is {id: part} in the order the
 ## parts were played; witnesses are ids in order. Both are copied.
 func write(day: int, type: String, size: int, people: Dictionary, facts: Dictionary = {},
-		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
+		witnesses: Array = [], quest_id: String = "") -> int:
 	if not TYPES.has(type):
 		push_error("Unknown event type %s." % type)
 	var listed: Array[String] = []
@@ -373,7 +374,6 @@ func write(day: int, type: String, size: int, people: Dictionary, facts: Diction
 		"quest": quest_id,
 		"facts": facts.duplicate(true),
 		"witnesses": listed,
-		"clerk_knows": clerk_knows,
 	}
 	events.append(event)
 	_index(event)

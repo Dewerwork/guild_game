@@ -140,6 +140,8 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 		assert_false(game.has("yard_log") or game.has("mediated_on"), "the copies version 1 kept are gone")
 		for adventurer: Dictionary in game["adventurers"]:
 			assert_true(adventurer.has("flags") and not adventurer.has("story_flags"), "version 2's story_flags are flags")
+		for event: Dictionary in game["events"]["events"]:
+			assert_false(event.has("clerk_knows"), "version 3's flag on each event is gone")
 		assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
 		var loaded := Simulation.from_save(Golden.data_for(campaign), game)
 		assert_eq(loaded.action_log.size(), 1012)
