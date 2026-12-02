@@ -47,6 +47,10 @@ var _cap: int = -1
 ## Id -> multiplier on liking changes while the cap is set (a talent's warm_up).
 var liking_scale: Dictionary = {}
 var _cap_totals: Dictionary = {}
+## Pair key -> what its kind was last worked out from (_fingerprint), for
+## update_kind. Derived, so never saved: after a load, each pair is worked
+## out once more.
+var _worked_out: Dictionary = {}
 
 
 static func direction_key(a_id: String, b_id: String) -> String:
@@ -207,17 +211,69 @@ static func _drawn_to(a: Adventurer, b: Adventurer) -> bool:
 
 ## Works out the pair's kind now and keeps it. Returns {"from", "to"} when it
 ## changed, or {} when not.
+##
+## Worked out from the same things as last time (see _fingerprint), a pair's
+## kind and who come out the same, so then nothing is worked out again.
 func update_kind(a: Adventurer, b: Adventurer, tuning: Tuning, quests_together: Dictionary, day: int) -> Dictionary:
-	var record := pair_of(a.id, b.id)
+	var key := Chemistry.pair_key(a.id, b.id)
+	var found: Variant = pairs.get(key, {})
+	var record: Dictionary = found if found is Dictionary else {}
 	if record.is_empty():
+		return {}
+	var together := int(quests_together.get(key, 0))
+	if _worked_out.get(key, []) == _fingerprint(a, b, record, tuning, together):
 		return {}
 	var now := kind_for(a, b, str(record["kind"]), tuning, quests_together, tuning.get_int("relations.hysteresis"))
 	record["who"] = _who_for(now, a, b)
-	if now == record["kind"]:
-		return {}
-	var out := {"from": str(record["kind"]), "to": now}
-	record["kind"] = now
-	record["since"] = day
+	var out := {}
+	if now != record["kind"]:
+		out = {"from": str(record["kind"]), "to": now}
+		record["kind"] = now
+		record["since"] = day
+	_worked_out[key] = _fingerprint(a, b, record, tuning, together)
+	return out
+
+
+## Everything kind_for and _who_for read about a pair, in the order asked
+## (their ties go to the first): each one's liking, trust and respect for the
+## other, their ranks on file, their time together, their ambition and
+## empathy, whether each has the Mentor talent, kinship, the pair's kind and
+## who now, and the tuning in use.
+static func _fingerprint(a: Adventurer, b: Adventurer, record: Dictionary, tuning: Tuning, together: int) -> Array:
+	var ab: Dictionary = a.relations.get(b.id, {})
+	var ba: Dictionary = b.relations.get(a.id, {})
+	return [a.id, b.id,
+		ab.get("liking"), ab.get("trust"), ab.get("respect"), ba.get("liking"), ba.get("trust"), ba.get("respect"),
+		a.rank_on_file, b.rank_on_file, together,
+		a.temperament("ambition", tuning), b.temperament("ambition", tuning),
+		a.temperament("empathy", tuning), b.temperament("empathy", tuning),
+		_has_mentor_talent(a), _has_mentor_talent(b), is_kin(a, b), is_like_kin(a, b),
+		record.get("kind"), record.get("who"), tuning.get_instance_id()]
+
+
+## As talent_ids().has("mentor"), without building the list.
+static func _has_mentor_talent(who: Adventurer) -> bool:
+	for talent_id: Variant in who.sheet.get("talents", []):
+		if str(talent_id) == "mentor":
+			return true
+	return who.extra_talents.has("mentor")
+
+
+## Keys such as "a>b" or "a|b" as id -> {other: true}; both ways round if
+## both_ways.
+static func _by_first(keys: Dictionary, mark: String, both_ways: bool) -> Dictionary:
+	var out := {}
+	for key: Variant in keys:
+		var ends := str(key).split(mark)
+		if ends.size() != 2:
+			continue
+		var row: Dictionary = out.get(ends[0], {})
+		row[ends[1]] = true
+		out[ends[0]] = row
+		if both_ways:
+			var back: Dictionary = out.get(ends[1], {})
+			back[ends[0]] = true
+			out[ends[1]] = back
 	return out
 
 
@@ -288,16 +344,22 @@ func drift_week(adventurers: Array[Adventurer], tuning: Tuning) -> void:
 	var fade := tuning.get_int("romance.attraction_fade_per_week")
 	var trust_home := tuning.get_int("relations.trust_start")
 	var respect_home := tuning.get_int("relations.respect_start")
+	# The week's touched directions ("a>b") and pairs who sat together
+	# ("a|b"), as id -> {other: true}, so no key is written out per feeling.
+	var moved := _by_first(touched, ">", false)
+	var sat := _by_first(sat_together, "|", true)
 	for adventurer: Adventurer in adventurers:
 		var others := adventurer.relations.keys()
 		others.sort()
+		var moved_toward: Dictionary = moved.get(adventurer.id, {})
+		var sat_with: Dictionary = sat.get(adventurer.id, {})
 		for other_id: Variant in others:
 			var feelings: Dictionary = adventurer.relations[other_id]
-			if not touched.has(direction_key(adventurer.id, str(other_id))):
+			if not moved_toward.has(str(other_id)):
 				feelings["liking"] = _toward(int(feelings["liking"]), int(adventurer.liking_start.get(other_id, 0)), step)
 				feelings["trust"] = _toward(int(feelings["trust"]), trust_home, step)
 				feelings["respect"] = _toward(int(feelings["respect"]), respect_home, step)
-			if not sat_together.has(Chemistry.pair_key(adventurer.id, str(other_id))):
+			if not sat_with.has(str(other_id)):
 				feelings["attraction"] = maxi(0, int(feelings["attraction"]) - fade)
 	touched.clear()
 	sat_together.clear()
