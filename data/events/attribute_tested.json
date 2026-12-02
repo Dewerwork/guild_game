@@ -1,0 +1,12 @@
+{
+  "id": "attribute_tested",
+  "parts": ["tested", "ordered_test"],
+  "clerk_parts": ["ordered_test"],
+  "file": {
+    "subject": "tested",
+    "wording": "{people} sat {title}: {words} read {band}."
+  },
+  "appraisal": {
+    "tested": {"valence": 0, "strength": 15}
+  }
+}

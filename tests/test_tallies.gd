@@ -108,6 +108,6 @@ func test_the_journals_indexes_hold_every_event_once() -> void:
 				assert_eq(str(event["type"]), type)
 		assert_eq(by_type, sim.events.events.size(), "every event is under its type")
 		var loaded := Simulation.from_save(Golden.data(), bytes_to_var(var_to_bytes(sim.snapshot())))
-		assert_eq(loaded.yard_lines(), sim.yard_lines(), "and the indexes are built again after a load")
+		assert_eq(JournalLookups.yard_lines(loaded), JournalLookups.yard_lines(sim), "and the indexes are built again after a load")
 		assert_eq(sim.events.after(sim.calendar.day - 7).size(),
 			sim.events.events.filter(func(event: Dictionary) -> bool: return int(event["day"]) > sim.calendar.day - 7).size())

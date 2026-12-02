@@ -7,7 +7,7 @@ extends RefCounted
 ## other id -> {"liking": -100 to 100, "trust", "respect", "attraction": 0 to 100}.
 ## They start from the sheets (chemistry, trust_in, respect_for,
 ## drawn_to_person) and the ranks on file, and change with what happens:
-## events (data/relations/events.json), hall life, and the clerk.
+## events (each type's rules, in data/events/), hall life, and the clerk.
 ##
 ## What a pair is to each other is kept here, in pairs, by Chemistry.pair_key():
 ##   {"kind": one of KINDS, "since": day, "who": the grudge's holder or the mentor,
@@ -33,7 +33,8 @@ const ROMANCES: Array[String] = ["", "courting", "couple", "married"]
 const MODES: Array[String] = ["", "together", "never_split", "one_retires"]
 ## The traits whose gap counts against compatibility.
 const COMPATIBILITY_TRAITS: Array[String] = ["honesty", "discipline", "sociability", "ambition"]
-## What a rule in events.json may say. "from" and "to" are parts in the event,
+## What a relations rule on an event type's record may say ("event" is added
+## from the record when the rules are gathered). "from" and "to" are parts in the event,
 ## or "hall" for everyone in town who is not in it.
 const RULE_KEYS: Array[String] = ["event", "tier", "fact", "from", "to", "from_liking_at_least", "from_liking_at_most",
 	"from_holds_grudge", "from_trait", "from_trait_at_least", "pair_kind", "liking", "trust", "respect", "about"]
@@ -442,25 +443,20 @@ func drift_week(adventurers: Array[Adventurer], tuning: Tuning) -> void:
 	sat_together.clear()
 
 
-## Checks data/relations/events.json's rules.
-static func validate_rules(rules: Variant) -> Array[String]:
+## Checks one event type's relations rules, against the parts people play in it.
+static func validate_rules(rules: Variant, type: String, parts: Array) -> Array[String]:
 	var problems: Array[String] = []
 	if not rules is Array:
-		return ["data/relations/events.json has no list of rules."]
+		return ["Event type %s: relations must be a list of rules." % type]
 	for i: int in range((rules as Array).size()):
 		var rule: Variant = rules[i]
-		var where := "relations rule %d" % (i + 1)
+		var where := "Event type %s's relations rule %d" % [type, i + 1]
 		if not rule is Dictionary:
 			problems.append("%s is not an object." % where)
 			continue
 		for key: Variant in rule:
-			if not RULE_KEYS.has(str(key)):
+			if not RULE_KEYS.has(str(key)) or str(key) == "event":
 				problems.append("%s has unknown key %s." % [where, key])
-		var type := str((rule as Dictionary).get("event", ""))
-		if not EventLog.TYPES.has(type):
-			problems.append("%s names unknown event %s." % [where, type])
-			continue
-		var parts: Array = EventLog.TYPES[type]
 		for end: String in ["from", "to"]:
 			var part := str(rule.get(end, ""))
 			if part != "hall" and not parts.has(part) and not (part == "saw" and type != "relation_changed"):

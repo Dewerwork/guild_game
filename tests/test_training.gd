@@ -258,7 +258,7 @@ func test_a_month_of_training_replays_exactly() -> void:
 	for action: Dictionary in sim.action_log:
 		replay.apply_action(action)
 	assert_eq(JSON.stringify(replay.snapshot()), JSON.stringify(sim.snapshot()))
-	assert_false(sim.yard_lines().is_empty())
+	assert_false(JournalLookups.yard_lines(sim).is_empty())
 
 
 func test_the_options_offer_retraining_once_the_font_has_shown_another_class() -> void:

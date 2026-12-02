@@ -328,8 +328,9 @@ func test_story_beats_can_read_and_move_feelings() -> void:
 	assert_true(problems.any(func(p: String) -> bool: return p.contains("kind_with")), str(problems))
 
 
-func test_the_rules_file_is_checked() -> void:
-	assert_eq_deep(Relations.validate_rules(H.content_data().relations_rules), [])
-	var problems := Relations.validate_rules([{"event": "quest_returned", "from": "member", "to": "nobody", "liking": 1},
-		{"event": "fell_over", "from": "x", "to": "y", "liking": 1}, {"event": "hurt", "from": "saw", "to": "hurt"}])
+func test_an_event_types_relations_rules_are_checked() -> void:
+	assert_eq(H.content_data().relations_rules.size(), 13)
+	var problems := Relations.validate_rules([{"from": "member", "to": "nobody", "liking": 1},
+		{"event": "hurt", "from": "member", "to": "member", "liking": 1}, {"from": "saw", "to": "member"}],
+		"quest_returned", ["member", "debriefed"])
 	assert_eq(problems.size(), 3, str(problems))

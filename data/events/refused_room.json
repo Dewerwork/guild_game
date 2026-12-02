@@ -1,0 +1,12 @@
+{
+  "id": "refused_room",
+  "parts": ["refused", "was_refused"],
+  "clerk_parts": ["was_refused"],
+  "file": {
+    "subject": "refused",
+    "wording": "{people} would not go to {words}."
+  },
+  "appraisal": {
+    "refused": {"valence": -5, "strength": 20}
+  }
+}

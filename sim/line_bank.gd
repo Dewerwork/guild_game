@@ -335,6 +335,10 @@ func validate(data: GameData) -> Array[String]:
 			if not CONDITIONS.has(name):
 				problems.append("%s uses unknown condition %s." % [where, name])
 			bounds[name] = condition[name]
+			if name == "event_type":
+				for type: String in _one_of(condition[name]):
+					if not EventLog.TYPES.has(type):
+						problems.append("%s asks for the event type %s, which the game does not have (see data/events/)." % [where, type])
 		for pair: Array in [["valence_at_least", "valence_at_most"], ["feeling_at_least", "feeling_at_most"]]:
 			if bounds.has(pair[0]) and bounds.has(pair[1]) and float(bounds[pair[0]]) > float(bounds[pair[1]]):
 				problems.append("%s can never be said: %s is above %s." % [where, pair[0], pair[1]])
@@ -389,7 +393,7 @@ static func coverage_probes() -> Array[Dictionary]:
 	add.call("decline", "yourself", {"fact_kind": "secret"})
 	for type: String in EventLog.TYPES:
 		for part: String in EventLog.TYPES[type]:
-			if EventLog.CLERK_PARTS.has(part) or EventLog.UNREMEMBERED_PARTS.has(part) or not opens_with(type, part):
+			if EventLog.CLERK_PARTS.has(part) or EventLog.UNREMEMBERED_PARTS.has(part) or not EventLog.can_open(type, part):
 				continue
 			for band: String in VALENCE_BANDS:
 				add.call("opener", "", {"event_type": type, "role": part, "valence": VALENCE_BANDS[band],
@@ -427,9 +431,3 @@ static func coverage_probes() -> Array[Dictionary]:
 	for kind: String in Promises.KINDS:
 		add.call("answer", "promise", {"promise_kind": kind, "person": "x"})
 	return out
-
-
-## Whether someone can be in the hall to open with a memory of this: not
-## those who left the desk without signing, nor someone who has left the guild.
-static func opens_with(type: String, part: String) -> bool:
-	return not (type == "turned_away" or (type == "left_guild" and part == "left"))

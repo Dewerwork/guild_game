@@ -1,0 +1,20 @@
+{
+  "id": "quest_returned",
+  "parts": ["member", "debriefed"],
+  "clerk_parts": ["debriefed"],
+  "reported": true,
+  "file": {
+    "subject": "member",
+    "wording": "Debriefed {people} back from \"{quest}\": {tier}."
+  },
+  "appraisal": {
+    "member": {"by": "tier", "triumph": {"valence": 55, "strength": 55}, "clean_success": {"valence": 30, "strength": 35}, "costly_success": {"valence": 5, "strength": 50}, "retreat": {"valence": -25, "strength": 40}, "bad_failure": {"valence": -45, "strength": 55}, "disaster": {"valence": -65, "strength": 70}, "wipe_out": {"valence": -80, "strength": 80}, "default": {"valence": 0, "strength": 30}}
+  },
+  "relations": [
+    {"about": "A job that went well: each toward each", "tier": ["triumph", "clean_success"], "from": "member", "to": "member", "liking": 3, "trust": 2, "respect": 2},
+    {"about": "A costly success: they came through it", "tier": ["costly_success"], "from": "member", "to": "member", "liking": 2, "trust": 3, "respect": 1},
+    {"about": "A retreat: at least they got each other out", "tier": ["retreat"], "from": "member", "to": "member", "trust": 1},
+    {"about": "A bad failure or a disaster", "tier": ["bad_failure", "disaster"], "from": "member", "to": "member", "liking": -2, "trust": -2, "respect": -2}
+  ],
+  "tastes": "all"
+}

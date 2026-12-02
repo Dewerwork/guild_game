@@ -15,102 +15,267 @@ extends RefCounted
 ## not in people takes the part "saw".
 
 const CLERK := "clerk"
-
-## Every event type, with the parts people can play in it. The clerk's parts
-## are listed in CLERK_PARTS; everyone else's need an appraisal.
-const TYPES := {
-	"signed_on": ["signed", "signed_them"],
-	"turned_away": ["turned_away", "walked_out", "turned_them_away"],
-	"filed": ["filed", "filed_them"],
-	"sent_out": ["member", "sent_them"],
-	"pressed_on": ["pressed_on", "member"],
-	"took_the_blow": ["shielded", "spared"],
-	"hurt": ["hurt", "saw"],
-	"died": ["died", "saw", "in_hall"],
-	"found_dread": ["faced"],
-	"rose_a_rank": ["grew"],
-	"quest_returned": ["member", "debriefed"],
-	"rescued": ["rescued", "rescuer", "debriefed"],
-	"marked_missing": ["missing", "marked_them"],
-	"marked_dead": ["marked_dead", "marked_them", "in_hall"],
-	"came_back": ["came_back", "took_them_back", "in_hall"],
-	"asked_for_work": ["asked", "answered"],
-	"kit_seen_to": ["kit_owner", "saw_to_it"],
-	"pay_carried_home": ["sender", "carried_it"],
-	"sat_exam": ["sat", "ordered_exam"],
-	"left_guild": ["left", "in_hall"],
-	"story_scene": ["told", "with", "heard"],
-	"confided": ["confided", "heard"],
-	"pressed_hard": ["pressed", "pressed_them"],
-	"relation_changed": ["party"],
-	"hall_exchange": ["banterer", "talker", "teaser", "teased", "arguer", "comforter", "comforted", "mentor", "pupil",
-		"rival", "courter", "sitter", "saw"],
-	"mediated": ["asked", "about", "mediated"],
-	"courting": ["approached", "approached_by"],
-	"became_couple": ["partner"],
-	"married": ["spouse", "in_hall"],
-	"broke_up": ["left_them", "was_left"],
-	"jealous": ["jealous", "of", "with"],
-	"retired": ["retired", "spouse"],
-	"promise_made": ["promised", "promised_them"],
-	"promise_kept": ["promised", "promised_them"],
-	"promise_broken": ["promised", "promised_them"],
-	"farewell": ["leaving", "heard"],
-	# The Infirmary (step A brief, section 5). Staff are named in facts ("by"),
-	# not as people, until staff join the social simulation (A9).
-	"condition_found": ["found", "had_them_seen"],
-	"treated": ["treated", "had_them_treated"],
-	"overruled_infirmary": ["signed_fit", "signed_them_fit"],
-	"sent_to_room": ["sent", "sent_them"],
-	"refused_room": ["refused", "was_refused"],
-	"condition_worsened": ["worsened"],
-	# Attribute tests (R4). The proctor is named in facts, not as people (G2).
-	"attribute_tested": ["tested", "ordered_test"],
-	# Training (R5): the trainee, and a sparring partner. The instructor is
-	# named in facts (G2).
-	"trained_week": ["trained", "sparred"],
-	# Party drills and charters (R6). Jory is named in facts (G2).
-	"drill_run": ["drilled"],
-	"chartered": ["chartered"],
-	# The Magic Room (R7). Hester is named in facts (G2).
-	"reading_taken": ["read", "ordered_reading"],
-}
-## Parts only the clerk plays. The clerk forms no memories.
-const CLERK_PARTS: Array[String] = [
-	"signed_them", "turned_them_away", "filed_them", "sent_them", "debriefed", "marked_them",
-	"took_them_back", "answered", "saw_to_it", "carried_it", "ordered_exam", "heard", "pressed_them", "mediated",
-	"promised_them", "had_them_seen", "had_them_treated", "signed_them_fit", "was_refused",
-	"ordered_test", "ordered_reading",
-]
-## What happened on the road, told when someone is asked about a quest.
-const INCIDENTS: Array[String] = ["pressed_on", "took_the_blow", "hurt", "died", "found_dread", "rescued"]
-## Parts nobody lives to remember.
-const UNREMEMBERED_PARTS: Array[String] = ["died"]
+## Where the event types are written, one record per file named by its type.
+const DIR := "res://data/events"
+## What a record may say. See docs/content/event.md.
+const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
+	"witness_subject", "other_side", "reported", "cannot_open", "file", "appraisal", "relations", "tastes"]
+const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
 ## Parts for someone who saw it happen to someone else, rather than lived it.
 const SEEN_PARTS: Array[String] = ["saw", "in_hall"]
+
+## The tables below are read once from the records in data/events/, when the
+## game first asks about an event. Read them; never change them. They keep
+## the names they had as constants.
+##
+## Type -> its whole record.
+static var RECORDS: Dictionary = {}
+## Every event type, with the parts people can play in it. The clerk's parts
+## are listed in CLERK_PARTS; everyone else's need an appraisal.
+static var TYPES: Dictionary = {}
+## Parts only the clerk plays. The clerk forms no memories.
+static var CLERK_PARTS: Array[String] = []
+## What happened on the road, told when someone is asked about a quest.
+static var INCIDENTS: Array[String] = []
+## Parts nobody lives to remember.
+static var UNREMEMBERED_PARTS: Array[String] = []
 ## For events that happen to one person and are seen by others: the part of
 ## the one it happened to. A witness's feeling about it follows how much they
 ## like that person.
-const MAIN_PART := {
-	"hurt": "hurt", "died": "died", "marked_dead": "marked_dead", "came_back": "came_back",
-	"left_guild": "left", "story_scene": "told", "married": "spouse",
-}
+static var MAIN_PART: Dictionary = {}
 ## For events between two people: from each side, the part of the other.
-const OTHER_PART := {
-	"took_the_blow": {"shielded": "spared", "spared": "shielded"},
-	"rescued": {"rescued": "rescuer", "rescuer": "rescued"},
-	"relation_changed": {"party": "party"},
-	"hall_exchange": {"banterer": "banterer", "talker": "talker", "teaser": "teased", "teased": "teaser", "arguer": "arguer",
-		"comforter": "comforted", "comforted": "comforter", "mentor": "pupil", "pupil": "mentor", "rival": "rival",
-		"courter": "courter", "sitter": "sitter"},
-	"mediated": {"asked": "about", "about": "asked"},
-	"courting": {"approached": "approached_by", "approached_by": "approached"},
-	"became_couple": {"partner": "partner"},
-	"married": {"spouse": "spouse"},
-	"broke_up": {"left_them": "was_left", "was_left": "left_them"},
-	"jealous": {"jealous": "of", "of": "jealous", "with": "jealous"},
-	"retired": {"retired": "spouse", "spouse": "retired"},
-}
+static var OTHER_PART: Dictionary = {}
+
+
+static func _static_init() -> void:
+	use(GameData.read_records(DIR))
+
+
+## Fills the tables from the records.
+static func use(records: Array) -> void:
+	RECORDS = {}
+	TYPES = {}
+	CLERK_PARTS = []
+	INCIDENTS = []
+	UNREMEMBERED_PARTS = []
+	MAIN_PART = {}
+	OTHER_PART = {}
+	for record: Variant in records:
+		if not record is Dictionary or not (record as Dictionary).get("parts") is Array:
+			continue
+		var type := str((record as Dictionary).get("id", ""))
+		RECORDS[type] = record
+		TYPES[type] = record["parts"]
+		for pair: Array in [["clerk_parts", CLERK_PARTS], ["unremembered_parts", UNREMEMBERED_PARTS]]:
+			var listed: Variant = (record as Dictionary).get(pair[0], [])
+			if listed is Array:
+				for part: Variant in listed:
+					if not (pair[1] as Array).has(str(part)):
+						(pair[1] as Array).append(str(part))
+		if bool((record as Dictionary).get("incident", false)):
+			INCIDENTS.append(type)
+		if (record as Dictionary).has("witness_subject"):
+			MAIN_PART[type] = str(record["witness_subject"])
+		if (record as Dictionary).get("other_side") is Dictionary:
+			OTHER_PART[type] = record["other_side"]
+
+
+## The record for an event type, or {}.
+static func record(type: String) -> Dictionary:
+	return RECORDS.get(type, {})
+
+
+## What the clerk's file says of an event type: {"subject": the part of
+## whoever it is mainly about, "other": the other side's part, "wording",
+## "wording_by_place": {where: wording}}, or {} when it is never filed.
+static func file_of(type: String) -> Dictionary:
+	var file: Variant = record(type).get("file", {})
+	return file if file is Dictionary else {}
+
+
+## Whether the clerk learns of this type from a debrief report, when it
+## happened on a quest, rather than by being there.
+static func is_reported(type: String) -> bool:
+	return bool(record(type).get("reported", false))
+
+
+## Whether someone who played this part can be in the hall to open with a
+## memory of it: not those who left the desk without signing, nor someone
+## who has left the guild.
+static func can_open(type: String, part: String) -> bool:
+	var never: Variant = record(type).get("cannot_open", [])
+	return not (never is Array and (never as Array).has(part))
+
+
+## How each part feels, by type: {type: {part: feeling}} (see Memory).
+static func appraisals() -> Dictionary:
+	var out := {}
+	for type: String in RECORDS:
+		if (RECORDS[type] as Dictionary).get("appraisal") is Dictionary:
+			out[type] = RECORDS[type]["appraisal"]
+	return out
+
+
+## Which types a person's tastes colour, and how widely: {type: "visible" or "all"}.
+static func tastes() -> Dictionary:
+	var out := {}
+	for type: String in RECORDS:
+		if (RECORDS[type] as Dictionary).has("tastes"):
+			out[type] = str(RECORDS[type]["tastes"])
+	return out
+
+
+## What events do to how people feel about each other: every type's rules,
+## each with its "event", in the order its record lists them (see Relations).
+static func relation_rules() -> Array:
+	var out: Array = []
+	for type: String in RECORDS:
+		var rules: Variant = (RECORDS[type] as Dictionary).get("relations", [])
+		if not rules is Array:
+			continue
+		for rule: Variant in rules:
+			if rule is Dictionary:
+				var copy: Dictionary = (rule as Dictionary).duplicate(true)
+				copy["event"] = type
+				out.append(copy)
+	return out
+
+## Every problem with the event type records. files is [file name, id] for
+## each, as GameData.read_records lists them.
+static func validate(records: Array, files: Array = []) -> Array[String]:
+	var problems: Array[String] = []
+	for pair: Variant in files:
+		if str(pair[0]) != str(pair[1]):
+			problems.append("data/events/%s.json holds the event type \"%s\"; the file is named by its id." % [pair[0], pair[1]])
+	var seen := {}
+	## part -> [the types where the clerk plays it, the types where others do],
+	## and the same for parts nobody remembers.
+	var clerk := {}
+	var unremembered := {}
+	for record: Variant in records:
+		if not record is Dictionary:
+			problems.append("An event type is not an object.")
+			continue
+		var type := str((record as Dictionary).get("id", ""))
+		var where := "Event type %s" % (type if not type.is_empty() else "with no id")
+		if type.is_empty():
+			problems.append("An event type has no id.")
+		elif seen.has(type):
+			problems.append("%s is written twice." % where)
+		seen[type] = true
+		for key: Variant in record:
+			if not RECORD_KEYS.has(str(key)):
+				problems.append("%s has an unknown field, %s; the fields are %s." % [where, key, ", ".join(PackedStringArray(RECORD_KEYS))])
+		var parts: Variant = (record as Dictionary).get("parts")
+		if not parts is Array or (parts as Array).is_empty():
+			problems.append("%s needs parts, the list of parts people play in it." % where)
+			continue
+		for key: String in ["clerk_parts", "unremembered_parts", "cannot_open"]:
+			var listed: Variant = (record as Dictionary).get(key, [])
+			if not listed is Array:
+				problems.append("%s: %s must be a list of parts." % [where, key])
+				continue
+			for part: Variant in listed:
+				if not (parts as Array).has(part):
+					problems.append("%s lists %s in %s, which is not one of its parts." % [where, part, key])
+		for part: Variant in parts:
+			for pair: Array in [["clerk_parts", clerk], ["unremembered_parts", unremembered]]:
+				var listed: Variant = (record as Dictionary).get(pair[0], [])
+				var sides: Array = (pair[1] as Dictionary).get(part, [[], []])
+				(sides[0 if listed is Array and (listed as Array).has(part) else 1] as Array).append(type)
+				(pair[1] as Dictionary)[part] = sides
+		problems.append_array(_part_problems(where, record, parts))
+		problems.append_array(_appraisal_problems(where, record, parts))
+		problems.append_array(_file_problems(where, record, parts))
+		if (record as Dictionary).has("tastes") and not ["visible", "all"].has(str(record["tastes"])):
+			problems.append("%s: tastes must be \"visible\" or \"all\"." % where)
+		if (record as Dictionary).has("relations"):
+			problems.append_array(Relations.validate_rules(record["relations"], type, parts))
+	for pair: Array in [[clerk, "the clerk's"], [unremembered, "one nobody remembers"]]:
+		for part: Variant in pair[0]:
+			var sides: Array = (pair[0] as Dictionary)[part]
+			if not (sides[0] as Array).is_empty() and not (sides[1] as Array).is_empty():
+				problems.append("The part %s is %s in %s but not in %s; a part's name means the same in every event type." % [
+					part, pair[1], ", ".join(PackedStringArray(sides[0])), ", ".join(PackedStringArray(sides[1]))])
+	return problems
+
+
+## The parts a record names for its witnesses and its two sides.
+static func _part_problems(where: String, record: Dictionary, parts: Array) -> Array[String]:
+	var problems: Array[String] = []
+	if record.has("witness_subject") and not parts.has(record["witness_subject"]):
+		problems.append("%s: witness_subject %s is not one of its parts." % [where, record["witness_subject"]])
+	if record.has("other_side"):
+		var sides: Variant = record["other_side"]
+		if not sides is Dictionary:
+			problems.append("%s: other_side must be an object of part -> the other side's part." % where)
+		else:
+			for part: Variant in sides:
+				if not parts.has(part) or not parts.has((sides as Dictionary)[part]):
+					problems.append("%s: other_side pairs %s with %s, and both must be its parts." % [where, part, (sides as Dictionary)[part]])
+	return problems
+
+
+## Every part someone can remember playing has a feeling, and nothing else does.
+static func _appraisal_problems(where: String, record: Dictionary, parts: Array) -> Array[String]:
+	var problems: Array[String] = []
+	var appraisal: Variant = record.get("appraisal", {})
+	if not appraisal is Dictionary:
+		return ["%s: appraisal must be an object of part -> how it feels." % where]
+	var silent: Array = []
+	for key: String in ["clerk_parts", "unremembered_parts"]:
+		if record.get(key) is Array:
+			silent.append_array(record[key])
+	for part: Variant in parts:
+		if silent.has(part):
+			continue
+		var entry: Variant = (appraisal as Dictionary).get(part)
+		if not entry is Dictionary or (entry as Dictionary).is_empty():
+			problems.append("%s has no appraisal for the part %s: how someone feels about it, as valence and strength." % [where, part])
+		elif (entry as Dictionary).has("by") and not (entry as Dictionary).has("default"):
+			problems.append("%s: the appraisal for %s splits by %s but has no default." % [where, part, entry["by"]])
+	for part: Variant in appraisal:
+		if not parts.has(part):
+			problems.append("%s has an appraisal for %s, which is not one of its parts." % [where, part])
+		elif silent.has(part):
+			problems.append("%s has an appraisal for %s, a part nobody forms a memory of." % [where, part])
+	return problems
+
+
+## The clerk's file wording, and whose names fill it.
+static func _file_problems(where: String, record: Dictionary, parts: Array) -> Array[String]:
+	var problems: Array[String] = []
+	if not record.has("file"):
+		return problems
+	var file: Variant = record["file"]
+	if not file is Dictionary:
+		return ["%s: file must be an object." % where]
+	for key: Variant in file:
+		if not FILE_KEYS.has(str(key)):
+			problems.append("%s's file has an unknown field, %s." % [where, key])
+	for key: String in ["subject", "other"]:
+		if (file as Dictionary).has(key) and not parts.has(file[key]):
+			problems.append("%s's file names %s as its %s, which is not one of its parts." % [where, file[key], key])
+	var wordings: Array = []
+	if (file as Dictionary).has("wording"):
+		wordings.append(file["wording"])
+	else:
+		problems.append("%s's file has no wording." % where)
+	var by_place: Variant = (file as Dictionary).get("wording_by_place", {})
+	if not by_place is Dictionary:
+		problems.append("%s's file: wording_by_place must be an object of place -> wording." % where)
+	else:
+		wordings.append_array((by_place as Dictionary).values())
+	for wording: Variant in wordings:
+		if not wording is String or (wording as String).is_empty():
+			problems.append("%s's file has wording that is not text." % where)
+			continue
+		if (wording as String).contains("{people}") and not (file as Dictionary).has("subject"):
+			problems.append("%s's file wording uses {people}, but the file names no subject." % where)
+		if (wording as String).contains("{other}") and not (file as Dictionary).has("other"):
+			problems.append("%s's file wording uses {other}, but the file names no other." % where)
+	return problems
+
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.

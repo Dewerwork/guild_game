@@ -156,13 +156,9 @@ func test_news_in_the_hall_reaches_only_those_in_town() -> void:
 	assert_eq(_memory_of(sim.find_adventurer("home"), sim, "left_guild")["via"], "saw")
 
 
-func test_the_appraisal_file_covers_every_event_and_part() -> void:
+func test_the_temperament_rules_are_checked() -> void:
 	var data := H.content_data()
 	assert_eq_deep(Memory.validate(data.appraisal, GameData.TEMPERAMENT), [])
-	var missing: Dictionary = data.appraisal.duplicate(true)
-	(missing["base"] as Dictionary).erase("hurt")
-	var problems := Memory.validate(missing, GameData.TEMPERAMENT)
-	assert_true(problems.any(func(p: String) -> bool: return p.contains("hurt as hurt")), str(problems))
 	var bad_rule: Dictionary = data.appraisal.duplicate(true)
 	(bad_rule["temperament"] as Array).append({"trait": "cunning", "events": {}})
 	assert_false(Memory.validate(bad_rule, GameData.TEMPERAMENT).is_empty())

@@ -116,7 +116,7 @@ func test_validation_catches_lines_that_cannot_work() -> void:
 	]
 	var lines: Array = (data.lines_generic["lines"] as Array).duplicate(true)
 	lines.append_array(bad)
-	data.lines_generic = {"lines": lines, "file": data.lines_generic["file"]}
+	data.lines_generic = {"lines": lines}
 	var problems := LineBank.new(data).validate(data)
 	for id: String in ["unknown_condition", "contradiction", "unknown_placeholder", "italic", "bad_kind", "bad_topic", "bad_approach"]:
 		assert_true(problems.any(func(p: String) -> bool: return p.contains(id)), "%s is caught: %s" % [id, problems])

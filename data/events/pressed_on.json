@@ -1,0 +1,18 @@
+{
+  "id": "pressed_on",
+  "parts": ["pressed_on", "member"],
+  "incident": true,
+  "reported": true,
+  "file": {
+    "subject": "pressed_on",
+    "wording": "{people} would not let the party turn back on \"{quest}\"."
+  },
+  "appraisal": {
+    "pressed_on": {"valence": 20, "strength": 50},
+    "member": {"valence": -15, "strength": 45}
+  },
+  "relations": [
+    {"about": "Pressed on, and it went badly", "fact": {"went_badly": true}, "from": "member", "to": "pressed_on", "liking": -8, "trust": -15},
+    {"about": "Pressed on, and it came off", "fact": {"went_badly": false}, "from": "member", "to": "pressed_on", "respect": 5}
+  ]
+}

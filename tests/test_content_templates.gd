@@ -10,6 +10,7 @@ var _kinds := {
 	"quest": [Quest.FIELDS, Quest.OTHER_FIELDS],
 	"place": [Places.FIELDS, [] as Array[String]],
 	"townsperson": [Townsfolk.FIELDS, Townsfolk.OPTIONAL],
+	"event": [["id", "parts"] as Array[String], EventLog.RECORD_KEYS],
 	"staff": [Staff.FIELDS, [] as Array[String]],
 	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",
 		"goodbyes", "facts", "people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament", "voice",

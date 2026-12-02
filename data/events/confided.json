@@ -1,0 +1,12 @@
+{
+  "id": "confided",
+  "parts": ["confided", "heard"],
+  "clerk_parts": ["heard"],
+  "file": {
+    "subject": "confided",
+    "wording": "{people} told you something private."
+  },
+  "appraisal": {
+    "confided": {"valence": 15, "strength": 30}
+  }
+}

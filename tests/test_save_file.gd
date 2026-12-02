@@ -140,7 +140,7 @@ func test_a_version_1_save_is_brought_up_to_date_and_plays_on() -> void:
 	var actions: Array = straight.action_log
 	var loaded := Simulation.from_save(Golden.data_for(campaign), game)
 	assert_eq(loaded.action_log.size(), 1012)
-	assert_gt(loaded.yard_lines().size(), 0, "the yard log is read from the Journal")
+	assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 	for i: int in range(1012, actions.size()):
 		loaded.apply_action(actions[i])
 	assert_eq(Golden.changed_parts(Golden.digests(straight), Golden.digests(loaded)), [] as Array[String],

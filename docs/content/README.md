@@ -11,6 +11,7 @@ record and a field list for each kind.
 | A townsperson | [townsperson.md](townsperson.md) | `data/townsfolk/` |
 | An adventurer | [adventurer.md](adventurer.md) | `data/cast/` |
 | A member of staff | [staff.md](staff.md) | `data/staff/` |
+| An event type | [event.md](event.md) | `data/events/` |
 | A threat | [threat.md](threat.md) | not loaded yet |
 
 ## The rules

@@ -1,0 +1,12 @@
+{
+  "id": "pressed_hard",
+  "parts": ["pressed", "pressed_them"],
+  "clerk_parts": ["pressed_them"],
+  "file": {
+    "subject": "pressed",
+    "wording": "Pressed {people} harder than they liked."
+  },
+  "appraisal": {
+    "pressed": {"valence": -20, "strength": 30}
+  }
+}

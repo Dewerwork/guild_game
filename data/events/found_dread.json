@@ -1,0 +1,13 @@
+{
+  "id": "found_dread",
+  "parts": ["faced"],
+  "incident": true,
+  "reported": true,
+  "file": {
+    "subject": "faced",
+    "wording": "{people} met {tag} on \"{quest}\"."
+  },
+  "appraisal": {
+    "faced": {"valence": -45, "strength": 65}
+  }
+}

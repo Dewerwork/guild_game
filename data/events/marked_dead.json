@@ -1,0 +1,14 @@
+{
+  "id": "marked_dead",
+  "parts": ["marked_dead", "marked_them", "in_hall"],
+  "clerk_parts": ["marked_them"],
+  "witness_subject": "marked_dead",
+  "file": {
+    "subject": "marked_dead",
+    "wording": "Marked {people} dead on \"{quest}\"."
+  },
+  "appraisal": {
+    "marked_dead": {"valence": -40, "strength": 70},
+    "in_hall": {"valence": -40, "strength": 50, "half_life_percent": 50}
+  }
+}

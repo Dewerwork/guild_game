@@ -1,0 +1,12 @@
+{
+  "id": "kit_seen_to",
+  "parts": ["kit_owner", "saw_to_it"],
+  "clerk_parts": ["saw_to_it"],
+  "file": {
+    "subject": "kit_owner",
+    "wording": "Saw to {people}'s {item}."
+  },
+  "appraisal": {
+    "kit_owner": {"valence": 20, "strength": 25}
+  }
+}
