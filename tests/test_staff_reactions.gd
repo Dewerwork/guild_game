@@ -1,0 +1,154 @@
+extends GutTest
+## How the staff take what happens (R8), for the moves nothing else in the
+## suite reaches: each fires its record's move on the right member, by the
+## record's own numbers, and counts what their story reads. These pin the
+## behaviour while the moves become data.
+
+const H := preload("res://tests/helpers.gd")
+
+
+func _spirits(member: Staff) -> Array[int]:
+	return [member.loyalty, member.morale, member.trust, member.liking]
+
+
+## Their spirits once the move is applied to before, by their record.
+func _moved(member: Staff, before: Array[int], move: String) -> Array[int]:
+	var entry: Dictionary = (member.def["moves"] as Dictionary)[move]
+	var out: Array[int] = []
+	var i := 0
+	for key: String in ["loyalty", "morale", "trust", "liking"]:
+		out.append(clampi(before[i] + int(entry.get(key, 0)), 0, 100))
+		i += 1
+	return out
+
+
+func _content_sim() -> Simulation:
+	return Simulation.new(H.content_data(), 1)
+
+
+func test_refiling_hal_as_a_fighter_or_monk_and_bram_as_a_druid_moves_the_yard_master() -> void:
+	for case: Array in [["hal_dray", "Fighter", "hal_filed_fighter"], ["hal_dray", "Monk", "hal_or_bram_refiled"],
+			["bram_oxley", "Druid", "hal_or_bram_refiled"]]:
+		var sim := _content_sim()
+		var jory: Staff = sim.staff["jory_brask"]
+		var hester: Staff = sim.staff["hester_lune"]
+		var before := _spirits(jory)
+		var hester_before := _spirits(hester)
+		sim._refile(sim.find_adventurer(case[0]), case[1])
+		assert_eq(_spirits(jory), _moved(jory, before, case[2]), "%s as %s" % [case[0], case[1]])
+		assert_eq(_spirits(hester), hester_before, "the warden is not moved")
+
+
+func test_refiling_isaura_as_a_sorcerer_moves_the_warden_and_others_move_nobody() -> void:
+	var sim := _content_sim()
+	var hester: Staff = sim.staff["hester_lune"]
+	var jory: Staff = sim.staff["jory_brask"]
+	var before := _spirits(hester)
+	var jory_before := _spirits(jory)
+	sim._refile(sim.find_adventurer("isaura_vell"), "Sorcerer")
+	assert_eq(_spirits(hester), _moved(hester, before, "isaura_filed_sorcerer"))
+	assert_eq(_spirits(jory), jory_before)
+	var quiet := _content_sim()
+	var spirits_before: Array = []
+	for id: String in quiet.staff:
+		spirits_before.append(_spirits(quiet.staff[id]))
+	quiet._refile(quiet.find_adventurer("hal_dray"), "Rogue")
+	quiet._refile(quiet.find_adventurer("isaura_vell"), "Wizard")
+	var spirits_after: Array = []
+	for id: String in quiet.staff:
+		spirits_after.append(_spirits(quiet.staff[id]))
+	assert_eq(spirits_after, spirits_before, "other re-filings move nobody")
+
+
+## A dead member of a party back from a quest the clerk rated at rank.
+func _died_on(sim: Simulation, rating: String, exams: Array, signer: String, certified: String) -> Array:
+	var adventurer := sim.adventurers[0]
+	adventurer.exams.assign(exams)
+	if not certified.is_empty():
+		adventurer.certified_rank = sim.data.rank_value(certified)
+		adventurer.rank_on_file = adventurer.certified_rank
+		adventurer.certified_signer = signer
+	var quest := Quest.new()
+	quest.title = "A test quest"
+	quest.player_rating = sim.data.rank_value(rating)
+	var party := Party.new()
+	party.member_ids.assign([adventurer.id])
+	party.fates = {adventurer.id: Outcome.FATE_DEAD}
+	return [party, quest]
+
+
+func test_a_death_at_the_rank_the_visiting_examiner_passed_moves_and_counts_on_her() -> void:
+	var sim := _content_sim()
+	var thava: Staff = sim.staff["thava_sorn"]
+	var before := _spirits(thava)
+	var pair := _died_on(sim, "C", [], "thava_sorn", "C")
+	sim._certified_in_field(pair[0], pair[1], {"result": "failed"})
+	assert_eq(_spirits(thava), _moved(thava, before, "passed_died_at_rank"))
+	assert_eq(thava.count("names_added"), 1)
+
+
+func test_a_death_after_failing_her_exam_moves_and_counts_on_her() -> void:
+	var sim := _content_sim()
+	var thava: Staff = sim.staff["thava_sorn"]
+	var before := _spirits(thava)
+	var pair := _died_on(sim, "C", [{"rank": "C", "margin": -2, "signed_by": sim._signer_name("thava_sorn")}], "", "")
+	sim._certified_in_field(pair[0], pair[1], {"result": "failed"})
+	assert_eq(_spirits(thava), _moved(thava, before, "failed_died_anyway"))
+	assert_eq(thava.count("names_added"), 1)
+
+
+func test_a_death_on_d_work_after_passing_the_d_exam_moves_the_yard_master() -> void:
+	var sim := _content_sim()
+	var jory: Staff = sim.staff["jory_brask"]
+	var before := _spirits(jory)
+	var pair := _died_on(sim, "D", [{"rank": "D", "margin": 1, "signed_by": "Someone"}], "", "")
+	sim._certified_in_field(pair[0], pair[1], {"result": "failed"})
+	assert_eq(_spirits(jory), _moved(jory, before, "passed_died_on_d_work"))
+
+
+func test_a_charmer_who_comes_home_with_the_work_done_moves_the_examiner_once() -> void:
+	var sim := _content_sim()
+	var hugh: Staff = sim.staff["hugh_tallis"]
+	var adventurer := sim.adventurers[0]
+	adventurer.sheet["field_skills"] = {"deception": 3}
+	sim.staff_examined["hugh_tallis"] = {adventurer.id: ["charisma"]}
+	var quest := Quest.new()
+	var party := Party.new()
+	party.member_ids.assign([adventurer.id])
+	party.fates = {adventurer.id: Outcome.FATE_NONE}
+	var before := _spirits(hugh)
+	sim._certified_in_field(party, quest, {"result": "completed"})
+	assert_eq(_spirits(hugh), _moved(hugh, before, "charmer_proved_sound"))
+	assert_has(hugh.flags, "sound:" + adventurer.id)
+	var once := _spirits(hugh)
+	sim._certified_in_field(party, quest, {"result": "completed"})
+	assert_eq(_spirits(hugh), once, "only the first time")
+
+
+func test_a_caster_who_improves_under_the_warden_moves_her() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Wizard", "D", {"attributes": {"intelligence": {"score": 10, "growth": 100}}})],
+		{"training.enabled": true, "training.attribute_factor_instructed": 10.0, "training.magic_factor": 1.0,
+			"wards.accident_percent": 0})
+	var hester: Staff = sim.staff["hester_lune"]
+	var adventurer := sim.find_adventurer("a1")
+	adventurer.training_focus = {"focus": "attribute:intelligence", "by": "clerk", "room": "magic", "until_week": 9}
+	var before := _spirits(hester)
+	var out := sim._train_one(adventurer, 1)
+	assert_eq(str(out["result"]), "up")
+	assert_eq(str(out["instructor"]), "hester_lune")
+	assert_eq(_spirits(hester), _moved(hester, before, "caster_improved"))
+
+
+func test_a_brave_fighter_let_finish_and_hurt_is_counted_by_the_yard_master() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D", {"temperament": {"courage": 90}})])
+	var jory: Staff = sim.staff["jory_brask"]
+	var run := TestRun.new()
+	run.part = 0
+	run.state = "done"
+	run.worst_harm = 1
+	var margins: Array[int] = [-1]
+	var before := _spirits(jory)
+	sim._jory_after(run, sim.find_adventurer("a1"), [{"opponent": "d_bout_opponent"}], margins)
+	assert_eq(_spirits(jory), _moved(jory, before, "let_brave_finish"))
+	assert_eq(jory.count("brave_let_run"), 1)
+	assert_eq(jory.count("beaten"), 0)
