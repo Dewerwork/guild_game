@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 2
+const VERSION := 3
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1}
+	return {1: _from_1, 2: _from_2}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -115,6 +115,16 @@ static func _from_1(saved: Dictionary) -> Dictionary:
 			if int(event_id) >= 1 and int(event_id) <= events.size():
 				var facts: Dictionary = (events[int(event_id) - 1] as Dictionary).get("facts", {})
 				entry["words"] = str(entry["words"]).replace("{result}", str(facts.get("result", "")))
+	return saved
+
+
+## Version 2 kept an adventurer's story flags as story_flags. Everyone's are
+## flags now (Person).
+static func _from_2(saved: Dictionary) -> Dictionary:
+	for adventurer: Dictionary in (saved["game"] as Dictionary).get("adventurers", []):
+		if adventurer.has("story_flags"):
+			adventurer["flags"] = adventurer["story_flags"]
+			adventurer.erase("story_flags")
 	return saved
 
 

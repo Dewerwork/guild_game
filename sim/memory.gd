@@ -31,11 +31,11 @@ const BACKSTORY_KINDS: Array[String] = ["formative", "loss"]
 ## How this person feels about the event: {"valence": int, "strength": int,
 ## "half_life_percent": int}. closeness is how much they like whoever the
 ## event is about, or null when it is about nobody else.
-static func appraise(adventurer: Adventurer, event: Dictionary, part: String, rules: Dictionary,
+static func appraise(person: Person, event: Dictionary, part: String, rules: Dictionary,
 		tuning: Tuning, closeness: Variant = null) -> Dictionary:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
-	var own := _sheet_entry(adventurer, type, part, facts, rules)
+	var own := _sheet_entry(person, type, part, facts, rules)
 	if not own.is_empty():
 		return _clamped(float(own.get("valence", 0)), float(own.get("strength", 0)), int(own.get("half_life_percent", 100)))
 
@@ -46,7 +46,7 @@ static func appraise(adventurer: Adventurer, event: Dictionary, part: String, ru
 	for rule: Variant in rules.get("temperament", []):
 		if not rule is Dictionary or not _rule_applies(rule, type, part, facts):
 			continue
-		var points := float(adventurer.temperament(str(rule["trait"]), tuning) - 50)
+		var points := float(person.temperament(str(rule["trait"]), tuning) - 50)
 		if rule.has("shift"):
 			valence += points * float(rule["shift"])
 		if rule.has("amplify"):
@@ -61,7 +61,7 @@ static func appraise(adventurer: Adventurer, event: Dictionary, part: String, ru
 		if scope == "all":
 			tags.append_array(facts.get("hidden", []))
 		for kind: String in ["seek", "avoid", "dread"]:
-			var listed: Array[String] = adventurer.seeks if kind == "seek" else (adventurer.avoids if kind == "avoid" else adventurer.dreads)
+			var listed: Array[String] = person.seeks if kind == "seek" else (person.avoids if kind == "avoid" else person.dreads)
 			if tags.any(func(tag: Variant) -> bool: return listed.has(str(tag))):
 				var change: Dictionary = tastes.get(kind, {})
 				valence += float(change.get("valence", 0))
@@ -79,7 +79,7 @@ static func appraise(adventurer: Adventurer, event: Dictionary, part: String, ru
 ## The least this memory will ever fade to, from memory.floor in tuning:
 ## their own bad injury, a friend's death, coming back from the dead, their
 ## first finished quest, and the end of a couple or a marriage. 0 for anything else.
-static func floor_for(adventurer: Adventurer, event: Dictionary, part: String, tuning: Tuning, closeness: Variant = null) -> int:
+static func floor_for(person: Person, event: Dictionary, part: String, tuning: Tuning, closeness: Variant = null) -> int:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
 	var key := ""
@@ -92,7 +92,7 @@ static func floor_for(adventurer: Adventurer, event: Dictionary, part: String, t
 		key = "came_back"
 	elif type == "broke_up" and int(event["size"]) >= 4:
 		key = "broke_up"
-	elif type == "quest_returned" and part == "member" and (facts.get("first_for", []) as Array).has(adventurer.id):
+	elif type == "quest_returned" and part == "member" and (facts.get("first_for", []) as Array).has(person.id):
 		key = "first_completed_quest"
 	if key.is_empty():
 		return 0
@@ -114,9 +114,9 @@ static func half_life(size: int, valence: float, holds_on: int, tuning: Tuning, 
 
 ## Forms this person's memory of the event on the given day and keeps it.
 ## Returns the memory.
-static func form(adventurer: Adventurer, event: Dictionary, part: String, day: int, rules: Dictionary,
+static func form(person: Person, event: Dictionary, part: String, day: int, rules: Dictionary,
 		tuning: Tuning, closeness: Variant = null) -> Dictionary:
-	var felt := appraise(adventurer, event, part, rules, tuning, closeness)
+	var felt := appraise(person, event, part, rules, tuning, closeness)
 	var memory := {
 		"event": int(event["id"]),
 		"part": part,
@@ -124,12 +124,12 @@ static func form(adventurer: Adventurer, event: Dictionary, part: String, day: i
 		"learned": day,
 		"valence": int(felt["valence"]),
 		"strength": int(felt["strength"]),
-		"floor": mini(floor_for(adventurer, event, part, tuning, closeness), int(felt["strength"])),
-		"half_life": half_life(int(event["size"]), float(felt["valence"]), adventurer.holds_on, tuning,
+		"floor": mini(floor_for(person, event, part, tuning, closeness), int(felt["strength"])),
+		"half_life": half_life(int(event["size"]), float(felt["valence"]), person.holds_on, tuning,
 			int(felt["half_life_percent"])),
 		"told_clerk": false,
 	}
-	adventurer.memories.append(memory)
+	person.memories.append(memory)
 	return memory
 
 
@@ -145,11 +145,11 @@ static func is_faded(memory: Dictionary, day: int, tuning: Tuning) -> bool:
 
 
 ## How far their unfaded memories pull where morale settles, before the cap.
-static func memory_pull(adventurer: Adventurer, day: int, tuning: Tuning) -> float:
+static func memory_pull(person: Person, day: int, tuning: Tuning) -> float:
 	var percent := tuning.get_float("memory.morale_pull_percent")
 	var faded_below := tuning.get_float("memory.faded_below")
 	var total := 0.0
-	for memory: Dictionary in adventurer.memories:
+	for memory: Dictionary in person.memories:
 		# Worked out once a memory: is_faded() would work it out again.
 		var strength := effective(memory, day)
 		if strength < faded_below:
@@ -160,11 +160,11 @@ static func memory_pull(adventurer: Adventurer, day: int, tuning: Tuning) -> flo
 
 ## How far their backstory pulls where morale settles: formative facts and
 ## losses with a feeling, at memory.backstory_strength, never fading.
-static func backstory_pull(adventurer: Adventurer, tuning: Tuning) -> float:
+static func backstory_pull(person: Person, tuning: Tuning) -> float:
 	var percent := tuning.get_float("memory.morale_pull_percent")
 	var strength := tuning.get_float("memory.backstory_strength")
 	var total := 0.0
-	for fact: Dictionary in adventurer.facts:
+	for fact: Dictionary in person.facts:
 		if BACKSTORY_KINDS.has(str(fact.get("kind", ""))) and fact.has("feeling"):
 			total += float(fact["feeling"]) * strength * percent / 10000.0
 	return total
@@ -172,17 +172,17 @@ static func backstory_pull(adventurer: Adventurer, tuning: Tuning) -> float:
 
 ## Where their morale settles on this day: morale_base, moved by their
 ## memories and backstory, by at most memory.morale_pull_cap either way.
-static func resting_point(adventurer: Adventurer, day: int, tuning: Tuning) -> int:
+static func resting_point(person: Person, day: int, tuning: Tuning) -> int:
 	var cap := tuning.get_float("memory.morale_pull_cap")
-	var pull := clampf(memory_pull(adventurer, day, tuning) + backstory_pull(adventurer, tuning), -cap, cap)
-	return clampi(adventurer.morale_base + roundi(pull), 0, 100)
+	var pull := clampf(memory_pull(person, day, tuning) + backstory_pull(person, tuning), -cap, cap)
+	return clampi(person.morale_base + roundi(pull), 0, 100)
 
 
 ## The base for a sheet's starting morale: chosen so that on day 1, with
 ## their backstory pulling, they settle where their sheet says.
-static func base_for(sheet_morale: int, adventurer: Adventurer, tuning: Tuning) -> int:
+static func base_for(sheet_morale: int, person: Person, tuning: Tuning) -> int:
 	var cap := tuning.get_float("memory.morale_pull_cap")
-	return sheet_morale - roundi(clampf(backstory_pull(adventurer, tuning), -cap, cap))
+	return sheet_morale - roundi(clampf(backstory_pull(person, tuning), -cap, cap))
 
 
 ## Checks appraisal.json's temperament rules: each names a real trait, event
@@ -251,8 +251,8 @@ static func _pick(entry: Dictionary, facts: Dictionary) -> Dictionary:
 
 ## Their sheet's own feeling about this, or {}. It mirrors the base: an
 ## entry with a valence, or entries for each value of the fact the base splits by.
-static func _sheet_entry(adventurer: Adventurer, type: String, part: String, facts: Dictionary, rules: Dictionary) -> Dictionary:
-	var block: Variant = adventurer.sheet.get("appraisal", {})
+static func _sheet_entry(person: Person, type: String, part: String, facts: Dictionary, rules: Dictionary) -> Dictionary:
+	var block: Variant = person.sheet.get("appraisal", {})
 	if not block is Dictionary or not (block as Dictionary).get(type) is Dictionary:
 		return {}
 	var entry: Variant = (block[type] as Dictionary).get(part)

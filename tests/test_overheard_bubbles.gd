@@ -7,7 +7,7 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 
 var main: Main
 
@@ -36,7 +36,7 @@ func _table_talk() -> Simulation:
 	main.use_simulation(sim)
 	main.refresh()
 	for id: String in ["a", "b", "c"]:
-		var person := main.hall.person_for(id) as Person
+		var person := main.hall.person_for(id) as HallPerson
 		person.place_at(person.goal, person.goal_scale)
 	return sim
 
@@ -55,7 +55,7 @@ func test_the_exchange_plays_over_the_two_who_said_it() -> void:
 		names[sim.find_adventurer(id).name] = main.hall.person_for(id)
 	for i: int in range(main.bubbles.shown().size()):
 		var bubble := main.bubbles.shown()[i]
-		var speaker: Person = names[str(last[i]["name"])]
+		var speaker: HallPerson = names[str(last[i]["name"])]
 		var tail := main.bubbles.tail_of(bubble)
 		if tail != null and tail.visible:
 			assert_lt(absf(tail.get_global_rect().get_center().x - speaker.get_global_rect().get_center().x), 60.0,

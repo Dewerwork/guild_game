@@ -1,5 +1,5 @@
 class_name Staff
-extends RefCounted
+extends Person
 ## One member of the guild's staff, such as Sister Thole, and how they stand
 ## today. Their record lives in data/staff/<id>.json; what changes here is
 ## their spirits, their trust in the clerk, which of their bias rules their
@@ -15,26 +15,19 @@ const FIELDS: Array[String] = ["id", "name", "short_name", "people", "age", "pos
 	"proctor_skills", "bias", "voice", "moves"]
 const ROOMS: Array[String] = ["infirmary", "testing", "yard", "magic", "away"]
 
-var id: String = ""
-var name: String = ""
 var short_name: String = ""
 var room: String = ""
-## 0 to 100.
-var loyalty: int = 50
-var morale: int = 50
-## Their trust in the clerk, 0 to 100.
-var trust: int = 50
-## How much they like the clerk, 0 to 100.
-var liking: int = 50
-var flags: Array[String] = []
 ## Ids of their bias rules their story has switched off.
 var bias_off: Array[String] = []
-## Their record, as loaded.
-var def: Dictionary = {}
+## Their record, as loaded: Person's sheet, by the name staff code uses.
+var def: Dictionary:
+	get:
+		return sheet
+	set(value):
+		sheet = value
 ## Counters their story reads, such as "mind_eased_in_bed".
 var counts: Dictionary = {}
-## Their story's beats that have happened, by id, and the day each did.
-var fired_beats: Array[String] = []
+## The day each beat of their story happened, by id (see fired_beats).
 var beat_days: Dictionary = {}
 ## Bias rules their story has switched off for some people only:
 ## rule -> [adventurer ids].
@@ -57,6 +50,8 @@ static func from_def(record: Dictionary) -> Staff:
 	staff.def = record
 	staff.id = str(record["id"])
 	staff.name = str(record["name"])
+	staff.people = str(record.get("people", ""))
+	staff.age = int(record.get("age", 0))
 	staff.short_name = str(record.get("short_name", record["name"]))
 	staff.room = str(record.get("room", ""))
 	var start: Dictionary = record.get("start", {})
@@ -99,11 +94,8 @@ func line(key: String, fill: Dictionary = {}) -> String:
 
 ## Something happened that moves them, as their record's "moves" says.
 func move(event: String) -> void:
-	var entry: Dictionary = (def.get("moves", {}) as Dictionary).get(event, {})
-	loyalty = clampi(loyalty + int(entry.get("loyalty", 0)), 0, 100)
-	morale = clampi(morale + int(entry.get("morale", 0)), 0, 100)
-	trust = clampi(trust + int(entry.get("trust", 0)), 0, 100)
-	liking = clampi(liking + int(entry.get("liking", 0)), 0, 100)
+	shift((def.get("moves", {}) as Dictionary).get(event, {}))
+
 
 
 func count(key: String) -> int:
@@ -117,14 +109,12 @@ func add_count(key: String) -> void:
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"id": "meta", "name": "content", "short_name": "content", "room": "content", "loyalty": "now", "morale": "now",
-	"trust": "now", "liking": "now", "flags": "now", "bias_off": "now", "def": "content", "counts": "derived",
-	"fired_beats": "then", "beat_days": "then", "bias_off_for": "now", "skill_overrides": "now", "scene": "temporary",
+	"short_name": "content", "room": "content", "bias_off": "now", "def": "content",
+	"counts": "derived", "beat_days": "then", "bias_off_for": "now", "skill_overrides": "now", "scene": "temporary",
 	"scene_pick": "temporary", "gone": "now", "notes": "then",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
-	"name": SaveState.FROM_DATA,
 	"short_name": SaveState.FROM_DATA,
 	"room": SaveState.FROM_DATA,
 	"def": "content, or for a successor saved as record (save_extra)",

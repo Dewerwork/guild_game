@@ -3811,7 +3811,7 @@ func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer], 
 	var dreaded := ""
 	# Someone whose story has them working alone will not go out with others,
 	# even if they otherwise never refuse.
-	if adventurer.story_flags.has("solo_only") and members.size() > 1:
+	if adventurer.flags.has("solo_only") and members.size() > 1:
 		reason = "solo"
 	elif adventurer.is_barred(false) and not adventurer.is_barred(true):
 		# Something they cannot go out with, that the clerk did not know of: they
@@ -4167,9 +4167,9 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 			"grieving":
 				holds = Grief.is_grieving(adventurer, calendar.day) == bool(value)
 			"flag":
-				holds = adventurer.story_flags.has(str(value))
+				holds = adventurer.flags.has(str(value))
 			"not_flag":
-				holds = not adventurer.story_flags.has(str(value))
+				holds = not adventurer.flags.has(str(value))
 			"kit_unfixed":
 				holds = (adventurer.kit_fit() < 0) == bool(value)
 			_:
@@ -4249,21 +4249,14 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 	for key: String in effects:
 		var value: Variant = effects[key]
 		match key:
-			"loyalty":
-				adventurer.loyalty = clampi(adventurer.loyalty + int(value), 0, 100)
-			"morale":
-				adventurer.morale = clampi(adventurer.morale + int(value), 0, 100)
-			"trust":
-				adventurer.trust = clampi(adventurer.trust + int(value), 0, 100)
-			"liking":
-				adventurer.liking = clampi(adventurer.liking + int(value), 0, 100)
+			"loyalty", "morale", "trust", "liking":
+				adventurer.shift({key: int(value)})
 			"flag":
 				for flag: Variant in (value if value is Array else [value]):
-					if not adventurer.story_flags.has(str(flag)):
-						adventurer.story_flags.append(str(flag))
+					adventurer.set_flag(str(flag))
 			"clear_flag":
 				for flag: Variant in (value if value is Array else [value]):
-					adventurer.story_flags.erase(str(flag))
+					adventurer.clear_flag(str(flag))
 			"rest_days":
 				adventurer.resting_until = maxi(adventurer.resting_until, calendar.day + int(value))
 				adventurer.resting = true

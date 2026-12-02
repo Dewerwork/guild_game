@@ -97,12 +97,12 @@ func test_debrief_conditions_hold_only_the_morning_after() -> void:
 	sim.debrief(party_id)
 	assert_eq(sim.find_adventurer("a1").completed_quests, 1)
 	sim.end_day()
-	assert_has(sim.find_adventurer("a1").story_flags, "solo_only")
+	assert_has(sim.find_adventurer("a1").flags, "solo_only")
 
 
 func test_solo_only_refuses_to_go_with_others_but_goes_alone() -> void:
 	var sim := _sim([], {"never_refuses": true}, [H.adventurer("a2", "Cleric", "D")])
-	sim.find_adventurer("a1").story_flags.append("solo_only")
+	sim.find_adventurer("a1").flags.append("solo_only")
 	H.post(sim, "q1", "D")
 	assert_false(H.send(sim, "q1", ["a1", "a2"])["ok"], "not with someone else")
 	assert_true(H.send(sim, "q1", ["a1"])["ok"], "alone is fine")
@@ -128,7 +128,7 @@ func test_effects_can_reach_the_other_person_in_the_scene() -> void:
 	sim.end_day()
 	var notice: Dictionary = _notices(sim, "story")[0]
 	assert_eq(notice["lines"][0]["name"], "Adventurer a2")
-	assert_has(sim.find_adventurer("a2").story_flags, "kit_willing")
+	assert_has(sim.find_adventurer("a2").flags, "kit_willing")
 	assert_eq(int(sim.find_adventurer("a1").relations["a2"]["liking"]), 30, "chemistry moves liking, ten to a point")
 	assert_eq(Chemistry.feeling(sim.find_adventurer("a2"), sim.find_adventurer("a1"), sim.tuning), 3.0)
 

@@ -6,7 +6,7 @@ extends Control
 ## What the proctor and candidate say comes in bubbles, and the moves are on
 ## the notepad: both are Main's. Laid over a room as its overlay.
 
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 
@@ -30,10 +30,10 @@ var _stop: Label
 var _log: VBoxContainer
 var _scroll: ScrollContainer
 var _result: VBoxContainer
-var _candidate: Person
-var _proctor: Person
+var _candidate: HallPerson
+var _proctor: HallPerson
 ## A drill's party, in front of the slate (R6).
-var _members: Array[Person] = []
+var _members: Array[HallPerson] = []
 
 
 func _init() -> void:
@@ -86,12 +86,12 @@ func _init() -> void:
 	column.add_child(result_panel)
 	_result = UiKit.vbox(4)
 	result_panel.add_child(_result)
-	_candidate = Person.new()
+	_candidate = HallPerson.new()
 	_candidate.name = "Candidate"
 	_candidate.disabled = true
 	_candidate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_candidate)
-	_proctor = Person.new()
+	_proctor = HallPerson.new()
 	_proctor.name = "Proctor"
 	_proctor.disabled = true
 	_proctor.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,7 +130,7 @@ func show_run(run: Dictionary) -> void:
 	_candidate.condition = str(candidate.get("condition", "Healthy"))
 	_candidate.drawn = str(candidate.get("look", ""))
 	_candidate.tooltip_text = str(candidate["name"])
-	_candidate.place_at(CANDIDATE_AT, Person.NEAR * 1.15)
+	_candidate.place_at(CANDIDATE_AT, HallPerson.NEAR * 1.15)
 	_show_members(run.get("members", []) if str(run.get("kind", "")) in ["drill", "party_exam"] else [])
 	_proctor.visible = str(run["proctor"]) != "You"
 	if _proctor.visible:
@@ -141,7 +141,7 @@ func show_run(run: Dictionary) -> void:
 			Figures.look_for(proctor_name), str(member.get("called", proctor_name.get_slice(" ", 0))))
 		_proctor.tooltip_text = proctor_name
 		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
-		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, Person.NEAR)
+		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, HallPerson.NEAR)
 	_show_log(run["log"])
 	_show_result(run)
 
@@ -150,7 +150,7 @@ func show_run(run: Dictionary) -> void:
 ## twist stands back, faded.
 func _show_members(members: Array) -> void:
 	while _members.size() < members.size():
-		var person := Person.new()
+		var person := HallPerson.new()
 		person.name = "Member_%d" % _members.size()
 		person.disabled = true
 		person.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,16 +168,16 @@ func _show_members(members: Array) -> void:
 		person.drawn = str(row.get("look", ""))
 		person.tooltip_text = str(row["name"])
 		person.modulate.a = 1.0 if bool(row.get("present", true)) else 0.45
-		person.place_at(Vector2(500 + i * 92, 690 if bool(row.get("present", true)) else 640), Person.NEAR)
+		person.place_at(Vector2(500 + i * 92, 690 if bool(row.get("present", true)) else 640), HallPerson.NEAR)
 	_candidate.visible = members.is_empty()
 
 
 ## The tops of the candidate's and the proctor's heads, on screen, by name.
 func anchor_for(full_name: String) -> Vector2:
-	for person: Person in _members:
+	for person: HallPerson in _members:
 		if person.visible and person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
-	for person: Person in [_candidate, _proctor]:
+	for person: HallPerson in [_candidate, _proctor]:
 		if person.visible and person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
 	# Staff speak under their short names ("Hester Lune" of "Magister Hester Lune").

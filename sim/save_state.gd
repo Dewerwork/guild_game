@@ -30,6 +30,8 @@ const DERIVED := "worked out from the rest of the state, and rebuilt when needed
 const COMPUTED := "computed from other variables each time it is read"
 
 static var _names: Dictionary = {}
+## [script, table name] -> the table merged up the classes it extends.
+static var _tables: Dictionary = {}
 
 
 ## An object's state as plain data.
@@ -122,12 +124,31 @@ static func script_variables(object: Object) -> Array[String]:
 
 ## An object's class's SAVE_SKIP: variable -> why it is not saved.
 static func skipped_of(object: Object) -> Dictionary:
-	return (object.get_script() as Script).get_script_constant_map().get("SAVE_SKIP", {})
+	return table_of(object, "SAVE_SKIP")
 
 
 ## An object's class's SAVE_OBJECTS: variable -> what it holds.
 static func objects_of(object: Object) -> Dictionary:
-	return (object.get_script() as Script).get_script_constant_map().get("SAVE_OBJECTS", {})
+	return table_of(object, "SAVE_OBJECTS")
+
+
+## One of an object's class's tables, together with those of the classes it
+## extends. A base class names its own with a prefix, as PERSON_SAVE_SKIP,
+## because a class cannot declare a constant its base already has.
+static func table_of(object: Object, table: String) -> Dictionary:
+	var script: Script = object.get_script()
+	var key := [script, table]
+	if not _tables.has(key):
+		var out := {}
+		var from := script
+		while from != null:
+			var constants := from.get_script_constant_map()
+			for constant: StringName in constants:
+				if (str(constant) == table or str(constant).ends_with("_" + table)) and constants[constant] is Dictionary:
+					out.merge(constants[constant])
+			from = from.get_base_script()
+		_tables[key] = out
+	return _tables[key]
 
 
 static func _made(cls: String, record: Dictionary, key: Variant, makers: Dictionary) -> Object:

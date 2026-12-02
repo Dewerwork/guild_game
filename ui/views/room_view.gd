@@ -16,7 +16,7 @@ signal person_clicked(kind: String, id: String, at: Vector2)
 ## An empty fixture spot, or a fixture bought, was clicked (RM-7).
 signal fixture_clicked(fixture_id: String, at: Vector2)
 
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
@@ -122,12 +122,12 @@ func entered() -> void:
 func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	UiKit.clear(_people)
 	if not staff.is_empty():
-		var keeper := Person.new()
+		var keeper := HallPerson.new()
 		keeper.name = "Staff_%s" % str(staff["id"])
 		keeper.setup(str(staff["id"]), str(staff.get("figure", StaffNames.figure_of(str(staff["id"])))),
 			Figures.look_for(str(staff["id"])), str(staff.get("name", "")).get_slice(" ", 0))
 		keeper.tooltip_text = str(staff.get("name", ""))
-		keeper.place_at(staff_place(), Person.NEAR)
+		keeper.place_at(staff_place(), HallPerson.NEAR)
 		keeper.pressed.connect(func() -> void:
 			person_clicked.emit("staff", str(staff["id"]), keeper.get_global_rect().get_center()))
 		_people.add_child(keeper)
@@ -135,12 +135,12 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	for i: int in range(mini(people.size(), places.size())):
 		var row: Dictionary = people[i]
 		var id := str(row["id"])
-		var person := Person.new()
+		var person := HallPerson.new()
 		person.name = "File_%s" % id
 		person.setup(id, str(row["class"]), Figures.look_for(id), str(row["name"]).get_slice(" ", 0))
 		person.condition = str(row.get("condition", "Healthy"))
 		person.drawn = str(row.get("look", ""))
-		person.place_at(places[i], Person.NEAR)
+		person.place_at(places[i], HallPerson.NEAR)
 		person.tooltip_text = person_tip(row)
 		person.pressed.connect(func() -> void:
 			person_clicked.emit("adventurer", id, person.get_global_rect().get_center()))
@@ -150,12 +150,12 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	for i: int in range(helpers.size()):
 		var helper: Dictionary = helpers[i]
 		var helper_id := str(helper["id"])
-		var figure := Person.new()
+		var figure := HallPerson.new()
 		figure.name = "Staff_%s" % helper_id
 		figure.setup(str(helper["of"]), str(helper["class"]), Figures.look_for(str(helper["of"])), str(helper["name"]).get_slice(" ", 0))
 		figure.drawn = str(helper.get("look", ""))
 		var at := staff_place() + Vector2(-110.0 * (i + 1), 20)
-		figure.place_at(at, Person.NEAR)
+		figure.place_at(at, HallPerson.NEAR)
 		figure.tooltip_text = "%s\n%s" % [helper["name"], helper.get("post", "")]
 		figure.pressed.connect(func() -> void:
 			person_clicked.emit("staff", helper_id, figure.get_global_rect().get_center()))
@@ -215,7 +215,7 @@ static func person_tip(row: Dictionary) -> String:
 ## or member of staff here with this full name; or the room's middle.
 func anchor_for(full_name: String) -> Vector2:
 	for node: Node in _people.get_children():
-		var person := node as Person
+		var person := node as HallPerson
 		if person == null:
 			continue
 		if person.tooltip_text.get_slice("\n", 0) == full_name or person.tooltip_text == full_name:

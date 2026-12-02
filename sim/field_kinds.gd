@@ -19,9 +19,9 @@ const KINDS := {
 
 ## An object's class's FIELD_KINDS.
 static func of(object: Object) -> Dictionary:
-	return (object.get_script() as Script).get_script_constant_map().get("FIELD_KINDS", {})
+	return SaveState.table_of(object, "FIELD_KINDS")
 
 
 ## An object's class's MIXED: variable -> the two kinds its records mix.
 static func mixed_of(object: Object) -> Dictionary:
-	return (object.get_script() as Script).get_script_constant_map().get("MIXED", {})
+	return SaveState.table_of(object, "MIXED")
