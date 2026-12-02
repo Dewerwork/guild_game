@@ -6,6 +6,7 @@
   "age": 58,
   "post": "Infirmarian",
   "room": "infirmary",
+  "posts": ["infirmary_keeper"],
   "start": {
     "loyalty": 50,
     "morale": 50,
