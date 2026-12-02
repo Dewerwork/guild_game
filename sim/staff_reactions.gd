@@ -27,6 +27,13 @@ const EVENTS := {
 	"mind_named": [],
 	"clearing_date_kept": [],
 	"signed_fit_over_advice": ["went_well"],
+	"exam_ordered_before_rating": [],
+	"bout_called_by_clerk": ["would_have_called", "proved_right"],
+	"passed_exam": ["who", "rank"],
+	"died_in_bout": [],
+	"brave_fighter_let_finish": ["lost_or_hurt"],
+	"beaten_in_bout": [],
+	"caster_body_held": [],
 }
 
 

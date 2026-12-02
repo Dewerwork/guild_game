@@ -148,7 +148,7 @@ func test_a_brave_fighter_let_finish_and_hurt_is_counted_by_the_yard_master() ->
 	run.worst_harm = 1
 	var margins: Array[int] = [-1]
 	var before := _spirits(jory)
-	sim._jory_after(run, sim.find_adventurer("a1"), [{"opponent": "d_bout_opponent"}], margins)
+	sim._after_bout(run, sim.find_adventurer("a1"), [{"opponent": "d_bout_opponent"}], margins)
 	assert_eq(_spirits(jory), _moved(jory, before, "let_brave_finish"))
 	assert_eq(jory.count("brave_let_run"), 1)
 	assert_eq(jory.count("beaten"), 0)
@@ -203,3 +203,14 @@ func test_the_real_reactions_are_valid_and_each_mistake_has_its_own_message() ->
 	assert_has(_reaction_problems([{"on": "mind_named", "move": "danced"}]),
 		"Staff hugh_tallis's reaction to mind_named fires a move the record lacks, danced.")
 	assert_has(_reaction_problems([{"on": "mind_named", "count": ""}]), "Staff hugh_tallis's reaction to mind_named counts nothing.")
+
+
+func test_a_bout_weakness_needs_its_round_and_lines() -> void:
+	var records: Array = []
+	for record: Dictionary in GameData.load_default().staff_defs:
+		var copy := record.duplicate(true)
+		if copy["id"] == "hugh_tallis":
+			copy["bout_weakness"] = {"after_round": 4}
+		records.append(copy)
+	assert_has(Staff.validate(H.custom_data([], [], {}, {"staff": records})),
+		"Staff hugh_tallis's bout_weakness needs after_round, and the gives_up and cannot_pull lines.")

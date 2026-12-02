@@ -7107,6 +7107,12 @@ func _post_id(post: String) -> String:
 	return StaffPosts.id_of(staff, post)
 
 
+## A member of staff's record by id, whether or not they have left, or {}.
+func _record_of(staff_id: String) -> Dictionary:
+	var member: Staff = staff.get(staff_id)
+	return member.def if member != null else {}
+
+
 ## Tells a member of staff what happened, for their record's reactions to
 ## take as it says (StaffReactions). Nobody, nothing.
 func _tell(member: Staff, event: String, details: Dictionary = {}) -> void:
@@ -7148,8 +7154,8 @@ func order_exam(adventurer_id: String, rank_letter: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	money.spend(cost)
 	_current_week().spending += cost
-	if not adventurer.is_examined() and _post("examiner") != null and not applicants.has(adventurer_id):
-		_post("examiner").move("exam_before_rating")
+	if not adventurer.is_examined() and not applicants.has(adventurer_id):
+		_tell(_post("examiner"), "exam_ordered_before_rating")
 	var run := _book_exam(adventurer, rank_letter, "clerk", "desk")
 	return _done({"run": run_view(run)})
 
@@ -7344,16 +7350,19 @@ func _play_round(run: TestRun, extra: bool) -> void:
 		"won": false, "harm": "", "note": ""}
 	var won := false
 	var unpulled := false
-	# Jory cannot last past the fourth round: his shoulder may lock.
-	if _opponent_of(part_def) == _post_id("yard_master") and round_no > 4:
-		var lock := tuning.get_int("exams.shoulder_lock_percent") + tuning.get_int("exams.shoulder_lock_rise") * (round_no - 5)
+	# An opponent whose record has a weakness may falter past a round (Jory's shoulder).
+	var weakness: Dictionary = _record_of(_opponent_of(part_def)).get("bout_weakness", {})
+	var after_round := int(weakness.get("after_round", 0))
+	if not weakness.is_empty() and round_no > after_round:
+		var lock := tuning.get_int("exams.shoulder_lock_percent") \
+			+ tuning.get_int("exams.shoulder_lock_rise") * (round_no - after_round - 1)
 		if run.rng.randi_range(1, 100) <= lock:
 			if run.rng.randi_range(1, 2) == 1:
 				won = true
-				entry["note"] = "The Yardmaster flags, favouring his right side, and gives up the round."
+				entry["note"] = str(weakness["gives_up"])
 			else:
 				unpulled = true
-				entry["note"] = "The Yardmaster's shoulder locks, and he cannot pull the blow."
+				entry["note"] = str(weakness["cannot_pull"])
 	var chance := Exams.round_chance(adventurer, run.rank, spec, data)
 	var roll := run.rng.randi_range(1, 100)
 	won = won or roll <= chance
@@ -7418,21 +7427,19 @@ func _call_run(run: TestRun, by: String) -> void:
 	if wanted_more:
 		run.log.append({"speaker": adventurer.name, "line": "I can finish this!"})
 		_react(adventurer, "exam_called_against_wish")
-	var jory := _post("yard_master")
-	if by == "clerk" and _opponent_of(part_def) == _post_id("yard_master") and jory != null:
+	# The bout's opponent, if the clerk called it: whether they would have,
+	# and whether the clerk was proved right, losing or hurt already (R8).
+	var opponent := _staff(_opponent_of(part_def))
+	if by == "clerk" and opponent != null:
 		var lost_now := false
 		for i: int in range(run.log.size() - 1, -1, -1):
 			if run.log[i].has("won"):
 				lost_now = not bool(run.log[i]["won"])
 				break
-		if not Bias.calls(jory, adventurer, run.rank, run.worst_harm, lost_now, run.asked_to_stop, data):
-			jory.move("called_bout_he_would_not")
-			jory.add_count("bouts_called_by_clerk")
-			# Proved right: they were losing, or hurt already (R8).
-			if lost_now or run.worst_harm > 0:
-				jory.move("bout_called_right")
-				jory.add_count("bouts_called_right")
-			run.log.append({"speaker": jory.short_name, "line": jory.line("overruled")})
+		var would := Bias.calls(opponent, adventurer, run.rank, run.worst_harm, lost_now, run.asked_to_stop, data)
+		if StaffReactions.tell(opponent, "bout_called_by_clerk",
+				{"would_have_called": would, "proved_right": lost_now or run.worst_harm > 0}):
+			run.log.append({"speaker": opponent.short_name, "line": opponent.line("overruled")})
 	run.called_by = by
 	run.state = "called"
 	_finish_run(run)
@@ -7460,11 +7467,11 @@ func _score_run(run: TestRun) -> void:
 	var parts := _exam_parts(run)
 	var reasons: Array[String] = []
 	var part_margins: Array[int] = []
-	var jory := _post("yard_master")
 	for i: int in range(parts.size()):
 		var margin := _part_margin(run, i)
-		if _opponent_of(parts[i]) == _post_id("yard_master") and margin == -1 \
-				and Bias.has(jory, "generous_bout") and Bias.is_brave_fighter(adventurer, jory, tuning) and run.state != "called":
+		var opponent := _staff(_opponent_of(parts[i]))
+		if margin == -1 and Bias.has(opponent, "generous_bout") and Bias.is_brave_fighter(adventurer, opponent, tuning) \
+				and run.state != "called":
 			margin = 0
 			reasons.append("The Yardmaster called a brave fighter's narrow fail in the bout a narrow pass.")
 		part_margins.append(margin)
@@ -7532,8 +7539,7 @@ func _apply_run(run: TestRun) -> void:
 			adventurer.rank_on_file = run.rank
 		_react(adventurer, "exam_passed")
 		_log("%s passed the %s exam." % [adventurer.name, letter])
-		if adventurer.id == "linna_kesh" and _post("warden") != null:
-			_post("warden").move("linna_passed_exam")
+		_tell_all("passed_exam", {"who": adventurer.id, "rank": letter})
 	for i: int in range(parts.size()):
 		_note_examined(_opponent_of(parts[i]), adventurer.id, "exam:%s" % letter)
 	_note_examined(run.proctor, adventurer.id, "exam:%s" % letter)
@@ -7549,7 +7555,7 @@ func _apply_run(run: TestRun) -> void:
 		_write_event("hurt", 3 if badly else 2, {adventurer.id: "hurt"}, {"where": "exam",
 			"condition": Adventurer.CONDITION_NAMES[Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT],
 			"title": str(def["name"])})
-	_jory_after(run, adventurer, parts, part_margins)
+	_after_bout(run, adventurer, parts, part_margins)
 	run.report = _exam_report(run, adventurer, def, wait_day)
 	if adventurer.alive:
 		adventurer.reports.push_front(run.report)
@@ -7561,24 +7567,19 @@ func _apply_run(run: TestRun) -> void:
 	StaffStory.check(self)
 
 
-## What the Yardmaster takes from a bout: a brave fighter let finish, or
-## someone who beat him.
-func _jory_after(run: TestRun, adventurer: Adventurer, parts: Array, part_margins: Array[int]) -> void:
-	var jory := _post("yard_master")
-	if jory == null:
-		return
+## What each bout's opponent takes from it: a death in the bout, a brave
+## fighter let finish (and whether they lost or were hurt), or being beaten.
+func _after_bout(run: TestRun, adventurer: Adventurer, parts: Array, part_margins: Array[int]) -> void:
 	for i: int in range(parts.size()):
-		if _opponent_of(parts[i]) != _post_id("yard_master") or run.part < i:
+		var opponent := _staff(_opponent_of(parts[i]))
+		if opponent == null or run.part < i:
 			continue
 		if run.worst_harm >= 3:
-			jory.move("death_in_yard")
-		elif run.state != "called" and Bias.is_brave_fighter(adventurer, jory, tuning):
-			jory.move("let_brave_finish")
-			if part_margins[i] < 0 or run.worst_harm > 0:
-				jory.add_count("brave_let_run")
+			_tell(opponent, "died_in_bout")
+		elif run.state != "called" and Bias.is_brave_fighter(adventurer, opponent, tuning):
+			_tell(opponent, "brave_fighter_let_finish", {"lost_or_hurt": part_margins[i] < 0 or run.worst_harm > 0})
 		if part_margins[i] >= 2:
-			jory.move("beaten_in_bout")
-			jory.add_count("beaten")
+			_tell(opponent, "beaten_in_bout")
 
 
 ## A death in an exam (DNG-5): as any death in town. Two ranks or more above
@@ -8732,11 +8733,11 @@ func _apply_test(run: TestRun) -> void:
 	adventurer.untold_run = run.id
 	run.report_day = calendar.day + 1
 	_log("%s sat %s: %s, %s." % [adventurer.name, def["name"], run.attribute.capitalize(), str(result["reading"]).to_lower()])
-	# Jory had them down as glass; their body held (R8).
-	if run.proctor == _post_id("yard_master") and _post("yard_master") != null and Rooms.CASTERS.has(adventurer.adventurer_class) \
-			and ["strength", "constitution"].has(run.attribute) and bool(result["tried"]) \
-			and int(result["low_band"]) >= AttributeTests.BANDS.find("Average"):
-		_post("yard_master").move("caster_passed_body_test")
+	# A caster's body held in a test of it, for whoever ran it to take as
+	# they will (Jory had them down as glass; R8).
+	if Rooms.CASTERS.has(adventurer.adventurer_class) and ["strength", "constitution"].has(run.attribute) \
+			and bool(result["tried"]) and int(result["low_band"]) >= AttributeTests.BANDS.find("Average"):
+		_tell(_staff(run.proctor), "caster_body_held")
 	StaffStory.check(self)
 
 

@@ -163,6 +163,10 @@ static func validate(data: GameData) -> Array[String]:
 		for entry: Variant in record.get("bias", []):
 			if not entry is Dictionary or not Bias.RULES.has(str((entry as Dictionary).get("rule", ""))):
 				problems.append("Staff %s has an unknown bias rule." % label)
+		var weakness: Variant = record.get("bout_weakness", {})
+		if not weakness is Dictionary or (not (weakness as Dictionary).is_empty() and (int((weakness as Dictionary).get("after_round", -1)) < 0
+				or str((weakness as Dictionary).get("gives_up", "")).is_empty() or str((weakness as Dictionary).get("cannot_pull", "")).is_empty())):
+			problems.append("Staff %s's bout_weakness needs after_round, and the gives_up and cannot_pull lines." % label)
 		var moves: Variant = record.get("moves", {})
 		if moves is Dictionary:
 			for event: Variant in moves:
