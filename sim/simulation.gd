@@ -10136,7 +10136,7 @@ func charters_view() -> Array[Dictionary]:
 		var all_free := true
 		for member_id: String in charter["members"]:
 			var adventurer := find_adventurer(member_id)
-			members.append({"id": member_id, "name": adventurer.name, "alive": adventurer.alive, "available": adventurer.is_offered()})
+			members.append({"id": member_id, "name": adventurer.name, "available": adventurer.is_offered()})
 			all_free = all_free and adventurer.is_offered()
 		out.append({"id": int(charter["id"]), "name": str(charter["name"]), "rank": data.rank_letter(int(charter["rank"])),
 			"members": members, "all_free": all_free})
