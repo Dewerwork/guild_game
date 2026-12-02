@@ -750,9 +750,11 @@ so the simulation it uses keeps the last view until the game changes
 (`cache_views`, turned on by `Main`). Every action tells it so. A test that
 changes the game directly, rather than through an action (setting a field,
 calling a private method), and then refreshes the screen must call
-`sim.changed()` first, or it will see the view from before.
+`sim.changed()` first, or it will see the view from before. The test
+helpers that change the game directly (`H.stock`, `C.give`) already do.
 `tests/test_view_cache.gd` covers the cache. In a debug build the kept view
-is read-only, so code that edits a view it was given fails at once.
+is read-only, so code that edits a view it was given fails at once: take a
+copy first (`duplicate(true)` to change what is inside it).
 
 ### Measuring speed
 

@@ -117,6 +117,7 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 func test_a_bill_the_desk_cannot_cover_cannot_be_signed() -> void:
 	main.use_simulation(_trader_sim())
 	main.sim.money.desk_budget = 10
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_tag("Trader_t1", "Trade_t1")
 	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog)
@@ -209,6 +210,7 @@ func test_spirits_show_only_in_what_they_say() -> void:
 	main.sim.data.default_voice = GameData.read_json("res://data/adventurers.json")["default_voice"]
 	main.sim.line_bank = LineBank.new(main.sim.data)
 	main.sim.find_adventurer("a1").morale = 20
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_false(main.hall.person_for("a1").tooltip_text.contains("Spirits"), "the hall shows no mood word")
 	_tag("File_a1", "OpenFile_a1")

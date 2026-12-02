@@ -194,6 +194,7 @@ func test_kit_beside_a_name_goes_with_them_and_a_change_of_kit_clears_the_marks(
 func test_someone_kept_back_is_signed_fit_at_the_counter() -> void:
 	var sim := _start()
 	sim.find_adventurer("a1").held = true
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await _lay_out_form()
 	var form := main.dispatch_form
@@ -212,6 +213,7 @@ func test_someone_kept_back_is_signed_fit_at_the_counter() -> void:
 func test_someone_who_cannot_go_is_greyed_with_the_reason() -> void:
 	var sim := _start()
 	C.give(sim, "a1", "broken_leg", true)
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await _lay_out_form()
 	var form := main.dispatch_form

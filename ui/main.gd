@@ -1309,7 +1309,8 @@ func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 ## The view the tags are offered from: the simulation's, and who is called
 ## over for the dispatch form out on the desk.
 func _tag_view() -> Dictionary:
-	var view := sim.view()
+	# A copy: the simulation's view is shared with every other caller.
+	var view := sim.view().duplicate()
 	if not _calling.is_empty():
 		view["calling"] = {"quest": _calling["quest"], "called": called_over()}
 	# Where the clerk is: a room offers Come to the desk on people there.

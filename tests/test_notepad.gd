@@ -65,6 +65,7 @@ func test_a_promise_is_made_from_the_pad() -> void:
 		H.adventurer("b", "Cleric", "D", {"name": "Corvin Ashby"}),
 	]))
 	main.sim._open_request(main.sim.find_adventurer("a"), "with", "b")
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	main._on_answer_request("a")
 	assert_eq(main.notepad.key, Simulation.request_key("a"), "her request is on the pad")

@@ -95,6 +95,7 @@ func test_a_drill_is_ordered_on_the_chit_and_played_in_the_yard() -> void:
 func test_watch_supper_is_a_tag_on_a_table() -> void:
 	var sim := _start()
 	sim.hall_tables = [["a1", "a2"], ["a3"]]
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	await wait_process_frames(1)
 	var tag := _find("Supper_0", main.hall) as Button

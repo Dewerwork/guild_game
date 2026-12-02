@@ -21,6 +21,7 @@ static func give(sim: Simulation, adventurer_id: String, cond_id: String, known:
 	var cond := adventurer.add_condition(def, str((def["places"] as Array)[0]), sim.calendar.day, "own")
 	cond["known"] = known
 	cond["aware"] = true
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	return cond
 
 

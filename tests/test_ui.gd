@@ -451,6 +451,7 @@ func test_a_stamp_mark_shows_before_the_form_closes() -> void:
 
 func test_buttons_that_stamp_switch_off_when_the_slots_run_out() -> void:
 	main.sim.calendar.slots_left = 0
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	for client: Dictionary in main.sim.view()["desk"]:
 		_press("Client_%s" % client["id"])
@@ -565,6 +566,7 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 	var bryn := main.sim.find_adventurer("a01")
 	main.sim._open_request(bryn)
 	main.sim.request_quests["a01"] = quest_id
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_tag("File_a01", "AnswerRequest_a01")
 	assert_true(main.notepad.is_open(), "they ask at the counter")
@@ -579,6 +581,7 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 
 func test_a_curt_no_sends_them_back_to_their_seat() -> void:
 	main.sim._open_request(main.sim.find_adventurer("a02"))
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_tag("File_a02", "AnswerRequest_a02")
 	_press("Choice_refuse_curt", main.notepad)
@@ -636,6 +639,7 @@ func test_someone_wanting_a_word_is_heard_out_at_the_counter() -> void:
 	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
 	var tamsin := main.sim.find_adventurer("tamsin_ferrow")
 	main.sim._fire_beat(tamsin, Story.beat_of(tamsin.sheet, "first_blood"))
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_tag("File_tamsin_ferrow", "HearStory_tamsin_ferrow")
 	assert_true(main.notepad.is_open(), "she steps up to the counter")

@@ -32,7 +32,8 @@ func _ids(options: Array[Dictionary]) -> Array:
 
 
 func _view() -> Dictionary:
-	var view := main.sim.view()
+	# A copy: the simulation's view is shared with every other caller.
+	var view := main.sim.view().duplicate()
 	view["requests"] = [{"id": "a01", "kind": "work"}, {"id": "a02", "kind": "with", "about": "Ivo"},
 		{"id": "a03", "kind": "not_with", "about": "Ivo"}, {"id": "a04", "kind": "farewell"}]
 	view["stories"] = [{"id": "a05"}]
@@ -133,7 +134,7 @@ func test_tags_stay_inside_the_picture_at_every_edge() -> void:
 ## applicants, two tradespeople, four asking for work or a word, and two
 ## parties back.
 func _crowded_view() -> Dictionary:
-	var view := main.sim.view()
+	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	var hall: Array = view["hall"]
 	view["requests"] = []
 	view["stories"] = []

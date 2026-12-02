@@ -98,6 +98,7 @@ func test_a_refusal_comes_in_their_own_words() -> void:
 	hidden["hidden"] = true
 	hidden["aware"] = true
 	sim.find_adventurer("a2").trust = 5
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.open_send_chit("a2")
 	main.send_chit.choose_reading("lantern")
 	_press("SendSeal", main.send_chit)
@@ -166,6 +167,7 @@ func test_the_chalk_and_the_ledger_show_the_wards() -> void:
 	assert_eq(sim.ward_share, 20)
 	assert_eq(sim.calendar.slots_left, slots, "free")
 	sim.ward_state = "lapsed"
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_eq(room.chalk, "broken")
 

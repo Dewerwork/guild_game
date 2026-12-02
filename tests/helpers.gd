@@ -144,6 +144,7 @@ static func quiet_sim(quest_fields: Dictionary, adventurer_list: Array, override
 ## Puts an item in the sim's armoury and returns its uid.
 static func stock(sim: Simulation, item_id: String) -> int:
 	sim._store(item_id)
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	return int(sim.armoury[sim.armoury.size() - 1]["uid"])
 
 

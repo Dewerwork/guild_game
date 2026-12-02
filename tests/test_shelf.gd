@@ -45,6 +45,7 @@ func _shelved() -> Simulation:
 	sim.mark_missing(party_id)
 	sim.mark_dead(party_id)
 	sim._leave_guild(sim.find_adventurer("a2"), "quit")
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	return sim
 
