@@ -51,6 +51,9 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	var exchanges: Array[Dictionary] = []
 	# Nothing in the hall changes quests or sparring, so this holds all day.
 	var together := sim._time_together()
+	# Who is courting, a couple or married, kept up to date below: in the
+	# hall only an approach starts a romance, between two who had none.
+	var partners := sim.relations.romance_partners()
 	for t: int in range(tables.size()):
 		var ids: Array = tables[t]
 		for i: int in range(ids.size()):
@@ -63,13 +66,15 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 				var kind_before := sim.relations.kind_of(a.id, b.id)
 				# An approach, when both are drawn and fond enough (Romance), is
 				# the day's exchange; otherwise one is drawn by weight.
-				var approach := Romance.approach(sim, a, b, rng)
+				var approach := Romance.approach(sim, a, b, rng, partners)
 				var picked := pick(sim, a, b, rng) if approach.is_empty() \
 					else _option(sim.data.interactions, "courting", approach["approacher"], approach["approached"])
 				var outcome := apply(sim, picked)
 				if not approach.is_empty():
 					Romance.begin_courting(sim, approach["approacher"], approach["approached"])
-				_draw(sim, a, b)
+					partners[a.id] = b.id
+					partners[b.id] = a.id
+				_draw(sim, a, b, partners)
 				sim._update_kind(a, b, together)
 				if sim.relations.kind_of(a.id, b.id) != kind_before:
 					outcome["notable"] = true
@@ -409,9 +414,10 @@ static func _option(defs: Dictionary, name: String, a: Adventurer, b: Adventurer
 
 
 ## Two people at a table who could be a couple grow a little drawn to each
-## other, faster the better suited they are.
-static func _draw(sim: Simulation, a: Adventurer, b: Adventurer) -> void:
-	if not Relations.can_be_drawn(a, b, sim.relations, sim.tuning):
+## other, faster the better suited they are. partners is as for
+## Relations.can_be_drawn().
+static func _draw(sim: Simulation, a: Adventurer, b: Adventurer, partners: Variant = null) -> void:
+	if not Relations.can_be_drawn(a, b, sim.relations, sim.tuning, partners):
 		return
 	var compatibility := int(sim.relations.pair_of(a.id, b.id).get("compatibility", 50))
 	var gain := roundi(sim.tuning.get_float("romance.attraction_per_day") * float(compatibility) / 50.0)

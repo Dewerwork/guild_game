@@ -15,11 +15,13 @@ const COUPLED: Array[String] = ["couple", "married"]
 ## or more, nobody taken, on a roll of romance.approach_percent. The one with
 ## more Courage makes it, or more Sociability on a tie. Rolls only when the
 ## pair qualify, so other pairs leave the hall's generator as it was.
-## Returns {"approacher", "approached"} or {}.
-static func approach(sim: Simulation, a: Adventurer, b: Adventurer, rng: RandomNumberGenerator) -> Dictionary:
+## Returns {"approacher", "approached"} or {}. partners is as for
+## Relations.can_be_drawn().
+static func approach(sim: Simulation, a: Adventurer, b: Adventurer, rng: RandomNumberGenerator,
+		partners: Variant = null) -> Dictionary:
 	var tuning := sim.tuning
 	var pair := sim.relations.pair_of(a.id, b.id)
-	if not str(pair.get("romance", "")).is_empty() or not Relations.can_be_drawn(a, b, sim.relations, tuning):
+	if not str(pair.get("romance", "")).is_empty() or not Relations.can_be_drawn(a, b, sim.relations, tuning, partners):
 		return {}
 	var at := tuning.get_int("romance.approach_at")
 	var fond := tuning.get_int("romance.approach_liking_at")

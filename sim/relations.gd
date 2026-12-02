@@ -193,7 +193,10 @@ func romance_partner(id: String) -> String:
 ## an age on their sheet, neither kin nor like kin to the other, each one's
 ## gender among what the other is drawn to, and neither courting, a couple
 ## with or married to someone else. A sheet without drawn_to takes no part.
-static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tuning: Tuning) -> bool:
+## partners is romance_partners(), for a caller that asks about many pairs
+## while no romance changes; left out, each partner is looked up.
+static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tuning: Tuning,
+		partners: Variant = null) -> bool:
 	var adult := tuning.get_int("romance.adult_age")
 	if a.age < adult or b.age < adult:
 		return false
@@ -202,7 +205,8 @@ static func can_be_drawn(a: Adventurer, b: Adventurer, relations: Relations, tun
 	if not _drawn_to(a, b) or not _drawn_to(b, a):
 		return false
 	for pair: Array in [[a, b], [b, a]]:
-		var partner := relations.romance_partner((pair[0] as Adventurer).id)
+		var id := (pair[0] as Adventurer).id
+		var partner := str((partners as Dictionary).get(id, "")) if partners is Dictionary else relations.romance_partner(id)
 		if not partner.is_empty() and partner != (pair[1] as Adventurer).id:
 			return false
 	return true
