@@ -93,14 +93,13 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 			# Talk to them where they work (R8; RM-5): a scene of their story
 			# waiting is heard first.
 			out.append(_option("staff_talk", "Hear them out" if _scene_waits(view, id) else "Talk", "StaffTalk_%s" % id))
-			match id:
-				"margery_thole":
-					out.append(_option("order_book", "Her order book", "OrderBook"))
-				"thava_sorn":
-					for result: Dictionary in (view.get("examiner", {}) as Dictionary).get("results", []):
-						if not bool(result.get("argued", false)):
-							out.append(_option("argue", "Argue the result for %s" % result["name"], "Argue_%d" % int(result["run_id"])))
-							break
+			if id == StaffNames.id_in("infirmary_keeper"):
+				out.append(_option("order_book", "Her order book", "OrderBook"))
+			elif id == StaffNames.id_in("visiting_examiner"):
+				for result: Dictionary in (view.get("examiner", {}) as Dictionary).get("results", []):
+					if not bool(result.get("argued", false)):
+						out.append(_option("argue", "Argue the result for %s" % result["name"], "Argue_%d" % int(result["run_id"])))
+						break
 		"party":
 			out.append(_option("debrief", "Debrief", "Debrief_%s" % id))
 		"client":

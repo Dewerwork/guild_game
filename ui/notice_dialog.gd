@@ -242,7 +242,7 @@ func _died_in_town(notice: Dictionary) -> void:
 	if not str(notice.get("last_words", "")).is_empty():
 		body.add_child(UiKit.wrapped("Their last words: %s" % UiKit.speech(str(notice["last_words"])), UiKit.INK))
 	if not str(notice.get("staff_line", "")).is_empty():
-		body.add_child(UiKit.wrapped("Sister Thole: %s" % UiKit.speech(str(notice["staff_line"])), UiKit.INK_FAINT))
+		body.add_child(UiKit.wrapped("%s: %s" % [StaffNames.short("infirmary_keeper"), UiKit.speech(str(notice["staff_line"]))], UiKit.INK_FAINT))
 	body.add_child(UiKit.label("They are off the roster.", UiKit.INK_FAINT))
 
 

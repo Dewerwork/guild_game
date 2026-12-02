@@ -7126,6 +7126,22 @@ func _name(post: String, form: String = "short_name") -> String:
 	return member.short_name
 
 
+## The staff for the screen (ui/staff_names.gd): everyone's names and the
+## figure they are drawn as, and who holds each post. Names and posts are
+## plain to anyone in the guild.
+func staff_view() -> Dictionary:
+	var members: Array[Dictionary] = []
+	for member: Staff in staff.values():
+		members.append({"id": member.id, "name": member.name, "short_name": member.short_name,
+			"called": str(member.def.get("called", member.short_name)), "signs_as": str(member.def.get("signs_as", member.name)),
+			"figure": str(member.def.get("figure", "")), "post": str(member.def.get("post", "")), "room": member.room,
+			"gone": member.gone})
+	var posts := {}
+	for post: String in StaffPosts.POSTS:
+		posts[post] = _post_id(post)
+	return {"members": members, "posts": posts}
+
+
 ## The member of staff who signs their name this way (_signer_name), on the
 ## staff today, or null: the clerk's own name, or anyone else, finds nobody.
 func _signed_by(signature: String) -> Staff:

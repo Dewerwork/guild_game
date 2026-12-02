@@ -59,7 +59,7 @@ func show_log(training: Dictionary) -> void:
 	var lines: Array = training.get("log", [])
 	_board_title.text = "Yard log, week %d" % int(training["week"]) if not lines.is_empty() else "Yard log"
 	if lines.is_empty():
-		_board_lines.add_child(UiKit.wrapped("Nothing chalked up yet. Jory writes it up at the week's end.", CHALK_FAINT, 12))
+		_board_lines.add_child(UiKit.wrapped("Nothing chalked up yet. %s writes it up at the week's end." % StaffNames.called("yard_master"), CHALK_FAINT, 12))
 	for row: Dictionary in lines:
 		var line := UiKit.wrapped(str(row["line"]), CHALK, 12)
 		line.name = "Log_%s" % row["id"]

@@ -25,12 +25,12 @@ func open_for(row: Dictionary, cost: int, budget: int, campaign_over: bool) -> v
 	uid = int(row["uid"])
 	add_heading("Appraisal: %s" % row["name"])
 	if bool(row.get("appraised", false)):
-		body.add_child(UiKit.wrapped("Hester Lune has read it.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		body.add_child(UiKit.wrapped("%s has read it." % StaffNames.short("warden"), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 		var found := UiKit.wrapped(str(row.get("does", "Nothing in it but what you see.")), UiKit.INK)
 		found.name = "Found"
 		body.add_child(found)
 	else:
-		body.add_child(UiKit.wrapped("Laid in the circle for Hester Lune to read: what it does, and whether it is cursed.",
+		body.add_child(UiKit.wrapped("Laid in the circle for %s to read: what it does, and whether it is cursed." % StaffNames.short("warden"),
 			UiKit.INK))
 		body.add_child(UiKit.label("%d copper, from the desk budget (%d c in it)." % [cost, budget], UiKit.INK_FAINT,
 			UiKit.SMALL_SIZE))

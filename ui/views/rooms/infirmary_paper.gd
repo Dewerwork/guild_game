@@ -42,7 +42,7 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -
 	clear_sheet()
 	bedside = only_id
 	var room: Dictionary = view["infirmary"]
-	add_heading("Sister Thole's order book" if only_id.is_empty() else "At the bedside")
+	add_heading("%s's order book" % StaffNames.short("infirmary_keeper") if only_id.is_empty() else "At the bedside")
 	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK)
 	greeting.name = "Greeting"
 	head.add_child(greeting)
@@ -175,7 +175,7 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 		# The fitness slip carries her note: sealed, they are fit over her advice.
 		var sign := StampBox.new("SignFit_%s" % id, ["seal"], "Fitness slip. Against advice. Seal here")
 		sign.custom_minimum_size = Vector2(190, 34)
-		sign.tooltip_text = "Sign them fit for duty over Sister Thole's advice. It goes on record."
+		sign.tooltip_text = "Sign them fit for duty over %s's advice. It goes on record." % StaffNames.short("infirmary_keeper")
 		if view["campaign_over"]:
 			sign.set_ready(false, "The campaign is over.")
 		sign.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
@@ -252,9 +252,9 @@ func _report(report: Dictionary) -> Control:
 ## "Sister Thole will sign them fit on day 9", or why she will not need to.
 static func clearance_text(adventurer: Dictionary) -> String:
 	if adventurer["signed_fit"]:
-		return "Signed fit over Sister Thole's advice"
+		return "Signed fit over %s's advice" % StaffNames.short("infirmary_keeper")
 	if adventurer["held"]:
-		return "Sister Thole will sign them fit on day %d" % adventurer["clear_day"]
+		return "%s will sign them fit on day %d" % [StaffNames.short("infirmary_keeper"), adventurer["clear_day"]]
 	return "Fit for duty"
 
 
