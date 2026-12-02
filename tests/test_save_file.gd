@@ -123,13 +123,14 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
-## tests/fixtures/save_v1.save and save_v2.save were written by the game as
-## it was at format versions 1 and 2: campaign 2 of the golden master, 1012
-## actions in, a few actions into a day. Brought up to date and played on,
+## tests/fixtures/save_v1.save to save_v5.save were written by the game as
+## it was at format versions 1 to 5: campaign 2 of the golden master, 1012
+## actions in, a few actions into a day, with the golden master's settings of
+## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
-	var straight := Golden.play(campaign)
+	var straight := Golden.play(campaign, H.content_data(Golden.old_save_settings()))
 	var actions: Array = straight.action_log
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
@@ -148,7 +149,7 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 				assert_true(cond.has("holder") and not cond.has("known") and not cond.has("named"),
 					"version 4's known and named are the clerk's knowledge")
 		assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
-		var loaded := Simulation.from_save(Golden.data_for(campaign), game)
+		var loaded := Simulation.from_save(H.content_data(Golden.old_save_settings()), game)
 		assert_eq(loaded.action_log.size(), 1012)
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):

@@ -37,6 +37,7 @@ const SETTINGS := {
 	"drills.enabled": true,
 	"magic.enabled": true,
 	"living.enabled": true,
+	"gossip.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -75,9 +76,19 @@ static func settings_for(scale: bool) -> Dictionary:
 	return all
 
 
-## Plays one campaign to its end and returns the simulation.
-static func play(campaign: Dictionary) -> Simulation:
-	var sim := Simulation.new(data_for(campaign), int(campaign["sim_seed"]))
+## The settings the save fixtures (tests/fixtures/save_v1.save to
+## save_v5.save) were written with: these, before gossip. They are real saves
+## from older versions, so they cannot be written again.
+static func old_save_settings() -> Dictionary:
+	var settings := SETTINGS.duplicate()
+	settings["gossip.enabled"] = false
+	return settings
+
+
+## Plays one campaign to its end and returns the simulation, on data_for(campaign)
+## unless given other data.
+static func play(campaign: Dictionary, data: GameData = null) -> Simulation:
+	var sim := Simulation.new(data if data != null else data_for(campaign), int(campaign["sim_seed"]))
 	RandomPlayer.new(int(campaign["player_seed"])).play_campaign(sim)
 	return sim
 

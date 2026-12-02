@@ -78,7 +78,7 @@ func test_beliefs_survive_a_save_and_a_load() -> void:
 ## Every belief the game records in a campaign is checked against the truth
 ## it names.
 func test_what_a_campaign_records_agrees_with_the_truth() -> void:
-	var counts := {"hearsay": 0, "told": 0}
+	var counts := {"hearsay": 0, "told": 0, "gossip": 0}
 	var told_facts := {}
 	for campaign: Dictionary in Golden.CAMPAIGNS:
 		var sim: Simulation = Golden.play(campaign)
@@ -91,6 +91,13 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 			if row["how"] == "hearsay":
 				assert_eq(str(event["people"].get(row["knower"], "")), "in_hall", "hall news reaches those in the hall")
 				assert_eq(row["changes"], {}, "and it reaches them as it was")
+				continue
+			if row["how"] == "gossip":
+				# Checked in full by test_golden_campaigns.gd: here, only that
+				# what drifted is soft and has its truth beside it.
+				assert_eq((row["changes"] as Dictionary).keys(), (row["truth"] as Dictionary).keys())
+				for fact: String in row["changes"]:
+					assert_true(EventLog.is_soft(type, fact), "%s is soft" % fact)
 				continue
 			assert_eq(str(row["knower"]), EventLog.CLERK)
 			assert_eq(type, "quest_returned")

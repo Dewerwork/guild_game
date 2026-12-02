@@ -74,3 +74,39 @@ func test_the_campaigns_use_every_room() -> void:
 	for kind: String in Golden.RUN_KINDS:
 		assert_gt(int(runs.get(kind, 0)), 0, "no campaign ran a %s, so the golden master cannot guard it" % kind)
 	assert_gt(yard_lines, 0, "no campaign trained anyone, so the golden master cannot guard training")
+
+
+func test_the_campaigns_pass_news_on_and_some_of_it_drifts() -> void:
+	var rumours := 0
+	var drifted := 0
+	for played: Dictionary in _played:
+		for row: Dictionary in (played["sim"] as Simulation).beliefs.rows:
+			if row["how"] == "gossip":
+				rumours += 1
+				if not (row["changes"] as Dictionary).is_empty():
+					drifted += 1
+	assert_gt(rumours, 0, "nobody passed news on, so the golden master cannot guard gossip")
+	assert_gt(drifted, 0, "no rumour drifted, so the golden master cannot guard drift")
+
+
+## Gossip may change only soft facts, keeps the truth beside what was told,
+## and every rumour leads back through its tellers to someone who was there
+## or to news the whole hall had.
+func test_every_rumour_agrees_with_its_event_and_leads_back_to_someone_who_knew() -> void:
+	for played: Dictionary in _played:
+		var sim: Simulation = played["sim"]
+		for row: Dictionary in sim.beliefs.rows:
+			if row["how"] != "gossip":
+				continue
+			var event := sim.events.find(int(row["event"]))
+			var type := str(event["type"])
+			for fact: Variant in row["changes"]:
+				assert_true(EventLog.is_soft(type, str(fact)), "%s is a hard fact of a %s" % [fact, type])
+				var actual: Variant = event["size"] if str(fact) == "size" else (event["facts"] as Dictionary).get(str(fact), "")
+				assert_eq(str(row["truth"].get(fact)), str(actual), "the truth is kept beside what was told")
+			var chain := sim.beliefs.chain(str(row["knower"]), int(row["event"]))
+			assert_false(chain.is_empty())
+			var first := chain[chain.size() - 1]
+			var knew := (event["people"] as Dictionary).has(first) or (event["witnesses"] as Array).has(first) \
+				or str(sim.beliefs.latest(first, int(row["event"])).get("how", "")) == "hearsay"
+			assert_true(knew, "%s's rumour of event %d leads back to %s, who did not know it" % [row["knower"], row["event"], first])
