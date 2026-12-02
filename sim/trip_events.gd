@@ -11,14 +11,19 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 	var survivors := party.survivor_ids()
 	# One quest can only move a pair's feelings so far (relations.quest_cap).
 	sim.relations.set_cap("party:%d" % party.id, party.talents.get("warm_up", {}))
+	var went_badly := not bool(returned.get("completed", false)) \
+		or party.member_ids.any(func(id: String) -> bool: return party.fates[id] != Outcome.FATE_NONE)
+	# Whom the party blames for its hurts and deaths: whoever would not turn
+	# back, when it went badly. A soft fact, so gossip can move it.
+	var blame := {}
 	if not party.pressed_on_by.is_empty():
 		var pressing := {party.pressed_on_by: "pressed_on"}
 		for member_id: String in party.member_ids:
 			if member_id != party.pressed_on_by:
 				pressing[member_id] = "member"
-		var went_badly := not bool(returned.get("completed", false)) \
-			or party.member_ids.any(func(id: String) -> bool: return party.fates[id] != Outcome.FATE_NONE)
 		sim._write_event("pressed_on", 3, pressing, {"went_badly": went_badly}, survivors, quest.id)
+		if went_badly:
+			blame = {"blame": party.pressed_on_by}
 	for save: Dictionary in party.spared:
 		sim._write_event("took_the_blow", 4 if bool(save["life"]) else 3,
 			{str(save["holder"]): "shielded", str(save["spared"]): "spared"}, {"life": bool(save["life"])},
@@ -32,9 +37,9 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 		for other_id: String in survivors:
 			if other_id != member_id:
 				hurt_people[other_id] = "saw"
-		sim._write_event("hurt", 3 if badly else 2, hurt_people,
-			{"condition": Adventurer.CONDITION_NAMES[Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT]},
-			survivors, quest.id)
+		var hurt_facts := {"condition": Adventurer.CONDITION_NAMES[Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT]}
+		hurt_facts.merge(blame)
+		sim._write_event("hurt", 3 if badly else 2, hurt_people, hurt_facts, survivors, quest.id)
 	for member_id: String in party.member_ids:
 		if party.fates[member_id] != Outcome.FATE_DEAD:
 			continue
@@ -44,7 +49,7 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 		var hall := sim._in_hall(died_people)
 		for adventurer_id: String in hall:
 			died_people[adventurer_id] = "in_hall"
-		sim._write_event("died", 5, died_people, {}, survivors + hall, quest.id)
+		sim._write_event("died", 5, died_people, blame.duplicate(), survivors + hall, quest.id)
 	Grief.on_deaths(sim, party.member_ids.filter(func(id: String) -> bool: return party.fates[id] == Outcome.FATE_DEAD))
 	for member_id: String in survivors:
 		var adventurer := sim.find_adventurer(member_id)

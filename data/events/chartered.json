@@ -1,11 +1,15 @@
 {
   "id": "chartered",
+  "tellable": true,
+  "juice": 2,
   "parts": ["chartered"],
+  "witness_subject": "chartered",
   "file": {
     "subject": "chartered",
     "wording": "{people} passed the party exam and were chartered as {title}."
   },
   "appraisal": {
-    "chartered": {"valence": 40, "strength": 50}
+    "chartered": {"valence": 40, "strength": 50},
+    "heard_of": {"valence": 10, "strength": 25, "half_life_percent": 50}
   }
 }

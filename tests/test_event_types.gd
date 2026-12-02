@@ -169,6 +169,68 @@ func test_hard_and_soft_facts_are_marked_on_the_records() -> void:
 		"%s's file wording fills {tier}, which is one of its hidden facts." % where)
 
 
+func test_what_is_tellable_and_how_juicy_is_marked_on_the_records() -> void:
+	assert_true(EventLog.is_tellable("died"))
+	assert_eq(EventLog.juice("died"), 5)
+	assert_eq(EventLog.juice("signed_on"), 1)
+	assert_false(EventLog.is_tellable("backstory"), "secrets do not travel yet")
+	assert_eq(EventLog.juice("backstory"), 0)
+	assert_eq(EventLog.scale_of("hurt", "condition"), ["Hurt", "Badly hurt"])
+	assert_eq(EventLog.scale_of("hurt", "blame"), [])
+	assert_true(EventLog.is_soft("hurt", "blame"))
+	assert_true(EventLog.is_soft("died", "blame"))
+	assert_false(EventLog.is_soft("pressed_on", "blame"), "who pressed on is a part, and parts are hard")
+	assert_has(EventLog.reasons_of("left_guild"), "grief")
+	for type: String in EventLog.TYPES:
+		if EventLog.is_tellable(type):
+			assert_true(EventLog.MAIN_PART.has(type), "%s names whom news of it is about" % type)
+
+
+func test_someone_told_of_it_holds_it_as_heard_of() -> void:
+	assert_eq(EventLog.via_for(EventLog.HEARD_PART), "heard", "not saw, though it is with the seen parts")
+	assert_eq(EventLog.via_for("saw"), "saw")
+	assert_eq(EventLog.via_for("hurt"), "lived")
+	assert_true(EventLog.can_feel_as("died", EventLog.HEARD_PART))
+	assert_false(EventLog.can_feel_as("backstory", EventLog.HEARD_PART))
+	assert_false(EventLog.can_feel_as("hurt", "nurse"))
+	var event := {"type": "married", "people": {"a": "spouse", "b": "spouse", "c": "in_hall"}}
+	assert_eq(EventLog.subjects_of(event), ["a", "b"] as Array[String])
+	assert_eq(EventLog.subjects_of({"type": "backstory", "people": {"a": "owner"}}), [] as Array[String])
+
+
+func test_each_mistake_in_what_is_tellable_has_its_own_message() -> void:
+	var where := "Event type hurt"
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r.erase("juice")),
+		"%s is tellable and needs a juice from 1 to 5: how likely news of it is passed on." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["juice"] = 6),
+		"%s is tellable and needs a juice from 1 to 5: how likely news of it is passed on." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r.erase("witness_subject")),
+		"%s is tellable and needs a witness_subject: whom news of it is about." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: (r["appraisal"] as Dictionary).erase("heard_of")),
+		"%s is tellable and needs an appraisal for heard_of: how the news lands on someone told of it." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: (r["appraisal"]["heard_of"] as Dictionary).erase("default")),
+		"%s: the appraisal for heard_of splits by condition but has no default." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["tellable"] = "yes"), "%s: tellable must be true or false." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["parts"] = ["hurt", "saw", "heard_of"]),
+		"%s lists heard_of as a part; it is the part of someone told of it, and nobody plays it in the event." % where)
+	assert_has(_problems("backstory", func(r: Dictionary) -> void: r["juice"] = 2),
+		"Event type backstory has a juice but is not tellable.")
+	assert_has(_problems("backstory", func(r: Dictionary) -> void: r["appraisal"]["heard_of"] = {"valence": 1, "strength": 1}),
+		"Event type backstory has an appraisal for heard_of, which only a tellable type has: how news of it lands second-hand.")
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["scales"] = {"size": ["small", "big"]}),
+		"%s has a scale for size, which is not one of its soft facts." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["scales"] = {"condition": ["Hurt"]}),
+		"%s: the scale for condition needs two or more steps, each a word." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["scales"] = ["condition"]),
+		"%s: scales must be an object of fact -> its steps in order." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["reasons"] = ["a", "b"]),
+		"%s has reasons but its reason is not a soft fact." % where)
+	assert_has(_problems("left_guild", func(r: Dictionary) -> void: r.erase("reasons")),
+		"Event type left_guild is tellable and its reason is soft, so it needs reasons: what drift may give instead.")
+	assert_has(_problems("left_guild", func(r: Dictionary) -> void: r["reasons"] = ["grief"]),
+		"Event type left_guild: reasons must be a list of two or more words.")
+
+
 ## Every fact a record marks is one the game writes somewhere.
 func test_every_marked_fact_is_one_the_code_writes() -> void:
 	var code := ""

@@ -1,6 +1,9 @@
 {
   "id": "turned_away",
+  "tellable": true,
+  "juice": 2,
   "parts": ["turned_away", "walked_out", "turned_them_away"],
+  "witness_subject": "turned_away",
   "clerk_parts": ["turned_them_away"],
   "cannot_open": ["turned_away", "walked_out"],
   "soft_facts": ["how"],
@@ -10,6 +13,7 @@
   },
   "appraisal": {
     "turned_away": {"valence": -40, "strength": 50},
-    "walked_out": {"valence": -20, "strength": 30}
+    "walked_out": {"valence": -20, "strength": 30},
+    "heard_of": {"valence": 0, "strength": 20, "half_life_percent": 50}
   }
 }

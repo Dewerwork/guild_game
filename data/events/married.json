@@ -1,5 +1,7 @@
 {
   "id": "married",
+  "tellable": true,
+  "juice": 5,
   "parts": ["spouse", "in_hall"],
   "witness_subject": "spouse",
   "other_side": {
@@ -11,6 +13,7 @@
   },
   "appraisal": {
     "spouse": {"valence": 70, "strength": 80},
-    "in_hall": {"valence": 15, "strength": 30, "half_life_percent": 50}
+    "in_hall": {"valence": 15, "strength": 30, "half_life_percent": 50},
+    "heard_of": {"valence": 25, "strength": 35, "half_life_percent": 50}
   }
 }

@@ -21,10 +21,15 @@ const DIR := "res://data/events"
 ## What a record may say. See docs/content/event.md.
 const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
 	"witness_subject", "other_side", "reported", "cannot_open", "soft_facts", "hidden_facts", "file", "appraisal",
-	"relations", "tastes"]
+	"relations", "tastes", "tellable", "juice", "scales", "reasons"]
 const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
-## Parts for someone who saw it happen to someone else, rather than lived it.
-const SEEN_PARTS: Array[String] = ["saw", "in_hall"]
+## The part on a memory of something someone was told of and was not at
+## (gossip). Nobody plays it in the event, so it is in no type's parts; a
+## tellable type keys its appraisal for second-hand news by it.
+const HEARD_PART := "heard_of"
+## Parts for someone who saw it happen to someone else, or was told of it,
+## rather than lived it.
+const SEEN_PARTS: Array[String] = ["saw", "in_hall", HEARD_PART]
 
 ## The tables below are read once from the records in data/events/, when the
 ## game first asks about an event. Read them; never change them. They keep
@@ -118,6 +123,37 @@ static func is_soft(type: String, fact: String) -> bool:
 	return fact == "size" or (soft is Array and (soft as Array).has(fact))
 
 
+## Whether people pass news of this type on to each other (gossip).
+static func is_tellable(type: String) -> bool:
+	return _marked_tellable(record(type))
+
+
+## How juicy news of this type is, 1 to 5, or 0 for a type that is not told.
+static func juice(type: String) -> int:
+	return int(record(type).get("juice", 0)) if is_tellable(type) else 0
+
+
+## A soft fact's steps in order, when it is a scale (its record's scales), or [].
+static func scale_of(type: String, fact: String) -> Array:
+	var scales: Variant = record(type).get("scales", {})
+	var steps: Variant = (scales as Dictionary).get(fact, []) if scales is Dictionary else []
+	return steps if steps is Array else []
+
+
+## The reasons drift may give for a type whose reason is soft.
+static func reasons_of(type: String) -> Array:
+	var reasons: Variant = record(type).get("reasons", [])
+	return reasons if reasons is Array else []
+
+
+## Whether someone can hold a memory of this type as this part: a part it
+## names, or heard_of on a tellable type.
+static func can_feel_as(type: String, part: String) -> bool:
+	if part == HEARD_PART:
+		return TYPES.has(type) and is_tellable(type)
+	return TYPES.has(type) and (TYPES[type] as Array).has(part)
+
+
 ## Whether a fact of this type is truth the clerk is not told with the
 ## event, such as the true rank of a quest come home.
 static func is_hidden(type: String, fact: String) -> bool:
@@ -203,6 +239,7 @@ static func validate(records: Array, files: Array = []) -> Array[String]:
 				(sides[0 if listed is Array and (listed as Array).has(part) else 1] as Array).append(type)
 				(pair[1] as Dictionary)[part] = sides
 		problems.append_array(_fact_problems(where, record))
+		problems.append_array(_gossip_problems(where, record, parts))
 		problems.append_array(_part_problems(where, record, parts))
 		problems.append_array(_appraisal_problems(where, record, parts))
 		problems.append_array(_file_problems(where, record, parts))
@@ -248,6 +285,58 @@ static func _fact_problems(where: String, record: Dictionary) -> Array[String]:
 	return problems
 
 
+static func _marked_tellable(record: Dictionary) -> bool:
+	return record.get("tellable") is bool and bool(record["tellable"])
+
+
+## What gossip needs of a record: a tellable type has a juice, names whom the
+## news is about, and says how it lands second-hand; scales are soft facts
+## with their steps; reasons are there for a tellable type whose reason is soft.
+static func _gossip_problems(where: String, record: Dictionary, parts: Array) -> Array[String]:
+	var problems: Array[String] = []
+	if parts.has(HEARD_PART):
+		problems.append("%s lists %s as a part; it is the part of someone told of it, and nobody plays it in the event." % [where, HEARD_PART])
+	if record.has("tellable") and not record["tellable"] is bool:
+		problems.append("%s: tellable must be true or false." % where)
+	var tellable := _marked_tellable(record)
+	if tellable:
+		var juicy: Variant = record.get("juice")
+		if not (juicy is float or juicy is int) or int(juicy) < 1 or int(juicy) > 5 or float(juicy) != float(int(juicy)):
+			problems.append("%s is tellable and needs a juice from 1 to 5: how likely news of it is passed on." % where)
+		if not record.has("witness_subject"):
+			problems.append("%s is tellable and needs a witness_subject: whom news of it is about." % where)
+		var heard: Variant = (record.get("appraisal", {}) as Dictionary).get(HEARD_PART) if record.get("appraisal") is Dictionary else null
+		if not heard is Dictionary or (heard as Dictionary).is_empty():
+			problems.append("%s is tellable and needs an appraisal for %s: how the news lands on someone told of it." % [where, HEARD_PART])
+		elif (heard as Dictionary).has("by") and not (heard as Dictionary).has("default"):
+			problems.append("%s: the appraisal for %s splits by %s but has no default." % [where, HEARD_PART, heard["by"]])
+	elif record.has("juice"):
+		problems.append("%s has a juice but is not tellable." % where)
+	var soft: Array = record.get("soft_facts", []) if record.get("soft_facts", []) is Array else []
+	if record.has("scales"):
+		var scales: Variant = record["scales"]
+		if not scales is Dictionary:
+			problems.append("%s: scales must be an object of fact -> its steps in order." % where)
+		else:
+			for fact: Variant in scales:
+				if not soft.has(fact):
+					problems.append("%s has a scale for %s, which is not one of its soft facts." % [where, fact])
+				var steps: Variant = (scales as Dictionary)[fact]
+				if not steps is Array or (steps as Array).size() < 2 \
+						or (steps as Array).any(func(step: Variant) -> bool: return not step is String or (step as String).is_empty()):
+					problems.append("%s: the scale for %s needs two or more steps, each a word." % [where, fact])
+	if record.has("reasons"):
+		var reasons: Variant = record["reasons"]
+		if not soft.has("reason"):
+			problems.append("%s has reasons but its reason is not a soft fact." % where)
+		if not reasons is Array or (reasons as Array).size() < 2 \
+				or (reasons as Array).any(func(reason: Variant) -> bool: return not reason is String or (reason as String).is_empty()):
+			problems.append("%s: reasons must be a list of two or more words." % where)
+	elif tellable and soft.has("reason"):
+		problems.append("%s is tellable and its reason is soft, so it needs reasons: what drift may give instead." % where)
+	return problems
+
+
 ## The parts a record names for its witnesses and its two sides.
 static func _part_problems(where: String, record: Dictionary, parts: Array) -> Array[String]:
 	var problems: Array[String] = []
@@ -283,7 +372,11 @@ static func _appraisal_problems(where: String, record: Dictionary, parts: Array)
 		elif (entry as Dictionary).has("by") and not (entry as Dictionary).has("default"):
 			problems.append("%s: the appraisal for %s splits by %s but has no default." % [where, part, entry["by"]])
 	for part: Variant in appraisal:
-		if not parts.has(part):
+		if str(part) == HEARD_PART and _marked_tellable(record):
+			continue
+		if str(part) == HEARD_PART:
+			problems.append("%s has an appraisal for %s, which only a tellable type has: how news of it lands second-hand." % [where, part])
+		elif not parts.has(part):
 			problems.append("%s has an appraisal for %s, which is not one of its parts." % [where, part])
 		elif silent.has(part):
 			problems.append("%s has an appraisal for %s, a part nobody forms a memory of." % [where, part])
@@ -472,9 +565,25 @@ static func rememberers(event: Dictionary) -> Array[String]:
 	return out
 
 
-## "lived" for someone it happened to, "saw" for a witness.
+## "lived" for someone it happened to, "saw" for a witness, "heard" for
+## someone told of it.
 static func via_for(part: String) -> String:
+	if part == HEARD_PART:
+		return "heard"
 	return "saw" if SEEN_PARTS.has(part) else "lived"
+
+
+## Whom news of the event is about: everyone who played its witness_subject
+## part, in order. [] for a type that names none.
+static func subjects_of(event: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var wanted := str(MAIN_PART.get(str(event["type"]), ""))
+	if wanted.is_empty():
+		return out
+	for id: Variant in event["people"]:
+		if str(event["people"][id]) == wanted:
+			out.append(str(id))
+	return out
 
 
 ## Who this person would think of when they think of the event: the one it
