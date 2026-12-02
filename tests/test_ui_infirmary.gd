@@ -92,7 +92,7 @@ func test_assessing_from_the_infirmary_is_stamped_and_shows_her_report() -> void
 	main.infirmary_paper.select_for_assessment(id)
 	_press("Assess", main.infirmary_paper)
 	assert_eq(main.sim.calendar.slots_left, 7)
-	assert_true(ribs["known"])
+	assert_true(main.sim.knowledge.knows_condition(ribs))
 	var report := main.infirmary_paper.find_child("Report", true, false)
 	assert_not_null(report, "her report shows")
 	assert_string_contains(_text_under(report), "Cracked ribs, torso.")

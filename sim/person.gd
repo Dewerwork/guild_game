@@ -99,6 +99,7 @@ func shift(changes: Dictionary) -> Dictionary:
 ## Adds a new condition of this definition and returns it.
 func add_condition(def: Dictionary, where: String, day: int, source: String) -> Dictionary:
 	var cond := Conditions.make(def, where, day, source, next_condition_uid)
+	cond["holder"] = id
 	next_condition_uid += 1
 	conditions.append(cond)
 	return cond
@@ -118,10 +119,11 @@ func remove_condition(uid: int) -> void:
 			return
 
 
-func known_conditions() -> Array[Dictionary]:
+## The conditions on the clerk's file, by what the clerk knows.
+func known_conditions(file: ClerkKnowledge) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for cond: Dictionary in conditions:
-		if cond["known"]:
+		if file.knows_condition(cond):
 			out.append(cond)
 	return out
 
@@ -160,7 +162,6 @@ const PERSON_FIELD_KINDS := {
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
 const PERSON_MIXED := {
-	"conditions": "the truth of each condition, and whether the clerk knows it (known, named, hidden)",
 	"memories": "what they remember, and whether they have told the clerk",
 	"relations": "how they feel now",
 }

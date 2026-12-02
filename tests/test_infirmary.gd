@@ -41,7 +41,7 @@ func test_an_assessment_finds_a_hidden_wound_and_keeps_them_back() -> void:
 	var budget := sim.money.desk_budget
 	var result := sim.assess("a1")
 	assert_true(result["ok"])
-	assert_true(ribs["known"])
+	assert_true(sim.knowledge.knows_condition(ribs))
 	assert_eq(sim.calendar.slots_left, 7, "stamped")
 	assert_eq(sim.money.desk_budget, budget - 5, "the desk pays")
 	var text := text_of(result["report"])
@@ -59,10 +59,10 @@ func test_she_writes_low_spirits_until_the_clerk_names_the_hurt() -> void:
 	var shock := C.give(sim, "a1", "battle_shock", false)
 	var trust := _thole(sim).trust
 	var first: Dictionary = sim.assess("a1")["report"]
-	assert_false(shock["known"], "not listed")
+	assert_false(sim.knowledge.knows_condition(shock), "not listed")
 	assert_string_contains(text_of(first), "Low spirits; rest and broth.")
 	var named: Dictionary = sim.assess("a1", "mind")["report"]
-	assert_true(shock["known"], "listed once named")
+	assert_true(sim.knowledge.knows_condition(shock), "listed once named")
 	assert_string_contains(text_of(named), "You asked me to look for it")
 	assert_eq(_thole(sim).trust, trust - 1, "she does not like being told")
 
@@ -72,8 +72,8 @@ func test_naming_one_hurt_of_the_mind_lists_only_that_one() -> void:
 	var shock := C.give(sim, "a1", "battle_shock", false)
 	var grief := C.give(sim, "a1", "grief", false)
 	sim.assess("a1", "grief")
-	assert_true(grief["known"])
-	assert_false(shock["known"])
+	assert_true(sim.knowledge.knows_condition(grief))
+	assert_false(sim.knowledge.knows_condition(shock))
 
 
 func test_a_practised_liar_who_is_not_in_pain_gets_past_her_once() -> void:
@@ -83,10 +83,10 @@ func test_a_practised_liar_who_is_not_in_pain_gets_past_her_once() -> void:
 	var ribs := C.give(sim, "a1", "cracked_ribs", false)
 	ribs["hidden"] = true
 	sim.assess("a1")
-	assert_false(worn["known"], "no pain to give it away")
-	assert_true(ribs["known"], "the ribs hurt, so she finds them")
+	assert_false(sim.knowledge.knows_condition(worn), "no pain to give it away")
+	assert_true(sim.knowledge.knows_condition(ribs), "the ribs hurt, so she finds them")
 	sim.assess("a1")
-	assert_true(worn["known"], "found on the second look")
+	assert_true(sim.knowledge.knows_condition(worn), "found on the second look")
 
 
 func test_lasting_harm_is_found_on_the_first_look_and_keeps_nobody_back() -> void:
@@ -94,7 +94,7 @@ func test_lasting_harm_is_found_on_the_first_look_and_keeps_nobody_back() -> voi
 	var knees := C.give(sim, "a1", "old_knees", false)
 	knees["hidden"] = true
 	var report: Dictionary = sim.assess("a1")["report"]
-	assert_true(knees["known"])
+	assert_true(sim.knowledge.knows_condition(knees))
 	assert_string_contains(text_of(report), "Old, and not getting better.")
 	assert_string_contains(text_of(report), "Fit for duty")
 	assert_false(sim.find_adventurer("a1").held)
@@ -105,8 +105,8 @@ func test_a_magical_condition_is_noted_but_not_named() -> void:
 	var cold := C.give(sim, "a1", "grave_cold", false)
 	cold["aware"] = false
 	var report: Dictionary = sim.assess("a1")["report"]
-	assert_true(cold["known"])
-	assert_false(cold["named"])
+	assert_true(sim.knowledge.knows_condition(cold))
+	assert_false(sim.knowledge.condition_named(cold))
 	assert_string_contains(text_of(report), "cold to the touch, not mine")
 	var row: Dictionary = sim.adventurer_view(sim.find_adventurer("a1"))["conditions"][0]
 	assert_string_contains(row["name"], "Something cold to the touch")
@@ -306,7 +306,7 @@ func test_someone_in_pain_walks_in_on_their_own() -> void:
 	ribs["hidden"] = true
 	sim.end_day()
 	var adventurer := sim.find_adventurer("a1")
-	assert_true(ribs["known"], "assessed without a stamp")
+	assert_true(sim.knowledge.knows_condition(ribs), "assessed without a stamp")
 	assert_true(adventurer.in_bed)
 	assert_true(sim.day_log.any(func(line: String) -> bool: return line.contains("came into the infirmary on their own")))
 
@@ -491,7 +491,7 @@ func test_hal_says_it_was_a_scratch() -> void:
 	assert_true(hurt["hidden"], "he says it was a scratch")
 	assert_eq(report["injuries"], [], "the debrief lists nothing")
 	sim.assess("hal_dray")
-	assert_true(hurt["known"], "the assessment finds it")
+	assert_true(sim.knowledge.knows_condition(hurt), "the assessment finds it")
 	var file: Dictionary = sim.adventurer_view(sim.find_adventurer("hal_dray"))
 	assert_true(file["held"])
 	assert_eq(file["clear_day"], sim.calendar.day + int(hurt["heal_left"]) + 2, "two days after it heals")

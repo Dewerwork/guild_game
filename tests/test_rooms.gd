@@ -101,7 +101,7 @@ func test_nobody_is_in_the_testing_room_or_the_cellar_unbooked() -> void:
 		# Someone free sits an exam now and then, so the exam rooms are used.
 		if day % 3 == 0:
 			for adventurer: Adventurer in sim.adventurers:
-				if adventurer.is_offered() and sim.order_exam(adventurer.id, ["F", "E", "D"][day % 3 if day % 3 < 3 else 0])["ok"]:
+				if adventurer.is_offered(sim.knowledge) and sim.order_exam(adventurer.id, ["F", "E", "D"][day % 3 if day % 3 < 3 else 0])["ok"]:
 					break
 		for adventurer: Adventurer in sim.adventurers:
 			var room := sim.room_of(adventurer) if adventurer.is_in_town() else ""

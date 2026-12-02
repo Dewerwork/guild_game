@@ -93,13 +93,13 @@ static func doing(adventurer: Adventurer, room: String, sim_seed: int, day: int)
 ## the truth of them (their attributes, tiredness, spirits, what ails them),
 ## never a band or a number. The same words all day.
 static func observe(adventurer: Adventurer, room: String, sim_seed: int, day: int, tuning: Tuning,
-		yard_master: String = "the Yardmaster") -> String:
+		file: ClerkKnowledge, yard_master: String = "the Yardmaster") -> String:
 	var who := HallTalk.short_name(adventurer.name)
 	var base := tuning.get_int("attributes.baseline")
 	var high := func(name_of: String) -> bool: return adventurer.attribute(name_of, tuning) >= base + 3
 	var low := func(name_of: String) -> bool: return adventurer.attribute(name_of, tuning) <= base - 3
 	var tired := adventurer.fatigue_band(tuning) >= 2
-	var hidden := adventurer.conditions.any(func(cond: Dictionary) -> bool: return not bool(cond["known"]))
+	var hidden := adventurer.conditions.any(func(cond: Dictionary) -> bool: return not file.knows_condition(cond))
 	var lines: Array[String] = []
 	match room:
 		"yard":

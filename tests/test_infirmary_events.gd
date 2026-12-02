@@ -99,7 +99,7 @@ func test_an_assessment_that_finds_a_hidden_condition_writes_it_once() -> void:
 	assert_lt(int(memory["valence"]), 0, "caught out")
 	sim.assess("a1")
 	assert_eq(_of_type(sim, "condition_found").size(), 1, "found once, not every time she looks (A8)")
-	assert_true(knees["known"])
+	assert_true(sim.knowledge.knows_condition(knees))
 
 
 func test_something_they_did_not_know_of_is_found_as_help() -> void:
@@ -142,7 +142,7 @@ func test_a_refusal_at_the_desk_makes_a_condition_known_and_writes_it() -> void:
 	var leg := C.give(sim, "a1", "broken_leg", false)
 	var refused := H.send(sim, "q1", ["a1"])
 	assert_false(refused["ok"], "the refusal is as before")
-	assert_true(leg["known"])
+	assert_true(sim.knowledge.knows_condition(leg))
 	var found := _of_type(sim, "condition_found")
 	assert_eq(found.size(), 1)
 	assert_eq_deep(found[0]["people"], {"a1": "found"})  # no clerk part
@@ -164,7 +164,7 @@ func test_a_hidden_condition_that_gets_too_bad_to_hide_is_found_in_town() -> voi
 	ribs["hidden"] = true
 	H.end_days(sim, 2)
 	assert_eq(ribs["id"], "punctured_lung")
-	assert_true(ribs["known"], "a punctured lung bars going out, so it cannot be hidden")
+	assert_true(sim.knowledge.knows_condition(ribs), "a punctured lung bars going out, so it cannot be hidden")
 	var worse := _of_type(sim, "condition_worsened")
 	var found := _of_type(sim, "condition_found")
 	assert_eq(worse.size(), 1)
@@ -212,7 +212,7 @@ func test_a_hidden_condition_getting_worse_stays_hidden_from_the_clerk_but_not_f
 	knee["hidden"] = true
 	H.end_days(sim, 2)
 	assert_eq(knee["id"], "stiff_knee")
-	assert_false(knee["known"], "a stiff knee can still be hidden")
+	assert_false(sim.knowledge.knows_condition(knee), "a stiff knee can still be hidden")
 	var worse := _of_type(sim, "condition_worsened")
 	assert_eq(worse.size(), 1)
 	assert_false(sim.knowledge.knows_event(int(worse[0]["id"])))
@@ -473,7 +473,7 @@ func test_the_same_actions_write_the_same_events() -> void:
 	var build := func() -> Simulation:
 		var made := _sim([{}, {}, {}], {"conditions.grave_untreated_death_percent": 100})
 		var ribs := I.from_quest(made, "a1", "cracked_ribs")
-		ribs["known"] = false
+		made.knowledge.unfile_condition(ribs)
 		ribs["hidden"] = true
 		C.give(made, "a2", "deep_cut")
 		C.give(made, "a3", "septic_wound")

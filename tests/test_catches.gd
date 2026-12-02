@@ -56,10 +56,10 @@ func _knees(sim: Simulation) -> Dictionary:
 
 func test_the_long_march_finds_hobs_knees() -> void:
 	var sim := _cast_sim(["hob_garrity"])
-	assert_false(bool(_knees(sim)["known"]), "he stopped mentioning them years ago")
+	assert_false(sim.knowledge.knows_condition(_knees(sim)), "he stopped mentioning them years ago")
 	var run := _played(sim, "hob_garrity", "yard", "long_march")
 	assert_true(_found(run).has("bad knees"), str(_found(run)))
-	assert_true(bool(_knees(sim)["known"]), "known now")
+	assert_true(sim.knowledge.knows_condition(_knees(sim)), "known now")
 	var found := sim.events.events.filter(func(event: Dictionary) -> bool: return event["type"] == "condition_found")
 	assert_eq(found.size(), 1)
 	assert_eq(str(found[0]["facts"]["where"]), "test", "R4-3")
@@ -74,7 +74,7 @@ func test_the_short_run_does_not() -> void:
 	var sim := _cast_sim(["hob_garrity"])
 	var run := _played(sim, "hob_garrity", "yard", "short_run")
 	assert_true(_found(run).is_empty())
-	assert_false(bool(_knees(sim)["known"]), "little; it misses chronic problems")
+	assert_false(sim.knowledge.knows_condition(_knees(sim)), "little; it misses chronic problems")
 	assert_false(sim.events.events.any(func(event: Dictionary) -> bool: return event["type"] == "condition_found"))
 
 
@@ -82,7 +82,7 @@ func test_a_catch_misses_on_its_chance() -> void:
 	var sim := _cast_sim(["hob_garrity"], {"long_march": [0, 0, 0, 0]})
 	var run := _played(sim, "hob_garrity", "yard", "long_march")
 	assert_true(_found(run).is_empty())
-	assert_false(bool(_knees(sim)["known"]))
+	assert_false(sim.knowledge.knows_condition(_knees(sim)))
 
 
 func test_the_catch_chance_goes_by_the_proctors_skill() -> void:
@@ -126,7 +126,7 @@ func test_a_brave_face_over_low_spirits() -> void:
 func test_a_condition_already_known_is_not_found_again() -> void:
 	var sim := _cast_sim(["hob_garrity"])
 	var knees := _knees(sim)
-	knees["known"] = true
+	sim.knowledge.file_condition(knees)
 	knees["hidden"] = false
 	var run := _played(sim, "hob_garrity", "yard", "long_march")
 	assert_false(_found(run).has("bad knees"))

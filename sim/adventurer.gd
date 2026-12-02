@@ -41,7 +41,7 @@ var hints: Array[String] = []
 ## truth, known or not. For what the clerk knows, use known_condition().
 var condition: Condition:
 	get:
-		return _condition_from(false)
+		return _condition_from(null)
 ## Days in town left before the slowest of those conditions heals.
 var heal_days_left: int:
 	get:
@@ -300,7 +300,6 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 		var cond := adventurer.add_condition(cond_def, place, 0, "own")
 		cond["aware"] = true
 		cond["hidden"] = bool((entry as Dictionary).get("hidden", true))
-		cond["known"] = not bool(cond["hidden"])
 	return adventurer
 
 
@@ -319,14 +318,18 @@ func can_sit() -> bool:
 ## with nothing that stops them going out. The truth: an unknown condition
 ## that bars dispatch counts here.
 func is_available() -> bool:
-	return is_offered() and not is_barred(false)
+	return _is_free() and not is_barred()
 
 
 ## What the dispatch form offers: as is_available(), but reading only the
 ## conditions the clerk knows of (D27). Nobody booked into a room today.
-func is_offered() -> bool:
-	return on_roster and alive and place == Place.IN_TOWN and not resting and not in_bed and not is_barred(true) \
-		and not is_busy()
+func is_offered(file: ClerkKnowledge) -> bool:
+	return _is_free() and not is_barred(file)
+
+
+## In town, on the roster, up and about, and not booked today.
+func _is_free() -> bool:
+	return on_roster and alive and place == Place.IN_TOWN and not resting and not in_bed and not is_busy()
 
 
 ## Booked for a test or exam until tomorrow morning, or away sitting one.
@@ -339,10 +342,11 @@ func is_examined() -> bool:
 	return certified_rank > 0 and certified_rank == rank_on_file
 
 
-## True if a condition stops them going out: any, or only known ones.
-func is_barred(known_only: bool) -> bool:
+## True if a condition stops them going out: any of them, or, given the
+## clerk's knowledge, only those on the clerk's file.
+func is_barred(file: ClerkKnowledge = null) -> bool:
 	for cond: Dictionary in conditions:
-		if cond["bars_dispatch"] and (cond["known"] or not known_only):
+		if cond["bars_dispatch"] and (file == null or file.knows_condition(cond)):
 			return true
 	return false
 
@@ -365,18 +369,18 @@ func condition_name() -> String:
 
 
 ## The old three, from the conditions the clerk knows of.
-func known_condition() -> Condition:
-	return _condition_from(true)
+func known_condition(file: ClerkKnowledge) -> Condition:
+	return _condition_from(file)
 
 
-func known_condition_name() -> String:
-	return CONDITION_NAMES[known_condition()]
+func known_condition_name(file: ClerkKnowledge) -> String:
+	return CONDITION_NAMES[known_condition(file)]
 
 
-func _condition_from(known_only: bool) -> Condition:
+func _condition_from(file: ClerkKnowledge) -> Condition:
 	var worst := 0
 	for cond: Dictionary in conditions:
-		if Conditions.is_body(cond) and (cond["known"] or not known_only):
+		if Conditions.is_body(cond) and (file == null or file.knows_condition(cond)):
 			worst = maxi(worst, int(cond["severity"]))
 	if worst == 0:
 		return Condition.HEALTHY
@@ -497,11 +501,14 @@ func sends_home_percent() -> int:
 ## Applies a general injury, as before conditions had names: a known Hurt or
 ## Badly hurt. A new injury restarts the healing count, and a lighter injury
 ## never replaces a worse one. Returns the condition added, or {}.
-func injure(new_condition: Condition, tuning: Tuning, source: String = "", day: int = 0) -> Dictionary:
+func injure(new_condition: Condition, tuning: Tuning, source: String = "", day: int = 0,
+		file: ClerkKnowledge = null) -> Dictionary:
 	if new_condition == Condition.HEALTHY or new_condition < condition:
 		return {}
 	for i: int in range(conditions.size() - 1, -1, -1):
 		if ["hurt", "badly_hurt"].has(str(conditions[i]["id"])):
+			if file != null:
+				file.forget_condition(conditions[i])
 			conditions.remove_at(i)
 	var hurt := new_condition == Condition.HURT
 	var def := {
@@ -517,7 +524,8 @@ func injure(new_condition: Condition, tuning: Tuning, source: String = "", day: 
 	}
 	var cond := add_condition(def, "body", day, source)
 	cond["aware"] = true
-	cond["known"] = true
+	if file != null:
+		file.file_condition(cond)
 	return cond
 
 

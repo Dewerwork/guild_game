@@ -176,7 +176,7 @@ func test_training_worn_out_risks_a_strain() -> void:
 	assert_eq(int(adventurer.attributes["strength"]), 12, "worn out at the week's end: no gain")
 	var strained := adventurer.conditions.filter(func(cond: Dictionary) -> bool: return str(cond["source"]).begins_with("training:"))
 	assert_eq(strained.size(), 1)
-	assert_true(bool(strained[0]["known"]), "Jory saw it")
+	assert_true(sim.knowledge.knows_condition(strained[0]), "Jory saw it")
 	assert_true(Simulation.STRAINS.has(str(strained[0]["id"])))
 	assert_string_contains(str(_yard(sim, adventurer.id)[0]["line"]), "pulled something")
 	var rested := _sim([_sure("strength")], {"training.strain_percent": 100})

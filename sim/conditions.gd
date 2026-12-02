@@ -9,7 +9,10 @@ extends RefCounted
 ## Three facts about each condition are kept apart:
 ##   "aware":  the holder knows they have it.
 ##   "hidden": the holder is keeping it from the guild.
-##   "known":  it is on the clerk's file. Only known conditions reach a view.
+## Whether it is on the clerk's file, and whether the file can name it, is
+## the clerk's knowledge (ClerkKnowledge.knows_condition, condition_named),
+## not part of the condition. Only conditions on file reach a view.
+## "holder" is the id of whoever has it.
 
 const KINDS: Array[String] = ["fatigue", "wound", "sickness", "lasting", "loss", "magical", "mind"]
 ## Kinds that count toward the old Hurt and Badly hurt, and slow a party home.
@@ -46,8 +49,6 @@ static func make(def: Dictionary, place: String, day: int, source: String, uid: 
 		"treated": [],
 		"aware": bool(def.get("felt", true)),
 		"hidden": false,
-		"known": false,
-		"named": true,
 		"source": source,
 		"effects": (def.get("effects", {}) as Dictionary).duplicate(true),
 		"bars_dispatch": bool(def.get("bars_dispatch", false)),
@@ -62,9 +63,10 @@ static func make(def: Dictionary, place: String, day: int, source: String, uid: 
 
 
 ## Turns a condition into another definition, as when one gets worse, keeping
-## who has it, where, and what the guild knows of it.
+## who has it and where. What the guild knows of it is kept by its uid, so
+## that stays too; the file can name the new condition (see Simulation).
 static func become(cond: Dictionary, def: Dictionary, day: int) -> void:
-	var keep := {"uid": cond["uid"], "place": cond["place"], "hidden": cond["hidden"], "known": cond["known"],
+	var keep := {"uid": cond["uid"], "holder": cond.get("holder", ""), "place": cond["place"], "hidden": cond["hidden"],
 		"aware": cond["aware"] or bool(def.get("felt", true)), "source": cond["source"]}
 	var fresh := make(def, str(cond["place"]), day, str(cond["source"]), int(cond["uid"]))
 	cond.clear()

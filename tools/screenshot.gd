@@ -379,7 +379,7 @@ func _infirmary_screens(main: Main, out_dir: String) -> void:
 		return
 	var abed := sim.find_adventurer(str(hall[0]["id"]))
 	var ribs := abed.add_condition(sim.data.condition_def("cracked_ribs"), "torso", sim.calendar.day, "quest:99")
-	ribs["known"] = true
+	sim.knowledge.file_condition(ribs)
 	sim.treat(abed.id, int(ribs["uid"]), "care")
 	var kept := sim.find_adventurer(str(hall[1]["id"]))
 	var arm := kept.add_condition(sim.data.condition_def("dislocated_shoulder"), "arm", sim.calendar.day, "own")

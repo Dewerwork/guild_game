@@ -28,13 +28,13 @@ func test_the_willing_go_and_are_there_and_busy_for_the_day() -> void:
 	assert_eq(sim.calendar.slots_left, slots - sim.tuning.get_int("slot_costs.send_to_room"))
 	var adventurer := sim.find_adventurer("a1")
 	assert_eq(sim.room_of(adventurer), "yard")
-	assert_false(adventurer.is_offered(), "busy for the day, as a booked candidate is")
+	assert_false(adventurer.is_offered(sim.knowledge), "busy for the day, as a booked candidate is")
 	var sent := _events(sim, "sent_to_room")
 	assert_eq(sent.size(), 1)
 	assert_eq_deep(sent[0]["people"], {"a1": "sent", EventLog.CLERK: "sent_them"})
 	assert_eq(sent[0]["facts"]["room"], "yard")
 	sim.end_day()
-	assert_true(adventurer.is_offered(), "free again in the morning")
+	assert_true(adventurer.is_offered(sim.knowledge), "free again in the morning")
 
 
 func test_the_unwilling_refuse_in_their_own_words_and_the_slot_is_spent() -> void:

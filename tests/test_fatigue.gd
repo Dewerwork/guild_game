@@ -28,7 +28,7 @@ func test_it_falls_each_day_in_town_and_faster_in_a_bed() -> void:
 	resting.fatigue = 70
 	abed.fatigue = 70
 	var cond := abed.add_condition(sim.data.condition_def("cracked_ribs"), "torso", 1, "own")
-	cond["known"] = true
+	sim.knowledge.file_condition(cond)
 	assert_true(sim.treat("a2", int(cond["uid"]), "care")["ok"])
 	sim.end_day()
 	assert_eq(resting.fatigue, 60)

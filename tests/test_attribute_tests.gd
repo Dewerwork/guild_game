@@ -154,7 +154,7 @@ func test_pushing_past_the_true_score_risks_harm_and_never_kills() -> void:
 	var adventurer := sim.find_adventurer("a1")
 	assert_true(adventurer.alive)
 	var cond := adventurer.find_condition(run.harm_uids[0])
-	assert_true(bool(cond["known"]), "everyone saw it")
+	assert_true(sim.knowledge.knows_condition(cond), "everyone saw it")
 	assert_true(str(cond["source"]).begins_with("test:"))
 	assert_false(run.is_open(), "Jory calls a fighter at hurt")
 	assert_true(run.report["lines"].any(func(line: String) -> bool: return line.contains("Sent to Sister Thole")))

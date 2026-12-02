@@ -93,7 +93,7 @@ func test_the_chit_lists_the_tests_that_suit_with_costs_and_times() -> void:
 	adventurer.sheet["reads"] = false
 	adventurer.reads_known = true
 	var leg := adventurer.add_condition(main.sim.data.condition_def("lost_leg"), "leg", 1, "own")
-	leg["known"] = true
+	main.sim.knowledge.file_condition(leg)
 	leg["hidden"] = false
 	main.open_send_chit(id)
 	listed = main.send_chit.test_ids()

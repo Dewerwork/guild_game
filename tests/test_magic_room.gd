@@ -79,7 +79,7 @@ func test_the_font_and_the_lantern_need_consent() -> void:
 	# Someone hiding something, who trusts you little, will not sit for the Lantern.
 	var wary := _sim([{"trust": 10}], ["Fighter"])
 	var hidden := wary.find_adventurer("a1").add_condition(wary.data.condition_def("curse"), "body", 0, "own")
-	hidden["known"] = false
+	sim.knowledge.unfile_condition(hidden)
 	hidden["hidden"] = true
 	hidden["aware"] = true
 	assert_false(wary.send_to_room("a1", "magic", "reading", "lantern")["ok"])
@@ -119,13 +119,13 @@ func test_the_lantern_catches_grave_cold_and_curses() -> void:
 	var adventurer := sim.find_adventurer("a1")
 	for id: String in ["grave_cold", "curse"]:
 		var cond := adventurer.add_condition(sim.data.condition_def(id), "body", 0, "quest:1")
-		cond["known"] = false
+		sim.knowledge.unfile_condition(cond)
 		cond["hidden"] = false
 		cond["aware"] = false
 	var run := _read(sim, "a1", "lantern")
 	assert_true(_has(run.report["lines"], "grave-cold"), str(run.report["lines"]))
 	assert_true(_has(run.report["lines"], "curse"))
-	assert_true(adventurer.conditions.all(func(cond: Dictionary) -> bool: return bool(cond["known"])), "known now")
+	assert_true(adventurer.conditions.all(func(cond: Dictionary) -> bool: return sim.knowledge.knows_condition(cond)), "known now")
 	var found := sim.events.events.filter(func(event: Dictionary) -> bool: return event["type"] == "condition_found")
 	assert_eq(found.size(), 2)
 	assert_eq(str(found[0]["facts"]["where"]), "lantern")
@@ -144,11 +144,11 @@ func test_the_lantern_finds_grave_cold_on_someone_back_from_the_barrows() -> voi
 	H.end_days(sim, 1)
 	var adventurer := sim.find_adventurer("a1")
 	var cold := adventurer.add_condition(sim.data.condition_def("grave_cold"), "body", sim.calendar.day, "quest:q1")
-	assert_false(bool(cold["known"]), "nobody knows")
+	assert_false(sim.knowledge.knows_condition(cold), "nobody knows")
 	var run := _read(sim, "a1", "lantern")
 	assert_true(_has(run.report["lines"], "grave-cold"), str(run.report["lines"]))
 	assert_true(_has(run.report["lines"], "the cold of the barrows is still on them"), "R7-1")
-	assert_true(bool(cold["known"]))
+	assert_true(sim.knowledge.knows_condition(cold))
 
 
 func test_a_bargain_mark_is_a_danger_and_every_warlock_reading_borrowed() -> void:
@@ -235,7 +235,7 @@ func test_wardwork_lifts_a_curse_found_at_the_lantern() -> void:
 	var sim := _sim([{}], ["Fighter"])
 	var adventurer := sim.find_adventurer("a1")
 	var cond := adventurer.add_condition(sim.data.condition_def("curse"), "body", 0, "quest:1")
-	cond["known"] = false
+	sim.knowledge.unfile_condition(cond)
 	cond["hidden"] = false
 	cond["aware"] = false
 	_read(sim, "a1", "lantern")

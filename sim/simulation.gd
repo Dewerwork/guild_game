@@ -346,6 +346,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 		return
 	for def: Dictionary in data.adventurers:
 		adventurers.append(Adventurer.from_def(def, data))
+		knowledge.file_open_conditions(adventurers.back())
 	for adventurer: Adventurer in adventurers:
 		if adventurer.on_roster:
 			_ensure_relations(adventurer)
@@ -861,7 +862,7 @@ func _answer_offer(adventurer: Adventurer, quest: Quest, members: Array[Adventur
 	# A condition is not a choice: even someone who asked for the job cannot
 	# go out with one that bars it, and says so (D27).
 	var refusal := _refusal(adventurer, quest, members, key) if not asked_for_it \
-		or (adventurer.is_barred(false) and not adventurer.is_barred(true)) else {}
+		or (adventurer.is_barred() and not adventurer.is_barred(knowledge)) else {}
 	if refusal.is_empty():
 		answer["reason"] = "asked_for_it" if asked_for_it else ""
 		answer["line"] = "" if asked_for_it else _will_go_line(adventurer, key)
@@ -2106,7 +2107,7 @@ func infirmary_view(index: Dictionary = {}) -> Dictionary:
 			continue
 		if adventurer.held:
 			held_rows.append(adventurer_view(adventurer, index))
-		elif not adventurer.known_conditions().is_empty():
+		elif not adventurer.known_conditions(knowledge).is_empty():
 			other_rows.append(adventurer_view(adventurer, index))
 	var treatment_rows: Array[Dictionary] = []
 	for id: String in data.treatments:
@@ -2140,9 +2141,9 @@ func infirmary_view(index: Dictionary = {}) -> Dictionary:
 ## could put a name to.
 func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for cond: Dictionary in adventurer.known_conditions():
+	for cond: Dictionary in adventurer.known_conditions(knowledge):
 		var def := data.condition_def(str(cond["id"]))
-		var named := bool(cond["named"])
+		var named := knowledge.condition_named(cond)
 		var treatments: Array[String] = []
 		for treatment_id: Variant in def.get("treatments", {}):
 			treatments.append(str(treatment_id))
@@ -2166,7 +2167,7 @@ func _conditions_view(adventurer: Adventurer) -> Array[Dictionary]:
 func _look_of(adventurer: Adventurer) -> String:
 	var look := ""
 	var worst := 0
-	for cond: Dictionary in adventurer.known_conditions():
+	for cond: Dictionary in adventurer.known_conditions(knowledge):
 		if bool(cond["visible"]) and not str(cond["look"]).is_empty() and int(cond["severity"]) > worst:
 			worst = int(cond["severity"])
 			look = str(cond["look"])
@@ -2194,8 +2195,8 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 		"description": str((about as Dictionary).get("description", "")) if about is Dictionary else "",
 		"signed_day": adventurer.signed_day,
 		"earned": adventurer.earned,
-		"condition": adventurer.known_condition_name(),
-		"available": adventurer.is_offered(),
+		"condition": adventurer.known_condition_name(knowledge),
+		"available": adventurer.is_offered(knowledge),
 		"conditions": _conditions_view(adventurer),
 		"fatigue": FATIGUE_WORDS[adventurer.fatigue_band(tuning)],
 		"held": adventurer.held,
@@ -2515,7 +2516,7 @@ func debrief_view(party: Party) -> Dictionary:
 			"id": member_id,
 			"name": adventurer.name,
 			"class": adventurer.adventurer_class,
-			"condition": "Dead" if dead else adventurer.known_condition_name(),
+			"condition": "Dead" if dead else adventurer.known_condition_name(knowledge),
 			"lead": member_id == party.lead_id,
 			"seller": member_id == party.seller_id,
 			"said": str(party.said_bands.get(member_id, "")),
@@ -2932,7 +2933,7 @@ func _conditions_debug(adventurer: Adventurer) -> Array[Dictionary]:
 		out.append({
 			"uid": cond["uid"], "id": cond["id"], "name": cond["name"], "place": cond["place"],
 			"severity": cond["severity"], "heal_left": cond["heal_left"], "aware": cond["aware"],
-			"hidden": cond["hidden"], "known": cond["known"], "treated": (cond["treated"] as Array).duplicate(),
+			"hidden": cond["hidden"], "known": knowledge.knows_condition(cond), "treated": (cond["treated"] as Array).duplicate(),
 		})
 	return out
 
@@ -3180,13 +3181,15 @@ func _heal_injuries() -> void:
 			continue
 		var recover := tuning.get_int("fatigue.recover_in_bed" if adventurer.in_bed else "fatigue.recover_per_day")
 		adventurer.fatigue = maxi(0, adventurer.fatigue - recover)
-		var was := adventurer.known_condition()
-		adventurer.heal_one_day()
-		if was != Adventurer.Condition.HEALTHY and adventurer.known_condition() == Adventurer.Condition.HEALTHY:
+		var was := adventurer.known_condition(knowledge)
+		for healed: Dictionary in adventurer.heal_one_day():
+			knowledge.forget_condition(healed)
+		if was != Adventurer.Condition.HEALTHY and adventurer.known_condition(knowledge) == Adventurer.Condition.HEALTHY:
 			_log("%s has recovered." % adventurer.name)
 		# Temple healing and surgery that cure do it on the day they finish.
 		for cond: Dictionary in adventurer.conditions.duplicate():
 			if int(cond.get("cure_day", 0)) > 0 and int(cond["cure_day"]) <= calendar.day:
+				knowledge.forget_condition(cond)
 				adventurer.remove_condition(int(cond["uid"]))
 	_worsen_conditions()
 	_update_holds()
@@ -3797,14 +3800,14 @@ func _refusal(adventurer: Adventurer, quest: Quest, members: Array[Adventurer], 
 	# even if they otherwise never refuse.
 	if adventurer.flags.has("solo_only") and members.size() > 1:
 		reason = "solo"
-	elif adventurer.is_barred(false) and not adventurer.is_barred(true):
+	elif adventurer.is_barred() and not adventurer.is_barred(knowledge):
 		# Something they cannot go out with, that the clerk did not know of: they
 		# say so at the desk, and now the clerk knows (D27).
 		for cond: Dictionary in adventurer.conditions:
 			if cond["bars_dispatch"]:
-				var was_known := bool(cond["known"])
+				var was_known := knowledge.knows_condition(cond)
 				var hiding := _is_hiding(cond)
-				cond["known"] = true
+				knowledge.file_condition(cond)
 				cond["hidden"] = false
 				cond["aware"] = true
 				if not was_known:
@@ -4750,7 +4753,7 @@ func rooms_view() -> Dictionary:
 		if not out.has(room):
 			continue
 		(out[room]["people"] as Array).append({"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
-			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer),
+			"condition": adventurer.known_condition_name(knowledge), "look": _look_of(adventurer),
 			"doing": _doing(adventurer, room),
 			"seen": str(observations.get("%d|%s|%s" % [calendar.day, room, adventurer.id], ""))})
 	for room: String in out:
@@ -4820,7 +4823,7 @@ func look_in(room: String) -> Dictionary:
 			continue
 		var key := "%d|%s|%s" % [calendar.day, where, adventurer.id]
 		if not observations.has(key):
-			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning, _name("yard_master", "called"))
+			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning, knowledge, _name("yard_master", "called"))
 			knowledge.add_watched(calendar.day, where, str(observations[key]), [adventurer.id])
 		seen.append({"id": adventurer.id, "name": adventurer.name, "doing": _doing(adventurer, where),
 			"words": str(observations[key])})
@@ -4862,7 +4865,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	if not ["yard", "magic"].has(where):
 		return _refuse("Send someone to the yard or the Magic Room for the day.")
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_offered():
+	if adventurer == null or not adventurer.is_offered(knowledge):
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	if room_of(adventurer) == where:
 		return _refuse("%s is there already." % adventurer.name)
@@ -5467,6 +5470,7 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 		"quests_together": quests_together,
 		"others": others,
 		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
+		"file": knowledge,
 	})
 
 
@@ -5971,7 +5975,7 @@ func _check_members(ids: Array[String], min_size: int, max_size: int) -> Diction
 	var members: Array[Adventurer] = []
 	for member_id: String in ids:
 		var adventurer := find_adventurer(member_id)
-		if adventurer == null or not adventurer.is_offered():
+		if adventurer == null or not adventurer.is_offered(knowledge):
 			return {"error": "%s is not available." % (adventurer.name if adventurer != null else member_id)}
 		members.append(adventurer)
 	return {"members": members}
@@ -6127,7 +6131,7 @@ func _conditions_from_fate(adventurer: Adventurer, fate: String, quest: Quest, p
 		gained.append(adventurer.add_condition(data.condition_def("exhaustion"), "body", calendar.day, source))
 	for cond: Dictionary in gained:
 		cond["hidden"] = Conditions.hides(adventurer, cond, tuning)
-		cond["known"] = bool(cond["aware"]) and not bool(cond["hidden"])
+		knowledge.set_condition_filed(cond, bool(cond["aware"]) and not bool(cond["hidden"]))
 	return gained
 
 
@@ -6167,7 +6171,7 @@ func _minds_after(party: Party) -> void:
 			continue
 		var cond := adventurer.add_condition(def, "mind", calendar.day, "quest:%d" % party.id)
 		cond["hidden"] = adventurer.masks_morale
-		cond["known"] = false
+		knowledge.unfile_condition(cond)
 
 
 ## The conditions a hurt or badly hurt fate brings, by the tags of the work:
@@ -6180,7 +6184,7 @@ func _harm_conditions(adventurer: Adventurer, fate: String, tags: Array, source:
 	var badly := fate == Outcome.FATE_BADLY_HURT
 	if picker == null or tuning.get_int("conditions.named") == 0:
 		var general := adventurer.injure(Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT,
-			tuning, source, calendar.day)
+			tuning, source, calendar.day, knowledge)
 		if not general.is_empty():
 			gained.append(general)
 		return gained
@@ -6231,9 +6235,10 @@ func _worsen_conditions() -> void:
 				continue
 			var was := Conditions.label(cond).to_lower()
 			var was_words := _condition_words(cond)
-			var was_known := bool(cond["known"])
+			var was_known := knowledge.knows_condition(cond)
 			var hiding := _is_hiding(cond)
 			Conditions.become(cond, data.condition_def(becomes), calendar.day)
+			knowledge.name_condition(cond, true)
 			var revealed := false
 			if was_known:
 				_log("%s's %s has got worse: %s." % [adventurer.name, was, Conditions.label(cond).to_lower()])
@@ -6247,7 +6252,7 @@ func _worsen_conditions() -> void:
 
 
 func _reveal(cond: Dictionary) -> void:
-	cond["known"] = true
+	knowledge.file_condition(cond)
 	cond["hidden"] = false
 	cond["aware"] = true
 
@@ -6257,7 +6262,7 @@ func _reveal(cond: Dictionary) -> void:
 ## found but could not name, something cold to the touch. Where it is goes in
 ## the event's "place" fact.
 func _condition_words(cond: Dictionary) -> String:
-	if not bool(cond.get("named", true)):
+	if not knowledge.condition_named(cond):
 		return "something cold to the touch"
 	return str(cond["name"]).to_lower()
 
@@ -6295,7 +6300,7 @@ func _write_worsened(adventurer: Adventurer, cond: Dictionary, was_words: String
 	_write_event("condition_worsened", 3 if severity >= 4 else 2, {adventurer.id: "worsened"},
 		{"condition": "%s, opened again" % now if reopened else now, "words": was_words, "severity": severity,
 			"where": where, "condition_id": str(cond["id"]), "place": str(cond["place"]), "uid": int(cond["uid"])},
-		[], "", bool(cond["known"]))
+		[], "", knowledge.knows_condition(cond))
 
 
 ## A treatment the clerk ordered has begun, accepted and paid for (A7): going
@@ -6315,7 +6320,7 @@ func _write_treated(adventurer: Adventurer, cond: Dictionary, treatment_id: Stri
 func _worsen_one(adventurer: Adventurer) -> void:
 	var worst: Dictionary = {}
 	for cond: Dictionary in adventurer.conditions:
-		if cond["known"] and Conditions.heals(cond) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+		if knowledge.knows_condition(cond) and Conditions.heals(cond) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
 			worst = cond
 	if worst.is_empty():
 		return
@@ -6325,6 +6330,7 @@ func _worsen_one(adventurer: Adventurer) -> void:
 	var reopened := false
 	if untreated is Dictionary and str(untreated["becomes"]) != str(worst["id"]):
 		Conditions.become(worst, data.condition_def(str(untreated["becomes"])), calendar.day)
+		knowledge.name_condition(worst, true)
 	else:
 		var def := data.condition_def(str(worst["id"]))
 		var days: Variant = def.get("heal_days")
@@ -6459,7 +6465,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in town can be treated.")
 	var cond := adventurer.find_condition(condition_uid)
-	if cond.is_empty() or not cond["known"]:
+	if cond.is_empty() or not knowledge.knows_condition(cond):
 		return _refuse("The file shows no such condition.")
 	var options: Dictionary = data.condition_def(str(cond["id"])).get("treatments", {})
 	var how: Dictionary = data.treatments.get(treatment_id, {})
@@ -6527,7 +6533,7 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 		return _refuse("%s is not keeping %s back." % [_name("infirmary_keeper"), adventurer.name])
 	if adventurer.signed_fit:
 		return _refuse("You have already signed %s fit." % adventurer.name)
-	if adventurer.is_barred(true):
+	if adventurer.is_barred(knowledge):
 		return _refuse("Nobody can sign %s fit for duty like that." % adventurer.name)
 	if not _stamp("sign_fit"):
 		return _refuse(NO_SLOTS)
@@ -6535,7 +6541,7 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 	_leave_bed(adventurer)
 	var nurse := _infirmary_keeper()
 	var labels: Array[String] = []
-	for cond: Dictionary in adventurer.known_conditions():
+	for cond: Dictionary in adventurer.known_conditions(knowledge):
 		labels.append(Conditions.label(cond).to_lower())
 	var with_words := ", ".join(PackedStringArray(labels)) if not labels.is_empty() else "nothing on file"
 	inquiry_record.append({
@@ -6586,7 +6592,7 @@ func fit_limb(adventurer_id: String, item_uid: int) -> Dictionary:
 		return _refuse("The %s is %s. Carry it to %s's table in the Infirmary first." % [
 			str(item["name"]).to_lower(), _room_words(str(entry.get("room", ""))), _name("infirmary_keeper")])
 	for cond: Dictionary in adventurer.conditions:
-		if not cond["known"] or not str(cond["fitted"]).is_empty():
+		if not knowledge.knows_condition(cond) or not str(cond["fitted"]).is_empty():
 			continue
 		if not ((restores as Dictionary).get("conditions", []) as Array).has(str(cond["id"])):
 			continue
@@ -6612,7 +6618,7 @@ func sit_with(adventurer_id: String) -> Dictionary:
 		return _refuse("You have already sat with %s today." % adventurer.name)
 	var worst: Dictionary = {}
 	for cond: Dictionary in adventurer.conditions:
-		if cond["known"] and str(cond["kind"]) == "mind" and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+		if knowledge.knows_condition(cond) and str(cond["kind"]) == "mind" and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
 			worst = cond
 	if worst.is_empty():
 		return _refuse("Nothing on the file to talk through.")
@@ -6620,10 +6626,12 @@ func sit_with(adventurer_id: String) -> Dictionary:
 	var was := str(worst["name"]).to_lower()
 	var eases := str(data.condition_def(str(worst["id"])).get("eases_to", ""))
 	if eases.is_empty() or data.condition_def(eases).is_empty():
+		knowledge.forget_condition(worst)
 		adventurer.remove_condition(int(worst["uid"]))
 		_log("You sat with %s a while. The %s has lifted." % [adventurer.name, was])
 	else:
 		Conditions.become(worst, data.condition_def(eases), calendar.day)
+		knowledge.name_condition(worst, true)
 		_log("You sat with %s a while. Less %s now; %s." % [adventurer.name, was, str(worst["name"]).to_lower()])
 	_tell(_infirmary_keeper(), "mind_eased", {"in_bed": adventurer.in_bed})
 	return _done({"adventurer": adventurer_view(adventurer)})
@@ -6653,7 +6661,7 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 				skill = maxi(skill, 2)
 		if skill <= 0:
 			continue
-		if bool(cond["hidden"]) and not bool(cond["known"]):
+		if bool(cond["hidden"]) and not knowledge.knows_condition(cond):
 			# A practised liar who is not in pain gets past her once.
 			var concealed := (deception >= 3 and int(cond["pain"]) == 0) if skill >= 3 \
 				else (deception >= 2 and int(cond["pain"]) <= 1)
@@ -6661,10 +6669,10 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 				cond["looked"] = 1
 				continue
 			hidden_found = true
-		var was_known := bool(cond["known"])
+		var was_known := knowledge.knows_condition(cond)
 		var hiding := _is_hiding(cond)
-		if not was_known or not bool(cond["named"]) or skill >= 2:
-			cond["named"] = skill >= 2
+		if not was_known or not knowledge.condition_named(cond) or skill >= 2:
+			knowledge.name_condition(cond, skill >= 2)
 		_reveal(cond)
 		if not was_known:
 			_write_found(adventurer, cond, "infirmary", nurse.id, ordered, hiding)
@@ -6677,7 +6685,7 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 	if not found_any and not low_spirits:
 		lines.append(str(words.get("nothing", "")))
 	var keeps := false
-	for cond: Dictionary in adventurer.known_conditions():
+	for cond: Dictionary in adventurer.known_conditions(knowledge):
 		if Conditions.heals(cond):
 			keeps = true
 			if int(cond["severity"]) >= 3:
@@ -6704,7 +6712,7 @@ func _report_line(words: Dictionary, cond: Dictionary, named_mind: bool) -> Stri
 	var def := data.condition_def(str(cond["id"]))
 	var fill := {"condition": str(cond["name"]), "place": str(cond["place"]), "note": str(def.get("note", "")),
 		"severity": Conditions.severity_word(int(cond["severity"]))}
-	if not bool(cond["named"]):
+	if not knowledge.condition_named(cond):
 		return str(words.get("found_unnamed", "")).format(fill)
 	if named_mind:
 		return str(words.get("named_mind", "")).format(fill)
@@ -6780,7 +6788,7 @@ func _clearance_estimate(adventurer: Adventurer) -> int:
 	if adventurer.clear_day > 0:
 		return adventurer.clear_day
 	var most := 0
-	for cond: Dictionary in adventurer.known_conditions():
+	for cond: Dictionary in adventurer.known_conditions(knowledge):
 		if not Conditions.heals(cond):
 			continue
 		var left := int(cond["heal_left"])
@@ -6800,7 +6808,7 @@ func _update_holds() -> void:
 		if not adventurer.held or not adventurer.alive:
 			continue
 		var waiting := false
-		for cond: Dictionary in adventurer.known_conditions():
+		for cond: Dictionary in adventurer.known_conditions(knowledge):
 			if Conditions.heals(cond) or int(cond.get("cure_day", 0)) > 0:
 				waiting = true
 		if waiting:
@@ -6934,7 +6942,7 @@ func _admit_injuries(adventurer: Adventurer, party: Party, outcome: Dictionary) 
 	for cond: Dictionary in adventurer.conditions:
 		if str(cond["source"]) != source:
 			continue
-		if cond["known"]:
+		if knowledge.knows_condition(cond):
 			admitted.append(cond)
 		elif cond["hidden"]:
 			hidden_at_debrief += 1
@@ -7205,7 +7213,7 @@ func _exam_problem(adventurer: Adventurer, rank_letter: String) -> String:
 		if not adventurer.exams.is_empty():
 			return "%s has already sat The Mark." % adventurer.name
 		return ""
-	if not adventurer.is_offered():
+	if not adventurer.is_offered(knowledge):
 		return "%s is not free to sit an exam today." % adventurer.name
 	var from := int(adventurer.exam_wait.get(rank_letter, 0))
 	if from > calendar.day:
@@ -7579,7 +7587,7 @@ func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
 	if examiner != null and (run.proctor == _post_id("visiting_examiner") or run.signer == _post_id("visiting_examiner")):
 		examiner.notes["died_on_visit"] = visit_number()
 		examiner.notes["dead_name"] = adventurer.name
-	var cause := {"name": "Injuries in %s" % def["name"], "place": "body", "known": true, "hidden": false, "aware": true}
+	var cause := {"name": "Injuries in %s" % def["name"], "place": "body", "hidden": false, "aware": true}
 	_die_in_town(adventurer, cause, "%s, the %s exam" % [def["name"], data.rank_letter(run.rank)], run.candidates,
 		str(def["name"]))
 	if run.rank - adventurer.true_rank >= 2:
@@ -7778,7 +7786,7 @@ func run_view(run: TestRun) -> Dictionary:
 		"venue": run.venue,
 		"room": str(def.get("room", "")),
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
-			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+			"condition": adventurer.known_condition_name(knowledge), "look": _look_of(adventurer)},
 		"proctor": "You" if run.proctor == "clerk" else (_staff(run.proctor).name if _staff(run.proctor) != null else run.proctor),
 		"clerk_may_play": run.clerk_may_play,
 		"state": run.state,
@@ -8208,11 +8216,11 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 	if str(def["room"]) != where:
 		return _refuse("%s is held in %s." % [def["name"], _test_room_words(def)])
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_offered():
+	if adventurer == null or not adventurer.is_offered(knowledge):
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	if _open_run_for(adventurer.id) != 0:
 		return _refuse("%s is sitting something already today." % adventurer.name)
-	var unsuited := AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer))
+	var unsuited := AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer), knowledge)
 	if not unsuited.is_empty():
 		return _refuse(unsuited)
 	var cost := int(def["cost"])
@@ -8432,7 +8440,7 @@ func _tack_problem(run: TestRun, format_id: String) -> String:
 	if str(def["room"]) != str(data.test_format(run.format_id)["room"]):
 		return "%s is not held here." % def["name"]
 	return AttributeTests.unsuited_reason(find_adventurer(run.candidate()), def,
-		_cannot_read_known(find_adventurer(run.candidate())))
+		_cannot_read_known(find_adventurer(run.candidate())), knowledge)
 
 
 ## Another format for the same attribute, carrying on from the same step;
@@ -8642,7 +8650,7 @@ func _catch_targets(adventurer: Adventurer, entry: Dictionary) -> Array[Dictiona
 			var kinds: Array = entry.get("kinds", [])
 			var places: Array = entry.get("places", [])
 			for cond: Dictionary in adventurer.conditions:
-				if bool(cond["known"]) or (not kinds.is_empty() and not kinds.has(str(cond["kind"]))) \
+				if knowledge.knows_condition(cond) or (not kinds.is_empty() and not kinds.has(str(cond["kind"]))) \
 						or (not places.is_empty() and not places.has(str(cond["place"]))):
 					continue
 				out.append({"find": "condition", "uid": int(cond["uid"]), "words": _condition_words(cond),
@@ -8893,7 +8901,7 @@ func _test_view(run: TestRun) -> Dictionary:
 		"venue": run.venue,
 		"room": str(def["room"]),
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
-			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+			"condition": adventurer.known_condition_name(knowledge), "look": _look_of(adventurer)},
 		"proctor": member.name if member != null else run.proctor,
 		"clerk_may_play": run.clerk_may_play,
 		"state": run.state,
@@ -8933,7 +8941,7 @@ func tests_for(adventurer_id: String) -> Array[Dictionary]:
 		return out
 	for format_id: String in data.test_order:
 		var def := data.test_format(format_id)
-		if not AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer)).is_empty():
+		if not AttributeTests.unsuited_reason(adventurer, def, _cannot_read_known(adventurer), knowledge).is_empty():
 			continue
 		out.append({"id": format_id, "name": str(def["name"]), "attribute": str(def["attribute"]).capitalize(),
 			"room": str(def["room"]), "room_words": _test_room_words(def), "cost": int(def["cost"]),
@@ -8979,7 +8987,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	if where != "yard" and not (where == "magic" and bool(tuning.value("magic.enabled"))):
 		return _refuse("Training is in the yard, with %s." % _name("yard_master"))
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_offered():
+	if adventurer == null or not adventurer.is_offered(knowledge):
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	var focus := arg.get_slice("|", 0)
 	if where == "magic":
@@ -9017,7 +9025,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning, _keeper_id("yard"))
 		if partner_answer["follows"]:
 			sparring[Chemistry.pair_key(adventurer.id, partner.id)] = {"a": adventurer.id, "b": partner.id, "until_week": until}
-			if partner.is_offered():
+			if partner.is_offered(knowledge):
 				partner.room_today = "yard"
 			out["partner"] = partner.id
 		else:
@@ -9439,7 +9447,7 @@ func _party_problem(member_ids: Array) -> String:
 		if adventurer == null or seen.has(str(member_id)):
 			return "Name each of them once."
 		seen[str(member_id)] = true
-		if not adventurer.is_offered() or _open_run_for(adventurer.id) != 0:
+		if not adventurer.is_offered(knowledge) or _open_run_for(adventurer.id) != 0:
 			return "%s is not free today." % adventurer.name
 	return ""
 
@@ -10062,8 +10070,8 @@ func charters_view() -> Array[Dictionary]:
 		var all_free := true
 		for member_id: String in charter["members"]:
 			var adventurer := find_adventurer(member_id)
-			members.append({"id": member_id, "name": adventurer.name, "available": adventurer.is_offered()})
-			all_free = all_free and adventurer.is_offered()
+			members.append({"id": member_id, "name": adventurer.name, "available": adventurer.is_offered(knowledge)})
+			all_free = all_free and adventurer.is_offered(knowledge)
 		out.append({"id": int(charter["id"]), "name": str(charter["name"]), "rank": data.rank_letter(int(charter["rank"])),
 			"members": members, "all_free": all_free})
 	return out
@@ -10089,7 +10097,7 @@ func charter_split_cost(member_ids: Array, by_truth: bool = false) -> Array[Dict
 		var excused := left.all(func(id: String) -> bool:
 			var adventurer := find_adventurer(id)
 			return (adventurer == null or not (adventurer.alive if by_truth else adventurer.on_roster)
-				or adventurer.known_condition() != Adventurer.Condition.HEALTHY
+				or adventurer.known_condition(knowledge) != Adventurer.Condition.HEALTHY
 				or adventurer.in_bed))
 		if excused:
 			continue
@@ -10129,7 +10137,7 @@ func _drill_view(run: TestRun) -> Dictionary:
 	for member_id: String in run.candidates:
 		var adventurer := find_adventurer(member_id)
 		members.append({"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
-			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer),
+			"condition": adventurer.known_condition_name(knowledge), "look": _look_of(adventurer),
 			"present": (run.drill.get("present", []) as Array).has(member_id)})
 	var moves: Array[Dictionary] = []
 	if run.is_open() and run.clerk_may_play:
@@ -10227,7 +10235,7 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 	if not READINGS.has(which):
 		return _refuse("%s reads the Font, the Circle or the Lantern." % _name("warden", "called"))
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_offered():
+	if adventurer == null or not adventurer.is_offered(knowledge):
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	if _open_run_for(adventurer.id) != 0:
 		return _refuse("%s is sitting something already today." % adventurer.name)
@@ -10428,7 +10436,7 @@ func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dict
 	var warden := _post("warden")
 	var chances: Array = tuning.value("magic.lantern_by_skill")
 	for cond: Dictionary in adventurer.conditions.duplicate():
-		if bool(cond["known"]) or str(cond["kind"]) != "magical":
+		if knowledge.knows_condition(cond) or str(cond["kind"]) != "magical":
 			continue
 		var bargain := str(cond["id"]) == "bargain_mark"
 		# Her skill at it, the scrying mirror raising bargain-marks (RM-7).
@@ -10483,7 +10491,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 		return {}
 	_tell(_post("warden"), "magic_room_accident")
 	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
-		var cause := {"name": "An accident in the Magic Room", "place": "body", "known": true, "hidden": false, "aware": true}
+		var cause := {"name": "An accident in the Magic Room", "place": "body", "hidden": false, "aware": true}
 		_die_in_town(adventurer, cause)
 		return {"died": true}
 	var cond_def := data.condition_def("wild_magic_burns")
@@ -10555,7 +10563,7 @@ func _curse_carriers(members: Array[Adventurer], uids: Array[int]) -> void:
 			continue
 		var carrier: Adventurer = members[mini(i, members.size() - 1)]
 		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % uids[i])
-		cond["known"] = false
+		knowledge.unfile_condition(cond)
 		cond["hidden"] = true
 		cond["aware"] = false
 
@@ -10673,7 +10681,7 @@ func _reading_view(run: TestRun) -> Dictionary:
 		"venue": run.venue,
 		"room": "magic",
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
-			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
+			"condition": adventurer.known_condition_name(knowledge), "look": _look_of(adventurer)},
 		"proctor": _name("warden", "name"),
 		"clerk_may_play": true,
 		"state": run.state,
@@ -10846,6 +10854,7 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	if str(def.get("id", "")) != adventurer_id:
 		return
 	var adventurer := Adventurer.from_def(GameData._complete_sheet(def, data.classes), data)
+	knowledge.file_open_conditions(adventurer)
 	adventurer.sheet_from = member.id
 	adventurer.arrives_day = calendar.day
 	adventurer.signed_day = calendar.day

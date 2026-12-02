@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 4
+const VERSION := 5
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -134,6 +134,31 @@ static func _from_2(saved: Dictionary) -> Dictionary:
 static func _from_3(saved: Dictionary) -> Dictionary:
 	for event: Dictionary in ((saved["game"] as Dictionary).get("events", {}) as Dictionary).get("events", []):
 		event.erase("clerk_knows")
+	return saved
+
+
+## Version 4 kept the clerk's side inside the truth: each condition said
+## whether it was on the clerk's file (known) and whether the file could name
+## it (named). Both are the clerk's knowledge now, and each condition says
+## whose it is (holder).
+static func _from_4(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	var knowledge: Dictionary = game.get("knowledge", {})
+	var on_file: Dictionary = knowledge.get("conditions_on_file", {})
+	var unnamed: Dictionary = knowledge.get("conditions_unnamed", {})
+	for adventurer: Dictionary in game.get("adventurers", []):
+		var holder := str(adventurer.get("id", ""))
+		for cond: Dictionary in adventurer.get("conditions", []):
+			cond["holder"] = holder
+			for pair: Array in [["known", true, on_file], ["named", false, unnamed]]:
+				if cond.has(pair[0]) and bool(cond[pair[0]]) == bool(pair[1]):
+					if not (pair[2] as Dictionary).has(holder):
+						(pair[2] as Dictionary)[holder] = {}
+					(pair[2] as Dictionary)[holder][int(cond["uid"])] = true
+				cond.erase(pair[0])
+	knowledge["conditions_on_file"] = on_file
+	knowledge["conditions_unnamed"] = unnamed
+	game["knowledge"] = knowledge
 	return saved
 
 
