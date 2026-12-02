@@ -193,5 +193,5 @@ static func subjects_for(event: Dictionary, person_id: String) -> Array[String]:
 	return out
 
 
-func snapshot() -> Array[Dictionary]:
-	return events.duplicate(true)
+func snapshot() -> Dictionary:
+	return SaveState.write(self)

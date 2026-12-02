@@ -43,6 +43,44 @@ const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy",
 	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
 	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {
+	"data": SaveState.SETTINGS,
+	"tuning": SaveState.SETTINGS,
+	"line_bank": SaveState.SETTINGS,
+	"exchange_bank": SaveState.SETTINGS,
+	"talk_traces": SaveState.NOT_STATE,
+	"line_log": SaveState.NOT_STATE,
+	"forced_rolls": "a test hook",
+	"_adventurer_index": SaveState.DERIVED,
+	"_party_index": SaveState.DERIVED,
+	"_run_index": SaveState.DERIVED,
+	"_trader_index": SaveState.DERIVED,
+	"cache_views": "a setting for the screen, not the game's state",
+	"_view_revision": "a cache of view(), not the game's state",
+	"_cached_view": "a cache of view(), not the game's state",
+	"_cached_revision": "a cache of view(), not the game's state",
+	"measuring": "measurement only, for tools/bench.gd",
+	"step_times": "measurement only, for tools/bench.gd",
+}
+## The variables that hold other objects (SaveState).
+const SAVE_OBJECTS := {
+	"rng": "RandomNumberGenerator",
+	"calendar": "Calendar",
+	"money": "Money",
+	"events": "EventLog",
+	"knowledge": "ClerkKnowledge",
+	"relations": "Relations",
+	"adventurers": "[Adventurer]",
+	"quests": "{Quest}",
+	"parties": "[Party]",
+	"weeks": "[WeekStats]",
+	"conversations": "{Conversation}",
+	"traders": "[Trader]",
+	"staff": "{Staff}",
+	"runs": "[TestRun]",
+}
+
 ## What the screen may call besides the ACTIONS (tests/test_ui_allowlist.gd):
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
@@ -2862,93 +2900,7 @@ func debug_fit_preview(quest_id: String, member_ids: Array, kit_uids: Array = []
 
 ## The complete state, as plain data, for checking that two runs match.
 func snapshot() -> Dictionary:
-	var adventurer_rows: Array[Dictionary] = []
-	for adventurer: Adventurer in adventurers:
-		adventurer_rows.append(adventurer.snapshot())
-	var quest_rows: Array[Dictionary] = []
-	for quest: Quest in quests.values():
-		quest_rows.append(quest.snapshot())
-	var party_rows: Array[Dictionary] = []
-	for party: Party in parties:
-		party_rows.append(party.snapshot())
-	var week_rows: Array[Dictionary] = []
-	for week: WeekStats in weeks:
-		week_rows.append(week.to_dict(tuning.get_int("quota.completed_per_week")))
-	return {
-		"day": calendar.day,
-		"slots_left": calendar.slots_left,
-		"desk_budget": money.desk_budget,
-		"purse": money.purse,
-		"campaign_over": campaign_over,
-		"rng_state": str(rng.state),
-		"adventurers": adventurer_rows,
-		"quests": quest_rows,
-		"quest_pool": quest_pool.duplicate(),
-		"intake": intake.duplicate(),
-		"applicants": applicants.duplicate(),
-		"requests": requests.duplicate(),
-		"stories": stories.duplicate(),
-		"deaths_seen": deaths_seen.duplicate(true),
-		"request_quests": request_quests.duplicate(),
-		"board": board.duplicate(),
-		"desk_slips": desk_slips.duplicate(),
-		"parties": party_rows,
-		"weeks": week_rows,
-		"log": day_log.duplicate(),
-		"notices": notices.duplicate(true),
-		"conversations": _conversation_snapshots(),
-		"armoury": armoury.duplicate(true),
-		"traders": _trader_snapshots(),
-		"next_uid": _next_uid,
-		"last_trader": _last_trader_id,
-		"next_run_id": _next_run_id,
-		"next_nomination": _next_nomination,
-		"next_party_id": _next_party_id,
-		"next_charter_id": _next_charter_id,
-		"looked_days": _looked_days.duplicate(true),
-		"carried_log": _carried_log.duplicate(),
-		"quests_together": quests_together.duplicate(),
-		"staff": _staff_snapshots(),
-		"beds": beds.duplicate(),
-		"inquiry_record": inquiry_record.duplicate(true),
-		"hidden_at_debrief": hidden_at_debrief,
-		"deaths_in_town": deaths_in_town,
-		"grieved_in_town": grieved_in_town,
-		"bed_nights": bed_nights,
-		"runs": _run_snapshots(),
-		"clerk_rank": clerk_rank,
-		"request_exams": request_exams.duplicate(),
-		"visits": visits.duplicate(true),
-		"petitions": petitions.duplicate(),
-		"events": events.snapshot(),
-		"knowledge": knowledge.snapshot(),
-		"relations": relations.snapshot(),
-		"hall": {"tables": hall_tables.duplicate(true), "standing": hall_standing.duplicate(), "exchanges": hall_exchanges.duplicate(true)},
-		"overheard": overheard.duplicate(true),
-		"heard_exchanges": heard_exchanges.duplicate(),
-		"mediated_on": mediated_on.duplicate(),
-		"request_kinds": request_kinds.duplicate(),
-		"request_people": request_people.duplicate(),
-		"farewells_pending": farewells_pending.duplicate(true),
-		"farewell_reasons": farewell_reasons.duplicate(true),
-		"refusals_seen": refusals_seen.duplicate(true),
-		"offers": offers.duplicate(true),
-		"offer_answers": offer_answers.duplicate(true),
-		"refusals_noted": refusals_noted.duplicate(),
-		"observations": observations.duplicate(),
-		"room_looks": room_looks.duplicate(),
-		"bookings_used": bookings_used.duplicate(),
-		"desk_bookings": desk_bookings.duplicate(),
-		"fixtures_bought": fixtures_bought.duplicate(),
-		"sparring": sparring.duplicate(true),
-		"spar_weeks": spar_weeks.duplicate(),
-		"yard_log": yard_log.duplicate(true),
-		"charters": charters.duplicate(true),
-		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "ledger": ward_ledger.duplicate(true)},
-		"staff_examined": staff_examined.duplicate(true), "successors": successors.duplicate(true),
-		"staff_talk_days": staff_talk_days.duplicate(),
-		"living": {"paid_week": living_paid_week, "arrears": arrears}, "furnishings": furnishings.duplicate(true),
-	}
+	return SaveState.write(self)
 
 
 func _run_snapshots() -> Array[Dictionary]:
@@ -2962,13 +2914,6 @@ func _staff_snapshots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id: String in staff:
 		out.append((staff[id] as Staff).snapshot())
-	return out
-
-
-func _trader_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for trader: Market.Trader in traders:
-		out.append(trader.snapshot())
 	return out
 
 
@@ -5717,15 +5662,6 @@ func quested_with(adventurer_id: String) -> Array:
 		var pair := str(key).split("|")
 		if pair.has(adventurer_id):
 			out.append(pair[1] if pair[0] == adventurer_id else pair[0])
-	return out
-
-
-func _conversation_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var keys := conversations.keys()
-	keys.sort()
-	for key: Variant in keys:
-		out.append((conversations[key] as Conversation).snapshot())
 	return out
 
 
@@ -10921,6 +10857,7 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	if str(def.get("id", "")) != adventurer_id:
 		return
 	var adventurer := Adventurer.from_def(GameData._complete_sheet(def, data.classes), data)
+	adventurer.sheet_from = member.id
 	adventurer.arrives_day = calendar.day
 	adventurer.signed_day = calendar.day
 	adventurer.on_roster = true

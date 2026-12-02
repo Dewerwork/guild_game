@@ -36,6 +36,11 @@ func _init(number: int, month_number: int = 1, number_in_month: int = 0) -> void
 	week_of_month = number_in_month if number_in_month > 0 else number
 
 
+func snapshot() -> Dictionary:
+	return SaveState.write(self)
+
+
+## The week's figures for its summary, with the quota and whether it was met.
 func to_dict(quota: int) -> Dictionary:
 	return {
 		"week": week,

@@ -139,34 +139,27 @@ func status_name() -> String:
 	return STATUS_NAMES[status]
 
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {
+	"title": SaveState.FROM_DATA,
+	"client_text": SaveState.FROM_DATA,
+	"claimed_rank": SaveState.FROM_DATA,
+	"true_rank": SaveState.FROM_DATA,
+	"visible_tags": SaveState.FROM_DATA,
+	"hidden_hazards": SaveState.FROM_DATA,
+	"party_size": SaveState.FROM_DATA,
+	"distance_days": SaveState.FROM_DATA,
+	"work_days": SaveState.FROM_DATA,
+	"reward": SaveState.FROM_DATA,
+	"deadline_days": SaveState.FROM_DATA,
+	"client_name": SaveState.FROM_DATA,
+	"client_about": SaveState.FROM_DATA,
+	"rumour_lines": SaveState.FROM_DATA,
+}
+
+
 func snapshot() -> Dictionary:
-	return {
-		"id": id,
-		"def_id": def_id,
-		"status": status,
-		"arrived_day": arrived_day,
-		"player_rating": player_rating,
-		"debriefed": debriefed,
-		"debriefed_day": debriefed_day,
-		"hazards_reported": hazards_reported,
-		"told": told.duplicate(),
-		"attempts": attempts,
-		"form_open": form_open,
-		"recommended_party_size": recommended_party_size,
-		"agreed_reward": agreed_reward,
-		"notes": notes.duplicate(),
-		"fee_open": fee_open,
-		"offer_percent": offer_percent,
-		"last_ask": last_ask,
-		"haggle_result": haggle_result,
-		"argued_steps": argued_steps,
-		"ceiling_percent": ceiling_percent,
-		"client_patience": client_patience,
-		"belief_rumour": belief_rumour,
-		"belief_rumour_tag": belief_rumour_tag,
-		"belief_difficulty": belief_difficulty,
-		"belief_party": belief_party,
-	}
+	return SaveState.write(self)
 
 
 ## Every problem with the quests in data/quests/, in plain words for whoever

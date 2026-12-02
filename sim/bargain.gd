@@ -191,24 +191,7 @@ func public_view(tuning: Tuning) -> Dictionary:
 
 
 func snapshot() -> Dictionary:
-	return {
-		"key": key,
-		"rounds": rounds,
-		"strikes": strikes,
-		"phase": phase,
-		"argument": argument,
-		"terms": terms,
-		"zones": zones.duplicate(true),
-		"last": last,
-		"last_at": last_at,
-		"walked": walked,
-		"limit": limit,
-		"temper": temper,
-		"temper_start": temper_start,
-		"strength": strength,
-		"shrink_percent": shrink_percent,
-		"seed_text": seed_text,
-	}
+	return SaveState.write(self)
 
 
 ## They have had enough: no more haggling, and back to their first price.

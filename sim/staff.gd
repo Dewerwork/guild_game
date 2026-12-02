@@ -114,25 +114,23 @@ func add_count(key: String) -> void:
 	counts[key] = count(key) + 1
 
 
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {
+	"name": SaveState.FROM_DATA,
+	"short_name": SaveState.FROM_DATA,
+	"room": SaveState.FROM_DATA,
+	"def": "content, or for a successor saved as record (save_extra)",
+}
+
+
 func snapshot() -> Dictionary:
-	return {
-		"id": id,
-		"loyalty": loyalty,
-		"morale": morale,
-		"trust": trust,
-		"liking": liking,
-		"flags": flags.duplicate(),
-		"bias_off": bias_off.duplicate(),
-		"counts": counts.duplicate(),
-		"fired_beats": fired_beats.duplicate(),
-		"beat_days": beat_days.duplicate(),
-		"bias_off_for": bias_off_for.duplicate(true),
-		"skill_overrides": skill_overrides.duplicate(),
-		"scene": scene.duplicate(true),
-		"scene_pick": scene_pick,
-		"gone": gone,
-		"notes": notes.duplicate(),
-	}
+	return SaveState.write(self)
+
+
+## A successor's record was built when they were taken on, from the
+## adventurer they were then, so it is saved; anyone else's is content.
+func save_extra() -> Dictionary:
+	return {"record": def.duplicate(true)} if def.has("successor_of") else {}
 
 
 ## Checks every staff record. Returns the problems found.
