@@ -8,7 +8,7 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const H := preload("res://tests/helpers.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 
 var main: Main
 
@@ -129,15 +129,15 @@ func test_clicking_their_line_recalls_what_you_know() -> void:
 
 func test_someone_with_something_to_tell_comes_to_the_counter_until_they_tell_it() -> void:
 	_back_from_a_job()
-	var a1 := main.hall.person_for("a1") as Person
-	assert_eq(a1.goal_scale, Person.NEAR, "back from a job they dread, they wait at the counter")
+	var a1 := main.hall.person_for("a1") as HallPerson
+	assert_eq(a1.goal_scale, HallPerson.NEAR, "back from a job they dread, they wait at the counter")
 	assert_eq(a1.counter_word, main.hall.ON_THEIR_MIND)
 	var mark := a1.find_child("WordMark", true, false) as Control
 	assert_true(mark == null or not mark.visible, "the speech mark has gone")
 	_open_chat("a1")
 	assert_eq(a1.goal.x, main.hall.TALK_X, "at the talking spot")
 	main.leave_counter()
-	assert_eq(a1.goal_scale, Person.FAR, "told, so they go back to their seat")
+	assert_eq(a1.goal_scale, HallPerson.FAR, "told, so they go back to their seat")
 
 
 func test_asides_show_under_the_line() -> void:
@@ -241,7 +241,7 @@ func test_the_desk_says_what_each_request_is_for() -> void:
 	main.refresh()
 	var linna := main.hall.person_for("a")
 	# Once she has walked up to the counter, the word shows under her name.
-	(linna as Person).place_at((linna as Person).goal, (linna as Person).goal_scale)
+	(linna as HallPerson).place_at((linna as HallPerson).goal, (linna as HallPerson).goal_scale)
 	main.hall.show_words()
 	var slip := main.hall.word_for("a")
 	assert_not_null(slip, "a word over her at the counter")

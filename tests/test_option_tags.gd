@@ -8,7 +8,7 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 
 var main: Main
 
@@ -172,11 +172,11 @@ func test_everyone_at_a_crowded_counter_can_be_reached() -> void:
 		waiting.append(["trader", str(trader["id"])])
 	var spots := {}
 	for entry: Array in waiting:
-		var figure := main.hall.figure_for(entry[0], entry[1]) as Person
+		var figure := main.hall.figure_for(entry[0], entry[1]) as HallPerson
 		assert_not_null(figure, "%s %s is at the counter" % entry)
 		if figure == null:
 			continue
-		assert_eq(figure.goal_scale, Person.NEAR, "%s %s is up close" % entry)
+		assert_eq(figure.goal_scale, HallPerson.NEAR, "%s %s is up close" % entry)
 		var x := roundi(figure.goal.x)
 		assert_false(spots.has(x), "%s %s has a spot of their own (D18)" % entry)
 		spots[x] = true
@@ -196,7 +196,7 @@ func test_words_at_a_crowded_counter_never_cover_each_other() -> void:
 	for group: Array in [view["requests"] + view["stories"], view["desk"], view["applicants"], view["traders"]]:
 		for row: Dictionary in group:
 			for kind: String in ["adventurer", "client", "applicant", "trader"]:
-				var figure := main.hall.figure_for(kind, str(row["id"])) as Person
+				var figure := main.hall.figure_for(kind, str(row["id"])) as HallPerson
 				if figure != null:
 					figure.place_at(figure.goal, figure.goal_scale)
 	main.hall.show_words()

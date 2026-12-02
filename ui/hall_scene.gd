@@ -37,7 +37,7 @@ const Figures := preload("res://ui/art/figures.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 
 const S := Pixel.SCALE
 ## The visible height: down to the counter's edge.
@@ -291,7 +291,7 @@ func show_view(view: Dictionary) -> void:
 
 	for id: String in in_town:
 		var adventurer: Dictionary = in_town[id]
-		var person: Person = _people.get(id)
+		var person: HallPerson = _people.get(id)
 		var arriving := person == null
 		var signed_here := arriving and _applicants.has(id)
 		if arriving:
@@ -299,7 +299,7 @@ func show_view(view: Dictionary) -> void:
 			_people[id] = person
 		if signed_here:
 			# Just signed: they step away from the counter and into the hall.
-			var old: Person = _applicants[id]
+			var old: HallPerson = _applicants[id]
 			_applicants.erase(id)
 			person.place_at(old.feet, old.art_scale)
 			_front.add_child(person)
@@ -314,10 +314,10 @@ func show_view(view: Dictionary) -> void:
 		var close := at_counter.has(id)
 		person.set_counter_word(str(reasons.get(id, "")) if close else "")
 		var target: Vector2
-		var target_scale := Person.FAR
+		var target_scale := HallPerson.FAR
 		if close:
 			target = Vector2(at_counter[id], COUNTER_FEET_Y * S)
-			target_scale = Person.NEAR
+			target_scale = HallPerson.NEAR
 		else:
 			target = _hall_feet(id)
 		var layer := _front if close else _back
@@ -328,7 +328,7 @@ func show_view(view: Dictionary) -> void:
 			layer.add_child(person)
 		elif arriving and str(adventurer.get("room", "hall")) != "hall":
 			# Up the hallway from a room, to the counter (CTR-11).
-			_walk_in(person, target, target_scale, layer, HALLWAY_SPOT, Person.NEAR)
+			_walk_in(person, target, target_scale, layer, HALLWAY_SPOT, HallPerson.NEAR)
 		elif arriving:
 			_walk_in(person, target, target_scale, layer)
 		else:
@@ -377,9 +377,9 @@ func trader_for(trader_id: String) -> Control:
 	return _traders.get(trader_id)
 
 
-func _make_person(adventurer: Dictionary) -> Person:
+func _make_person(adventurer: Dictionary) -> HallPerson:
 	var id := str(adventurer["id"])
-	var person := Person.new()
+	var person := HallPerson.new()
 	person.name = "File_%s" % id
 	person.setup(id, str(adventurer["class"]), Figures.look_for(id), short_name(str(adventurer["name"])))
 	person.condition = str(adventurer["condition"])
@@ -496,7 +496,7 @@ func _counter_places(waiting: Array, clients: Array = [], applicants: Array = []
 	var member_gap := 84.0
 	var party_gap := 60.0
 	var client_gap := 100.0
-	var figure_width := Figures.WIDTH * Person.NEAR
+	var figure_width := Figures.WIDTH * HallPerson.NEAR
 	var total := 0.0
 	for party: Dictionary in waiting:
 		total += member_gap * ((party["member_ids"] as Array).size() - 1) + figure_width
@@ -641,15 +641,15 @@ func anchor_for(speaker_name: String = "") -> Vector2:
 	if chosen.is_empty() and not keys.is_empty():
 		chosen = str(keys[0]) if keys.size() == 1 else ""
 	if chosen.is_empty():
-		return Vector2(TALK_X, COUNTER_FEET_Y * S - Figures.HEIGHT * Person.NEAR)
+		return Vector2(TALK_X, COUNTER_FEET_Y * S - Figures.HEIGHT * HallPerson.NEAR)
 	return head_of(_figure_by_key(chosen))
 
 
 ## The top of a figure's head, on screen.
 func head_of(person: Control) -> Vector2:
-	var figure := person as Person
+	var figure := person as HallPerson
 	if figure == null:
-		return Vector2(TALK_X, COUNTER_FEET_Y * S - Figures.HEIGHT * Person.NEAR)
+		return Vector2(TALK_X, COUNTER_FEET_Y * S - Figures.HEIGHT * HallPerson.NEAR)
 	return global_position + Vector2(figure.goal.x, figure.goal.y - Figures.HEIGHT * figure.goal_scale)
 
 
@@ -658,9 +658,9 @@ func head_of(person: Control) -> Vector2:
 func head_of_named(full_name: String, fallback: Vector2) -> Vector2:
 	for id: String in _full_names:
 		if _full_names[id] == full_name and _people.has(id):
-			var person: Person = _people[id]
+			var person: HallPerson = _people[id]
 			# Someone gone up to the counter since is heard from the table.
-			if is_equal_approx(person.goal_scale, Person.NEAR):
+			if is_equal_approx(person.goal_scale, HallPerson.NEAR):
 				return fallback
 			return head_of(person)
 	return fallback
@@ -674,11 +674,11 @@ func table_top(table: int) -> Vector2:
 	for spot: int in TABLE_SPOTS[table]:
 		centre += SPOTS[spot] * S
 	centre /= (TABLE_SPOTS[table] as Array).size()
-	return global_position + Vector2(centre.x, centre.y - Figures.HEIGHT * Person.FAR)
+	return global_position + Vector2(centre.x, centre.y - Figures.HEIGHT * HallPerson.FAR)
 
 
 ## A figure by the key the counter places use.
-func _figure_by_key(key: String) -> Person:
+func _figure_by_key(key: String) -> HallPerson:
 	if key.begins_with("client_"):
 		return _clients.get(key.trim_prefix("client_"))
 	if key.begins_with("applicant_"):
@@ -696,7 +696,7 @@ func _replace() -> void:
 
 ## Sends someone to where they belong: at once if they are to be snapped
 ## there, or else walking, unless they are bound there already.
-func _go_to(person: Person, key: String, target: Vector2, target_scale: float, layer: Control) -> void:
+func _go_to(person: HallPerson, key: String, target: Vector2, target_scale: float, layer: Control) -> void:
 	if _snap.has(key):
 		person.place_at(target, target_scale)
 		_settle(person, layer)
@@ -704,8 +704,8 @@ func _go_to(person: Person, key: String, target: Vector2, target_scale: float, l
 		_walk(person, target, target_scale, layer)
 
 
-func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Control, from: Vector2 = DOOR * S,
-		from_scale: float = Person.FAR) -> void:
+func _walk_in(person: HallPerson, target: Vector2, target_scale: float, layer: Control, from: Vector2 = DOOR * S,
+		from_scale: float = HallPerson.FAR) -> void:
 	person.place_at(from, from_scale)
 	person.modulate.a = 0.0
 	_front.add_child(person)
@@ -715,13 +715,13 @@ func _walk_in(person: Person, target: Vector2, target_scale: float, layer: Contr
 	walk.tween_callback(func() -> void: _settle(person, layer))
 
 
-func _walk(person: Person, target: Vector2, target_scale: float, layer: Control) -> void:
+func _walk(person: HallPerson, target: Vector2, target_scale: float, layer: Control) -> void:
 	if person.get_parent() != _front:
 		person.reparent(_front)
 	if _via_board.has(person.person_id):
 		# By way of the quest board: there first, then on to where they go.
 		_via_board.erase(person.person_id)
-		var first := person.walk_to(BOARD_SPOT * S, Person.FAR)
+		var first := person.walk_to(BOARD_SPOT * S, HallPerson.FAR)
 		first.tween_callback(func() -> void:
 			if is_instance_valid(person) and person.is_inside_tree():
 				_walk(person, target, target_scale, layer))
@@ -731,7 +731,7 @@ func _walk(person: Person, target: Vector2, target_scale: float, layer: Control)
 
 
 ## Puts someone who has arrived in the layer they belong to.
-func _settle(person: Person, layer: Control) -> void:
+func _settle(person: HallPerson, layer: Control) -> void:
 	if not is_instance_valid(person) or person.is_queued_for_deletion():
 		return
 	if person.get_parent() != layer:
@@ -749,7 +749,7 @@ func _sort_back() -> void:
 		_back.move_child(people[i], i)
 
 
-func _send_out(person: Person) -> void:
+func _send_out(person: HallPerson) -> void:
 	# Free the name straight away, so someone new can take it.
 	person.name = "Leaving_%s_%d" % [person.person_id, person.get_instance_id()]
 	person.disabled = true
@@ -763,23 +763,23 @@ func _send_out(person: Person) -> void:
 			# Off to a room for the day: into the hallway, and gone.
 			_to_room.erase(person.person_id)
 			if not skip_moves:
-				person.walk_to(HALLWAY_SPOT, Person.NEAR).tween_callback(func() -> void: person.fade_out())
+				person.walk_to(HALLWAY_SPOT, HallPerson.NEAR).tween_callback(func() -> void: person.fade_out())
 			else:
 				person.queue_free()
 			return
 		if not skip_moves:
 			# Into the hallway by the counter's end, and back out a moment later.
-			var there := person.walk_to(HALLWAY_SPOT, Person.NEAR)
+			var there := person.walk_to(HALLWAY_SPOT, HallPerson.NEAR)
 			there.tween_property(person, "modulate:a", 0.0, 0.2)
 			there.tween_interval(HALLWAY_SECONDS)
 			there.tween_property(person, "modulate:a", 1.0, 0.2)
 			there.tween_callback(func() -> void:
 				(func() -> void:
 					if is_instance_valid(person):
-						person.walk_to(DOOR * S, Person.FAR).tween_callback(func() -> void: person.fade_out())
+						person.walk_to(DOOR * S, HallPerson.FAR).tween_callback(func() -> void: person.fade_out())
 				).call_deferred())
 			return
-	var walk := person.walk_to(DOOR * S, Person.FAR)
+	var walk := person.walk_to(DOOR * S, HallPerson.FAR)
 	walk.tween_callback(func() -> void: person.fade_out())
 
 
@@ -791,13 +791,13 @@ func _send_out(person: Person) -> void:
 ## words go up a row where they would cover each other.
 func show_words() -> void:
 	UiKit.clear(_words)
-	var standing: Array[Person] = []
+	var standing: Array[HallPerson] = []
 	for group: Dictionary in [_people, _clients, _applicants, _traders]:
-		for person: Person in group.values():
+		for person: HallPerson in group.values():
 			if is_instance_valid(person) and not person.is_walking() and not person.counter_word.is_empty() \
-					and is_equal_approx(person.goal_scale, Person.NEAR):
+					and is_equal_approx(person.goal_scale, HallPerson.NEAR):
 				standing.append(person)
-	standing.sort_custom(func(a: Person, b: Person) -> bool: return a.goal.x < b.goal.x)
+	standing.sort_custom(func(a: HallPerson, b: HallPerson) -> bool: return a.goal.x < b.goal.x)
 	var placed: Array[Rect2] = []
 	for i: int in range(standing.size()):
 		var person := standing[i]
@@ -826,7 +826,7 @@ func show_words() -> void:
 		lines.add_child(word)
 		_words.add_child(slip)
 		var slip_size := slip.get_combined_minimum_size()
-		var head_top := person.goal.y - Figures.HEIGHT * Person.NEAR
+		var head_top := person.goal.y - Figures.HEIGHT * HallPerson.NEAR
 		var x := clampf(person.goal.x - slip_size.x / 2.0, 4.0, size.x - slip_size.x - 4.0)
 		# The lowest row over their head where the slip covers no other.
 		var rect := Rect2(roundf(x), roundf(head_top - slip_size.y + 6.0), slip_size.x, slip_size.y)
@@ -977,7 +977,7 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_ov
 			_clients.erase(id)
 	for id: String in here:
 		var client: Dictionary = here[id]
-		var person: Person = _clients.get(id)
+		var person: HallPerson = _clients.get(id)
 		var arriving := person == null
 		if arriving:
 			person = _make_client(id)
@@ -987,12 +987,12 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_ov
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
-			person.place_at(target, Person.NEAR)
+			person.place_at(target, HallPerson.NEAR)
 			_front.add_child(person)
 		elif arriving:
-			_walk_in(person, target, Person.NEAR, _front)
+			_walk_in(person, target, HallPerson.NEAR, _front)
 		else:
-			_go_to(person, person.person_id, target, Person.NEAR, _front)
+			_go_to(person, person.person_id, target, HallPerson.NEAR, _front)
 
 
 ## Each applicant waiting to sign up stands at the counter in the kit of the
@@ -1007,10 +1007,10 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 			_applicants.erase(id)
 	for id: String in here:
 		var applicant: Dictionary = here[id]
-		var person: Person = _applicants.get(id)
+		var person: HallPerson = _applicants.get(id)
 		var arriving := person == null
 		if arriving:
-			person = Person.new()
+			person = HallPerson.new()
 			person.name = "Applicant_%s" % id
 			person.setup(applicant_key(id), str(applicant["looks_like"]), Figures.look_for(id), short_name(str(applicant["name"])))
 			person.pressed.connect(func() -> void: _clicked("applicant", id, person))
@@ -1024,12 +1024,12 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
-			person.place_at(target, Person.NEAR)
+			person.place_at(target, HallPerson.NEAR)
 			_front.add_child(person)
 		elif arriving:
-			_walk_in(person, target, Person.NEAR, _front)
+			_walk_in(person, target, HallPerson.NEAR, _front)
 		else:
-			_go_to(person, person.person_id, target, Person.NEAR, _front)
+			_go_to(person, person.person_id, target, HallPerson.NEAR, _front)
 
 
 ## Each visiting tradesperson stands at the counter as one of the townsfolk
@@ -1044,10 +1044,10 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 			_traders.erase(id)
 	for id: String in here:
 		var trader: Dictionary = here[id]
-		var person: Person = _traders.get(id)
+		var person: HallPerson = _traders.get(id)
 		var arriving := person == null
 		if arriving:
-			person = Person.new()
+			person = HallPerson.new()
 			person.name = "Trader_%s" % id
 			person.setup(trader_key(id), Figures.townsfolk_for(id), Figures.look_for(id), "")
 			person.show_tag = false
@@ -1060,12 +1060,12 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)
 		if arriving and first:
-			person.place_at(target, Person.NEAR)
+			person.place_at(target, HallPerson.NEAR)
 			_front.add_child(person)
 		elif arriving:
-			_walk_in(person, target, Person.NEAR, _front)
+			_walk_in(person, target, HallPerson.NEAR, _front)
 		else:
-			_go_to(person, person.person_id, target, Person.NEAR, _front)
+			_go_to(person, person.person_id, target, HallPerson.NEAR, _front)
 
 
 ## The figure of an applicant waiting at the counter, or null.
@@ -1073,8 +1073,8 @@ func applicant_for(adventurer_id: String) -> Control:
 	return _applicants.get(adventurer_id)
 
 
-func _make_client(quest_id: String) -> Person:
-	var person := Person.new()
+func _make_client(quest_id: String) -> HallPerson:
+	var person := HallPerson.new()
 	person.name = "Client_%s" % quest_id
 	person.setup(client_key(quest_id), Figures.townsfolk_for(quest_id), Figures.look_for(quest_id), "")
 	person.show_tag = false

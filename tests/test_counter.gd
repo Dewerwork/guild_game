@@ -8,7 +8,7 @@ extends GutTest
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
 const DeskPaper := preload("res://ui/desk/desk_paper.gd")
 
@@ -43,11 +43,11 @@ func _key(keycode: Key) -> InputEventKey:
 
 func test_talk_walks_them_to_the_counter_and_back() -> void:
 	_quiet(false)
-	var hal := main.hall.person_for("a1") as Person
+	var hal := main.hall.person_for("a1") as HallPerson
 	var seat := hal.goal
 	main._on_talk("a1")
 	assert_eq(hal.goal, Vector2(HallScene.TALK_X, HallScene.COUNTER_FEET_Y * HallScene.S), "he walks to the talking spot")
-	assert_eq(hal.goal_scale, Person.NEAR, "up close")
+	assert_eq(hal.goal_scale, HallPerson.NEAR, "up close")
 	assert_true(hal.is_walking())
 	assert_true(main.bubbles.shown().is_empty(), "his first words wait until he is there")
 	assert_true(main.notepad.is_open(), "but the notepad is ready at once")
@@ -62,7 +62,7 @@ func test_talk_walks_them_to_the_counter_and_back() -> void:
 func test_with_moves_skipped_they_are_there_at_once() -> void:
 	_quiet()
 	main._on_talk("a1")
-	var hal := main.hall.person_for("a1") as Person
+	var hal := main.hall.person_for("a1") as HallPerson
 	assert_false(hal.is_walking(), "a step, not a walk")
 	assert_eq(hal.goal.x, HallScene.TALK_X)
 	assert_eq(main.bubbles.texts().back(), main.notepad.conversation.line_texts().back(), "his greeting is in a bubble")
@@ -71,7 +71,7 @@ func test_with_moves_skipped_they_are_there_at_once() -> void:
 func test_bubbles_sit_beside_the_speaker_inside_the_picture() -> void:
 	_quiet()
 	main._on_talk("a1")
-	var hal := main.hall.person_for("a1") as Person
+	var hal := main.hall.person_for("a1") as HallPerson
 	var bubble := main.bubbles.shown().back() as Control
 	var picture := Rect2(16, 16, 1280 - 32, 720 - 32)
 	assert_true(picture.encloses(bubble.get_global_rect()), "inside the picture: %s" % bubble.get_global_rect())
@@ -125,8 +125,8 @@ func test_talking_to_someone_else_puts_the_first_aside() -> void:
 	main._on_talk("a1")
 	main._on_talk("a2")
 	assert_eq(main.counter()["id"], "a2")
-	assert_eq((main.hall.person_for("a1") as Person).goal_scale, Person.FAR, "Hal goes back")
-	assert_eq((main.hall.person_for("a2") as Person).goal.x, HallScene.TALK_X, "Wenna steps up")
+	assert_eq((main.hall.person_for("a1") as HallPerson).goal_scale, HallPerson.FAR, "Hal goes back")
+	assert_eq((main.hall.person_for("a2") as HallPerson).goal.x, HallScene.TALK_X, "Wenna steps up")
 
 
 func test_esc_at_the_counter_says_goodbye() -> void:
@@ -226,7 +226,7 @@ func test_a_client_steps_up_with_the_form_on_the_desk_and_steps_back_on_step_awa
 	main.skip_moves = true
 	var quest_id := str(main.sim.view()["desk"][0]["id"])
 	main._on_see_client(quest_id)
-	var client := main.hall.client_for(quest_id) as Person
+	var client := main.hall.client_for(quest_id) as HallPerson
 	assert_eq(client.goal.x, HallScene.TALK_X, "the client stands at the talking spot")
 	assert_true(main.interview_dialog.visible, "the posting form lies on the desk")
 	assert_gte(main.interview_dialog.panel.get_global_rect().position.y, HallScene.HEIGHT, "below the hall")

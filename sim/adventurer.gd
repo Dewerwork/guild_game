@@ -1,5 +1,5 @@
 class_name Adventurer
-extends RefCounted
+extends Person
 ## One adventurer: on the guild's roster, or still applying at the desk.
 ##
 ## Two sets of facts live here. The truth, which the player never sees
@@ -20,16 +20,12 @@ enum Place { IN_TOWN, AWAY, WAITING_DEBRIEF, APPLYING, LEFT }
 
 const CONDITION_NAMES: Array[String] = ["Healthy", "Hurt", "Badly hurt"]
 
-var id: String = ""
-var name: String = ""
 ## The class on file. For an applicant, the class they say they are until signed.
 var adventurer_class: String = ""
 ## The class they say they are.
 var class_claimed: String = ""
 ## The class that truly suits them. Hidden.
 var class_best: String = ""
-var people: String = ""
-var age: int = 0
 var true_rank: int = 0
 var claimed_rank: int = 0
 ## The rank the clerk put on file: the claim for the starting roster, the
@@ -171,18 +167,9 @@ var map_drilled_day: int = 0
 var font_found: Dictionary = {}
 
 # --- Hidden: spirits and money ----------------------------------------------------
-## 0 to 100. Loyalty to the guild: whether they stay with it. What the
-## guild does to them moves it.
-var loyalty: int = 50
-## 0 to 100. How they feel today. Each morning it drifts back toward where it
-## settles: morale_base, moved by their memories (Memory.resting_point).
-var morale: int = 50
+## Where morale settles: each morning it drifts back toward this, moved by
+## their memories (Memory.resting_point).
 var morale_base: int = 50
-## 0 to 100. Their bond with the clerk, apart from loyalty to the guild.
-## Trust: whether they believe the clerk. What the clerk chose or said moves it.
-var trust: int = 50
-## Liking: how much they like the clerk as a person.
-var liking: int = 50
 ## Copper earned from completed quests, all told.
 var earned: int = 0
 ## Their own copper: what they pay for themselves with. Hidden.
@@ -253,8 +240,6 @@ var voice_overrides: Dictionary = {}
 var kit: Array[Dictionary] = []
 
 # --- Their story ------------------------------------------------------------------
-## Ids of the story beats that have happened to them.
-var fired_beats: Array[String] = []
 ## Flags their story has set, such as "solo_only".
 var story_flags: Array[String] = []
 ## Completed quests, all told.
@@ -642,8 +627,8 @@ func heal_one_day() -> Array[Dictionary]:
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"id": "now", "name": "content", "adventurer_class": "clerk", "class_claimed": "content", "class_best": "now",
-	"people": "content", "age": "content", "true_rank": "now", "claimed_rank": "content", "rank_on_file": "clerk",
+	"adventurer_class": "clerk", "class_claimed": "content", "class_best": "now",
+	"true_rank": "now", "claimed_rank": "content", "rank_on_file": "clerk",
 	"skills": "now", "greetings": "content", "goodbyes": "content", "facts": "content", "hints": "content",
 	"condition": "derived", "heal_days_left": "derived", "place": "now", "alive": "now", "on_roster": "now",
 	"certified_rank": "clerk", "first_certified_rank": "clerk", "certified_day": "clerk", "certified_by": "clerk",
@@ -656,8 +641,8 @@ const FIELD_KINDS := {
 	"bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk", "sat_with_day": "then",
 	"room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
-	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "loyalty": "now",
-	"morale": "now", "morale_base": "content", "trust": "now", "liking": "now", "earned": "derived", "coin": "now",
+	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", 
+	"morale_base": "content", "earned": "derived", "coin": "now",
 	"funds": "now", "dreads": "now", "seeks": "content", "avoids": "content", "masks_morale": "now",
 	"fired_once": "then", "sheet": "content", "memories": "then", "pending_memories": "temporary",
 	"holds_on": "content", "heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
@@ -665,7 +650,7 @@ const FIELD_KINDS := {
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
 	"growth_speed": "content", "attributes": "now", "temperament_overrides": "now", "extra_talents": "now",
-	"voice_overrides": "now", "kit": "now", "fired_beats": "then", "story_flags": "now", "completed_quests": "derived",
+	"voice_overrides": "now", "kit": "now", "story_flags": "now", "completed_quests": "derived",
 	"last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now", "left_reason": "then",
 	"grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now", "away_since": "then", "promises": "now",
 	"relations": "now", "liking_start": "then", "fund_override": "now", "sends_home_override": "now",
@@ -684,10 +669,7 @@ const MIXED := {
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
-	"name": SaveState.FROM_DATA,
 	"class_claimed": SaveState.FROM_DATA,
-	"people": SaveState.FROM_DATA,
-	"age": SaveState.FROM_DATA,
 	"claimed_rank": SaveState.FROM_DATA,
 	"greetings": SaveState.FROM_DATA,
 	"goodbyes": SaveState.FROM_DATA,

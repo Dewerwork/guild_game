@@ -18,7 +18,7 @@ extends "res://ui/views/view.gd"
 signal door_chosen(room: String)
 
 const HallwayArt := preload("res://ui/art/hallway_art.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
@@ -236,23 +236,23 @@ func walk_people(people: Array, room: String, back: bool = true) -> void:
 		HallwayArt.floor_y(z) - 4.0) * Pixel.SCALE
 	for k: int in range(people.size()):
 		var row: Dictionary = people[k]
-		var walker := Person.new()
+		var walker := HallPerson.new()
 		walker.name = "Walker_%s" % str(row["id"])
 		walker.setup(str(row["id"]), str(row["class"]), Figures.look_for(str(row["id"])), "")
 		walker.condition = str(row.get("condition", "Healthy"))
 		walker.show_tag = false
 		walker.disabled = true
 		walker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		walker.place_at(Vector2(560.0 + k * 50.0, 716.0), Person.NEAR)
+		walker.place_at(Vector2(560.0 + k * 50.0, 716.0), HallPerson.NEAR)
 		_walkers.add_child(walker)
-		var there := walker.walk_to(target, Person.NEAR / z, k * 0.25)
+		var there := walker.walk_to(target, HallPerson.NEAR / z, k * 0.25)
 		if back:
 			# Back out again once they are there, from the next frame, so the walk
 			# that got them there has finished.
 			there.tween_callback(func() -> void:
 				(func() -> void:
 					if is_instance_valid(walker):
-						walker.walk_to(Vector2(560.0 + k * 50.0, 716.0), Person.NEAR, 0.6).tween_callback(walker.queue_free)
+						walker.walk_to(Vector2(560.0 + k * 50.0, 716.0), HallPerson.NEAR, 0.6).tween_callback(walker.queue_free)
 				).call_deferred())
 		else:
 			there.tween_callback(walker.fade_out)

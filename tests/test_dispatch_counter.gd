@@ -12,7 +12,7 @@ const H := preload("res://tests/helpers.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const C := preload("res://tests/test_conditions.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
-const Person := preload("res://ui/hall_person.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 
 const REFUSALS := {"refusal.morale_at": 20, "refusal.dread_morale_at": 45, "refusal.rank_gap": 2, "refusal.brave_at": 50}
 
@@ -107,7 +107,7 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	_press("SendBack_a1", main.option_tags)
 	assert_eq(main.called_over(), ["a3"] as Array[String])
 	assert_null(_find("Row_a1", form), "the form follows the counter")
-	assert_eq(float(main.hall.person_for("a1").get("goal_scale")), Person.FAR, "a1 is back in the hall, at hall scale")
+	assert_eq(float(main.hall.person_for("a1").get("goal_scale")), HallPerson.FAR, "a1 is back in the hall, at hall scale")
 
 
 func test_the_counter_takes_a_party_at_most() -> void:
