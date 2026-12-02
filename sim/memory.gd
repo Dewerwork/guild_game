@@ -92,7 +92,7 @@ static func floor_for(person: Person, event: Dictionary, part: String, tuning: T
 		key = "friend_died"
 	elif type == "came_back" and part == "came_back":
 		key = "came_back"
-	elif type == "broke_up" and int(event["size"]) >= 4:
+	elif type == "broke_up" and part != EventLog.HEARD_PART and int(event["size"]) >= 4:
 		key = "broke_up"
 	elif type == "quest_returned" and part == "member" and (facts.get("first_for", []) as Array).has(person.id):
 		key = "first_completed_quest"

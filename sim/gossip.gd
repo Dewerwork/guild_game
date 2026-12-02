@@ -199,12 +199,22 @@ static func _close_to_home(sim: Simulation, teller: Adventurer, listener: Advent
 	for subject: String in subjects:
 		if subject == teller.id or subject == listener.id:
 			continue
-		if teller.relations.has(subject) and listener.relations.has(subject):
+		if _knows(sim, teller.id, subject) and _knows(sim, listener.id, subject):
 			return true
 		var pair := sim.relations.pair_of(listener.id, subject)
 		if CLOSE.has(str(pair.get("kind", "none"))) or not str(pair.get("romance", "")).is_empty():
 			return true
 	return false
+
+
+## Someone knows another when they have been on a job together or are
+## anything to each other. Everyone on the roster has feelings toward
+## everyone else, so that alone is not knowing them.
+static func _knows(sim: Simulation, id: String, other_id: String) -> bool:
+	if int(sim.quests_together.get(Chemistry.pair_key(id, other_id), 0)) > 0:
+		return true
+	var pair := sim.relations.pair_of(id, other_id)
+	return str(pair.get("kind", "none")) != "none" or not str(pair.get("romance", "")).is_empty()
 
 
 # --- How it changes in the telling ---------------------------------------------------

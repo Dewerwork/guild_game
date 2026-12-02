@@ -109,6 +109,20 @@ func test_knowing_of_a_loss_is_enough_to_need_comfort_and_it_pulls_on_morale() -
 	assert_lt(Memory.memory_pull(a3, sim.calendar.day, sim.tuning), before)
 
 
+## A friend's death heard of keeps the floor a friend's death has (brief 5.2),
+## so it is still told. A break-up is defining only for the two in it: news
+## of one, however bitter, fades like any other.
+func test_a_friends_death_heard_of_keeps_its_floor_and_a_break_up_heard_of_has_none() -> void:
+	var sim := _sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"),
+		H.adventurer("a3", "Rogue", "D", {"chemistry": {"a1": 8}}), H.adventurer("a4", "Monk", "D")])
+	var died := sim.events.find(sim._write_event("died", 5, {"a1": "died", "a2": "saw"}, {}, ["a2"], "q1"))
+	var grief := _told(sim, "a2", "a3", died)
+	assert_eq(int(grief["floor"]), mini(sim.tuning.get_int("memory.floor.friend_died"), int(grief["strength"])))
+	assert_gt(int(grief["floor"]), 0)
+	var broke := sim.events.find(sim._write_event("broke_up", 5, {"a1": "left_them", "a2": "was_left"}, {"was": "partners"}, [], "", false))
+	assert_eq(int(_told(sim, "a1", "a4", broke)["floor"]), 0)
+
+
 func test_a_quest_is_answered_only_from_having_been_on_it() -> void:
 	var sim := _sim()
 	var id := sim._write_event("quest_returned", 2, {"a1": "member", "clerk": "debriefed"},
@@ -198,6 +212,22 @@ func test_the_score_follows_bond_temper_juice_and_freshness() -> void:
 	assert_gt(Gossip.score_of(sim, a2, memory, hurt, 0.0, a3), Gossip.score_of(sim, a2, stale, hurt, 0.0, a3), "fresh news")
 	assert_eq(Gossip.score_of(sim, a2, memory, hurt, 100.0, sim.find_adventurer("a1")), 0,
 		"bad news is not said to the face of the one it is about")
+
+
+## Close to home is news of someone both have been on a job with or are
+## anything to, or of the listener's own friend: not of anyone on the roster.
+func test_news_is_close_to_home_only_of_someone_known() -> void:
+	var sim := _sim({"gossip.base_percent": 0, "gossip.score.cap": 100})
+	var hurt := _hurt(sim)
+	var a2 := sim.find_adventurer("a2")
+	var memory := _memory_of(a2, hurt)
+	var stranger := Gossip.score_of(sim, a2, memory, hurt, 0.0, sim.find_adventurer("a3"))
+	sim.quests_together[Chemistry.pair_key("a1", "a2")] = 1
+	sim.quests_together[Chemistry.pair_key("a1", "a3")] = 2
+	var both_know := Gossip.score_of(sim, a2, memory, hurt, 0.0, sim.find_adventurer("a3"))
+	assert_eq(both_know - stranger, sim.tuning.get_int("gossip.score.close_to_home"), "both have been out with a1")
+	sim.relations.pair_of("a1", "a4")["kind"] = "rivals"
+	assert_eq(Gossip.score_of(sim, a2, memory, hurt, 0.0, sim.find_adventurer("a4")), both_know, "a1 is a4's rival")
 
 
 func test_bad_news_may_be_said_to_a_friends_face() -> void:
