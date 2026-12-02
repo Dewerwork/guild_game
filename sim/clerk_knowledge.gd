@@ -23,6 +23,7 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
 	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
+	"memories_told": "clerk",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
@@ -110,6 +111,24 @@ func file_open_conditions(person: Person) -> void:
 	for cond: Dictionary in person.conditions:
 		if not bool(cond["hidden"]):
 			file_condition(cond)
+
+
+## The memories people have told the clerk of: person id -> {event id: true}.
+## Someone does not bring up again what they have already told.
+var memories_told: Dictionary = {}
+const _NONE := {}
+
+
+## The events this person has told the clerk their memory of: {event id:
+## true}. Read it; never change it.
+func told_by(person_id: String) -> Dictionary:
+	return memories_told.get(person_id, _NONE)
+
+
+func note_told(person_id: String, event_id: int) -> void:
+	if not memories_told.has(person_id):
+		memories_told[person_id] = {}
+	memories_told[person_id][event_id] = true
 
 
 func _add(entry: Dictionary) -> void:

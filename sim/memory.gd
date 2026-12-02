@@ -6,7 +6,9 @@ extends RefCounted
 ## A memory is a plain Dictionary kept on the Adventurer, never removed:
 ##   {"event": event id, "part": their part, "via": "lived" | "saw",
 ##    "learned": day, "valence": -100 to 100, "strength": 0 to 100,
-##    "floor": the least it fades to, "half_life": days, "told_clerk": bool}
+##    "floor": the least it fades to, "half_life": days}
+## Whether they have told the clerk of it is the clerk's knowledge
+## (ClerkKnowledge.told_by).
 ##
 ## How they feel about it comes from the event type's record (data/events/)
 ## and data/memory/appraisal.json, in this order:
@@ -127,7 +129,6 @@ static func form(person: Person, event: Dictionary, part: String, day: int, rule
 		"floor": mini(floor_for(person, event, part, tuning, closeness), int(felt["strength"])),
 		"half_life": half_life(int(event["size"]), float(felt["valence"]), person.holds_on, tuning,
 			int(felt["half_life_percent"])),
-		"told_clerk": false,
 	}
 	person.memories.append(memory)
 	return memory

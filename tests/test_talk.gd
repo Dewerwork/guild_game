@@ -240,7 +240,7 @@ func test_a_faded_memory_is_not_volunteered_but_is_answered() -> void:
 	for memory: Dictionary in a1.memories:
 		memory["floor"] = 0
 	H.end_days(sim, 12)
-	assert_true(HallTalk.opener_memory(a1, sim.calendar.day, sim.tuning).is_empty(), "nothing to raise")
+	assert_true(HallTalk.opener_memory(a1, sim.calendar.day, sim.tuning, sim.knowledge.told_by(a1.id)).is_empty(), "nothing to raise")
 	var view: Dictionary = sim.talk("a1")["conversation"]
 	assert_true(a1.greetings.has(str(view["transcript"][0]["text"])))
 	var answer := _last_text(sim.ask("adventurer:a1", "quest:q1", "warm")["conversation"])
@@ -288,7 +288,7 @@ func test_talking_is_replayed_exactly() -> void:
 
 func test_a_mood_aside_is_left_out_rather_than_repeated() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D", {"temperament": {"sociability": 100}})])
-	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, sim.tuning)
+	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, sim.tuning, "", 0, sim.knowledge)
 	sim.talk("a1")
 	var asides: Array[String] = []
 	for topic: String in ["keeping", "work", "yourself"]:

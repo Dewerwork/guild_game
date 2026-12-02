@@ -98,6 +98,11 @@ static func passed(margin: int) -> bool:
 	return margin >= 0
 
 
+## Whether an exam on file was passed, by its band: what the file can tell.
+static func passed_band(band_name: String) -> bool:
+	return band_name.ends_with("pass")
+
+
 ## Checks exams.json. Returns the problems found.
 static func validate(data: GameData) -> Array[String]:
 	var problems: Array[String] = []

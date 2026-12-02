@@ -1948,7 +1948,7 @@ func _build_view() -> Dictionary:
 		if adventurer.is_in_town():
 			var row := adventurer_view(adventurer, index)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
-			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
+			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning, knowledge.told_by(adventurer.id)).is_empty()
 			row["table"] = _table_of(adventurer.id)
 			row["room"] = room_of(adventurer)
 			hall.append(row)
@@ -2219,8 +2219,6 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	var exams: Array[Dictionary] = []
 	for exam: Dictionary in adventurer.exams:
 		var row := exam.duplicate()
-		# The band shows; the margin behind it does not.
-		row.erase("margin")
 		row["words"] = "Died" if bool(exam.get("died", false)) else _exam_words(exam)
 		exams.append(row)
 	out["exams"] = exams
@@ -2961,7 +2959,7 @@ func _memory_rows(adventurer: Adventurer) -> Array[Dictionary]:
 			"faded": Memory.is_faded(memory, calendar.day, tuning),
 			"floor": int(memory["floor"]),
 			"half_life": int(memory["half_life"]),
-			"told_clerk": bool(memory["told_clerk"]),
+			"told_clerk": knowledge.told_by(adventurer.id).has(int(memory["event"])),
 		})
 	return out
 
@@ -4408,7 +4406,7 @@ func _learn_from_lines(key: String, from_index: int) -> void:
 		knowledge.add_heard(calendar.day, speaker.id, key, i, str(line["text"]), refs)
 		for memory: Dictionary in speaker.memories:
 			if told.has(int(memory["event"])):
-				memory["told_clerk"] = true
+				knowledge.note_told(speaker.id, int(memory["event"]))
 
 
 ## The quests the clerk knows this person went on, most recent first: the
@@ -7541,7 +7539,7 @@ func _apply_run(run: TestRun) -> void:
 	for i: int in range(parts.size()):
 		_note_examined(_opponent_of(parts[i]), adventurer.id, "exam:%s" % letter)
 	_note_examined(run.proctor, adventurer.id, "exam:%s" % letter)
-	adventurer.exams.append({"run": run.id, "day": calendar.day, "rank": letter, "margin": margin, "band": band,
+	adventurer.exams.append({"run": run.id, "day": calendar.day, "rank": letter, "band": band,
 		"signed_by": _signer_name(run.signer), "reexam": reexam, "called": called, "died": died})
 	var people := {adventurer.id: "sat"}
 	if run.ordered_by == "clerk":
@@ -8136,11 +8134,11 @@ func _certified_in_field(party: Party, quest: Quest, outcome: Dictionary) -> voi
 				_tell(_staff(adventurer.certified_signer), "died_at_certified_rank")
 		if dead and not adventurer.exams.is_empty():
 			var last: Dictionary = adventurer.exams.back()
-			if not Exams.passed(int(last.get("margin", 0))):
+			if not Exams.passed_band(str(last.get("band", "pass"))):
 				_tell(_signed_by(str(last.get("signed_by", ""))), "died_after_failing_exam")
 		if dead and quest.player_rating > 0:
 			var letter := data.rank_letter(quest.player_rating)
-			if adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == letter and Exams.passed(int(exam.get("margin", -1)))):
+			if adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == letter and Exams.passed_band(str(exam.get("band", "fail")))):
 				_tell_all("died_on_work_at_passed_rank", {"rank": letter})
 		if not dead and outcome["result"] != "completed" and at_rank:
 			_tell(_staff(adventurer.certified_signer), "certified_failed_in_field")
@@ -8691,7 +8689,7 @@ func _apply_test(run: TestRun) -> void:
 		adventurer.readings.push_front({"attribute": run.attribute, "reading": str(result["reading"]),
 			"low_band": int(result["low_band"]), "high_band": int(result["high_band"]), "floor": bool(result["floor"]),
 			"day": calendar.day, "format": str(def["name"]), "proctor": signs, "reasons": (result["reasons"] as Array).duplicate(),
-			"rank_at": adventurer.true_rank, "run": run.id})
+			"run": run.id})
 	for target: Dictionary in result["found"]:
 		if bool(target["warn"]):
 			adventurer.warnings.append({"day": calendar.day, "run": run.id, "kind": str(target["find"]),
@@ -8956,7 +8954,6 @@ func _readings_view(adventurer: Adventurer) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for reading: Dictionary in adventurer.readings:
 		var row := reading.duplicate(true)
-		row.erase("rank_at")
 		row.erase("run")
 		# By what the file knows: an exam passed since the reading. Their true
 		# rank is not the screen's to tell.

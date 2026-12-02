@@ -62,7 +62,7 @@ func test_a_member_sent_out_hurt_adds_a_day_even_on_a_clean_success() -> void:
 	var sim := H.single_quest_sim(
 		{"distance_days": 1, "work_days": 1},
 		[H.adventurer("a1", "Cleric", "D")])
-	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, tuning)
+	sim.find_adventurer("a1").injure(Adventurer.Condition.HURT, tuning, "", 0, sim.knowledge)
 	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
 	var party := sim.find_party(party_id)
 	assert_eq(party.tier["id"], "clean_success")

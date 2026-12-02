@@ -781,11 +781,12 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 4. The step from version 1 drops four copies of history that
+  is at version 5. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
-  whether the clerk knew of it. `tests/fixtures/save_v1.save` to
-  `save_v3.save` are real saves from those versions that a test loads,
+  whether the clerk knew of it; the step from 4 moves the clerk's side out
+  of conditions and memories. `tests/fixtures/save_v1.save` to
+  `save_v4.save` are real saves from those versions that a test loads,
   brings up to date and plays on.
 
 An adventurer and a member of staff are both a `Person` (`sim/person.gd`),
@@ -1044,6 +1045,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
   clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
                    questions the rest of the game asks of it; nothing else reads its entries
+                   Also the clerk's file of conditions (which are on file, which it can
+                   name) and which memories the clerk has been told of
   debrief_talk.gd  A returning party's debrief: what they say, how they shade it, and their price
   bargain.gd       One haggle: cases, the bar's zones, strikes, temper, and the hidden limit
   trade_talk.gd    Talking terms with a tradesperson over a bill of sale

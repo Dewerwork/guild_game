@@ -176,7 +176,7 @@ func test_she_signs_them_fit_two_days_after_the_last_known_condition_heals() -> 
 
 func test_after_anything_badly_hurt_she_takes_three_days() -> void:
 	var sim := _sim([{}], {"injury.badly_hurt_heal_days": 2})
-	sim.find_adventurer("a1").injure(Adventurer.Condition.BADLY_HURT, sim.tuning)
+	sim.find_adventurer("a1").injure(Adventurer.Condition.BADLY_HURT, sim.tuning, "", 0, sim.knowledge)
 	sim.assess("a1")
 	var adventurer := sim.find_adventurer("a1")
 	assert_eq(sim.adventurer_view(adventurer)["clear_day"], sim.calendar.day + 2 + 3)

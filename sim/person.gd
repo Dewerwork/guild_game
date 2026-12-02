@@ -162,7 +162,6 @@ const PERSON_FIELD_KINDS := {
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
 const PERSON_MIXED := {
-	"memories": "what they remember, and whether they have told the clerk",
 	"relations": "how they feel now",
 }
 ## The variables here that a save leaves out, and why (SaveState).

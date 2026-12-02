@@ -139,8 +139,10 @@ static func _from_3(saved: Dictionary) -> Dictionary:
 
 ## Version 4 kept the clerk's side inside the truth: each condition said
 ## whether it was on the clerk's file (known) and whether the file could name
-## it (named). Both are the clerk's knowledge now, and each condition says
-## whose it is (holder).
+## it (named), and each memory whether the clerk had been told of it. All
+## three are the clerk's knowledge now, and each condition says whose it is
+## (holder). An exam on file no longer repeats its hidden margin, nor a
+## reading the true rank it was taken at; nothing read either.
 static func _from_4(saved: Dictionary) -> Dictionary:
 	var game: Dictionary = saved["game"]
 	var knowledge: Dictionary = game.get("knowledge", {})
@@ -156,6 +158,19 @@ static func _from_4(saved: Dictionary) -> Dictionary:
 						(pair[2] as Dictionary)[holder] = {}
 					(pair[2] as Dictionary)[holder][int(cond["uid"])] = true
 				cond.erase(pair[0])
+		var told := {}
+		for memory: Dictionary in adventurer.get("memories", []):
+			if bool(memory.get("told_clerk", false)):
+				told[int(memory["event"])] = true
+			memory.erase("told_clerk")
+		if not told.is_empty():
+			var all_told: Dictionary = knowledge.get("memories_told", {})
+			all_told[holder] = told
+			knowledge["memories_told"] = all_told
+		for exam: Dictionary in adventurer.get("exams", []):
+			exam.erase("margin")
+		for reading: Dictionary in adventurer.get("readings", []):
+			reading.erase("rank_at")
 	knowledge["conditions_on_file"] = on_file
 	knowledge["conditions_unnamed"] = unnamed
 	game["knowledge"] = knowledge

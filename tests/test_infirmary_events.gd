@@ -512,7 +512,7 @@ func test_someone_made_to_pay_for_a_bed_brings_it_up_the_next_day() -> void:
 	sim.treat("a1", int(ribs["uid"]), "care")
 	sim.end_day()
 	var treated := _of_type(sim, "treated")[0]
-	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning)
+	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning, sim.knowledge.told_by("a1"))
 	assert_eq(int(memory.get("event", 0)), int(treated["id"]), "the treatment is what is on their mind")
 	assert_lt(int(memory["valence"]), 0, "kept in a bed, and paying for it")
 	var opening := str(sim.talk("a1")["conversation"]["transcript"][0]["text"])
@@ -535,7 +535,7 @@ func test_someone_hurt_in_an_exam_brings_it_up_by_its_name() -> void:
 	var sim := _sim([{}], BADLY)
 	X.play_out(sim, int(sim.order_exam("a1", "E")["run"]["id"]))
 	var hurt := _of_type(sim, "hurt")[0]
-	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning)
+	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning, sim.knowledge.told_by("a1"))
 	assert_eq(int(memory.get("event", 0)), int(hurt["id"]))
 	var opening := str(sim.talk("a1")["conversation"]["transcript"][0]["text"])
 	assert_false(opening.contains("that job") or opening.contains("\""), opening)

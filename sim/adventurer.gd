@@ -64,7 +64,8 @@ var certified_day: int = 0
 var certified_by: String = ""
 ## Who signed it: "clerk", a staff id, or "" for the starting roster.
 var certified_signer: String = ""
-## Every exam they have sat: {"run", "day", "rank", "margin", "band", "signed_by", "reexam", "called"}.
+## Every exam they have sat: {"run", "day", "rank", "band", "signed_by", "reexam", "called"}.
+## The band is what the file shows; the margin behind it stays with the run.
 var exams: Array[Dictionary] = []
 ## Rank letter -> the first day they may sit that exam again.
 var exam_wait: Dictionary = {}
@@ -133,7 +134,7 @@ var sat_with_day: int = 0
 var room_today: String = ""
 ## Attribute tests (R4): the readings on file, newest first: {"attribute",
 ## "reading", "low_band", "high_band", "floor", "day", "format", "proctor",
-## "reasons", "rank_at", "run"}; warnings a report filed (RPT-7): {"day",
+## "reasons", "run"}; warnings a report filed (RPT-7): {"day",
 ## "run", "kind", "words", "tags"}, "*" in tags bearing on any quest; the
 ## days they were booked for a test; whether the file knows they cannot
 ## read; and the test whose report they have not been told, or 0.
@@ -577,8 +578,6 @@ const FIELD_KINDS := {
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
 const MIXED := {
-	"exams": "the file's record of each exam, and its hidden margin",
-	"readings": "the file's reading, and the true rank it was taken at",
 	"history": "what the Journal has of each quest, and what they admitted to at the debrief",
 	"promises": "what is owed now, and when and how it was promised",
 }

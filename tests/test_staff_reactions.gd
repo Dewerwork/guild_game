@@ -91,7 +91,7 @@ func test_a_death_after_failing_her_exam_moves_and_counts_on_her() -> void:
 	var sim := _content_sim()
 	var thava: Staff = sim.staff["thava_sorn"]
 	var before := _spirits(thava)
-	var pair := _died_on(sim, "C", [{"rank": "C", "margin": -2, "signed_by": sim._signer_name("thava_sorn")}], "", "")
+	var pair := _died_on(sim, "C", [{"rank": "C", "band": "clear_fail", "signed_by": sim._signer_name("thava_sorn")}], "", "")
 	sim._certified_in_field(pair[0], pair[1], {"result": "failed"})
 	assert_eq(_spirits(thava), _moved(thava, before, "failed_died_anyway"))
 	assert_eq(thava.count("names_added"), 1)
@@ -101,7 +101,7 @@ func test_a_death_on_d_work_after_passing_the_d_exam_moves_the_yard_master() -> 
 	var sim := _content_sim()
 	var jory: Staff = sim.staff["jory_brask"]
 	var before := _spirits(jory)
-	var pair := _died_on(sim, "D", [{"rank": "D", "margin": 1, "signed_by": "Someone"}], "", "")
+	var pair := _died_on(sim, "D", [{"rank": "D", "band": "pass", "signed_by": "Someone"}], "", "")
 	sim._certified_in_field(pair[0], pair[1], {"result": "failed"})
 	assert_eq(_spirits(jory), _moved(jory, before, "passed_died_on_d_work"))
 

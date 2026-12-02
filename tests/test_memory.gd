@@ -21,7 +21,7 @@ func _memory_of(adventurer: Adventurer, sim: Simulation, type: String) -> Dictio
 
 func _memory(valence: int, strength: int, learned: int, half_life: int, floor_value: int = 0) -> Dictionary:
 	return {"event": 1, "part": "member", "via": "lived", "learned": learned, "valence": valence,
-		"strength": strength, "floor": floor_value, "half_life": half_life, "told_clerk": false}
+		"strength": strength, "floor": floor_value, "half_life": half_life}
 
 
 func test_bram_and_hal_come_away_from_the_same_heavy_combat_quest_feeling_opposite_ways() -> void:
