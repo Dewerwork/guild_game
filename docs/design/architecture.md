@@ -61,7 +61,7 @@ It keeps what already works:
 **Four rules:**
 1. **One writer per table.** GDScript can't enforce this by itself, so all writes go through the owning area's functions. A debug test hashes every table before and after each clock step and fails if an area changed a table it doesn't own.
 2. **The past is the Journal.** Nothing else stores history, and a person's history is a look-up.
-3. **The screen sees knowledge and public fields only.** A *scramble test* randomises every hidden field and checks that no view changes. A second test checks that `ui/` calls only an allowed list of `Simulation` methods. Today `main.gd` reaches real `Adventurer` objects in five places.
+3. **The screen sees knowledge and public fields only.** A *scramble test* randomises every hidden field and checks that no view changes. A second test checks that `ui/` calls only an allowed list of `Simulation` methods. Both exist since phase 1, and `main.gd` no longer reaches real `Adventurer` objects.
 4. **No content id in code** (game-scope §5.2). A test enforces it.
 
 ### 2.2 People
@@ -70,7 +70,7 @@ There is one model for everyone (requirements PPL-1 and PPL-2). A `Person` base 
 
 This is cheaper and safer than splitting people into components. The change is mechanical, it leaves the golden master unchanged, and the ~345 typed `find_adventurer` callers keep working.
 
-**Staff are found by post** (`yard_master`, `infirmary_keeper`, `examiner`, and so on), never by id. That removes the 227 staff ids and names written into `sim/` and `ui/`, and a successor becomes a change to data.
+**Staff are found by post** (`yard_master`, `infirmary_keeper`, `examiner`, and so on), never by id. Phase 1 did this: no staff id or name is written in `sim/` or `ui/`, and a successor is a change to data.
 
 ### 2.3 The Journal and character histories
 
@@ -310,7 +310,7 @@ Each phase ships on its own and is guarded by the tests above.
 | 0 | **Measure and guard.** Done. A benchmark (`tools/bench.gd`) of each clock step, each action, `view()`, memory and save size, on today's game and on a synthetic world of 100 people over 12 months (`tools/scale_world.gd`). A **trace** in the golden master, which hashes each day's action results and its end-of-day view; unlike the snapshot digests, it survives storage changes. A slow full-year golden master at scale (`tests_slow/`). | Real numbers, and a guard that survives restructuring | Small |
 | 0.5 | **Speed fixes that leave the game unchanged.** Done (section 6.4). | A mean night at scale cut from 149 to 69 ms; the golden masters identical | Small |
 | 0.6 | **Next speed work.** Done (section 6.4): `view()` cached behind one revision counter and cheaper to rebuild, and the weekly drift skips pairs whose kind cannot have changed. | Week-end nights within budget at the 95th percentile; `view()` from 25.6 to 5.8 ms, just over its 5 ms budget | Small |
-| 1 | **Content groundwork** (game-scope §5.3): staff posts, the no-ids test, one file per quest, place and townsperson, and templates. Plus the **UI allowlist**, and **public and hidden tags with the scramble test**. | Content without code; leaks blocked | Medium |
+| 1 | **Content groundwork** (game-scope §5.3). Done: staff are found by post and react by their records (`sim/staff_posts.gd`, `sim/staff_reactions.gd`); one file per quest, place and townsperson; templates in `docs/content/`; and three guard tests: no content id in code, the **UI allowlist**, and the **scramble test** over the hidden truths of people, quests and parties (`sim/visibility.gd`). The scramble found four leaks, now fixed. Sorting the rest of the state into public and hidden is part of phase 3. | Content without code; leaks blocked | Medium |
 | 2 | **World container, generic serializer, load, save versioning and the round-trip test.** When the serializer changes, the old and new snapshots are recorded together in one commit. | Save/load, a version-1 item | Medium |
 | 3 | **Classify every field** as truth now, truth then, clerk record, from content, or temporary (extending `test_snapshot_complete.gd`'s tables). Then the Journal becomes the only history, event types move to data, and backstory becomes events. | One vocabulary; histories as look-ups | Medium to large |
 | 4 | **The `Person` base class.** `Adventurer` and `Staff` extend it, then `Townsperson` and `Client`. | One model for everyone | Medium |

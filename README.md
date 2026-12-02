@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1113 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1160 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -3192,6 +3192,15 @@ kind, topic, approach, condition or placeholder, conditions that contradict,
 italics, or a gap in the fallbacks: `generic.json` must have a line for every
 topic and valence band, and an opener for every event someone can remember.
 
+## Adding content
+
+`docs/content/` has a blank record and a field list for each kind of content
+(a quest, a place, a townsperson, an adventurer, a member of staff) and a
+short how-to. The rule throughout: code never names a person, a place or a
+quest. Anything one of them needs is a field, a flag or a reaction on a
+record, and `tests/test_no_content_ids.gd` keeps it so; the few conditions
+and the like that the rules rely on are listed in `sim/content_hooks.gd`.
+
 ## Writing a character sheet
 
 Each character who comes to the desk is one file in `data/cast/`, named by
@@ -3339,7 +3348,12 @@ ahead of rooms stage 7, without her bias rules.
 | `proctor_skills` | What they assess, treat or examine, rated 0 to 3: for the infirmary `fatigue`, `wounds`, `sickness`, `lasting`, `losses`, `magical`, `mind`, `care`, `surgery`, `talking`; for exams such as `exams_f_to_d`, `d_bout` or `exam_c`; for the Magic Room `font`, `circle`, `lantern`, `lantern_bargain_marks`, `appraisal`, `ward_upkeep`, `training_wizards` and `training_other_casters` |
 | `bias` | The bias rules that apply to them, such as `[{"rule": "low_spirits"}]`. Every rule is written in `sim/bias.gd`; their story can switch one off |
 | `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`, and any others their reports call on with `@key`, such as Thava's `pass` and `fail`. `{blanks}` such as `{full}` are filled in |
-| `moves` | Event -> `{"loyalty", "morale", "trust", "liking"}`: what moves them, such as `overrule_failed` |
+| `moves` | Move -> `{"loyalty", "morale", "trust", "liking"}`: how much something moves them, such as `overrule_failed` |
+| `posts` | The posts they hold (`sim/staff_posts.gd`): `infirmary_keeper`, `yard_master`, `d_bout_opponent`, `examiner`, `warden`, `visiting_examiner`. Code finds staff by post, never by id, so a new member of staff takes over by taking the posts. Each post has exactly one holder |
+| `called`, `figure` | Optional: the name used in passing ("Hester"), and how the screen draws them (`Wizard`, `Elder`, ...) |
+| `reactions` | What they react to, and how: `{"on": event, "when": {detail: value}, "move": a move, "count": a tally}`. The game tells staff what happened (the events are listed in `sim/staff_reactions.gd`); the record decides who minds. A rule about one adventurer is a reaction too: `{"on": "refiled", "when": {"who": "hal_dray", "class": "Fighter"}, "move": "hal_filed_fighter"}` |
+| `successors` | Optional: the kinds of successor they can take on from the retired, each with a `post`, `room`, `skills` and, to stand in for a post while a flag is set, `stands_in` |
+| `bout_weakness`, `returning_test` | Optional: an opponent who may falter after a round of a bout, with the two lines for it; and the test format someone returning to their paperwork sits |
 
 Report templates live in `data/reports/<kind>.json`, keyed by who writes them,
 with `{blanks}` such as `{condition}`, `{place}`, `{severity}` and `{note}`; an
