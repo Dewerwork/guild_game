@@ -185,7 +185,7 @@ func test_drills_can_hurt_but_never_kill() -> void:
 	var hurt := sim.find_adventurer("a1")
 	assert_eq(run.harm_uids.size(), 1, "the weakest takes it")
 	assert_true(hurt.alive)
-	assert_true(bool(hurt.find_condition(run.harm_uids[0])["known"]))
+	assert_true(sim.knowledge.knows_condition(hurt.find_condition(run.harm_uids[0])))
 	assert_true((run.report["lines"] as Array).any(func(line: String) -> bool: return line.contains("Sent to Sister Thole")))
 	assert_false(run.report["lines"].any(func(line: String) -> bool: return line.contains("died")))
 

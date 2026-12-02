@@ -12,7 +12,7 @@ func test_a_hurt_kept_quiet_stays_off_the_debrief_sheet() -> void:
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	assert_true(sim.debrief(party_id)["ok"])
 	var adventurer := sim.find_adventurer("a1")
-	assert_eq(adventurer.known_condition_name(), "Healthy", "back from a clean job, as far as the clerk knows")
+	assert_eq(adventurer.known_condition_name(sim.knowledge), "Healthy", "back from a clean job, as far as the clerk knows")
 	C.give(sim, "a1", "hurt", false)
 	assert_eq(adventurer.condition_name(), "Hurt", "the truth")
 	var sheet: Dictionary = sim.conversation_view(Simulation.debrief_key(party_id))["sheet"]

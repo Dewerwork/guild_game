@@ -99,7 +99,7 @@ func test_an_assessment_that_finds_a_hidden_condition_writes_it_once() -> void:
 	assert_lt(int(memory["valence"]), 0, "caught out")
 	sim.assess("a1")
 	assert_eq(_of_type(sim, "condition_found").size(), 1, "found once, not every time she looks (A8)")
-	assert_true(knees["known"])
+	assert_true(sim.knowledge.knows_condition(knees))
 
 
 func test_something_they_did_not_know_of_is_found_as_help() -> void:
@@ -142,7 +142,7 @@ func test_a_refusal_at_the_desk_makes_a_condition_known_and_writes_it() -> void:
 	var leg := C.give(sim, "a1", "broken_leg", false)
 	var refused := H.send(sim, "q1", ["a1"])
 	assert_false(refused["ok"], "the refusal is as before")
-	assert_true(leg["known"])
+	assert_true(sim.knowledge.knows_condition(leg))
 	var found := _of_type(sim, "condition_found")
 	assert_eq(found.size(), 1)
 	assert_eq_deep(found[0]["people"], {"a1": "found"})  # no clerk part
@@ -164,7 +164,7 @@ func test_a_hidden_condition_that_gets_too_bad_to_hide_is_found_in_town() -> voi
 	ribs["hidden"] = true
 	H.end_days(sim, 2)
 	assert_eq(ribs["id"], "punctured_lung")
-	assert_true(ribs["known"], "a punctured lung bars going out, so it cannot be hidden")
+	assert_true(sim.knowledge.knows_condition(ribs), "a punctured lung bars going out, so it cannot be hidden")
 	var worse := _of_type(sim, "condition_worsened")
 	var found := _of_type(sim, "condition_found")
 	assert_eq(worse.size(), 1)
@@ -212,7 +212,7 @@ func test_a_hidden_condition_getting_worse_stays_hidden_from_the_clerk_but_not_f
 	knee["hidden"] = true
 	H.end_days(sim, 2)
 	assert_eq(knee["id"], "stiff_knee")
-	assert_false(knee["known"], "a stiff knee can still be hidden")
+	assert_false(sim.knowledge.knows_condition(knee), "a stiff knee can still be hidden")
 	var worse := _of_type(sim, "condition_worsened")
 	assert_eq(worse.size(), 1)
 	assert_false(sim.knowledge.knows_event(int(worse[0]["id"])))
@@ -473,7 +473,7 @@ func test_the_same_actions_write_the_same_events() -> void:
 	var build := func() -> Simulation:
 		var made := _sim([{}, {}, {}], {"conditions.grave_untreated_death_percent": 100})
 		var ribs := I.from_quest(made, "a1", "cracked_ribs")
-		ribs["known"] = false
+		made.knowledge.unfile_condition(ribs)
 		ribs["hidden"] = true
 		C.give(made, "a2", "deep_cut")
 		C.give(made, "a3", "septic_wound")
@@ -512,7 +512,7 @@ func test_someone_made_to_pay_for_a_bed_brings_it_up_the_next_day() -> void:
 	sim.treat("a1", int(ribs["uid"]), "care")
 	sim.end_day()
 	var treated := _of_type(sim, "treated")[0]
-	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning)
+	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning, sim.knowledge.told_by("a1"))
 	assert_eq(int(memory.get("event", 0)), int(treated["id"]), "the treatment is what is on their mind")
 	assert_lt(int(memory["valence"]), 0, "kept in a bed, and paying for it")
 	var opening := str(sim.talk("a1")["conversation"]["transcript"][0]["text"])
@@ -535,7 +535,7 @@ func test_someone_hurt_in_an_exam_brings_it_up_by_its_name() -> void:
 	var sim := _sim([{}], BADLY)
 	X.play_out(sim, int(sim.order_exam("a1", "E")["run"]["id"]))
 	var hurt := _of_type(sim, "hurt")[0]
-	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning)
+	var memory: Dictionary = HallTalk.opener_memory(sim.find_adventurer("a1"), sim.calendar.day, sim.tuning, sim.knowledge.told_by("a1"))
 	assert_eq(int(memory.get("event", 0)), int(hurt["id"]))
 	var opening := str(sim.talk("a1")["conversation"]["transcript"][0]["text"])
 	assert_false(opening.contains("that job") or opening.contains("\""), opening)

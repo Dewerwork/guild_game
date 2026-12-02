@@ -3,7 +3,8 @@ extends GutTest
 ## replayed with every feature on and stopped at several days. At each stop,
 ## each field in Visibility.HIDDEN is changed to something else on everyone
 ## it belongs to, everything the screen can read is built again, and none of
-## it may differ. Then the field is put back. A difference names the field
+## it may differ. Then the field is put back. The same is done to the truth
+## of every condition that is not on the clerk's file. A difference names the field
 ## and where on the screen it showed.
 
 const Golden := preload("res://tools/golden.gd")
@@ -13,6 +14,9 @@ const STOPS: Array[int] = [6, 13, 20, 27, 41, 55]
 ## Leaks known and not yet fixed: "Class.field" -> why. The test fails on a
 ## leak not listed, and on a listed one that no longer leaks.
 const KNOWN_LEAKS := {}
+
+## How a leak of a condition the clerk does not know of is named.
+const UNKNOWN_CONDITION := "a condition the clerk does not know of"
 
 var _rng := RandomNumberGenerator.new()
 
@@ -130,6 +134,7 @@ func test_changing_any_hidden_truth_changes_nothing_on_the_screen() -> void:
 	var leaks := {}
 	var stops := 0
 	var changed := 0
+	var conditions_changed := 0
 	for action: Dictionary in actions:
 		sim.apply_action(action)
 		if str(action["action"]) != "end_day" or not STOPS.has(sim.calendar.day):
@@ -163,9 +168,35 @@ func test_changing_any_hidden_truth_changes_nothing_on_the_screen() -> void:
 						if not seen.has(place):
 							seen.append(place)
 					leaks[name] = seen
+		# The truth of every condition the clerk does not know of.
+		var unknown: Array = []
+		for adventurer: Adventurer in sim.adventurers:
+			for cond: Dictionary in adventurer.conditions:
+				if sim.knowledge.knows_condition(cond):
+					continue
+				unknown.append([cond, cond.duplicate(true)])
+				cond["name"] = "%s_x" % cond["name"]
+				cond["place"] = "%s_x" % cond["place"]
+				cond["severity"] = 1 + int(cond["severity"]) % 4
+				cond["pain"] = (int(cond["pain"]) + 1) % 3
+				cond["since_day"] = int(cond["since_day"]) - 1
+				cond["bars_dispatch"] = not bool(cond["bars_dispatch"])
+				cond["visible"] = not bool(cond["visible"])
+		conditions_changed += unknown.size()
+		var shows := _differences(before, _screen(sim))
+		for pair: Array in unknown:
+			(pair[0] as Dictionary).clear()
+			(pair[0] as Dictionary).merge(pair[1])
+		if not shows.is_empty():
+			var seen: Array = leaks.get(UNKNOWN_CONDITION, [])
+			for place: String in shows:
+				if not seen.has(place):
+					seen.append(place)
+			leaks[UNKNOWN_CONDITION] = seen
 		assert_eq(_differences(before, _screen(sim)), [] as Array[String], "everything was put back on day %d" % sim.calendar.day)
 	assert_eq(stops, STOPS.size(), "the campaign reached every stop")
 	assert_gt(changed, 1000, "hidden truths were changed")
+	assert_gt(conditions_changed, 0, "and conditions the clerk does not know of")
 	var found: Array[String] = []
 	for name: String in leaks:
 		if not KNOWN_LEAKS.has(name):

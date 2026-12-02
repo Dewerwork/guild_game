@@ -19,7 +19,7 @@ static func give(sim: Simulation, adventurer_id: String, cond_id: String, known:
 	var adventurer := sim.find_adventurer(adventurer_id)
 	var def := sim.data.condition_def(cond_id)
 	var cond := adventurer.add_condition(def, str((def["places"] as Array)[0]), sim.calendar.day, "own")
-	cond["known"] = known
+	sim.knowledge.set_condition_filed(cond, known)
 	cond["aware"] = true
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	return cond
@@ -112,10 +112,10 @@ func test_conditions_heal_in_town_and_lasting_harm_and_losses_never_do() -> void
 func test_the_old_calls_still_work() -> void:
 	var sim := _sim()
 	var adventurer := sim.find_adventurer("a1")
-	adventurer.injure(Adventurer.Condition.BADLY_HURT, sim.tuning)
+	adventurer.injure(Adventurer.Condition.BADLY_HURT, sim.tuning, "", 0, sim.knowledge)
 	assert_eq(adventurer.condition, Adventurer.Condition.BADLY_HURT)
 	assert_eq(adventurer.heal_days_left, 7)
-	assert_true(adventurer.conditions[0]["known"], "a general injury is known")
+	assert_true(sim.knowledge.knows_condition(adventurer.conditions[0]), "a general injury is known")
 	assert_true(adventurer.injure(Adventurer.Condition.HURT, sim.tuning).is_empty(), "lighter never replaces worse")
 	assert_eq(adventurer.conditions.size(), 1)
 
@@ -141,7 +141,7 @@ func test_a_badly_hurt_fate_can_cost_a_limb_and_undead_can_leave_grave_cold() ->
 		kinds.append(str(cond["kind"]))
 		if cond["id"] == "grave_cold":
 			assert_false(cond["aware"], "nobody feels grave-cold")
-			assert_false(cond["known"])
+			assert_false(sim.knowledge.knows_condition(cond))
 	assert_true(kinds.has("loss"))
 	assert_true(kinds.has("magical"))
 
@@ -155,7 +155,7 @@ func test_a_death_can_leave_the_survivors_with_a_hurt_of_the_mind_nobody_admits(
 	var survivor := sim.find_adventurer(party.survivor_ids()[0])
 	var minds := survivor.conditions.filter(func(cond: Dictionary) -> bool: return cond["kind"] == "mind")
 	assert_eq(minds.size(), 1)
-	assert_false(minds[0]["known"])
+	assert_false(sim.knowledge.knows_condition(minds[0]))
 
 
 func test_an_untreated_condition_gets_worse_on_its_own_generator() -> void:
@@ -165,7 +165,7 @@ func test_an_untreated_condition_gets_worse_on_its_own_generator() -> void:
 	assert_eq(cond["id"], "cracked_ribs")
 	sim.end_day()
 	assert_eq(cond["id"], "punctured_lung", "worse after four days untreated")
-	assert_true(sim.find_adventurer("a1").is_barred(true))
+	assert_true(sim.find_adventurer("a1").is_barred(sim.knowledge))
 	assert_true(sim.day_log.any(func(line: String) -> bool: return line.contains("has got worse")))
 	var quiet := _sim()
 	H.end_days(quiet, 4)

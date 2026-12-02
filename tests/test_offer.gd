@@ -166,7 +166,7 @@ func test_an_unknown_barring_condition_is_owned_up_to_once() -> void:
 	var leg := C.give(sim, "a1", "broken_leg", false)
 	var result := sim.offer("q1", ["a1"])
 	assert_eq(_answer(result, "a1")["reason"], "barred")
-	assert_true(leg["known"], "now the clerk knows")
+	assert_true(sim.knowledge.knows_condition(leg), "now the clerk knows")
 	var found := sim.events.events.filter(func(e: Dictionary) -> bool: return e["type"] == "condition_found")
 	assert_eq(found.size(), 1)
 	assert_eq(found[0]["facts"]["where"], "desk")

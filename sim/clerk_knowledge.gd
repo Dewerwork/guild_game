@@ -22,7 +22,8 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
-	"entries": "clerk", "_known_events": "derived",
+	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
+	"memories_told": "clerk",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
@@ -33,6 +34,101 @@ var entries: Array[Dictionary] = []
 ## Event id -> true for every event an entry points at. Kept up as entries
 ## are added and built again after a load.
 var _known_events: Dictionary = {}
+
+
+## The conditions on the clerk's file: holder id -> {condition uid: true}.
+## A condition is the truth; whether the clerk knows of it is kept here.
+var conditions_on_file: Dictionary = {}
+## Those the file cannot name, such as something the infirmary found and
+## could not put a name to: holder id -> {condition uid: true}.
+var conditions_unnamed: Dictionary = {}
+
+
+## Whether a condition is on the clerk's file. Something that is not one of
+## anyone's conditions, such as the cause given for a death, is not.
+func knows_condition(cond: Dictionary) -> bool:
+	return cond.has("uid") and (conditions_on_file.get(cond.get("holder", ""), {}) as Dictionary).has(int(cond["uid"]))
+
+
+## Whether the file can name it.
+func condition_named(cond: Dictionary) -> bool:
+	return not (cond.has("uid") and (conditions_unnamed.get(cond.get("holder", ""), {}) as Dictionary).has(int(cond["uid"])))
+
+
+## Puts a condition on the clerk's file.
+func file_condition(cond: Dictionary) -> void:
+	if not cond.has("uid"):
+		return
+	var holder := str(cond.get("holder", ""))
+	if not conditions_on_file.has(holder):
+		conditions_on_file[holder] = {}
+	conditions_on_file[holder][int(cond["uid"])] = true
+
+
+## Takes it off the file.
+func unfile_condition(cond: Dictionary) -> void:
+	if cond.has("uid"):
+		_drop(conditions_on_file, cond)
+
+
+## A condition is gone, healed or cured: nothing is kept of it.
+func forget_condition(cond: Dictionary) -> void:
+	if cond.has("uid"):
+		_drop(conditions_on_file, cond)
+		_drop(conditions_unnamed, cond)
+
+
+func _drop(from: Dictionary, cond: Dictionary) -> void:
+	var holder := str(cond.get("holder", ""))
+	if from.has(holder):
+		(from[holder] as Dictionary).erase(int(cond["uid"]))
+		if (from[holder] as Dictionary).is_empty():
+			from.erase(holder)
+
+
+func set_condition_filed(cond: Dictionary, on_file: bool) -> void:
+	if on_file:
+		file_condition(cond)
+	else:
+		unfile_condition(cond)
+
+
+## Says whether the file can name a condition.
+func name_condition(cond: Dictionary, named: bool) -> void:
+	if not cond.has("uid"):
+		return
+	var holder := str(cond.get("holder", ""))
+	if named:
+		_drop(conditions_unnamed, cond)
+	else:
+		if not conditions_unnamed.has(holder):
+			conditions_unnamed[holder] = {}
+		conditions_unnamed[holder][int(cond["uid"])] = true
+
+
+## Files what someone arrives with and does not hide.
+func file_open_conditions(person: Person) -> void:
+	for cond: Dictionary in person.conditions:
+		if not bool(cond["hidden"]):
+			file_condition(cond)
+
+
+## The memories people have told the clerk of: person id -> {event id: true}.
+## Someone does not bring up again what they have already told.
+var memories_told: Dictionary = {}
+const _NONE := {}
+
+
+## The events this person has told the clerk their memory of: {event id:
+## true}. Read it; never change it.
+func told_by(person_id: String) -> Dictionary:
+	return memories_told.get(person_id, _NONE)
+
+
+func note_told(person_id: String, event_id: int) -> void:
+	if not memories_told.has(person_id):
+		memories_told[person_id] = {}
+	memories_told[person_id][event_id] = true
 
 
 func _add(entry: Dictionary) -> void:

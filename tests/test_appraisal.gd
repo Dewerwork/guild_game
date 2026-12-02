@@ -67,7 +67,7 @@ func test_a_cursed_thing_lent_out_curses_its_carrier() -> void:
 	var carrier := sim.find_adventurer("a1")
 	var curses := carrier.conditions.filter(func(cond: Dictionary) -> bool: return cond["id"] == "curse")
 	assert_eq(curses.size(), 1)
-	assert_false(bool(curses[0]["known"]), "nobody knows")
+	assert_false(sim.knowledge.knows_condition(curses[0]), "nobody knows")
 	assert_false(bool(curses[0]["aware"]), "not even them")
 	assert_eq(int(sim.find_stored(uid)["lent"]), int(out["party_id"]), "lent, and it comes back")
 

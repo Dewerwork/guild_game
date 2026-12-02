@@ -94,7 +94,7 @@ func test_a_reading_is_sent_on_the_chit_and_played_in_the_magic_room() -> void:
 func test_a_refusal_comes_in_their_own_words() -> void:
 	var sim := _start()
 	var hidden := sim.find_adventurer("a2").add_condition(sim.data.condition_def("curse"), "body", 0, "own")
-	hidden["known"] = false
+	sim.knowledge.unfile_condition(hidden)
 	hidden["hidden"] = true
 	hidden["aware"] = true
 	sim.find_adventurer("a2").trust = 5

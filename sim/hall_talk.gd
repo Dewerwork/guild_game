@@ -163,7 +163,7 @@ func talked_out() -> bool:
 ## "not today" when they had none to begin with.
 func bank_line(kind: String) -> Dictionary:
 	if kind == "opening":
-		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning)
+		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
 		if not memory.is_empty():
 			var said := _memory_line("opener", "", "", memory)
 			if not said.is_empty():
@@ -175,12 +175,13 @@ func bank_line(kind: String) -> Dictionary:
 ## The memory they would open with: the strongest unfaded one, not yet told
 ## to the clerk, at or above memory.volunteer_at. Someone who hides low
 ## spirits never opens with a bad one. {} if none.
-static func opener_memory(who: Adventurer, day: int, tuning: Tuning) -> Dictionary:
+## told: the events they have already told the clerk of (ClerkKnowledge.told_by).
+static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	var at_least := tuning.get_float("memory.volunteer_at")
 	var best_strength := 0.0
 	for memory: Dictionary in who.memories:
-		if bool(memory["told_clerk"]) or (who.masks_morale and int(memory["valence"]) < 0):
+		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0):
 			continue
 		# Fading only lowers a memory, so it is never stronger than its floor
 		# or its strength when learned: one that could not win is passed by
@@ -197,7 +198,7 @@ static func opener_memory(who: Adventurer, day: int, tuning: Tuning) -> Dictiona
 
 func _keeping(approach: String) -> Array[Dictionary]:
 	var out := _one(_line("answer", "keeping", approach, _self_facts(), {}, {}))
-	var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning)
+	var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
 	if not memory.is_empty():
 		out.append(_memory_line("opener", "", approach, memory))
 	return out
@@ -357,7 +358,7 @@ func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
 	var out := _one(_line("answer", "quest", approach, info["facts"], info["values"], info["refs"]))
 	var strongest: Dictionary = {}
 	for memory: Dictionary in incidents:
-		if bool(memory["told_clerk"]) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
+		if sim.knowledge.told_by(adventurer.id).has(int(memory["event"])) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
 			continue
 		if strongest.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(strongest, sim.calendar.day):
 			strongest = memory
@@ -492,7 +493,7 @@ func _self_facts() -> Dictionary:
 	if adventurer.masks_morale and band == "low":
 		band = "high"
 	return {
-		"condition": adventurer.known_condition_name().to_lower().replace(" ", "_"),
+		"condition": adventurer.known_condition_name(sim.knowledge).to_lower().replace(" ", "_"),
 		"morale_band": band,
 		"trust": adventurer.trust,
 		"liking": adventurer.liking,

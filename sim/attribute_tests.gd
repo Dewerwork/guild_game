@@ -97,15 +97,16 @@ static func words(bands: Dictionary) -> String:
 
 
 ## Why a format does not suit someone, from what the file shows, or "".
-## reads_known_false: the file says they cannot read.
-static func unsuited_reason(adventurer: Adventurer, def: Dictionary, reads_known_false: bool) -> String:
+## reads_known_false: the file says they cannot read. file: the clerk's
+## knowledge, for the conditions on file.
+static func unsuited_reason(adventurer: Adventurer, def: Dictionary, reads_known_false: bool, file: ClerkKnowledge) -> String:
 	for need: Variant in def.get("needs", []):
 		match str(need):
 			"reads":
 				if reads_known_false:
 					return "%s cannot read." % adventurer.name
 			"legs", "hands":
-				for cond: Dictionary in adventurer.known_conditions():
+				for cond: Dictionary in adventurer.known_conditions(file):
 					if str(cond.get("kind", "")) == "loss" and (NEED_PLACES[str(need)] as Array).has(str(cond["place"])):
 						return "%s's %s rules out %s." % [adventurer.name, str(cond["name"]).to_lower(), def["name"]]
 	return ""

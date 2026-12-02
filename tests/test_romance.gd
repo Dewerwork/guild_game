@@ -175,7 +175,7 @@ func test_a_never_split_couple_go_together_or_not_at_all() -> void:
 	assert_eq(result["reason"], "never_split")
 	assert_eq(result["person"], "b")
 	assert_true(str(result["error"]).contains("Adventurer"), str(result["error"]))
-	sim.find_adventurer("b").injure(Adventurer.Condition.HURT, sim.tuning)
+	sim.find_adventurer("b").injure(Adventurer.Condition.HURT, sim.tuning, "", 0, sim.knowledge)
 	assert_false(H.send(sim, "q1", ["a"])["ok"], "an answer holds for the day (DSP-8)")
 	sim.end_day()
 	assert_true(H.send(sim, "q1", ["a"])["ok"], "unless the spouse is hurt")

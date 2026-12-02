@@ -123,7 +123,7 @@ func test_keep_together_minds_who_could_have_gone() -> void:
 	hurt.relations.pair_of("a", "b")["romance"] = "couple"
 	a = hurt.find_adventurer("a")
 	hurt.make_promise(a, "keep_together", "b")
-	hurt.find_adventurer("b").injure(Adventurer.Condition.HURT, hurt.tuning)
+	hurt.find_adventurer("b").injure(Adventurer.Condition.HURT, hurt.tuning, "", 0, hurt.knowledge)
 	assert_true(H.send(hurt, "q1", ["a"])["ok"])
 	assert_eq(_kinds(a), ["keep_together"], "the partner was hurt, so no promise broken")
 

@@ -62,6 +62,8 @@ var quests_together: Dictionary = {}
 var others: Array = []
 ## Seed for the haggle's bar.
 var bargain_seed: String = ""
+## The clerk's knowledge, for what is on file about the party.
+var file: ClerkKnowledge = null
 
 var _answerer: Adventurer = null
 var _subject: Adventurer = null
@@ -70,7 +72,8 @@ var _rumour: String = ""
 var _rumour_title: String = ""
 
 
-## setting may hold "budget", "quests_together", "others" and "bargain_seed".
+## setting may hold "budget", "quests_together", "others", "bargain_seed"
+## and "file", the clerk's knowledge.
 func _init(game_data: GameData, who: Party, job: Quest, everyone: Array, talk: Conversation,
 		setting: Dictionary = {}) -> void:
 	data = game_data
@@ -82,6 +85,7 @@ func _init(game_data: GameData, who: Party, job: Quest, everyone: Array, talk: C
 	quests_together = setting.get("quests_together", {})
 	others = setting.get("others", [])
 	bargain_seed = str(setting.get("bargain_seed", ""))
+	file = setting.get("file", ClerkKnowledge.new())
 
 
 func spec() -> Dictionary:
@@ -471,7 +475,7 @@ func eff_voices(_arg: Variant) -> void:
 func eff_spirits(_arg: Variant) -> void:
 	for member_id: String in party.survivor_ids():
 		var who := _member(member_id)
-		var pool := spirits_pool(who, data)
+		var pool := spirits_pool(who, data, file)
 		var text := "I'll live." if pool.is_empty() else str(pool[conversation.rng.randi_range(0, pool.size() - 1)])
 		_voice = who.name
 		conversation.say("voice", text, self)
@@ -481,8 +485,8 @@ func eff_spirits(_arg: Variant) -> void:
 ## What someone says when asked how they are holding up: a line about a wound
 ## if they carry one, else one that shows their spirits, unless they hide low
 ## spirits (then they sound well). Their sheet's own voice first.
-static func spirits_pool(who: Adventurer, game_data: GameData) -> Array:
-	match who.known_condition():
+static func spirits_pool(who: Adventurer, game_data: GameData, file: ClerkKnowledge) -> Array:
+	match who.known_condition(file):
 		Adventurer.Condition.BADLY_HURT:
 			return _own_or(who.voice_lines("badly_hurt"), game_data.injury_lines.get("badly_hurt", []))
 		Adventurer.Condition.HURT:

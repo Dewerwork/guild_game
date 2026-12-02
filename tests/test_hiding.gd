@@ -31,12 +31,12 @@ func test_the_bold_hide_a_wound_and_the_meek_own_up_to_it() -> void:
 	var hidden: Dictionary = bold.find_adventurer("a1").conditions[0]
 	assert_true(hidden["aware"], "they know")
 	assert_true(hidden["hidden"], "they keep it quiet")
-	assert_false(hidden["known"], "so the clerk does not know")
+	assert_false(bold.knowledge.knows_condition(hidden), "so the clerk does not know")
 	var meek := _sim({"visible_tags": ["heavy_combat"]}, {}, MEEK)
 	_hurt_and_home(meek)
 	var owned: Dictionary = meek.find_adventurer("a1").conditions[0]
 	assert_false(owned["hidden"])
-	assert_true(owned["known"])
+	assert_true(meek.knowledge.knows_condition(owned))
 
 
 func test_no_view_shows_a_hidden_condition() -> void:
@@ -97,7 +97,7 @@ func test_a_hidden_condition_that_worsens_past_hiding_becomes_known() -> void:
 	ribs["hidden"] = true
 	H.end_days(sim, 2)
 	assert_eq(ribs["id"], "punctured_lung")
-	assert_true(ribs["known"])
+	assert_true(sim.knowledge.knows_condition(ribs))
 	assert_true(sim.day_log.any(func(line: String) -> bool: return line.contains("can no longer hide it")))
 	assert_false(sim.adventurer_view(sim.find_adventurer("a1"))["available"])
 
@@ -112,5 +112,5 @@ func test_an_unknown_condition_that_bars_going_out_shows_as_a_refusal_at_the_des
 	assert_false(result["ok"])
 	assert_eq(result["refused_by"], "a1")
 	assert_eq(sim.calendar.slots_left, slots, "a refusal at the desk uses no slot")
-	assert_true(leg["known"], "and now the clerk knows")
+	assert_true(sim.knowledge.knows_condition(leg), "and now the clerk knows")
 	assert_false(sim.adventurer_view(sim.find_adventurer("a1"))["available"])

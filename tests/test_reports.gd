@@ -53,7 +53,7 @@ func test_rawness_much_growth_and_a_low_score() -> void:
 	assert_false(bool(slow.result["raw"]), "nor is little growth")
 	var hurt_sim := _sim({"attributes": {"strength": {"score": 14, "growth": 60}}})
 	var arm := hurt_sim.find_adventurer("a1").add_condition(hurt_sim.data.condition_def("dislocated_shoulder"), "arm", 1, "own")
-	arm["known"] = true
+	hurt_sim.knowledge.file_condition(arm)
 	var hurt := _played(hurt_sim, "yard", "lift")
 	assert_false(bool(hurt.result["raw"]), "a hurt is not rawness")
 
@@ -116,7 +116,7 @@ func test_a_found_condition_is_a_warning_and_ignoring_it_goes_on_the_inquiry_rec
 	var sim := _sim()
 	var knees := sim.data.condition_def("old_knees")
 	var cond := sim.find_adventurer("a1").add_condition(knees, "leg", 0, "own")
-	cond["known"] = false
+	sim.knowledge.unfile_condition(cond)
 	cond["hidden"] = true
 	cond["aware"] = true
 	H.post(sim, "q1", "D")
