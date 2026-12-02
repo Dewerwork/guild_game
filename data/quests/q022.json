@@ -1,0 +1,20 @@
+{
+  "id": "q022",
+  "title": "The Graves at Pellow",
+  "client": {"name": "Deacon Hollis", "about": "of the parish of Pellow"},
+  "client_text": "The new graves at Pellow keep being dug up from the inside. The sexton has quit. There have been lights in the old tithe barn too, but nobody has gone to look.",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "visible_tags": ["undead"],
+  "hidden_hazards": ["arcane"],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 2,
+  "reward": 220,
+  "deadline_days": 9,
+  "rumours": {"arcane": "The sexton says the soil up there is warm. Warm, in the middle of winter."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

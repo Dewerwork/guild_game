@@ -57,12 +57,12 @@ func test_the_unwilling_refuse_in_their_own_words_and_the_slot_is_spent() -> voi
 
 func test_regard_for_the_rooms_staff_counts() -> void:
 	var fond := _sim({"trust": 50, "temperament": {"discipline": 50}, "staff_regard": {"jory_brask": 100}})
-	assert_eq(int(Requests.follows(fond.find_adventurer("a1"), "yard", "day", 1, 1, fond.tuning)["chance"]), 100)
+	assert_eq(int(Requests.follows(fond.find_adventurer("a1"), "yard", "day", 1, 1, fond.tuning, fond._keeper_id("yard"))["chance"]), 100)
 	var wary := _sim({"trust": 50, "temperament": {"discipline": 50}, "staff_regard": {"jory_brask": 0}})
-	assert_eq(int(Requests.follows(wary.find_adventurer("a1"), "yard", "day", 1, 1, wary.tuning)["chance"]), 0)
+	assert_eq(int(Requests.follows(wary.find_adventurer("a1"), "yard", "day", 1, 1, wary.tuning, wary._keeper_id("yard"))["chance"]), 0)
 	assert_eq(wary.send_to_room("a1", "yard", "day", "")["reason"], "regard")
 	var quiet := _sim({"staff_regard": {"jory_brask": 0}}, {})
-	assert_eq(int(Requests.follows(quiet.find_adventurer("a1"), "yard", "day", 1, 1, quiet.tuning)["chance"]),
+	assert_eq(int(Requests.follows(quiet.find_adventurer("a1"), "yard", "day", 1, 1, quiet.tuning, quiet._keeper_id("yard"))["chance"]),
 		int(Requests.follows(_sim({}, {}).find_adventurer("a1"), "yard", "day", 1, 1, quiet.tuning)["chance"]),
 		"with the fixture's weight of 0, regard changes nothing")
 

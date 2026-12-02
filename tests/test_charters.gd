@@ -111,7 +111,10 @@ func test_no_cost_when_the_rest_are_hurt_or_dead() -> void:
 	var hob := sim.find_adventurer("hob_garrity")
 	edda.alive = false
 	hob.injure(Adventurer.Condition.HURT, sim.tuning, "test", sim.calendar.day)
-	assert_true(sim.charter_split_cost(["maren_voss", "tamsin_ferrow"]).is_empty(), "R6-1's exceptions")
+	assert_false(sim.charter_split_cost(["maren_voss", "tamsin_ferrow"]).is_empty(), "the form cannot know of a death nobody reported")
+	assert_true(sim.charter_split_cost(["maren_voss", "tamsin_ferrow"], true).is_empty(), "the rule itself goes by the truth")
+	edda.on_roster = false
+	assert_true(sim.charter_split_cost(["maren_voss", "tamsin_ferrow"]).is_empty(), "R6-1's exceptions, once the death is known")
 	hob.conditions.clear()
 	assert_false(sim.charter_split_cost(["maren_voss", "tamsin_ferrow"]).is_empty(), "a healthy one left out still counts")
 

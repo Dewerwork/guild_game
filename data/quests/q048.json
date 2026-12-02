@@ -1,0 +1,19 @@
+{
+  "id": "q048",
+  "title": "The Pale Mother's Choir",
+  "client": {"name": "Abbot Simeon", "about": "of the ruined abbey"},
+  "client_text": "A choir has started singing in the ruined abbey every night, and people walk out to listen and do not come home. The singers have no faces, they say. The abbot would like his abbey back.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["undead", "arcane", "negotiation"],
+  "hidden_hazards": [],
+  "party_size": 3,
+  "distance_days": 2,
+  "work_days": 3,
+  "reward": 820,
+  "deadline_days": 10,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

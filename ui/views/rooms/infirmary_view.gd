@@ -23,7 +23,6 @@ var _bed_count: int = -1
 func _init() -> void:
 	super("infirmary", RoomArt.infirmary(BED_RECTS.slice(0, 4), TABLE), "Infirmary")
 	sim_room = "infirmary"
-	fixture_spots = {"two_more_beds": Vector2(700, 300)}
 	_beds = Control.new()
 	_beds.name = "Beds"
 	_beds.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -98,7 +97,7 @@ func anchor_for(full_name: String) -> Vector2:
 ## "Sister Thole will sign them fit on day 9", or why she will not need to.
 static func clearance_text(adventurer: Dictionary) -> String:
 	if adventurer.get("signed_fit", false):
-		return "Signed fit over Sister Thole's advice"
+		return "Signed fit over %s's advice" % StaffNames.short("infirmary_keeper")
 	if adventurer.get("held", false):
-		return "Sister Thole will sign them fit on day %d" % adventurer["clear_day"]
+		return "%s will sign them fit on day %d" % [StaffNames.short("infirmary_keeper"), adventurer["clear_day"]]
 	return "Fit for duty"

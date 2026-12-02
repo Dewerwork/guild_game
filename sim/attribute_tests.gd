@@ -175,8 +175,8 @@ static func validate(data: GameData) -> Array[String]:
 			problems.append("%s is in a room tests cannot use: %s." % [label, def.get("room", "")])
 		if not KINDS.has(str(def.get("kind", ""))):
 			problems.append("%s is neither a body nor a mind test." % label)
-		if data.staff_def(str(def.get("proctor", ""))).is_empty():
-			problems.append("%s names an unknown proctor: %s." % [label, def.get("proctor", "")])
+		if StaffPosts.holders_in(data, str(def.get("proctor", ""))).is_empty():
+			problems.append("%s's proctor, %s, is not a post anyone on the staff holds." % [label, def.get("proctor", "")])
 		if not TIMES.has(str(def.get("time", ""))):
 			problems.append("%s has an unknown time: %s." % [label, def.get("time", "")])
 		for need: Variant in def.get("needs", []):

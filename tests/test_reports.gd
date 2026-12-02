@@ -104,8 +104,11 @@ func test_the_readings_table_on_file_and_a_stale_reading() -> void:
 	assert_false(row.has("rank_at"), "the true rank does not reach the screen")
 	adventurer.true_rank += 1
 	row = sim.adventurer_view(adventurer)["readings"][0]
-	assert_true(bool(row["stale"]), "a rise in rank may have made it stale")
-	assert_string_contains(str(row["note"]), "risen a rank")
+	assert_false(bool(row["stale"]), "a rise nobody has certified does not show")
+	adventurer.certified_day = 2
+	row = sim.adventurer_view(adventurer)["readings"][0]
+	assert_true(bool(row["stale"]), "an exam passed since may have made it stale")
+	assert_string_contains(str(row["note"]), "certified since")
 	assert_eq(adventurer.reports[0]["kind"], "test", "the report is on file under Reports")
 
 

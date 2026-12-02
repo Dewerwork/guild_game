@@ -43,6 +43,17 @@ const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy",
 	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
 	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
+## What the screen may call besides the ACTIONS (tests/test_ui_allowlist.gd):
+## what it may read,
+const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
+	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
+	"take_notices", "recall"]
+## the keys it may build for a conversation,
+const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
+	"staff_key"]
+## and, for the F3 overlay only, the truth.
+const SCREEN_DEBUG: Array[String] = ["debug_view", "debug_fit_preview"]
+
 ## The actions apply_action() will replay.
 const ACTIONS: Array[String] = [
 	"see_client", "set_form", "post_quest", "reject_quest", "dispatch", "debrief",
@@ -593,7 +604,8 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	var quest: Quest = quests[quest_id]
 	for adventurer: Adventurer in members:
 		if adventurer.held and not adventurer.signed_fit:
-			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
+			return _refuse("%s has not cleared %s. Sign them fit over her advice first, or wait." % [_name("infirmary_keeper"),
+				adventurer.name])
 	if not _offer_covers(quest_id, ids, uids):
 		return _refuse(ASK_FIRST)
 	if not _stamp("dispatch"):
@@ -696,7 +708,8 @@ func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Diction
 	var quest: Quest = quests[quest_id]
 	for adventurer: Adventurer in members:
 		if adventurer.held and not adventurer.signed_fit:
-			return _refuse("Sister Thole has not cleared %s. Sign them fit over her advice first, or wait." % adventurer.name)
+			return _refuse("%s has not cleared %s. Sign them fit over her advice first, or wait." % [_name("infirmary_keeper"),
+				adventurer.name])
 	var answers: Array[Dictionary] = []
 	var all_agree := true
 	for adventurer: Adventurer in members:
@@ -842,8 +855,8 @@ func debrief(party_id: int) -> Dictionary:
 				adventurer.on_roster = false
 				week.deaths += 1
 				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
-			if party.cleared_ids.has(member_id) and _thole() != null:
-				_thole().move("cleared_died")
+			if party.cleared_ids.has(member_id):
+				_tell(_infirmary_keeper(), "cleared_then_died")
 			continue
 		survivors.append(adventurer)
 		adventurer.place = Adventurer.Place.IN_TOWN
@@ -1960,7 +1973,7 @@ func _open_run_views() -> Array[Dictionary]:
 func infirmary_view(index: Dictionary = {}) -> Dictionary:
 	if index.is_empty():
 		index = _hall_index()
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	var bed_rows: Array[Dictionary] = []
 	for adventurer_id: String in beds:
 		bed_rows.append(adventurer_view(find_adventurer(adventurer_id), index))
@@ -4621,6 +4634,7 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 ## hall. Runs before hall life, which seats only those in the hall.
 func _choose_rooms() -> void:
 	var daily := bool(tuning.value("rooms.daily_places"))
+	var keepers := {"yard": _keeper_id("yard"), "magic": _keeper_id("magic")}
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
 			adventurer.room_today = ""
@@ -4631,7 +4645,7 @@ func _choose_rooms() -> void:
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
 		elif daily:
-			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning)
+			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers)
 		else:
 			adventurer.room_today = "hall"
 
@@ -4672,9 +4686,9 @@ func _run_room(run: TestRun) -> String:
 ## Lune; Thava Sorn in the Testing Room during her visit; Hugh in the Cellar
 ## while an exam is held there. {} for nobody.
 func _keeper_of(room: String) -> Dictionary:
-	var keeper := str(Requests.KEEPERS.get(room, ""))
+	var keeper := _keeper_id(room)
 	if room == "testing" and _examiner_here():
-		keeper = "thava_sorn"
+		keeper = _post_id("visiting_examiner")
 	if room == "cellar" and _open_runs_in("cellar").is_empty():
 		keeper = ""
 	var member := _staff(keeper)
@@ -4817,7 +4831,7 @@ func look_in(room: String) -> Dictionary:
 			continue
 		var key := "%d|%s|%s" % [calendar.day, where, adventurer.id]
 		if not observations.has(key):
-			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning)
+			observations[key] = Rooms.observe(adventurer, where, rng_seed, calendar.day, tuning, _name("yard_master", "called"))
 			knowledge.add_watched(calendar.day, where, str(observations[key]), [adventurer.id])
 		seen.append({"id": adventurer.id, "name": adventurer.name, "doing": _doing(adventurer, where),
 			"words": str(observations[key])})
@@ -4869,7 +4883,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 		return _refuse("%s is there already." % adventurer.name)
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, where)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -4890,7 +4904,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 ## the room's staff.
 func _refusal_reason(adventurer: Adventurer, room: String) -> String:
 	var against := {"trust": adventurer.trust - 50, "discipline": adventurer.temperament("discipline", tuning) - 50,
-		"regard": adventurer.regard_for(str(Requests.KEEPERS.get(room, ""))) - 50}
+		"regard": adventurer.regard_for(_keeper_id(room)) - 50}
 	var worst := "trust"
 	for key: String in ["discipline", "regard"]:
 		if int(against[key]) < int(against[worst]):
@@ -4966,7 +4980,7 @@ func buy_fixture(fixture_id: String) -> Dictionary:
 	_log("Bought %s for %s, for %d copper." % [str(fixture["name"]).to_lower(), Rooms.NAMES.get(str(fixture["room"]), fixture["room"]), cost])
 	for member: Staff in staff.values():
 		if member.room == str(fixture["room"]) and not member.gone:
-			member.move("room_fitted")
+			_tell(member, "room_fitted")
 	return _done({"fixture": fixture_id})
 
 
@@ -6400,7 +6414,7 @@ func _worsen_one(adventurer: Adventurer) -> void:
 ## ending promises about them), and their friends take it hard.
 func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", others: Array[String] = [],
 		title: String = "") -> void:
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	var was_in_bed := adventurer.in_bed
 	adventurer.alive = false
 	_leave_bed(adventurer)
@@ -6415,8 +6429,8 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", 
 	_reveal(cause)
 	var words: Array = adventurer.sheet.get("last_words", [])
 	var last := str(words[0]) if not words.is_empty() else _voice_line(adventurer, "last_words")
-	if was_in_bed and nurse != null:
-		nurse.move("death_in_bed")
+	if was_in_bed:
+		_tell(nurse, "died_in_bed")
 	notices.append({
 		"type": "died_in_town",
 		"id": adventurer.id,
@@ -6470,8 +6484,8 @@ func _voice_line(adventurer: Adventurer, key: String) -> String:
 # --- The infirmary -------------------------------------------------------------
 
 
-func _thole() -> Staff:
-	return staff.get("margery_thole")
+func _infirmary_keeper() -> Staff:
+	return _post("infirmary_keeper", true)
 
 
 ## Sister Thole examines them. Stamped; the desk pays. look_for may name a
@@ -6485,23 +6499,23 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in town can be assessed.")
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	if nurse == null:
 		return _refuse("Nobody is running the infirmary.")
 	if not look_for.is_empty() and look_for != "mind" and data.condition_def(look_for).is_empty():
-		return _refuse("Sister Thole has never heard of %s." % look_for)
+		return _refuse("%s has never heard of %s." % [_name("infirmary_keeper"), look_for])
 	var cost := tuning.get_int("money.assess_cost")
 	if not money.can_afford(cost):
 		return _refuse("The desk budget cannot cover an assessment.")
 	if not _stamp("assess"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be assessed")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	money.spend(cost)
 	_current_week().spending += cost
 	var report := _assess(adventurer, nurse, look_for, true)
-	_log("Sister Thole assessed %s." % adventurer.name)
+	_log("%s assessed %s." % [_name("infirmary_keeper"), adventurer.name])
 	return _done({"report": report.duplicate(true), "adventurer": adventurer_view(adventurer)})
 
 
@@ -6541,7 +6555,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("treat"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be treated")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	if payer != "desk" and adventurer.coin < cost:
@@ -6559,12 +6573,10 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 	if bed_rule != "none" and not at_home and not adventurer.in_bed:
 		_admit(adventurer, payer)
 	adventurer.held = true
-	var nurse := _thole()
-	if treatment_id == "temple" and nurse != null:
-		nurse.move("temple_ordered")
-	if treatment_id == "wardwork" and str(cond["id"]) == "curse" and str(cond.get("found_where", "")) == "lantern" \
-			and _staff("hester_lune") != null:
-		_staff("hester_lune").move("curse_lifted_in_time")
+	# How the Infirmary's keeper and the Warden take the order (R8).
+	var ordered := {"treatment": treatment_id, "condition": str(cond["id"]), "found_where": str(cond.get("found_where", ""))}
+	_tell(_infirmary_keeper(), "treatment_ordered", ordered)
+	_tell(_post("warden"), "treatment_ordered", ordered)
 	if payer == "desk":
 		_react(adventurer, "cared_for")
 	_write_treated(adventurer, cond, treatment_id, payer, at_home)
@@ -6584,7 +6596,7 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in town can be signed fit.")
 	if not adventurer.held:
-		return _refuse("Sister Thole is not keeping %s back." % adventurer.name)
+		return _refuse("%s is not keeping %s back." % [_name("infirmary_keeper"), adventurer.name])
 	if adventurer.signed_fit:
 		return _refuse("You have already signed %s fit." % adventurer.name)
 	if adventurer.is_barred(true):
@@ -6593,7 +6605,7 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	adventurer.signed_fit = true
 	_leave_bed(adventurer)
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	var labels: Array[String] = []
 	for cond: Dictionary in adventurer.known_conditions():
 		labels.append(Conditions.label(cond).to_lower())
@@ -6602,12 +6614,12 @@ func sign_fit(adventurer_id: String) -> Dictionary:
 		"day": calendar.day,
 		"kind": "overrule",
 		"who": [adventurer.id],
-		"detail": "Signed fit over Sister Thole's advice, with %s." % with_words,
+		"detail": "Signed fit over %s's advice, with %s." % [_name("infirmary_keeper"), with_words],
 		"refs": {"clear_day": _clearance_estimate(adventurer)},
 	})
 	_write_event("overruled_infirmary", 2, {adventurer.id: "signed_fit", EventLog.CLERK: "signed_them_fit"},
 		{"words": with_words, "by": nurse.id if nurse != null else ""})
-	_log("You signed %s fit for duty over Sister Thole's advice." % adventurer.name)
+	_log("You signed %s fit for duty over %s's advice." % [adventurer.name, _name("infirmary_keeper")])
 	return _done({"line": nurse.line("overruled") if nurse != null else "", "adventurer": adventurer_view(adventurer)})
 
 
@@ -6643,8 +6655,8 @@ func fit_limb(adventurer_id: String, item_uid: int) -> Dictionary:
 		return _refuse("That is not something to fit.")
 	# It must lie on Sister Thole's table to be fitted (CAR-10, L6-3).
 	if str(entry.get("room", "")) != "infirmary":
-		return _refuse("The %s is %s. Carry it to Sister Thole's table in the Infirmary first." % [
-			str(item["name"]).to_lower(), _room_words(str(entry.get("room", "")))])
+		return _refuse("The %s is %s. Carry it to %s's table in the Infirmary first." % [
+			str(item["name"]).to_lower(), _room_words(str(entry.get("room", ""))), _name("infirmary_keeper")])
 	for cond: Dictionary in adventurer.conditions:
 		if not cond["known"] or not str(cond["fitted"]).is_empty():
 			continue
@@ -6685,10 +6697,7 @@ func sit_with(adventurer_id: String) -> Dictionary:
 	else:
 		Conditions.become(worst, data.condition_def(eases), calendar.day)
 		_log("You sat with %s a while. Less %s now; %s." % [adventurer.name, was, str(worst["name"]).to_lower()])
-	var nurse := _thole()
-	if adventurer.in_bed and nurse != null:
-		nurse.add_count("mind_eased_in_bed")
-		nurse.move("mind_eased")
+	_tell(_infirmary_keeper(), "mind_eased", {"in_bed": adventurer.in_bed})
 	return _done({"adventurer": adventurer_view(adventurer)})
 
 
@@ -6704,7 +6713,7 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 	var deception := FieldSkills.rating(adventurer, "deception")
 	var names_mind := look_for == "mind" or str(data.condition_def(look_for).get("kind", "")) == "mind"
 	if names_mind:
-		nurse.move("mind_named")
+		_tell(nurse, "mind_named")
 	for cond: Dictionary in adventurer.conditions:
 		var kind := str(cond["kind"])
 		var skill := nurse.skill(str(Conditions.SKILL_FOR_KIND[kind]))
@@ -6851,14 +6860,14 @@ func _clearance_estimate(adventurer: Adventurer) -> int:
 		if int(cond.get("cure_day", 0)) > 0:
 			days = int(cond["cure_day"]) - calendar.day
 		most = maxi(most, days)
-	return calendar.day + most + Bias.clearing_days(_thole(), adventurer.hold_bad, tuning)
+	return calendar.day + most + Bias.clearing_days(_infirmary_keeper(), adventurer.hold_bad, tuning)
 
 
 ## Each morning: Sister Thole signs fit anyone whose known conditions have
 ## all healed, her clearing days later. Unknown conditions never move the
 ## date (D27).
 func _update_holds() -> void:
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	for adventurer: Adventurer in adventurers:
 		if not adventurer.held or not adventurer.alive:
 			continue
@@ -6879,15 +6888,14 @@ func _update_holds() -> void:
 		if adventurer.signed_fit:
 			continue
 		adventurer.cleared_by_staff = true
-		if nurse != null:
-			nurse.move("let_date_stand")
-		_log("Sister Thole signed %s fit for duty." % adventurer.name)
+		_tell(nurse, "clearing_date_kept")
+		_log("%s signed %s fit for duty." % [_name("infirmary_keeper"), adventurer.name])
 
 
 ## The infirmary's morning round: beds paid for and freed, anyone who walks
 ## out, anyone who walks in, and visitors.
 func _run_infirmary() -> void:
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	if nurse == null:
 		return
 	_tend_beds()
@@ -6932,9 +6940,10 @@ func _walk_outs(nurse: Staff) -> void:
 			continue
 		_leave_bed(adventurer)
 		if Bias.has(nurse, "walkout_report"):
-			_log("Sister Thole reports that %s walked out of a bed this morning, against her advice." % adventurer.name)
+			_log("%s reports that %s walked out of a bed this morning, against her advice." % [_name("infirmary_keeper"),
+				adventurer.name])
 			adventurer.reports.push_front({"day": calendar.day, "kind": "walkout", "by": nurse.short_name,
-				"title": "Walked out", "lines": ["Walked out of my bed this morning. Against advice. Noted.", nurse.line("signature")]})
+				"title": "Walked out", "lines": [nurse.line("walkout"), nurse.line("signature")]})
 
 
 ## Anyone in town with something they know hurts may come in on their own:
@@ -6964,7 +6973,7 @@ func _walk_ins(nurse: Staff) -> void:
 		if picker.randi_range(1, 100) > chance:
 			continue
 		_assess(adventurer, nurse, "")
-		_log("%s came into the infirmary on their own, and Sister Thole had a look at them." % adventurer.name)
+		_log("%s came into the infirmary on their own, and %s had a look at them." % [adventurer.name, _name("infirmary_keeper")])
 		if beds.size() < _bed_count() and (data.condition_def(str(worst["id"])).get("treatments", {}) as Dictionary).has("rest"):
 			var rest: Dictionary = data.condition_def(str(worst["id"]))["treatments"]["rest"]
 			(worst["treated"] as Array).append("rest")
@@ -7045,10 +7054,9 @@ func _note_clearances(party: Party, members: Array[Adventurer]) -> void:
 func _settle_overrules(party: Party, outcome: Dictionary) -> void:
 	if party.overruled_ids.is_empty():
 		return
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	if outcome["result"] == "completed":
-		if nurse != null:
-			nurse.move("overrule_went_well")
+		_tell(nurse, "signed_fit_over_advice", {"went_well": true})
 		for member_id: String in party.overruled_ids:
 			var adventurer := find_adventurer(member_id)
 			if adventurer.alive and adventurer.temperament("ambition", tuning) >= 60:
@@ -7065,8 +7073,7 @@ func _settle_overrules(party: Party, outcome: Dictionary) -> void:
 			_worsen_one(adventurer)
 		elif costly:
 			_react(adventurer, "overrule_failed_party")
-	if nurse != null:
-		nurse.move("overrule_failed")
+	_tell(nurse, "signed_fit_over_advice", {"went_well": false})
 
 
 ## How far above each member's file the quest was rated (EXM-18). Sending
@@ -7103,6 +7110,88 @@ func _staff(staff_id: String) -> Staff:
 	return member if member != null and not member.gone else null
 
 
+## The member of staff holding a post (StaffPosts); include_gone keeps
+## someone who has left, as their record does.
+func _post(post: String, include_gone: bool = false) -> Staff:
+	return StaffPosts.holder(staff, post, include_gone)
+
+
+## The id of the record holding a post, whether or not they have left, or "".
+func _post_id(post: String) -> String:
+	return StaffPosts.id_of(staff, post)
+
+
+## A post holder's name, as text writes it: their short name by default
+## ("Sister Thole", "Hester Lune"), "name" for the full one ("Magister Hester
+## Lune"), or "called" for the one used in passing ("Hester"). Someone who
+## has left still has a name; a post nobody holds gives its title.
+func _name(post: String, form: String = "short_name") -> String:
+	var member := _post(post, true)
+	if member == null:
+		return str(StaffPosts.TITLES.get(post, "the staff"))
+	match form:
+		"name":
+			return member.name
+		"called":
+			return str(member.def.get("called", member.short_name))
+	return member.short_name
+
+
+## Someone's file by their id, for the screen: adventurer_view() of them, or
+## {} if there is nobody of that id.
+func file_view(adventurer_id: String) -> Dictionary:
+	var adventurer := find_adventurer(adventurer_id)
+	return adventurer_view(adventurer) if adventurer != null else {}
+
+
+## The staff for the screen (ui/staff_names.gd): everyone's names and the
+## figure they are drawn as, and who holds each post. Names and posts are
+## plain to anyone in the guild.
+func staff_view() -> Dictionary:
+	var members: Array[Dictionary] = []
+	for member: Staff in staff.values():
+		members.append({"id": member.id, "name": member.name, "short_name": member.short_name,
+			"called": str(member.def.get("called", member.short_name)), "signs_as": str(member.def.get("signs_as", member.name)),
+			"figure": str(member.def.get("figure", "")), "post": str(member.def.get("post", "")), "room": member.room,
+			"gone": member.gone})
+	var posts := {}
+	for post: String in StaffPosts.POSTS:
+		posts[post] = _post_id(post)
+	return {"members": members, "posts": posts}
+
+
+## The member of staff who signs their name this way (_signer_name), on the
+## staff today, or null: the clerk's own name, or anyone else, finds nobody.
+func _signed_by(signature: String) -> Staff:
+	for member: Staff in staff.values():
+		if not member.gone and _signer_name(member.id) == signature:
+			return member
+	return null
+
+
+## A member of staff's record by id, whether or not they have left, or {}.
+func _record_of(staff_id: String) -> Dictionary:
+	var member: Staff = staff.get(staff_id)
+	return member.def if member != null else {}
+
+
+## Tells a member of staff what happened, for their record's reactions to
+## take as it says (StaffReactions). Nobody, nothing.
+func _tell(member: Staff, event: String, details: Dictionary = {}) -> void:
+	StaffReactions.tell(member, event, details)
+
+
+## Tells everyone on the staff who has not left what happened.
+func _tell_all(event: String, details: Dictionary = {}) -> void:
+	StaffReactions.tell_all(staff, event, details)
+
+
+## The id of whoever keeps a room (Rooms.KEEPER_POSTS), whether or not they
+## have left, or "" for a room nobody keeps.
+func _keeper_id(room: String) -> String:
+	return _post_id(str(Rooms.KEEPER_POSTS.get(room, "")))
+
+
 ## Books an exam for someone today. Stamped; the desk pays (EXM-7). The clerk
 ## runs and signs it if their rank allows (EXM-15); otherwise Hugh Tallis runs
 ## and signs it (EXM-16). An applicant at the desk may sit The Mark, the F
@@ -7127,8 +7216,8 @@ func order_exam(adventurer_id: String, rank_letter: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	money.spend(cost)
 	_current_week().spending += cost
-	if not adventurer.is_examined() and _staff("hugh_tallis") != null and not applicants.has(adventurer_id):
-		_staff("hugh_tallis").move("exam_before_rating")
+	if not adventurer.is_examined() and not applicants.has(adventurer_id):
+		_tell(_post("examiner"), "exam_ordered_before_rating")
 	var run := _book_exam(adventurer, rank_letter, "clerk", "desk")
 	return _done({"run": run_view(run)})
 
@@ -7211,12 +7300,12 @@ func _book_exam(adventurer: Adventurer, rank_letter: String, ordered_by: String,
 	run.ordered_by = ordered_by
 	run.paid_by = paid_by
 	if run.venue == "away":
-		run.proctor = "thava_sorn"
+		run.proctor = _post_id("visiting_examiner")
 	elif run.rank <= data.rank_value(_clerk_authority()):
 		run.proctor = "clerk"
 		run.clerk_may_play = true
 	else:
-		run.proctor = "hugh_tallis"
+		run.proctor = _post_id("examiner")
 	run.signer = run.proctor
 	for i: int in range((def["parts"] as Array).size()):
 		run.set_won.append(0)
@@ -7264,12 +7353,11 @@ func _part_margin(run: TestRun, part_index: int) -> int:
 	return run.set_won[part_index] - Exams.needed(set_rounds) + run.extra_won[part_index]
 
 
-## Who decides for this part: its opponent if it has one (Jory in the bout),
+## Who decides for this part: its opponent if it has one (in the bout),
 ## else whoever runs the exam, or nobody when the clerk does.
 func _part_staff(run: TestRun, part_def: Dictionary) -> Staff:
-	var opponent := _opponent_of(part_def)
-	if not opponent.is_empty():
-		return _staff(opponent)
+	if not str(part_def.get("opponent", "")).is_empty():
+		return _staff(_opponent_of(part_def))
 	return _staff(run.proctor) if run.proctor != "clerk" else null
 
 
@@ -7324,16 +7412,19 @@ func _play_round(run: TestRun, extra: bool) -> void:
 		"won": false, "harm": "", "note": ""}
 	var won := false
 	var unpulled := false
-	# Jory cannot last past the fourth round: his shoulder may lock.
-	if _opponent_of(part_def) == "jory_brask" and round_no > 4:
-		var lock := tuning.get_int("exams.shoulder_lock_percent") + tuning.get_int("exams.shoulder_lock_rise") * (round_no - 5)
+	# An opponent whose record has a weakness may falter past a round (Jory's shoulder).
+	var weakness: Dictionary = _record_of(_opponent_of(part_def)).get("bout_weakness", {})
+	var after_round := int(weakness.get("after_round", 0))
+	if not weakness.is_empty() and round_no > after_round:
+		var lock := tuning.get_int("exams.shoulder_lock_percent") \
+			+ tuning.get_int("exams.shoulder_lock_rise") * (round_no - after_round - 1)
 		if run.rng.randi_range(1, 100) <= lock:
 			if run.rng.randi_range(1, 2) == 1:
 				won = true
-				entry["note"] = "The Yardmaster flags, favouring his right side, and gives up the round."
+				entry["note"] = str(weakness["gives_up"])
 			else:
 				unpulled = true
-				entry["note"] = "The Yardmaster's shoulder locks, and he cannot pull the blow."
+				entry["note"] = str(weakness["cannot_pull"])
 	var chance := Exams.round_chance(adventurer, run.rank, spec, data)
 	var roll := run.rng.randi_range(1, 100)
 	won = won or roll <= chance
@@ -7398,21 +7489,19 @@ func _call_run(run: TestRun, by: String) -> void:
 	if wanted_more:
 		run.log.append({"speaker": adventurer.name, "line": "I can finish this!"})
 		_react(adventurer, "exam_called_against_wish")
-	var jory := _staff("jory_brask")
-	if by == "clerk" and _opponent_of(part_def) == "jory_brask" and jory != null:
+	# The bout's opponent, if the clerk called it: whether they would have,
+	# and whether the clerk was proved right, losing or hurt already (R8).
+	var opponent := _staff(_opponent_of(part_def))
+	if by == "clerk" and opponent != null:
 		var lost_now := false
 		for i: int in range(run.log.size() - 1, -1, -1):
 			if run.log[i].has("won"):
 				lost_now = not bool(run.log[i]["won"])
 				break
-		if not Bias.calls(jory, adventurer, run.rank, run.worst_harm, lost_now, run.asked_to_stop, data):
-			jory.move("called_bout_he_would_not")
-			jory.add_count("bouts_called_by_clerk")
-			# Proved right: they were losing, or hurt already (R8).
-			if lost_now or run.worst_harm > 0:
-				jory.move("bout_called_right")
-				jory.add_count("bouts_called_right")
-			run.log.append({"speaker": jory.short_name, "line": jory.line("overruled")})
+		var would := Bias.calls(opponent, adventurer, run.rank, run.worst_harm, lost_now, run.asked_to_stop, data)
+		if StaffReactions.tell(opponent, "bout_called_by_clerk",
+				{"would_have_called": would, "proved_right": lost_now or run.worst_harm > 0}):
+			run.log.append({"speaker": opponent.short_name, "line": opponent.line("overruled")})
 	run.called_by = by
 	run.state = "called"
 	_finish_run(run)
@@ -7440,11 +7529,11 @@ func _score_run(run: TestRun) -> void:
 	var parts := _exam_parts(run)
 	var reasons: Array[String] = []
 	var part_margins: Array[int] = []
-	var jory := _staff("jory_brask")
 	for i: int in range(parts.size()):
 		var margin := _part_margin(run, i)
-		if _opponent_of(parts[i]) == "jory_brask" and margin == -1 \
-				and Bias.has(jory, "generous_bout") and Bias.is_brave_fighter(adventurer, jory, tuning) and run.state != "called":
+		var opponent := _staff(_opponent_of(parts[i]))
+		if margin == -1 and Bias.has(opponent, "generous_bout") and Bias.is_brave_fighter(adventurer, opponent, tuning) \
+				and run.state != "called":
 			margin = 0
 			reasons.append("The Yardmaster called a brave fighter's narrow fail in the bout a narrow pass.")
 		part_margins.append(margin)
@@ -7512,8 +7601,7 @@ func _apply_run(run: TestRun) -> void:
 			adventurer.rank_on_file = run.rank
 		_react(adventurer, "exam_passed")
 		_log("%s passed the %s exam." % [adventurer.name, letter])
-		if adventurer.id == "linna_kesh" and _staff("hester_lune") != null:
-			_staff("hester_lune").move("linna_passed_exam")
+		_tell_all("passed_exam", {"who": adventurer.id, "rank": letter})
 	for i: int in range(parts.size()):
 		_note_examined(_opponent_of(parts[i]), adventurer.id, "exam:%s" % letter)
 	_note_examined(run.proctor, adventurer.id, "exam:%s" % letter)
@@ -7529,7 +7617,7 @@ func _apply_run(run: TestRun) -> void:
 		_write_event("hurt", 3 if badly else 2, {adventurer.id: "hurt"}, {"where": "exam",
 			"condition": Adventurer.CONDITION_NAMES[Adventurer.Condition.BADLY_HURT if badly else Adventurer.Condition.HURT],
 			"title": str(def["name"])})
-	_jory_after(run, adventurer, parts, part_margins)
+	_after_bout(run, adventurer, parts, part_margins)
 	run.report = _exam_report(run, adventurer, def, wait_day)
 	if adventurer.alive:
 		adventurer.reports.push_front(run.report)
@@ -7541,31 +7629,26 @@ func _apply_run(run: TestRun) -> void:
 	StaffStory.check(self)
 
 
-## What the Yardmaster takes from a bout: a brave fighter let finish, or
-## someone who beat him.
-func _jory_after(run: TestRun, adventurer: Adventurer, parts: Array, part_margins: Array[int]) -> void:
-	var jory := _staff("jory_brask")
-	if jory == null:
-		return
+## What each bout's opponent takes from it: a death in the bout, a brave
+## fighter let finish (and whether they lost or were hurt), or being beaten.
+func _after_bout(run: TestRun, adventurer: Adventurer, parts: Array, part_margins: Array[int]) -> void:
 	for i: int in range(parts.size()):
-		if _opponent_of(parts[i]) != "jory_brask" or run.part < i:
+		var opponent := _staff(_opponent_of(parts[i]))
+		if opponent == null or run.part < i:
 			continue
 		if run.worst_harm >= 3:
-			jory.move("death_in_yard")
-		elif run.state != "called" and Bias.is_brave_fighter(adventurer, jory, tuning):
-			jory.move("let_brave_finish")
-			if part_margins[i] < 0 or run.worst_harm > 0:
-				jory.add_count("brave_let_run")
+			_tell(opponent, "died_in_bout")
+		elif run.state != "called" and Bias.is_brave_fighter(adventurer, opponent, tuning):
+			_tell(opponent, "brave_fighter_let_finish", {"lost_or_hurt": part_margins[i] < 0 or run.worst_harm > 0})
 		if part_margins[i] >= 2:
-			jory.move("beaten_in_bout")
-			jory.add_count("beaten")
+			_tell(opponent, "beaten_in_bout")
 
 
 ## A death in an exam (DNG-5): as any death in town. Two ranks or more above
 ## them, on an exam the clerk ordered or approved, goes in the inquiry record.
 func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
-	var examiner: Staff = staff.get("thava_sorn")
-	if examiner != null and (run.proctor == "thava_sorn" or run.signer == "thava_sorn"):
+	var examiner: Staff = _post("visiting_examiner", true)
+	if examiner != null and (run.proctor == _post_id("visiting_examiner") or run.signer == _post_id("visiting_examiner")):
 		examiner.notes["died_on_visit"] = visit_number()
 		examiner.notes["dead_name"] = adventurer.name
 	var cause := {"name": "Injuries in %s" % def["name"], "place": "body", "known": true, "hidden": false, "aware": true}
@@ -7590,7 +7673,7 @@ func _exam_death(run: TestRun, adventurer: Adventurer, def: Dictionary) -> void:
 ## (DNG-6). Every room's injuries get bed rest, and the bed is billed by the
 ## injury just taken, never by an older one.
 func _exam_to_infirmary(adventurer: Adventurer, injury: Dictionary) -> void:
-	var nurse := _thole()
+	var nurse := _infirmary_keeper()
 	if nurse == null:
 		return
 	_assess(adventurer, nurse, "")
@@ -7701,8 +7784,8 @@ func _play_out_runs() -> void:
 		if run.venue != "guild" or not run.is_open():
 			continue
 		if run.proctor == "clerk":
-			run.proctor = "hugh_tallis"
-			run.signer = "hugh_tallis"
+			run.proctor = _post_id("examiner")
+			run.signer = _post_id("examiner")
 			run.clerk_may_play = false
 		var guard := 0
 		while run.is_open() and guard < 40:
@@ -7829,7 +7912,7 @@ func _examiner_morning() -> void:
 			visits[int(due["start_day"])] = due
 			notices.append({"type": "examiner_visit", "month": month, "start_day": int(due["start_day"]),
 				"end_day": int(due["end_day"]), "close_day": int(due["close_day"]),
-				"name": _staff("thava_sorn").name if _staff("thava_sorn") != null else "The visiting examiner",
+				"name": _post("visiting_examiner").name if _post("visiting_examiner") != null else "The visiting examiner",
 				"days_in_month": calendar.days_in_month})
 			_log("The visiting examiner will come on day %d. Nominations close on day %d." % [due["start_day"], due["close_day"]])
 	var visit := _current_visit()
@@ -7838,9 +7921,7 @@ func _examiner_morning() -> void:
 	if not bool(visit["seated"]) and calendar.day >= int(visit["start_day"]):
 		_fill_seats(visit)
 		# Exam week, as the staff take it (R8).
-		for move: Array in [["margery_thole", "exam_week"], ["jory_brask", "thava_arrives"]]:
-			if _staff(str(move[0])) != null:
-				_staff(str(move[0])).move(str(move[1]))
+		_tell_all("examiner_visit_began")
 	if bool(visit["seated"]) and calendar.day <= int(visit["end_day"]):
 		_sit_today(visit)
 	if calendar.day >= int(visit["end_day"]) and _visit_runs_settled(visit):
@@ -7868,11 +7949,11 @@ func nominate(adventurer_id: String, rank_letter: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	_add_nomination(adventurer, rank_letter, "clerk")
 	_log("Nominated %s for the %s exam." % [adventurer.name, rank_letter])
-	# Hugh's reports go with the nomination, if the file has one (R8).
-	var hugh := _staff("hugh_tallis")
-	if hugh != null and _staff("thava_sorn") != null \
-			and adventurer.reports.any(func(report: Dictionary) -> bool: return str(report.get("by", "")) == hugh.short_name):
-		_staff("thava_sorn").move("hugh_reports_sent")
+	# The examiner's reports go with the nomination, if the file has one (R8).
+	var examiner := _post("examiner")
+	if examiner != null \
+			and adventurer.reports.any(func(report: Dictionary) -> bool: return str(report.get("by", "")) == examiner.short_name):
+		_tell(_post("visiting_examiner"), "nominated_with_reports")
 	return _done({"seniority": seniority(adventurer)})
 
 
@@ -7909,9 +7990,8 @@ func argue_result(run_id: int) -> Dictionary:
 	if run.argued:
 		return _refuse("You have argued that one already.")
 	run.argued = true
-	var examiner := _staff("thava_sorn")
-	if examiner != null:
-		examiner.move("argued")
+	var examiner := _post("visiting_examiner")
+	_tell(examiner, "result_argued")
 	_log("You argued %s's result with the examiner. It stands." % find_adventurer(run.candidate()).name)
 	return _done({"line": examiner.line("overruled") if examiner != null else ""})
 
@@ -8077,12 +8157,9 @@ func _settle_away_runs(everyone: bool) -> void:
 			adventurer.returned_day = calendar.day
 			adventurer.busy_until = 0
 		_apply_run(run)
-		var examiner := _staff("thava_sorn")
-		if run.ordered_by == "clerk" and examiner != null and not bool(run.result["called"]):
-			if str(run.result["band"]) == "clear_pass":
-				examiner.move("nominee_clear_pass")
-			elif str(run.result["band"]) == "clear_fail":
-				examiner.move("nominee_clear_fail")
+		var examiner := _post("visiting_examiner")
+		if run.ordered_by == "clerk" and not bool(run.result["called"]):
+			_tell(examiner, "nominee_sat", {"band": str(run.result["band"])})
 		notices.append({"type": "exam_report", "name": adventurer.name, "run_id": run.id, "report": run.report.duplicate(true)})
 
 
@@ -8101,12 +8178,9 @@ func _end_visit(visit: Dictionary) -> void:
 	for run_id: Variant in visit["runs"]:
 		if find_run(int(run_id)).worst_harm >= 3:
 			deaths += 1
-	var examiner := _staff("thava_sorn")
-	if deaths == 0 and examiner != null:
-		examiner.move("quiet_visit")
 	# A visit where nobody argued a result, she takes as accepted.
-	if examiner != null and not (visit["runs"] as Array).any(func(run_id: Variant) -> bool: return find_run(int(run_id)).argued):
-		examiner.move("accepted_result")
+	_tell(_post("visiting_examiner"), "visit_ended", {"any_died": deaths > 0,
+		"any_argued": (visit["runs"] as Array).any(func(run_id: Variant) -> bool: return find_run(int(run_id)).argued)})
 
 
 ## How certification fares in the field, at a debrief: deaths at a rank the
@@ -8118,32 +8192,30 @@ func _certified_in_field(party: Party, quest: Quest, outcome: Dictionary) -> voi
 		var dead: bool = party.fates[member_id] == Outcome.FATE_DEAD
 		var at_rank := adventurer.is_examined() and quest.player_rating >= adventurer.certified_rank
 		if dead and at_rank:
-			match adventurer.certified_signer:
-				"clerk":
-					inquiry_record.append({"day": calendar.day, "kind": "certified_death", "who": [adventurer.id],
-						"detail": "Died on \"%s\" at the %s rank you certified." % [quest.title, data.rank_letter(adventurer.certified_rank)],
-						"refs": {"party": party.id, "run": _last_exam_run(adventurer)}})
-				"thava_sorn":
-					if _staff("thava_sorn") != null:
-						_staff("thava_sorn").move("passed_died_at_rank")
-						_staff("thava_sorn").add_count("names_added")
-		if dead and _staff("thava_sorn") != null and not adventurer.exams.is_empty():
+			if adventurer.certified_signer == "clerk":
+				inquiry_record.append({"day": calendar.day, "kind": "certified_death", "who": [adventurer.id],
+					"detail": "Died on \"%s\" at the %s rank you certified." % [quest.title, data.rank_letter(adventurer.certified_rank)],
+					"refs": {"party": party.id, "run": _last_exam_run(adventurer)}})
+			else:
+				_tell(_staff(adventurer.certified_signer), "died_at_certified_rank")
+		if dead and not adventurer.exams.is_empty():
 			var last: Dictionary = adventurer.exams.back()
-			if str(last.get("signed_by", "")) == _signer_name("thava_sorn") and not Exams.passed(int(last.get("margin", 0))):
-				_staff("thava_sorn").move("failed_died_anyway")
-				_staff("thava_sorn").add_count("names_added")
-		if dead and quest.player_rating == data.rank_value("D") and _staff("jory_brask") != null \
-				and adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == "D" and Exams.passed(int(exam.get("margin", -1)))):
-			_staff("jory_brask").move("passed_died_on_d_work")
-		if not dead and outcome["result"] != "completed" and at_rank and adventurer.certified_signer == "hugh_tallis" \
-				and _staff("hugh_tallis") != null:
-			_staff("hugh_tallis").move("certified_failed_in_field")
-		# Someone he wrote down as a charmer comes home with the work done (R8).
-		var hugh := _staff("hugh_tallis")
-		if hugh != null and not dead and outcome["result"] == "completed" and Bias.is_charmer(hugh, adventurer) \
-				and staff_examined_any("hugh_tallis", [adventurer.id], "charisma") and not hugh.flags.has("sound:" + adventurer.id):
-			hugh.flags.append("sound:" + adventurer.id)
-			hugh.move("charmer_proved_sound")
+			if not Exams.passed(int(last.get("margin", 0))):
+				_tell(_signed_by(str(last.get("signed_by", ""))), "died_after_failing_exam")
+		if dead and quest.player_rating > 0:
+			var letter := data.rank_letter(quest.player_rating)
+			if adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == letter and Exams.passed(int(exam.get("margin", -1)))):
+				_tell_all("died_on_work_at_passed_rank", {"rank": letter})
+		if not dead and outcome["result"] != "completed" and at_rank:
+			_tell(_staff(adventurer.certified_signer), "certified_failed_in_field")
+		# Someone a member of staff wrote down as a charmer comes home with the
+		# work done (R8).
+		if not dead and outcome["result"] == "completed":
+			for member: Staff in staff.values():
+				if not member.gone and Bias.is_charmer(member, adventurer) and staff_examined_any(member.id, [adventurer.id], "charisma") \
+						and not member.flags.has("sound:" + adventurer.id):
+					member.flags.append("sound:" + adventurer.id)
+					_tell(member, "charmer_proved_sound")
 
 
 func _last_exam_run(adventurer: Adventurer) -> int:
@@ -8168,7 +8240,7 @@ func examiner_view() -> Dictionary:
 			results.append({"run_id": run.id, "name": adventurer.name, "rank": data.rank_letter(run.rank),
 				"words": Exams.BAND_WORDS.get(str(run.result["band"]), "") if not bool(run.result["called"]) else "Stopped",
 				"argued": run.argued})
-	var who := _staff("thava_sorn").name if _staff("thava_sorn") != null else "The visiting examiner"
+	var who := _post("visiting_examiner").name if _post("visiting_examiner") != null else "The visiting examiner"
 	if visit.is_empty():
 		return {"announced": false, "name": who, "open": false, "nominations": [], "away": away, "results": results}
 	var mine: Array[Dictionary] = []
@@ -8223,7 +8295,7 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 		return _refuse(BOOKED)
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning, _keeper_id(booking))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, booking)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -8256,7 +8328,7 @@ func _book_test(adventurer: Adventurer, def: Dictionary) -> TestRun:
 	run.venue = "market" if str(def["room"]) == "market" else "guild"
 	run.day_booked = calendar.day
 	run.candidates.append(adventurer.id)
-	run.proctor = str(def["proctor"])
+	run.proctor = _post_id(str(def["proctor"]))
 	run.signer = run.proctor
 	run.clerk_may_play = run.venue == "guild"
 	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
@@ -8297,7 +8369,7 @@ func _test_skill(staff_id: String, def: Dictionary) -> int:
 	var skill := int(skills.get(str(def["id"]), skills.get(str(def["attribute"]), 0)))
 	for fixture_id: String in fixtures_bought:
 		var effect: Dictionary = (data.fixtures.get(fixture_id, {}) as Dictionary).get("effect", {})
-		if str(effect.get("kind", "")) == "proctor_skill" and str(effect.get("staff", "")) == staff_id \
+		if str(effect.get("kind", "")) == "proctor_skill" and _post_id(str(effect.get("post", ""))) == staff_id \
 				and (effect.get("formats", []) as Array).has(str(def["id"])):
 			skill = maxi(skill, int(effect.get("skill", 0)))
 	return clampi(skill, 0, 3)
@@ -8713,11 +8785,11 @@ func _apply_test(run: TestRun) -> void:
 	adventurer.untold_run = run.id
 	run.report_day = calendar.day + 1
 	_log("%s sat %s: %s, %s." % [adventurer.name, def["name"], run.attribute.capitalize(), str(result["reading"]).to_lower()])
-	# Jory had them down as glass; their body held (R8).
-	if run.proctor == "jory_brask" and _staff("jory_brask") != null and Rooms.CASTERS.has(adventurer.adventurer_class) \
-			and ["strength", "constitution"].has(run.attribute) and bool(result["tried"]) \
-			and int(result["low_band"]) >= AttributeTests.BANDS.find("Average"):
-		_staff("jory_brask").move("caster_passed_body_test")
+	# A caster's body held in a test of it, for whoever ran it to take as
+	# they will (Jory had them down as glass; R8).
+	if Rooms.CASTERS.has(adventurer.adventurer_class) and ["strength", "constitution"].has(run.attribute) \
+			and bool(result["tried"]) and int(result["low_band"]) >= AttributeTests.BANDS.find("Average"):
+		_tell(_staff(run.proctor), "caster_body_held")
 	StaffStory.check(self)
 
 
@@ -8938,21 +9010,23 @@ func tests_for(adventurer_id: String) -> Array[Dictionary]:
 			continue
 		out.append({"id": format_id, "name": str(def["name"]), "attribute": str(def["attribute"]).capitalize(),
 			"room": str(def["room"]), "room_words": _test_room_words(def), "cost": int(def["cost"]),
-			"time": str(AttributeTests.TIMES.get(str(def["time"]), def["time"])), "proctor": _signer_name(str(def["proctor"])),
+			"time": str(AttributeTests.TIMES.get(str(def["time"]), def["time"])), "proctor": _signer_name(_post_id(str(def["proctor"]))),
 			"text": str(def["text"])})
 	return out
 
 
 ## The readings on someone's file (R4), newest first, each with a note once
-## a rise in rank may have made it stale.
+## an exam passed since may have made it stale.
 func _readings_view(adventurer: Adventurer) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for reading: Dictionary in adventurer.readings:
 		var row := reading.duplicate(true)
 		row.erase("rank_at")
 		row.erase("run")
-		row["stale"] = adventurer.true_rank > int(reading["rank_at"])
-		row["note"] = "They have risen a rank since; this may be out of date." if row["stale"] else ""
+		# By what the file knows: an exam passed since the reading. Their true
+		# rank is not the screen's to tell.
+		row["stale"] = adventurer.certified_day > int(reading["day"])
+		row["note"] = "They have been certified since; this may be out of date." if row["stale"] else ""
 		out.append(row)
 	return out
 
@@ -8976,7 +9050,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	if not bool(tuning.value("training.enabled")):
 		return _refuse("Nobody can be sent for that yet.")
 	if where != "yard" and not (where == "magic" and bool(tuning.value("magic.enabled"))):
-		return _refuse("Training is in the yard, with Jory Brask.")
+		return _refuse("Training is in the yard, with %s." % _name("yard_master"))
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_offered():
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
@@ -8985,9 +9059,9 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		# Caster training (MAG-6): Hester teaches casters, by the file, and no
 		# class focus; a sparring partner belongs in the yard.
 		if not Rooms.CASTERS.has(adventurer.adventurer_class):
-			return _refuse("Hester Lune trains casters. %s is on file as a %s." % [adventurer.name, adventurer.adventurer_class])
+			return _refuse("%s trains casters. %s is on file as a %s." % [_name("warden"), adventurer.name, adventurer.adventurer_class])
 		if focus.begins_with("class:") or arg.contains("|"):
-			return _refuse("In the Magic Room they train an attribute or a skill, alone with Hester.")
+			return _refuse("In the Magic Room they train an attribute or a skill, alone with %s." % _name("warden", "called"))
 	var partner_id := arg.get_slice("|", 1) if arg.contains("|") else ""
 	var problem := _focus_problem(adventurer, focus)
 	if not problem.is_empty():
@@ -8998,7 +9072,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse("Spar with someone else in town.")
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
-	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning)
+	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
 		var reason := _refusal_reason(adventurer, where)
 		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
@@ -9009,11 +9083,11 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	var until := calendar.week() + tuning.get_int("training.focus_weeks") - 1
 	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk", "room": where}
 	adventurer.room_today = where
-	if where == "magic" and Bias.is_warlock(adventurer) and _staff("hester_lune") != null:
-		_staff("hester_lune").move("warlock_training_ordered")
+	if where == "magic" and Bias.is_warlock(adventurer):
+		_tell(_post("warden"), "warlock_sent_to_train")
 	var out := {"room": where, "focus": focus, "partner": ""}
 	if partner != null:
-		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning)
+		var partner_answer := Requests.follows(partner, "yard", "spar", rng_seed, calendar.day, tuning, _keeper_id("yard"))
 		if partner_answer["follows"]:
 			sparring[Chemistry.pair_key(adventurer.id, partner.id)] = {"a": adventurer.id, "b": partner.id, "until_week": until}
 			if partner.is_offered():
@@ -9022,7 +9096,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		else:
 			out["partner_refused"] = _refused_room(partner, "spar in the yard").get("line", "")
 	_log("Sent %s to %s to train at %s%s, with %s, for %s." % [adventurer.name, Rooms.NAMES[where], _focus_words(focus),
-		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", "Hester Lune" if where == "magic" else "Jory Brask",
+		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", _name("warden") if where == "magic" else _name("yard_master"),
 		_week_words(tuning.get_int("training.focus_weeks"))])
 	return _done(out)
 
@@ -9205,8 +9279,8 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			else:
 				out["result"] = "class_progress"
 	if room == "magic":
-		if str(out["result"]) in ["up", "skill_up"] and str(teacher["id"]) == "hester_lune":
-			_staff("hester_lune").move("caster_improved")
+		if str(out["result"]) in ["up", "skill_up"]:
+			_tell(_staff(str(teacher["id"])), "trainee_improved")
 		var accident := _magic_accident(adventurer, picker, 0, "training:%d" % week)
 		if not accident.is_empty():
 			out["result"] = "accident_death" if bool(accident["died"]) else "accident"
@@ -9246,12 +9320,12 @@ func _enjoyed_focus(adventurer: Adventurer, picker: RandomNumberGenerator) -> St
 ## training_martial, anyone else at training_other.
 ## {"id": staff id or "", "skill": 0 to 3, "paid_by": "desk", their id, or ""}.
 func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yard") -> Dictionary:
-	var jory := _staff("jory_brask" if room != "magic" else "hester_lune")
+	var yard_master := _post("yard_master" if room != "magic" else "warden")
 	var none := {"id": "", "skill": 0, "paid_by": ""}
-	if jory == null:
+	if yard_master == null:
 		return none
 	# borrowed_power: Hester trains a warlock only on a stamped request.
-	if room == "magic" and Bias.has_for(jory, "borrowed_power", adventurer) and Bias.is_warlock(adventurer) and not by_clerk:
+	if room == "magic" and Bias.has_for(yard_master, "borrowed_power", adventurer) and Bias.is_warlock(adventurer) and not by_clerk:
 		return none
 	var cost := tuning.get_int("training.instructor_cost")
 	var paid_by := ""
@@ -9265,12 +9339,12 @@ func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yar
 		paid_by = adventurer.id
 	if paid_by.is_empty():
 		return none
-	var skill := jory.skill("training_martial" if Bias.is_martial(adventurer, jory) else "training_other")
+	var skill := yard_master.skill("training_martial" if Bias.is_martial(adventurer, yard_master) else "training_other")
 	if room == "magic":
-		skill = jory.skill("training_wizards" if adventurer.adventurer_class == "Wizard" else "training_other_casters")
-		if Bias.has_for(jory, "borrowed_power", adventurer) and Bias.is_warlock(adventurer):
+		skill = yard_master.skill("training_wizards" if adventurer.adventurer_class == "Wizard" else "training_other_casters")
+		if Bias.has_for(yard_master, "borrowed_power", adventurer) and Bias.is_warlock(adventurer):
 			skill = 1
-	return {"id": jory.id, "skill": clampi(skill, 0, 3), "paid_by": paid_by}
+	return {"id": yard_master.id, "skill": clampi(skill, 0, 3), "paid_by": paid_by}
 
 
 ## A week of sparring (TRN-6): each moves the other's liking, up for a
@@ -9309,7 +9383,7 @@ func _time_together() -> Dictionary:
 ## as trained_week.
 func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> void:
 	var magic := str(week_out.get("room", "yard")) == "magic"
-	var words := data.report_lines("yard_log", "hester_lune" if magic else "jory_brask")
+	var words := data.report_lines("yard_log", _post_id("warden") if magic else _post_id("yard_master"))
 	var focus := str(week_out["focus"])
 	var id := focus.get_slice(":", 1)
 	var fill := {"name": HallTalk.short_name(adventurer.name), "focus": _focus_words(focus), "class": id,
@@ -9360,24 +9434,23 @@ func training_view() -> Dictionary:
 		"sparring": spars}
 
 
-## The foci the Send to chit can offer someone (R5.3): every attribute short
-## of 20, every field and tag skill short of 3, and the class on file while
-## it is not their best: [{"focus", "words", "group"}].
+## The foci the Send to chit can offer someone (R5.3): every attribute,
+## every field and quest skill, and the class on file once the Font has shown
+## another: [{"focus", "words", "group"}]. By what the clerk knows only: who
+## is already at their best at something is for the yard to report.
 func training_options(adventurer_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not bool(tuning.value("training.enabled")):
 		return out
 	for attribute_name: String in Attributes.NAMES:
-		if int(adventurer.attributes.get(attribute_name, tuning.get_int("attributes.baseline"))) < 20:
-			out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})
+		out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})
 	for skill_name: String in FieldSkills.ALL:
-		if FieldSkills.rating(adventurer, skill_name) < 3:
-			out.append({"focus": "field:%s" % skill_name, "words": skill_name.replace("_", " ").capitalize(), "group": "Field skill"})
+		out.append({"focus": "field:%s" % skill_name, "words": skill_name.replace("_", " ").capitalize(), "group": "Field skill"})
 	for tag: String in data.tags:
-		if int(adventurer.skills.get(tag, 0)) < 3:
-			out.append({"focus": "skill:%s" % tag, "words": data.tag_label(tag), "group": "Quest skill"})
-	if adventurer.is_misfiled():
+		out.append({"focus": "skill:%s" % tag, "words": data.tag_label(tag), "group": "Quest skill"})
+	var font_class := str(adventurer.font_found.get("class", ""))
+	if not font_class.is_empty() and font_class != adventurer.adventurer_class:
 		out.append({"focus": "class:%s" % adventurer.adventurer_class, "words": "Retrain as a %s" % adventurer.adventurer_class,
 			"group": "Class"})
 	return out
@@ -9427,7 +9500,7 @@ func order_drill(drill_id: String, member_ids: Array) -> Dictionary:
 	money.spend(cost)
 	_current_week().spending += cost
 	var run := _book_party_run("drill", drill_id, member_ids, str(def["room"]), 1)
-	_log("Ordered %s for %s, with Jory Brask." % [def["name"], _join_names(_names_of_ids(member_ids))])
+	_log("Ordered %s for %s, with %s." % [def["name"], _join_names(_names_of_ids(member_ids)), _name("yard_master")])
 	return _done({"run": run_view(run)})
 
 
@@ -9458,8 +9531,8 @@ func _book_party_run(kind: String, def_id: String, member_ids: Array, room: Stri
 	run.day_booked = calendar.day
 	for member_id: Variant in member_ids:
 		run.candidates.append(str(member_id))
-	run.proctor = "jory_brask"
-	run.signer = "jory_brask"
+	run.proctor = _post_id("yard_master")
+	run.signer = _post_id("yard_master")
 	run.clerk_may_play = kind == "drill"
 	run.drill = {"present": run.candidates.duplicate(), "twists": [], "pulled": {}, "incidents": [], "rushed": false}
 	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
@@ -9487,7 +9560,8 @@ func _members_of(ids: Array) -> Array[Adventurer]:
 ##   "call":  stop here; the report is written from what has been seen.
 func _drill_move(run: TestRun, move: String, arg: String) -> Dictionary:
 	if run.kind == "party_exam":
-		return _refuse("Jory Brask and Hugh Tallis judge the party exam. Their report will come to the desk.")
+		return _refuse("%s and %s judge the party exam. Their report will come to the desk." % [_name("yard_master"),
+			_name("examiner")])
 	match move:
 		"hold":
 			_drill_beat(run)
@@ -9525,11 +9599,11 @@ func _drill_beat(run: TestRun) -> void:
 	var def := data.drill_def(run.def_id)
 	var beats: Array = def["beats"]
 	if run.step >= beats.size():
-		_finish_drill(run, "jory_brask")
+		_finish_drill(run, _post_id("yard_master"))
 		return
-	var jory_twist: Dictionary = def.get("jory_twist", {})
-	if not jory_twist.is_empty() and int(jory_twist["beat"]) == run.step and (run.drill["twists"] as Array).is_empty():
-		_drill_twist(run, str(jory_twist["twist"]), "jory_brask")
+	var staff_twist: Dictionary = def.get("staff_twist", {})
+	if not staff_twist.is_empty() and int(staff_twist["beat"]) == run.step and (run.drill["twists"] as Array).is_empty():
+		_drill_twist(run, str(staff_twist["twist"]), _post_id("yard_master"))
 	var beat: Dictionary = beats[run.step]
 	var said := PackedStringArray()
 	for read: Variant in beat["reads"]:
@@ -9539,12 +9613,12 @@ func _drill_beat(run: TestRun) -> void:
 			said.append(str(incident["words"]))
 	run.log.append({"part": str(def["name"]), "round": run.step + 1, "label": str(beat["label"]), "beat": str(beat["id"]),
 		"incidents": Array(said)})
-	var jory := _staff("jory_brask")
-	run.log.append({"speaker": jory.short_name if jory != null else "Jory Brask",
+	var yard_master := _post("yard_master")
+	run.log.append({"speaker": _name("yard_master"),
 		"line": " ".join(said) if not said.is_empty() else "Nothing worth writing down."})
 	run.step += 1
 	if run.step >= beats.size():
-		_finish_drill(run, "jory_brask")
+		_finish_drill(run, _post_id("yard_master"))
 
 
 ## What one read finds among those still in the drill: incidents
@@ -9684,8 +9758,8 @@ func _drill_twist(run: TestRun, twist_id: String, by: String) -> void:
 		"words": text, "beat": "twist"})
 	var speaker := "You" if by == "clerk" else (_staff(by).short_name if _staff(by) != null else by)
 	run.log.append({"speaker": speaker, "line": str((data.drill_twists[twist_id] as Dictionary)["text"])})
-	var jory := _staff("jory_brask")
-	run.log.append({"speaker": jory.short_name if jory != null else "Jory Brask", "line": text, "twist": twist_id})
+	var yard_master := _post("yard_master")
+	run.log.append({"speaker": _name("yard_master"), "line": text, "twist": twist_id})
 
 
 ## Ends a drill: the report under its headings (PTY-4), harm (never a
@@ -9701,7 +9775,7 @@ func _finish_drill(run: TestRun, by: String) -> void:
 	var def := data.drill_def(run.def_id)
 	var everyone := _members_of(run.candidates)
 	_drill_harm(run, def)
-	var report := _drill_report(run, everyone, run.drill["incidents"], _staff("jory_brask"), str(def["name"]))
+	var report := _drill_report(run, everyone, run.drill["incidents"], _post("yard_master"), str(def["name"]))
 	run.result = {"headings": report["headings"], "verdict_rank": report["verdict_rank"]}
 	_drill_changes(run, everyone)
 	if run.def_id == "wrong_map":
@@ -9808,19 +9882,19 @@ func _drill_report(run: TestRun, everyone: Array[Adventurer], incidents: Array, 
 		headings["Verdict"] = str(words["verdict_fighter" if bool(judged["fighter"]) else "verdict"]).format(
 			{"rank": data.rank_letter(rank)})
 	var lines: Array[String] = []
-	var jory := _staff("jory_brask")
-	lines.append(jory.line("report") if jory != null else "")
+	var yard_master := _post("yard_master")
+	lines.append(yard_master.line("report") if yard_master != null else "")
 	for heading: String in data.drills_meta.get("headings", []):
 		lines.append("%s: %s" % [heading, headings.get(heading, "")])
 	for incident: Dictionary in incidents:
 		if str(incident["kind"]) == "hurt":
 			lines.append(str(incident["words"]))
-	lines.append(jory.line("signature") if jory != null else "")
+	lines.append(yard_master.line("signature") if yard_master != null else "")
 	var names: Array[String] = []
 	for full: String in _names_of_ids(run.candidates):
 		names.append(HallTalk.short_name(full))
 	return {"headings": headings, "verdict_rank": rank, "fighter": bool(judged["fighter"]),
-		"paper": {"day": calendar.day, "kind": "drill", "by": jory.short_name if jory != null else "Jory Brask",
+		"paper": {"day": calendar.day, "kind": "drill", "by": _name("yard_master"),
 			"title": "%s: %s" % [title, _join_names(names)],
 			"lines": lines.filter(func(text: String) -> bool: return not text.is_empty()), "headings": headings.duplicate(),
 			"run": run.id}}
@@ -9961,8 +10035,9 @@ func order_party_exam(member_ids: Array) -> Dictionary:
 	money.spend(cost)
 	_current_week().spending += cost
 	var run := _book_party_run("party_exam", "party_exam", member_ids, "yard", 2)
-	run.signer = "hugh_tallis"
-	_log("Ordered the party exam for %s, judged by Jory Brask and Hugh Tallis." % _join_names(_names_of_ids(member_ids)))
+	run.signer = _post_id("examiner")
+	_log("Ordered the party exam for %s, judged by %s and %s." % [_join_names(_names_of_ids(member_ids)), _name("yard_master"),
+		_name("examiner")])
 	return _done({"run": run_view(run)})
 
 
@@ -9984,9 +10059,9 @@ func _play_party_exam(run: TestRun) -> void:
 		run.def_id = drill_id
 		for i: int in range((def["beats"] as Array).size()):
 			run.step = i
-			var jory_twist: Dictionary = def.get("jory_twist", {})
-			if not jory_twist.is_empty() and int(jory_twist["beat"]) == i:
-				_drill_twist(run, str(jory_twist["twist"]), "jory_brask")
+			var staff_twist: Dictionary = def.get("staff_twist", {})
+			if not staff_twist.is_empty() and int(staff_twist["beat"]) == i:
+				_drill_twist(run, str(staff_twist["twist"]), _post_id("yard_master"))
 			for read: Variant in (def["beats"] as Array)[i]["reads"]:
 				for incident: Dictionary in _read(run, str(read)):
 					incident["beat"] = "%s:%s" % [drill_id, (def["beats"] as Array)[i]["id"]]
@@ -10004,23 +10079,23 @@ func _play_party_exam(run: TestRun) -> void:
 			marks -= 1
 	if not Drills.rub(everyone, tuning).is_empty():
 		marks -= 1
-	var jory_report := _drill_report(run, everyone, all_incidents, _staff("jory_brask"), "The party exam")
-	var hugh_rank := int(Drills.verdict(everyone, all_incidents, _staff("hugh_tallis"),
+	var master_report := _drill_report(run, everyone, all_incidents, _post("yard_master"), "The party exam")
+	var judge_rank := int(Drills.verdict(everyone, all_incidents, _post("examiner"),
 		Drills.leader(everyone, tuning), tuning, data.ranks.size())["rank"])
-	var rank := mini(int(jory_report["verdict_rank"]), hugh_rank)
+	var rank := mini(int(master_report["verdict_rank"]), judge_rank)
 	var passed := marks >= tuning.get_int("drills.party_exam_pass_marks") and rank > 0
 	run.state = "done"
-	run.called_by = "jory_brask"
-	run.result = {"headings": jory_report["headings"], "marks": marks, "passed": passed, "rank": rank}
+	run.called_by = _post_id("yard_master")
+	run.result = {"headings": master_report["headings"], "marks": marks, "passed": passed, "rank": rank}
 	_drill_changes(run, everyone)
 	for adventurer: Adventurer in everyone:
 		adventurer.map_drilled_day = calendar.day
-	var paper: Dictionary = jory_report["paper"]
+	var paper: Dictionary = master_report["paper"]
 	var lines: Array = (paper["lines"] as Array).duplicate()
-	var hugh := _staff("hugh_tallis")
+	var judge := _post("examiner")
 	lines.insert(lines.size() - 1, "Passed, at %s. Chartered." % data.rank_letter(rank) if passed else "Not passed. They may sit it again.")
-	if hugh != null:
-		lines.append(hugh.line("signature"))
+	if judge != null:
+		lines.append(judge.line("signature"))
 	paper["lines"] = lines
 	run.report = paper
 	run.report_day = calendar.day + 1
@@ -10028,7 +10103,7 @@ func _play_party_exam(run: TestRun) -> void:
 	for adventurer: Adventurer in everyone:
 		people[adventurer.id] = "drilled"
 		adventurer.reports.push_front(run.report)
-	_write_event("drill_run", 1, people, {"drill": "The party exam", "headings": (jory_report["headings"] as Dictionary).duplicate(),
+	_write_event("drill_run", 1, people, {"drill": "The party exam", "headings": (master_report["headings"] as Dictionary).duplicate(),
 		"title": "the party exam"})
 	if passed:
 		_charter(run, everyone, rank)
@@ -10062,7 +10137,7 @@ func charters_view() -> Array[Dictionary]:
 		var all_free := true
 		for member_id: String in charter["members"]:
 			var adventurer := find_adventurer(member_id)
-			members.append({"id": member_id, "name": adventurer.name, "alive": adventurer.alive, "available": adventurer.is_offered()})
+			members.append({"id": member_id, "name": adventurer.name, "available": adventurer.is_offered()})
 			all_free = all_free and adventurer.is_offered()
 		out.append({"id": int(charter["id"]), "name": str(charter["name"]), "rank": data.rank_letter(int(charter["rank"])),
 			"members": members, "all_free": all_free})
@@ -10071,8 +10146,10 @@ func charters_view() -> Array[Dictionary]:
 
 ## The morale a dispatch of these people would cost, by charter (R6-1):
 ## [{"charter", "morale", "called": [ids], "left": [ids]}] for each charter
-## they split, unless those left out are hurt or dead.
-func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
+## they split, unless those left out are hurt or dead. As the clerk knows
+## it, for the dispatch form: someone dead whom nobody has reported still
+## counts as left out. by_truth is for the rule itself.
+func charter_split_cost(member_ids: Array, by_truth: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for charter: Dictionary in charters:
 		var called: Array[String] = []
@@ -10086,7 +10163,8 @@ func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
 			continue
 		var excused := left.all(func(id: String) -> bool:
 			var adventurer := find_adventurer(id)
-			return (adventurer == null or not adventurer.alive or adventurer.known_condition() != Adventurer.Condition.HEALTHY
+			return (adventurer == null or not (adventurer.alive if by_truth else adventurer.on_roster)
+				or adventurer.known_condition() != Adventurer.Condition.HEALTHY
 				or adventurer.in_bed))
 		if excused:
 			continue
@@ -10096,7 +10174,7 @@ func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
 
 ## Sending part of a chartered party costs those sent morale (R6-1).
 func _split_charters(member_ids: Array) -> void:
-	for split: Dictionary in charter_split_cost(member_ids):
+	for split: Dictionary in charter_split_cost(member_ids, true):
 		for member_id: String in split["called"]:
 			var adventurer := find_adventurer(member_id)
 			adventurer.morale = clampi(adventurer.morale + int(split["morale"]), 0, 100)
@@ -10142,14 +10220,14 @@ func _drill_view(run: TestRun) -> Dictionary:
 		"id": run.id,
 		"kind": run.kind,
 		"exam": str(def["name"]),
-		"attribute": "a drill" if run.kind == "drill" else "judged by Jory Brask and Hugh Tallis",
+		"attribute": "a drill" if run.kind == "drill" else "judged by %s and %s" % [_name("yard_master"), _name("examiner")],
 		"rank": "",
 		"text": str(def.get("text", "")),
 		"venue": run.venue,
 		"room": str(def["room"]),
 		"candidate": members[0] if not members.is_empty() else {},
 		"members": members,
-		"proctor": "Jory Brask",
+		"proctor": _name("yard_master"),
 		"clerk_may_play": run.clerk_may_play,
 		"state": run.state,
 		"position": "Not begun" if run.state == "booked" else ("Beat %d of %d" % [mini(run.step + 1, beats.size()), beats.size()]
@@ -10181,7 +10259,8 @@ func drill_options() -> Array[Dictionary]:
 		out.append({"id": drill_id, "name": str(def["name"]), "room_words": str(Rooms.NAMES.get(str(def["room"]), def["room"])),
 			"cost": int((tuning.value("drills.cost") as Dictionary).get(drill_id, 0)), "text": str(def["text"])})
 	out.append({"id": "party_exam", "name": "The party exam", "room_words": "the yard", "cost": tuning.get_int("drills.party_exam_cost"),
-		"text": "Three drills over two days, judged by Jory Brask and Hugh Tallis. A pass charters them."})
+		"text": "Three drills over two days, judged by %s and %s. A pass charters them." % [_name("yard_master"),
+			_name("examiner")]})
 	return out
 
 
@@ -10217,11 +10296,11 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 	if not bool(tuning.value("magic.enabled")):
 		return _refuse("Nobody can be sent for that yet.")
 	if where != "magic":
-		return _refuse("Readings are taken in the Magic Room, by Hester Lune.")
-	if _staff("hester_lune") == null:
+		return _refuse("Readings are taken in the Magic Room, by %s." % _name("warden"))
+	if _post("warden") == null:
 		return _refuse("The Magic Room has no Warden to read anyone.")
 	if not READINGS.has(which):
-		return _refuse("Hester reads the Font, the Circle or the Lantern.")
+		return _refuse("%s reads the Font, the Circle or the Lantern." % _name("warden", "called"))
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_offered():
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
@@ -10235,7 +10314,7 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 	if not _stamp("send_to_room"):
 		return _refuse(NO_SLOTS)
 	var refused_why := ""
-	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning)["follows"]:
+	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning, _keeper_id("magic"))["follows"]:
 		refused_why = _refusal_reason(adventurer, "magic")
 	elif which != "circle":
 		refused_why = _consent_problem(adventurer, which)
@@ -10252,10 +10331,10 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 	money.spend(cost)
 	_current_week().spending += cost
 	var run := _book_party_run("reading", which, [adventurer.id], "magic", 1)
-	run.proctor = "hester_lune"
-	run.signer = "hester_lune"
+	run.proctor = _post_id("warden")
+	run.signer = _post_id("warden")
 	run.drill = {}
-	_log("Sent %s to Hester Lune for %s." % [adventurer.name, READING_NAMES[which]])
+	_log("Sent %s to %s for %s." % [adventurer.name, _name("warden"), READING_NAMES[which]])
 	return _done({"room": "magic", "run": run_view(run)})
 
 
@@ -10280,7 +10359,7 @@ func _reading_move(run: TestRun, move: String) -> Dictionary:
 			if run.def_id == "circle":
 				_circle_cast(run, false)
 			else:
-				_finish_reading(run, "hester_lune")
+				_finish_reading(run, _post_id("warden"))
 		"push":
 			if run.def_id != "circle":
 				return _refuse("Only the Circle is cast again.")
@@ -10313,9 +10392,9 @@ func _circle_cast(run: TestRun, pushed: bool) -> void:
 	run.state = "running"
 	var adventurer := find_adventurer(run.candidate())
 	var scores := _circle_scores(adventurer)
-	var hester := _staff("hester_lune")
+	var warden := _post("warden")
 	if not pushed and run.step >= int(scores["warm"]):
-		_finish_reading(run, "hester_lune")
+		_finish_reading(run, _post_id("warden"))
 		return
 	run.step += 1
 	var past := run.step > int(scores["warm"])
@@ -10325,8 +10404,8 @@ func _circle_cast(run: TestRun, pushed: bool) -> void:
 	if run.step == 2 and bool(adventurer.sheet.get("wild_magic", false)):
 		entry["note"] = "The circle flared on its own."
 	run.log.append(entry)
-	if hester != null:
-		run.log.append({"speaker": hester.short_name, "line": hester.line("stop" if run.step >= int(scores["warm"]) else "push")})
+	if warden != null:
+		run.log.append({"speaker": warden.short_name, "line": warden.line("stop" if run.step >= int(scores["warm"]) else "push")})
 
 
 ## Ends a reading and writes it up, in Hester's words with her margin
@@ -10339,11 +10418,11 @@ func _finish_reading(run: TestRun, by: String) -> void:
 	run.called_by = by
 	run.state = "done"
 	var adventurer := find_adventurer(run.candidate())
-	var hester := _staff("hester_lune")
-	var words := data.report_lines("reading", "hester_lune")
+	var warden := _post("warden")
+	var words := data.report_lines("reading", _post_id("warden"))
 	var doc: Dictionary = data.reports.get("reading", {})
 	var fill := {"reading": READING_NAMES[run.def_id], "name": adventurer.name}
-	var lines: Array[String] = [_report_text(words, "opening", fill, hester)]
+	var lines: Array[String] = [_report_text(words, "opening", fill, warden)]
 	var shown := PackedStringArray()
 	var reasons: Array[String] = []
 	match run.def_id:
@@ -10368,7 +10447,7 @@ func _finish_reading(run: TestRun, by: String) -> void:
 				adventurer.font_found = {"source": "", "class": ""}
 		"circle":
 			var scores := _circle_scores(adventurer)
-			var shift := Bias.circle_shift(hester, adventurer)
+			var shift := Bias.circle_shift(warden, adventurer)
 			var arcane_words: Array = doc.get("arcane", [])
 			shown.append(str(words["circle_arcane"]).format({"arcane": arcane_words[clampi(int(scores["arcane"]), 0, arcane_words.size() - 1)]}))
 			if run.step >= 2:
@@ -10389,20 +10468,20 @@ func _finish_reading(run: TestRun, by: String) -> void:
 	for line: String in shown:
 		lines.append(line)
 	# What she says as she finishes, in a bubble over her head.
-	if hester != null and not shown.is_empty():
-		run.log.append({"speaker": hester.short_name, "line": shown[0]})
+	if warden != null and not shown.is_empty():
+		run.log.append({"speaker": warden.short_name, "line": shown[0]})
 	for reason: String in reasons:
 		lines.append(str(words["reason"]).format({"reason": reason}))
-	for margin: String in Bias.reading_margins(hester, adventurer, run.def_id == "font"):
+	for margin: String in Bias.reading_margins(warden, adventurer, run.def_id == "font"):
 		lines.append(str(words["margin"]).format({"margin": margin}))
 	var pushed_past := maxi(0, run.step - int(_circle_scores(adventurer)["warm"])) if run.def_id == "circle" else 0
 	var accident := _magic_accident(adventurer, run.rng, pushed_past, "reading:%d" % run.id)
 	if not accident.is_empty():
 		lines.append(str(words["accident_death" if bool(accident["died"]) else "accident"]).format(
 			{"condition": str(accident.get("condition", "")), "name": adventurer.name}))
-	lines.append(_report_text(words, "signature", fill, hester))
+	lines.append(_report_text(words, "signature", fill, warden))
 	run.result = {"shown": Array(shown), "reasons": reasons, "accident": accident}
-	run.report = {"day": calendar.day, "kind": "reading", "by": hester.short_name if hester != null else "Hester Lune",
+	run.report = {"day": calendar.day, "kind": "reading", "by": _name("warden"),
 		"title": str(words.get("title", "{reading}: {name}")).format(fill), "run": run.id,
 		"lines": lines.filter(func(text: String) -> bool: return not text.is_empty())}
 	run.report_day = calendar.day + 1
@@ -10410,8 +10489,8 @@ func _finish_reading(run: TestRun, by: String) -> void:
 		adventurer.reports.push_front(run.report)
 	_write_event("reading_taken", 2, {adventurer.id: "read", EventLog.CLERK: "ordered_reading"},
 		{"reading": READING_NAMES[run.def_id], "words": " ".join(shown), "title": READING_NAMES[run.def_id]})
-	_log("Hester Lune read %s at %s." % [adventurer.name, str(READING_NAMES[run.def_id]).to_lower()])
-	_note_examined("hester_lune", adventurer.id, run.def_id)
+	_log("%s read %s at %s." % [_name("warden"), adventurer.name, str(READING_NAMES[run.def_id]).to_lower()])
+	_note_examined(_post_id("warden"), adventurer.id, run.def_id)
 	StaffStory.check(self)
 
 
@@ -10421,21 +10500,21 @@ func _finish_reading(run: TestRun, by: String) -> void:
 ## quests they have been on (R7-1).
 func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var hester := _staff("hester_lune")
+	var warden := _post("warden")
 	var chances: Array = tuning.value("magic.lantern_by_skill")
 	for cond: Dictionary in adventurer.conditions.duplicate():
 		if bool(cond["known"]) or str(cond["kind"]) != "magical":
 			continue
 		var bargain := str(cond["id"]) == "bargain_mark"
 		# Her skill at it, the scrying mirror raising bargain-marks (RM-7).
-		var skill := _test_skill("hester_lune", {"id": "lantern_bargain_marks" if bargain else "lantern", "attribute": ""})
+		var skill := _test_skill(_post_id("warden"), {"id": "lantern_bargain_marks" if bargain else "lantern", "attribute": ""})
 		if run.rng.randi_range(1, 100) > int(chances[clampi(skill, 0, chances.size() - 1)]):
 			continue
 		var hiding := _is_hiding(cond)
 		_reveal(cond)
 		cond["found_where"] = "lantern"
-		_write_found(adventurer, cond, "lantern", "hester_lune", true, hiding)
-		if bargain and Bias.has_for(hester, "borrowed_power", adventurer):
+		_write_found(adventurer, cond, "lantern", _post_id("warden"), true, hiding)
+		if bargain and Bias.has_for(warden, "borrowed_power", adventurer):
 			out.append(str(words["lantern_danger"]))
 		else:
 			out.append(str(words["lantern_found"]).format({"found": _condition_words(cond)}))
@@ -10477,9 +10556,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	var chance := _accident_percent() + 10.0 * float(pushed_past)
 	if float(picker.randi_range(1, 100)) > chance:
 		return {}
-	var hester := _staff("hester_lune")
-	if hester != null:
-		hester.move("magic_room_accident")
+	_tell(_post("warden"), "magic_room_accident")
 	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
 		var cause := {"name": "An accident in the Magic Room", "place": "body", "known": true, "hidden": false, "aware": true}
 		_die_in_town(adventurer, cause)
@@ -10501,7 +10578,7 @@ func _play_out_reading(run: TestRun) -> void:
 		if run.def_id == "circle":
 			_circle_cast(run, false)
 		else:
-			_finish_reading(run, "hester_lune")
+			_finish_reading(run, _post_id("warden"))
 
 
 ## Appraises a thing laid in the circle (CAR-10): stamped, paid by the desk,
@@ -10519,7 +10596,7 @@ func appraise(item_uid: int) -> Dictionary:
 	if str(entry.get("room", "")) != "magic_room":
 		return _refuse("Lay it in the circle in the Magic Room first.")
 	if bool(entry.get("appraised", false)):
-		return _refuse("Hester has appraised that already.")
+		return _refuse("%s has appraised that already." % _name("warden", "called"))
 	var cost := tuning.get_int("money.appraise_cost")
 	if not money.can_afford(cost):
 		return _refuse("The desk budget cannot cover an appraisal.")
@@ -10530,7 +10607,7 @@ func appraise(item_uid: int) -> Dictionary:
 	entry["appraised"] = true
 	var item := data.item_def(str(entry["item"]))
 	var words := _appraisal_words(item)
-	_log("Hester Lune appraised %s: %s" % [str(item.get("name", "")).to_lower(), words])
+	_log("%s appraised %s: %s" % [_name("warden"), str(item.get("name", "")).to_lower(), words])
 	return _done({"uid": item_uid, "words": words, "cursed": bool(item.get("cursed", false))})
 
 
@@ -10574,16 +10651,15 @@ func _ward_week() -> void:
 	var hers := mini(weekly - desk, hester_purse)
 	hester_purse -= hers
 	var held := desk + hers >= weekly
-	var hester := _staff("hester_lune")
+	var warden := _post("warden")
 	var was := ward_state
 	ward_state = "held" if held else "lapsed"
 	var full_before := not ward_ledger.is_empty() and int(ward_ledger.back()["desk"]) >= weekly
 	ward_ledger.append({"week": calendar.week(), "desk": desk, "hester": hers, "held": held})
-	if hester != null:
-		if desk >= weekly and not full_before:
-			hester.move("desk_pays_wards")
-		if was == "held" and not held:
-			hester.move("wards_lapse")
+	if desk >= weekly and not full_before:
+		_tell(warden, "desk_paid_wards")
+	if was == "held" and not held:
+		_tell(warden, "wards_lapsed")
 	if was == "held" and not held:
 		_log("The Magic Room's wards have lapsed: the chalk was not paid for.")
 
@@ -10652,11 +10728,11 @@ func training_rooms(adventurer_id: String) -> Array[String]:
 ## What the screen may show of a reading.
 func _reading_view(run: TestRun) -> Dictionary:
 	var adventurer := find_adventurer(run.candidate())
-	var hester := _staff("hester_lune")
+	var warden := _post("warden")
 	var moves: Array[Dictionary] = []
 	if run.is_open():
 		if run.def_id == "circle":
-			moves.append({"id": "hold", "label": "Begin" if run.state == "booked" else "Again, as Hester judges", "arg": ""})
+			moves.append({"id": "hold", "label": "Begin" if run.state == "booked" else "Again, as %s judges" % _name("warden", "called"), "arg": ""})
 			if run.state != "booked":
 				moves.append({"id": "push", "label": "Push: another cast", "arg": ""})
 		else:
@@ -10673,7 +10749,7 @@ func _reading_view(run: TestRun) -> Dictionary:
 		"room": "magic",
 		"candidate": {"id": adventurer.id, "name": adventurer.name, "class": adventurer.adventurer_class,
 			"condition": adventurer.known_condition_name(), "look": _look_of(adventurer)},
-		"proctor": hester.name if hester != null else "Hester Lune",
+		"proctor": _name("warden", "name"),
 		"clerk_may_play": true,
 		"state": run.state,
 		"position": "Not begun" if run.state == "booked" else ("Cast %d" % run.step if run.is_open() else ""),
@@ -10715,7 +10791,7 @@ func talk_staff(staff_id: String) -> Dictionary:
 	if member == null:
 		return _refuse("There is nobody of that name on the staff.")
 	if member.room == "away" and not _examiner_here():
-		return _refuse("%s is not in Thornwick until her next visit." % member.short_name)
+		return _refuse("%s is not in %s until her next visit." % [member.short_name, str(data.home_place().get("name", "town"))])
 	var key := staff_key(staff_id)
 	var conversation: Conversation = conversations.get(key)
 	if conversation == null or not conversation.is_open() or int(staff_talk_days.get(staff_id, 0)) != calendar.day:
@@ -10782,17 +10858,23 @@ func alone_with(member: Staff, adventurer_id: String) -> bool:
 	return there.size() == 1 and there[0] == adventurer_id
 
 
-## Who fights the bout in a part with an opponent: Jory Brask, or once his
-## shoulder has gone and a veteran has been taken on, the veteran (RM-8).
+## Who fights the bout in a part with an opponent: whoever holds the post
+## the part names, or a successor standing in for them while they carry the
+## flag their record names (once Jory's shoulder has gone, the veteran;
+## RM-8). "" for no opponent.
 func _opponent_of(part_def: Variant) -> String:
-	var opponent := str((part_def as Dictionary).get("opponent", ""))
-	if opponent == "jory_brask":
-		var jory: Staff = staff.get("jory_brask")
-		if jory != null and jory.flags.has("shoulder_gone"):
+	var post := str((part_def as Dictionary).get("opponent", ""))
+	if post.is_empty():
+		return ""
+	var holder := _post(post, true)
+	if holder != null:
+		for stand_in: Array in StaffPosts.stand_ins_for(holder, post):
+			if not holder.flags.has(str(stand_in[1])):
+				continue
 			for row: Dictionary in successors:
-				if str(row["kind"]) == "bout_veteran" and _staff(str(row["id"])) != null:
+				if str(row["kind"]) == str(stand_in[0]) and _staff(str(row["id"])) != null:
 					return str(row["id"])
-	return opponent
+	return _post_id(post)
 
 
 ## The staff id of the successor this adventurer became, or "".
@@ -10803,15 +10885,15 @@ func successor_of(adventurer_id: String) -> String:
 	return ""
 
 
-## Takes a retired adventurer on as staff (RM-8): an orderly under Sister
-## Thole, or the D bout's veteran in Jory Brask's place. Their staff record
-## is built from their adventurer data.
+## Takes a retired adventurer on as staff (RM-8), as a kind of successor
+## some member of staff's record offers (StaffPosts): an orderly in the
+## Infirmary, say, or a veteran for the D bout. Their staff record is built
+## from their adventurer data.
 func take_on_successor(adventurer_id: String, kind: String) -> void:
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.alive or not successor_of(adventurer_id).is_empty() \
-			or not StaffStory.SUCCESSORS.has(kind):
+	var post := data.successor_kind(kind)
+	if adventurer == null or not adventurer.alive or not successor_of(adventurer_id).is_empty() or post.is_empty():
 		return
-	var post: Dictionary = StaffStory.SUCCESSORS[kind]
 	var record := successor_record(adventurer, kind)
 	var member := Staff.from_def(record)
 	staff[member.id] = member
@@ -10822,34 +10904,10 @@ func take_on_successor(adventurer_id: String, kind: String) -> void:
 		"room": str(post["room"])})
 
 
-## A staff record built from an adventurer's (RM-8): their name, people and
-## age, the post and its room, their loyalty and morale, skills from their
-## own (Medicine for an orderly), no bias, and their own greetings and
-## goodbyes for the lines staff need.
+## The staff record for an adventurer taken on as this kind of successor
+## (StaffPosts.successor_record).
 func successor_record(adventurer: Adventurer, kind: String) -> Dictionary:
-	var post: Dictionary = StaffStory.SUCCESSORS[kind]
-	var medicine := FieldSkills.rating(adventurer, "medicine")
-	var skills := {}
-	if kind == "orderly":
-		skills = {"fatigue": mini(3, medicine), "wounds": mini(3, medicine), "sickness": maxi(0, medicine - 1), "care": mini(3, medicine)}
-	else:
-		skills = {"d_bout": 2, "strength": 1}
-	var hello := str(adventurer.greetings[0]) if not adventurer.greetings.is_empty() else "Clerk."
-	var bye := str(adventurer.goodbyes[0]) if not adventurer.goodbyes.is_empty() else "Mind how you go."
-	var voice := {}
-	for key: String in Staff.VOICE_KEYS:
-		voice[key] = [hello if key == "greeting" else (bye if key == "goodbye" else "")]
-	voice["report"] = ["Seen to, as asked."]
-	voice["push"] = ["Once more, then."]
-	voice["stop"] = ["That's enough. We stop here."]
-	voice["overruled"] = ["Your call, Clerk."]
-	voice["death"] = ["I'll sit with them a while."]
-	voice["signature"] = ["%s, %s." % [adventurer.name, post["post"]]]
-	return {"id": "%s_%s" % [kind, adventurer.id], "name": adventurer.name, "short_name": adventurer.name.get_slice(" ", 0),
-		"people": adventurer.people, "age": adventurer.age, "post": str(post["post"]), "room": str(post["room"]),
-		"start": {"loyalty": adventurer.loyalty, "morale": adventurer.morale, "trust": adventurer.trust, "liking": adventurer.liking},
-		"proctor_skills": skills, "bias": [], "voice": voice, "moves": {}, "successor_of": adventurer.id,
-		"class": adventurer.adventurer_class}
+	return StaffPosts.successor_record(adventurer, kind, data.successor_kind(kind))
 
 
 ## Someone else's dead walks back in (R8; Lark Penhallow): marked dead by
@@ -10878,9 +10936,11 @@ func someone_elses_dead_returns(member: Staff, adventurer_id: String) -> void:
 	notices.append({"type": "back_from_dead", "party_id": 0, "quest_title": "", "names": [adventurer.name], "back_pay": 0,
 		"theirs": true})
 	_log("%s walked into the hall. Marked dead by another desk years ago, she was never on your caseload; no back pay is owed." % adventurer.name)
-	# Her paperwork is his, and so is her exam: the Panel, with him.
-	var panel := data.test_format("panel")
-	if not panel.is_empty() and member.id == "hugh_tallis":
+	# Their paperwork is this member's, and so is their exam, as the record
+	# says (the Panel, with Hugh).
+	var test_id := str(member.def.get("returning_test", ""))
+	var panel := data.test_format(test_id) if not test_id.is_empty() else {}
+	if not panel.is_empty():
 		var run := _book_test(adventurer, panel)
 		run.proctor = member.id
 		run.signer = member.id
@@ -10897,14 +10957,7 @@ func _refile(adventurer: Adventurer, cls: String) -> void:
 		_react(adventurer, "filed_other_class")
 	_write_filed(adventurer, "class", cls, false)
 	_log("Re-filed %s as %s %s." % [adventurer.name, SignUp._article_for_word(cls), cls])
-	var jory := _staff("jory_brask")
-	if jory != null:
-		if adventurer.id == "hal_dray" and cls == "Fighter":
-			jory.move("hal_filed_fighter")
-		elif (adventurer.id == "hal_dray" and cls == "Monk") or (adventurer.id == "bram_oxley" and cls == "Druid"):
-			jory.move("hal_or_bram_refiled")
-	if adventurer.id == "isaura_vell" and cls == "Sorcerer" and _staff("hester_lune") != null:
-		_staff("hester_lune").move("isaura_filed_sorcerer")
+	_tell_all("refiled", {"who": adventurer.id, "class": cls})
 
 
 # --- Your room: living costs and furnishings (L7) -------------------------------

@@ -2,33 +2,37 @@
   "fixtures": [
     {
       "id": "oral_table",
+      "spot": [120, 470],
       "name": "The oral exam table",
       "room": "testing",
       "cost": 60,
       "does": "Hugh Tallis proctors the Oral and the Panel at skill 3.",
-      "effect": {"kind": "proctor_skill", "staff": "hugh_tallis", "formats": ["oral", "panel"], "skill": 3},
+      "effect": {"kind": "proctor_skill", "post": "examiner", "formats": ["oral", "panel"], "skill": 3},
       "phase": "R4"
     },
     {
       "id": "long_march_route",
+      "spot": [1000, 120],
       "name": "The Long March route",
       "room": "yard",
       "cost": 40,
       "does": "Jory Brask proctors the Long March at skill 3, and the yard takes one more booking a day.",
-      "effect": {"kind": "proctor_skill", "staff": "jory_brask", "formats": ["long_march"], "skill": 3, "bookings": 1},
+      "effect": {"kind": "proctor_skill", "post": "yard_master", "formats": ["long_march"], "skill": 3, "bookings": 1},
       "phase": "R4"
     },
     {
       "id": "scrying_mirror",
+      "spot": [960, 320],
       "name": "The scrying mirror",
       "room": "magic",
       "cost": 120,
       "does": "Hester Lune reads bargain-marks on the Lantern at skill 3.",
-      "effect": {"kind": "proctor_skill", "staff": "hester_lune", "formats": ["lantern_bargain_marks"], "skill": 3},
+      "effect": {"kind": "proctor_skill", "post": "warden", "formats": ["lantern_bargain_marks"], "skill": 3},
       "phase": "R7"
     },
     {
       "id": "two_more_beds",
+      "spot": [700, 300],
       "name": "Two more beds",
       "room": "infirmary",
       "cost": 60,
@@ -38,6 +42,7 @@
     },
     {
       "id": "new_chalk_lines",
+      "spot": [545, 190],
       "name": "New chalk lines",
       "room": "magic",
       "cost": 40,

@@ -9,7 +9,6 @@ const RoomArt := preload("res://ui/art/room_art.gd")
 func _init() -> void:
 	super("testing_room", RoomArt.testing_room(), "Testing Room")
 	sim_room = "testing"
-	fixture_spots = {"oral_table": Vector2(120, 470)}
 
 
 func staff_place() -> Vector2:

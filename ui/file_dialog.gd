@@ -339,7 +339,7 @@ func _exam_rows(exams: Array, view: Dictionary) -> Control:
 
 ## The Readings table (R4): each attribute test on file, newest first, with
 ## its band, day, test and proctor, every reason that pulled it, and a note
-## once a rise in rank may have made it stale.
+## once an exam passed since may have made it stale.
 static func _reading_rows(readings: Array, cannot_read: bool) -> Control:
 	var rows := UiKit.vbox(1)
 	rows.name = "Readings"
@@ -401,7 +401,7 @@ func _exam_controls(column: VBoxContainer, adventurer: Dictionary, view: Diction
 				order.set_ready(false, "The desk budget cannot cover it.")
 			var authority: int = (view["ranks"] as Array).find(view["exam_authority"])
 			if (view["ranks"] as Array).find(letter) > authority:
-				hint.text = "Above your authority: Hugh Tallis will run the %s exam and sign it." % letter
+				hint.text = "Above your authority: %s will run the %s exam and sign it." % [StaffNames.short("examiner"), letter]
 			else:
 				hint.text = "You run the %s exam and sign it." % letter
 			if adventurer["busy"]:

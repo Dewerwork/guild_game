@@ -19,7 +19,6 @@ var _board_lines: VBoxContainer
 func _init() -> void:
 	super("training_yard", RoomArt.yard(), "Training Yard")
 	sim_room = "yard"
-	fixture_spots = {"long_march_route": Vector2(1000, 120)}
 	_board = PanelContainer.new()
 	_board.name = "YardLog"
 	var slate := UiKit.style(Color("2f3236"), Color("1c1e21"), 6)
@@ -59,7 +58,7 @@ func show_log(training: Dictionary) -> void:
 	var lines: Array = training.get("log", [])
 	_board_title.text = "Yard log, week %d" % int(training["week"]) if not lines.is_empty() else "Yard log"
 	if lines.is_empty():
-		_board_lines.add_child(UiKit.wrapped("Nothing chalked up yet. Jory writes it up at the week's end.", CHALK_FAINT, 12))
+		_board_lines.add_child(UiKit.wrapped("Nothing chalked up yet. %s writes it up at the week's end." % StaffNames.called("yard_master"), CHALK_FAINT, 12))
 	for row: Dictionary in lines:
 		var line := UiKit.wrapped(str(row["line"]), CHALK, 12)
 		line.name = "Log_%s" % row["id"]

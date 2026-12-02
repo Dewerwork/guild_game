@@ -16,7 +16,6 @@ const PROCTOR_AT := Vector2(500, 640)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
 ## How a proctor is drawn, by the first word of their name.
-const PROCTOR_FIGURES := {"Hugh": "Elder", "Magister": "Wizard", "Hester": "Wizard"}
 
 var run_id: int = 0
 var result_panel: PanelContainer
@@ -110,9 +109,9 @@ func show_run(run: Dictionary) -> void:
 		_who.text = "%s reads them and signs the report. You may %s." % [run["proctor"],
 			"push it another cast, or stop it" if str(run["exam"]) == "The Circle" else "stop it"]
 	elif str(run.get("kind", "")) == "drill":
-		_who.text = "Jory Brask runs it and writes it up. You may set off a twist, or stop it."
+		_who.text = "%s runs it and writes it up. You may set off a twist, or stop it." % StaffNames.short("yard_master")
 	elif str(run.get("kind", "")) == "party_exam":
-		_who.text = "Jory Brask and Hugh Tallis judge it, over two days."
+		_who.text = "%s and %s judge it, over two days." % [StaffNames.short("yard_master"), StaffNames.short("examiner")]
 	elif test:
 		_who.text = "%s proctors it and signs the report. You choose the moves." % run["proctor"]
 	else:
@@ -136,8 +135,10 @@ func show_run(run: Dictionary) -> void:
 	_proctor.visible = str(run["proctor"]) != "You"
 	if _proctor.visible:
 		var proctor_name := str(run["proctor"])
-		_proctor.setup("proctor_%s" % proctor_name, str(PROCTOR_FIGURES.get(proctor_name.get_slice(" ", 0), "Paladin")),
-			Figures.look_for(proctor_name), proctor_name.get_slice(" ", 0) if not proctor_name.begins_with("Magister") else "Hester")
+		# Drawn and called as their record says, whichever of their names the run carries.
+		var member := StaffNames.by_name(proctor_name)
+		_proctor.setup("proctor_%s" % proctor_name, StaffNames.figure_of(str(member.get("id", "")), "Paladin"),
+			Figures.look_for(proctor_name), str(member.get("called", proctor_name.get_slice(" ", 0))))
 		_proctor.tooltip_text = proctor_name
 		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
 		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, Person.NEAR)

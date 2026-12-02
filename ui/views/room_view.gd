@@ -27,8 +27,6 @@ const PEOPLE_PLACES: Array[Vector2] = [Vector2(700, 600), Vector2(800, 610), Vec
 	Vector2(1000, 615), Vector2(500, 600), Vector2(760, 560), Vector2(860, 565), Vector2(560, 560), Vector2(960, 568),
 	Vector2(460, 566), Vector2(1100, 580)]
 ## How each member of staff is drawn, with the hall's figures.
-const STAFF_FIGURES := {"margery_thole": "Cleric", "jory_brask": "Fighter", "hugh_tallis": "Elder",
-	"hester_lune": "Wizard", "thava_sorn": "Paladin"}
 
 var room_id: String = ""
 ## The room's name in the simulation's rooms view ("yard" for the Training
@@ -38,8 +36,7 @@ var sim_room: String = ""
 var simulation: Object = null
 ## Whether walking in is a look in (ROM-2). The Armoury is only a store.
 var looks: bool = true
-## Where each of this room's fixtures goes, by fixture id, on screen.
-var fixture_spots: Dictionary = {}
+static var _fixture_spots: Dictionary = {}
 ## The exam played here now, or null (ROM-3).
 var exam: ExamScene = null
 
@@ -127,7 +124,7 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 	if not staff.is_empty():
 		var keeper := Person.new()
 		keeper.name = "Staff_%s" % str(staff["id"])
-		keeper.setup(str(staff["id"]), str(staff.get("figure", STAFF_FIGURES.get(str(staff["id"]), "Elder"))),
+		keeper.setup(str(staff["id"]), str(staff.get("figure", StaffNames.figure_of(str(staff["id"])))),
 			Figures.look_for(str(staff["id"])), str(staff.get("name", "")).get_slice(" ", 0))
 		keeper.tooltip_text = str(staff.get("name", ""))
 		keeper.place_at(staff_place(), Person.NEAR)
@@ -259,6 +256,18 @@ func clear_exam() -> void:
 		exam = null
 
 
+## Where each fixture goes on screen, by fixture id: its record's "spot" in
+## fixtures.json, read once. A fixture with no spot is not drawn.
+static func fixture_spots() -> Dictionary:
+	if _fixture_spots.is_empty():
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/fixtures.json"))
+		for record: Variant in (doc as Dictionary).get("fixtures", []) if doc is Dictionary else []:
+			var spot: Variant = (record as Dictionary).get("spot")
+			if spot is Array and (spot as Array).size() == 2:
+				_fixture_spots[str(record["id"])] = Vector2(float(spot[0]), float(spot[1]))
+	return _fixture_spots
+
+
 ## The room's fixtures (RM-7), from the simulation's list: an empty spot for
 ## each one not bought, showing what could go there and its cost; one bought
 ## stands in its spot.
@@ -266,7 +275,7 @@ func show_fixtures(rows: Array) -> void:
 	UiKit.clear(_fixtures)
 	for row: Dictionary in rows:
 		var id := str(row["id"])
-		if str(row["room"]) != sim_room or not fixture_spots.has(id):
+		if str(row["room"]) != sim_room or not fixture_spots().has(id):
 			continue
 		var spot := UiKit.button(str(row["name"]) if row["bought"] else "+ %s" % row["name"], "Fixture_%s" % id)
 		spot.add_theme_font_size_override("font_size", 12)
@@ -284,7 +293,7 @@ func show_fixtures(rows: Array) -> void:
 		if not row["works"]:
 			tip += " Bought now, it does nothing until the rooms phase %s builds it." % row["phase"]
 		spot.tooltip_text = ("Bought. " if row["bought"] else "An empty spot. ") + tip
-		spot.position = fixture_spots[id]
+		spot.position = fixture_spots()[id]
 		spot.reset_size()
 		spot.pressed.connect(func() -> void: fixture_clicked.emit(id, spot.get_global_rect().get_center()))
 		_fixtures.add_child(spot)

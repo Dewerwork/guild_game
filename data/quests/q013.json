@@ -1,0 +1,19 @@
+{
+  "id": "q013",
+  "title": "The Bandit Who Writes Letters",
+  "client": {"name": "Ellis Marr", "about": "steward to Lady Ambry"},
+  "client_text": "A bandit on the north road leaves polite notes asking for tolls. So far he has only taken hats. Make him stop before he takes something that matters.",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "visible_tags": ["negotiation", "heavy_combat"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 1,
+  "reward": 200,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

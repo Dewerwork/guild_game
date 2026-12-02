@@ -77,15 +77,15 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 	_partner_pick = null
 	_train_room_pick = null
 	if not training.is_empty():
-		var with_hester := train_rooms.has("magic")
-		body.add_child(UiKit.label("Or training" if with_hester else "Or training, with Jory Brask", UiKit.INK, UiKit.SMALL_SIZE))
-		if with_hester:
+		var with_magic := train_rooms.has("magic")
+		body.add_child(UiKit.label("Or training" if with_magic else "Or training, with %s" % StaffNames.short("yard_master"), UiKit.INK, UiKit.SMALL_SIZE))
+		if with_magic:
 			# A caster may train in the Magic Room with Hester (MAG-6).
 			_train_room_pick = OptionButton.new()
 			_train_room_pick.name = "TrainRoom"
-			_train_room_pick.add_item("In the yard, with Jory Brask")
+			_train_room_pick.add_item("In the yard, with %s" % StaffNames.short("yard_master"))
 			_train_room_pick.set_item_metadata(0, "yard")
-			_train_room_pick.add_item("In the Magic Room, with Hester Lune")
+			_train_room_pick.add_item("In the Magic Room, with %s" % StaffNames.short("warden"))
 			_train_room_pick.set_item_metadata(1, "magic")
 			_train_room_pick.item_selected.connect(func(_index: int) -> void:
 				if _purpose == "train":
@@ -154,7 +154,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			_drill_with[str(partner["id"])] = box
 		body.add_child(flow)
 	if not readings.is_empty():
-		body.add_child(UiKit.label("Or a reading, with Hester Lune", UiKit.INK, UiKit.SMALL_SIZE))
+		body.add_child(UiKit.label("Or a reading, with %s" % StaffNames.short("warden"), UiKit.INK, UiKit.SMALL_SIZE))
 		var line := UiKit.hbox(6)
 		line.name = "Readings"
 		for reading: Dictionary in readings:
@@ -316,20 +316,20 @@ func _choose(purpose: String, what: String) -> void:
 		var reading: Dictionary = _readings[what]
 		_room = "magic"
 		_arg = what
-		_detail.text = "%s: %s In the Magic Room, %d copper from the desk. Hester Lune reads it and writes it up.%s" % [
-			reading["name"], reading["text"], int(reading["cost"]),
+		_detail.text = "%s: %s In the Magic Room, %d copper from the desk. %s reads it and writes it up.%s" % [
+			reading["name"], reading["text"], int(reading["cost"]), StaffNames.short("warden"),
 			" They must agree to it, and may not." if reading.get("consent", false) else " They may refuse."]
 	elif purpose == "train" and _train_room_pick != null and str(_train_room_pick.get_item_metadata(_train_room_pick.selected)) == "magic":
 		_room = "magic"
 		_arg = what
-		_detail.text = "Train at %s in the Magic Room with Hester Lune, for a few weeks: slower than the yard, and not without risk. The desk pays for her. They may refuse." % \
-			_focus_pick.get_item_text(_focus_pick.selected).to_lower()
+		_detail.text = "Train at %s in the Magic Room with %s, for a few weeks: slower than the yard, and not without risk. The desk pays for her. They may refuse." % [
+			_focus_pick.get_item_text(_focus_pick.selected).to_lower(), StaffNames.short("warden")]
 	elif purpose == "train":
 		var partner_id := str(_partner_pick.get_item_metadata(_partner_pick.selected)) if _partner_pick != null else ""
 		_room = "yard"
 		_arg = what if partner_id.is_empty() else "%s|%s" % [what, partner_id]
-		_detail.text = "Train at %s in the yard with Jory Brask%s, for a few weeks; the desk pays for him. They may refuse." % [
-			_focus_pick.get_item_text(_focus_pick.selected).to_lower(),
+		_detail.text = "Train at %s in the yard with %s%s, for a few weeks; the desk pays for him. They may refuse." % [
+			_focus_pick.get_item_text(_focus_pick.selected).to_lower(), StaffNames.short("yard_master"),
 			"" if partner_id.is_empty() else ", sparring with %s" % _partner_pick.get_item_text(_partner_pick.selected).trim_prefix("Spar with ")]
 	elif purpose == "room":
 		_room = what

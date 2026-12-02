@@ -1,0 +1,20 @@
+{
+  "id": "q038",
+  "title": "The Masquerade Letters",
+  "client": {"name": "Mister Crane", "about": "valet to Lord Ashcombe"},
+  "client_text": "Guard my master at the masquerade and keep your eyes open. Someone has sent him three letters in a hand nobody knows. The ink seems to move when you are not looking at it.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["negotiation", "traps"],
+  "hidden_hazards": ["arcane"],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 2,
+  "reward": 400,
+  "deadline_days": 6,
+  "rumours": {"arcane": "My master's mirror cracked the night the first letter came. Nobody touched it."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

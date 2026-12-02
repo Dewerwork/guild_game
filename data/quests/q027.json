@@ -1,0 +1,19 @@
+{
+  "id": "q027",
+  "title": "Ghouls in the Low Crypt",
+  "client": {"name": "Abbot Wyn", "about": "of St Aldo's"},
+  "client_text": "Ghouls have got into the low crypt beneath St Aldo's. The old monks set traps against grave robbers, and those still work too, which does not help.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["undead", "traps"],
+  "hidden_hazards": [],
+  "party_size": 3,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 420,
+  "deadline_days": 12,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

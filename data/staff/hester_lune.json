@@ -2,11 +2,14 @@
   "id": "hester_lune",
   "name": "Magister Hester Lune",
   "short_name": "Hester Lune",
+  "called": "Hester",
+  "figure": "Wizard",
   "signs_as": "H. Lune",
   "people": "Gnome",
   "age": 168,
   "post": "Warden",
   "room": "magic",
+  "posts": ["warden"],
   "start": {
     "loyalty": 75,
     "morale": 55,
@@ -105,6 +108,16 @@
       "trust": -10
     }
   },
+  "reactions": [
+    {"on": "treatment_ordered", "when": {"treatment": "wardwork", "condition": "curse", "found_where": "lantern"}, "move": "curse_lifted_in_time"},
+    {"on": "passed_exam", "when": {"who": "linna_kesh"}, "move": "linna_passed_exam"},
+    {"on": "warlock_sent_to_train", "move": "warlock_training_ordered"},
+    {"on": "trainee_improved", "move": "caster_improved"},
+    {"on": "magic_room_accident", "move": "magic_room_accident"},
+    {"on": "desk_paid_wards", "move": "desk_pays_wards"},
+    {"on": "wards_lapsed", "move": "wards_lapse"},
+    {"on": "refiled", "when": {"who": "isaura_vell", "class": "Sorcerer"}, "move": "isaura_filed_sorcerer"}
+  ],
   "summary": "The guild's Warden for twenty-six years, a Collegium Master in everything but the chair, who believes magic must be learned and pays for the hall's chalk out of her own purse.",
   "glance": {
     "People": "Gnome",

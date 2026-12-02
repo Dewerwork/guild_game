@@ -1,5 +1,5 @@
 {
-  "about": "Party drills (R6; PTY-1 to PTY-7). Each drill has a room, beats and what each beat reads; jory_twist is the twist Jory sets off at that beat if the clerk has set none by then; harm lists what a drill can leave (drills injure, never kill). Twists are what the clerk can set off during a drill. words are the incidents and report lines, in Jory's voice, with {a}, {b} for people. supper_lines are what is said over supper. The report's headings are fixed (PTY-4). Costs are tuning (drills.cost).",
+  "about": "Party drills (R6; PTY-1 to PTY-7). Each drill has a room, beats and what each beat reads; staff_twist is the twist whoever runs the drill (the Yardmaster) sets off at that beat if the clerk has set none by then; harm lists what a drill can leave (drills injure, never kill). Twists are what the clerk can set off during a drill. words are the incidents and report lines, in Jory's voice, with {a}, {b} for people. supper_lines are what is said over supper. The report's headings are fixed (PTY-4). Costs are tuning (drills.cost).",
   "headings": ["Who leads", "Who they listen to", "Where it rubs", "What is missing", "Pace", "Verdict"],
   "drills": [
     {
@@ -13,7 +13,7 @@
         {"id": "course", "label": "Round the course", "reads": ["complains", "pace"]},
         {"id": "home", "label": "The last lap", "reads": ["carries", "leads"]}
       ],
-      "jory_twist": {"twist": "rush_it", "beat": 1},
+      "staff_twist": {"twist": "rush_it", "beat": 1},
       "harm": ["bruised_ribs", "sprained_ankle"]
     },
     {
@@ -27,7 +27,7 @@
         {"id": "noises", "label": "Noises in the dark", "reads": ["startles", "leads"]},
         {"id": "dawn", "label": "Dawn", "reads": ["sleeps", "listens"]}
       ],
-      "jory_twist": {"twist": "lights_out", "beat": 1},
+      "staff_twist": {"twist": "lights_out", "beat": 1},
       "harm": []
     },
     {
@@ -42,7 +42,7 @@
         {"id": "chest", "label": "The chest", "reads": ["opens_chest"]},
         {"id": "back", "label": "Back at the gate", "reads": ["listens", "pace"]}
       ],
-      "jory_twist": {"twist": "lose_leader", "beat": 3},
+      "staff_twist": {"twist": "lose_leader", "beat": 3},
       "harm": ["sprained_ankle"]
     },
     {
@@ -56,7 +56,7 @@
         {"id": "purse", "label": "The purse", "reads": ["splits"]},
         {"id": "after", "label": "After", "reads": ["listens", "leads"]}
       ],
-      "jory_twist": {"twist": "add_stranger", "beat": 1},
+      "staff_twist": {"twist": "add_stranger", "beat": 1},
       "harm": []
     },
     {

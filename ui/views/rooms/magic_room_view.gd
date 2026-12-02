@@ -42,7 +42,6 @@ var _ledger: Button
 func _init() -> void:
 	super("magic_room", RoomArt.magic_room(), "Magic Room")
 	sim_room = "magic"
-	fixture_spots = {"scrying_mirror": Vector2(960, 320), "new_chalk_lines": Vector2(545, 190)}
 	_wards = Control.new()
 	_wards.name = "WardChalk"
 	_wards.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -57,7 +56,7 @@ func _init() -> void:
 	_circle.focus_mode = Control.FOCUS_NONE
 	_circle.position = CIRCLE.position
 	_circle.size = CIRCLE.size
-	_circle.tooltip_text = "The Circle. Lay something in it to have Hester appraise it."
+	_circle.tooltip_text = "The Circle. Lay something in it to have %s appraise it." % StaffNames.called("warden")
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		_circle.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_circle.pressed.connect(func() -> void: circle_clicked.emit())
@@ -86,7 +85,7 @@ func _init() -> void:
 	slate.border_color = Color("6e4729")
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		_ledger.add_theme_stylebox_override(state, slate)
-	_ledger.tooltip_text = "Hester's chalk ledger: what the wards cost, and who paid. Click to read it, or set the desk's share."
+	_ledger.tooltip_text = "%s's chalk ledger: what the wards cost, and who paid. Click to read it, or set the desk's share." % StaffNames.called("warden")
 	_ledger.pressed.connect(func() -> void: ledger_clicked.emit())
 	_ledger.visible = false
 	add_child(_ledger)

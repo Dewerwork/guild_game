@@ -2,11 +2,16 @@
   "id": "jory_brask",
   "name": "Jory Brask",
   "short_name": "Jory Brask",
+  "called": "Jory",
+  "figure": "Fighter",
   "signs_as": "J. Brask",
   "people": "Half-orc",
   "age": 54,
   "post": "Yardmaster, and the guild's veteran for the D bout",
   "room": "yard",
+  "posts": ["yard_master", "d_bout_opponent"],
+  "successors": {"bout_veteran": {"post": "The D bout's veteran", "room": "yard", "skills": {"d_bout": 2, "strength": 1}, "stands_in": {"post": "d_bout_opponent", "while_flag": "shoulder_gone"}}},
+  "bout_weakness": {"after_round": 4, "gives_up": "The Yardmaster flags, favouring his right side, and gives up the round.", "cannot_pull": "The Yardmaster's shoulder locks, and he cannot pull the blow."},
   "counts_partly_martial": false,
   "start": {
     "loyalty": 80,
@@ -115,6 +120,20 @@
       "morale": 3
     }
   },
+  "reactions": [
+    {"on": "bout_called_by_clerk", "when": {"would_have_called": false}, "move": "called_bout_he_would_not", "count": "bouts_called_by_clerk"},
+    {"on": "bout_called_by_clerk", "when": {"would_have_called": false, "proved_right": true}, "move": "bout_called_right", "count": "bouts_called_right"},
+    {"on": "died_in_bout", "move": "death_in_yard"},
+    {"on": "brave_fighter_let_finish", "move": "let_brave_finish"},
+    {"on": "brave_fighter_let_finish", "when": {"lost_or_hurt": true}, "count": "brave_let_run"},
+    {"on": "beaten_in_bout", "move": "beaten_in_bout", "count": "beaten"},
+    {"on": "caster_body_held", "move": "caster_passed_body_test"},
+    {"on": "examiner_visit_began", "move": "thava_arrives"},
+    {"on": "died_on_work_at_passed_rank", "when": {"rank": "D"}, "move": "passed_died_on_d_work"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Fighter"}, "move": "hal_filed_fighter"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Monk"}, "move": "hal_or_bram_refiled"},
+    {"on": "refiled", "when": {"who": "bram_oxley", "class": "Druid"}, "move": "hal_or_bram_refiled"}
+  ],
   "summary": "A retired B-rank fighter who runs the yard at full voice, fights the D bout himself, and has not stopped a brave fighter since the one he did.",
   "glance": {
     "People": "Half-orc",

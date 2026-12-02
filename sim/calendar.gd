@@ -7,6 +7,10 @@ extends RefCounted
 ## month 2 in a 28-day month. Weeks are counted within each month and then
 ## numbered across the campaign, so a week never straddles two months.
 
+## The seasons, as content names them (a quest's "season", for one). Nothing
+## in the calendar follows them yet.
+const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
+
 var day: int = 1
 var slots_left: int = 0
 var days_in_month: int = 0

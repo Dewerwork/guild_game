@@ -39,7 +39,7 @@ static func brief_tuning(overrides: Dictionary = {}) -> Tuning:
 static func content_data(overrides: Dictionary = {}) -> GameData:
 	var data := GameData.load_files(
 		CLASSES,
-		"res://data/quests.json",
+		GameData.QUESTS_DIR,
 		"res://data/adventurers.json",
 		FIXTURE_TUNING)
 	data.tuning = data.tuning.with_overrides(overrides)

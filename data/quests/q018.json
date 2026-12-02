@@ -1,0 +1,19 @@
+{
+  "id": "q018",
+  "title": "The Boar of Ashen Wood",
+  "client": {"name": "Walt Ashby", "about": "farmer by Ashen Wood"},
+  "client_text": "A boar with tusks like sickles has ripped up three fields. The hunters went after it twice. They have stopped going.",
+  "claimed_rank": "E",
+  "true_rank": "D",
+  "visible_tags": ["beasts", "wilderness"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 1,
+  "reward": 190,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

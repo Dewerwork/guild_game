@@ -7,6 +7,13 @@ const DATA_DIR := "res://data"
 const CAST_DIR := "res://data/cast"
 ## One record per file: the guild's staff, such as Sister Thole.
 const STAFF_DIR := "res://data/staff"
+## One quest per file, named by its id. Read in file-name order, which is the
+## order the quest pool is drawn from, so ids sort as the quests should.
+const QUESTS_DIR := "res://data/quests"
+## One place per file: the town, its districts and buildings (see Places).
+const PLACES_DIR := "res://data/places"
+## One townsperson per file (see Townsfolk).
+const TOWNSFOLK_DIR := "res://data/townsfolk"
 ## Report templates, one file per kind of report, each keyed by who writes it.
 const REPORTS_DIR := "res://data/reports"
 ## Each conversation graph the game runs, by name, and the file it lives in.
@@ -131,36 +138,50 @@ var drill_twists: Dictionary = {}
 var drills_meta: Dictionary = {}
 ## The names a chartered party can take, from charter_names.json (R6-2).
 var charter_names: Array[String] = []
+## Every place, from data/places/, in file-name order. See Places.
+var places: Array[Dictionary] = []
+## Every townsperson, from data/townsfolk/, in file-name order. See Townsfolk.
+var townsfolk: Array[Dictionary] = []
+## For each one-record-per-file folder read from disk ("quests", "cast",
+## "staff", "places", "townsfolk"): [file name, the id inside] for each file,
+## so validate() can check every file is named by its id.
+var record_files: Dictionary = {}
 
 var _quests_by_id: Dictionary = {}
 ## Indexes for adventurer_def, staff_def and trader_def (see _def_in).
 var _adventurers_by_id: Dictionary = {}
 var _staff_by_id: Dictionary = {}
 var _traders_by_id: Dictionary = {}
+var _places_by_id: Dictionary = {}
+var _townsfolk_by_id: Dictionary = {}
 
 
 static func load_default() -> GameData:
 	return load_files(
 		DATA_DIR.path_join("classes.json"),
-		DATA_DIR.path_join("quests.json"),
+		QUESTS_DIR,
 		DATA_DIR.path_join("adventurers.json"),
 		DATA_DIR.path_join("tuning.json"))
 
 
-## Loads every file. cast_dir holds one character sheet per .json file, read
-## in name order; "" loads no cast.
-static func load_files(classes_path: String, quests_path: String, adventurers_path: String, tuning_path: String,
+## Loads every file. quests_dir holds one quest per .json file and cast_dir
+## one character sheet per .json file, each read in name order; a cast_dir of
+## "" loads no cast.
+static func load_files(classes_path: String, quests_dir: String, adventurers_path: String, tuning_path: String,
 		cast_dir: String = CAST_DIR) -> GameData:
 	var classes_doc: Variant = read_json(classes_path)
-	var quests_doc: Variant = read_json(quests_path)
 	var adventurers_doc: Variant = read_json(adventurers_path)
 	var adventurer_list := _list_in(adventurers_doc, "adventurers", adventurers_path).duplicate()
-	adventurer_list.append_array(read_cast(cast_dir))
+	var cast_files: Array = []
+	adventurer_list.append_array(read_cast(cast_dir, cast_files))
+	var quest_files: Array = []
 	var data := from_parts(
 		classes_doc if classes_doc is Dictionary else {},
-		_list_in(quests_doc, "quests", quests_path),
+		read_records(quests_dir, quest_files),
 		adventurer_list,
 		Tuning.from_file(tuning_path))
+	data.record_files["quests"] = quest_files
+	data.record_files["cast"] = cast_files
 	if adventurers_doc is Dictionary:
 		var doc := adventurers_doc as Dictionary
 		data.injury_lines = doc.get("injury_lines", {})
@@ -181,8 +202,9 @@ static func read_talents(path: String) -> Dictionary:
 	return {}
 
 
-## Every character sheet in a folder, in file-name order.
-static func read_cast(cast_dir: String) -> Array:
+## Every character sheet in a folder, in file-name order. Each file's name and
+## the id inside it are added to files, as [name, id].
+static func read_cast(cast_dir: String, files: Array = []) -> Array:
 	var out: Array = []
 	if cast_dir.is_empty():
 		return out
@@ -194,6 +216,7 @@ static func read_cast(cast_dir: String) -> Array:
 		var sheet: Variant = read_json(cast_dir.path_join(file_name))
 		if sheet is Dictionary:
 			out.append(sheet)
+			files.append([file_name.get_basename(), str((sheet as Dictionary).get("id", ""))])
 		else:
 			push_error("%s should hold one character sheet, as an object." % cast_dir.path_join(file_name))
 	return out
@@ -250,9 +273,14 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var treatments_doc: Variant = extras.get("treatments", read_json(DATA_DIR.path_join("treatments.json")))
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
-	var staff_list: Variant = extras.get("staff", read_records(STAFF_DIR))
-	for record: Variant in staff_list:
-		data.staff_defs.append(record)
+	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
+			["townsfolk", TOWNSFOLK_DIR, data.townsfolk]]:
+		var files: Array = []
+		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
+		for record: Variant in records:
+			(folder[2] as Array).append(record)
+		if not extras.has(folder[0]):
+			data.record_files[folder[0]] = files
 	data.reports = extras.get("reports", read_reports(REPORTS_DIR))
 	var exams_doc: Variant = extras.get("exams", read_json(DATA_DIR.path_join("exams.json")))
 	if exams_doc is Dictionary:
@@ -306,7 +334,8 @@ func _load_conditions(doc: Variant) -> void:
 
 
 ## Every record in a folder, one object per .json file, in file-name order.
-static func read_records(dir_path: String) -> Array:
+## Each file's name and the id inside it are added to files, as [name, id].
+static func read_records(dir_path: String, files: Array = []) -> Array:
 	var out: Array = []
 	if not DirAccess.dir_exists_absolute(dir_path):
 		return out
@@ -318,6 +347,7 @@ static func read_records(dir_path: String) -> Array:
 		var record: Variant = read_json(dir_path.path_join(file_name))
 		if record is Dictionary:
 			out.append(record)
+			files.append([file_name.get_basename(), str((record as Dictionary).get("id", ""))])
 		else:
 			push_error("%s should hold one record, as an object." % dir_path.path_join(file_name))
 	return out
@@ -591,9 +621,6 @@ func _validate_desks() -> Array[String]:
 
 func _validate_treatments() -> Array[String]:
 	var problems: Array[String] = []
-	for id: String in ["rest", "care", "temple", "surgery", "fitted_limb", "talking", "wardwork"]:
-		if not treatments.has(id):
-			problems.append("treatments.json has no %s." % id)
 	for id: String in treatments:
 		var def: Dictionary = treatments[id]
 		if str(def.get("name", "")).is_empty():
@@ -750,6 +777,34 @@ func trader_def(id: String) -> Dictionary:
 	return _def_in(_traders_by_id, traders, id)
 
 
+func place_def(id: String) -> Dictionary:
+	return _def_in(_places_by_id, places, id)
+
+
+func townsperson_def(id: String) -> Dictionary:
+	return _def_in(_townsfolk_by_id, townsfolk, id)
+
+
+## A kind of successor a member of staff can take on (RM-8), from the
+## "successors" on their record: {"post", "room", "skills", "stands_in"}, or
+## {} if no record has it.
+func successor_kind(kind: String) -> Dictionary:
+	for record: Dictionary in staff_defs:
+		var kinds: Variant = record.get("successors", {})
+		if kinds is Dictionary and (kinds as Dictionary).get(kind) is Dictionary:
+			return kinds[kind]
+	return {}
+
+
+## The town the guild stands in: the place marked home, or {} if there are
+## no places.
+func home_place() -> Dictionary:
+	for place: Dictionary in places:
+		if place.get("home", false) == true:
+			return place
+	return {}
+
+
 ## Checks that every file refers only to ranks, tags, and classes that exist,
 ## and that every field the simulation reads is present. Returns the problems found.
 func validate() -> Array[String]:
@@ -763,40 +818,7 @@ func validate() -> Array[String]:
 			if not tags.has(tag):
 				problems.append("Class %s covers unknown tag %s." % [cls, tag])
 	problems.append_array(ClassRoles.validate(self))
-	var quest_fields := ["id", "title", "client_text", "claimed_rank", "true_rank", "visible_tags",
-		"hidden_hazards", "party_size", "distance_days", "work_days", "reward", "deadline_days"]
-	var seen_ids: Dictionary = {}
-	for quest: Dictionary in quests:
-		var label := str(quest.get("id", "?"))
-		for field: String in quest_fields:
-			if not quest.has(field):
-				problems.append("Quest %s is missing %s." % [label, field])
-		if seen_ids.has(label):
-			problems.append("Quest id %s is used twice." % label)
-		seen_ids[label] = true
-		for field: String in ["claimed_rank", "true_rank"]:
-			if not ranks.has(str(quest.get(field, ""))):
-				problems.append("Quest %s has an unknown %s." % [label, field])
-		for field: String in ["visible_tags", "hidden_hazards"]:
-			for tag: Variant in quest.get(field, []):
-				if not tags.has(str(tag)):
-					problems.append("Quest %s lists unknown tag %s in %s." % [label, tag, field])
-		for tag: Variant in quest.get("hidden_hazards", []):
-			if (quest.get("visible_tags", []) as Array).has(tag):
-				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
-		var client: Variant = quest.get("client")
-		if not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
-				or str((client as Dictionary).get("about", "")).is_empty():
-			problems.append("Quest %s needs a client with a name and an about." % label)
-		var rumours: Variant = quest.get("rumours", {})
-		if not rumours is Dictionary:
-			problems.append("Quest %s: rumours must be an object of tag -> line." % label)
-		else:
-			for tag: Variant in rumours:
-				if not tags.has(str(tag)):
-					problems.append("Quest %s has a rumour about unknown tag %s." % [label, tag])
-				elif (quest.get("visible_tags", []) as Array).has(tag):
-					problems.append("Quest %s has a rumour about %s, which the slip already shows." % [label, tag])
+	problems.append_array(Quest.validate(self))
 	for tag: String in tags:
 		if (rumour_lines.get(tag, []) as Array).is_empty():
 			problems.append("classes.json has no rumours for %s." % tag)
@@ -832,7 +854,11 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_traders())
 	problems.append_array(Conditions.validate(self))
 	problems.append_array(_validate_treatments())
+	problems.append_array(ContentHooks.validate(self))
 	problems.append_array(Staff.validate(self))
+	problems.append_array(Places.validate(self))
+	problems.append_array(Townsfolk.validate(self))
+	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
 	problems.append_array(AttributeTests.validate(self))
 	problems.append_array(_validate_drills())
@@ -860,12 +886,12 @@ func _validate_drills() -> Array[String]:
 			for read: Variant in (beat as Dictionary).get("reads", []):
 				if not words.keys().any(func(key: Variant) -> bool: return str(key) == str(read) or str(key).begins_with("%s_" % read)):
 					problems.append("Drill %s reads %s, which has no words." % [drill_id, read])
-		var jory: Variant = def.get("jory_twist", {})
-		if jory is Dictionary and not (jory as Dictionary).is_empty():
-			if not drill_twists.has(str(jory.get("twist", ""))):
-				problems.append("Drill %s's Jory twist is unknown: %s." % [drill_id, jory.get("twist", "")])
-			if int(jory.get("beat", 0)) >= (def.get("beats", []) as Array).size():
-				problems.append("Drill %s's Jory twist comes after its last beat." % drill_id)
+		var twist: Variant = def.get("staff_twist", {})
+		if twist is Dictionary and not (twist as Dictionary).is_empty():
+			if not drill_twists.has(str(twist.get("twist", ""))):
+				problems.append("Drill %s's staff twist is unknown: %s." % [drill_id, twist.get("twist", "")])
+			if int(twist.get("beat", 0)) >= (def.get("beats", []) as Array).size():
+				problems.append("Drill %s's staff twist comes after its last beat." % drill_id)
 		for cond_id: Variant in def.get("harm", []):
 			if condition_def(str(cond_id)).is_empty():
 				problems.append("Drill %s can leave an unknown condition: %s." % [drill_id, cond_id])
@@ -876,6 +902,18 @@ func _validate_drills() -> Array[String]:
 			problems.append("Twist %s has no words." % twist_id)
 	if charter_names.size() < 10:
 		problems.append("charter_names.json needs at least ten names.")
+	return problems
+
+
+## Every file in a one-record-per-file folder is named by the id inside it,
+## so an author can find a record from its id.
+func _validate_record_files() -> Array[String]:
+	var problems: Array[String] = []
+	for folder: String in record_files:
+		for pair: Array in record_files[folder]:
+			if str(pair[0]) != str(pair[1]):
+				problems.append("data/%s/%s.json holds %s; name each file by the id inside it (%s.json)." % [
+					folder, pair[0], "a record with no id" if str(pair[1]).is_empty() else str(pair[1]), pair[1]])
 	return problems
 
 

@@ -1,0 +1,19 @@
+{
+  "id": "q009",
+  "title": "Wasps in the Bell Tower",
+  "client": {"name": "Brother Anselm", "about": "curate of St Bride's"},
+  "client_text": "There is a wasps' nest in the bell tower the size of a barrel. The sexton went up with a smoking pot and came down the outside of the tower.",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "visible_tags": ["flying"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": 6,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

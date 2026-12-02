@@ -1,0 +1,19 @@
+{
+  "id": "q003",
+  "title": "Foxes in the Hen House",
+  "client": {"name": "Ada Wick", "about": "smallholder on the Brindle road"},
+  "client_text": "Something has had six of my hens this week. Foxes, I reckon, by the tracks. Bring a sack and a stick.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["beasts"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": 7,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}
