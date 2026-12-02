@@ -107,7 +107,8 @@
     }
   },
   "reactions": [
-    {"on": "treatment_ordered", "when": {"treatment": "wardwork", "condition": "curse", "found_where": "lantern"}, "move": "curse_lifted_in_time"}
+    {"on": "treatment_ordered", "when": {"treatment": "wardwork", "condition": "curse", "found_where": "lantern"}, "move": "curse_lifted_in_time"},
+    {"on": "passed_exam", "when": {"who": "linna_kesh"}, "move": "linna_passed_exam"}
   ],
   "summary": "The guild's Warden for twenty-six years, a Collegium Master in everything but the chair, who believes magic must be learned and pays for the hall's chalk out of her own purse.",
   "glance": {

@@ -111,6 +111,9 @@
       "morale": 8
     }
   },
+  "reactions": [
+    {"on": "exam_ordered_before_rating", "move": "exam_before_rating"}
+  ],
   "summary": "The clerk who sat at your desk for eighteen years, moved to the Testing Room after an inquiry, who trusts paper and nothing that smiles.",
   "glance": {
     "People": "Halfling",
