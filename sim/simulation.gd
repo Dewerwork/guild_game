@@ -1766,9 +1766,10 @@ func view() -> Dictionary:
 func _build_view() -> Dictionary:
 	var started := Time.get_ticks_usec() if measuring else 0
 	var hall: Array[Dictionary] = []
+	var index := _hall_index()
 	for adventurer: Adventurer in adventurers:
 		if adventurer.is_in_town():
-			var row := adventurer_view(adventurer)
+			var row := adventurer_view(adventurer, index)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
 			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning).is_empty()
 			row["table"] = _table_of(adventurer.id)
@@ -1997,7 +1998,10 @@ func _look_of(adventurer: Adventurer) -> String:
 ## claimed, past quests, their pay, the clerk's notes, and whether an exam
 ## certified the rank on file. Never their true rank, best class, skills,
 ## loyalty or morale.
-func adventurer_view(adventurer: Adventurer) -> Dictionary:
+##
+## index is view()'s _hall_index(), so a hall of files is built from one
+## pass over what the clerk knows; left out, each file looks for itself.
+func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictionary:
 	var about: Variant = adventurer.sheet.get("about", {})
 	var out := {
 		"id": adventurer.id,
@@ -2026,7 +2030,7 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		"history": adventurer.history.duplicate(true),
 		"notes": adventurer.notes,
 		"kit": _kit_view(adventurer),
-		"company": _company_of(adventurer),
+		"company": _company_of(adventurer, index),
 		"retired": adventurer.retired,
 		"promises": adventurer.promises.map(func(promise: Dictionary) -> String: return "Promised %s." % promise["words"]),
 	}
@@ -2041,10 +2045,10 @@ func adventurer_view(adventurer: Adventurer) -> Dictionary:
 		exams.append(row)
 	out["exams"] = exams
 	out["busy"] = adventurer.is_busy()
-	out["open_run"] = _open_run_for(adventurer.id)
+	out["open_run"] = _open_run_for(adventurer.id, index)
 	out["certified"] = data.rank_letter(adventurer.certified_rank) if adventurer.is_examined() else ""
 	out["petitioned"] = petitions.has(adventurer.id)
-	out["seen"] = _seen_of(adventurer.id)
+	out["seen"] = _seen_of(adventurer.id, index)
 	out["readings"] = _readings_view(adventurer)
 	out["font"] = adventurer.font_found.duplicate()
 	out["yard_log"] = adventurer.yard_log.duplicate(true)
@@ -2092,7 +2096,9 @@ func _exam_words(exam: Dictionary) -> String:
 
 
 ## The id of an exam in the guild they are sitting and is still open, or 0.
-func _open_run_for(adventurer_id: String) -> int:
+func _open_run_for(adventurer_id: String, index: Dictionary = {}) -> int:
+	if index.has("open_runs"):
+		return int((index["open_runs"] as Dictionary).get(adventurer_id, 0))
 	for run: TestRun in runs:
 		if run.venue == "guild" and run.is_open() and run.candidates.has(adventurer_id):
 			return run.id
@@ -4773,8 +4779,11 @@ func look_in(room: String) -> Dictionary:
 
 ## What the clerk has seen of someone on looking in, newest first:
 ## [{"day", "room", "words"}].
-func _seen_of(adventurer_id: String) -> Array[Dictionary]:
+func _seen_of(adventurer_id: String, index: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if index.has("seen"):
+		out.assign((index["seen"] as Dictionary).get(adventurer_id, []))
+		return out
 	for i: int in range(knowledge.entries.size() - 1, -1, -1):
 		var entry: Dictionary = knowledge.entries[i]
 		if str(entry["how"]) == "watched" and (entry["about"] as Array).has(adventurer_id):
@@ -5105,20 +5114,69 @@ func _table_of(adventurer_id: String) -> int:
 	return -1
 
 
-## The two or three people the clerk has seen them sit with most over the
-## last hall.company_days days, by name. Never a number.
-func _company_of(adventurer: Adventurer) -> Array[String]:
-	var counts := {}
+## What view() needs to know about everyone in the hall, gathered in one pass
+## over what the clerk knows and one over the runs, instead of one pass per
+## person: who each has been seen sitting with lately (for _company_of), what
+## the clerk has seen of each on looking in, newest first (for _seen_of), and
+## the open run in the guild each is sitting (for _open_run_for). Each answer
+## is the one those give asking alone: someone named twice in one entry is
+## counted once, as asking alone counts them.
+func _hall_index() -> Dictionary:
+	var company := {}
+	var seen := {}
 	var since := calendar.day - tuning.get_int("hall.company_days")
 	for entry: Dictionary in knowledge.entries:
 		if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
 			continue
 		var about: Array = entry["about"]
-		if not about.has(adventurer.id):
+		var counted := {}
+		for id: Variant in about:
+			if counted.has(str(id)):
+				continue
+			counted[str(id)] = true
+			var counts: Dictionary = company.get(str(id), {})
+			for other_id: Variant in about:
+				if other_id != id:
+					counts[other_id] = int(counts.get(other_id, 0)) + 1
+			company[str(id)] = counts
+	for i: int in range(knowledge.entries.size() - 1, -1, -1):
+		var entry: Dictionary = knowledge.entries[i]
+		if str(entry["how"]) != "watched":
 			continue
-		for other_id: Variant in about:
-			if other_id != adventurer.id:
-				counts[other_id] = int(counts.get(other_id, 0)) + 1
+		var counted := {}
+		for id: Variant in entry["about"]:
+			if counted.has(str(id)):
+				continue
+			counted[str(id)] = true
+			var rows: Array = seen.get(str(id), [])
+			rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
+			seen[str(id)] = rows
+	var open_runs := {}
+	for run: TestRun in runs:
+		if run.venue == "guild" and run.is_open():
+			for candidate: String in run.candidates:
+				if not open_runs.has(candidate):
+					open_runs[candidate] = run.id
+	return {"company": company, "seen": seen, "open_runs": open_runs}
+
+
+## The two or three people the clerk has seen them sit with most over the
+## last hall.company_days days, by name. Never a number.
+func _company_of(adventurer: Adventurer, index: Dictionary = {}) -> Array[String]:
+	var counts := {}
+	if index.has("company"):
+		counts = (index["company"] as Dictionary).get(adventurer.id, {})
+	else:
+		var since := calendar.day - tuning.get_int("hall.company_days")
+		for entry: Dictionary in knowledge.entries:
+			if entry["how"] != "saw" or not (entry["events"] as Array).is_empty() or int(entry["day"]) < since:
+				continue
+			var about: Array = entry["about"]
+			if not about.has(adventurer.id):
+				continue
+			for other_id: Variant in about:
+				if other_id != adventurer.id:
+					counts[other_id] = int(counts.get(other_id, 0)) + 1
 	var ids := counts.keys()
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool:
 		if counts[x] != counts[y]:
