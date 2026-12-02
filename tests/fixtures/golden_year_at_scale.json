@@ -11,7 +11,7 @@
 				"_next_run_id": "1d28c120568c10e19b9d8abe8b66d0983fa3d2e11ee7751aca50f83c6f4a43aa",
 				"_next_uid": "793a84a351bd364d2f0323b67b39407711e54bc4748c439fb32734538ef8dd15",
 				"action_log": "704aeb350c74438019d05060d5786f8464786603e16537a83483636b2dc5b72e",
-				"adventurers": "888d10374d5c26935b89f54bf7e7c1b76acbf683fb8bcb063814d9623d65627a",
+				"adventurers": "5160e24afd638da49a33ecd206188a97de82f091ed18281a49df1091b8ab4aa9",
 				"applicants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 				"armoury": "18a8a9ea9f71ad8a66b34fc9ce5bde548ab15d4c067359a550c5810be37325d6",
 				"arrears": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
@@ -38,13 +38,11 @@
 				"hall_exchanges": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 				"hall_standing": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 				"hall_tables": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
-				"heard_exchanges": "1114a14a1d420ac4e00837696f13677b33c4035a1917716fa8e626e2f15334a4",
 				"hidden_at_debrief": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
 				"inquiry_record": "614193e163dedf59cc006359769af6a8382d094e6f8e5c984a28d8942fac0d13",
 				"intake": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 				"knowledge": "4b29037a7890c2fb8b50c58538ed2fc8adb1e776718ee0c9beeea6b65bdc44dd",
 				"living_paid_week": "98010bd9270f9b100b6214a21754fd33bdc8d41b2bc9f9dd16ff54d3c34ffd71",
-				"mediated_on": "a4618235faf2409b5ccaab37387c53aba25df14dbf55dd6e3c6bb084ec821fe9",
 				"money": "f0068c9b4b5d85ec00247a81ee56849a55a931ff4ec7b28d43cc9a1b1bee3c7f",
 				"notices": "d22eb18897d0bb948421731c53981362b5b8df955c93683813e6398abf26c136",
 				"observations": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -81,8 +79,7 @@
 				"ward_share": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
 				"ward_state": "834433bf75d861b034064829ea60606c3bd07a141ead15eb595e46f9807b2e67",
 				"warden_purse": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
-				"weeks": "92f75bca4558fc6852e9ba5ad1614a10bcb0fcd6017cb2dbee66a7ca16287dc0",
-				"yard_log": "aba48c0808f7f1117bae07d028d8867ae4020736c28bc69700fd60c1a2e0a5b6"
+				"weeks": "92f75bca4558fc6852e9ba5ad1614a10bcb0fcd6017cb2dbee66a7ca16287dc0"
 			},
 			"headline": {
 				"actions": 13515,
