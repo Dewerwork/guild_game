@@ -7282,12 +7282,11 @@ func _part_margin(run: TestRun, part_index: int) -> int:
 	return run.set_won[part_index] - Exams.needed(set_rounds) + run.extra_won[part_index]
 
 
-## Who decides for this part: its opponent if it has one (Jory in the bout),
+## Who decides for this part: its opponent if it has one (in the bout),
 ## else whoever runs the exam, or nobody when the clerk does.
 func _part_staff(run: TestRun, part_def: Dictionary) -> Staff:
-	var opponent := _opponent_of(part_def)
-	if not opponent.is_empty():
-		return _staff(opponent)
+	if not str(part_def.get("opponent", "")).is_empty():
+		return _staff(_opponent_of(part_def))
 	return _staff(run.proctor) if run.proctor != "clerk" else null
 
 
@@ -8273,7 +8272,7 @@ func _book_test(adventurer: Adventurer, def: Dictionary) -> TestRun:
 	run.venue = "market" if str(def["room"]) == "market" else "guild"
 	run.day_booked = calendar.day
 	run.candidates.append(adventurer.id)
-	run.proctor = str(def["proctor"])
+	run.proctor = _post_id(str(def["proctor"]))
 	run.signer = run.proctor
 	run.clerk_may_play = run.venue == "guild"
 	run.rng.seed = ("%d|run:%d" % [rng_seed, run.id]).hash()
@@ -8314,7 +8313,7 @@ func _test_skill(staff_id: String, def: Dictionary) -> int:
 	var skill := int(skills.get(str(def["id"]), skills.get(str(def["attribute"]), 0)))
 	for fixture_id: String in fixtures_bought:
 		var effect: Dictionary = (data.fixtures.get(fixture_id, {}) as Dictionary).get("effect", {})
-		if str(effect.get("kind", "")) == "proctor_skill" and str(effect.get("staff", "")) == staff_id \
+		if str(effect.get("kind", "")) == "proctor_skill" and _post_id(str(effect.get("post", ""))) == staff_id \
 				and (effect.get("formats", []) as Array).has(str(def["id"])):
 			skill = maxi(skill, int(effect.get("skill", 0)))
 	return clampi(skill, 0, 3)
@@ -8955,7 +8954,7 @@ func tests_for(adventurer_id: String) -> Array[Dictionary]:
 			continue
 		out.append({"id": format_id, "name": str(def["name"]), "attribute": str(def["attribute"]).capitalize(),
 			"room": str(def["room"]), "room_words": _test_room_words(def), "cost": int(def["cost"]),
-			"time": str(AttributeTests.TIMES.get(str(def["time"]), def["time"])), "proctor": _signer_name(str(def["proctor"])),
+			"time": str(AttributeTests.TIMES.get(str(def["time"]), def["time"])), "proctor": _signer_name(_post_id(str(def["proctor"]))),
 			"text": str(def["text"])})
 	return out
 
@@ -10799,17 +10798,20 @@ func alone_with(member: Staff, adventurer_id: String) -> bool:
 	return there.size() == 1 and there[0] == adventurer_id
 
 
-## Who fights the bout in a part with an opponent: Jory Brask, or once his
-## shoulder has gone and a veteran has been taken on, the veteran (RM-8).
+## Who fights the bout in a part with an opponent: whoever holds the post
+## the part names, or once the D bout's opponent's shoulder has gone and a
+## veteran has been taken on, the veteran (RM-8). "" for no opponent.
 func _opponent_of(part_def: Variant) -> String:
-	var opponent := str((part_def as Dictionary).get("opponent", ""))
-	if opponent == _post_id("yard_master"):
-		var jory: Staff = _post("yard_master", true)
-		if jory != null and jory.flags.has("shoulder_gone"):
+	var post := str((part_def as Dictionary).get("opponent", ""))
+	if post.is_empty():
+		return ""
+	if post == "d_bout_opponent":
+		var holder := _post(post, true)
+		if holder != null and holder.flags.has("shoulder_gone"):
 			for row: Dictionary in successors:
 				if str(row["kind"]) == "bout_veteran" and _staff(str(row["id"])) != null:
 					return str(row["id"])
-	return opponent
+	return _post_id(post)
 
 
 ## The staff id of the successor this adventurer became, or "".

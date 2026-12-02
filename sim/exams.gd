@@ -125,8 +125,8 @@ static func validate(data: GameData) -> Array[String]:
 		for part: Variant in parts:
 			var part_label := "%s/%s" % [label, (part as Dictionary).get("id", "?")]
 			var opponent := str((part as Dictionary).get("opponent", ""))
-			if not opponent.is_empty() and data.staff_def(opponent).is_empty():
-				problems.append("Exam part %s's opponent %s is not on the staff." % [part_label, opponent])
+			if not opponent.is_empty() and StaffPosts.holders_in(data, opponent).is_empty():
+				problems.append("Exam part %s's opponent, %s, is not a post anyone on the staff holds." % [part_label, opponent])
 			for tag: Variant in (part as Dictionary).get("tags", []):
 				if not data.tags.has(str(tag)):
 					problems.append("Exam part %s has unknown tag %s." % [part_label, tag])
