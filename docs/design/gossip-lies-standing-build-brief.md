@@ -29,19 +29,21 @@ When the five are done:
 
 All earlier rules hold. The ones this work is most likely to break:
 
-1. **New dice never draw from the main generator.** Gossip uses the hall's own generator (`"%d|hall:%d"`) after the exchanges have drawn, or one of its own (`"%d|gossip:%d"`). Lies and the review use no dice at all.
+1. **New dice never draw from the main generator, nor from another system's.** Gossip has its own (`"%d|gossip:%d"`), so adding it shifts none of the hall's draws. Lies and the review use no dice at all.
 2. **What the clerk is offered depends only on what the clerk knows** (CON-3). Every choice to pass on, correct, contradict or invent is built from `ClerkKnowledge` and the clerk's rows in `Beliefs`. What people say may depend on anything.
 3. **The screen reads only the view functions.** Reputation, the lie score and charisma are hidden. Add each new hidden field to `sim/visibility.gd`; `tests/test_scramble.gd` must still pass. The lie mark (section 9.4) is the one new entry in the list of hidden things that may show, with its reason.
 4. **Hard facts never change.** Go through `Beliefs.add`, which refuses a change to a fact the event's type does not mark soft. Never write a belief row by hand.
 5. **Every player action** is a method on `Simulation`, listed in `ACTIONS`, recorded with `_record()` and replayed through `apply_action()`.
-6. **`sim/simulation.gd` does not grow.** It is at its limit (`tests/test_simulation_size.gd`). New work goes in new files, with at most a one-line call left in `Simulation`.
+6. **`sim/simulation.gd` does not grow.** It is at its limit (`tests/test_simulation_size.gd`), with no line to spare. New work goes in new files. A pull request that needs even one new line in `Simulation` first moves code out of it, in a commit of its own that leaves the golden masters' traces unchanged.
 7. **New state is declared.** Every new variable on a state class needs an entry in `FIELD_KINDS`, and in `SAVE_SKIP` if it is not saved. A new state class joins the `_cases()` lists in `tests/test_field_kinds.gd` and `tests/test_snapshot_complete.gd`.
 8. **A change to saved state's shape bumps `SaveFile.VERSION`** with a step in `SaveFile.steps()`. Record a save fixture at the old version before the change (`tests/fixtures/save_v<N>.save`); the upgrade test picks it up by number.
 9. **Content lives in `data/`**, is checked by `GameData.validate()`, and `tests/test_data.gd` fails on any problem. No person, place or quest is named in `sim/` or `ui/`.
 10. **New tuning keys** go in both `data/tuning.json` and `tests/fixtures/tuning_brief.json`.
-11. **These pull requests change the game on purpose.** Each re-records both golden masters (`tools/record_golden.gd`, and with `-- --scale`) in a commit that says what changed and why. Within a pull request, a commit that is meant to leave the game unchanged must leave the daily traces identical.
-12. **Checks before each pull request:** the full suite and the slow test, run in a separate checkout. One scale benchmark at the end of pull request 3 and one at the end of 5, against the limits in `architecture.md` (a night under 100 ms on average).
-13. Design documents and lines use no em or en dashes. Asides never use italics; only a caught lie does (section 9.4).
+11. **A feature that is off in the tests' tuning must be switched on where the guards run.** The golden masters, the scramble test and the year at scale all take their features from `Golden.SETTINGS` (`tools/golden.gd`). Each pull request adds its switch there (section 5.10), or its guards test nothing.
+12. **These pull requests change the game on purpose.** Each re-records both golden masters (`tools/record_golden.gd`, and with `-- --scale`) in a commit that says what changed and why. Within a pull request, a commit that is meant to leave the game unchanged must leave the daily traces identical.
+13. **Checks before each pull request:** the full suite and the slow test, run in a separate checkout. One scale benchmark at the end of pull request 3 and one at the end of 5, against the limits in `architecture.md` (a night under 100 ms on average).
+14. **Say who reads it.** For every new thing stored (a memory, a belief, a flag), the pull request lists every place that reads that kind of thing today and what each does with the new one. Pull request 1's first draft missed this for heard memories.
+15. Design documents and lines use no em or en dashes. Asides never use italics; only a caught lie does (section 9.4).
 
 ## 4. What exists that this work changes
 
@@ -49,15 +51,15 @@ All earlier rules hold. The ones this work is most likely to break:
 | --- | --- | --- |
 | `Beliefs`: rows with `knower`, `event`, `how`, `from`, `day`, `changes`, `truth`; `add`, `add_once`, `add_unreal`, `of`, `about`, `knows` | `sim/beliefs.gd` | Gains `how: "gossip"` and `"lie"`, a chain look-up, and pruning. Stays the only store. |
 | Hall news: everyone in the hall gets a `hearsay` row | `Beliefs.note_hall_news`, called from `Simulation._write_event` | Becomes the first link of many chains. Unchanged. |
-| The day in the hall: seating, one exchange per pair at a table | `HallLife.run` in `sim/hall_life.gd` | A telling step runs for each pair after its exchange (section 5.3). |
-| Nine hall interactions | `HallLife.INTERACTIONS`, `data/relations/interactions.json` | A tenth, `gossip` (section 5.6). |
-| Event type records: `parts`, `soft_facts`, `hidden_facts`, `appraisal`, `relations`, `file` | `data/events/`, `EventLog.RECORD_KEYS` | Gain `tellable`, `juice`, `reasons` and `reputation`. Tellable types gain a `heard` part. |
-| Memory: formed for people in an event and its witnesses | `Memory.form`, `Simulation._write_event` | Also formed for someone told of it, with part `heard` (section 5.5). |
+| The day in the hall: seating, one exchange per pair at a table | `HallLife.run` in `sim/hall_life.gd` | A telling step runs for each pair before its exchange is drawn, and a juicy rumour replaces the draw (section 5.4). |
+| Nine hall interactions | `HallLife.INTERACTIONS`, `data/relations/interactions.json`; `ExchangeBank.fill` fills `{a}` and `{b}` only | A tenth, `gossip`, and two more placeholders (section 5.7). |
+| Event type records: `parts`, `soft_facts`, `hidden_facts`, `appraisal`, `relations`, `file` | `data/events/`, `EventLog.RECORD_KEYS` | Gain `tellable`, `juice`, `scales`, `reasons` and `reputation`. Tellable types gain an appraisal for `heard_of`. |
+| Memory: formed for people in an event and its witnesses, with `via` `lived` or `saw`; every reader looks up the true event | `Memory.form`, `Simulation._write_event`, `HallTalk`, `HallLife.has_grievance` | Also formed for someone told of it, with `via: "heard"`. Every reader is changed so a heard memory is never read as first-hand (section 5.2). |
 | Chat topics: keeping, yourself, work, quest, person, patch, promise | `data/talk/topics.json`, `HallTalk.answer` | A new topic, `talk`, with sub-choices as `patch:<id>` and `promise` have today. |
 | The line bank's kinds, topics, conditions and placeholders | `LineBank.KINDS`, `TOPICS`, `CONDITIONS`, `PLACEHOLDERS` | New topics, conditions and placeholders, each listed where it is introduced. |
 | What the clerk knows | `sim/clerk_knowledge.gd` | New questions for what can be passed on and corrected. Nothing else reads its entries. |
 | Debrief shading | `DebriefTalk.shade`, `claimed_wear`, `eff_tell`, `_told_otherwise` | Moves onto the shared lie choice (section 9.5), behaving as now. |
-| Spirits | `Person.shift`; only morale drifts back, in `Simulation._settle_spirits` | Trust and loyalty move when someone learns of what the clerk did (section 8.3). A fading loss is new (section 6.4). |
+| Spirits | `Person.shift`; only morale drifts back, in `Simulation._settle_spirits` | Trust and loyalty move when someone learns of what the clerk did (section 8.3). A fading loss is new (section 6.5). |
 | `clerk_rank`, `clerk.start_rank`, `exams.clerk_authority` | `Simulation`, `data/tuning.json` | The rank becomes earned (section 10). |
 | The month's summary | `Simulation.month_summary`, the `month_summary` notice | Gains the review. |
 
@@ -69,11 +71,14 @@ Add to `EventLog.RECORD_KEYS` and `EventLog.validate`:
 
 | Field | Type | Check |
 | --- | --- | --- |
-| `tellable` | bool | A tellable type has a `juice` and a `heard` part with an appraisal. |
+| `tellable` | bool | A tellable type has a `juice`, names a `witness_subject`, and has an appraisal for `heard_of`. |
 | `juice` | 1 to 5 | Only on tellable types. |
-| `reasons` | list of words | Needed when the type marks `reason` or `why` soft. Drift picks only from it. |
+| `scales` | fact name to its values in order | Each named fact is in `soft_facts`. Exaggeration moves only these and size. |
+| `reasons` | list of words | Needed only on a tellable type that marks `reason` soft. Drift picks only from it. |
 
-Add `heard` to `EventLog.SEEN_PARTS`. Add `EventLog.is_tellable(type)` and `EventLog.juice(type)`.
+**The part for someone who was told is `heard_of`.** Not `heard`: that is already the clerk's part in `confided`, `farewell` and `story_scene`, and the validator rejects a part that is the clerk's in one type and not in another. `heard_of` is not listed in a type's `parts` (nobody plays it in the event); it is the part on a heard memory, and the key of the type's appraisal for one. Teach `EventLog.validate` and `Memory` that an appraisal may be keyed `heard_of` on a tellable type. Add it to `EventLog.SEEN_PARTS`.
+
+Add `EventLog.is_tellable(type)`, `EventLog.juice(type)`, `EventLog.scale_of(type, fact)`.
 
 **First draft of what is tellable** (design 1.1), with juice:
 
@@ -85,99 +90,159 @@ Add `heard` to `EventLog.SEEN_PARTS`. Add `EventLog.is_tellable(type)` and `Even
 | 2 | `rose_a_rank`, `filed`, `sat_exam`, `chartered`, `promise_kept`, `turned_away` |
 | 1 | `signed_on`, `relation_changed` |
 
-A `backstory` event is tellable only once its owner has told someone, and never when its privacy is `secret` unless they told it themselves (design 1.1). Its juice is 2 for `open`, 4 for `guarded`, 5 for `secret`.
+Several of these name no `witness_subject` today (for example `pressed_on`, `rescued`, `filed`). Each needs one: the part of whoever the news is about.
 
-Add `blame` to `soft_facts` on `pressed_on`, `hurt` and `died`. Update `docs/content/event.md` and its test.
+`backstory` is not tellable in this pull request (section 6.1).
 
-### 5.2 Beliefs
+**Blame** (design 1.5). Nothing records blame today, so there is nothing for it to drift from. Add it:
+
+- `hurt` and `died` gain `blame` in `soft_facts`.
+- Where a quest's hurts and deaths are written (`Simulation`, beside the `pressed_on` event), set `facts["blame"]` to `party.pressed_on_by` when the party pressed on and it went badly. Otherwise leave it out. Hurts and deaths in town, in exams and in the rooms carry none.
+- `pressed_on` does not get `blame`: who pressed on is a part, and parts are hard.
+
+Adding the fact changes those events, so the golden masters' `events` digests move in that commit. Their traces must not.
+
+**Scales.** `hurt` gains `"scales": {"condition": ["Hurt", "Badly hurt"]}`. Add others only where a soft fact really is a scale.
+
+Update `docs/content/event.md` and its test.
+
+### 5.2 Second-hand is never read as first-hand
+
+This is the rule the rest of the pull request depends on (design 1.2). Build it before the telling step.
+
+**The memory.** `Memory.form` gains a way to form a heard memory: `via: "heard"`, `part: "heard_of"`. `EventLog.via_for` returns `heard` for it.
+
+**The event as someone believes it.** New in `sim/gossip.gd`:
+
+`Gossip.believed(sim, person_id, event) -> Dictionary`: a copy of the event with the person's latest belief's `changes` laid over its facts, and size from `changes` if set. For someone with no belief about it, the event itself.
+
+**Every reader of a memory, and what it does with a heard one.** Change each, and add a test for each:
+
+| Reader | Where | With `via: "heard"` |
+| --- | --- | --- |
+| The opener | `HallTalk.opener_memory` | Skip it. It decides the hall row's `has_word` too, so second-hand news never lights it. |
+| Wording a memory | `HallTalk._memory_info`, `_memory_line`, `_person`, `_quest` | Use `Gossip.believed`, and say it with `RumourWords` (section 5.8). Never pick a line by the speaker's `role` as if they were there. |
+| Grievances | `HallLife.has_grievance` | Skip it. |
+| Grief, promises, and anything else that scans `memories` | grep for `.memories` in `sim/` | Check each; skip heard ones unless the rule is about knowing, not living. List what was found in the pull request. |
+| Closeness | `Simulation._closeness` | `EventLog.subjects_for` finds nobody for someone not in the event. Add `EventLog.subjects_of(event)`: the people who played the type's `witness_subject` part. Closeness for a heard memory is measured against them. Put the new code in `sim/gossip.gd`; `Simulation` has no room. |
+| What was told to the clerk | `ClerkKnowledge.told_by` | Unchanged: keyed by event id. |
+
+**Guard:** `tests/test_gossip.gd` forms a heard memory with a drifted fact, then changes the true event's soft fact and checks that nothing the person says changes. The scramble test cannot show this, because the true event is not a hidden field.
+
+### 5.3 Beliefs
 
 In `sim/beliefs.gd`:
 
 - `HOWS` gains `"gossip"`.
 - `chain(knower, event_id) -> Array[String]`: the tellers from this knower back to someone who was there, the clerk, or the maker of an unreal event. Follows `from` through the rows about that event.
+- `latest(knower, event_id) -> Dictionary`: the knower's newest row about it, for `Gossip.believed`.
 - `tell(teller, listener, event, day, changes, truth)`: the one way a rumour passes. It calls `add` with `how: "gossip"`.
-- `held_by(knower) -> Array[Dictionary]`: the events a person can tell: those they were at (from the Journal's index by person) and those they hold a belief about. Returns `{event, changes, first_hand}`.
-- `prune(day, stale_days, keeps: Callable)`: drops rows about events older than `stale_days` that `keeps` does not want. Run weekly. Never drops a row another row's chain passes through, a row the clerk holds, or an unreal event.
+- `prune(keeps: Callable)`: drops rows `keeps` does not want. Run weekly. Never drops a row another row's chain passes through, a row the clerk holds, or an unreal event.
 
-### 5.3 The telling step
+What a person can pass on is **not** read from `Beliefs` or from the Journal's index by person, which leaves out onlookers. It is read from the person's own memories (section 5.4).
 
-New file `sim/gossip.gd` (`Gossip`). `HallLife.run` calls `Gossip.at_table(sim, a, b, rng)` for each pair, after the pair's exchange.
+### 5.4 The telling step
 
-For each direction, teller to listener:
+New file `sim/gossip.gd` (`Gossip`).
 
-1. Take `Beliefs.held_by(teller)`, leaving out what the listener already knows (was there, or `Beliefs.knows`), what is not tellable, and what is stale and about nobody at the table.
-2. Score each with `Gossip.score` (design 1.3). The parts and their draft weights are in the design's table; each is a tuning key under `gossip.score`.
+**Order in `HallLife.run`, for each pair at a table:**
+
+1. `Gossip.at_table(sim, a, b, gossip_rng, tells)` runs first.
+2. If it returns a rumour with juice 4 or more that passed, that is the pair's exchange for the day: build the `gossip` option as `_option` does for `courting`, and skip the draw.
+3. Otherwise `Romance.approach` and `pick` go ahead exactly as today.
+
+**The generator.** `gossip_rng` is seeded from `"%d|gossip:%d"`. It is not the hall's generator, so with gossip switched off, and for every pair where no juicy rumour passes, the hall's draws are what they were.
+
+**The daily count** of tells per person is a local dictionary in `HallLife.run`, passed in. Nothing is saved and nothing is added to `Simulation`.
+
+**For each direction, teller to listener:**
+
+1. Take the teller's memories that are not faded (`Memory.is_faded`), of tellable types, of events the listener does not know: the listener has no memory of it and `Beliefs.knows` is false.
+2. Score each with `Gossip.score` (design 1.4). "Fresh" is the memory's effective strength over its strength when formed. Each weight is a tuning key under `gossip.score`.
 3. Take the highest, up to what the teller has left of `gossip.tells_per_day`. For each, roll once against its score.
-4. On a pass: `Gossip.drift` (section 5.4), then `Beliefs.tell`, then `Gossip.hear` (section 5.5).
+4. On a pass: `Gossip.drift` (section 5.5), then `Beliefs.tell`, then `Gossip.hear` (section 5.6).
 
-Keep a per-day count of tells per person on `Simulation` as temporary state, cleared each morning.
+Someone away from town is told nothing; they hear it when they are next at a table.
 
-### 5.4 Drift
+### 5.5 Drift
 
-`Gossip.drift(sim, teller, event, changes, rng) -> Dictionary` returns the changes the listener receives. A first-hand teller passes none. On a retelling, each kind in the design's table (1.4) is rolled once:
+`Gossip.drift(sim, teller, event, changes, rng) -> Dictionary` returns the changes the listener receives. A teller whose memory is `lived` or `saw` passes none. On a retelling (`heard`), each kind is rolled once:
 
-- **Exaggeration:** `size` up by one. A believed band or severity one step further the way it leans.
+- **Exaggeration:** `size` up by one, to 5. One fact with a scale (`EventLog.scale_of`) moves one step up it.
 - **Wrong reason:** another entry from the type's `reasons`.
-- **Wrong person:** `blame` to another person in the event's `people`. Never to someone who was not there.
+- **Wrong person:** only on `hurt` and `died` that happened on a quest. `blame` moves to another of the party's survivors: the people in the event with the part `saw` who are not in the hall. It may be set where there was none. Never to someone who was not on the job.
 
 Drift only ever sets keys for which `EventLog.is_soft` is true. `Beliefs.add` is the backstop.
 
-### 5.5 Hearing it
+### 5.6 Hearing it
 
 `Gossip.hear(sim, teller, listener, event, changes)`:
 
 - Once a day per pair: both gain `gossip.share_morale` morale and `gossip.share_liking` liking for each other, through `Person.shift` and `Relations.change`.
-- The listener forms a memory with part `heard`, through `Memory.form`, with strength scaled by `gossip.heard_percent`. Appraise the event as the listener believes it: the event's facts with `changes` laid over them.
-- The event's relations rules apply from the listener toward the people in it, scaled the same, with the believed facts.
+- The listener forms a heard memory (section 5.2), appraised from the type's `heard_of` appraisal over `Gossip.believed`, with closeness measured against `EventLog.subjects_of`. That appraisal is the only scale on the memory.
+- **Feelings toward the people in it.** Apply only the type's relations rules whose `from` is `saw`, `in_hall` or `hall`, with the listener as `from`, at `gossip.feelings_percent`, using the believed facts. Rules written for those who took part (`from: "member"` and the like) do not apply: a listener was not on the job.
 
-Someone away from town is told nothing; they hear it when they are next at a table.
+### 5.7 The exchange
 
-### 5.6 The exchange
+- Add `gossip` to `HallLife.INTERACTIONS`, `PARTS` (`"gossip": ["teller", "listener"]`) and `data/relations/interactions.json`. Not `told`: in `story_scene` that part is the one who tells.
+- Add the two parts to the `hall_exchange` event type, with appraisals, and openers if they can open.
+- `data/lines/exchanges.json` gains generic `gossip` exchanges.
+- **`ExchangeBank.fill` fills only `{a}` and `{b}` today.** Extend it to take extra values, and pass `{rumour}` (from `RumourWords`) and `{source}`. Extend the exchange validator to allow those two placeholders in `gossip` exchanges only.
 
-Add `gossip` to `HallLife.INTERACTIONS`, `PARTS` (`"gossip": ["teller", "told"]`) and `data/relations/interactions.json`. It is the pair's exchange for the day when a rumour with juice 4 or more passes between them. Add the two parts to the `hall_exchange` event type, with appraisals and openers.
+### 5.8 Saying a rumour
 
-`data/lines/exchanges.json` gains generic `gossip` exchanges. An exchange line may use the placeholders `{rumour}` and `{source}` (section 5.7).
-
-### 5.7 Saying a rumour
-
-New file `sim/rumour_words.gd` (`RumourWords`). `RumourWords.say(sim, speaker, event, changes, to_clerk) -> Dictionary` picks a line and fills it.
+New file `sim/rumour_words.gd` (`RumourWords`). `RumourWords.say(sim, speaker, believed_event, source_id) -> Dictionary` picks a line and fills it.
 
 - A new line kind, `rumour`, in `LineBank.KINDS`, chosen by `event_type`, `valence` band, and two new conditions: `first_hand` (bool) and `drifted` (bool).
 - New placeholders: `{source}`, the short name of who the speaker had it from; `{about}`, the people the event is about; `{blamed}`; `{reason}`.
-- **Wording comes from the belief, never from the true event.** `RumourWords` is given the event with `changes` already laid over its facts, and nothing else. This is what the scramble test checks.
+- **It is given the believed event and nothing else.** It has no way to reach the true one.
 - Coverage: `LineBank.coverage_probes` gains a probe per tellable type and valence band, first-hand and not.
 
-### 5.8 The clerk hears it
+### 5.9 The clerk hears it
 
 In `sim/hall_talk.gd`:
 
 - A new topic, `talk`, in `data/talk/topics.json`, offered to everyone.
-- `_talk(approach)`: the speaker tells the clerk one rumour they hold, chosen by `Gossip.score` with the clerk as listener, using their trust in and liking of the clerk as the bond. With nothing to tell, a line of the new topic `talk.nothing`.
+- `_talk(approach)`: the speaker tells the clerk one rumour they remember, chosen by `Gossip.score` with the clerk as listener, using their trust in and liking of the clerk as the bond. With nothing to tell, a line of the new topic `talk.nothing`.
 - The clerk gets a belief row (`knower: "clerk"`, `how: "gossip"`, `from` the speaker) and a knowledge entry through a new `ClerkKnowledge.add_rumour`, with the line as its words, so recall shows it.
 - Overhearing a `gossip` exchange does the same, `from` the teller.
 
 `ClerkKnowledge.HOWS` gains `"rumour"`.
 
-### 5.9 Save, tools, docs
+### 5.10 Switching it on where the guards run
 
-- **Save:** the per-day tell counts and any new variables. Bump the version if a saved shape changes; adding variables alone does not need a step.
+`gossip.enabled` is off in `tests/fixtures/tuning_brief.json`, so older tests are not disturbed. But the golden masters, the scramble test and the year at scale all take their features from `Golden.SETTINGS` (`tools/golden.gd`).
+
+- **Add `"gossip.enabled": true` to `Golden.SETTINGS`.** Without this, every "over a replayed campaign" test below passes while testing nothing.
+- Add an assertion to `tests/test_golden_campaigns.gd`, beside the ones that check each room was used: the campaigns contain beliefs with `how: "gossip"`, and at least one with non-empty `changes`.
+
+### 5.11 Save, tools, docs
+
+- **Save:** memories gain `via: "heard"`, a new value in an existing field, and events gain `blame`. Neither needs a version step. Record a fixture before starting, as the rules say, in case one turns out to be needed.
 - **`tools/bench.gd`** already counts beliefs. Add tells per day.
 - **README:** the `sim/` list, the data table, "Rules the brief left open" for anything decided while building, and a short "Writing a rumour line" pointer.
 
-### 5.10 Tests (`tests/test_gossip.gd`)
+### 5.12 Tests (`tests/test_gossip.gd`)
 
-- A rumour passes only between people at one table, only from someone who knows it to someone who does not.
-- Nobody tells more than `gossip.tells_per_day`.
-- The score rises with bond, sociability, juice and recency, and falls with discipline. Bad news is not told to the face of the one it is about.
-- A first-hand teller never drifts. A retelling can, and only in soft facts.
-- **Over a replayed campaign:** every belief agrees with its event on every hard fact; every chain ends at someone who was there or at hall news; a replay gives the same rows in the same order.
-- Hearing forms a `heard` memory and moves feelings by the scaled rules.
+- A rumour passes only between people at one table, only from someone who remembers it to someone who does not know it.
+- Nobody tells more than `gossip.tells_per_day`. A faded memory is not passed on.
+- The score rises with bond, sociability, juice and freshness, and falls with discipline. Bad news is not told to the face of the one it is about.
+- A first-hand teller never drifts. A retelling can, and only in soft facts. Blame never reaches someone who was not on the job. Exaggeration moves a fact only along its scale.
+- **Second-hand stays second-hand** (section 5.2): one test per reader in its table.
+- A listener's feelings move only by onlookers' rules.
+- With gossip off, the hall's exchanges are exactly what they were. With it on, a pair with no juicy rumour draws the same exchange as before.
+- **Over a replayed golden campaign, with gossip on:** every belief agrees with its event on every hard fact; every chain ends at someone who was there or at hall news; a replay gives the same rows in the same order.
 - The clerk hears a rumour with its source; recall shows it; nothing marks it true or false.
 - Pruning never breaks a chain.
 
 ## 6. Pull request 2: the clerk's part
 
-### 6.1 Actions
+### 6.1 Before anything else
+
+- **Make room.** Move code out of `Simulation` if this pull request needs a line there (rule 6).
+- **Secrets.** Backstory begins to travel here, when the clerk tells a confided fact (section 6.5) or a person tells one of their own to someone at their table. A backstory event's id is not stable across content changes, so a belief or memory about one is keyed by owner and fact id: store `"backstory": {"of": id, "fact": id}` on the row and resolve the event when read. Never save the event's id.
+
+### 6.2 Actions
 
 All under the `talk` topic, as sub-choices of `ask`, the way `patch:<id>` works. No new entries in `ACTIONS` are needed if they go through `ask`; if any needs its own action, add it there with `_record`.
 
@@ -185,13 +250,13 @@ All under the `talk` topic, as sub-choices of `ask`, the way `patch:<id>` works.
 | --- | --- | --- |
 | `tell:<event id>` | The clerk knows the event (a knowledge entry or a belief) and it is tellable | `Beliefs.tell("clerk", listener, ...)` with the clerk's version |
 | `invent:<template>:<about>:<with>` | Always, built in three picks | `Beliefs.add_unreal`, then `Beliefs.tell` |
-| `deny:<event id>` | The person told the clerk this rumour, or the clerk knows they hold it | Section 6.3 |
-| `correct:<event id>` | As `deny`, and the clerk holds a file record that contradicts it | Section 6.3 |
-| `drop:<event id>` | As `deny` | Section 6.3 |
+| `deny:<event id>` | The person told the clerk this rumour, or the clerk knows they hold it | Section 6.4 |
+| `correct:<event id>` | As `deny`, and the clerk holds a file record that contradicts it | Section 6.4 |
+| `drop:<event id>` | As `deny` | Section 6.4 |
 
-`ClerkKnowledge` gains the questions that build these lists: `tellable_events()`, `rumours_held_by(person_id)` (those the clerk knows the person holds: they told the clerk, or the clerk told them), and `record_against(event, changes)` (section 6.3).
+`ClerkKnowledge` gains the questions that build these lists: `tellable_events()`, `rumours_held_by(person_id)` (those the clerk knows the person holds: they told the clerk, or the clerk told them), and `record_against(event, changes)` (section 6.4).
 
-### 6.2 Inventions
+### 6.3 Inventions
 
 New data file `data/talk/inventions.json`, read into `GameData` and checked by a new `Inventions.validate`:
 
@@ -211,7 +276,7 @@ The three picks are offered from what the clerk knows: people on the roster and 
 
 Template ids are content. `tests/test_no_content_ids.gd` must not find one in code: add inventions to its list of content kinds.
 
-### 6.3 Quashing
+### 6.4 Quashing
 
 New file `sim/quash.gd` (`Quash`), three static functions, each returning `{"worked": bool, "line": Dictionary}` (design 2.4):
 
@@ -219,9 +284,9 @@ New file `sim/quash.gd` (`Quash`), three static functions, each returning `{"wor
 - `correct`: `ClerkKnowledge.record_against` looks for a file record that contradicts the believed facts: an exam on file against a believed result, a debrief sheet against a believed band or tier, a filing against a believed rank or class, a condition on file against a believed hurt. On success the listener's belief is replaced by the file's version, `from: "clerk"`.
 - `drop`: works when liking is at least `gossip.drop_liking_at` and the listener's discipline is at least `temperament.undisciplined_at`.
 
-A belief that is quashed is not deleted: add a row field `dropped: day` (stops passing on) or `disbelieved: day` (stops both). `Beliefs.held_by` leaves out both. This changes the saved row's shape only by adding optional fields.
+A belief that is quashed is not deleted: add a row field `dropped: day` (stops passing on) or `disbelieved: day` (stops both). The telling step leaves out a memory whose belief is marked either way. A disbelieved one also has its heard memory's strength set to nothing, and anything it moved is undone (section 8.3). This changes the saved row's shape only by adding optional fields.
 
-### 6.4 Being caught
+### 6.5 Being caught
 
 In `sim/gossip.gd`, `Gossip.check_caught(sim, listener, event)` runs whenever a rumour reaches someone (design 2.5). All three must hold:
 
@@ -243,7 +308,7 @@ Add a count of marks against for the month on `Simulation` (state kind `now`), r
 
 Telling a private fact from a file (a known condition, a confided backstory fact) uses the same check, where the person it is about always has direct knowledge.
 
-### 6.5 Tests (`tests/test_clerk_gossip.gd`)
+### 6.6 Tests (`tests/test_clerk_gossip.gd`)
 
 - Each choice is offered only from what the clerk knows; a scrambled hidden truth changes none of them.
 - An invention is an unreal event with no true event behind it; it travels and drifts like any other.
@@ -260,13 +325,15 @@ Not a benchmark: run `tools/bench.gd -- --scale` once and read the belief count 
 
 ### 8.1 Event types
 
+First, make room in `Simulation` if needed (rule 6), and add nothing to `Golden.SETTINGS`: reputation has no switch of its own and rides on `gossip.enabled`.
+
 Add `reputation` to `EventLog.RECORD_KEYS`: `{"own": n, "others": n}`, optionally split by a fact as appraisals are (`{"by": "explained", "true": {...}, "false": {...}}`). Valid only on a type where the clerk has a part. Fill in the design's table (3.1) across `filed`, `promise_kept`, `promise_broken`, `sent_out` with a death on that quest, `overruled_infirmary`, `asked_for_work`, `pay_carried_home`, `kit_seen_to`, `clerk_caught`, and sitting with someone in the infirmary.
 
 ### 8.2 The view
 
 New file `sim/reputation.gd` (`Reputation`).
 
-- `Reputation.of(sim, person) -> int`: the total, from -`reputation.cap` to +`reputation.cap`, over the person's memories and beliefs of events with a `reputation` entry. `own` when they have a part in it, `others` otherwise. Each entry is scaled by the memory's effective strength over its strength when formed, so it fades with the memory. A believed version counts as believed.
+- `Reputation.of(sim, person) -> int`: the total, from -`reputation.cap` to +`reputation.cap`, over the person's memories of events with a `reputation` entry. For a heard memory it reads `Gossip.believed`, never the true event, so a false story counts as it is believed. `own` when they have a part in it, `others` otherwise. Each entry is scaled by the memory's effective strength over its strength when formed, so it fades with the memory. A believed version counts as believed.
 - It is kept per person as derived state (`Person.clerk_view`, kind `derived`, not saved), updated when a memory or belief about such an event is added, and rebuilt after a load. A test recomputes it from scratch and compares.
 - `Reputation.average(sim) -> float` across roster and staff, for the review.
 
@@ -290,6 +357,8 @@ Staff do not form memories today. For them, count only what they are told by the
 ## 9. Pull request 4: lies, dodges and holding back
 
 ### 9.1 The choice
+
+Add `"honesty.enabled": true` to `Golden.SETTINGS` (rule 11).
 
 New file `sim/honesty.gd` (`Honesty`).
 
@@ -319,6 +388,7 @@ Set the numbers so each of these behaves as it does today at the trust levels to
 
 - Looks for the liar's own unreal event standing for `true_event`; makes one with `Beliefs.add_unreal` if there is none. So the same lie is told next time (HON-4).
 - Gives the liar a row with `how: "lie"`, and the clerk (or whoever was told) a row with `from` the liar.
+- A lie told to another adventurer goes through `Beliefs.tell` and `Gossip.hear`, so the listener's memory is a heard one and section 5.2 covers every reader. Nothing new is needed for that.
 
 A lie can only change soft facts of the event's type, or deny the event outright. A denial is an unreal event of a new type, `nothing_happened`, standing for the true one.
 
@@ -335,7 +405,7 @@ The person then tells the truth (a line, and the clerk's belief is corrected) or
 
 ### 9.4 Catching by rank
 
-`Honesty.read_score(sim) -> int` from `clerk.read_scores` by `clerk_rank`. A line recorded as a lie is marked when the read score is at least the liar's charisma (`Person.attribute("charisma")`).
+`Honesty.read_score(sim) -> int` from `clerk.read_scores` by `clerk_rank`. A line recorded as a lie is marked when the read score is at least the liar's charisma (`Adventurer.attribute("charisma", tuning)`; `attribute` is on `Adventurer`, not `Person`). Staff do not lie in this pull request.
 
 - The line record gains `lie: true` in the transcript's hidden part, and `mark: "aside"` or `"italics"` in what the view shows, set only when caught.
 - The view never carries `lie`. It carries `mark`.
@@ -366,6 +436,8 @@ The person then tells the truth (a line, and the clerk's belief is corrected) or
 
 ### 10.1 Ranks
 
+First, make room in `Simulation` (rule 6): the review's state and its call at the month's end need lines there. Add `"career.enabled": true` to `Golden.SETTINGS` (rule 11).
+
 Tuning under `career.ranks`: a list of six, each `{"title", "authority", "quota", "commission_points"}`, and `clerk.read_scores` beside them (design 5.1). `exams.clerk_authority` moves into it. Everything that reads the quota or commission reads it by rank through one new function each in a new file, `sim/career.gd` (`Career`).
 
 ### 10.2 The review
@@ -379,7 +451,7 @@ Tuning under `career.ranks`: a list of six, each `{"title", "authority", "quota"
 | Profit | `Money` at the month's start and end; arrears |
 | Reputation | `Reputation.average` |
 
-A mark against from section 6.4 turns one fair into a poor, then is cleared.
+A mark against from section 6.5 turns one fair into a poor, then is cleared.
 
 State on `Simulation`, all saved: `good_reviews` since the last change of rank, `warnings`, and the reviews so far (kind `then`). A promotion at `career.goods_to_rise`; dismissal at `career.warnings_to_dismiss`, which ends the campaign through the existing `campaign_over`. A promotion and a warning are events (`clerk_promoted`, `clerk_warned`), tellable, each with a `reputation` entry.
 
@@ -423,10 +495,11 @@ Add every key in the design's section 8 to `data/tuning.json` and `tests/fixture
 
 | Key | Draft | Section |
 | --- | --- | --- |
-| `gossip.score.*` | the design's table 1.3 | 5.3 |
-| `gossip.share_morale`, `gossip.share_liking` | 1, 1 | 5.5 |
-| `gossip.deny_per_source` | 5 | 6.3 |
-| `gossip.caught.*` | the design's table 2.5 | 6.4 |
+| `gossip.score.*` | the design's table 1.4 | 5.4 |
+| `gossip.share_morale`, `gossip.share_liking` | 1, 1 | 5.6 |
+| `gossip.feelings_percent` | 50 | 5.6 |
+| `gossip.deny_per_source` | 5 | 6.4 |
+| `gossip.caught.*` | the design's table 2.5 | 6.5 |
 | `reputation.warm_from`, `reputation.cold_below` | 10, -10 | 8.3 |
 | `reputation.say_trust_at` | 60 | 8.3 |
 | `honesty.*` | the design's table 4.1 | 9.1 |
@@ -442,7 +515,7 @@ Counts are in the design's section 9. All of it may ship marked `draft`. Per pul
 
 | Pull request | Files | What |
 | --- | --- | --- |
-| 1 | `data/lines/generic.json`, `data/lines/exchanges.json`, `data/events/*.json`, `data/talk/topics.json` | `rumour` lines for each tellable type and band, first-hand and not; drifted variants; `gossip` exchanges; `heard` appraisals; reasons lists |
+| 1 | `data/lines/generic.json`, `data/lines/exchanges.json`, `data/events/*.json`, `data/talk/topics.json` | `rumour` lines for each tellable type and band, first-hand and not; drifted variants; `gossip` exchanges; `heard_of` appraisals; scales and reasons lists |
 | 2 | `data/talk/inventions.json`, `data/lines/generic.json` | Eight inventions; the clerk's lines for telling, denying, correcting and asking to drop, and the answers |
 | 3 | `data/lines/generic.json`, `data/events/*.json` | Warm, wary and cold greetings and asides; `reputation` entries |
 | 4 | `data/lines/generic.json` | Dodges and holding back per kind of matter; `shifty` asides; the contradiction choices and answers |
@@ -454,21 +527,22 @@ The coverage check in `LineBank.validate` must pass with generic lines alone, so
 
 Each is a default the builder may keep without asking. Change any by saying so in the pull request.
 
-1. Gossip passes once a day, at hall tables only, after each pair's exchange.
-2. A quashed belief is kept and marked, not deleted, so chains stay whole.
-3. Staff count toward the clerk's reputation only through `clerk_caught` and the staff events they already react to.
-4. The clerk's choices go through `ask` as sub-choices, not as new actions.
-5. A denial is an unreal event of a new type, `nothing_happened`.
-6. Each system has an `enabled` switch, off in the tests' tuning fixture.
-7. Promotions and warnings are events, so they are gossiped about.
-8. The read score uses the charisma attribute as it stands, with no separate "lying" skill. Deception as a field skill already affects the infirmary and is left alone.
+1. Gossip passes once a day, at hall tables only, before each pair's exchange is drawn. A rumour with juice 4 or more that passes is the pair's exchange for the day.
+2. Second-hand news never opens a chat and never makes a grievance.
+3. A quashed belief is kept and marked, not deleted, so chains stay whole.
+4. Staff count toward the clerk's reputation only through `clerk_caught` and the staff events they already react to.
+5. The clerk's choices go through `ask` as sub-choices, not as new actions.
+6. A denial is an unreal event of a new type, `nothing_happened`.
+7. Each system has an `enabled` switch, off in the tests' tuning fixture.
+8. Promotions and warnings are events, so they are gossiped about.
+9. The read score uses the charisma attribute as it stands, with no separate "lying" skill. Deception as a field skill already affects the infirmary and is left alone.
 
 ## 16. Needs David
 
 None blocks the first pull request. Each has a default in the design or above.
 
 1. **The inventions.** Eight templates are proposed in the design (2.3). Which eight, and their wording.
-2. **What is tellable, and how juicy** (section 5.1).
+2. **What is tellable, and how juicy** (section 5.1), and how strongly each lands second-hand (its `heard_of` appraisal).
 3. **The reputation table** (design 3.1): what counts, and by how much.
 4. **Rank titles** (design 5.1).
 5. **The career's open questions** (design 5.4): the Grey Book, inquiries, losing a rank.

@@ -43,25 +43,45 @@ There is no separate rumour store. Hall news (today's `hearsay` rows) is the fir
 |---|---|---|
 | Something that happened | Any event in the Journal that is tellable (below) | "Bram froze on the Mill Road job." |
 | A relationship | `courting`, `became_couple`, `broke_up`, `relation_changed` | "Linna and Hob are walking out." |
-| A secret | A `backstory` event with privacy `guarded` or `secret`, once its owner has told anyone | "Garrick left the army under a cloud." |
 | An opinion of the clerk | An event the clerk had a part in (section 3) | "The clerk filed Isaura below what she is." |
+| A secret | A backstory fact its owner has told someone | "Garrick left the army under a cloud." |
 
-**Tellable** is a new mark on each event type's record: `tellable: true`, with a `juice` from 1 to 5. Paperwork such as `sent_to_room` and `attribute_tested` is not tellable. A death, a wedding, a rescue, a quarrel and a broken promise are.
+Secrets wait for the second build step. A backstory event's id can differ from one game to the next, so a rumour about one is kept by whose it is and the fact's id, never by the event's id.
 
-### 1.2 When it passes
+**Tellable** is a new mark on each event type's record: `tellable: true`, with a `juice` from 1 to 5. Paperwork such as `sent_to_room` and `attribute_tested` is not tellable. A death, a wedding, a rescue, a quarrel and a broken promise are. A tellable type must name whom the news is about (`witness_subject`), so that how much the listener cares can be measured.
 
-Once a day, in `_hall_life`, after the tables are seated and their exchanges decided. Each pair at a table gets one chance, in each direction. Later, when the Town has places where people meet, the same step runs for each place.
+### 1.2 Second-hand is never read as first-hand
+
+Someone told of an event forms a memory of it, and that memory must never be mistaken for having been there. This one rule covers every place a memory is read.
+
+- **A heard memory is marked:** `via: "heard"`, beside today's `lived` and `saw`, with the part `heard_of`.
+- **The event as they believe it:** one function gives the true event with the person's own belief laid over its soft facts. Every reader of a heard memory uses it. None reads the true event's soft facts.
+
+| Where a memory is read | With a heard memory |
+|---|---|
+| Opening a chat with something on their mind | Never. Second-hand news comes up only under "What's the talk?", worded as a rumour. |
+| Wording a memory in talk | The believed event, in a rumour line with its source; never a line written for someone who was there. |
+| Grievances that start arguments | Never. Second-hand news of someone pressing on, a break-up or jealousy is not a grievance. |
+| How much they care | Measured against the people the news is about, by the type's `witness_subject`. |
+| The pull on morale | As any memory: by its valence and strength. |
+
+### 1.3 When it passes
+
+Once a day, in the hall, for each pair at a table, before the pair's exchange for the day is drawn. Later, when the Town has places where people meet, the same step runs for each place.
+
+A rumour with juice 4 or more that passes becomes the pair's exchange for the day (section 1.7), the way a courtship approach does today. Otherwise their exchange is drawn as usual.
 
 **Limits, which also keep it cheap:**
 
 - Each person passes on at most `gossip.tells_per_day` rumours a day (draft 2).
-- A person only tells what they know: something they were at, or a belief they hold.
+- A person tells only what they remember: an unfaded memory of something they lived, saw or heard of. A memory that has faded is no longer passed on, so no separate rule for stale news is needed.
 - Nobody is told what they already know.
-- A rumour older than `gossip.stale_days` (draft 28) since its event is no longer passed on, unless it is about someone at the table.
 
-### 1.3 Whether it passes (GOS-3)
+Gossip draws on a generator of its own, so adding it changes none of the hall's existing draws.
 
-For a teller, a listener and a rumour, a score is worked out and compared with a roll from the hall's own generator, so it is deterministic.
+### 1.4 Whether it passes (GOS-3)
+
+For a teller, a listener and a rumour, a score is worked out and compared with a roll.
 
 | Part | Raises the chance | Draft weight |
 |---|---|---|
@@ -69,54 +89,54 @@ For a teller, a listener and a rumour, a score is worked out and compared with a
 | Sociable | The teller's sociability | up to +20 |
 | Discreet | The teller's discipline lowers it | up to -20 |
 | Juice | The event type's `juice` | +8 a point |
-| Size | The event's size | +4 a point |
-| Recent | Fades to nothing over `gossip.stale_days` | up to +15 |
+| Size | The event's size, as the teller believes it | +4 a point |
+| Fresh | The teller's memory of it, by how little it has faded | up to +15 |
 | Close to home | It is about someone both know, or about the listener's friend, rival or partner | +15 |
-| A confidence | The teller had it in confidence (a guarded backstory fact, or "keep this to yourself") | -30, and never to someone they dislike |
 | About the listener | Bad news is not said to the face of the one it is about | never, unless they are friends |
 
 Base chance `gossip.base_percent` (draft 10). The total is capped between 0 and 85.
 
-A teller picks, from what they know and the listener does not, the rumours with the highest scores, up to their daily limit.
+A teller picks, from what they remember and the listener does not know, the rumours with the highest scores, up to their daily limit.
 
-### 1.4 How it changes (GOS-4)
+### 1.5 How it changes (GOS-4)
 
 When a rumour is passed on, the listener's row copies the teller's `changes`, and then may drift. Only the facts the event's type marks soft can drift. Hard facts (that it happened, who was there, a death, paperwork, the terms of a promise) are copied as they are; the store refuses anything else.
 
-**Three kinds of drift:**
+A teller who was there tells it as it was, unless they have a reason to lie about it (section 4). Drift only happens on a retelling.
 
 | Drift | What it does | Chance per telling (draft) |
 |---|---|---|
-| Exaggeration | The event's believed size goes up by one, to 5 at most. A believed band or severity moves one step further the way it already leans. | 15%, +10% if the teller is undisciplined |
-| Wrong reason | A soft `reason` or `why` is replaced by another from that type's list of reasons. | 10% |
-| Wrong person | For types that mark `blame` soft, the blame moves to someone else who was there. Never to someone who was not: who was there is hard. | 5%, +10% if the teller has a grudge against the new target |
+| Exaggeration | The believed size goes up by one, to 5 at most. A soft fact that is a scale moves one step up it. | 15%, +10% if the teller is undisciplined |
+| Wrong reason | A soft `reason` is replaced by another from that type's list of reasons. | 10% |
+| Wrong person | The blame for a hurt or a death on a job moves to another of the party. | 5%, +10% if the teller holds a grudge against the new target |
 
-A teller who was there tells it as it was, unless they have a reason to lie about it (section 4). Drift only happens on a retelling.
+**Two things the records must say for this to work:**
 
-**Soft facts to add** to event records for this: `blame` on `pressed_on`, `hurt` and `died` (who the party holds responsible), and `reason` lists where a type already has a reason. Each list of reasons is content in the type's record, and a test checks that drift only ever picks from it.
+- **Scales.** An event type lists which of its facts are scales, and their steps in order: `"scales": {"condition": ["Hurt", "Badly hurt"]}`. Exaggeration moves only size and facts with a scale.
+- **Blame.** Nothing records blame today. A hurt or a death on a job gains a soft fact, `blame`, written when it happens: whoever pressed on, when the party pressed on and it went badly; otherwise nobody. Drift may move it, or give it to someone when there was none, only among the party's survivors. It never reaches someone who was not on the job. A hurt or a death in town carries no blame. Who pressed on is not soft: it is a part in `pressed_on`, and parts are hard.
 
-### 1.5 What hearing it does (GOS-5, GOS-6)
+Lists of reasons are needed only on tellable types that mark a reason soft.
+
+### 1.6 What hearing it does (GOS-5, GOS-6)
 
 | Effect | Rule | Draft |
 |---|---|---|
 | Sharing lifts both | Teller and listener each gain morale, and a little liking for each other, once a day per pair. | morale +1, liking +1 |
-| The news itself | The listener forms a memory of the event with part `heard`, appraised as a witness would be, at `gossip.heard_percent` of the strength. | 50% |
-| How they feel about the people in it | The event's own relations rules apply from the listener to the people in it, at the same percent, using the rumour's version of the soft facts. | 50% |
-| Loyalty | News of how the guild treated someone (a death, a broken promise, an unfair filing) moves the listener's loyalty by the reputation rules in section 3. | see section 3 |
+| The news itself | The listener forms a heard memory (section 1.2). How it feels is the type's own `heard_of` appraisal, scaled by how much they like the people it is about. | per type |
+| How they feel about the people in it | Only the type's rules written for onlookers apply (from `saw`, `in_hall` or the hall), at `gossip.feelings_percent`, using the believed facts. A listener is not treated as having been on the job. | 50% |
+| Loyalty | News of how the guild treated someone moves the listener by the reputation rules in section 3. | see section 3 |
 
-The memory is why a rumour matters later: it fades by the usual half-lives, pulls on morale, and can be raised in talk.
+Each tellable type's `heard_of` appraisal is the one place that says how strongly second-hand news lands. There is no second scaling of the memory.
 
-**A new part, `heard`,** is added to each tellable type, with an appraisal. `heard` joins `SEEN_PARTS`, so closeness to the person it is about scales the feeling, as it does for a witness.
+### 1.7 What the player sees (GOS-10)
 
-### 1.6 What the player sees (GOS-10)
-
-- **A new topic in the chat: "What's the talk?"** (`talk`). The person tells one rumour they hold that they would tell the clerk, chosen by the same score with the clerk as listener, using their trust in and liking of the clerk for the bond.
+- **A new topic in the chat: "What's the talk?"** (`talk`). The person tells one rumour they remember that they would tell the clerk, chosen by the same score with the clerk as listener, using their trust in and liking of the clerk for the bond.
 - **They say where it came from.** The line names the teller: "Hob says Bram froze on the Mill Road job." Someone who was there says so: "I was there. He froze."
 - **The clerk now knows it.** The clerk gets a belief row with `how: gossip` and `from` the speaker, and a knowledge entry, so it appears in recall and can be asked about under "person".
-- **Overheard talk.** A new hall exchange, `gossip`, joins the nine in `data/relations/interactions.json`. When the clerk overhears it, its lines carry the rumour, and the clerk learns it as from the speaker.
+- **Overheard talk.** A new hall exchange, `gossip`, joins the nine. Its two parts are `teller` and `listener`. When the clerk overhears it, its lines carry the rumour, and the clerk learns it as from the teller.
 - **Nothing marks a rumour true or false.** The clerk's own files are the only check. A rumour that contradicts something on file shows the two side by side in recall.
 
-Nothing here reads hidden truth for what is offered: the topic is offered to everyone; what they say depends on what they hold.
+Nothing here reads hidden truth for what is offered: the topic is offered to everyone; what they say depends on what they believe.
 
 ## 2. The clerk's part (GOS-8 to GOS-14)
 
@@ -128,7 +148,7 @@ Under the "talk" topic the clerk gets "I heard something" and picks from the rum
 
 ### 2.2 Starting one
 
-The same choice, for something the clerk knows first-hand from the files: a filing, an exam result, a condition on file, what a party said at its debrief. Telling what is on someone's file is a breach if the fact is private: a known condition or a confided backstory fact. The one it is about loses trust if it is traced (section 2.5).
+The same choice, for something the clerk knows first-hand from the files: a filing, an exam result, a condition on file, what a party said at its debrief. Telling what is on someone's file is a breach if the fact is private: a known condition or a confided backstory fact. This is where secrets begin to travel: a rumour about a backstory fact is kept by whose it is and the fact's id. The one it is about loses trust if it is traced (section 2.5).
 
 ### 2.3 Inventing (GOS-11)
 
@@ -375,8 +395,8 @@ Each is one PR, playable, and changes the game on purpose, so its golden masters
 
 | # | PR | Done when |
 |---|---|---|
-| 1 | **Gossip between people.** `tellable` and `juice` on event types, the `heard` part, the daily telling step, drift, effects on the listener. The "What's the talk?" topic and the overheard `gossip` exchange. | In a replayed campaign, people hold beliefs about events they were not at, with chains; a hard fact never differs along any chain; the clerk can hear a rumour and its source. |
-| 2 | **The clerk's part.** Passing on, starting, inventing, quashing, and being caught. | Each of the three quashes works and fails by its rule; an invented rumour that reaches someone with direct knowledge writes `clerk_caught` once; the mild costs apply and fade. |
+| 1 | **Gossip between people.** `tellable`, `juice`, `scales` and blame on event types, heard memories and the rule that they are never read as first-hand, the daily telling step, drift, effects on the listener. The "What's the talk?" topic and the overheard `gossip` exchange. | In a replayed campaign with gossip switched on, people hold beliefs about events they were not at, with chains; a hard fact never differs along any chain; a heard memory is never worded from the true event; the clerk can hear a rumour and its source. |
+| 2 | **The clerk's part.** Passing on, starting, inventing, quashing, and being caught. Secrets from backstory begin to travel. | Each of the three quashes works and fails by its rule; an invented rumour that reaches someone with direct knowledge writes `clerk_caught` once; the mild costs apply and fade. |
 | 3 | **The clerk's reputation.** `reputation` on event types, the view per person, the move in trust and loyalty when someone learns of what the clerk did, and the lines that show it. | The view equals a sum recomputed from the Journal and beliefs in a test; a false rumour moves it and a correction moves it back. |
 | 4 | **Lies, dodges and holding back.** The shared choice, lies as unreal events, contradictions, and catching by rank. Debrief shading moves onto it. | A liar repeats the same lie; a contradiction from the files is offered only when the clerk holds one; at each rank the right mark appears and never on a dodge. |
 | 5 | **The career.** Ranks, what each changes, the monthly review, warnings and dismissal. | A scripted run of good months earns a rank; a run of poor months ends the campaign; the read score follows the rank. |
@@ -392,8 +412,7 @@ All first drafts, to be tuned in play. They go in `data/tuning.json` under `goss
 |---|---|---|
 | `gossip.tells_per_day` | 2 | Rumours one person passes on in a day |
 | `gossip.base_percent` | 10 | Base chance a rumour is told |
-| `gossip.stale_days` | 28 | After this, only told about someone present |
-| `gossip.heard_percent` | 50 | Strength of a heard memory against a witness's |
+| `gossip.feelings_percent` | 50 | How far an onlooker's rules move a listener's feelings |
 | `gossip.exaggerate_percent` | 15 | Chance of exaggeration on a retelling |
 | `gossip.wrong_reason_percent` | 10 | Chance the reason changes |
 | `gossip.wrong_person_percent` | 5 | Chance blame moves to someone else who was there |
@@ -435,9 +454,9 @@ Everything can ship as drafts marked `draft`, as the rest of the content does. T
 
 Limits agreed for 100 people: a night under 100 ms on average and 250 ms at worst; `view()` under 16 ms. At the end of phase 5 they stood at 36.8 ms, 132.7 ms and 6.6 ms.
 
-- **The telling step** is the only new daily cost. With 4 tables of 3 today, it is 12 pairs. At scale, with tables in proportion, about 100 pairs a day, each scoring at most the teller's own beliefs against one listener. A person holds a few dozen live rumours. Estimate: 3 to 6 ms a day.
+- **The telling step** is the only new daily cost. With 4 tables of 3 today, it is 12 pairs. At scale, with tables in proportion, about 100 pairs a day, each scoring the teller's unfaded memories against one listener. A person holds a few dozen. Estimate: 3 to 6 ms a day.
 - **Reputation** is kept up to date as beliefs are added, not recomputed each day.
-- **Beliefs grow.** About 150 hearsay rows in a two-month campaign today. With gossip, an estimate of 20 to 40 thousand rows over a year at scale, around 4 MB. Rows about events past `gossip.stale_days` whose memory has faded can be dropped by the knower; this is designed in from PR 1.
+- **Beliefs grow.** About 150 hearsay rows in a two-month campaign today. With gossip, an estimate of 20 to 40 thousand rows over a year at scale, around 4 MB. A row whose knower's memory of the event has faded, and which no other row's chain passes through, can be dropped; this is designed in from the first build step.
 - The one benchmark at the end of the gossip PRs confirms or corrects these.
 
 ## 11. Tests
@@ -447,6 +466,8 @@ Limits agreed for 100 people: a night under 100 ms on average and 250 ms at wors
 | Hard facts along every chain | In a replayed campaign, every belief agrees with its event on every hard fact. |
 | Chains end | Every `from` chain reaches someone who was there, or the clerk, or an unreal event's maker. |
 | Deterministic | A replay gives the same beliefs in the same order. |
+| Second-hand stays second-hand | A heard memory with a drifted fact is worded from the belief; changing the true event's soft fact changes nothing said. A heard memory never opens a chat and never makes a grievance. The scramble test cannot show this, so it has its own test. |
+| The guards run with it on | The golden masters and the scramble test switch gossip on, so each guard above tests a campaign in which rumours really travel. |
 | The scramble test | No hidden truth reaches the screen. A rumour's wording comes from the belief, never from the true event. The one allowed exception, the lie mark, is listed with its reason. |
 | Offered from what the clerk knows | Every choice to pass on, correct or contradict is built from the clerk's knowledge and beliefs only. |
 | Reputation is a total | The stored view equals the sum recomputed from the Journal and beliefs. |
@@ -457,16 +478,16 @@ Limits agreed for 100 people: a night under 100 ms on average and 250 ms at wors
 
 | Requirement | Section |
 |---|---|
-| GOS-1 news travels | 1.2 |
+| GOS-1 news travels | 1.3 |
 | GOS-2 a rumour and its chain | 1.1 |
-| GOS-3 whether it passes | 1.3 |
-| GOS-4 it changes; hard facts never | 1.4 |
-| GOS-5 sharing lifts morale; the news moves it | 1.5 |
-| GOS-6 feelings about the people in it | 1.5 |
+| GOS-3 whether it passes | 1.4 |
+| GOS-4 it changes; hard facts never | 1.5 |
+| GOS-5 sharing lifts morale; the news moves it | 1.6 |
+| GOS-6 feelings about the people in it | 1.6 |
 | GOS-7 the clerk's reputation | 3 |
 | GOS-8 the clerk starts, passes on, quashes | 2.1, 2.2, 2.4 |
 | GOS-9 three ways to quash | 2.4 |
-| GOS-10 sources are named | 1.6 |
+| GOS-10 sources are named | 1.7 |
 | GOS-11 the clerk invents | 2.3 |
 | GOS-12 the cost of being caught | 2.5, amended to mild |
 | GOS-13 how the clerk is caught | 2.5 |
