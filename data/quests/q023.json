@@ -1,0 +1,16 @@
+{
+  "id": "q023",
+  "title": "Lord Fennick's Tomb",
+  "client": {"name": "Rowan Fennick", "about": "a distant cousin of the late lord"},
+  "client_text": "Lord Fennick's tomb is full of silly old traps and, they say, some silver. My family holds the deed and wants it opened. Nobody has been inside since the plague year.",
+  "claimed_rank": "E",
+  "true_rank": "D",
+  "visible_tags": ["traps"],
+  "hidden_hazards": ["undead"],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 200,
+  "deadline_days": null,
+  "rumours": {"undead": "They buried his lordship's whole household in there with him, in the plague. In a hurry, I'm told."}
+}

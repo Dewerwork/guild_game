@@ -1,0 +1,16 @@
+{
+  "id": "q029",
+  "title": "The Wyvern Calf",
+  "client": {"name": "Eda Rook", "about": "landowner of the high pasture"},
+  "client_text": "A young wyvern has been taking sheep from the high pasture. It is small, the shepherd says, no bigger than a pony. He did not say where its mother is.",
+  "claimed_rank": "D",
+  "true_rank": "C",
+  "visible_tags": ["flying", "beasts"],
+  "hidden_hazards": ["heavy_combat"],
+  "party_size": 3,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 400,
+  "deadline_days": 10,
+  "rumours": {"heavy_combat": "The shepherd found a tooth up there as long as my forearm. That's not the calf's."}
+}

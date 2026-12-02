@@ -1,0 +1,15 @@
+{
+  "id": "q034",
+  "title": "The Trolls' Bridge Dispute",
+  "client": {"name": "Mistress Varga", "about": "caravan master"},
+  "client_text": "Two troll clans both claim the toll on the Black Bridge, and the caravans are paying twice. Somebody has to get them to agree or, failing that, to leave.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["negotiation", "heavy_combat"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 2,
+  "reward": 390,
+  "deadline_days": null
+}

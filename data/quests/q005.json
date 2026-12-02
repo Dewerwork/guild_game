@@ -1,0 +1,16 @@
+{
+  "id": "q005",
+  "title": "Greyleaf from Mossback Hollow",
+  "client": {"name": "Mother Ilse", "about": "herb-woman of Hollin"},
+  "client_text": "I need a basket of greyleaf from Mossback Hollow before the frost takes it. It is a long walk, but nothing in the hollow bites. The charcoal burners stopped going there last month, mind.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["wilderness"],
+  "hidden_hazards": ["beasts"],
+  "party_size": 1,
+  "distance_days": 2,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": 9,
+  "rumours": {"beasts": "There's a smell in the hollow now, like a wet dog. A very big wet dog."}
+}

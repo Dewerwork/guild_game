@@ -1,0 +1,15 @@
+{
+  "id": "q015",
+  "title": "Spiders in the Weaving Shed",
+  "client": {"name": "Agnes Loom", "about": "master weaver"},
+  "client_text": "Spiders the size of a fist have strung the weaving shed so thick the looms are stuck. They wait in the rafters and drop on you.",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "visible_tags": ["beasts", "traps"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 2,
+  "reward": 210,
+  "deadline_days": null
+}

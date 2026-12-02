@@ -1,0 +1,15 @@
+{
+  "id": "q028",
+  "title": "Escort to the Glass Monastery",
+  "client": {"name": "Gideon Halloran", "about": "glass merchant"},
+  "client_text": "Escort my daughter to the Glass Monastery. The pass is said to be hunted by harpies, though the last caravan saw nothing worse than crows.",
+  "claimed_rank": "D",
+  "true_rank": "E",
+  "visible_tags": ["wilderness", "flying"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 3,
+  "work_days": 1,
+  "reward": 380,
+  "deadline_days": null
+}

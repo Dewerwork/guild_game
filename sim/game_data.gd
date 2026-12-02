@@ -7,6 +7,9 @@ const DATA_DIR := "res://data"
 const CAST_DIR := "res://data/cast"
 ## One record per file: the guild's staff, such as Sister Thole.
 const STAFF_DIR := "res://data/staff"
+## One quest per file, named by its id. Read in file-name order, which is the
+## order the quest pool is drawn from, so ids sort as the quests should.
+const QUESTS_DIR := "res://data/quests"
 ## Report templates, one file per kind of report, each keyed by who writes it.
 const REPORTS_DIR := "res://data/reports"
 ## Each conversation graph the game runs, by name, and the file it lives in.
@@ -142,23 +145,23 @@ var _traders_by_id: Dictionary = {}
 static func load_default() -> GameData:
 	return load_files(
 		DATA_DIR.path_join("classes.json"),
-		DATA_DIR.path_join("quests.json"),
+		QUESTS_DIR,
 		DATA_DIR.path_join("adventurers.json"),
 		DATA_DIR.path_join("tuning.json"))
 
 
-## Loads every file. cast_dir holds one character sheet per .json file, read
-## in name order; "" loads no cast.
-static func load_files(classes_path: String, quests_path: String, adventurers_path: String, tuning_path: String,
+## Loads every file. quests_dir holds one quest per .json file and cast_dir
+## one character sheet per .json file, each read in name order; a cast_dir of
+## "" loads no cast.
+static func load_files(classes_path: String, quests_dir: String, adventurers_path: String, tuning_path: String,
 		cast_dir: String = CAST_DIR) -> GameData:
 	var classes_doc: Variant = read_json(classes_path)
-	var quests_doc: Variant = read_json(quests_path)
 	var adventurers_doc: Variant = read_json(adventurers_path)
 	var adventurer_list := _list_in(adventurers_doc, "adventurers", adventurers_path).duplicate()
 	adventurer_list.append_array(read_cast(cast_dir))
 	var data := from_parts(
 		classes_doc if classes_doc is Dictionary else {},
-		_list_in(quests_doc, "quests", quests_path),
+		read_records(quests_dir),
 		adventurer_list,
 		Tuning.from_file(tuning_path))
 	if adventurers_doc is Dictionary:

@@ -1,0 +1,15 @@
+{
+  "id": "q008",
+  "title": "Escort the Cheese Cart",
+  "client": {"name": "Osric Pym", "about": "cheesemaker"},
+  "client_text": "My cheeses need to reach Brindle Fair whole and unbothered. The road is quiet, but the cart is slow and I am a nervous man.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["wilderness"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 2,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": 8
+}

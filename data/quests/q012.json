@@ -1,0 +1,16 @@
+{
+  "id": "q012",
+  "title": "A Gentle Word with the Cooper",
+  "client": {"name": "Cedric Vane", "about": "wine merchant"},
+  "client_text": "The cooper owes me forty silver and pretends not to see me in the street. Remind him, politely. His three sons work the yard with him, and they are very large boys.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["negotiation"],
+  "hidden_hazards": ["heavy_combat"],
+  "party_size": 1,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": 6,
+  "rumours": {"heavy_combat": "His sons broke a man's arm last spring over a barrel. A small barrel."}
+}
