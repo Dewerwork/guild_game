@@ -12,5 +12,9 @@
   "work_days": 1,
   "reward": 110,
   "deadline_days": null,
-  "rumours": {"arcane": "My uncle used to talk to that box of an evening. I always thought it was the drink."}
+  "rumours": {"arcane": "My uncle used to talk to that box of an evening. I always thought it was the drink."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 400,
   "deadline_days": 6,
-  "rumours": {"arcane": "My master's mirror cracked the night the first letter came. Nobody touched it."}
+  "rumours": {"arcane": "My master's mirror cracked the night the first letter came. Nobody touched it."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

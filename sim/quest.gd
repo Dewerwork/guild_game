@@ -6,6 +6,15 @@ enum Status { IN_TRAY, POSTED, AWAY, COMPLETED, FAILED, EXPIRED, REJECTED, WALKE
 
 const STATUS_NAMES: Array[String] = ["At the desk", "Posted", "Away", "Completed", "Failed", "Expired", "Turned away", "Walked out"]
 
+## The fields every quest file has.
+const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "true_rank", "visible_tags",
+	"hidden_hazards", "party_size", "distance_days", "work_days", "reward", "deadline_days"]
+## The other fields a quest file may have: its client ({"name", "about"}),
+## the client's rumours (tag -> line), and the place it is set, the cause
+## behind it, the season it comes in and the threat it belongs to, each "" for
+## none. Nothing reads the last four yet.
+const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat"]
+
 ## This run of the quest: its file id in month 1, then "<file id>-m<month>".
 var id: String = ""
 ## The quest's id: its file name in data/quests/.
@@ -158,3 +167,56 @@ func snapshot() -> Dictionary:
 		"belief_difficulty": belief_difficulty,
 		"belief_party": belief_party,
 	}
+
+
+## Every problem with the quests in data/quests/, in plain words for whoever
+## wrote them.
+static func validate(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var seen_ids: Dictionary = {}
+	for quest: Dictionary in data.quests:
+		var label := str(quest.get("id", "?"))
+		for field: String in FIELDS:
+			if not quest.has(field):
+				problems.append("Quest %s is missing %s." % [label, field])
+		if seen_ids.has(label):
+			problems.append("Quest id %s is used twice." % label)
+		seen_ids[label] = true
+		for field: Variant in quest:
+			if not FIELDS.has(str(field)) and not OTHER_FIELDS.has(str(field)):
+				problems.append("Quest %s has an unknown field, %s." % [label, field])
+		var place := str(quest.get("place", ""))
+		if not place.is_empty() and data.place_def(place).is_empty():
+			problems.append("Quest %s is set at %s, which is not a place." % [label, place])
+		var season := str(quest.get("season", ""))
+		if not season.is_empty() and not Calendar.SEASONS.has(season):
+			problems.append("Quest %s has season %s; a season is one of %s, or \"\" for any." % [label, season,
+				", ".join(Calendar.SEASONS)])
+		for field: String in ["cause", "threat"]:
+			if not str(quest.get(field, "")).is_empty():
+				problems.append("Quest %s names a %s, %s, but there are no %ss yet: leave it \"\"." % [label, field,
+					quest[field], field])
+		for field: String in ["claimed_rank", "true_rank"]:
+			if not data.ranks.has(str(quest.get(field, ""))):
+				problems.append("Quest %s has an unknown %s." % [label, field])
+		for field: String in ["visible_tags", "hidden_hazards"]:
+			for tag: Variant in quest.get(field, []):
+				if not data.tags.has(str(tag)):
+					problems.append("Quest %s lists unknown tag %s in %s." % [label, tag, field])
+		for tag: Variant in quest.get("hidden_hazards", []):
+			if (quest.get("visible_tags", []) as Array).has(tag):
+				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
+		var client: Variant = quest.get("client")
+		if not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
+				or str((client as Dictionary).get("about", "")).is_empty():
+			problems.append("Quest %s needs a client with a name and an about." % label)
+		var rumours: Variant = quest.get("rumours", {})
+		if not rumours is Dictionary:
+			problems.append("Quest %s: rumours must be an object of tag -> line." % label)
+		else:
+			for tag: Variant in rumours:
+				if not data.tags.has(str(tag)):
+					problems.append("Quest %s has a rumour about unknown tag %s." % [label, tag])
+				elif (quest.get("visible_tags", []) as Array).has(tag):
+					problems.append("Quest %s has a rumour about %s, which the slip already shows." % [label, tag])
+	return problems

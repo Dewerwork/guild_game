@@ -12,5 +12,9 @@
   "work_days": 2,
   "reward": 220,
   "deadline_days": 9,
-  "rumours": {"arcane": "The sexton says the soil up there is warm. Warm, in the middle of winter."}
+  "rumours": {"arcane": "The sexton says the soil up there is warm. Warm, in the middle of winter."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }

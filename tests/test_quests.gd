@@ -101,3 +101,26 @@ func test_a_debrief_reveals_the_true_rank_and_hidden_hazard() -> void:
 	var slip: Dictionary = sim.view()["board"][0]
 	assert_eq(slip["true_rank"], "D", "the board now knows")
 	assert_eq(PackedStringArray(slip["hidden_hazards"]), PackedStringArray(["Undead"]))
+
+
+func test_every_quest_file_has_where_why_when_and_threat_and_all_are_valid() -> void:
+	var data := GameData.load_default()
+	assert_eq(data.quests.size(), 48)
+	for quest: Dictionary in data.quests:
+		for field: String in ["place", "cause", "season", "threat"]:
+			assert_true(quest.has(field), "%s has %s" % [quest["id"], field])
+	assert_eq(Quest.validate(data), [] as Array[String])
+
+
+func test_a_quests_place_season_cause_and_threat_are_checked() -> void:
+	var odd := H.quest("q9", {"client": {"name": "A client", "about": "from the mill"}, "place": "moon",
+		"season": "monsoon", "cause": "drought", "threat": "the_waking", "colour": "red"})
+	var problems := Quest.validate(H.custom_data([odd], []))
+	assert_has(problems, "Quest q9 is set at moon, which is not a place.")
+	assert_has(problems, "Quest q9 has season monsoon; a season is one of spring, summer, autumn, winter, or \"\" for any.")
+	assert_has(problems, "Quest q9 names a cause, drought, but there are no causes yet: leave it \"\".")
+	assert_has(problems, "Quest q9 names a threat, the_waking, but there are no threats yet: leave it \"\".")
+	assert_has(problems, "Quest q9 has an unknown field, colour.")
+	var good := H.quest("q8", {"client": {"name": "A client", "about": "from the mill"}, "place": "thornwick",
+		"season": "autumn", "cause": "", "threat": ""})
+	assert_eq(Quest.validate(H.custom_data([good], [])), [] as Array[String])

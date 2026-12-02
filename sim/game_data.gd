@@ -810,40 +810,7 @@ func validate() -> Array[String]:
 			if not tags.has(tag):
 				problems.append("Class %s covers unknown tag %s." % [cls, tag])
 	problems.append_array(ClassRoles.validate(self))
-	var quest_fields := ["id", "title", "client_text", "claimed_rank", "true_rank", "visible_tags",
-		"hidden_hazards", "party_size", "distance_days", "work_days", "reward", "deadline_days"]
-	var seen_ids: Dictionary = {}
-	for quest: Dictionary in quests:
-		var label := str(quest.get("id", "?"))
-		for field: String in quest_fields:
-			if not quest.has(field):
-				problems.append("Quest %s is missing %s." % [label, field])
-		if seen_ids.has(label):
-			problems.append("Quest id %s is used twice." % label)
-		seen_ids[label] = true
-		for field: String in ["claimed_rank", "true_rank"]:
-			if not ranks.has(str(quest.get(field, ""))):
-				problems.append("Quest %s has an unknown %s." % [label, field])
-		for field: String in ["visible_tags", "hidden_hazards"]:
-			for tag: Variant in quest.get(field, []):
-				if not tags.has(str(tag)):
-					problems.append("Quest %s lists unknown tag %s in %s." % [label, tag, field])
-		for tag: Variant in quest.get("hidden_hazards", []):
-			if (quest.get("visible_tags", []) as Array).has(tag):
-				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
-		var client: Variant = quest.get("client")
-		if not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
-				or str((client as Dictionary).get("about", "")).is_empty():
-			problems.append("Quest %s needs a client with a name and an about." % label)
-		var rumours: Variant = quest.get("rumours", {})
-		if not rumours is Dictionary:
-			problems.append("Quest %s: rumours must be an object of tag -> line." % label)
-		else:
-			for tag: Variant in rumours:
-				if not tags.has(str(tag)):
-					problems.append("Quest %s has a rumour about unknown tag %s." % [label, tag])
-				elif (quest.get("visible_tags", []) as Array).has(tag):
-					problems.append("Quest %s has a rumour about %s, which the slip already shows." % [label, tag])
+	problems.append_array(Quest.validate(self))
 	for tag: String in tags:
 		if (rumour_lines.get(tag, []) as Array).is_empty():
 			problems.append("classes.json has no rumours for %s." % tag)

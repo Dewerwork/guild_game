@@ -14,5 +14,9 @@
   "deadline_days": null,
   "rumours": {
     "negotiation": "It left a heap of dead sheep at Penn's gate last week, all in a row. Like it was paying for something."
-  }
+  },
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
 }
