@@ -1,0 +1,70 @@
+class_name Places
+extends RefCounted
+## The places of the world (TWN-3): the town the guild stands in, its
+## districts and buildings, and the country round it. One record per file in
+## data/places/, named by its id:
+##
+##   {"id": "thornwick", "name": "Thornwick", "kind": "town", "in": "",
+##    "home": true, "about": "..."}
+##
+## "in" is the place it lies in, or "" for none. Exactly one place is home:
+## the town the guild stands in. Nothing in the game moves people between
+## places yet; quests and townsfolk may already name them.
+
+## The kinds of place there are.
+const KINDS: Array[String] = ["town", "district", "building", "wild"]
+## The fields every place has.
+const FIELDS: Array[String] = ["id", "name", "kind", "in", "home", "about"]
+
+
+## Every problem with the places, in plain words for whoever wrote them.
+static func validate(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var seen := {}
+	var homes: Array[String] = []
+	for place: Dictionary in data.places:
+		var label := str(place.get("id", "?"))
+		for field: String in FIELDS:
+			if not place.has(field):
+				problems.append("Place %s is missing %s." % [label, field])
+		for field: Variant in place:
+			if not FIELDS.has(str(field)):
+				problems.append("Place %s has an unknown field, %s." % [label, field])
+		if seen.has(label):
+			problems.append("Place id %s is used twice." % label)
+		seen[label] = true
+		if place.has("name") and str(place["name"]).is_empty():
+			problems.append("Place %s needs a name." % label)
+		if place.has("kind") and not KINDS.has(str(place["kind"])):
+			problems.append("Place %s is of kind %s; a place is one of %s." % [label, place["kind"], ", ".join(KINDS)])
+		var home: Variant = place.get("home", false)
+		if not home is bool:
+			problems.append("Place %s: home must be true or false." % label)
+		elif home:
+			homes.append(label)
+		problems.append_array(_inside_problems(data, place, label))
+	if not data.places.is_empty() and homes.size() != 1:
+		problems.append("Exactly one place must be home, the town the guild stands in; %d are%s." % [
+			homes.size(), "" if homes.is_empty() else " (%s)" % ", ".join(homes)])
+	return problems
+
+
+## The place it lies in must be a place, and following "in" must never lead
+## back to it.
+static func _inside_problems(data: GameData, place: Dictionary, label: String) -> Array[String]:
+	var problems: Array[String] = []
+	var inside := str(place.get("in", ""))
+	if inside.is_empty():
+		return problems
+	if data.place_def(inside).is_empty():
+		problems.append("Place %s is in %s, which is not a place." % [label, inside])
+		return problems
+	var at := inside
+	for i: int in range(data.places.size()):
+		if at == label:
+			problems.append("Place %s lies inside itself, by way of %s." % [label, inside])
+			break
+		at = str(data.place_def(at).get("in", ""))
+		if at.is_empty():
+			break
+	return problems

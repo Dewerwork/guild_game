@@ -930,6 +930,8 @@ The other data files hold content:
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The pool is drawn in file-name order |
+| `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`), and later its districts, buildings and the country round it. Checked by `Places.validate`; nothing moves people between them yet |
+| `data/townsfolk/` | The town's people who are neither adventurers nor staff, one file each named by its id, each tied to someone the game knows. Checked by `Townsfolk.validate`; empty for now |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
