@@ -261,8 +261,11 @@ func test_a_month_of_training_replays_exactly() -> void:
 	assert_false(sim.yard_log.is_empty())
 
 
-func test_the_options_offer_retraining_only_when_misfiled() -> void:
+func test_the_options_offer_retraining_once_the_font_has_shown_another_class() -> void:
 	var sim := _sim([{"class_best": "Druid"}, {}], {}, ["Barbarian", "Fighter"])
+	var unread := sim.training_options("a1").map(func(row: Dictionary) -> String: return str(row["focus"]))
+	assert_false(unread.any(func(focus: String) -> bool: return focus.begins_with("class:")), "nothing has told the clerk")
+	sim.find_adventurer("a1").font_found = {"source": "", "class": "Druid"}
 	var misfiled := sim.training_options("a1").map(func(row: Dictionary) -> String: return str(row["focus"]))
 	assert_true(misfiled.has("class:Barbarian"))
 	assert_true(misfiled.has("attribute:dexterity"))
