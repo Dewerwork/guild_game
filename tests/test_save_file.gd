@@ -1,0 +1,121 @@
+extends GutTest
+## The save file (architecture 2.7): a campaign goes to bytes and back whole;
+## a file that is not a save, a damaged one and one from a newer game are
+## each refused in plain words; changed content loads with a warning, and
+## content that has gone refuses the load and names what is missing; an old
+## save is brought up to date a version at a time.
+
+const Golden := preload("res://tools/golden.gd")
+const H := preload("res://tests/helpers.gd")
+
+var _sim: Simulation
+var _bytes: PackedByteArray
+
+
+func before_all() -> void:
+	_sim = Golden.play(Golden.CAMPAIGNS[0])
+	_bytes = SaveFile.pack(_sim.snapshot(), {"layout": {"slips": {"q001": {"x": 3}}}}, "abc")
+
+
+func test_a_campaign_goes_to_bytes_and_back_whole() -> void:
+	var back := SaveFile.unpack(_bytes, "abc")
+	assert_true(back["ok"], str(back.get("error", "")))
+	assert_eq(str(back["warning"]), "")
+	assert_eq(var_to_bytes(back["game"]), var_to_bytes(_sim.snapshot()))
+	assert_eq(back["screen"], {"layout": {"slips": {"q001": {"x": 3}}}})
+	var header := SaveFile.header_of(_bytes)
+	assert_eq([header["version"], header["day"], str(header["seed"])], [SaveFile.VERSION, _sim.calendar.day, str(_sim.rng_seed)])
+	assert_lt(_bytes.size(), var_to_bytes(_sim.snapshot()).size() / 4, "compressed")
+	var loaded := Simulation.from_save(Golden.data(), back["game"])
+	assert_eq(JSON.stringify(loaded.snapshot(), "", true), JSON.stringify(_sim.snapshot(), "", true))
+
+
+func test_what_is_not_a_save_or_is_damaged_is_refused_in_plain_words() -> void:
+	assert_eq(str(SaveFile.unpack("hello".to_utf8_buffer(), "abc")["error"]), "This is not a saved campaign.")
+	assert_eq(str(SaveFile.unpack(PackedByteArray(), "abc")["error"]), "This is not a saved campaign.")
+	assert_eq(str(SaveFile.unpack(_bytes.slice(0, 30), "abc")["error"]), "The saved campaign is damaged: it is cut short.")
+	var cut := _bytes.slice(0, _bytes.size() - 100)
+	assert_eq(str(SaveFile.unpack(cut, "abc")["error"]), "The saved campaign is damaged: what it holds does not match its own tally.")
+	var flipped := _bytes.duplicate()
+	flipped[flipped.size() - 50] = (flipped[flipped.size() - 50] + 1) % 256
+	assert_false(SaveFile.unpack(flipped, "abc")["ok"], "one changed byte is caught")
+	var scribbled := _bytes.duplicate()
+	scribbled[SaveFile.MAGIC.length() + 6] = 0
+	assert_string_contains(str(SaveFile.unpack(scribbled, "abc")["error"]), "damaged")
+
+
+func test_a_save_from_a_newer_game_is_refused() -> void:
+	var newer := _bytes.duplicate()
+	var start := SaveFile.MAGIC.length() + 4
+	var header := newer.slice(start, start + newer.decode_u32(SaveFile.MAGIC.length())).get_string_from_utf8()
+	var at := header.find("\"version\":%d" % SaveFile.VERSION)
+	assert_gt(at, 0)
+	newer[start + at + 10] = "9".unicode_at(0)
+	assert_string_contains(str(SaveFile.unpack(newer, "abc")["error"]), "newer version of the game")
+
+
+func test_changed_content_loads_with_a_warning() -> void:
+	var back := SaveFile.unpack(_bytes, "something else")
+	assert_true(back["ok"])
+	assert_eq(str(back["warning"]), SaveFile.CHANGED_CONTENT)
+
+
+func test_the_fingerprint_is_of_the_contents_files() -> void:
+	var print := SaveFile.fingerprint()
+	assert_eq(print.length(), 64)
+	assert_eq(SaveFile.fingerprint(), print, "the same content, the same fingerprint")
+	assert_ne(SaveFile.fingerprint("res://data/staff"), print, "other files, another")
+	assert_ne(SaveFile.fingerprint("res://data/cast"), SaveFile.fingerprint("res://data/staff"))
+
+
+func test_nothing_is_missing_from_a_save_on_the_content_it_was_made_with() -> void:
+	assert_eq(SaveFile.missing(_sim.snapshot(), Golden.data()), [] as Array[String])
+
+
+func test_content_that_has_gone_is_named() -> void:
+	var game := _sim.snapshot()
+	var bare := H.custom_data([H.quest("q1")], [], {}, {"staff": [], "traders": {"traders": []}, "items": {"items": []}})
+	var missing := SaveFile.missing(game, bare)
+	var first := str((game["adventurers"] as Array)[0]["id"])
+	assert_has(missing, "the adventurer %s" % first)
+	assert_true(missing.any(func(what: String) -> bool: return what.begins_with("the quest q")), str(missing.slice(0, 5)))
+	assert_has(missing, "the member of staff hugh_tallis")
+	assert_true(missing.any(func(what: String) -> bool: return what.begins_with("the item ")))
+	assert_true(missing.any(func(what: String) -> bool: return what.begins_with("the tradesperson ")))
+	var moved := game.duplicate(true)
+	var key: Variant = (moved["conversations"] as Dictionary).keys()[0]
+	moved["conversations"][key]["node_id"] = "no_such_node"
+	moved["conversations"][key]["ended"] = false
+	var gone := SaveFile.missing(moved, Golden.data())
+	assert_eq(gone.size(), 1)
+	assert_string_contains(gone[0], "no_such_node")
+
+
+func test_an_old_save_is_brought_up_to_date_a_version_at_a_time() -> void:
+	var steps := {
+		1: func(saved: Dictionary) -> Dictionary:
+			saved["game"]["renamed"] = saved["game"]["old_name"]
+			saved["game"].erase("old_name")
+			return saved,
+		2: func(saved: Dictionary) -> Dictionary:
+			saved["game"]["renamed"] = int(saved["game"]["renamed"]) * 2
+			return saved,
+	}
+	var done := SaveFile.upgrade({"game": {"old_name": 21}, "screen": {}}, 1, 3, steps)
+	assert_true(done["ok"])
+	assert_eq(done["saved"]["game"], {"renamed": 42})
+	assert_eq(SaveFile.upgrade({"game": {"x": 1}}, 3, 3, steps)["saved"]["game"], {"x": 1}, "already up to date")
+	var stuck := SaveFile.upgrade({"game": {}}, 0, 3, steps)
+	assert_string_contains(str(stuck["error"]), "old format (0)")
+	assert_eq(SaveFile.steps().size(), SaveFile.VERSION - 1, "one step for each version before this one")
+
+
+func test_a_save_is_written_whole_and_read_back() -> void:
+	var path := "user://test_save_file.save"
+	assert_eq(SaveFile.write(path, _bytes), "")
+	assert_eq(SaveFile.read(path), _bytes)
+	assert_false(FileAccess.file_exists(path + ".part"), "the half-written file is gone")
+	assert_eq(SaveFile.write(path, "second".to_utf8_buffer()), "", "and written over")
+	assert_eq(SaveFile.read(path).get_string_from_utf8(), "second")
+	DirAccess.remove_absolute(path)
+	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")

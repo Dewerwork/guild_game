@@ -1,0 +1,205 @@
+class_name SaveFile
+extends RefCounted
+## A saved campaign as a file (architecture 2.7): a short header anyone can
+## read, then the game's state (Simulation.snapshot()) and the screen's, as
+## Godot's own binary values, compressed. Never a resource, which could
+## carry a script.
+##
+##   "GUILDSAVE"            9 bytes
+##   header length          4 bytes
+##   header                 JSON: version, seed, day, fingerprint, raw_size,
+##                          sha256 (of the body as stored)
+##   body                   {"game": ..., "screen": ...}, var_to_bytes,
+##                          Zstandard
+##
+## The fingerprint says which content the save was made with. Content that
+## has changed since loads with a warning; content the save uses that is no
+## longer there refuses the load, naming what is missing. A save from an
+## older version of this format is brought up to date one version at a time
+## (STEPS); one from a newer version is refused.
+
+const MAGIC := "GUILDSAVE"
+## The version of this format. Add a step to steps() whenever it changes.
+const VERSION := 1
+const PATH := "user://campaign.save"
+const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
+
+
+## A campaign as bytes. game is Simulation.snapshot(); screen is whatever the
+## screen keeps (its layout, unread notices); fingerprint is of the content.
+static func pack(game: Dictionary, screen: Dictionary, content_fingerprint: String) -> PackedByteArray:
+	var raw := var_to_bytes({"game": game, "screen": screen})
+	var body := raw.compress(FileAccess.COMPRESSION_ZSTD)
+	var header := JSON.stringify({"version": VERSION, "seed": str(game.get("rng_seed", 0)),
+		"day": int((game.get("calendar", {}) as Dictionary).get("day", 0)), "fingerprint": content_fingerprint,
+		"raw_size": raw.size(), "sha256": _sha256(body)}).to_utf8_buffer()
+	var out := MAGIC.to_ascii_buffer()
+	var length := PackedByteArray()
+	length.resize(4)
+	length.encode_u32(0, header.size())
+	out.append_array(length)
+	out.append_array(header)
+	out.append_array(body)
+	return out
+
+
+## The header of a save: {"ok": true, "version", "seed", "day",
+## "fingerprint", ...}, or {"ok": false, "error": why, in plain words}.
+static func header_of(bytes: PackedByteArray) -> Dictionary:
+	var start := MAGIC.length() + 4
+	if bytes.size() < start or bytes.slice(0, MAGIC.length()).get_string_from_ascii() != MAGIC:
+		return {"ok": false, "error": "This is not a saved campaign."}
+	var length := bytes.decode_u32(MAGIC.length())
+	if start + length > bytes.size():
+		return {"ok": false, "error": "The saved campaign is damaged: it is cut short."}
+	var json := JSON.new()
+	if json.parse(bytes.slice(start, start + length).get_string_from_utf8()) != OK or not json.data is Dictionary:
+		return {"ok": false, "error": "The saved campaign is damaged: its first lines cannot be read."}
+	var header: Dictionary = json.data
+	header["ok"] = true
+	header["version"] = int(header.get("version", 0))
+	header["day"] = int(header.get("day", 0))
+	header["body_at"] = start + length
+	return header
+
+
+## A campaign from bytes: {"ok": true, "game", "screen", "header",
+## "warning"}, or {"ok": false, "error"}. warning is "" unless the content's
+## fingerprint differs from the one given.
+static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dictionary:
+	var header := header_of(bytes)
+	if not header["ok"]:
+		return header
+	if int(header["version"]) > VERSION:
+		return {"ok": false, "error": "This campaign was saved by a newer version of the game (save format %d; this game reads up to %d)." % [
+			header["version"], VERSION]}
+	var body := bytes.slice(int(header["body_at"]))
+	if _sha256(body) != str(header.get("sha256", "")):
+		return {"ok": false, "error": "The saved campaign is damaged: what it holds does not match its own tally."}
+	var raw := body.decompress(int(header.get("raw_size", 0)), FileAccess.COMPRESSION_ZSTD)
+	var value: Variant = bytes_to_var(raw)
+	if not value is Dictionary or not (value as Dictionary).get("game") is Dictionary:
+		return {"ok": false, "error": "The saved campaign is damaged: it holds no game."}
+	var upgraded := upgrade(value, int(header["version"]), VERSION, steps())
+	if not upgraded["ok"]:
+		return upgraded
+	var saved: Dictionary = upgraded["saved"]
+	return {"ok": true, "game": saved["game"], "screen": saved.get("screen", {}), "header": header,
+		"warning": "" if str(header.get("fingerprint", "")) == content_fingerprint else CHANGED_CONTENT}
+
+
+## The steps that bring an older save up to date: version -> a function
+## taking and returning {"game", "screen"} at the next version. None yet.
+static func steps() -> Dictionary:
+	return {}
+
+
+## Runs a save through each step from one version to another.
+static func upgrade(saved: Dictionary, from: int, to: int, with_steps: Dictionary) -> Dictionary:
+	var out := saved
+	for version: int in range(from, to):
+		if not with_steps.has(version):
+			return {"ok": false, "error": "This campaign was saved in an old format (%d) that this game can no longer read." % version}
+		out = (with_steps[version] as Callable).call(out)
+	return {"ok": true, "saved": out}
+
+
+## What a saved game uses that the content no longer has, in plain words;
+## empty when it can be loaded.
+static func missing(game: Dictionary, data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	for record: Dictionary in game.get("adventurers", []):
+		var id := str(record.get("id", ""))
+		var from := str(record.get("sheet_from", ""))
+		if from.is_empty() and data.adventurer_def(id).is_empty():
+			out.append("the adventurer %s" % id)
+		elif not from.is_empty() and str((data.staff_def(from).get("returning", {}) as Dictionary).get("id", "")) != id:
+			out.append("the adventurer %s, from %s's record" % [id, from])
+		for cond: Dictionary in record.get("conditions", []):
+			if data.condition_def(str(cond.get("id", ""))).is_empty():
+				out.append("the condition %s, which %s has" % [cond.get("id", ""), id])
+	var quests: Dictionary = game.get("quests", {})
+	for key: Variant in quests:
+		if data.quest_def(str((quests[key] as Dictionary).get("def_id", ""))).is_empty():
+			out.append("the quest %s" % (quests[key] as Dictionary).get("def_id", key))
+	var staff: Dictionary = game.get("staff", {})
+	for key: Variant in staff:
+		if not (staff[key] as Dictionary).has("record") and data.staff_def(str(key)).is_empty():
+			out.append("the member of staff %s" % key)
+	for record: Dictionary in game.get("traders", []):
+		if data.trader_def(str(record.get("id", ""))).is_empty():
+			out.append("the tradesperson %s" % record.get("id", ""))
+		for row: Dictionary in record.get("stock", []):
+			if data.item_def(str(row.get("item", ""))).is_empty():
+				out.append("the item %s, which a tradesperson brought" % row.get("item", ""))
+	for row: Dictionary in game.get("armoury", []):
+		if data.item_def(str(row.get("item", ""))).is_empty():
+			out.append("the item %s, in the stores" % row.get("item", ""))
+	for row: Dictionary in game.get("furnishings", []):
+		if not data.furnishings.has(str(row.get("id", ""))):
+			out.append("the furnishing %s" % row.get("id", ""))
+	for id: Variant in game.get("fixtures_bought", []):
+		if not data.fixtures.has(str(id)):
+			out.append("the fixture %s" % id)
+	for record: Dictionary in game.get("runs", []):
+		var kind := str(record.get("kind", ""))
+		var format := str(record.get("format_id", ""))
+		if kind == "test" and not format.is_empty() and data.test_format(format).is_empty():
+			out.append("the test %s" % format)
+	var conversations: Dictionary = game.get("conversations", {})
+	for key: Variant in conversations:
+		var record: Dictionary = conversations[key]
+		var graph: DialogScript = data.dialogs.get(str(record.get("graph_id", "")))
+		var node := str(record.get("node_id", ""))
+		if graph == null:
+			out.append("the conversation %s" % record.get("graph_id", ""))
+		elif not bool(record.get("ended", false)) and not node.is_empty() and not graph.nodes.has(node):
+			out.append("the part of the %s conversation that %s had reached (%s)" % [graph.id, key, node])
+	var unique: Array[String] = []
+	for what: String in out:
+		if not unique.has(what):
+			unique.append(what)
+	return unique
+
+
+## A fingerprint of the content: every file under a folder, by name and what
+## it holds. Two folders with the same files give the same fingerprint.
+static func fingerprint(dir: String = GameData.DATA_DIR) -> String:
+	var lines: Array[String] = []
+	_fingerprint_dir(dir, "", lines)
+	lines.sort()
+	return "\n".join(PackedStringArray(lines)).sha256_text()
+
+
+static func _fingerprint_dir(dir: String, prefix: String, lines: Array[String]) -> void:
+	for file_name: String in DirAccess.get_files_at(dir):
+		if file_name.ends_with(".json"):
+			lines.append("%s%s %s" % [prefix, file_name, FileAccess.get_sha256(dir.path_join(file_name))])
+	for sub: String in DirAccess.get_directories_at(dir):
+		_fingerprint_dir(dir.path_join(sub), "%s%s/" % [prefix, sub], lines)
+
+
+## Writes a save where path says, by way of a second file, so that a crash
+## half way leaves the old save whole. Returns "" or what went wrong.
+static func write(path: String, bytes: PackedByteArray) -> String:
+	var part := path + ".part"
+	var file := FileAccess.open(part, FileAccess.WRITE)
+	if file == null:
+		return "The campaign could not be saved: the file could not be opened (%s)." % error_string(FileAccess.get_open_error())
+	file.store_buffer(bytes)
+	file.close()
+	if DirAccess.rename_absolute(part, path) != OK:
+		return "The campaign could not be saved: the file could not be put in place."
+	return ""
+
+
+## The bytes of the save at path, or empty if there is none.
+static func read(path: String) -> PackedByteArray:
+	return FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
+
+
+static func _sha256(bytes: PackedByteArray) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(bytes)
+	return context.finish().hex_encode()
