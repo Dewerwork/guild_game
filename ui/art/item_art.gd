@@ -3,70 +3,39 @@ extends RefCounted
 ## code, 16 art pixels square: the shape the thing is, in its own colours.
 ## Each comes in three looks by wear (ARM-6): worn things are duller and
 ## nicked, fine things catch the light. A test fails if any item in
-## data/items.json has no picture.
+## data/items.json has no picture it can paint.
 
 const Pixel := preload("res://ui/art/pixel.gd")
 const P := preload("res://ui/art/palette.gd")
 
 const SIZE := 16
-## Each item's shape and its two colours: [shape, main, second].
-const PICTURES := {
-	"guild_shield": ["shield", P.BLUE_1, P.BRASS_1],
-	"silvered_blade": ["blade", P.STEEL_2, P.LEATHER_1],
-	"boar_spear": ["spear", P.STEEL_1, P.WOOD_4],
-	"heavy_shield": ["shield", P.WOOD_3, P.IRON_1],
-	"grappling_kit": ["grapple", P.IRON_2, P.CREAM_0],
-	"yew_longbow": ["bow", P.WOOD_4, P.CREAM_1],
-	"warding_charm": ["charm", P.PURPLE_2, P.LEATHER_1],
-	"blessed_amulet": ["charm", P.BRASS_2, P.CREAM_1],
-	"silver_tongue_ring": ["ring", P.STEEL_2, P.BLUE_2],
-	"pathfinder_compass": ["compass", P.BRASS_1, P.RED_2],
-	"surgeons_kit": ["bag", P.LEATHER_2, P.RED_2],
-	"healing_draught": ["bottle", P.RED_2, P.CREAM_1],
-	"holy_water": ["bottle", P.SKY_1, P.BRASS_2],
-	"antivenom": ["bottle", P.GREEN_2, P.CREAM_1],
-	"dispelling_chalk": ["chalk", P.CREAM_2, P.CREAM_0],
-	"fire_oil": ["flask", P.ORANGE_2, P.FIRE_3],
-	"smoked_rations": ["bundle", P.LEATHER_2, P.CREAM_0],
-	"wolf_pelts": ["pelt", P.STONE_2, P.STONE_3],
-	"boar_tusks": ["tusks", P.CREAM_2, P.CREAM_0],
-	"bear_hide": ["pelt", P.LEATHER_1, P.LEATHER_2],
-	"venom_sac": ["sac", P.GREEN_2, P.GREEN_0],
-	"wing_membrane": ["wing", P.PURPLE_1, P.STONE_1],
-	"griffin_feathers": ["feathers", P.ORANGE_2, P.CREAM_2],
-	"harpy_talons": ["talons", P.IRON_1, P.CREAM_1],
-	"grave_goods": ["urn", P.BRASS_0, P.BRASS_2],
-	"ectoplasm": ["jar", P.SKY_2, P.GREEN_2],
-	"wight_ring": ["ring", P.IRON_2, P.SKY_1],
-	"spell_scrolls": ["scrolls", P.CREAM_1, P.RED_1],
-	"crystal_shards": ["crystals", P.SKY_1, P.PURPLE_2],
-	"clockwork_parts": ["cogs", P.BRASS_1, P.BRASS_0],
-	"old_lockwork": ["lock", P.IRON_2, P.IRON_0],
-	"dented_arms": ["helm", P.STEEL_1, P.STEEL_0],
-	"bandit_steel": ["bars", P.STEEL_1, P.STEEL_2],
-	"rare_herbs": ["herbs", P.GREEN_2, P.GREEN_1],
-	"deepwood_mushrooms": ["mushrooms", P.RED_2, P.CREAM_1],
-	"river_amber": ["gem", P.ORANGE_2, P.FIRE_3],
-	"silver_trinkets": ["coins", P.STEEL_2, P.STEEL_1],
-	"wooden_hand": ["hand", P.WOOD_5, P.WOOD_3],
-	"iron_hook": ["hook", P.IRON_2, P.LEATHER_1],
-	"wooden_leg": ["leg", P.WOOD_5, P.LEATHER_1],
-	# The clerk's furnishings (L7).
-	"wolf_rug": ["pelt", P.STONE_2, P.STONE_3],
-	"brass_lamp": ["lamp", P.BRASS_1, P.FIRE_3],
-	"iron_chair": ["chair", P.IRON_1, P.WOOD_3],
-	"painted_view": ["picture", P.WOOD_3, P.SKY_1],
-	"shelf_of_books": ["books", P.WOOD_3, P.RED_1],
-	"patched_quilt": ["quilt", P.RED_1, P.CREAM_1],
-	"potted_rosemary": ["plant", P.ORANGE_1, P.GREEN_2],
-	"washstand": ["washstand", P.IRON_1, P.CREAM_1],
-}
+## Each thing's shape and two colours come from its record's "picture":
+## [shape, main, second], the colours by their names in the palette.
+const FILES := {"res://data/items.json": "items", "res://data/furnishings.json": "furnishings"}
 
+static var _pictures: Dictionary = {}
 static var _cache: Dictionary = {}
 
 
 static func has_picture(item_id: String) -> bool:
-	return PICTURES.has(item_id)
+	return pictures().has(item_id)
+
+
+## Every picture by item id: [shape, main colour, second colour], read once
+## from the item and furnishing records.
+static func pictures() -> Dictionary:
+	if not _pictures.is_empty():
+		return _pictures
+	var colours := (P as Script).get_script_constant_map()
+	for path: String in FILES:
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not doc is Dictionary:
+			continue
+		for record: Variant in (doc as Dictionary).get(FILES[path], []):
+			var spec: Variant = (record as Dictionary).get("picture")
+			if spec is Array and (spec as Array).size() == 3 and colours.has(str(spec[1])) and colours.has(str(spec[2])):
+				_pictures[str(record["id"])] = [str(spec[0]), colours[str(spec[1])], colours[str(spec[2])]]
+	return _pictures
 
 
 ## The picture of a thing in the state it is in: "worn", "sound" or "fine".
@@ -79,7 +48,7 @@ static func picture(item_id: String, wear: String = "sound") -> Texture2D:
 
 ## The picture at art scale, for tests and for drawing outlines.
 static func image(item_id: String, wear: String = "sound") -> Image:
-	var spec: Array = PICTURES.get(item_id, ["crate", P.WOOD_4, P.WOOD_2])
+	var spec: Array = pictures().get(item_id, ["crate", P.WOOD_4, P.WOOD_2])
 	var main: Color = spec[1]
 	var second: Color = spec[2]
 	if wear == "worn":

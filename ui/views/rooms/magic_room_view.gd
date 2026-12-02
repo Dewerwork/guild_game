@@ -42,7 +42,6 @@ var _ledger: Button
 func _init() -> void:
 	super("magic_room", RoomArt.magic_room(), "Magic Room")
 	sim_room = "magic"
-	fixture_spots = {"scrying_mirror": Vector2(960, 320), "new_chalk_lines": Vector2(545, 190)}
 	_wards = Control.new()
 	_wards.name = "WardChalk"
 	_wards.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

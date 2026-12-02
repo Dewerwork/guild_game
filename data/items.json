@@ -12,6 +12,7 @@
   "items": [
     {
       "id": "guild_shield",
+      "picture": ["shield", "BLUE_1", "BRASS_1"],
       "name": "Old guild shield",
       "kind": "gear",
       "category": "arms",
@@ -23,6 +24,7 @@
     },
     {
       "id": "silvered_blade",
+      "picture": ["blade", "STEEL_2", "LEATHER_1"],
       "name": "Silvered blade",
       "kind": "gear",
       "category": "arms",
@@ -34,6 +36,7 @@
     },
     {
       "id": "boar_spear",
+      "picture": ["spear", "STEEL_1", "WOOD_4"],
       "name": "Boar spear",
       "kind": "gear",
       "category": "arms",
@@ -45,6 +48,7 @@
     },
     {
       "id": "heavy_shield",
+      "picture": ["shield", "WOOD_3", "IRON_1"],
       "name": "Iron-rimmed shield",
       "kind": "gear",
       "category": "arms",
@@ -56,6 +60,7 @@
     },
     {
       "id": "grappling_kit",
+      "picture": ["grapple", "IRON_2", "CREAM_0"],
       "name": "Grappling kit",
       "kind": "gear",
       "category": "arms",
@@ -67,6 +72,7 @@
     },
     {
       "id": "yew_longbow",
+      "picture": ["bow", "WOOD_4", "CREAM_1"],
       "name": "Yew longbow",
       "kind": "gear",
       "category": "arms",
@@ -78,6 +84,7 @@
     },
     {
       "id": "warding_charm",
+      "picture": ["charm", "PURPLE_2", "LEATHER_1"],
       "name": "Warding charm",
       "kind": "gear",
       "category": "relics",
@@ -89,6 +96,7 @@
     },
     {
       "id": "blessed_amulet",
+      "picture": ["charm", "BRASS_2", "CREAM_1"],
       "name": "Blessed amulet",
       "kind": "gear",
       "category": "relics",
@@ -100,6 +108,7 @@
     },
     {
       "id": "silver_tongue_ring",
+      "picture": ["ring", "STEEL_2", "BLUE_2"],
       "name": "Silver-tongue ring",
       "kind": "gear",
       "category": "relics",
@@ -111,6 +120,7 @@
     },
     {
       "id": "pathfinder_compass",
+      "picture": ["compass", "BRASS_1", "RED_2"],
       "name": "Pathfinder's compass",
       "kind": "gear",
       "category": "relics",
@@ -122,6 +132,7 @@
     },
     {
       "id": "surgeons_kit",
+      "picture": ["bag", "LEATHER_2", "RED_2"],
       "name": "Surgeon's kit",
       "kind": "gear",
       "category": "remedies",
@@ -133,6 +144,7 @@
     },
     {
       "id": "healing_draught",
+      "picture": ["bottle", "RED_2", "CREAM_1"],
       "name": "Healing draught",
       "kind": "consumable",
       "category": "remedies",
@@ -144,6 +156,7 @@
     },
     {
       "id": "holy_water",
+      "picture": ["bottle", "SKY_1", "BRASS_2"],
       "name": "Holy water",
       "kind": "consumable",
       "category": "remedies",
@@ -155,6 +168,7 @@
     },
     {
       "id": "antivenom",
+      "picture": ["bottle", "GREEN_2", "CREAM_1"],
       "name": "Antivenom",
       "kind": "consumable",
       "category": "remedies",
@@ -166,6 +180,7 @@
     },
     {
       "id": "dispelling_chalk",
+      "picture": ["chalk", "CREAM_2", "CREAM_0"],
       "name": "Dispelling chalk",
       "kind": "consumable",
       "category": "reagents",
@@ -177,6 +192,7 @@
     },
     {
       "id": "fire_oil",
+      "picture": ["flask", "ORANGE_2", "FIRE_3"],
       "name": "Fire oil",
       "kind": "consumable",
       "category": "reagents",
@@ -188,6 +204,7 @@
     },
     {
       "id": "smoked_rations",
+      "picture": ["bundle", "LEATHER_2", "CREAM_0"],
       "name": "Smoked rations",
       "kind": "consumable",
       "category": "hides",
@@ -199,6 +216,7 @@
     },
     {
       "id": "wolf_pelts",
+      "picture": ["pelt", "STONE_2", "STONE_3"],
       "name": "Wolf pelts",
       "kind": "loot",
       "category": "hides",
@@ -210,6 +228,7 @@
     },
     {
       "id": "boar_tusks",
+      "picture": ["tusks", "CREAM_2", "CREAM_0"],
       "name": "Boar tusks",
       "kind": "loot",
       "category": "hides",
@@ -221,6 +240,7 @@
     },
     {
       "id": "bear_hide",
+      "picture": ["pelt", "LEATHER_1", "LEATHER_2"],
       "name": "Bear hide",
       "kind": "loot",
       "category": "hides",
@@ -232,6 +252,7 @@
     },
     {
       "id": "venom_sac",
+      "picture": ["sac", "GREEN_2", "GREEN_0"],
       "name": "Venom sacs",
       "kind": "loot",
       "category": "reagents",
@@ -243,6 +264,7 @@
     },
     {
       "id": "wing_membrane",
+      "picture": ["wing", "PURPLE_1", "STONE_1"],
       "name": "Wing membrane",
       "kind": "loot",
       "category": "reagents",
@@ -254,6 +276,7 @@
     },
     {
       "id": "griffin_feathers",
+      "picture": ["feathers", "ORANGE_2", "CREAM_2"],
       "name": "Griffin feathers",
       "kind": "loot",
       "category": "hides",
@@ -265,6 +288,7 @@
     },
     {
       "id": "harpy_talons",
+      "picture": ["talons", "IRON_1", "CREAM_1"],
       "name": "Harpy talons",
       "kind": "loot",
       "category": "reagents",
@@ -276,6 +300,7 @@
     },
     {
       "id": "grave_goods",
+      "picture": ["urn", "BRASS_0", "BRASS_2"],
       "name": "Grave goods",
       "kind": "loot",
       "category": "relics",
@@ -290,6 +315,7 @@
     },
     {
       "id": "ectoplasm",
+      "picture": ["jar", "SKY_2", "GREEN_2"],
       "name": "Ectoplasm",
       "kind": "loot",
       "category": "reagents",
@@ -301,6 +327,7 @@
     },
     {
       "id": "wight_ring",
+      "picture": ["ring", "IRON_2", "SKY_1"],
       "name": "Wight's ring",
       "kind": "loot",
       "category": "relics",
@@ -315,6 +342,7 @@
     },
     {
       "id": "spell_scrolls",
+      "picture": ["scrolls", "CREAM_1", "RED_1"],
       "name": "Spell scrolls",
       "kind": "loot",
       "category": "relics",
@@ -329,6 +357,7 @@
     },
     {
       "id": "crystal_shards",
+      "picture": ["crystals", "SKY_1", "PURPLE_2"],
       "name": "Crystal shards",
       "kind": "loot",
       "category": "reagents",
@@ -340,6 +369,7 @@
     },
     {
       "id": "clockwork_parts",
+      "picture": ["cogs", "BRASS_1", "BRASS_0"],
       "name": "Clockwork parts",
       "kind": "loot",
       "category": "salvage",
@@ -351,6 +381,7 @@
     },
     {
       "id": "old_lockwork",
+      "picture": ["lock", "IRON_2", "IRON_0"],
       "name": "Old lockwork",
       "kind": "loot",
       "category": "salvage",
@@ -362,6 +393,7 @@
     },
     {
       "id": "dented_arms",
+      "picture": ["helm", "STEEL_1", "STEEL_0"],
       "name": "Dented arms",
       "kind": "loot",
       "category": "salvage",
@@ -373,6 +405,7 @@
     },
     {
       "id": "bandit_steel",
+      "picture": ["bars", "STEEL_1", "STEEL_2"],
       "name": "Bandit steel",
       "kind": "loot",
       "category": "salvage",
@@ -384,6 +417,7 @@
     },
     {
       "id": "rare_herbs",
+      "picture": ["herbs", "GREEN_2", "GREEN_1"],
       "name": "Rare herbs",
       "kind": "loot",
       "category": "herbs",
@@ -395,6 +429,7 @@
     },
     {
       "id": "deepwood_mushrooms",
+      "picture": ["mushrooms", "RED_2", "CREAM_1"],
       "name": "Deepwood mushrooms",
       "kind": "loot",
       "category": "herbs",
@@ -406,6 +441,7 @@
     },
     {
       "id": "river_amber",
+      "picture": ["gem", "ORANGE_2", "FIRE_3"],
       "name": "River amber",
       "kind": "loot",
       "category": "relics",
@@ -417,6 +453,7 @@
     },
     {
       "id": "silver_trinkets",
+      "picture": ["coins", "STEEL_2", "STEEL_1"],
       "name": "Silver trinkets",
       "kind": "loot",
       "category": "relics",
@@ -431,6 +468,7 @@
     },
     {
       "id": "wooden_hand",
+      "picture": ["hand", "WOOD_5", "WOOD_3"],
       "name": "Wooden hand",
       "kind": "limb",
       "category": "limbs",
@@ -443,6 +481,7 @@
     },
     {
       "id": "iron_hook",
+      "picture": ["hook", "IRON_2", "LEATHER_1"],
       "name": "Iron hook",
       "kind": "limb",
       "category": "limbs",
@@ -455,6 +494,7 @@
     },
     {
       "id": "wooden_leg",
+      "picture": ["leg", "WOOD_5", "LEATHER_1"],
       "name": "Wooden leg",
       "kind": "limb",
       "category": "limbs",
