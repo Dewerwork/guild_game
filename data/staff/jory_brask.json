@@ -125,7 +125,9 @@
     {"on": "brave_fighter_let_finish", "move": "let_brave_finish"},
     {"on": "brave_fighter_let_finish", "when": {"lost_or_hurt": true}, "count": "brave_let_run"},
     {"on": "beaten_in_bout", "move": "beaten_in_bout", "count": "beaten"},
-    {"on": "caster_body_held", "move": "caster_passed_body_test"}
+    {"on": "caster_body_held", "move": "caster_passed_body_test"},
+    {"on": "examiner_visit_began", "move": "thava_arrives"},
+    {"on": "died_on_work_at_passed_rank", "when": {"rank": "D"}, "move": "passed_died_on_d_work"}
   ],
   "summary": "A retired B-rank fighter who runs the yard at full voice, fights the D bout himself, and has not stopped a brave fighter since the one he did.",
   "glance": {
