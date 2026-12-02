@@ -3,6 +3,7 @@
   "parts": ["member", "debriefed"],
   "clerk_parts": ["debriefed"],
   "reported": true,
+  "hidden_facts": ["true_rank", "hidden"],
   "file": {
     "subject": "member",
     "wording": "Debriefed {people} back from \"{quest}\": {tier}."

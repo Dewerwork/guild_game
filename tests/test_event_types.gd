@@ -149,3 +149,33 @@ func test_a_line_asking_for_an_event_type_the_game_lacks_is_caught() -> void:
 	data.lines_generic = {"lines": lines}
 	assert_has(LineBank.new(data).validate(data),
 		"Line made_up.1 asks for the event type sneezed, which the game does not have (see data/events/).")
+
+
+func test_hard_and_soft_facts_are_marked_on_the_records() -> void:
+	assert_true(EventLog.is_soft("left_guild", "reason"), "why someone left can differ between tellers")
+	assert_false(EventLog.is_soft("left_guild", "nothing_listed"))
+	assert_false(EventLog.is_soft("promise_made", "until"), "the terms of a promise are hard")
+	assert_true(EventLog.is_soft("died", "size"), "how big it was is always soft")
+	assert_true(EventLog.is_hidden("quest_returned", "true_rank"))
+	assert_false(EventLog.is_hidden("quest_returned", "tier"))
+	var where := "Event type quest_returned"
+	assert_has(_problems("quest_returned", func(r: Dictionary) -> void: r["soft_facts"] = "tier"),
+		"%s: soft_facts must be a list of fact names." % where)
+	assert_has(_problems("quest_returned", func(r: Dictionary) -> void: r["hidden_facts"] = [3]),
+		"%s: hidden_facts has an entry that is not a fact name." % where)
+	assert_has(_problems("quest_returned", func(r: Dictionary) -> void: r["soft_facts"] = ["hidden"]),
+		"%s lists hidden as both soft and hidden; a hidden fact is not told, so it cannot drift." % where)
+	assert_has(_problems("quest_returned", func(r: Dictionary) -> void: r["hidden_facts"] = ["tier"]),
+		"%s's file wording fills {tier}, which is one of its hidden facts." % where)
+
+
+## Every fact a record marks is one the game writes somewhere.
+func test_every_marked_fact_is_one_the_code_writes() -> void:
+	var code := ""
+	for file_name: String in DirAccess.get_files_at("res://sim"):
+		if file_name.ends_with(".gd"):
+			code += FileAccess.get_file_as_string("res://sim".path_join(file_name))
+	for record: Dictionary in _records():
+		for key: String in ["soft_facts", "hidden_facts"]:
+			for fact: String in record.get(key, []):
+				assert_true(code.contains("\"%s\":" % fact), "%s's %s names %s" % [record["id"], key, fact])

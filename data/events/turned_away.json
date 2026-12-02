@@ -3,6 +3,7 @@
   "parts": ["turned_away", "walked_out", "turned_them_away"],
   "clerk_parts": ["turned_them_away"],
   "cannot_open": ["turned_away", "walked_out"],
+  "soft_facts": ["how"],
   "file": {
     "subject": "turned_away",
     "wording": "{people} left the desk without signing."

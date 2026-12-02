@@ -3,6 +3,7 @@
   "parts": ["pressed_on", "member"],
   "incident": true,
   "reported": true,
+  "soft_facts": ["went_badly"],
   "file": {
     "subject": "pressed_on",
     "wording": "{people} would not let the party turn back on \"{quest}\"."
