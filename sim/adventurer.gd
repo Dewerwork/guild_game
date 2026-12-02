@@ -233,7 +233,6 @@ var growth_speed: String = "steady"
 var attributes: Dictionary = {}
 ## What milestones have changed. These win over the sheet, which is shared
 ## and never written to.
-var temperament_overrides: Dictionary = {}
 var extra_talents: Array[String] = []
 var voice_overrides: Dictionary = {}
 ## Their own copy of their inventory: each item's sheet entry plus "fixed": bool.
@@ -492,15 +491,8 @@ func known_conditions() -> Array[Dictionary]:
 	return out
 
 
-## A temperament score, 0 to 100: as a milestone changed it, from their
-## sheet, or temperament.default for anyone whose sheet does not give one.
-func temperament(trait_name: String, tuning: Tuning) -> int:
-	if temperament_overrides.has(trait_name):
-		return int(temperament_overrides[trait_name])
-	var scores: Variant = sheet.get("temperament", {})
-	if scores is Dictionary and (scores as Dictionary).has(trait_name):
-		return int(scores[trait_name])
-	return tuning.get_int("temperament.default")
+func record() -> Dictionary:
+	return sheet
 
 
 ## Every talent they have: those on their sheet, and any gained since.
@@ -649,7 +641,7 @@ const FIELD_KINDS := {
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
-	"growth_speed": "content", "attributes": "now", "temperament_overrides": "now", "extra_talents": "now",
+	"growth_speed": "content", "attributes": "now", "extra_talents": "now",
 	"voice_overrides": "now", "kit": "now", "story_flags": "now", "completed_quests": "derived",
 	"last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now", "left_reason": "then",
 	"grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now", "away_since": "then", "promises": "now",

@@ -30,10 +30,45 @@ var liking: int = 50
 ## Ids of the story beats that have happened to them.
 var fired_beats: Array[String] = []
 
+## Temperament scores a milestone has changed: trait -> 0 to 100.
+var temperament_overrides: Dictionary = {}
+
+## The four spirits, in the order they are written everywhere.
+const SPIRITS: Array[String] = ["loyalty", "morale", "trust", "liking"]
+
+
+## The content record they were made from: an adventurer's sheet, a member
+## of staff's record. Read it; never change it.
+func record() -> Dictionary:
+	return {}
+
+
+## Moves their spirits by {"loyalty", "morale", "trust", "liking"}, each kept
+## within 0 to 100. Returns how far each really moved.
+func shift(changes: Dictionary) -> Dictionary:
+	var moved := {}
+	for spirit: String in SPIRITS:
+		var old: int = get(spirit)
+		set(spirit, clampi(old + int(changes.get(spirit, 0)), 0, 100))
+		moved[spirit] = int(get(spirit)) - old
+	return moved
+
+
+## A temperament score, 0 to 100: as a milestone changed it, from their
+## record, or temperament.default for anyone whose record does not give one.
+func temperament(trait_name: String, tuning: Tuning) -> int:
+	if temperament_overrides.has(trait_name):
+		return int(temperament_overrides[trait_name])
+	var scores: Variant = record().get("temperament", {})
+	if scores is Dictionary and (scores as Dictionary).has(trait_name):
+		return int(scores[trait_name])
+	return tuning.get_int("temperament.default")
+
+
 ## What kind of thing each variable here is (FieldKinds).
 const PERSON_FIELD_KINDS := {
 	"id": "meta", "name": "content", "people": "content", "age": "content", "loyalty": "now", "morale": "now",
-	"trust": "now", "liking": "now", "fired_beats": "then",
+	"trust": "now", "liking": "now", "fired_beats": "then", "temperament_overrides": "now",
 }
 ## The variables here that a save leaves out, and why (SaveState).
 const PERSON_SAVE_SKIP := {

@@ -91,11 +91,11 @@ func line(key: String, fill: Dictionary = {}) -> String:
 
 ## Something happened that moves them, as their record's "moves" says.
 func move(event: String) -> void:
-	var entry: Dictionary = (def.get("moves", {}) as Dictionary).get(event, {})
-	loyalty = clampi(loyalty + int(entry.get("loyalty", 0)), 0, 100)
-	morale = clampi(morale + int(entry.get("morale", 0)), 0, 100)
-	trust = clampi(trust + int(entry.get("trust", 0)), 0, 100)
-	liking = clampi(liking + int(entry.get("liking", 0)), 0, 100)
+	shift((def.get("moves", {}) as Dictionary).get(event, {}))
+
+
+func record() -> Dictionary:
+	return def
 
 
 func count(key: String) -> int:

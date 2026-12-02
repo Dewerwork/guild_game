@@ -122,17 +122,8 @@ static func fire(adventurer: Adventurer, event: String, defaults: Dictionary, op
 	var cushion := int(options.get("morale_cushion", 0))
 	if morale_change < 0 and cushion > 0:
 		morale_change = -floori(float(-morale_change * (100 - cushion)) / 100.0)
-	var old := {"loyalty": adventurer.loyalty, "morale": adventurer.morale, "trust": adventurer.trust, "liking": adventurer.liking}
-	adventurer.loyalty = clampi(adventurer.loyalty + int(entry.get("loyalty", 0)), 0, 100)
-	adventurer.morale = clampi(adventurer.morale + morale_change, 0, 100)
-	adventurer.trust = clampi(adventurer.trust + trust_change, 0, 100)
-	adventurer.liking = clampi(adventurer.liking + int(entry.get("liking", 0)), 0, 100)
-	return {
-		"loyalty": adventurer.loyalty - int(old["loyalty"]),
-		"morale": adventurer.morale - int(old["morale"]),
-		"trust": adventurer.trust - int(old["trust"]),
-		"liking": adventurer.liking - int(old["liking"]),
-	}
+	return adventurer.shift({"loyalty": int(entry.get("loyalty", 0)), "morale": morale_change, "trust": trust_change,
+		"liking": int(entry.get("liking", 0))})
 
 
 ## A refusal lands by trust: its morale change is scaled by (100 - trust) / 50,

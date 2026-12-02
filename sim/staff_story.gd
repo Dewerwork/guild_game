@@ -246,14 +246,8 @@ static func apply(sim: Simulation, member: Staff, effects: Dictionary, scene: Di
 	for key: String in effects:
 		var value: Variant = effects[key]
 		match key:
-			"loyalty":
-				member.loyalty = clampi(member.loyalty + int(value), 0, 100)
-			"morale":
-				member.morale = clampi(member.morale + int(value), 0, 100)
-			"trust":
-				member.trust = clampi(member.trust + int(value), 0, 100)
-			"liking":
-				member.liking = clampi(member.liking + int(value), 0, 100)
+			"loyalty", "morale", "trust", "liking":
+				member.shift({key: int(value)})
 			"move":
 				member.move(str(value))
 			"flag":

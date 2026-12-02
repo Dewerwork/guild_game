@@ -4249,14 +4249,8 @@ func _apply_story_effects(adventurer: Adventurer, effects: Dictionary, beat: Dic
 	for key: String in effects:
 		var value: Variant = effects[key]
 		match key:
-			"loyalty":
-				adventurer.loyalty = clampi(adventurer.loyalty + int(value), 0, 100)
-			"morale":
-				adventurer.morale = clampi(adventurer.morale + int(value), 0, 100)
-			"trust":
-				adventurer.trust = clampi(adventurer.trust + int(value), 0, 100)
-			"liking":
-				adventurer.liking = clampi(adventurer.liking + int(value), 0, 100)
+			"loyalty", "morale", "trust", "liking":
+				adventurer.shift({key: int(value)})
 			"flag":
 				for flag: Variant in (value if value is Array else [value]):
 					if not adventurer.story_flags.has(str(flag)):
