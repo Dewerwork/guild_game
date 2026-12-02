@@ -67,6 +67,9 @@ func _run() -> void:
 	main.use_settings = false
 	main.skip_moves = true
 	root.add_child(main)
+	# This tool changes the game directly to set up each picture, so it never
+	# keeps a view: each refresh builds it afresh.
+	main.sim.cache_views = false
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
 		player.play_day(main.sim)

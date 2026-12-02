@@ -743,6 +743,17 @@ Record it again with:
 godot --headless -s tools/record_golden.gd --path . -- --scale
 ```
 
+### The screen keeps its view
+
+The screen asks the simulation for `view()` several times between actions,
+so the simulation it uses keeps the last view until the game changes
+(`cache_views`, turned on by `Main`). Every action tells it so. A test that
+changes the game directly, rather than through an action (setting a field,
+calling a private method), and then refreshes the screen must call
+`sim.changed()` first, or it will see the view from before.
+`tests/test_view_cache.gd` covers the cache. In a debug build the kept view
+is read-only, so code that edits a view it was given fails at once.
+
 ### Measuring speed
 
 `tools/bench.gd` measures each night and morning step, each kind of action,

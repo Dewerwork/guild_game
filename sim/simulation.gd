@@ -72,6 +72,7 @@ var data: GameData
 var tuning: Tuning:
 	set(value):
 		tuning = value
+		_view_revision += 1
 		if data != null:
 			data.tuning = value
 var rng := RandomNumberGenerator.new()
@@ -200,6 +201,15 @@ var _adventurer_index: Dictionary = {}
 var _party_index: Dictionary = {}
 var _run_index: Dictionary = {}
 var _trader_index: Dictionary = {}
+## The screen asks for view() several times between actions, so it may keep
+## the last one: cache_views is on only for the screen (Main). Tests and tools
+## that change the state directly leave it off. Every action starts and ends
+## by moving _view_revision on (_record, _done, _refuse), as do the tuning
+## setter, take_notices() and changed(). Not the game's state.
+var cache_views: bool = false
+var _view_revision: int = 0
+var _cached_view: Dictionary = {}
+var _cached_revision: int = -1
 ## Measuring (tools/bench.gd): when on, _run_steps adds each clock step's
 ## time, in microseconds, to step_times by its name. Not the game's state.
 var measuring: bool = false
@@ -1683,6 +1693,7 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 ## Returns and clears the notices the screen has not shown yet.
 func take_notices() -> Array[Dictionary]:
+	_view_revision += 1
 	var out := notices.duplicate(true)
 	notices.clear()
 	return out
@@ -1755,12 +1766,42 @@ func find_party(party_id: int) -> Party:
 ## roll, no margin, no outcome before a
 ## debrief, and no hidden hazard before a debrief.
 func view() -> Dictionary:
-	if not measuring:
-		return _build_view()
-	var started := Time.get_ticks_usec()
-	var out := _build_view()
-	_add_time(&"view: in all", started)
+	if cache_views and _cached_revision == _view_revision:
+		return _cached_view
+	var out: Dictionary
+	if measuring:
+		var started := Time.get_ticks_usec()
+		out = _build_view()
+		_add_time(&"view: in all", started)
+	else:
+		out = _build_view()
+	if cache_views:
+		# Every caller gets this same view until the game changes, so in a
+		# debug build it is frozen: code that edits a view it was given fails
+		# loudly instead of changing the next caller's.
+		if OS.is_debug_build():
+			_freeze(out)
+		_cached_view = out
+		_cached_revision = _view_revision
 	return out
+
+
+## Tells the view cache the game has changed. Every action does; anything
+## that changes the state directly while cache_views is on calls it too.
+func changed() -> void:
+	_view_revision += 1
+
+
+## Makes a value read-only all the way down.
+static func _freeze(value: Variant) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			_freeze(value[key])
+		(value as Dictionary).make_read_only()
+	elif value is Array:
+		for item: Variant in value:
+			_freeze(item)
+		(value as Array).make_read_only()
 
 
 func _build_view() -> Dictionary:
@@ -6091,10 +6132,12 @@ func _log(text: String) -> void:
 
 
 func _record(action_name: String, args: Array) -> void:
+	_view_revision += 1
 	action_log.append({"action": action_name, "args": args.duplicate(true)})
 
 
 func _refuse(message: String) -> Dictionary:
+	_view_revision += 1
 	return {"ok": false, "error": message}
 
 
@@ -6105,6 +6148,7 @@ func _done_refused(message: String, extra: Dictionary) -> Dictionary:
 
 
 func _done(extra: Dictionary = {}) -> Dictionary:
+	_view_revision += 1
 	var out := {"ok": true}
 	out.merge(extra)
 	return out

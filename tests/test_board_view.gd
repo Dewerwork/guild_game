@@ -186,6 +186,7 @@ func test_someone_asking_for_a_quest_takes_its_slip_and_pins_it_back() -> void:
 	var asker := sim.find_adventurer("a1")
 	sim._open_request(asker)
 	sim.request_quests["a1"] = id
+	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	assert_eq(str(main.layout.slip(id)["state"]), "taken", "they have taken the slip from the board")
 	assert_true(main.hall.is_visiting_board("a1") or (main.hall.person_for("a1") as Control) != null)

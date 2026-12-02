@@ -222,6 +222,8 @@ func _ready() -> void:
 ## to set up particular situations.
 func use_simulation(new_sim: Simulation) -> void:
 	sim = new_sim
+	# The screen asks for the view many times between actions; keep it.
+	sim.cache_views = true
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
