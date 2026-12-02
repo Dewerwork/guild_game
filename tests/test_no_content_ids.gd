@@ -24,9 +24,7 @@ const COMMON_NAMES := {
 	"Magister": "a title anyone may have",
 }
 ## Identifiers that still carry a name, each with why and until when.
-const NAMED_IDENTIFIERS := {
-	"hester_purse": "saved state and a tuning key (wards.hester_purse); renamed with the save format in phase 2",
-}
+const NAMED_IDENTIFIERS := {}
 
 var _data: GameData
 ## [file, line number, text] for every string in the code, and [file, line

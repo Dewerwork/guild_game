@@ -29,7 +29,7 @@ func open_for(wards: Dictionary, campaign_over: bool) -> void:
 		rows.add_child(UiKit.label("Nothing paid yet: the first week's chalk is paid at its end.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for i: int in range(ledger.size() - 1, -1, -1):
 		var row: Dictionary = ledger[i]
-		var line := UiKit.label("Week %d: the desk %d c, %s %d c. %s" % [int(row["week"]), int(row["desk"]), StaffNames.called("warden"), int(row["hester"]),
+		var line := UiKit.label("Week %d: the desk %d c, %s %d c. %s" % [int(row["week"]), int(row["desk"]), StaffNames.called("warden"), int(row["warden"]),
 			"Held." if bool(row["held"]) else "Lapsed."], UiKit.INK if bool(row["held"]) else UiKit.INK_DANGER, UiKit.SMALL_SIZE)
 		line.name = "Week_%d" % int(row["week"])
 		rows.add_child(line)

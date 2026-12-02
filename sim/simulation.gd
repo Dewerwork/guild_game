@@ -2882,7 +2882,7 @@ func debug_view() -> Dictionary:
 		"seniority": _seniority_debug(), "talk_trace": talk_traces.duplicate(true),
 		"draft_lines": line_bank.draft_count(), "bargains": bargain_rows,
 		"pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true),
-		"wards": {"state": ward_state, "hester_purse": hester_purse, "share": ward_share, "accident_percent": _accident_percent(),
+		"wards": {"state": ward_state, "warden_purse": warden_purse, "share": ward_share, "accident_percent": _accident_percent(),
 			"enabled": bool(tuning.value("magic.enabled"))}}
 
 
@@ -10271,9 +10271,9 @@ const FONT_SOURCES := {"Wizard": "study", "Cleric": "devotion", "Druid": "nature
 
 ## The wards (MAG-4, MAG-5): "held" or "lapsed", what Hester has left of her
 ## own purse, the desk's weekly share, and each week's payments, oldest
-## first: {"week", "desk", "hester", "held"}.
+## first: {"week", "desk", "warden", "held"}.
 var ward_state: String = "held"
-var hester_purse: int = -1
+var warden_purse: int = -1
 var ward_share: int = -1
 var ward_ledger: Array[Dictionary] = []
 
@@ -10640,14 +10640,14 @@ func _ward_week() -> void:
 		desk = maxi(0, money.desk_budget)
 	money.spend(desk)
 	_current_week().spending += desk
-	var hers := mini(weekly - desk, hester_purse)
-	hester_purse -= hers
+	var hers := mini(weekly - desk, warden_purse)
+	warden_purse -= hers
 	var held := desk + hers >= weekly
 	var warden := _post("warden")
 	var was := ward_state
 	ward_state = "held" if held else "lapsed"
 	var full_before := not ward_ledger.is_empty() and int(ward_ledger.back()["desk"]) >= weekly
-	ward_ledger.append({"week": calendar.week(), "desk": desk, "hester": hers, "held": held})
+	ward_ledger.append({"week": calendar.week(), "desk": desk, "warden": hers, "held": held})
 	if desk >= weekly and not full_before:
 		_tell(warden, "desk_paid_wards")
 	if was == "held" and not held:
@@ -10657,8 +10657,8 @@ func _ward_week() -> void:
 
 
 func _ensure_wards() -> void:
-	if hester_purse < 0:
-		hester_purse = tuning.get_int("wards.hester_purse")
+	if warden_purse < 0:
+		warden_purse = tuning.get_int("wards.warden_purse")
 	if ward_share < 0:
 		ward_share = tuning.get_int("wards.desk_share")
 
@@ -10684,7 +10684,7 @@ func wards_view() -> Dictionary:
 	var chalk := "fresh"
 	if ward_state == "lapsed":
 		chalk = "broken"
-	elif not ward_ledger.is_empty() and int(ward_ledger.back()["hester"]) > 0:
+	elif not ward_ledger.is_empty() and int(ward_ledger.back()["warden"]) > 0:
 		chalk = "worn"
 	return {"enabled": bool(tuning.value("magic.enabled")), "state": ward_state, "chalk": chalk,
 		"weekly": tuning.get_int("wards.weekly_cost"), "share": share, "ledger": ward_ledger.duplicate(true),

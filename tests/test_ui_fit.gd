@@ -491,7 +491,7 @@ func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() ->
 		sim._store(item_id)
 		sim.move_item(int(sim.armoury.back()["uid"]), "magic_room")
 	for week: int in range(1, 31):
-		sim.ward_ledger.append({"week": week, "desk": 10, "hester": 10 if week < 25 else 0, "held": week < 25})
+		sim.ward_ledger.append({"week": week, "desk": 10, "warden": 10 if week < 25 else 0, "held": week < 25})
 	sim.ward_state = "lapsed"
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
