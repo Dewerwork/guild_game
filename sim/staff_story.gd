@@ -49,12 +49,6 @@ const WAITS_FOR := {
 	"maren_reason": "why Maren Voss left Saltmarch",
 	"physician": "the bishop's physician, a member of staff with the opposite bias",
 }
-## The posts a successor can be taken on for (RM-8): their post, room and
-## what they are skilled at.
-const SUCCESSORS := {
-	"orderly": {"post": "Orderly", "room": "infirmary", "under": "margery_thole"},
-	"bout_veteran": {"post": "The D bout's veteran", "room": "yard", "under": "jory_brask"},
-}
 const SPEAKERS: Array[String] = ["self", "other", "narrator"]
 const MAX_CHOICES := 3
 
@@ -364,7 +358,7 @@ static func validate(data: GameData, record: Dictionary) -> Array[String]:
 					problems.append("%s fires a move the record lacks, %s." % [at, effects[key]])
 				elif str(key) == "add_fixture" and not data.fixtures.has(str(effects[key])):
 					problems.append("%s adds an unknown fixture, %s." % [at, effects[key]])
-				elif str(key) == "take_on_successor" and not SUCCESSORS.has(str(effects[key])):
+				elif str(key) == "take_on_successor" and data.successor_kind(str(effects[key])).is_empty():
 					problems.append("%s takes on an unknown successor, %s." % [at, effects[key]])
 		var with_id := str(beat.get("with", ""))
 		if not with_id.is_empty() and data.adventurer_def(with_id).is_empty():

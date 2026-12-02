@@ -8,6 +8,7 @@
   "post": "Yardmaster, and the guild's veteran for the D bout",
   "room": "yard",
   "posts": ["yard_master", "d_bout_opponent"],
+  "successors": {"bout_veteran": {"post": "The D bout's veteran", "room": "yard", "skills": {"d_bout": 2, "strength": 1}, "stands_in": {"post": "d_bout_opponent", "while_flag": "shoulder_gone"}}},
   "counts_partly_martial": false,
   "start": {
     "loyalty": 80,
