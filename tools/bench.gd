@@ -190,12 +190,16 @@ static func lines_of(report: Dictionary) -> Array[String]:
 		func(value: float) -> String: return "%.1f" % value))))
 	out.append("view(): mean %.2f ms, most %.1f ms, over %d rebuilds (%.1f s in all)." % [
 		float(view["mean_us"]) / 1000.0, float(view["most_us"]) / 1000.0, view["count"], float(view["total_ms"]) / 1000.0])
-	out.append("Slowest clock steps, in all over the campaign:")
 	var steps: Dictionary = report["steps"]
-	var step_names := steps.keys()
+	var rebuilds := maxf(1.0, float(view["count"]))
+	var hall_us := float(steps.get("view: hall rows", 0)) / rebuilds
+	var all_us := float(steps.get("view: in all", 0)) / rebuilds
+	out.append("view() per rebuild: hall rows %.2f ms, the rest %.2f ms." % [hall_us / 1000.0, (all_us - hall_us) / 1000.0])
+	out.append("Slowest clock steps, in all over the campaign:")
+	var step_names := steps.keys().filter(func(name: Variant) -> bool: return not str(name).begins_with("view: "))
 	step_names.sort_custom(func(a: Variant, b: Variant) -> bool: return int(steps[a]) > int(steps[b]))
 	for step: Variant in step_names.slice(0, 12):
-		out.append("  %-24s %8.1f ms  (%.2f ms a day)" % [step, float(steps[step]) / 1000.0,
+		out.append("  %-32s %8.1f ms  (%.2f ms a day)" % [step, float(steps[step]) / 1000.0,
 			float(steps[step]) / 1000.0 / maxf(1.0, float(counts["days"]))])
 	out.append("Actions, by time spent (count, mean, most):")
 	var actions: Dictionary = report["actions"]

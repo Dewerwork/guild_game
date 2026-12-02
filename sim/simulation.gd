@@ -1755,6 +1755,16 @@ func find_party(party_id: int) -> Party:
 ## roll, no margin, no outcome before a
 ## debrief, and no hidden hazard before a debrief.
 func view() -> Dictionary:
+	if not measuring:
+		return _build_view()
+	var started := Time.get_ticks_usec()
+	var out := _build_view()
+	_add_time(&"view: in all", started)
+	return out
+
+
+func _build_view() -> Dictionary:
+	var started := Time.get_ticks_usec() if measuring else 0
 	var hall: Array[Dictionary] = []
 	for adventurer: Adventurer in adventurers:
 		if adventurer.is_in_town():
@@ -1764,6 +1774,8 @@ func view() -> Dictionary:
 			row["table"] = _table_of(adventurer.id)
 			row["room"] = room_of(adventurer)
 			hall.append(row)
+	if measuring:
+		_add_time(&"view: hall rows", started)
 	var desk: Array[Dictionary] = []
 	for quest_id: String in intake:
 		desk.append(client_view(quests[quest_id]))
@@ -2913,7 +2925,15 @@ func _run_steps(steps: Array[StringName]) -> void:
 			continue
 		var start := Time.get_ticks_usec()
 		call(step)
-		step_times[step] = int(step_times.get(step, 0)) + Time.get_ticks_usec() - start
+		_add_time(step, start)
+
+
+## While measuring, adds the time since started to step_times under this
+## name. Returns the time now, to start the next part from.
+func _add_time(step: StringName, started: int) -> int:
+	var now := Time.get_ticks_usec()
+	step_times[step] = int(step_times.get(step, 0)) + now - started
+	return now
 
 
 ## Anyone whose booked run or errand is over is free again.
@@ -4492,12 +4512,17 @@ func _update_kinds_of(adventurer: Adventurer) -> void:
 ## At the end of each week, feelings nothing moved drift back toward where
 ## they started, and every pair's kind is looked at again.
 func _drift_relations() -> void:
+	var started := Time.get_ticks_usec() if measuring else 0
 	relations.drift_week(adventurers, tuning)
+	if measuring:
+		started = _add_time(&"_drift_relations: feelings", started)
 	var together := _time_together()
 	for i: int in range(adventurers.size()):
 		for j: int in range(i + 1, adventurers.size()):
 			if adventurers[i].relations.has(adventurers[j].id):
 				_update_kind(adventurers[i], adventurers[j], together)
+	if measuring:
+		_add_time(&"_drift_relations: kinds", started)
 
 
 ## A story beat moves how someone feels about another: {"with": id, "liking", ...}.
