@@ -52,7 +52,7 @@ const FIELD_KINDS := {
 	"desk_slips": "now", "parties": "holds", "weeks": "holds", "day_log": "temporary", "notices": "temporary",
 	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
 	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
-	"knowledge": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
+	"knowledge": "holds", "beliefs": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
 	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk",
 	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
@@ -104,6 +104,7 @@ const SAVE_OBJECTS := {
 	"money": "Money",
 	"events": "EventLog",
 	"knowledge": "ClerkKnowledge",
+	"beliefs": "Beliefs",
 	"relations": "Relations",
 	"adventurers": "[Adventurer]",
 	"quests": "{Quest}",
@@ -217,6 +218,7 @@ var spar_weeks: Dictionary = {}
 var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
+var beliefs := Beliefs.new()
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -5217,6 +5219,7 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		witnesses: Array = [], quest_id: String = "", clerk_knows: bool = true) -> int:
 	var event_id := events.write(calendar.day, type, size, people, facts, witnesses, quest_id)
 	var event := events.find(event_id)
+	beliefs.note_hall_news(event, calendar.day)
 	if clerk_knows:
 		if not EventLog.file_of(type).has("wording"):
 			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
@@ -5469,6 +5472,7 @@ func _debrief_context(party: Party, conversation: Conversation) -> DebriefTalk:
 		"others": others,
 		"bargain_seed": "%d|bargain:%s" % [rng_seed, debrief_key(party.id)],
 		"file": knowledge,
+		"beliefs": beliefs, "back_event": JournalLookups.return_of(self, party.quest_id), "day": calendar.day,
 	})
 
 

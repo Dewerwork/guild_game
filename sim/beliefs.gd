@@ -1,0 +1,155 @@
+class_name Beliefs
+extends RefCounted
+## What people believe about events they were not part of, or were told
+## differently (architecture 2.4). Every belief is about an event:
+##
+##   {"knower": person id, or "clerk",
+##    "event": the id of the event it is about,
+##    "how": one of HOWS, "from": who they had it from, or "",
+##    "day": the day they learned it,
+##    "changes": {soft fact: as this knower has it},
+##    "truth": {the same facts: as they really are}}
+##
+## Being there means knowing: nobody has a row for an event they played a
+## part in or saw. Rows are for hearsay, and for what someone was told.
+##
+## Hard facts never drift (MEM-8). A belief may differ from the truth only
+## in facts its event's type marks soft (EventLog.is_soft); add() refuses
+## anything else. The truth is always kept beside what was told (HON-4).
+##
+## Something told that never happened at all is an unreal event: kept here
+## in the shape of an event, never in the Journal, with the id of the true
+## event it stands in for, if there is one.
+
+## The ways a belief is come by. Gossip and lies will add more.
+const HOWS: Array[String] = ["hearsay", "told"]
+## Unreal events take ids from here up, which the Journal never reaches.
+const UNREAL_FROM := 1000000000
+
+## What kind of thing each variable is (FieldKinds).
+const FIELD_KINDS := {
+	"rows": "then", "unreal": "then", "_by_knower": "derived", "_by_event": "derived",
+}
+## The variables a save leaves out, and why (SaveState).
+const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERIVED}
+
+## Every belief, in the order it was come by. Read these through the
+## questions below; add to them only through add().
+var rows: Array[Dictionary] = []
+## The unreal events, oldest first: {"id", "day", "type", "people", "facts",
+## "stands_for": the true event's id, or 0}.
+var unreal: Array[Dictionary] = []
+## Knower -> indexes into rows, and event id -> indexes into rows. Kept up
+## as rows are added and built again after a load.
+var _by_knower: Dictionary = {}
+var _by_event: Dictionary = {}
+
+
+## Adds a belief about an event (the Journal's, or an unreal one) and
+## returns true. changes is how the knower has its soft facts, and truth how
+## those facts really are. A change to a hard fact is refused, with an error.
+func add(knower: String, event: Dictionary, how: String, from: String, day: int, changes: Dictionary = {},
+		truth: Dictionary = {}) -> bool:
+	if not HOWS.has(how):
+		push_error("Nobody comes to believe something by \"%s\"; the ways are %s." % [how, ", ".join(PackedStringArray(HOWS))])
+		return false
+	var type := str(event.get("type", ""))
+	for fact: Variant in changes:
+		if not EventLog.is_soft(type, str(fact)):
+			push_error("%s is a hard fact of a %s: nobody can come to believe it otherwise." % [fact, type])
+			return false
+	rows.append({"knower": knower, "event": int(event["id"]), "how": how, "from": from, "day": day,
+		"changes": changes.duplicate(true), "truth": truth.duplicate(true)})
+	_index(rows.size() - 1)
+	return true
+
+
+## As add(), unless this knower already has this very belief from this
+## teller: asking twice is not being told twice.
+func add_once(knower: String, event: Dictionary, how: String, from: String, day: int, changes: Dictionary = {},
+		truth: Dictionary = {}) -> bool:
+	for at: int in _by_event.get(int(event["id"]), []):
+		var row: Dictionary = rows[at]
+		if row["knower"] == knower and row["how"] == how and row["from"] == from and row["changes"] == changes:
+			return false
+	return add(knower, event, how, from, day, changes, truth)
+
+
+## News the whole hall has of an event: everyone in it as "in_hall" was not
+## there, and knows of it by hearsay.
+func note_hall_news(event: Dictionary, day: int) -> void:
+	for id: Variant in event["people"]:
+		if str(event["people"][id]) == "in_hall":
+			add(str(id), event, "hearsay", "", day)
+
+
+## Keeps an unreal event and returns it: something said to have happened
+## that did not. stands_for is the id of the true event it replaces, or 0
+## for something made up whole.
+func add_unreal(day: int, type: String, people: Dictionary, facts: Dictionary, stands_for: int = 0) -> Dictionary:
+	if not EventLog.TYPES.has(type):
+		push_error("Unknown event type %s." % type)
+	var event := {"id": UNREAL_FROM + unreal.size(), "day": day, "type": type, "people": people.duplicate(),
+		"facts": facts.duplicate(true), "stands_for": stands_for}
+	unreal.append(event)
+	return event
+
+
+static func is_unreal(event_id: int) -> bool:
+	return event_id >= UNREAL_FROM
+
+
+## The unreal event with this id, or {}.
+func unreal_event(event_id: int) -> Dictionary:
+	var at := event_id - UNREAL_FROM
+	return unreal[at] if at >= 0 and at < unreal.size() else {}
+
+
+## The id of the true event an unreal one stands in for, or 0.
+func truth_of(event_id: int) -> int:
+	return int(unreal_event(event_id).get("stands_for", 0))
+
+
+## Everything this knower believes, oldest first.
+func of(knower: String) -> Array[Dictionary]:
+	return _rows_at(_by_knower.get(knower, []))
+
+
+## Every belief about this event, oldest first.
+func about(event_id: int) -> Array[Dictionary]:
+	return _rows_at(_by_event.get(event_id, []))
+
+
+## Whether this knower has a belief about this event. Someone who was there
+## knows it without one: ask the Journal for that.
+func knows(knower: String, event_id: int) -> bool:
+	for at: int in _by_event.get(event_id, []):
+		if rows[at]["knower"] == knower:
+			return true
+	return false
+
+
+func _rows_at(indexes: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for at: int in indexes:
+		out.append(rows[at])
+	return out
+
+
+func _index(at: int) -> void:
+	var row: Dictionary = rows[at]
+	for pair: Array in [[_by_knower, str(row["knower"])], [_by_event, int(row["event"])]]:
+		if not (pair[0] as Dictionary).has(pair[1]):
+			(pair[0] as Dictionary)[pair[1]] = []
+		((pair[0] as Dictionary)[pair[1]] as Array).append(at)
+
+
+func load_extra(_saved: Dictionary) -> void:
+	_by_knower.clear()
+	_by_event.clear()
+	for at: int in range(rows.size()):
+		_index(at)
+
+
+func snapshot() -> Dictionary:
+	return SaveState.write(self)

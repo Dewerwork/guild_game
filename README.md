@@ -781,12 +781,12 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 5. The step from version 1 drops four copies of history that
+  is at version 6. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
-  of conditions and memories. `tests/fixtures/save_v1.save` to
-  `save_v4.save` are real saves from those versions that a test loads,
+  of conditions and memories; the step from 5 rebuilds what the hall knows
+  by hearsay. `tests/fixtures/save_v1.save` to `save_v5.save` are real saves from those versions that a test loads,
   brings up to date and plays on.
 
 An adventurer and a member of staff are both a `Person` (`sim/person.gd`),
