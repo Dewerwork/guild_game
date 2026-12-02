@@ -7107,6 +7107,15 @@ func _post_id(post: String) -> String:
 	return StaffPosts.id_of(staff, post)
 
 
+## The member of staff who signs their name this way (_signer_name), on the
+## staff today, or null: the clerk's own name, or anyone else, finds nobody.
+func _signed_by(signature: String) -> Staff:
+	for member: Staff in staff.values():
+		if not member.gone and _signer_name(member.id) == signature:
+			return member
+	return null
+
+
 ## A member of staff's record by id, whether or not they have left, or {}.
 func _record_of(staff_id: String) -> Dictionary:
 	var member: Staff = staff.get(staff_id)
@@ -7859,9 +7868,7 @@ func _examiner_morning() -> void:
 	if not bool(visit["seated"]) and calendar.day >= int(visit["start_day"]):
 		_fill_seats(visit)
 		# Exam week, as the staff take it (R8).
-		for move: Array in [["infirmary_keeper", "exam_week"], ["yard_master", "thava_arrives"]]:
-			if _post(str(move[0])) != null:
-				_post(str(move[0])).move(str(move[1]))
+		_tell_all("examiner_visit_began")
 	if bool(visit["seated"]) and calendar.day <= int(visit["end_day"]):
 		_sit_today(visit)
 	if calendar.day >= int(visit["end_day"]) and _visit_runs_settled(visit):
@@ -7889,11 +7896,11 @@ func nominate(adventurer_id: String, rank_letter: String) -> Dictionary:
 		return _refuse(NO_SLOTS)
 	_add_nomination(adventurer, rank_letter, "clerk")
 	_log("Nominated %s for the %s exam." % [adventurer.name, rank_letter])
-	# Hugh's reports go with the nomination, if the file has one (R8).
-	var hugh := _post("examiner")
-	if hugh != null and _post("visiting_examiner") != null \
-			and adventurer.reports.any(func(report: Dictionary) -> bool: return str(report.get("by", "")) == hugh.short_name):
-		_post("visiting_examiner").move("hugh_reports_sent")
+	# The examiner's reports go with the nomination, if the file has one (R8).
+	var examiner := _post("examiner")
+	if examiner != null \
+			and adventurer.reports.any(func(report: Dictionary) -> bool: return str(report.get("by", "")) == examiner.short_name):
+		_tell(_post("visiting_examiner"), "nominated_with_reports")
 	return _done({"seniority": seniority(adventurer)})
 
 
@@ -7931,8 +7938,7 @@ func argue_result(run_id: int) -> Dictionary:
 		return _refuse("You have argued that one already.")
 	run.argued = true
 	var examiner := _post("visiting_examiner")
-	if examiner != null:
-		examiner.move("argued")
+	_tell(examiner, "result_argued")
 	_log("You argued %s's result with the examiner. It stands." % find_adventurer(run.candidate()).name)
 	return _done({"line": examiner.line("overruled") if examiner != null else ""})
 
@@ -8099,11 +8105,8 @@ func _settle_away_runs(everyone: bool) -> void:
 			adventurer.busy_until = 0
 		_apply_run(run)
 		var examiner := _post("visiting_examiner")
-		if run.ordered_by == "clerk" and examiner != null and not bool(run.result["called"]):
-			if str(run.result["band"]) == "clear_pass":
-				examiner.move("nominee_clear_pass")
-			elif str(run.result["band"]) == "clear_fail":
-				examiner.move("nominee_clear_fail")
+		if run.ordered_by == "clerk" and not bool(run.result["called"]):
+			_tell(examiner, "nominee_sat", {"band": str(run.result["band"])})
 		notices.append({"type": "exam_report", "name": adventurer.name, "run_id": run.id, "report": run.report.duplicate(true)})
 
 
@@ -8122,12 +8125,9 @@ func _end_visit(visit: Dictionary) -> void:
 	for run_id: Variant in visit["runs"]:
 		if find_run(int(run_id)).worst_harm >= 3:
 			deaths += 1
-	var examiner := _post("visiting_examiner")
-	if deaths == 0 and examiner != null:
-		examiner.move("quiet_visit")
 	# A visit where nobody argued a result, she takes as accepted.
-	if examiner != null and not (visit["runs"] as Array).any(func(run_id: Variant) -> bool: return find_run(int(run_id)).argued):
-		examiner.move("accepted_result")
+	_tell(_post("visiting_examiner"), "visit_ended", {"any_died": deaths > 0,
+		"any_argued": (visit["runs"] as Array).any(func(run_id: Variant) -> bool: return find_run(int(run_id)).argued)})
 
 
 ## How certification fares in the field, at a debrief: deaths at a rank the
@@ -8143,27 +8143,26 @@ func _certified_in_field(party: Party, quest: Quest, outcome: Dictionary) -> voi
 				inquiry_record.append({"day": calendar.day, "kind": "certified_death", "who": [adventurer.id],
 					"detail": "Died on \"%s\" at the %s rank you certified." % [quest.title, data.rank_letter(adventurer.certified_rank)],
 					"refs": {"party": party.id, "run": _last_exam_run(adventurer)}})
-			elif adventurer.certified_signer == _post_id("visiting_examiner"):
-				if _post("visiting_examiner") != null:
-					_post("visiting_examiner").move("passed_died_at_rank")
-					_post("visiting_examiner").add_count("names_added")
-		if dead and _post("visiting_examiner") != null and not adventurer.exams.is_empty():
+			else:
+				_tell(_staff(adventurer.certified_signer), "died_at_certified_rank")
+		if dead and not adventurer.exams.is_empty():
 			var last: Dictionary = adventurer.exams.back()
-			if str(last.get("signed_by", "")) == _signer_name(_post_id("visiting_examiner")) and not Exams.passed(int(last.get("margin", 0))):
-				_post("visiting_examiner").move("failed_died_anyway")
-				_post("visiting_examiner").add_count("names_added")
-		if dead and quest.player_rating == data.rank_value("D") and _post("yard_master") != null \
-				and adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == "D" and Exams.passed(int(exam.get("margin", -1)))):
-			_post("yard_master").move("passed_died_on_d_work")
-		if not dead and outcome["result"] != "completed" and at_rank and adventurer.certified_signer == _post_id("examiner") \
-				and _post("examiner") != null:
-			_post("examiner").move("certified_failed_in_field")
-		# Someone he wrote down as a charmer comes home with the work done (R8).
-		var hugh := _post("examiner")
-		if hugh != null and not dead and outcome["result"] == "completed" and Bias.is_charmer(hugh, adventurer) \
-				and staff_examined_any(_post_id("examiner"), [adventurer.id], "charisma") and not hugh.flags.has("sound:" + adventurer.id):
-			hugh.flags.append("sound:" + adventurer.id)
-			hugh.move("charmer_proved_sound")
+			if not Exams.passed(int(last.get("margin", 0))):
+				_tell(_signed_by(str(last.get("signed_by", ""))), "died_after_failing_exam")
+		if dead and quest.player_rating > 0:
+			var letter := data.rank_letter(quest.player_rating)
+			if adventurer.exams.any(func(exam: Dictionary) -> bool: return exam.get("rank") == letter and Exams.passed(int(exam.get("margin", -1)))):
+				_tell_all("died_on_work_at_passed_rank", {"rank": letter})
+		if not dead and outcome["result"] != "completed" and at_rank:
+			_tell(_staff(adventurer.certified_signer), "certified_failed_in_field")
+		# Someone a member of staff wrote down as a charmer comes home with the
+		# work done (R8).
+		if not dead and outcome["result"] == "completed":
+			for member: Staff in staff.values():
+				if not member.gone and Bias.is_charmer(member, adventurer) and staff_examined_any(member.id, [adventurer.id], "charisma") \
+						and not member.flags.has("sound:" + adventurer.id):
+					member.flags.append("sound:" + adventurer.id)
+					_tell(member, "charmer_proved_sound")
 
 
 func _last_exam_run(adventurer: Adventurer) -> int:

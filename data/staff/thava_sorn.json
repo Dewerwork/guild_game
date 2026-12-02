@@ -96,6 +96,16 @@
       "morale": -1
     }
   },
+  "reactions": [
+    {"on": "nominated_with_reports", "move": "hugh_reports_sent"},
+    {"on": "result_argued", "move": "argued"},
+    {"on": "nominee_sat", "when": {"band": "clear_pass"}, "move": "nominee_clear_pass"},
+    {"on": "nominee_sat", "when": {"band": "clear_fail"}, "move": "nominee_clear_fail"},
+    {"on": "visit_ended", "when": {"any_died": false}, "move": "quiet_visit"},
+    {"on": "visit_ended", "when": {"any_argued": false}, "move": "accepted_result"},
+    {"on": "died_at_certified_rank", "move": "passed_died_at_rank", "count": "names_added"},
+    {"on": "died_after_failing_exam", "move": "failed_died_anyway", "count": "names_added"}
+  ],
   "summary": "The Chapter's examiner and the only S rank most of the hall will ever meet, who rides in four times a year and makes the exam harder than the road.",
   "glance": {
     "People": "Dragonborn",

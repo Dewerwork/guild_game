@@ -34,6 +34,16 @@ const EVENTS := {
 	"brave_fighter_let_finish": ["lost_or_hurt"],
 	"beaten_in_bout": [],
 	"caster_body_held": [],
+	"examiner_visit_began": [],
+	"nominated_with_reports": [],
+	"result_argued": [],
+	"nominee_sat": ["band"],
+	"visit_ended": ["any_died", "any_argued"],
+	"died_at_certified_rank": [],
+	"died_after_failing_exam": [],
+	"died_on_work_at_passed_rank": ["rank"],
+	"certified_failed_in_field": [],
+	"charmer_proved_sound": [],
 }
 
 

@@ -112,7 +112,9 @@
     }
   },
   "reactions": [
-    {"on": "exam_ordered_before_rating", "move": "exam_before_rating"}
+    {"on": "exam_ordered_before_rating", "move": "exam_before_rating"},
+    {"on": "certified_failed_in_field", "move": "certified_failed_in_field"},
+    {"on": "charmer_proved_sound", "move": "charmer_proved_sound"}
   ],
   "summary": "The clerk who sat at your desk for eighteen years, moved to the Testing Room after an inquiry, who trusts paper and nothing that smiles.",
   "glance": {

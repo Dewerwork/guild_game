@@ -121,7 +121,8 @@
     {"on": "mind_named", "move": "mind_named"},
     {"on": "clearing_date_kept", "move": "let_date_stand"},
     {"on": "signed_fit_over_advice", "when": {"went_well": true}, "move": "overrule_went_well"},
-    {"on": "signed_fit_over_advice", "when": {"went_well": false}, "move": "overrule_failed"}
+    {"on": "signed_fit_over_advice", "when": {"went_well": false}, "move": "overrule_failed"},
+    {"on": "examiner_visit_began", "move": "exam_week"}
   ],
   "summary": "The temple's best nurse, sent to the guild by a bishop who wanted her gone, who will mend anything that bleeds and nothing that does not.",
   "glance": {
