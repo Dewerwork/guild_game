@@ -77,9 +77,9 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 	_partner_pick = null
 	_train_room_pick = null
 	if not training.is_empty():
-		var with_hester := train_rooms.has("magic")
-		body.add_child(UiKit.label("Or training" if with_hester else "Or training, with %s" % StaffNames.short("yard_master"), UiKit.INK, UiKit.SMALL_SIZE))
-		if with_hester:
+		var with_magic := train_rooms.has("magic")
+		body.add_child(UiKit.label("Or training" if with_magic else "Or training, with %s" % StaffNames.short("yard_master"), UiKit.INK, UiKit.SMALL_SIZE))
+		if with_magic:
 			# A caster may train in the Magic Room with Hester (MAG-6).
 			_train_room_pick = OptionButton.new()
 			_train_room_pick.name = "TrainRoom"
