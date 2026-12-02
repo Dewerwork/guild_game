@@ -7,6 +7,7 @@
   "age": 168,
   "post": "Warden",
   "room": "magic",
+  "posts": ["warden"],
   "start": {
     "loyalty": 75,
     "morale": 55,

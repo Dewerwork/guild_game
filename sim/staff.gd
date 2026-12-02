@@ -11,8 +11,8 @@ extends RefCounted
 ## The voice lines every staff record has.
 const VOICE_KEYS: Array[String] = ["greeting", "report", "push", "stop", "overruled", "death", "goodbye", "signature"]
 ## The fields every staff record has from stage 1.
-const FIELDS: Array[String] = ["id", "name", "short_name", "people", "age", "post", "room", "start", "proctor_skills",
-	"bias", "voice", "moves"]
+const FIELDS: Array[String] = ["id", "name", "short_name", "people", "age", "post", "room", "posts", "start",
+	"proctor_skills", "bias", "voice", "moves"]
 const ROOMS: Array[String] = ["infirmary", "testing", "yard", "magic", "away"]
 
 var id: String = ""
@@ -177,6 +177,5 @@ static func validate(data: GameData) -> Array[String]:
 			var move := str((row as Dictionary).get("move", ""))
 			if move.is_empty() or (not moves.has(move) and not moves.has(move + "_low")):
 				problems.append("Staff %s's sheet row \"%s\" has no move." % [label, (row as Dictionary).get("event", "?")])
-	if data.staff_def("margery_thole").is_empty():
-		problems.append("data/staff has no record for margery_thole, who runs the infirmary.")
+	problems.append_array(StaffPosts.validate(data))
 	return problems

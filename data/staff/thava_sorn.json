@@ -7,6 +7,7 @@
   "age": 46,
   "post": "Visiting examiner for the regional Chapter at Carrow",
   "room": "away",
+  "posts": ["visiting_examiner"],
   "start": {
     "loyalty": 85,
     "morale": 50,
