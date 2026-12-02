@@ -47,7 +47,7 @@ paperwork on the desk below.
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 
-1160 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1179 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -755,6 +755,38 @@ helpers that change the game directly (`H.stock`, `C.give`) already do.
 `tests/test_view_cache.gd` covers the cache. In a debug build the kept view
 is read-only, so code that edits a view it was given fails at once: take a
 copy first (`duplicate(true)` to change what is inside it).
+
+### Saving
+
+The game saves the campaign by itself: each morning, and when the window
+closes, to `campaign.save` in the game's user folder (`user://`). There is
+one save. When the game starts and finds it, a card offers "Continue, day N"
+or "New campaign"; a new campaign replaces the save at the next morning, so
+the card asks once more first. A loaded game opens at the desk, with the
+board, the files' stamps, the shelves and the tray as they were left.
+
+What a save is (`sim/save_file.gd`): a short header (format version, seed,
+day, a fingerprint of the content) and then the whole state of the game and
+of the screen's layout, as Godot's binary values, compressed. The state is
+written and read by one serializer (`sim/save_state.gd`): every variable of
+every state class is saved under its own name unless the class's `SAVE_SKIP`
+says why not, so a new variable is saved the day it is added.
+
+- **Content changed since the save** (an edited quest, a new number in
+  `tuning.json`): it loads, and the card says so. Content and tuning always
+  come from the game as it is now, so edited numbers apply from then on.
+- **Content the save uses has gone** (an adventurer, a quest or an item
+  removed): it does not load. The card names what is missing, and the file
+  is set aside as `campaign.save.unreadable`, not deleted.
+- **A damaged file, or one from a newer game:** the same, with the reason.
+- **A new format later:** bump `SaveFile.VERSION` and add a step to
+  `SaveFile.steps()` that brings the old shape up to the new one.
+
+`tests/test_save_load.gd` is the proof that nothing is missing from a save:
+it plays campaigns with every feature on, saving and loading some thirty
+times at the ends of days and in the middle of them, and every later action
+and view must match playing straight through. Tests and tools save nowhere
+unless a test sets `Main.save_path`.
 
 ### Measuring speed
 
