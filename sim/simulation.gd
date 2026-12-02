@@ -10146,8 +10146,10 @@ func charters_view() -> Array[Dictionary]:
 
 ## The morale a dispatch of these people would cost, by charter (R6-1):
 ## [{"charter", "morale", "called": [ids], "left": [ids]}] for each charter
-## they split, unless those left out are hurt or dead.
-func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
+## they split, unless those left out are hurt or dead. As the clerk knows
+## it, for the dispatch form: someone dead whom nobody has reported still
+## counts as left out. by_truth is for the rule itself.
+func charter_split_cost(member_ids: Array, by_truth: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for charter: Dictionary in charters:
 		var called: Array[String] = []
@@ -10161,7 +10163,8 @@ func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
 			continue
 		var excused := left.all(func(id: String) -> bool:
 			var adventurer := find_adventurer(id)
-			return (adventurer == null or not adventurer.alive or adventurer.known_condition() != Adventurer.Condition.HEALTHY
+			return (adventurer == null or not (adventurer.alive if by_truth else adventurer.on_roster)
+				or adventurer.known_condition() != Adventurer.Condition.HEALTHY
 				or adventurer.in_bed))
 		if excused:
 			continue
@@ -10171,7 +10174,7 @@ func charter_split_cost(member_ids: Array) -> Array[Dictionary]:
 
 ## Sending part of a chartered party costs those sent morale (R6-1).
 func _split_charters(member_ids: Array) -> void:
-	for split: Dictionary in charter_split_cost(member_ids):
+	for split: Dictionary in charter_split_cost(member_ids, true):
 		for member_id: String in split["called"]:
 			var adventurer := find_adventurer(member_id)
 			adventurer.morale = clampi(adventurer.morale + int(split["morale"]), 0, 100)
