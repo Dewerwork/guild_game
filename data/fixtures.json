@@ -2,6 +2,7 @@
   "fixtures": [
     {
       "id": "oral_table",
+      "spot": [120, 470],
       "name": "The oral exam table",
       "room": "testing",
       "cost": 60,
@@ -11,6 +12,7 @@
     },
     {
       "id": "long_march_route",
+      "spot": [1000, 120],
       "name": "The Long March route",
       "room": "yard",
       "cost": 40,
@@ -20,6 +22,7 @@
     },
     {
       "id": "scrying_mirror",
+      "spot": [960, 320],
       "name": "The scrying mirror",
       "room": "magic",
       "cost": 120,
@@ -29,6 +32,7 @@
     },
     {
       "id": "two_more_beds",
+      "spot": [700, 300],
       "name": "Two more beds",
       "room": "infirmary",
       "cost": 60,
@@ -38,6 +42,7 @@
     },
     {
       "id": "new_chalk_lines",
+      "spot": [545, 190],
       "name": "New chalk lines",
       "room": "magic",
       "cost": 40,

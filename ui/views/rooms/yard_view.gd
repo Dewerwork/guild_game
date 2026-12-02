@@ -19,7 +19,6 @@ var _board_lines: VBoxContainer
 func _init() -> void:
 	super("training_yard", RoomArt.yard(), "Training Yard")
 	sim_room = "yard"
-	fixture_spots = {"long_march_route": Vector2(1000, 120)}
 	_board = PanelContainer.new()
 	_board.name = "YardLog"
 	var slate := UiKit.style(Color("2f3236"), Color("1c1e21"), 6)

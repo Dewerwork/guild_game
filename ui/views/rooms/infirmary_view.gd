@@ -23,7 +23,6 @@ var _bed_count: int = -1
 func _init() -> void:
 	super("infirmary", RoomArt.infirmary(BED_RECTS.slice(0, 4), TABLE), "Infirmary")
 	sim_room = "infirmary"
-	fixture_spots = {"two_more_beds": Vector2(700, 300)}
 	_beds = Control.new()
 	_beds.name = "Beds"
 	_beds.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
