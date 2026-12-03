@@ -3716,7 +3716,9 @@ Where the brief left a detail open:
   `career.enabled` out.
 - In the golden campaigns, every review is fair or good, and nobody is
   promoted or warned in their two months, so their daily traces are as they
-  were.
+  were. Over the year at scale the random player is warned once, at month
+  6, has it struck off by a good review at month 7, and is never promoted:
+  the other ten reviews are fair. The year plays differently from day 169.
 
 Who reads what this stores (rule 14):
 
