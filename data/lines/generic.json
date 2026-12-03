@@ -3461,6 +3461,1862 @@
         "Until day {until}. Thank you."
       ],
       "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} told me {about} is dead. I can hardly believe it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "The way {source} tells it, {about} never stood a chance."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is gone. I keep thinking about it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk has marked {about} dead."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} swears there's no hope for {about}. None at all."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.marked_dead.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "They've marked {about} dead. Just like that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.marked_dead.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "They marked me dead while I was out there. Imagine that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.came_back.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} walked back in, after everyone had given them up."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.came_back.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back half a ghost. Gave the whole hall a turn."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.came_back.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} walked back in. I saw it with my own eyes."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.came_back.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I walked back in after they'd given me up. You should have seen their faces."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.married.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} are married now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.married.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says it was the finest wedding the town has seen in years."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.married.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} are married. I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.married.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "{about} and I are married. I still can't quite believe it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says it's over for {about}. They were left."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} was thrown over in front of half the hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "I've ended it with {about}. It's done."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "It's over. I was the one left. I'd rather not say more."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.left_guild.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has left the guild. They {reason}, apparently."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.left_guild.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} walked out and never looked back. They {reason}, so the story goes."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.left_guild.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} has left the guild. Just packed up and went."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.left_guild.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'm leaving the guild. I've made up my mind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} took a blow meant for someone else."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} threw themselves in front of it. Saved the whole party."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} took a blow meant for me. I owe them for that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I took a blow that was meant for someone else. I'd do it again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had to be pulled out of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} was as good as dead when they were pulled out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "I got {about} out of there. It was close."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'd not be here if they hadn't come for me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pressed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} wouldn't let the party turn back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pressed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} drove the whole party on like a madman."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pressed_on.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} wouldn't let us turn back. I've not forgotten it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pressed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I wouldn't turn back. I'd make the same call again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_broken.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk broke its word to {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_broken.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk never meant to keep its word to {about} at all."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_broken.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk broke its word to me. I'll remember that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.became_couple.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} are together now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.became_couple.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} can't keep their eyes off each other."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.became_couple.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "{about} and I are together now. Don't make a fuss."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}. Worse than anyone's letting on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} got hurt. I was right there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I got hurt out there. It's mending."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says someone's sweet on {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} has half the hall sighing after them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} and I have been walking out. Early days."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "Someone's been walking out with me. Early days."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.jealous.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} is eaten up with jealousy."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.jealous.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} made a proper scene over it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.jealous.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is jealous. It's as plain as day."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.jealous.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'll admit it. I'm jealous, and I don't like it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.retired.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} is hanging up their sword."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.retired.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} is retiring rich, with a house by the river."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.retired.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is retiring. We'll have a quieter life now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.retired.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'm retiring. It's time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says \"{quest}\" went a sight worse than the report lets on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} came back from \"{quest}\". {tier}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We came back from \"{quest}\". {tier}, if you want it in a word."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk signed {about} fit against the infirmary's word."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} could barely stand when the desk signed them fit."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk signed me fit, whatever the infirmary said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has gone up a rank."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} is the best of us now, to hear them tell it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've gone up a rank. About time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.filed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk has put {about} down in its files."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.filed.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk got {about} all wrong in its files."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.filed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk has me on file now. We'll see if it's right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_exam.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} sat {title}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_exam.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} sweated through every minute of {title}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_exam.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I sat {title}. It's done, anyway."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.chartered.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} got their charter."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.chartered.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about}'s charter was the talk of the guild."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.chartered.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've got my charter. It's official."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_kept.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk kept its word to {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_kept.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk went out of its way for {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_kept.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk kept its word to me. I won't forget it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.turned_away.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk turned {about} away."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.turned_away.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk sent {about} off with a flea in their ear."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.turned_away.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} was turned away at the desk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.turned_away.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk turned me away."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.signed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has signed on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.signed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} signed on with a great deal of swagger."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.signed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've signed on. Here's hoping."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.relation_changed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says things have changed between {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.relation_changed.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says there's a lot more going on between {about} than anyone knows."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.relation_changed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "Things have changed between {about} and me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard_quest",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{source} says {about} died on \"{quest}\"."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{source} says {about} died because {blamed} wouldn't let the party turn back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I was there when {about} died. I can't stop seeing it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.saw_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{about} would still be here if {blamed} had let us turn back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.heard_quest",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{source} says {about} came back from \"{quest}\" {condition}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.heard_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{source} says {about} got hurt because {blamed} wouldn't turn back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.saw_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{about} got hurt because {blamed} wouldn't let us turn back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.self_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "I got hurt because {blamed} wouldn't turn back. I've not forgotten."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_bad",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "tier": [
+            "bad_failure",
+            "disaster",
+            "wipe_out"
+          ]
+        }
+      ],
+      "text": [
+        "{source} says \"{quest}\" went badly for {about}. {tier}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.talk.nothing.1",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "Nothing worth repeating."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.talk.nothing.2",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "I don't listen to talk, and I don't pass it on."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.talk.nothing.3",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "It's been quiet. Nobody's said anything to me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.teller.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "teller"
+        }
+      ],
+      "text": [
+        "I told {person} something the other day. Perhaps I shouldn't have."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.hall_exchange.listener.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "listener"
+        }
+      ],
+      "text": [
+        "{person} told me something the other day. I'm still turning it over."
+      ],
+      "draft": true
     }
   ]
 }

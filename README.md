@@ -46,8 +46,9 @@ paperwork on the desk below.
 | 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Hester Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Hester stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Hester's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Hester pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Hester, slower and riskier than the yard, and Wardwork lifts magical conditions |
 | 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
+| 30. Gossip between people (pull request 1 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines in draft. People at a table pass on what they remember to those who do not know it, the juiciest and freshest first, more readily between friends and from the sociable than the disciplined. A retelling can grow, give the wrong reason or blame the wrong person, in soft facts only; someone who was there tells it as it was. Whoever hears it remembers having heard it, never as having been there, and feels about the people in it as an onlooker would, more faintly. A juicy rumour becomes the pair's overheard exchange. The clerk can ask "What's the talk?", hears whom it came from, and holds it as told, true or not. Hurts and deaths on a job someone pressed on carry the blame. The lies, inquiries and standing of the later pull requests are not built |
 
-1228 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1260 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -726,6 +727,10 @@ Never record again just to make a refactor's test pass. The campaigns and
 their settings are in `tools/golden.gd`. They use the tests' fixed tuning,
 so changing numbers in `data/tuning.json` does not touch them.
 
+The old save fixtures (see "Saving") were written with the settings of their
+time, so a feature switched on in `Golden.SETTINGS` is switched off again in
+`Golden.old_save_settings()`, which their test plays on. Gossip is the first.
+
 ### The slow test: a full year at scale
 
 `tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
@@ -787,7 +792,11 @@ says why not, so a new variable is saved the day it is added.
   whether the clerk knew of it; the step from 4 moves the clerk's side out
   of conditions and memories; the step from 5 rebuilds what the hall knows
   by hearsay. `tests/fixtures/save_v1.save` to `save_v5.save` are real saves from those versions that a test loads,
-  brings up to date and plays on.
+  brings up to date and plays on, with the golden master's settings of their
+  time (`Golden.old_save_settings()`). Gossip changed no saved shape: a
+  heard memory is a new `via` value, a rumour a belief with a new `how`, a
+  rumour exchange a new key on the day's exchange, and blame a new fact on an
+  event. So the format stayed at version 6.
 
 Everyone's backstory is also events before day 1: each fact on a sheet is a
 `backstory` event with a negative id, built from the content at the start
@@ -824,7 +833,9 @@ unless a test sets `Main.save_path`.
 
 `tools/bench.gd` measures each night and morning step, each kind of action,
 each `view()`, memory, and how big a save would be. It replays the campaign
-with measuring on, so the random player's own work is not counted.
+with measuring on, so the random player's own work is not counted. It also
+counts the beliefs the campaign ends with, and of them the rumours passed on,
+a day.
 
 ```bash
 godot --headless -s tools/bench.gd --path .
@@ -979,6 +990,7 @@ script again. No code needs changing.
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
 | `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off; how many quests and people show before "Others..." |
+| `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -1005,15 +1017,15 @@ The other data files hold content:
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
-| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands) |
-| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, and mood asides. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file |
+| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`) |
+| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 48 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 48 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (25 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
-| `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`) |
+| `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
@@ -1065,6 +1077,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   beliefs.gd       What people believe about events they were not at, or were told
                    differently: hearsay in the hall, and what a party shades at its debrief,
                    each with the truth beside it. Hard facts cannot be believed otherwise
+  gossip.gd        Rumours: who tells whom what at a table, how a retelling drifts, and
+                   what hearing it does to the listener; also what the clerk overhears
+  rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
   person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
                    memories, conditions and coin. Adventurer and Staff extend it
   people.gd        Finding anyone by id, whichever list they are in
@@ -1117,6 +1132,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   outcome.gd       Tiers, work days, days away, and harm
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
+  trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
   week_stats.gd    One week's figures
   summary.gd       Text for the weekly and monthly summaries
   game_data.gd     Loads and checks the JSON files
@@ -2728,10 +2744,10 @@ The conversation system's requirements and its stage 1 brief are in
 - Bram's sheet has one: he is glad to be filed as anything but a Barbarian,
   and sorry to be filed back as one. Tamsin's makes the guild carrying her
   pay home sit strongly enough with her that she mentions it.
-- News the whole hall sees reaches everyone in town, since stage 1 has no
-  gossip: a death at a debrief, a party marked dead, someone marked dead
-  walking back in, and someone leaving the guild. They remember it as having
-  seen it.
+- News the whole hall sees reaches everyone in town: a death at a debrief,
+  a party marked dead, someone marked dead walking back in, and someone
+  leaving the guild. They remember it as having seen it. Everything else
+  travels by gossip (see "Gossip" below).
 - How much someone is moved by what happens to another follows how much they
   like them. A stranger (chemistry 0) counts for half
   (`closeness.at_zero_percent`), and each point of chemistry adds 15%. News
@@ -3159,6 +3175,113 @@ weddings, and the end of things. Nothing explicit, in lines or in data.
   you keeping is an `opener`), there is one more kind of line, `not_today`,
   and two more placeholders, `{tag}` and `{item}`.
 
+**Gossip (gossip, lies and standing, pull request 1)**
+
+The design is `docs/design/gossip-lies-standing.md` and its build brief
+`docs/design/gossip-lies-standing-build-brief.md`. This pull request builds
+gossip between people. Where the brief left a detail open:
+
+- `gossip.enabled` is on in `data/tuning.json`, off in the tests' fixture,
+  and on in the golden master's settings. The golden campaigns, the scramble
+  test and the year at scale were recorded again with it on.
+- Each day, for each pair at a table, the first tells the second, then the
+  second tells the first. A teller ranks what they could tell by its score
+  (an older memory first on a tie), takes as many from the top as they have
+  tells left that day (`gossip.tells_per_day`) and rolls each against its
+  score. A failed roll is not made up from further down the list.
+- What someone could tell: their memories of tellable events, not faded,
+  that the listener neither knows of (a belief) nor was in. A heard memory
+  fades twice as fast as a lived one (`half_life_percent` 50 on every
+  `heard_of` appraisal), so news stops travelling sooner than it is lived.
+- The score is `base_percent`, plus the teller's liking for the listener (out
+  of 100) times `score.bond`, their sociability times `score.sociable`, less
+  their discipline times `score.discreet`, plus `juice_per_point` a point of
+  juice and `size_per_point` a point of size as the teller believes it, plus
+  `fresh` times how much of the memory's strength is left, plus
+  `close_to_home`; capped at `score.cap`, and never below 0. Close to home
+  means the news is about someone both of them know, or about the listener's
+  friend, close friend, rival, mentor, pupil, kin or like kin, or someone in
+  a romance with them. Knowing someone is having been on a job with them or
+  being anything to them: everyone on the roster has feelings toward
+  everyone else, so that alone is not knowing them.
+- Bad news is not told to someone's face: news the teller feels badly about
+  (valence below 0) scores 0 with someone it is about, unless the two are
+  friends or close friends. Whom news is about is its type's
+  `witness_subject`.
+- Someone who was there tells it as it was. A retelling passes on the
+  teller's own version, and three things are rolled once each. It grows
+  (`exaggerate_percent`, plus `exaggerate_undisciplined_percent` for someone
+  below `temperament.undisciplined_at` discipline): the size goes up one, to
+  at most 5, and one fact with a scale goes a step up it; a fact at the top
+  of its scale, or with a value not on it (a condition with its own name, for
+  a hurt), is left alone. The reason goes wrong (`wrong_reason_percent`):
+  another of the type's `reasons`. The wrong person is blamed
+  (`wrong_person_percent`, plus `wrong_person_grudge_percent` when the teller
+  holds a grudge against them): for a hurt or a death on a job, the blame
+  moves to another of the party who came back, never to anyone who was not
+  on the job. Changes to anything but a soft fact are dropped.
+- A hurt or a death on a job carries `blame` when the job went badly after
+  someone pressed on: whoever pressed on. No golden campaign had such a job,
+  so moving the trip events out of `Simulation` left the golden masters as
+  they were.
+- A version counts as drifted, for choosing its lines, whenever it has
+  changes, even one that has put a fact back as it was.
+- `left_guild` gets its reason wrong as loyalty, following someone or grief,
+  never as a story's own reason.
+- On being told: the pair each gain `share_morale` and `share_liking` toward
+  each other once a day, however much passes between them. The listener
+  forms a heard memory (part `heard_of`, `via` "heard") from the type's
+  `heard_of` appraisal over the event as they were told it, as close to them
+  as whoever it is about. A friend's death heard of keeps the floor a friend's
+  death has. Then the type's rules from `saw` or `in_hall` move how they feel
+  about the people in it, at `feelings_percent` of each rule's value,
+  rounded, toward people they already know only. Rules toward the whole hall
+  do not apply again.
+- A break-up is defining only for the two in it: news of one has no floor,
+  however bitter, and fades like any other.
+- A heard memory is never read as lived. An opener is never a heard memory,
+  and the quest topic's incidents are what they lived. Asked about someone,
+  a shared memory they only heard is said as a rumour, with its source. A
+  heard memory never makes a grievance in the hall; a loss heard of, not yet
+  faded, still makes someone want comfort.
+- The type of every rumour exchange is `gossip` (weight 0 in
+  `data/relations/interactions.json`, so never picked). When the day's
+  telling passes something of `exchange_juice_at` juice or more between a
+  pair with no romance approach, the juiciest one is their exchange, from
+  `generic.gossip` (warm, cool or cold) with `{rumour}` and `{source}`. Its
+  draws come from the gossip's own generator, so each pair draws from the
+  hall's generator the same number of times either way. The exchange keeps
+  the version the listener was given (after any drift), and that is the one
+  the clerk holds, from the teller, on reading it.
+- `HallLife.run` returns `rng_state`, the hall generator's state at the end,
+  so a test can check that rumours do not change its draws.
+- The chat has "What's the talk?" under People (`talk`, cost 1), offered
+  only with gossip on. They tell the clerk the best of what they could, by
+  the same score with their bond to the clerk (trust and liking, averaged),
+  no roll, no close-to-home and no bad-news rule. It is never drifted for the
+  clerk and does not count toward their tells. Nothing they have told the
+  clerk before, in a chat or as a rumour, is offered again. With nothing to
+  tell, `talk.nothing`.
+- The clerk holds what they hear, in the version told, as a belief from
+  the teller, beside whatever is on file; hearing it again from the same
+  person adds nothing. A rumour line in a chat is one entry in the clerk's
+  knowledge (`rumour`, with its source), whatever it refers to, and recall
+  says "Mira passed it on". The words of an overheard rumour are not marked
+  as heard lines, so the line bank's repeat rule does not count them.
+- The words of a soft reason are in the `talk` topic's `reasons`
+  (`data/talk/topics.json`), with "had their reasons" for any other.
+- New tuning beyond the brief's: `exchange_juice_at`, `share_morale`,
+  `share_liking`, `wrong_person_grudge_percent` and
+  `exaggerate_undisciplined_percent`.
+- The witness subjects added for this: `broke_up` the one left, `took_the_blow`
+  the one shielded, `rescued` the rescued, `pressed_on` whoever pressed on,
+  `promise_broken` and `promise_kept` the one promised, `became_couple` the
+  partner, `courting` the one approached, `jealous` the jealous one,
+  `retired` the one retiring, `quest_returned` the members, `overruled_infirmary`
+  the one signed fit, `rose_a_rank` the one who grew, `filed` the one filed,
+  `sat_exam` the one who sat, `chartered` the party, `turned_away` the one
+  turned away, `signed_on` the one signed, and `relation_changed` the pair.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -3229,13 +3352,15 @@ them) and in each sheet's `lines` (theirs alone):
 ```
 
 - `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
-  `excuse`, `goodbye`, `not_today`, `aside`, or `wont_go` (refusing a job
-  for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`).
+  `excuse`, `goodbye`, `not_today`, `aside`, `wont_go` (refusing a job
+  for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`), or
+  `rumour` (passing news on: see "Writing a rumour line").
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
   `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
   `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
-  `promise` (their reply to a promise, by `promise_kind`).
+  `promise` (their reply to a promise, by `promise_kind`), `talk.nothing`
+  (no news to pass on).
 - `approach` limits a line to some approaches; leave it out for all.
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
@@ -3267,7 +3392,36 @@ already on a sheet are lines too: `greetings`, `goodbyes`, `voice.keeping`
 The game checks every line on start, and `test_lines.gd` fails on an unknown
 kind, topic, approach, condition or placeholder, conditions that contradict,
 italics, or a gap in the fallbacks: `generic.json` must have a line for every
-topic and valence band, and an opener for every event someone can remember.
+topic and valence band, an opener for every event someone can remember, and
+a rumour for every tellable event.
+
+### Writing a rumour line
+
+A rumour is someone passing news on: to the clerk ("What's the talk?", or
+asked about someone they only heard of), or to someone at their table, as
+`{rumour}` in a `gossip` exchange (`data/lines/exchanges.json`). Its lines
+are of kind `rumour`, with no topic, in `generic.json` or a sheet's `lines`:
+
+```json
+{"id": "generic.rumour.hurt.heard_blamed", "kind": "rumour",
+ "when": [{"event_type": "hurt"}, {"first_hand": false}, {"blamed": true}],
+ "text": ["{source} says {about} got hurt because {blamed} wouldn't turn back."]}
+```
+
+- Conditions of their own: `first_hand` (they were there), `drifted` (their
+  version has changed in the telling), `about_self` (the news is about
+  them) and `blamed` (someone is blamed). The memory conditions work too:
+  `event_type`, `valence_at_least` and `valence_at_most`, `role` (their part,
+  or `heard_of` for news they were told), `tier`, `where`, `days_since_at_most`.
+- Placeholders of their own: `{about}` (whom it is about, not the speaker),
+  `{source}` (whom they had it from), `{blamed}`, and `{reason}` (the words
+  for a soft reason, from the `talk` topic in `data/talk/topics.json`).
+- A rumour line is filled only from the event as the speaker believes it, so
+  it can say something untrue. Write it so that it may be: "The way {source}
+  tells it" rather than "It's true that". Never word a hidden fact.
+- `generic.json` needs a rumour for every tellable event type, told by each
+  part that remembers it and by someone who heard of it (`first_hand`
+  false), in each valence band; `test_lines.gd` names any gap.
 
 ## Adding content
 

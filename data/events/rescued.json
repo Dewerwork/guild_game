@@ -1,6 +1,9 @@
 {
   "id": "rescued",
+  "tellable": true,
+  "juice": 4,
   "parts": ["rescued", "rescuer", "debriefed"],
+  "witness_subject": "rescued",
   "clerk_parts": ["debriefed"],
   "incident": true,
   "other_side": {
@@ -15,7 +18,8 @@
   },
   "appraisal": {
     "rescued": {"valence": 50, "strength": 75},
-    "rescuer": {"valence": 35, "strength": 55}
+    "rescuer": {"valence": 35, "strength": 55},
+    "heard_of": {"valence": 20, "strength": 35, "half_life_percent": 50}
   },
   "relations": [
     {"about": "Brought home by a rescue", "from": "rescued", "to": "rescuer", "liking": 15, "trust": 15, "respect": 5}

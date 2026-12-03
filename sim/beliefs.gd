@@ -21,8 +21,10 @@ extends RefCounted
 ## in the shape of an event, never in the Journal, with the id of the true
 ## event it stands in for, if there is one.
 
-## The ways a belief is come by. Gossip and lies will add more.
-const HOWS: Array[String] = ["hearsay", "told"]
+## The ways a belief is come by: news the whole hall had, something the
+## clerk was told, and a rumour passed from one person to another (Gossip).
+## Lies will add more.
+const HOWS: Array[String] = ["hearsay", "told", "gossip"]
 ## Unreal events take ids from here up, which the Journal never reaches.
 const UNREAL_FROM := 1000000000
 
@@ -75,6 +77,13 @@ func add_once(knower: String, event: Dictionary, how: String, from: String, day:
 	return add(knower, event, how, from, day, changes, truth)
 
 
+## A rumour passing from teller to listener: the one way gossip adds a row.
+## changes is the listener's version of the soft facts, truth their true values.
+func tell(teller: String, listener: String, event: Dictionary, day: int, changes: Dictionary = {},
+		truth: Dictionary = {}) -> bool:
+	return add(listener, event, "gossip", teller, day, changes, truth)
+
+
 ## News the whole hall has of an event: everyone in it as "in_hall" was not
 ## there, and knows of it by hearsay.
 func note_hall_news(event: Dictionary, day: int) -> void:
@@ -120,6 +129,33 @@ func about(event_id: int) -> Array[Dictionary]:
 	return _rows_at(_by_event.get(event_id, []))
 
 
+## This knower's newest belief about this event, or {}.
+func latest(knower: String, event_id: int) -> Dictionary:
+	var indexes: Array = _by_event.get(event_id, [])
+	for i: int in range(indexes.size() - 1, -1, -1):
+		if rows[indexes[i]]["knower"] == knower:
+			return rows[indexes[i]]
+	return {}
+
+
+## Who this knower had it from, and who they had it from, back to someone
+## who had it from nobody: someone who was there, hall news, the clerk, or
+## the maker of an unreal event. Each teller's own belief is the newest
+## they held when they told it. Stops at a teller seen before.
+func chain(knower: String, event_id: int) -> Array[String]:
+	var out: Array[String] = []
+	var row := latest(knower, event_id)
+	var seen := {knower: true}
+	while not row.is_empty() and not str(row["from"]).is_empty():
+		var teller := str(row["from"])
+		out.append(teller)
+		if seen.has(teller):
+			break
+		seen[teller] = true
+		row = _latest_by(teller, event_id, int(row["day"]))
+	return out
+
+
 ## Whether this knower has a belief about this event. Someone who was there
 ## knows it without one: ask the Journal for that.
 func knows(knower: String, event_id: int) -> bool:
@@ -127,6 +163,16 @@ func knows(knower: String, event_id: int) -> bool:
 		if rows[at]["knower"] == knower:
 			return true
 	return false
+
+
+## This knower's newest belief about the event held by this day, or {}.
+func _latest_by(knower: String, event_id: int, day: int) -> Dictionary:
+	var indexes: Array = _by_event.get(event_id, [])
+	for i: int in range(indexes.size() - 1, -1, -1):
+		var row: Dictionary = rows[indexes[i]]
+		if row["knower"] == knower and int(row["day"]) <= day:
+			return row
+	return {}
 
 
 func _rows_at(indexes: Array) -> Array[Dictionary]:

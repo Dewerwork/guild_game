@@ -1,5 +1,7 @@
 {
   "id": "came_back",
+  "tellable": true,
+  "juice": 5,
   "parts": ["came_back", "took_them_back", "in_hall"],
   "clerk_parts": ["took_them_back"],
   "witness_subject": "came_back",
@@ -9,7 +11,8 @@
   },
   "appraisal": {
     "came_back": {"valence": -20, "strength": 75},
-    "in_hall": {"valence": 20, "strength": 50, "half_life_percent": 50}
+    "in_hall": {"valence": 20, "strength": 50, "half_life_percent": 50},
+    "heard_of": {"valence": 30, "strength": 40, "half_life_percent": 50}
   },
   "relations": [
     {"about": "A friend walked back in", "from": "in_hall", "to": "came_back", "from_liking_at_least": 40, "liking": 5}

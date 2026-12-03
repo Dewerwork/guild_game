@@ -1,6 +1,9 @@
 {
   "id": "quest_returned",
+  "tellable": true,
+  "juice": 3,
   "parts": ["member", "debriefed"],
+  "witness_subject": "member",
   "clerk_parts": ["debriefed"],
   "reported": true,
   "soft_facts": ["member_bands", "loot_wear", "hazards"],
@@ -10,7 +13,8 @@
     "wording": "Debriefed {people} back from \"{quest}\": {tier}."
   },
   "appraisal": {
-    "member": {"by": "tier", "triumph": {"valence": 55, "strength": 55}, "clean_success": {"valence": 30, "strength": 35}, "costly_success": {"valence": 5, "strength": 50}, "retreat": {"valence": -25, "strength": 40}, "bad_failure": {"valence": -45, "strength": 55}, "disaster": {"valence": -65, "strength": 70}, "wipe_out": {"valence": -80, "strength": 80}, "default": {"valence": 0, "strength": 30}}
+    "member": {"by": "tier", "triumph": {"valence": 55, "strength": 55}, "clean_success": {"valence": 30, "strength": 35}, "costly_success": {"valence": 5, "strength": 50}, "retreat": {"valence": -25, "strength": 40}, "bad_failure": {"valence": -45, "strength": 55}, "disaster": {"valence": -65, "strength": 70}, "wipe_out": {"valence": -80, "strength": 80}, "default": {"valence": 0, "strength": 30}},
+    "heard_of": {"by": "tier", "triumph": {"valence": 20, "strength": 35, "half_life_percent": 50}, "clean_success": {"valence": 10, "strength": 25, "half_life_percent": 50}, "costly_success": {"valence": 0, "strength": 30, "half_life_percent": 50}, "retreat": {"valence": -10, "strength": 25, "half_life_percent": 50}, "bad_failure": {"valence": -20, "strength": 35, "half_life_percent": 50}, "disaster": {"valence": -25, "strength": 40, "half_life_percent": 50}, "wipe_out": {"valence": -30, "strength": 40, "half_life_percent": 50}, "default": {"valence": 0, "strength": 25, "half_life_percent": 50}}
   },
   "relations": [
     {"about": "A job that went well: each toward each", "tier": ["triumph", "clean_success"], "from": "member", "to": "member", "liking": 3, "trust": 2, "respect": 2},

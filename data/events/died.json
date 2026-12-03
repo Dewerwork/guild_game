@@ -1,10 +1,13 @@
 {
   "id": "died",
+  "tellable": true,
+  "juice": 5,
   "parts": ["died", "saw", "in_hall"],
   "unremembered_parts": ["died"],
   "incident": true,
   "witness_subject": "died",
   "reported": true,
+  "soft_facts": ["blame"],
   "file": {
     "subject": "died",
     "wording": "{people} died on \"{quest}\".",
@@ -16,6 +19,7 @@
   },
   "appraisal": {
     "saw": {"valence": -60, "strength": 70},
-    "in_hall": {"valence": -35, "strength": 45, "half_life_percent": 50}
+    "in_hall": {"valence": -35, "strength": 45, "half_life_percent": 50},
+    "heard_of": {"valence": -30, "strength": 45, "half_life_percent": 50}
   }
 }

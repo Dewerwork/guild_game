@@ -165,6 +165,36 @@ func test_pressing_on_and_a_talent_taking_the_blow_are_written() -> void:
 	assert_false(sim.knowledge.knows_event(int(blow["id"])), "the report never says so")
 
 
+func test_hurts_and_deaths_blame_whoever_pressed_on_when_it_went_badly() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"),
+		H.adventurer("a3", "Rogue", "D")])
+	H.post(sim, "q1", "D", 2)
+	H.force_margin(sim, "q1", ["a1", "a2", "a3"], 20)
+	var party_id := int(H.send(sim, "q1", ["a1", "a2", "a3"])["party_id"])
+	var party := sim.find_party(party_id)
+	party.pressed_on_by = "a1"
+	party.fates["a2"] = Outcome.FATE_HURT
+	party.fates["a3"] = Outcome.FATE_DEAD
+	sim.find_adventurer("a3").alive = false
+	H.end_days_until(sim, party.return_day)
+	sim.debrief(party_id)
+	assert_eq(_last(sim, "pressed_on")["facts"]["went_badly"], true)
+	assert_eq(_last(sim, "hurt")["facts"]["blame"], "a1")
+	assert_eq(_last(sim, "died")["facts"]["blame"], "a1")
+
+
+func test_nobody_is_blamed_when_nobody_pressed_on_or_it_went_well() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")])
+	H.post(sim, "q1", "D", 2)
+	H.force_margin(sim, "q1", ["a1", "a2"], 20)
+	var party_id := int(H.send(sim, "q1", ["a1", "a2"])["party_id"])
+	var party := sim.find_party(party_id)
+	party.fates["a2"] = Outcome.FATE_HURT
+	H.end_days_until(sim, party.return_day)
+	sim.debrief(party_id)
+	assert_false((_last(sim, "hurt")["facts"] as Dictionary).has("blame"), "nobody pressed on")
+
+
 func test_shield_wall_records_whom_it_spared() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D", {"talents": ["shield_wall"]}),
 		H.adventurer("a2", "Cleric", "D")])

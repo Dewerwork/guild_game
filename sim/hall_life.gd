@@ -11,12 +11,14 @@ extends RefCounted
 ## in data/relations/interactions.json. In an exchange, "a" is the one who
 ## acts (the teaser, the comforter, the mentor) and "b" the other.
 
-const INTERACTIONS: Array[String] = ["banter", "shop_talk", "teasing", "argument", "comfort", "mentoring", "rivalry", "courting", "quiet"]
+const INTERACTIONS: Array[String] = ["banter", "shop_talk", "teasing", "argument", "comfort", "mentoring", "rivalry", "courting", "quiet",
+	"gossip"]
 ## The parts a and b play in each, as the event log records them.
 const PARTS := {
 	"banter": ["banterer", "banterer"], "shop_talk": ["talker", "talker"], "teasing": ["teaser", "teased"],
 	"argument": ["arguer", "arguer"], "comfort": ["comforter", "comforted"], "mentoring": ["mentor", "pupil"],
 	"rivalry": ["rival", "rival"], "courting": ["courter", "courter"], "quiet": ["sitter", "sitter"],
+	"gossip": ["teller", "listener"],
 }
 ## Exchanges remembered whenever they happen. Teasing is remembered only when it stung.
 const ALWAYS_NOTABLE: Array[String] = ["argument", "comfort", "courting"]
@@ -30,8 +32,16 @@ const LOSSES: Array[String] = ["died", "marked_dead"]
 ## Decides the day: sides taken, seating, and an exchange for each pair at a
 ## table. On the campaign's first morning people only take their seats
 ## (exchanges false), so day 1 reads as the sheets wrote it. Returns
-## {"tables": [[ids]], "standing": [ids], "exchanges": [...]} with each
-## exchange as apply() returns it, plus "table".
+## {"tables": [[ids]], "standing": [ids], "exchanges": [...], "rng_state"}
+## with each exchange as apply() returns it, plus "table", and "rumour" for
+## one that was gossip (Gossip.at_table). rng_state is where the hall's own
+## generator ended the day, for tests.
+##
+## With gossip.enabled, each pair first tells each other the news (Gossip),
+## on a generator of its own. The pair then makes its draws as ever; a
+## rumour of gossip.exchange_juice_at or more takes the drawn exchange's
+## place unless one of them made an approach. So with gossip off the hall is
+## exactly what it was.
 static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	var tuning := sim.tuning
 	var day := sim.calendar.day
@@ -54,6 +64,10 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	# Who is courting, a couple or married, kept up to date below: in the
 	# hall only an approach starts a romance, between two who had none.
 	var partners := sim.relations.romance_partners()
+	var gossip := bool(tuning.value("gossip.enabled"))
+	var gossip_rng := RandomNumberGenerator.new()
+	gossip_rng.seed = ("%d|gossip:%d" % [sim.rng_seed, day]).hash()
+	var telling := Gossip.new_day(together)
 	for t: int in range(tables.size()):
 		var ids: Array = tables[t]
 		for i: int in range(ids.size()):
@@ -64,12 +78,19 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 				if not exchanges_today:
 					continue
 				var kind_before := sim.relations.kind_of(a.id, b.id)
+				var told := Gossip.at_table(sim, a, b, gossip_rng, telling) if gossip else {}
 				# An approach, when both are drawn and fond enough (Romance), is
-				# the day's exchange; otherwise one is drawn by weight.
+				# the day's exchange; otherwise one is drawn by weight, and a
+				# juicy rumour takes its place.
 				var approach := Romance.approach(sim, a, b, rng, partners)
 				var picked := pick(sim, a, b, rng) if approach.is_empty() \
 					else _option(sim.data.interactions, "courting", approach["approacher"], approach["approached"])
+				if approach.is_empty() and not told.is_empty():
+					picked = _option(sim.data.interactions, Gossip.EXCHANGE, sim.find_adventurer(str(told["teller"])),
+						sim.find_adventurer(str(told["listener"])))
 				var outcome := apply(sim, picked)
+				if picked["name"] == Gossip.EXCHANGE:
+					outcome["rumour"] = told
 				if not approach.is_empty():
 					Romance.begin_courting(sim, approach["approacher"], approach["approached"])
 					partners[a.id] = b.id
@@ -82,7 +103,7 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 				_remember(sim, outcome, ids)
 				exchanges.append(outcome)
 	sim.relations.clear_cap()
-	return {"tables": tables, "standing": seating["standing"], "exchanges": exchanges}
+	return {"tables": tables, "standing": seating["standing"], "exchanges": exchanges, "rng_state": rng.state}
 
 
 ## Which of the day's exchanges the clerk could overhear: notable ones first,
@@ -343,10 +364,10 @@ static func shares_work(a: Adventurer, b: Adventurer) -> bool:
 
 
 ## a holds an unfaded memory against b: b pressed on and it went badly, or
-## they broke up.
+## they broke up. News a was only told of is never a grievance.
 static func has_grievance(sim: Simulation, a: Adventurer, b: Adventurer) -> bool:
 	for memory: Dictionary in a.memories:
-		if Memory.is_faded(memory, sim.calendar.day, sim.tuning):
+		if Gossip.is_heard(memory) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
 			continue
 		var event := sim.events.find(int(memory["event"]))
 		var type := str(event.get("type", ""))
@@ -362,7 +383,7 @@ static func has_grievance(sim: Simulation, a: Adventurer, b: Adventurer) -> bool
 	return false
 
 
-## Grieving, low spirits, or an unfaded loss.
+## Grieving, low spirits, or an unfaded loss, even one they were only told of.
 static func needs_comfort(sim: Simulation, who: Adventurer) -> bool:
 	if Grief.is_grieving(who, sim.calendar.day) or Reactions.morale_band(who.morale, sim.tuning) == "low":
 		return true

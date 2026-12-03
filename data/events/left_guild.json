@@ -1,15 +1,19 @@
 {
   "id": "left_guild",
+  "tellable": true,
+  "juice": 4,
   "parts": ["left", "in_hall"],
   "witness_subject": "left",
   "cannot_open": ["left"],
   "soft_facts": ["reason", "why"],
+  "reasons": ["loyalty", "follows", "grief"],
   "file": {
     "subject": "left",
     "wording": "{people} left the guild."
   },
   "appraisal": {
     "left": {"valence": -10, "strength": 60},
-    "in_hall": {"valence": -20, "strength": 35, "half_life_percent": 50}
+    "in_hall": {"valence": -20, "strength": 35, "half_life_percent": 50},
+    "heard_of": {"valence": -15, "strength": 35, "half_life_percent": 50}
   }
 }

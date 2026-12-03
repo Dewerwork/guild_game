@@ -92,7 +92,7 @@ static func floor_for(person: Person, event: Dictionary, part: String, tuning: T
 		key = "friend_died"
 	elif type == "came_back" and part == "came_back":
 		key = "came_back"
-	elif type == "broke_up" and int(event["size"]) >= 4:
+	elif type == "broke_up" and part != EventLog.HEARD_PART and int(event["size"]) >= 4:
 		key = "broke_up"
 	elif type == "quest_returned" and part == "member" and (facts.get("first_for", []) as Array).has(person.id):
 		key = "first_completed_quest"
@@ -214,7 +214,7 @@ static func validate_sheet(label: String, block: Variant) -> Array[String]:
 			problems.append("Adventurer %s's appraisal for %s is not an object." % [label, type])
 			continue
 		for part: Variant in block[type]:
-			if not (EventLog.TYPES[str(type)] as Array).has(str(part)) or EventLog.CLERK_PARTS.has(str(part)):
+			if not EventLog.can_feel_as(str(type), str(part)) or EventLog.CLERK_PARTS.has(str(part)):
 				problems.append("Adventurer %s has an appraisal for %s as unknown part %s." % [label, type, part])
 	return problems
 
@@ -228,7 +228,7 @@ static func _validate_events(events: Variant, where: String) -> Array[String]:
 			problems.append("appraisal.json: %s names unknown event %s." % [where, type])
 			continue
 		for part: Variant in events[type]:
-			if not (EventLog.TYPES[str(type)] as Array).has(str(part)):
+			if not EventLog.can_feel_as(str(type), str(part)):
 				problems.append("appraisal.json: %s names unknown part %s of %s." % [where, part, type])
 	return problems
 

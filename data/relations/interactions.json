@@ -9,6 +9,7 @@
     "mentoring": {"about": "A mentor pair", "weight": 3, "effects": {"a": {}, "b": {"respect": 2, "liking": 2}}},
     "rivalry": {"about": "Rivals; now and then it becomes an argument", "weight": 3, "effects": {"a": {"respect": 1}, "b": {"respect": 1}}},
     "courting": {"about": "A courting pair or a couple", "weight": 5, "effects": {"a": {"attraction": 3, "liking": 3}, "b": {"attraction": 3, "liking": 3}}},
-    "quiet": {"about": "Nothing much: they sat together", "weight": 1, "effects": {"a": {}, "b": {}}}
+    "quiet": {"about": "Nothing much: they sat together", "weight": 1, "effects": {"a": {}, "b": {}}},
+    "gossip": {"about": "a passed b a juicy rumour (Gossip). Never drawn: it takes the drawn exchange's place. The lift for sharing is gossip.share_morale and gossip.share_liking, so it moves nothing here", "weight": 0, "effects": {"a": {}, "b": {}}}
   }
 }

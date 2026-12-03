@@ -1,10 +1,14 @@
 {
   "id": "became_couple",
+  "tellable": true,
+  "juice": 4,
   "parts": ["partner"],
+  "witness_subject": "partner",
   "other_side": {
     "partner": "partner"
   },
   "appraisal": {
-    "partner": {"valence": 50, "strength": 60}
+    "partner": {"valence": 50, "strength": 60},
+    "heard_of": {"valence": 15, "strength": 35, "half_life_percent": 50}
   }
 }

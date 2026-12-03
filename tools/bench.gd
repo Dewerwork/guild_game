@@ -136,6 +136,7 @@ static func _counts(sim: Simulation) -> Dictionary:
 		"memories": memories,
 		"clerk_knows": sim.knowledge.entries.size(),
 		"beliefs": sim.beliefs.rows.size(),
+		"rumours": sim.beliefs.rows.filter(func(row: Dictionary) -> bool: return row["how"] == "gossip").size(),
 		"pairs": sim.relations.pairs.size(),
 		"runs": sim.runs.size(),
 		"parties": sim.parties.size(),
@@ -182,6 +183,8 @@ static func lines_of(report: Dictionary) -> Array[String]:
 	out.append("World %s, seed %d: %d people, %d days, %d actions, %d events, %d memories, %d things the clerk knows, %d pairs, %d runs." % [
 		report["world"], report["seed"], counts["people"], counts["days"], counts["actions"], counts["events"],
 		counts["memories"], counts["clerk_knows"], counts["pairs"], counts["runs"]])
+	out.append("Beliefs: %d, of them %d rumours passed on, %.1f a day." % [counts["beliefs"], counts.get("rumours", 0),
+		float(counts.get("rumours", 0)) / maxf(1.0, float(counts["days"]))])
 	out.append("Replay ends as the play did: %s." % ("yes" if report["replay_matches"] else "NO"))
 	out.append("Played in %.1f s with the random player; the simulation alone took %.1f s." % [
 		float(report["play_ms"]) / 1000.0, float(report["replay_ms"]) / 1000.0])

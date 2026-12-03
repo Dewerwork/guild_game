@@ -4,8 +4,9 @@ extends GutTest
 ## code moves out; raising it needs a reason in the commit.
 
 ## Raised once, by 20 in phase 3, for the table of kinds of the class's own
-## variables; lowered in phase 5 as the clerk's knowledge questions moved out.
-const LIMIT := 11040
+## variables; lowered in phase 5 as the clerk's knowledge questions moved out,
+## and again as the trip events moved out to make room for gossip.
+const LIMIT := 10973
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:
