@@ -491,6 +491,7 @@
 		"calendar.months_in_campaign": 2,
 		"drills.enabled": true,
 		"gossip.enabled": true,
+		"honesty.enabled": true,
 		"living.enabled": true,
 		"magic.enabled": true,
 		"tests.enabled": true,

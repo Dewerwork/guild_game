@@ -10,10 +10,10 @@ extends RefCounted
 ## what they brought back, which they will sell to the guild after a haggle
 ## (see Bargain). Asking is free, and each question is asked once.
 ##
-## The party are witnesses, not oracles. Someone dishonest keeps quiet about a
-## hidden hazard and calls worn goods sound; anyone but an honest teller
-## shades what they say about the others by how they feel about them, and
-## speaks up for themselves. Everything they could say is settled at the
+## The party are witnesses, not oracles. Someone who would lie about the job
+## (tells_true, through Honesty) keeps quiet about a hidden hazard and calls
+## worn goods sound, and shades what they say about the others by how they
+## feel about them, and speaks up for themselves. Everything they could say is settled at the
 ## stamp (DebriefTalk.assess); asking only decides what they say.
 ##
 ## It holds no state between calls. What has been told lives on the Party and
@@ -163,14 +163,19 @@ static func most(survivors: Array, trait_name: String, tuning: Tuning) -> Advent
 	return best
 
 
-static func is_honest(who: Adventurer, tuning: Tuning) -> bool:
-	return who != null and who.temperament("honesty", tuning) >= tuning.get_int("temperament.honest_at")
+## True if they tell the job as it was when asked at the debrief: Honesty's
+## choice for a matter of kind quest, secret at honesty.stakes.quest and asked
+## straight out, with no approach. Its numbers are set so that this is
+## exactly whether they are honest (temperament.honest_at): concealment there
+## is more than trust and loyalty can ever pull.
+static func tells_true(who: Adventurer, tuning: Tuning) -> bool:
+	return who != null and Honesty.choose(who, Honesty.matter("quest", "secret", tuning, true), "", {}, tuning, false) != "lie"
 
 
 ## What a seller says of each piece's state: the truth if they are honest;
 ## otherwise worn pieces are called sound.
 static func claimed_wear(wear: Array[String], seller: Adventurer, tuning: Tuning) -> Array[String]:
-	var honest := is_honest(seller, tuning)
+	var honest := tells_true(seller, tuning)
 	var out: Array[String] = []
 	for state: String in wear:
 		out.append("sound" if state == "worn" and not honest else state)
@@ -394,13 +399,13 @@ func pred_has_hazards(arg: Variant) -> bool:
 
 ## True if whoever is answering is honest enough to own up.
 func pred_owns_up(arg: Variant) -> bool:
-	return is_honest(_answerer_or_lead(), data.tuning) == bool(arg)
+	return tells_true(_answerer_or_lead(), data.tuning) == bool(arg)
 
 
 ## True if the answerer is keeping a hidden hazard quiet, and is no good at it.
 func pred_shows_tell(arg: Variant) -> bool:
 	var who := _answerer_or_lead()
-	var shows := not quest.hidden_hazards.is_empty() and not is_honest(who, data.tuning) \
+	var shows := not quest.hidden_hazards.is_empty() and not tells_true(who, data.tuning) \
 		and who != null and FieldSkills.rating(who, "deception") < data.tuning.get_int("debrief_talk.smooth_liar_at")
 	return shows == bool(arg)
 
@@ -445,7 +450,7 @@ func pred_told_band(arg: Variant) -> bool:
 
 
 func pred_honest_answer(arg: Variant) -> bool:
-	return is_honest(_answerer_or_lead(), data.tuning) == bool(arg)
+	return tells_true(_answerer_or_lead(), data.tuning) == bool(arg)
 
 
 ## {"file_gap": "above" | "below" | "same"}: the true rank of the one asked
@@ -548,17 +553,18 @@ func eff_ask_about(arg: Variant) -> void:
 
 
 ## The clerk was told something of the party's return that is not how it
-## was: kept as the clerk's belief, with the truth beside it (HON-4).
+## was: a lie, kept (Honesty.keep_lie) as the teller's own story of the return
+## standing for the truth, which the clerk now holds from them (HON-4).
 func _told_otherwise(teller: Adventurer, changes: Dictionary, truth: Dictionary) -> void:
-	if beliefs != null and not back_event.is_empty():
-		beliefs.add_once(EventLog.CLERK, back_event, "told", teller.id if teller != null else "", day, changes, truth)
+	if beliefs != null and not back_event.is_empty() and teller != null:
+		Honesty.keep_lie(beliefs, teller.id, EventLog.CLERK, back_event, changes, day, truth)
 
 
 ## How someone says another did. An honest teller says it as it was. Anyone
 ## else speaks up for themselves, and colours what they say of the others by
 ## how they feel about them.
 static func shade(band: String, teller: Adventurer, subject: Adventurer, tuning: Tuning) -> String:
-	if is_honest(teller, tuning) or teller == null:
+	if tells_true(teller, tuning) or teller == null:
 		return band
 	var step := 0
 	if teller == subject:
@@ -582,7 +588,7 @@ func eff_tell(arg: Variant) -> void:
 		"hazards":
 			if not quest.told.has(what):
 				quest.told.append(what)
-			if is_honest(_answerer_or_lead(), data.tuning):
+			if tells_true(_answerer_or_lead(), data.tuning):
 				quest.hazards_reported = true
 			elif not quest.hidden_hazards.is_empty():
 				_told_otherwise(_answerer_or_lead(), {"hazards": []}, {"hazards": quest.hidden_hazards.duplicate()})
@@ -781,7 +787,7 @@ func lookup_get_on_report() -> String:
 				friends.append("%s and %s got on like a house on fire." % [_first_name(a), _first_name(b)])
 			elif how <= data.tuning.get_float("debrief_talk.grudge_at"):
 				grudges.append("%s and %s were at each other's throats." % [_first_name(a), _first_name(b)])
-	if not is_honest(_answerer_or_lead(), data.tuning):
+	if not tells_true(_answerer_or_lead(), data.tuning):
 		grudges.clear()
 	var lines: Array[String] = friends + grudges
 	if lines.is_empty():
@@ -800,7 +806,7 @@ func lookup_kit_report() -> String:
 ## tells it. A dishonest seller is vague about anything from a hidden hazard.
 func lookup_loot_report() -> String:
 	var lines: Array[String] = []
-	var honest := is_honest(_seller(), data.tuning)
+	var honest := tells_true(_seller(), data.tuning)
 	var kinds: Array[String] = []
 	for item_id: String in party.loot:
 		if not kinds.has(item_id):

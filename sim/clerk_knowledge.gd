@@ -408,14 +408,15 @@ func tellable_events(listener_id: String, beliefs: Beliefs, journal: EventLog, m
 
 ## The rumours the clerk knows this person holds, newest first: those they
 ## told the clerk, and those the clerk told them. Left out: what they were
-## in, which they know rather than hold as a rumour; and one the clerk has
+## in, which they know rather than hold as a rumour, and their own account of
+## it (own_account); and one the clerk has
 ## got them to disbelieve, or has set right from the file. At most `most`
 ## of them (all if -1).
 func rumours_held_by(person_id: String, beliefs: Beliefs, journal: EventLog, most: int = -1) -> Array[int]:
 	var out: Array[int] = []
 	var rows: Array[Dictionary] = []
 	for row: Dictionary in beliefs.of(EventLog.CLERK):
-		if row["from"] == person_id:
+		if row["from"] == person_id and not own_account(person_id, int(row["event"]), beliefs):
 			rows.append(row)
 	for row: Dictionary in beliefs.of(person_id):
 		if row["from"] == EventLog.CLERK:
@@ -431,6 +432,13 @@ func rumours_held_by(person_id: String, beliefs: Beliefs, journal: EventLog, mos
 			continue
 		out.append(event_id)
 	return out
+
+
+## Whether this is their own account of something they were in, which the
+## clerk holds from them: a story with them in it that never happened as told
+## (a lie, Honesty). Not a rumour they hold, so not one to quash.
+static func own_account(person_id: String, event_id: int, beliefs: Beliefs) -> bool:
+	return Beliefs.is_unreal(event_id) and (beliefs.unreal_event(event_id).get("people", {}) as Dictionary).has(person_id)
 
 
 ## Whether the clerk has got this person to disbelieve it, or set them right

@@ -1008,7 +1008,7 @@ func debrief(party_id: int) -> Dictionary:
 	DebriefTalk.assess(party, quest, survivors, data)
 	# Whether they would own up to a hidden hazard when asked: the most honest
 	# of them answers (see DebriefTalk).
-	var reported := DebriefTalk.is_honest(DebriefTalk.most(survivors, "honesty", tuning), tuning)
+	var reported := DebriefTalk.tells_true(DebriefTalk.most(survivors, "honesty", tuning), tuning)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	TripEvents.write(self, party, quest, {

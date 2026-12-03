@@ -38,6 +38,7 @@ const SETTINGS := {
 	"magic.enabled": true,
 	"living.enabled": true,
 	"gossip.enabled": true,
+	"honesty.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 

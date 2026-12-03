@@ -30,9 +30,9 @@ extends RefCounted
 ## event it stands in for, if there is one.
 
 ## The ways a belief is come by: news the whole hall had, something the
-## clerk was told, and a rumour passed from one person to another (Gossip).
-## Lies will add more.
-const HOWS: Array[String] = ["hearsay", "told", "gossip"]
+## clerk was told, a rumour passed from one person to another (Gossip), and
+## the liar's own row for a lie they tell (Honesty.keep_lie).
+const HOWS: Array[String] = ["hearsay", "told", "gossip", "lie"]
 ## Unreal events take ids from here up, which the Journal never reaches.
 const UNREAL_FROM := 1000000000
 ## The marks Quash puts on a knower's rows (mark()).
@@ -52,7 +52,9 @@ var rows: Array[Dictionary] = []
 ## "type", "size", "people", "facts", "quest", "witnesses", "stands_for": the
 ## true event's id, or 0}, and for one the clerk made up (Inventions),
 ## "invention": its template's id, "about": whom it is about, "with": the
-## person or quest it names, or "".
+## person or quest it names, or "". A lie (Honesty.keep_lie) has "lie_by":
+## the liar, "said": the facts it speaks to, and "said_parts": for a fact
+## that is a table, which entries it speaks to.
 var unreal: Array[Dictionary] = []
 ## Knower -> indexes into rows, and event id -> indexes into rows. Kept up
 ## as rows are added and built again after a load.
