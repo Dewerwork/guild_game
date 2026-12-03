@@ -1139,6 +1139,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
+  overrules.gd     Signing someone fit over the infirmary's advice, as it plays out on a job
   week_stats.gd    One week's figures
   summary.gd       Text for the weekly and monthly summaries
   game_data.gd     Loads and checks the JSON files

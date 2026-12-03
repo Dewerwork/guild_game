@@ -747,7 +747,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	parties.append(party)
 	_curse_carriers(members, uids)
 	_hand_out_kit(party, uids)
-	_note_clearances(party, members)
+	Overrules.note_clearances(self, party, members)
 	_note_above_file(party, quest, members)
 	_write_sent_out(party, quest, members)
 	_check_promises(members, quest)
@@ -998,7 +998,7 @@ func debrief(party_id: int) -> Dictionary:
 			"condition": _admit_injuries(adventurer, party, outcome),
 		})
 	outcome["rescued"] = _names_of(party.rescued_ids)
-	_settle_overrules(party, outcome)
+	Overrules.settle(self, party, outcome)
 	_certified_in_field(party, quest, outcome)
 	var first_for: Array[String] = []
 	for adventurer: Adventurer in survivors:
@@ -6101,32 +6101,6 @@ func _write_treated(adventurer: Adventurer, cond: Dictionary, treatment_id: Stri
 			"uid": int(cond["uid"])})
 
 
-## The worst known condition that heals gets worse by a step: into what it
-## becomes untreated, or reopened if it has nothing worse to become.
-func _worsen_one(adventurer: Adventurer) -> void:
-	var worst: Dictionary = {}
-	for cond: Dictionary in adventurer.conditions:
-		if knowledge.knows_condition(cond) and Conditions.heals(cond) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
-			worst = cond
-	if worst.is_empty():
-		return
-	var was := Conditions.label(worst).to_lower()
-	var was_words := _condition_words(worst)
-	var untreated: Variant = data.condition_def(str(worst["id"])).get("untreated")
-	var reopened := false
-	if untreated is Dictionary and str(untreated["becomes"]) != str(worst["id"]):
-		Conditions.become(worst, data.condition_def(str(untreated["becomes"])), calendar.day)
-		knowledge.name_condition(worst, true)
-	else:
-		var def := data.condition_def(str(worst["id"]))
-		var days: Variant = def.get("heal_days")
-		worst["heal_left"] = int(worst["heal_left"]) + (int(days) if days != null else 3)
-		reopened = true
-	_reveal(worst)
-	_write_worsened(adventurer, worst, was_words, "trip", reopened)
-	_log("%s's %s is worse for the trip: %s." % [adventurer.name, was, Conditions.label(worst).to_lower()])
-
-
 ## Someone dies in town, of a condition: in a bed or at home, or in an exam
 ## (`exam` names it for the notice and the log, `title` is the exam's name,
 ## and `others` are who sat it with them). As a death at a debrief does: off
@@ -6751,51 +6725,6 @@ func _admit_injuries(adventurer: Adventurer, party: Party, outcome: Dictionary) 
 	})
 	_current_week().injuries += 1
 	return word.to_lower()
-
-
-## Who set out under the clerk's signature, and who Sister Thole had cleared:
-## kept on the party for the debrief. A signature ends when they leave town.
-func _note_clearances(party: Party, members: Array[Adventurer]) -> void:
-	for adventurer: Adventurer in members:
-		if adventurer.held and adventurer.signed_fit:
-			party.overruled_ids.append(adventurer.id)
-			var taken := 0.0
-			for cond: Dictionary in adventurer.conditions:
-				taken += Conditions.fit_of(cond)
-			party.overrule_fit[adventurer.id] = taken
-		if adventurer.cleared_by_staff:
-			party.cleared_ids.append(adventurer.id)
-		adventurer.signed_fit = false
-		adventurer.cleared_by_staff = false
-
-
-## After a quest someone went on under the clerk's signature (INF-19): if it
-## failed, they take it hard, so do the rest if what they carried cost the
-## party 5 or more, their condition gets worse, and Sister Thole loses faith.
-## If it went well, the ambitious take it as trust.
-func _settle_overrules(party: Party, outcome: Dictionary) -> void:
-	if party.overruled_ids.is_empty():
-		return
-	var nurse := _infirmary_keeper()
-	if outcome["result"] == "completed":
-		_tell(nurse, "signed_fit_over_advice", {"went_well": true})
-		for member_id: String in party.overruled_ids:
-			var adventurer := find_adventurer(member_id)
-			if adventurer.alive and adventurer.temperament("ambition", tuning) >= 60:
-				_react(adventurer, "overrule_trusted")
-		return
-	var costly := false
-	for member_id: String in party.overruled_ids:
-		if float(party.overrule_fit.get(member_id, 0.0)) <= -5.0:
-			costly = true
-	for member_id: String in party.survivor_ids():
-		var adventurer := find_adventurer(member_id)
-		if party.overruled_ids.has(member_id):
-			_react(adventurer, "overrule_failed")
-			_worsen_one(adventurer)
-		elif costly:
-			_react(adventurer, "overrule_failed_party")
-	_tell(nurse, "signed_fit_over_advice", {"went_well": false})
 
 
 ## How far above each member's file the quest was rated (EXM-18). Sending
