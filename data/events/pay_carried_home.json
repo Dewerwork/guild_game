@@ -8,5 +8,6 @@
   },
   "appraisal": {
     "sender": {"valence": 25, "strength": 25}
-  }
+  },
+  "reputation": {"own": 2, "others": 0}
 }

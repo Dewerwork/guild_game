@@ -58,5 +58,11 @@
         "half_life_percent": 50
       }
     }
+  },
+  "reputation": {
+    "moves": false,
+    "by": "kind",
+    "favourable": {"own": -2, "others": -2},
+    "default": {"own": -6, "others": -2}
   }
 }

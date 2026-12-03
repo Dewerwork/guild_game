@@ -13,5 +13,6 @@
   "appraisal": {
     "promised": {"valence": 30, "strength": 50},
     "heard_of": {"valence": 10, "strength": 25, "half_life_percent": 50}
-  }
+  },
+  "reputation": {"own": 4, "others": 1}
 }

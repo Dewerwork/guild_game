@@ -28,8 +28,8 @@ func test_the_real_records_are_valid_and_fill_the_tables() -> void:
 	var files: Array = []
 	var records := GameData.read_records(EventLog.DIR, files)
 	assert_eq(EventLog.validate(records, files), [] as Array[String])
-	assert_eq(records.size(), 49)
-	assert_eq(EventLog.TYPES.size(), 49)
+	assert_eq(records.size(), 51)
+	assert_eq(EventLog.TYPES.size(), 51)
 	assert_eq(EventLog.TYPES["took_the_blow"], ["shielded", "spared"])
 	assert_has(EventLog.CLERK_PARTS, "debriefed")
 	assert_eq(EventLog.UNREMEMBERED_PARTS, ["died"] as Array[String])
@@ -95,7 +95,7 @@ func test_each_mistake_in_a_record_has_its_own_message() -> void:
 		"%s: other_side pairs hurt with healer, and both must be its parts." % where)
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["tastes"] = "some"), "%s: tastes must be \"visible\" or \"all\"." % where)
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["clerk_parts"] = ["saw"]),
-		"The part saw is the clerk's in hurt but not in died, hall_exchange; a part's name means the same in every event type.")
+		"The part saw is the clerk's in hurt but not in died, hall_exchange, overrule_went_badly, sat_with; a part's name means the same in every event type.")
 
 
 func test_each_mistake_in_an_appraisal_has_its_own_message() -> void:
@@ -233,6 +233,41 @@ func test_each_mistake_in_what_is_tellable_has_its_own_message() -> void:
 		"Event type left_guild is tellable and its reason is soft, so it needs reasons: what drift may give instead.")
 	assert_has(_problems("left_guild", func(r: Dictionary) -> void: r["reasons"] = ["grief"]),
 		"Event type left_guild: reasons must be a list of two or more words.")
+
+
+## What the clerk did counts toward the view (Reputation), by the record.
+func test_how_the_clerks_doings_count_is_on_the_records() -> void:
+	var counts := func(type: String, facts: Dictionary) -> Array:
+		var entry := EventLog.reputation_of(type, facts)
+		return [int(entry["own"]), int(entry["others"])] if not entry.is_empty() else []
+	assert_eq(counts.call("promise_broken", {}), [-8, -3])
+	assert_eq(counts.call("filed", {"direction": "below"}), [-4, -1])
+	assert_eq(counts.call("filed", {"direction": "below_explained"}), [-1, 0])
+	assert_eq(counts.call("filed", {"direction": "away"}), [0, 0], "the default")
+	assert_eq(counts.call("quest_returned", {"losses": "deaths_underrated"}), [-12, -2])
+	assert_eq(counts.call("hurt", {}), [], "the clerk had no part in it")
+	assert_true(EventLog.reputation_moves("promise_broken"))
+	assert_false(EventLog.reputation_moves("clerk_caught"), "being caught out costs what it costs already")
+
+
+func test_each_mistake_in_a_reputation_entry_has_its_own_message() -> void:
+	var where := "Event type promise_broken"
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["reputation"] = {"own": 1, "others": 1}),
+		"Event type hurt has a reputation but the clerk has no part in it.")
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = 3),
+		"%s: reputation must be an object: {\"own\": n, \"others\": n}, or split by a fact." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"own": 1}),
+		"%s: reputation needs a whole number for others." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"own": 1.5, "others": 0}),
+		"%s: reputation needs a whole number for own." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"own": 1, "others": 0, "mine": 2}),
+		"%s: reputation has an unknown field, mine; it has own and others." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"own": 1, "others": 0, "moves": "no"}),
+		"%s: reputation's moves must be true or false." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"by": "kind", "x": {"own": 1, "others": 0}}),
+		"%s: reputation splits by kind but has no default." % where)
+	assert_has(_problems("promise_broken", func(r: Dictionary) -> void: r["reputation"] = {"by": "kind", "default": {"own": 1}}),
+		"%s: reputation for default needs a whole number for others." % where)
 
 
 ## Every fact a record marks is one the game writes somewhere.

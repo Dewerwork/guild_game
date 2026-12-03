@@ -149,11 +149,15 @@ static func _tell(sim: Simulation, teller: Adventurer, listener: Adventurer, rng
 ## Someone in a true event knows it; someone named in one that never
 ## happened does not, until it is said to them. Nothing the clerk has
 ## quashed (Quash) is passed on, and nothing the clerk asked them to drop is
-## told back to the clerk.
+## told back to the clerk. News of something the clerk did is said to the
+## clerk's face only by someone who trusts the clerk at least
+## reputation.say_trust_at, or who is undisciplined.
 static func tellable(sim: Simulation, teller: Adventurer, listener: Adventurer, bond: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var day := sim.calendar.day
 	var told_clerk := sim.knowledge.told_by(teller.id) if listener == null else {}
+	var to_the_face := listener == null and (teller.trust >= sim.tuning.get_int("reputation.say_trust_at")
+		or teller.temperament("discipline", sim.tuning) < sim.tuning.get_int("temperament.undisciplined_at"))
 	for i: int in range(teller.memories.size()):
 		var memory: Dictionary = teller.memories[i]
 		var event := event_of(sim, int(memory["event"]))
@@ -164,7 +168,8 @@ static func tellable(sim: Simulation, teller: Adventurer, listener: Adventurer, 
 		if listener != null and (sim.beliefs.knows(listener.id, event_id) \
 				or (not Beliefs.is_unreal(event_id) and (event["people"] as Dictionary).has(listener.id))):
 			continue
-		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)):
+		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)
+				or (not to_the_face and (event["people"] as Dictionary).has(EventLog.CLERK))):
 			continue
 		if is_heard(memory) and (sim.beliefs.is_quashed(teller.id, event_id)
 				or (listener == null and sim.beliefs.latest(teller.id, event_id).has("urged"))):
@@ -333,16 +338,17 @@ static func hear(sim: Simulation, teller: Adventurer, listener: Adventurer, even
 ## The heard memory, and how they feel about the people in it.
 static func _take_in(sim: Simulation, listener: Adventurer, event: Dictionary, today: Dictionary) -> void:
 	var as_believed := believed(sim, listener.id, event)
-	Memory.form(listener, as_believed, EventLog.HEARD_PART, sim.calendar.day, sim.data.appraisal, sim.tuning,
+	var memory := Memory.form(listener, as_believed, EventLog.HEARD_PART, sim.calendar.day, sim.data.appraisal, sim.tuning,
 		closeness(sim, listener, as_believed))
-	_feel(sim, listener, as_believed, today)
+	feel(sim, listener, as_believed, today, memory)
 
 
 ## The type's rules for onlookers (from saw or in_hall), with the listener as
 ## the onlooker, at gossip.feelings_percent, by the facts as they believe
 ## them. Rules for those who took part do not apply, nor rules for the whole
-## hall, which moved everyone in town when it happened.
-static func _feel(sim: Simulation, listener: Adventurer, event: Dictionary, today: Dictionary) -> void:
+## hall, which moved everyone in town when it happened. What moved is kept on
+## their heard memory ("felt"), so disbelieving it undoes it (unfeel).
+static func feel(sim: Simulation, listener: Adventurer, event: Dictionary, today: Dictionary, memory: Dictionary) -> void:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
 	var percent := sim.tuning.get_float("gossip.feelings_percent")
@@ -366,10 +372,36 @@ static func _feel(sim: Simulation, listener: Adventurer, event: Dictionary, toda
 			if str(event["people"][id]) != str(rule["to"]) or to == null or not to.alive or to == listener \
 					or not listener.relations.has(to.id) or not sim._rule_fits(rule, listener, to):
 				continue
-			if not sim.relations.change(listener, to, deltas, sim.tuning).is_empty():
-				moved[to.id] = to
+			var applied := sim.relations.change(listener, to, deltas, sim.tuning)
+			if applied.is_empty():
+				continue
+			moved[to.id] = to
+			var felt: Dictionary = memory.get("felt", {})
+			var sums: Dictionary = felt.get(to.id, {})
+			for field: String in applied:
+				sums[field] = int(sums.get(field, 0)) + int(applied[field])
+			felt[to.id] = sums
+			memory["felt"] = felt
 	for id: Variant in moved:
 		sim._update_kind(listener, moved[id], today.get("together"))
+
+
+## Takes back what news moved in how they feel about its people (feel), once
+## they no longer believe it.
+static func unfeel(sim: Simulation, listener: Adventurer, memory: Dictionary) -> void:
+	var felt: Variant = memory.get("felt")
+	if not felt is Dictionary:
+		return
+	for id: Variant in felt:
+		var to := sim.find_adventurer(str(id))
+		if to == null or not listener.relations.has(to.id):
+			continue
+		var back := {}
+		for field: Variant in felt[id]:
+			back[field] = -int(felt[id][field])
+		sim.relations.change(listener, to, back, sim.tuning)
+		sim._update_kind(listener, to)
+	memory.erase("felt")
 
 
 # --- Words and the clerk ----------------------------------------------------------

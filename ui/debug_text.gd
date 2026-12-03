@@ -16,14 +16,16 @@ static func fit_line(fit: Dictionary) -> String:
 
 
 ## The open file's hidden side: the bond, patience, where morale settles,
-## how they feel about everyone else and what each pair is, every memory as
-## it sits today, and why each recent line was chosen.
+## their view of the clerk, how they feel about everyone else and what each
+## pair is, every memory as it sits today, and why each recent line was chosen.
 static func file_lines(adventurer: Dictionary, trace: Array, pairs: Dictionary = {}, names: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	out.append("OPEN FILE: %s" % adventurer["name"])
 	out.append("    trust %d, liking %d, loyalty %d, patience %d of %d, morale %d settling at %d" % [
 		adventurer.get("trust", 0), adventurer.get("liking", 0), adventurer["loyalty"], adventurer.get("patience_left", 0),
 		adventurer.get("patience_allowance", 0), adventurer["morale"], adventurer.get("resting_point", 0)])
+	if adventurer.has("clerk_view"):
+		out.append("    view of the clerk %d" % int(adventurer["clerk_view"]))
 	if int(adventurer.get("grieving_days", 0)) > 0:
 		out.append("GRIEVING: %d days left, for %s" % [int(adventurer["grieving_days"]),
 			names.get(str(adventurer.get("grieving_for", "")), str(adventurer.get("grieving_for", "")))])

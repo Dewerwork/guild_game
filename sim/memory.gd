@@ -7,6 +7,10 @@ extends RefCounted
 ##   {"event": event id, "part": their part, "via": "lived" | "saw",
 ##    "learned": day, "valence": -100 to 100, "strength": 0 to 100,
 ##    "floor": the least it fades to, "half_life": days}
+## and, for something the clerk did that they learned of, "moved": what it
+## moved in their trust and loyalty (Reputation); for news they were told,
+## "felt": other person id -> what it moved in how they feel about them
+## (Gossip). Both are kept so that disbelieving it undoes exactly that.
 ## Whether they have told the clerk of it is the clerk's knowledge
 ## (ClerkKnowledge.told_by).
 ##
@@ -120,7 +124,8 @@ static func half_life(size: int, valence: float, holds_on: int, tuning: Tuning, 
 	return maxi(1, roundi(days))
 
 
-## Forms this person's memory of the event on the given day and keeps it.
+## Forms this person's memory of the event on the given day and keeps it,
+## and notes it toward their view of the clerk (Reputation.on_formed).
 ## Returns the memory.
 static func form(person: Person, event: Dictionary, part: String, day: int, rules: Dictionary,
 		tuning: Tuning, closeness: Variant = null) -> Dictionary:
@@ -137,6 +142,7 @@ static func form(person: Person, event: Dictionary, part: String, day: int, rule
 			int(felt["half_life_percent"])),
 	}
 	person.memories.append(memory)
+	Reputation.on_formed(person, memory, event, tuning)
 	return memory
 
 

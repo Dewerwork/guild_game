@@ -224,7 +224,7 @@ func test_a_hidden_condition_getting_worse_stays_hidden_from_the_clerk_but_not_f
 func test_worse_for_the_trip_is_written_whether_it_changes_or_opens_again() -> void:
 	var sim := _sim()
 	var ribs := C.give(sim, "a1", "cracked_ribs")
-	sim._worsen_one(sim.find_adventurer("a1"))
+	Overrules.worsen_one(sim, sim.find_adventurer("a1"))
 	var worse := _of_type(sim, "condition_worsened")
 	assert_eq(worse.size(), 1)
 	assert_eq(worse[0]["facts"]["where"], "trip")
@@ -233,7 +233,7 @@ func test_worse_for_the_trip_is_written_whether_it_changes_or_opens_again() -> v
 	assert_eq(ribs["id"], "punctured_lung")
 	var other := _sim()
 	C.give(other, "a1", "sprained_ankle")
-	other._worsen_one(other.find_adventurer("a1"))
+	Overrules.worsen_one(other, other.find_adventurer("a1"))
 	var reopened := _of_type(other, "condition_worsened")
 	assert_eq(reopened.size(), 1, "nothing worse to become, so it opens again")
 	assert_eq(reopened[0]["facts"]["condition"], "sprained ankle, opened again")
@@ -457,7 +457,7 @@ func test_every_new_event_reads_cleanly_in_the_file() -> void:
 	C.give(sim, "a1", "deep_cut", false)
 	sim.assess("a1")
 	sim.sign_fit("a1")
-	sim._worsen_one(sim.find_adventurer("a1"))
+	Overrules.worsen_one(sim, sim.find_adventurer("a1"))
 	var cut := sim.find_adventurer("a1").conditions[0]
 	sim.treat("a1", int(cut["uid"]), "care")
 	H.end_days(sim, 2)

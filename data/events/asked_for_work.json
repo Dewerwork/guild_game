@@ -8,5 +8,11 @@
   },
   "appraisal": {
     "asked": {"by": "answer", "granted": {"valence": 20, "strength": 25}, "refused_with_reason": {"valence": -5, "strength": 20}, "refused_no_reason": {"valence": -25, "strength": 35}, "ignored": {"valence": -30, "strength": 40}, "default": {"valence": 0, "strength": 15}}
+  },
+  "reputation": {
+    "by": "answer",
+    "refused_no_reason": {"own": -2, "others": 0},
+    "ignored": {"own": -2, "others": 0},
+    "default": {"own": 0, "others": 0}
   }
 }

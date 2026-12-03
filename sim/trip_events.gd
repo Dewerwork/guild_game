@@ -72,6 +72,18 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 		"tags": quest.visible_tags.duplicate(),
 		"hidden": quest.hidden_hazards.duplicate(),
 	}, true)
+	if bool(sim.tuning.value("gossip.enabled")):
+		facts.merge({"losses": _losses(party, quest)})
 	sim._write_event("quest_returned", sim.tuning.get_int(size_path) if sim.tuning.has(size_path) else 2, people, facts,
 		survivors, quest.id)
 	sim.relations.clear_cap()
+
+
+## Whether the job cost a life, for the clerk's name (Reputation): "none",
+## "deaths", or "deaths_underrated" when the clerk had posted it below its
+## true rank. Hidden: the clerk is not told the true rank with it. Written
+## with gossip on, which reputation rides on.
+static func _losses(party: Party, quest: Quest) -> String:
+	if not party.member_ids.any(func(id: String) -> bool: return party.fates[id] == Outcome.FATE_DEAD):
+		return "none"
+	return "deaths_underrated" if quest.player_rating > 0 and quest.player_rating < quest.true_rank else "deaths"
