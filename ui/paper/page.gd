@@ -13,6 +13,8 @@ signal laid_out
 ## Blocks of this group break between lines across pages.
 const FLOWS := "flows"
 const PIECE := "piece_of"
+## A marker with this meta starts a new page.
+const NEW_PAGE := "new_page"
 ## Where blocks of other pages wait.
 const AWAY := Vector2(-30000, 0)
 
@@ -105,6 +107,12 @@ func lay_out() -> void:
 	for child: Node in get_children():
 		var block := child as Control
 		if block == null or not block.visible or block.top_level:
+			continue
+		if block.has_meta(NEW_PAGE):
+			if y > 0.0:
+				page += 1
+				y = 0.0
+			block.position = AWAY
 			continue
 		block.scale = Vector2.ONE
 		if not is_equal_approx(block.size.x, page_size.x):

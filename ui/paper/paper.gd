@@ -22,6 +22,7 @@ const UiKit := preload("res://ui/ui_kit.gd")
 const Page := preload("res://ui/paper/page.gd")
 const PaperArt := preload("res://ui/art/paper_art.gd")
 const Picture := preload("res://ui/picture.gd")
+const StampMark := preload("res://ui/stamp_mark.gd")
 
 const GROUP := "papers"
 ## One art pixel on screen.
@@ -45,6 +46,9 @@ const SMALL_PRINT := 12
 const DRAG_OFF := 150.0
 const SLIDE_SECONDS := 0.2
 const TURN_SECONDS := 0.15
+const MARK_GROUP := "stamp_marks"
+## A mark's size on a lasting paper.
+const MARK_SIZE := 26
 
 ## Set by the game's tests and tools: papers appear at once.
 static var quick: bool = false
@@ -65,6 +69,9 @@ var panel: Control
 ## Whether a click outside the paper puts it down. A working paper that lies
 ## on the desk while the clerk deals with the hall keeps this off.
 var outside_puts_down: bool = true
+## Whether the paper opens at its last page: a book whose newest lines are
+## at the end.
+var opens_at_end: bool = false
 ## Whether the guild's letterhead is printed at the top.
 var letterhead: bool = false
 
@@ -79,6 +86,12 @@ var _arranging: bool = false
 var _dragging: bool = false
 var _drag_from: Vector2
 var _slide: Tween
+## The stamp marks kept on each page: page -> Array of {stamp, x, y, tilt},
+## x and y in the sheet's own pixels.
+var _marks: Dictionary = {}
+var _marks_layer: Control
+## Until the player turns a page, a paper that opens at its end stays there.
+var _at_end: bool = false
 
 
 func _init(paper_kind: String = "form", with_letterhead: bool = false) -> void:
@@ -135,6 +148,10 @@ func _init(paper_kind: String = "form", with_letterhead: bool = false) -> void:
 	foot.child_exiting_tree.connect(func(_child: Node) -> void: _queue_arrange())
 	add_child(foot)
 
+	_marks_layer = Control.new()
+	_marks_layer.name = "Marks"
+	_marks_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_marks_layer)
 	_turn_back = _corner(false)
 	_turn_on = _corner(true)
 	_count = UiKit.label("", UiKit.PRINT_FADED, SMALL_PRINT)
@@ -248,6 +265,15 @@ func add_heading(text: String) -> Label:
 	return heading
 
 
+## What follows starts on a new page.
+func start_page() -> void:
+	var marker := Control.new()
+	marker.name = "NewPage"
+	marker.set_meta(Page.NEW_PAGE, true)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(marker)
+
+
 ## A smaller heading inside a paper.
 func add_section(text: String) -> Label:
 	var out := UiKit.title(text, UiKit.INK, 14)
@@ -309,6 +335,8 @@ func note_text() -> String:
 func clear() -> void:
 	UiKit.clear(body)
 	UiKit.clear(foot)
+	_marks.clear()
+	_draw_marks()
 	_note.text = ""
 	_note.visible = false
 	_queue_arrange()
@@ -326,6 +354,7 @@ func page_count() -> int:
 
 
 func turn_to(index: int) -> void:
+	_at_end = false
 	var to := clampi(index, 0, page_count() - 1)
 	if to == body.shown:
 		return
@@ -369,6 +398,10 @@ func _corner(forward: bool) -> TextureButton:
 
 func _show_corners() -> void:
 	var count := page_count()
+	if _at_end and body.shown != count - 1:
+		body.shown = count - 1
+		return
+	_draw_marks()
 	_turn_back.visible = body.shown > 0
 	_turn_on.visible = body.shown < count - 1
 	_count.visible = count > 1
@@ -411,11 +444,52 @@ func _arrange() -> void:
 	_count.position = Vector2(0, sheet.y - 36)
 
 
+# --- Stamp marks ---------------------------------------------------------------------
+
+## The marks kept for this paper, by page: {page: [{stamp, x, y, tilt}]}.
+## Each is drawn on the page it was pressed on (STP-3).
+func show_marks(by_page: Dictionary) -> void:
+	_marks = by_page.duplicate(true)
+	_draw_marks()
+
+
+## Puts a mark on the page showing, at a point in the sheet's own pixels.
+func add_mark(word: String, at: Vector2, tilt: float) -> void:
+	var on_page: Array = _marks.get(body.shown, [])
+	on_page.append({"stamp": word, "x": at.x, "y": at.y, "tilt": tilt})
+	_marks[body.shown] = on_page
+	_draw_marks()
+
+
+## The marks on the page showing.
+func marks() -> Array[Control]:
+	var out: Array[Control] = []
+	for child: Node in _marks_layer.get_children():
+		if not child.is_queued_for_deletion():
+			out.append(child)
+	return out
+
+
+func _draw_marks() -> void:
+	for child: Node in _marks_layer.get_children():
+		child.queue_free()
+	var sheet := sheet_size()
+	for mark: Dictionary in _marks.get(body.shown, []):
+		var drawn := StampMark.new(str(mark["stamp"]), MARK_SIZE)
+		drawn.add_to_group(MARK_GROUP)
+		drawn.name = "Mark_%s" % str(mark["stamp"]).replace(" ", "_")
+		_marks_layer.add_child(drawn)
+		drawn.place(Vector2(clampf(float(mark["x"]), 30.0, sheet.x - 30.0), clampf(float(mark["y"]), 21.0, sheet.y - 21.0)),
+			float(mark.get("tilt", -8.0)))
+
+
 # --- Lying and being put down -------------------------------------------------------
 
 ## Where the sheet's top left corner lies, in its parent's pixels.
 func lay_at(at: Vector2) -> void:
 	_place = at.round()
+	if _slide != null and _slide.is_valid():
+		_slide.kill()
 	if not _dragging:
 		position = _place
 
@@ -445,6 +519,7 @@ func open() -> void:
 	if was_open:
 		return
 	body.shown = 0
+	_at_end = opens_at_end
 	move_to_front()
 	position = _place
 	if quick or not is_inside_tree():
@@ -463,12 +538,12 @@ func close() -> void:
 	clear()
 
 
-## The player puts the paper down: the owner hears, and the paper closes
-## unless the owner has more to do with it first.
+## The player puts the paper down: it closes, and then the owner hears.
 func put_away() -> void:
+	if not visible:
+		return
+	close()
 	put_down.emit()
-	if visible:
-		close()
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -28,6 +28,9 @@ var lines: int = 1:
 		lines = maxi(1, value)
 		update_minimum_size()
 var editable: bool = true
+## The first written line drawn here: above 0 for a page that carries on
+## from another.
+var first_line: int = 0
 
 var _writing: bool = false
 var _blink: float = 0.0
@@ -153,9 +156,10 @@ func _draw() -> void:
 		draw_string(UiKit.BODY_FONT, Vector2(3, LINE_HEIGHT - 10.0), placeholder_text, HORIZONTAL_ALIGNMENT_LEFT, size.x,
 			UiKit.fs(12), Color(UiKit.PRINT_FADED, 0.7))
 	var last := Vector2(3, LINE_HEIGHT - 9.0)
-	for i: int in range(mini(written.size(), lines)):
+	for i: int in range(mini(written.size() - first_line, lines)):
+		var words := written[first_line + i]
 		var at := Vector2(3, LINE_HEIGHT * (i + 1) - 9.0)
-		draw_string(font, at, written[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiKit.HAND_INK)
-		last = at + Vector2(font.get_string_size(written[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, 0)
+		draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiKit.HAND_INK)
+		last = at + Vector2(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, 0)
 	if _writing and _blink < 0.5:
 		draw_line(last + Vector2(2, -20), last + Vector2(2, 2), UiKit.HAND_INK, 2.0)

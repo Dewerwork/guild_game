@@ -41,7 +41,23 @@ const SWELL := 2.6
 ## Every move this file builds, by name.
 static func all() -> Dictionary:
 	return {"tilt_down": tilt_down, "tilt_up": tilt_up, "push_in": push_in, "pull_out": pull_out,
-		"swing": swing, "swing_left": swing_left, "walk": walk, "door": door, "door_out": door_out}
+		"swing": swing, "swing_left": swing_left, "walk": walk, "door": door, "door_out": door_out, "face": face}
+
+
+## Turning to face someone, and turning away: the new view comes up through
+## the old one.
+static func face(old: View, new: View, seconds: float) -> void:
+	new.visible = true
+	if old == null or seconds <= 0.0:
+		if old != null:
+			old.visible = false
+		return
+	new.modulate.a = 0.0
+	new.move_to_front()
+	var tween := new.create_tween()
+	tween.tween_property(new, "modulate:a", 1.0, seconds)
+	await tween.finished
+	old.visible = false
 
 
 static func tilt_down(old: View, new: View, seconds: float) -> void:

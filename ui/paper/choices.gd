@@ -37,10 +37,11 @@ func _init(node_name: String = "") -> void:
 
 
 ## Adds an option. `id` is what chosen() carries; without one, the text.
-func add_item(text: String, id: Variant = null) -> void:
+## `node_name` names the option for those who look for it.
+func add_item(text: String, id: Variant = null, node_name: String = "") -> void:
 	var index := _items.size()
 	var button := Button.new()
-	button.name = "Choice_%d" % index
+	button.name = node_name if not node_name.is_empty() else "Choice_%d" % index
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
 	button.flat = true

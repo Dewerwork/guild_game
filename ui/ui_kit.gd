@@ -4,7 +4,6 @@ extends RefCounted
 ## time slot are inked in stamp red; free ones in plain ink.
 
 const UiArt := preload("res://ui/art/ui_art.gd")
-const PaperScroll := preload("res://ui/paper_scroll.gd")
 
 const BODY_FONT := preload("res://ui/fonts/Vollkorn.ttf")
 const HEADING_FONT := preload("res://ui/fonts/IMFellEnglishSC.ttf")
@@ -69,6 +68,12 @@ static func bold_font() -> Font:
 		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 680}
 	return _bold
 
+
+## Speech bubbles, one opaque style a side (UX-C2): parchment for whoever
+## the clerk talks with, tan for the clerk.
+const SPEECH_PAPER := Color("f6eedb")
+const CLERK_PAPER := Color("cfbd9b")
+const SPEECH_EDGE := Color("2a2118")
 
 static func hand_font() -> Font:
 	if _hand == null:
@@ -367,13 +372,6 @@ static func rule() -> Control:
 	return line
 
 
-## A scrolling area on paper (see paper_scroll.gd): never sideways, its bar in
-## ink, answering to the wheel, the bar, Page Up and Page Down and the arrows.
-## Its single child, `list`, is a VBoxContainer that fills its width.
-static func paper_scroll(separation: int = 6) -> PaperScroll:
-	return PaperScroll.new(separation)
-
-
 ## Removes and frees every child straight away, so rebuilt content never overlaps old.
 static func clear(node: Node) -> void:
 	for child: Node in node.get_children():
@@ -431,15 +429,10 @@ static func attitude_color(attitude: String) -> Color:
 
 
 ## A tick box with a line of words, for picking things off a list on a form.
-static func tick(text: String, node_name: String, tooltip: String = "") -> CheckBox:
-	var out := CheckBox.new()
-	out.name = node_name
-	out.text = text
-	out.focus_mode = Control.FOCUS_NONE
-	out.tooltip_text = tooltip
+static func tick(text: String, node_name: String, tooltip: String = "") -> BaseButton:
+	var out: BaseButton = (load("res://ui/paper/tick_box.gd") as GDScript).new(text, node_name)
+	out.tooltip_text = tooltip.left(40)
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	out.add_theme_font_size_override("font_size", fs(14))
-	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return out
 
 

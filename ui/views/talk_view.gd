@@ -1,0 +1,250 @@
+extends "res://ui/views/view.gd"
+## The talk view (UXD-5): talking with someone face to face. The left half
+## is whoever is there, close, against the hall's wall (or the room they are
+## in), behind the counter, with what is said in a column of bubbles above
+## them. The right half is the desk: the question sheet at its right, and
+## the dealing's paper at its left. In a room there is no desk: the right
+## half is the room, with the clerk's clipboard over it.
+##
+## One person stands centred. Of several (a party, those called over, a pair
+## overheard), whoever spoke last is centred at full size and the rest stand
+## as busts along the counter; when someone else speaks the two swap places.
+## Nobody's mood is printed (UX-E3). Clicking someone opens their tags.
+
+signal person_clicked(id: String, around: Rect2)
+
+const UiKit := preload("res://ui/ui_kit.gd")
+const Picture := preload("res://ui/picture.gd")
+const Pixel := preload("res://ui/art/pixel.gd")
+const HallArt := preload("res://ui/art/hall_art.gd")
+const TalkArt := preload("res://ui/art/talk_art.gd")
+const Portraits := preload("res://ui/art/portraits.gd")
+const BubbleColumn := preload("res://ui/talk/bubble_column.gd")
+
+const S := 3
+const HALF := 960.0
+const PERSON_X := 480.0
+const PORTRAIT := Vector2(384, 480)
+const PORTRAIT_TOP := 480.0
+const COUNTER_TOP := 900.0
+const BUST := 192.0
+## Where the dealing's paper and the question sheet lie on the right half.
+const PAPER_AT := Vector2(976, 40)
+const SHEET_AT := Vector2(1514, 40)
+## A second paper lies a little down and right of the first, whose edge shows.
+const SECOND_PAPER_AT := Vector2(1012, 76)
+const CLIPBOARD := Rect2(1490, 16, 438, 690)
+const SWAP_SECONDS := 0.2
+## Where busts stand along the counter, by how near the middle.
+const BUST_XS := [156.0, 804.0, 54.0, 906.0, 250.0, 710.0]
+
+var bubbles: BubbleColumn
+## Papers laid in this view: they show only here.
+var papers: Control
+## Tests may set true to skip the slide.
+var skip_moves: bool = false
+
+var _wall: TextureRect
+var _room: TextureRect
+var _desk: TextureRect
+var _room_right: TextureRect
+var _clipboard: TextureRect
+var _counter: TextureRect
+var _figures: Control
+## Who is there, in the order they stand: [{"id", "name", "figure", "look", "condition"}].
+var _people: Array = []
+var _front: String = ""
+var _made: Dictionary = {}
+
+
+func _init() -> void:
+	super()
+	name = "TalkView"
+	back_to = "desk"
+	back_move = "pull_out"
+	var rows := Picture.EXTRA_ROWS
+	_wall = _picture(TalkArt.wall(320, 360 + rows), Vector2(0, -rows * S), Vector2(HALF, 1080 + rows * S))
+	_wall.name = "Wall"
+	# A room's own backdrop, when the talk is in a room: its left half here,
+	# its right half under the clipboard.
+	_room = _picture(null, Vector2(0, -rows * S), Vector2(HALF, 1080 + rows * S))
+	_room.name = "Room"
+	_room.visible = false
+	_figures = Control.new()
+	_figures.name = "People"
+	_figures.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_figures)
+	_counter = _picture(TalkArt.counter(320, 60), Vector2(0, COUNTER_TOP), Vector2(HALF, 1080 - COUNTER_TOP))
+	_counter.name = "Counter"
+	_desk = _picture(Pixel.texture(HallArt.desk(320, 360 + rows)), Vector2(HALF, -rows * S), Vector2(HALF, 1080 + rows * S))
+	_desk.name = "Desk"
+	_room_right = _picture(null, Vector2(HALF, -rows * S), Vector2(HALF, 1080 + rows * S))
+	_room_right.name = "RoomRight"
+	_room_right.visible = false
+	_clipboard = _picture(TalkArt.clipboard(int(CLIPBOARD.size.x / S), int(CLIPBOARD.size.y / S)), CLIPBOARD.position, CLIPBOARD.size)
+	_clipboard.name = "Clipboard"
+	_clipboard.visible = false
+	# The edge between the two halves.
+	var edge := ColorRect.new()
+	edge.name = "Edge"
+	edge.color = Color("1e140e")
+	edge.position = Vector2(HALF - 3, -rows * S)
+	edge.size = Vector2(6, 1080 + rows * S)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(edge)
+	bubbles = BubbleColumn.new()
+	bubbles.foot = PORTRAIT_TOP - 12.0
+	add_child(bubbles)
+	papers = Control.new()
+	papers.name = "Papers"
+	papers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	papers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(papers)
+
+
+func _picture(texture: Texture2D, at: Vector2, area: Vector2) -> TextureRect:
+	var out := TextureRect.new()
+	out.texture = texture
+	out.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.stretch_mode = TextureRect.STRETCH_SCALE
+	out.position = at
+	out.size = area
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(out)
+	return out
+
+
+## Where the talk is: the counter in the hall (null), or a room, by its backdrop.
+func set_place(room_backdrop: Texture2D) -> void:
+	var in_room := room_backdrop != null
+	_wall.visible = not in_room
+	_counter.visible = not in_room
+	_desk.visible = not in_room
+	_room.visible = in_room
+	_room_right.visible = in_room
+	_clipboard.visible = in_room
+	if in_room:
+		var whole := room_backdrop.get_size()
+		var left := AtlasTexture.new()
+		left.atlas = room_backdrop
+		left.region = Rect2(0, 0, whole.x / 2.0, whole.y)
+		_room.texture = left
+		var right := AtlasTexture.new()
+		right.atlas = room_backdrop
+		right.region = Rect2(whole.x / 2.0, 0, whole.x / 2.0, whole.y)
+		_room_right.texture = right
+
+
+## Whether the talk is in a room, on the clipboard.
+func in_room() -> bool:
+	return _room.visible
+
+
+## Who is there, in the order they stand in the hall. The first is in front
+## unless someone already there was.
+func show_people(people: Array) -> void:
+	_people = people.duplicate(true)
+	var ids: Array = _people.map(func(person: Dictionary) -> String: return str(person["id"]))
+	for id: String in _made.keys():
+		if not ids.has(id):
+			(_made[id] as Node).queue_free()
+			_made.erase(id)
+	for person: Dictionary in _people:
+		var id := str(person["id"])
+		if not _made.has(id):
+			_made[id] = _make(person)
+	if not ids.has(_front):
+		_front = str(ids[0]) if not ids.is_empty() else ""
+	_stand(false)
+
+
+## Whoever spoke: they come to the middle, and whoever was there steps aside.
+func bring_forward(id: String) -> void:
+	if not _made.has(id) or id == _front:
+		return
+	_front = id
+	_stand(true)
+
+
+## By name, as a transcript line gives its speaker. Returns their id, or "".
+func id_named(full_name: String) -> String:
+	for person: Dictionary in _people:
+		if str(person.get("name", "")) == full_name or str(person["id"]) == full_name:
+			return str(person["id"])
+	return ""
+
+
+## Who is in front, or "".
+func front() -> String:
+	return _front
+
+
+func people_ids() -> Array[String]:
+	var out: Array[String] = []
+	for person: Dictionary in _people:
+		out.append(str(person["id"]))
+	return out
+
+
+## Someone's figure here, or null.
+func figure_of(id: String) -> Control:
+	return _made.get(id)
+
+
+## The x their head is at, for a bubble's tail.
+func head_x(id: String) -> float:
+	var figure := figure_of(id)
+	if figure == null:
+		return PERSON_X
+	return float(figure.get_meta("x", PERSON_X))
+
+
+func clear() -> void:
+	show_people([])
+	bubbles.clear()
+
+
+func _make(person: Dictionary) -> Control:
+	var id := str(person["id"])
+	var figure := TextureButton.new()
+	figure.name = "Person_%s" % id.replace(":", "_")
+	figure.ignore_texture_size = true
+	figure.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	figure.focus_mode = Control.FOCUS_NONE
+	figure.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	figure.tooltip_text = str(person.get("name", "")).left(40)
+	figure.set_meta("talk", Portraits.talk(id, int(person.get("look", 0)), str(person.get("condition", "Healthy")), str(person.get("figure", ""))))
+	figure.set_meta("bust", Portraits.bust(id, int(person.get("look", 0)), str(person.get("condition", "Healthy")), str(person.get("figure", ""))))
+	figure.pressed.connect(func() -> void: person_clicked.emit(id, figure.get_global_rect()))
+	_figures.add_child(figure)
+	return figure
+
+
+## Puts everyone in their place: the front one centred at full size, the
+## rest as busts to either side, in the order they stand.
+func _stand(slide: bool) -> void:
+	var side := 0
+	for person: Dictionary in _people:
+		var id := str(person["id"])
+		var figure := _made[id] as TextureButton
+		var area: Rect2
+		if id == _front:
+			figure.texture_normal = figure.get_meta("talk")
+			area = Rect2(PERSON_X - PORTRAIT.x / 2.0, PORTRAIT_TOP, PORTRAIT.x, PORTRAIT.y)
+			figure.set_meta("x", PERSON_X)
+			_figures.move_child(figure, -1)
+		else:
+			figure.texture_normal = figure.get_meta("bust")
+			var x: float = BUST_XS[mini(side, BUST_XS.size() - 1)]
+			side += 1
+			area = Rect2(x - BUST / 2.0, COUNTER_TOP - BUST + 12.0, BUST, BUST)
+			figure.set_meta("x", x)
+		if slide and not skip_moves and is_inside_tree() and figure.size != Vector2.ZERO:
+			var move := figure.create_tween().set_parallel(true)
+			move.tween_property(figure, "position", area.position, SWAP_SECONDS)
+			move.tween_property(figure, "size", area.size, SWAP_SECONDS)
+		else:
+			figure.position = area.position
+			figure.size = area.size

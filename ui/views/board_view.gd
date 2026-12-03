@@ -243,7 +243,7 @@ func _pinned_slip(id: String, paper: Control) -> Control:
 	pin.name = "Pin_%s" % id.replace(":", "_")
 	pin.texture_normal = UiArt.pin_coloured(int(entry["pin"]))
 	pin.position = Vector2(Layout.SLIP_SIZE.x / 2.0 - 7.0, -8.0)
-	pin.tooltip_text = "Click to change the pin's colour."
+	pin.tooltip_text = "The pin"
 	pin.pressed.connect(func() -> void:
 		layout.next_pin(id)
 		pin.texture_normal = UiArt.pin_coloured(int(layout.slip(id)["pin"]))
@@ -256,23 +256,16 @@ func _pinned_slip(id: String, paper: Control) -> Control:
 	return holder
 
 
+## A pinned notice, small: its title. Its words are read on the slip
+## reader, as a quest's are.
 func _notice_paper(key: String) -> Control:
 	var notice: Dictionary = _notices[key]
-	var paper := PanelContainer.new()
+	var paper := QuestSlip.make({"id": key.trim_prefix("notice:"), "title": notice["title"], "reward": 0, "rating": ""}, _today)
 	paper.name = "Notice_%s" % key.trim_prefix("notice:")
-	var box := UiKit.paper_style(6, Color(0.96, 0.94, 0.88))
-	box.shadow_color = Color(0, 0, 0, 0.35)
-	box.shadow_size = 3
-	paper.add_theme_stylebox_override("panel", box)
-	paper.custom_minimum_size = Layout.SLIP_SIZE
-	paper.tooltip_text = "%s\n%s" % [notice["title"], notice["text"]]
-	var column := UiKit.vbox(2)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	paper.add_child(column)
-	var title := UiKit.wrapped(str(notice["title"]), UiKit.INK, 13)
-	title.add_theme_font_override("font", UiKit.bold_font())
-	column.add_child(title)
-	column.add_child(UiKit.wrapped(str(notice["text"]), UiKit.INK_FAINT, 11))
+	for part: String in ["Fee", "RatingStamp"]:
+		var gone := paper.find_child(part, true, false)
+		if gone != null:
+			gone.visible = false
 	return paper
 
 

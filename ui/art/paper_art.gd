@@ -72,7 +72,7 @@ static func _page(img: Image, x: int, y: int, w: int, h: int, rough: bool, rng: 
 	# The grain: faint flecks, from a fixed noise.
 	for i: int in range(w * h / (10 if rough else 28)):
 		var fleck := shade if rng.randf() < 0.75 else paper.lightened(0.25)
-		Pixel.px(img, x + rng.randi_range(0, w - 1), y + rng.randi_range(0, h - 1), Color(fleck, 0.5 if rough else 0.32))
+		Pixel.blend_px(img, x + rng.randi_range(0, w - 1), y + rng.randi_range(0, h - 1), Color(fleck, 0.5 if rough else 0.32))
 	Pixel.hline(img, x, y + h - 1, w, shade)
 	Pixel.vline(img, x + w - 1, y, h, shade)
 	# The uneven edge: a pixel nibbled here and there.

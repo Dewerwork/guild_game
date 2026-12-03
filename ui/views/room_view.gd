@@ -213,6 +213,11 @@ static func person_tip(row: Dictionary) -> String:
 
 ## The top of a speaker's head, on screen, for a speech bubble: the person
 ## or member of staff here with this full name; or the room's middle.
+## The room's painted backdrop, for the talk view to stand someone against.
+func backdrop() -> Texture2D:
+	return _backdrop.texture
+
+
 func anchor_for(full_name: String) -> Vector2:
 	for node: Node in _people.get_children():
 		var person := node as HallPerson
