@@ -1073,6 +1073,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    event types, read from data/events/, and their validator
   journal_lookups.gd  The yard log, test days and what was overheard, looked up from
                    the one place each is written
+  debug_view.gd    The hidden values for the F3 overlay and tests (Simulation.debug_view)
   field_kinds.gd   The kinds of state: every variable of every state class says which it is
   beliefs.gd       What people believe about events they were not at, or were told
                    differently: hearsay in the hall, and what a party shades at its debrief,
