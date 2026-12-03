@@ -35,6 +35,7 @@ const HIDDEN := {
 		"holds_on": "percent",
 		"patience_left": "amount",
 		"applicant_patience": "amount",
+		"clerk_view": "amount",
 	},
 	## While nobody has debriefed it.
 	"Quest": {

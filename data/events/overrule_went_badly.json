@@ -1,0 +1,20 @@
+{
+  "id": "overrule_went_badly",
+  "about": "Someone went out on the clerk's signature, over the infirmary's advice, and the job went badly (Overrules.settle). Written for each of them, alive or dead; the rest of the party saw it.",
+  "parts": ["signed_fit", "signed_them_fit", "saw"],
+  "clerk_parts": ["signed_them_fit"],
+  "witness_subject": "signed_fit",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} went out signed fit against advice, and it went badly",
+  "file": {
+    "subject": "signed_fit",
+    "wording": "{people} went out on your signature, over the infirmary's advice, and it went badly."
+  },
+  "appraisal": {
+    "signed_fit": {"valence": -35, "strength": 50},
+    "saw": {"valence": -20, "strength": 35},
+    "heard_of": {"valence": -15, "strength": 30, "half_life_percent": 50}
+  },
+  "reputation": {"own": -6, "others": -2}
+}

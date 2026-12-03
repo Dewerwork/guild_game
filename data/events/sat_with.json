@@ -1,0 +1,20 @@
+{
+  "id": "sat_with",
+  "about": "The clerk sat with someone in an infirmary bed and let them talk (Reputation.sat_with). Whoever else is in a bed sees it.",
+  "parts": ["kept_company", "sat_with_them", "saw"],
+  "clerk_parts": ["sat_with_them"],
+  "witness_subject": "kept_company",
+  "tellable": true,
+  "juice": 1,
+  "gist": "the desk sat with {people} in the infirmary",
+  "file": {
+    "subject": "kept_company",
+    "wording": "Sat with {people} in the infirmary."
+  },
+  "appraisal": {
+    "kept_company": {"valence": 25, "strength": 30},
+    "saw": {"valence": 5, "strength": 20},
+    "heard_of": {"valence": 10, "strength": 20, "half_life_percent": 50}
+  },
+  "reputation": {"own": 3, "others": 1}
+}

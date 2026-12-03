@@ -48,6 +48,7 @@ paperwork on the desk below.
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
 | 30. Gossip between people (pull request 1 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines in draft. People at a table pass on what they remember to those who do not know it, the juiciest and freshest first, more readily between friends and from the sociable than the disciplined. A retelling can grow, give the wrong reason or blame the wrong person, in soft facts only; someone who was there tells it as it was. Whoever hears it remembers having heard it, never as having been there, and feels about the people in it as an onlooker would, more faintly. A juicy rumour becomes the pair's overheard exchange. The clerk can ask "What's the talk?", hears whom it came from, and holds it as told, true or not. Hurts and deaths on a job someone pressed on carry the blame. The lies, inquiries and standing of the later pull requests are not built |
 | 31. The clerk's part in gossip (pull request 2 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines and the eight inventions in draft. In a chat, under Gossip, the clerk can pass on news the clerk knows, in the clerk's own version, or start a rumour in three picks: about whom, which of eight inventions (four unkind, four favourable), and with whom or on which job. A rumour the clerk knows someone holds can be denied (on trust, harder the more people they had it from), corrected from the file (where the file says otherwise), or they can be asked to drop it (on liking and discipline). Whoever a rumour from the clerk reaches within three tellers, and who knows better, catches the clerk out: news of that travels too, costs trust (and from whom it was about, liking and loyalty, or lifts them if it was kind), and counts a mark against the clerk for the review to come. Lost trust and liking come back a point a week. Telling a private fact from someone's file waits for a later pull request |
+| 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
 
 1283 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -635,7 +636,8 @@ book entry it is still there next time. Buttons are free, in black ink.
      sends any yet.
 
 With a file open, the F3 overlay starts with that person: their trust,
-liking, patience and where their morale settles, each memory as it sits
+liking, patience and where their morale settles, their view of the clerk
+(with gossip on, the reputation of pull request 3), each memory as it sits
 today, and, for the last lines they said, every line that could have been
 chosen with its score, which were dropped for being heard that week, and the
 words filled in. It also counts the lines still marked as drafts.
@@ -992,6 +994,7 @@ script again. No code needs changing.
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
 | `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off; how many quests and people show before "Others..." |
 | `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
+| `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -1025,7 +1028,7 @@ The other data files hold content:
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 49 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (26 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 51 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (28 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1085,6 +1088,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    what the clerk tells, being caught out, and what that costs
   inventions.gd    What the clerk can make up: the templates' checks, and making one up
   quash.gd         Denying a rumour, correcting it from the file, or asking them to drop it
+  reputation.gd    Each person's view of the clerk: what counts, how it fades, what learning
+                   of it moves, and the warm, wary or cold it is heard as
   rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
   person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
                    memories, conditions and coin. Adventurer and Staff extend it
@@ -3355,8 +3360,8 @@ Where the brief left a detail open:
   rows decide this, so hearing it again from someone else changes nothing on
   offer. Hearing it again does make them pass it on again.
 - A disbelieved belief's heard memory keeps its place with strength and
-  floor 0. What it moved in how they feel about its people stays moved: the
-  undoing is pull request 3's.
+  floor 0. What it moved in how they feel about its people is undone from
+  pull request 3 (below).
 - Being caught is checked whenever news reaches someone, at a table or from
   the clerk. The chain counts tellers up to and including the clerk; each
   before the clerk must be on the roster or staff. Knowing better: for a
@@ -3413,6 +3418,95 @@ Who reads what this stores (rule 14):
   `Gossip.repay_week` pays it back. Nothing else reads it.
 - `Simulation.marks_against`: written by `Gossip.check_caught`; nothing reads
   it until the review.
+
+**The clerk's reputation (gossip, lies and standing, pull request 3)**
+
+Where the brief left a detail open:
+
+- The reputation rides on `gossip.enabled` and has no switch of its own, so
+  the golden master's settings are unchanged. The amounts in each type's
+  `reputation` entry are the design's table, in draft:
+
+  | Type | Split by | Own | Others |
+  |---|---|---|---|
+  | `promise_kept` | | +4 | +1 |
+  | `promise_broken` | | -8 | -3 |
+  | `filed` | `direction`: below, below explained, at, above | -4, -1, +2, +2 | -1, 0, 0, 0 |
+  | `asked_for_work` | `answer`: refused with no reason, ignored | -2, -2 | 0, 0 |
+  | `pay_carried_home`, `kit_seen_to` | | +2 | 0 |
+  | `quest_returned` | `losses`: deaths, deaths underrated | -6, -12 | -2, -2 |
+  | `overrule_went_badly` | | -6 | -2 |
+  | `sat_with` | | +3 | +1 |
+  | `clerk_caught` | `kind`: favourable, unkind | -2, -6 | -2, -2 |
+
+- `own` is for every part but `saw`, `in_hall` and `heard_of`, which take
+  `others`. The view counts each event once, by whichever of their memories
+  of it counts most now, so hearing it twice is not two broken promises, and
+  skips a memory let go (strength 0).
+- `Person.clerk_view` is `temporary` rather than the brief's `derived`,
+  because a hidden field may not be derived (`FieldKinds`). It is today's
+  view, worked out again on the first read of a day from
+  `Person.clerk_memories` (derived: each memory of such an event and its
+  amount, kept as memories form and rebuilt after a load), since a view
+  fades every day without anything being written.
+- Staff form no memories, so a member of staff's view is how far their trust
+  in the clerk has moved from where their sheet starts it: the staff events'
+  reactions and being told the clerk was caught out.
+- Two event types are new. `overrule_went_badly` (size 3, tellable, juice 3)
+  is written at the debrief of a job that failed, with gossip on, for each
+  member who went out signed fit over the infirmary's advice, alive or dead,
+  seen by the rest who came back. `sat_with` (size 1, tellable, juice 1) is
+  written when the clerk sits with someone in an infirmary bed, seen by
+  whoever else is in a bed; sitting with someone out of bed is no event.
+- `quest_returned` gains a hidden fact, `losses`: `none`, `deaths`, or
+  `deaths_underrated` when the clerk rated the job below its true rank. It is
+  written only with gossip on, so an old save played on writes what it
+  always did.
+- Learning of something the clerk did (any memory formed as one of the
+  others: a witness, the hall, or told) moves trust by `others` and loyalty
+  by `reputation.loyalty_percent` of it, rounded, once per person and event,
+  and keeps what actually moved on the memory (`moved`). `clerk_caught` has
+  `"moves": false`: being told of it already costs trust (`Gossip.caught_costs`).
+- Told of something at a table or by the clerk, what it moves in how they
+  feel about its people is kept on the heard memory (`felt`). When the
+  memory is let go (disbelieved after a denial, or a true event set right
+  from the file), both are taken back and the pair's kind worked out again.
+  A true event corrected forms a fresh memory in the file's version, which
+  counts, moves and is felt anew. A memory from a version 7 save has
+  neither, so letting it go takes nothing back.
+- The bands: `warm` from `reputation.warm_from`, `cold` below
+  `reputation.cold_below`, `wary` between, which is where everyone starts.
+  Someone warm or cold greets the clerk with their band's greeting before
+  their own sheet's; wary falls back to their sheet's, as before. A wary
+  aside is one of the mood asides, said only when nothing else is.
+- Someone cold answers "What's the talk?" with a decline and tells nothing.
+- News of something the clerk did is held back from the clerk's own "What's
+  the talk?" unless the teller trusts the clerk at least
+  `reputation.say_trust_at` or is undisciplined
+  (`temperament.undisciplined_at`). At a table it travels like any other.
+- `Reputation.average` is over the roster, alive, and the staff who have not
+  gone. Nothing reads it until the review.
+
+Who reads what this stores (rule 14):
+
+- A type's `reputation`: `Reputation.on_formed` and
+  `Reputation.clerk_memories_of`, through `EventLog.reputation_of` and
+  `EventLog.reputation_moves`; `EventLog.validate` checks it.
+- `Person.clerk_memories`, `clerk_view` and `clerk_view_day`:
+  `Reputation.of`, and through it `Reputation.band` (greetings, asides, the
+  talk decline, the line condition `clerk_view`) and `Reputation.average`.
+  The F3 overlay works the view out afresh from `clerk_memories`
+  (`Reputation.worked_out`). `Quash` marks the day stale when it lets a
+  memory go.
+- A memory's `moved`: `Reputation.has_moved` (once per event) and
+  `Reputation.undo`. A memory's `felt`: `Gossip.unfeel`. Both are written
+  only by `Reputation.on_formed` and `Gossip.feel`, and undone only by
+  `Quash`.
+- `overrule_went_badly` and `sat_with`: memory (appraised by part), the
+  clerk's file, the line bank (openers and rumour lines), the telling step,
+  and the reputation.
+- `quest_returned`'s `losses`: the reputation only. It is hidden from the
+  clerk, and the file wording does not use it.
 
 **Content added beyond the brief's fields**
 

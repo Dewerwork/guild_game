@@ -17,6 +17,51 @@
       "draft": true
     },
     {
+      "id": "generic.greeting.warm.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "warm"
+        }
+      ],
+      "text": [
+        "Clerk! Good to see you.",
+        "There you are. Morning, clerk.",
+        "Ah, clerk. Just the person."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.greeting.wary.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "wary"
+        }
+      ],
+      "text": [
+        "Morning, clerk.",
+        "Clerk.",
+        "Hello again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.greeting.cold.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "Oh. It's you.",
+        "What is it, clerk?",
+        "Make it quick."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.goodbye.1",
       "kind": "goodbye",
       "text": [
@@ -169,6 +214,22 @@
       "text": [
         "I said no, clerk.",
         "Leave it. Please."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.decline.talk.cold.1",
+      "kind": "decline",
+      "topic": "talk",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "Nothing I'd tell the desk.",
+        "You'll hear it soon enough. Not from me.",
+        "Ask someone who trusts you."
       ],
       "draft": true
     },
@@ -1573,6 +1634,48 @@
       ],
       "text": [
         "({name} winces, sitting down.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.warm.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "warm"
+        }
+      ],
+      "text": [
+        "({name} leans on the desk, at ease.)",
+        "({name} smiles as you look up.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.wary.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "wary"
+        }
+      ],
+      "text": [
+        "({name} watches you, weighing it up.)",
+        "({name} keeps a hand on the edge of the desk.)"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.aside.cold.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "({name} keeps their arms folded.)",
+        "({name} looks past you, at the door.)"
       ],
       "draft": true
     },
@@ -5419,6 +5522,73 @@
       "draft": true
     },
     {
+      "id": "generic.opener.overrule_went_badly_signed_fit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "role": "signed_fit"
+        }
+      ],
+      "text": [
+        "You signed me fit, over her word. It went badly out there.",
+        "She said I wasn't ready. You signed me out anyway. We both know how that went."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.overrule_went_badly_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} was in no state to be out there. Your name was on the slip.",
+        "You signed {person} fit. We paid for it on \"{quest}\"."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sat_with_kept_company.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "role": "kept_company"
+        }
+      ],
+      "text": [
+        "You sat with me, when I was laid up. That helped.",
+        "Thank you for sitting with me in there. It was a long few days."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.sat_with_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw you sit with {person} in the infirmary. Not every clerk would."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.clerk_caught.heard",
       "kind": "rumour",
       "when": [
@@ -5730,6 +5900,133 @@
       ],
       "text": [
         "The desk asked me to keep quiet about {about}. I'll not. You should hear what {source} told me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk signed {about} fit against the infirmary's word, and it went badly."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk sent {about} out half dead, and the whole job paid for it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk signed me fit when the infirmary said no. Look where it got us."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{about} should never have been out there. The desk signed them fit anyway."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_with.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk sat with {about} in the infirmary a good while."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_with.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk came and sat with me when I was laid up. I didn't expect that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.sat_with.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw the desk sit with {about} in the infirmary. Took its time over it, too."
       ],
       "draft": true
     }

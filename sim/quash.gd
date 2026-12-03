@@ -7,8 +7,9 @@ extends RefCounted
 ##
 ## A quashed belief is never deleted: the person's rows about it are marked
 ## (Beliefs.MARKS). "dropped" stops them passing it on; "disbelieved" stops
-## that and its pull on them too. The telling step leaves out anything
-## marked either way (Beliefs.is_quashed).
+## that and its pull on them too, and takes back what it moved in how they
+## feel about its people and in their trust and loyalty. The telling step
+## leaves out anything marked either way (Beliefs.is_quashed).
 ##
 ## Offered only for rumours the clerk knows they hold
 ## (ClerkKnowledge.rumours_held_by), and correct only where the clerk's file
@@ -40,8 +41,9 @@ static func deny(talk: HallTalk, event_id: int, approach: String) -> Dictionary:
 
 ## Correct it from the file: offered only where the clerk's file says
 ## otherwise, and then it works. Their belief is replaced by the file's
-## version, from the clerk, which they pass on in its place; something that
-## never happened, they stop believing.
+## version, from the clerk, which they pass on in its place, and they feel
+## about it again as the file has it; something that never happened, they
+## stop believing.
 static func correct(talk: HallTalk, event_id: int, approach: String) -> Dictionary:
 	var sim := talk.sim
 	var person := talk.adventurer
@@ -49,10 +51,12 @@ static func correct(talk: HallTalk, event_id: int, approach: String) -> Dictiona
 		disbelieve(sim, person, event_id)
 	else:
 		var event := sim.events.find(event_id)
-		_let_go(person, event_id)
+		_let_go(sim, person, event_id)
 		sim.beliefs.correct(person.id, event, sim.calendar.day, {}, {})
-		Memory.form(person, Gossip.believed(sim, person.id, event), EventLog.HEARD_PART, sim.calendar.day,
+		var as_filed := Gossip.believed(sim, person.id, event)
+		var memory := Memory.form(person, as_filed, EventLog.HEARD_PART, sim.calendar.day,
 			sim.data.appraisal, sim.tuning, Gossip.closeness(sim, person, event))
+		Gossip.feel(sim, person, as_filed, {}, memory)
 	return {"worked": true, "line": talk.gossip_line("quash.correct", approach, event_id, {"worked": true})}
 
 
@@ -73,11 +77,18 @@ static func drop(talk: HallTalk, event_id: int, approach: String) -> Dictionary:
 ## of it no longer pulls on them or holds (its strength and floor go to 0).
 static func disbelieve(sim: Simulation, person: Adventurer, event_id: int) -> void:
 	sim.beliefs.mark(person.id, event_id, "disbelieved", sim.calendar.day)
-	_let_go(person, event_id)
+	_let_go(sim, person, event_id)
 
 
-static func _let_go(person: Adventurer, event_id: int) -> void:
+## Their heard memory of it lets go: it no longer pulls on them or counts
+## toward their view of the clerk, and what it moved in how they feel about
+## its people (Gossip.unfeel) and in their trust and loyalty
+## (Reputation.undo) is taken back.
+static func _let_go(sim: Simulation, person: Adventurer, event_id: int) -> void:
 	for memory: Dictionary in person.memories:
 		if int(memory["event"]) == event_id and Gossip.is_heard(memory):
 			memory["strength"] = 0
 			memory["floor"] = 0
+			Gossip.unfeel(sim, person, memory)
+			Reputation.undo(person, memory)
+	person.clerk_view_day = -1

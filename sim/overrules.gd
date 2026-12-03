@@ -24,7 +24,9 @@ static func note_clearances(_sim: Simulation, party: Party, members: Array[Adven
 ## After a quest someone went on under the clerk's signature (INF-19): if it
 ## failed, they take it hard, so do the rest if what they carried cost the
 ## party 5 or more, their condition gets worse, and Sister Thole loses faith.
-## If it went well, the ambitious take it as trust.
+## If it went well, the ambitious take it as trust. With gossip on, a failure
+## is written as overrule_went_badly for each of them, alive or dead, seen by
+## the rest of the party, for the clerk's name (Reputation).
 static func settle(sim: Simulation, party: Party, outcome: Dictionary) -> void:
 	if party.overruled_ids.is_empty():
 		return
@@ -48,6 +50,12 @@ static func settle(sim: Simulation, party: Party, outcome: Dictionary) -> void:
 		elif costly:
 			sim._react(adventurer, "overrule_failed_party")
 	sim._tell(nurse, "signed_fit_over_advice", {"went_well": false})
+	if not bool(sim.tuning.value("gossip.enabled")):
+		return
+	var survivors := party.survivor_ids()
+	for member_id: String in party.overruled_ids:
+		sim._write_event("overrule_went_badly", 3, {member_id: "signed_fit", EventLog.CLERK: "signed_them_fit"}, {},
+			survivors.filter(func(id: String) -> bool: return id != member_id), party.quest_id)
 
 
 ## The worst known condition that heals gets worse by a step: into what it

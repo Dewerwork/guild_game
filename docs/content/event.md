@@ -40,7 +40,8 @@ A kind of thing that can happen and be remembered: someone was hurt, a party cam
   "relations": [
     {"about": "", "from": "", "to": "", "liking": 0, "trust": 0, "respect": 0}
   ],
-  "tastes": "visible"
+  "tastes": "visible",
+  "reputation": {"own": 0, "others": 0}
 }
 ```
 
@@ -74,6 +75,7 @@ Only `id` and `parts` are required. Leave out any other field the type does not 
 | `appraisal` | How each part feels: `valence` from -100 to 100 and `strength` from 0 to 100, with an optional `half_life_percent`. Every part needs one unless it is a clerk's or unremembered. To split by one of the event's facts, write `{"by": "condition", "Hurt": {...}, "default": {...}}`; a split needs a `default`. A tellable type also has one for `heard_of`: how the news lands on someone who was not there and was told of it, by the facts as they were told. Its strength sets how far the news travels, since a memory that starts below 15 is never passed on. |
 | `relations` | What the event does to how people feel about each other, as rules applied in the order written. See below. |
 | `tastes` | Whether a person's tastes colour the memory: `"visible"` for the tags the clerk could see on the quest, `"all"` for every tag it had. |
+| `reputation` | How the event counts toward a person's view of the clerk: `own` for whoever it happened to (any part but `saw`, `in_hall` and `heard_of`), `others` for anyone who saw it, was in the hall for it, or was told of it, as `{"own": -8, "others": -3}`. Only on a type the clerk has a part in. Each counts as strongly as the memory still sits with them, and each event once. Learning of it as one of the others also moves trust by `others` and loyalty by `reputation.loyalty_percent` of that, unless `"moves": false`. To split by one of the event's facts, write `{"by": "direction", "below": {"own": -4, "others": -1}, "default": {"own": 0, "others": 0}}`; a split needs a `default`. Leave it out for a type that says nothing of the clerk. |
 
 ## Blanks in the file wording
 

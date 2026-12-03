@@ -30,7 +30,7 @@ const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
-	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk.nothing",
+	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
 	# The clerk passes on news (pass) or makes it up (invent): new to them,
 	# already known, something they were at, or something they know is false.
 	"pass.new", "pass.knew", "pass.there", "pass.false",
@@ -59,6 +59,8 @@ const CONDITIONS: Array[String] = [
 	"first_hand", "drifted", "about_self", "blamed",
 	# A rumour they pass on though the clerk asked them to drop it (Quash).
 	"urged",
+	# How they hold the clerk (Reputation.band): warm, wary or cold.
+	"clerk_view",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
 	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason"]
@@ -197,7 +199,8 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			return facts.has("strength") and float(facts["strength"]) >= float(arg)
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
-		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where":
+		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where", \
+				"clerk_view":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
@@ -405,6 +408,11 @@ static func coverage_probes() -> Array[Dictionary]:
 	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open"]:
 		add.call("answer", topic, {})
 	add.call("decline", "yourself", {"fact_kind": "secret"})
+	# How they hold the clerk (Reputation.band), and the cold who will not
+	# say what the talk is.
+	for view: String in ["warm", "wary", "cold"]:
+		add.call("greeting", "", {"clerk_view": view})
+	add.call("decline", "talk", {"clerk_view": "cold"})
 	for type: String in EventLog.TYPES:
 		for part: String in EventLog.TYPES[type]:
 			if EventLog.CLERK_PARTS.has(part) or EventLog.UNREMEMBERED_PARTS.has(part) or not EventLog.can_open(type, part):

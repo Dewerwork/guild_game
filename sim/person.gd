@@ -82,6 +82,14 @@ var memories: Array[Dictionary] = []
 var pending_memories: Array[Dictionary] = []
 ## How long they hold on to things, as a percent of a memory's usual half-life.
 var holds_on: int = 100
+## Their view of the clerk (Reputation), -reputation.cap to +reputation.cap,
+## as worked out on clerk_view_day. Hidden: the clerk hears it only in words.
+var clerk_view: int = 0
+## The day clerk_view was worked out, or -1 when it must be worked out again.
+var clerk_view_day: int = -1
+## Their memories of something the clerk did that counts toward clerk_view:
+## {"at": index in memories, "amount": its own or others value}.
+var clerk_memories: Array[Dictionary] = []
 ## How they feel about each other person on the roster: id -> {"liking",
 ## "trust", "respect", "attraction"}. Made when the second of them signs on. See Relations.
 var relations: Dictionary = {}
@@ -180,7 +188,8 @@ const PERSON_FIELD_KINDS := {
 	"earned": "derived", "coin": "now", "funds": "now", "dreads": "now", "seeks": "content", "avoids": "content",
 	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
 	"now", "liking_start": "then",
-	"backstory": "content", "owed_back": "now",
+	"backstory": "content", "owed_back": "now", "clerk_view": "temporary", "clerk_view_day": "derived",
+	"clerk_memories": "derived",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
@@ -199,4 +208,7 @@ const PERSON_SAVE_SKIP := {
 	"avoids": SaveState.FROM_DATA,
 	"holds_on": SaveState.FROM_DATA,
 	"backstory": SaveState.FROM_DATA,
+	"clerk_view": "today's view, worked out again from clerk_memories on the first read of a day (Reputation.of)",
+	"clerk_view_day": SaveState.DERIVED,
+	"clerk_memories": SaveState.DERIVED,
 }

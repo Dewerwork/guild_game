@@ -847,5 +847,8 @@
     "trace_links": 3,
     "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
       "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
+  },
+  "reputation": {
+    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60
   }
 }

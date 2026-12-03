@@ -279,7 +279,9 @@ func talked_out() -> bool:
 
 ## A line for the graph: their opening (what is on their mind, or a
 ## greeting), a goodbye, an excuse when they have no patience left, or
-## "not today" when they had none to begin with.
+## "not today" when they had none to begin with. Someone warm or cold towards
+## the clerk greets them that way before their own sheet's greeting
+## (Reputation.band).
 func bank_line(kind: String) -> Dictionary:
 	if kind == "opening":
 		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
@@ -287,8 +289,19 @@ func bank_line(kind: String) -> Dictionary:
 			var said := _memory_line("opener", "", "", memory)
 			if not said.is_empty():
 				return said
-		return _line("greeting", "", "", _self_facts(), {}, {})
+		return _greeting()
+	if kind == "greeting":
+		return _greeting()
 	return _line(kind, "", "", _self_facts(), {}, {})
+
+
+func _greeting() -> Dictionary:
+	var facts := _self_facts()
+	if str(facts.get("clerk_view", "wary")) != "wary":
+		var felt := _line("greeting", "", "", facts, {}, {}, true)
+		if not felt.is_empty():
+			return felt
+	return _line("greeting", "", "", facts, {}, {})
 
 
 ## The memory they would open with: the strongest unfaded one, not yet told
@@ -321,6 +334,8 @@ static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dicti
 ## of the clerk as the bond), leaving out what they have already told the
 ## clerk. Something on file, or heard from someone else, is still told.
 func _talk(approach: String) -> Array[Dictionary]:
+	if Reputation.band(sim, adventurer) == "cold":
+		return _one(_line("decline", "talk", approach, _self_facts(), {}, {}))
 	var ranked := Gossip.tellable(sim, adventurer, null, float(adventurer.trust + adventurer.liking) / 2.0)
 	if ranked.is_empty():
 		return _one(_line("answer", "talk.nothing", approach, _self_facts(), {}, {}))
@@ -680,18 +695,22 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 
 
 ## What they let show about themselves: their condition, their spirits as
-## they let them show, their bond with the clerk, and their patience left.
+## they let them show, their bond with the clerk, their patience left, and,
+## with gossip on, how they hold the clerk (Reputation.band).
 func _self_facts() -> Dictionary:
 	var band := Reactions.morale_band(adventurer.morale, sim.tuning)
 	if adventurer.masks_morale and band == "low":
 		band = "high"
-	return {
+	var facts := {
 		"condition": adventurer.known_condition_name(sim.knowledge).to_lower().replace(" ", "_"),
 		"morale_band": band,
 		"trust": adventurer.trust,
 		"liking": adventurer.liking,
 		"patience_band": sim.patience_band(adventurer),
 	}
+	if bool(sim.tuning.value("gossip.enabled")):
+		facts["clerk_view"] = Reputation.band(sim, adventurer)
+	return facts
 
 
 ## Chooses a line from the bank, fills it, and records that the clerk heard it.

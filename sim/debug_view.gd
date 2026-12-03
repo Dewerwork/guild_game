@@ -43,6 +43,7 @@ static func of(sim: Simulation) -> Dictionary:
 				if sim.applicants.has(adventurer.id) else -1,
 			"trust": adventurer.trust,
 			"liking": adventurer.liking,
+			"clerk_view": Reputation.worked_out(adventurer, sim.calendar.day, sim.tuning.get_int("reputation.cap")),
 			"resting_point": Memory.resting_point(adventurer, sim.calendar.day, sim.tuning),
 			"memories": memory_rows(sim, adventurer),
 			"patience_left": adventurer.patience_left,

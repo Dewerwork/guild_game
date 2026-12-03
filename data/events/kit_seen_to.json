@@ -8,5 +8,6 @@
   },
   "appraisal": {
     "kit_owner": {"valence": 20, "strength": 25}
-  }
+  },
+  "reputation": {"own": 2, "others": 0}
 }

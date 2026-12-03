@@ -386,7 +386,7 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 		"Trader": sim._load_trader, "Conversation": sim._load_conversation,
 		"Calendar": func(_record: Dictionary, _key: Variant) -> Object: return Calendar.new(game_data.tuning),
 	})
-	People.rebuild_backstory(sim)
+	People.after_load(sim)
 	return sim
 
 
@@ -6382,7 +6382,7 @@ func sit_with(adventurer_id: String) -> Dictionary:
 			worst = cond
 	if worst.is_empty():
 		return _refuse("Nothing on the file to talk through.")
-	adventurer.sat_with_day = calendar.day
+	Reputation.sat_with(self, adventurer)
 	var was := str(worst["name"]).to_lower()
 	var eases := str(data.condition_def(str(worst["id"])).get("eases_to", ""))
 	if eases.is_empty() or data.condition_def(eases).is_empty():
