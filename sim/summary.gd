@@ -11,16 +11,19 @@ const TOTAL_KEYS: Array[String] = [
 
 
 ## One week's figures, by its number from 1.
-static func week(sim: Simulation, week_number: int) -> Dictionary:
-	return sim.weeks[clampi(week_number, 1, sim.weeks.size()) - 1].to_dict(sim.tuning.get_int("quota.completed_per_week"))
+static func week_figures(sim: Simulation, week_number: int) -> Dictionary:
+	var week_stats := sim.weeks[clampi(week_number, 1, sim.weeks.size()) - 1]
+	return week_stats.to_dict(Career.quota(sim, week_stats.month))
 
 
-## One month's figures: its weeks, their totals, and how well the quests
-## debriefed that month were rated. month 0 means the current month.
-static func month(sim: Simulation, month_number: int = 0) -> Dictionary:
+## One month's figures: its weeks, their totals, how well the quests
+## debriefed that month were rated, and "review", its review in words, if it
+## has had one (Career.shown). month 0 means the current month. Each week's quota is
+## the one at the rank the clerk held that month.
+static func month_figures(sim: Simulation, month_number: int = 0) -> Dictionary:
 	if month_number <= 0:
 		month_number = sim.calendar.month()
-	var quota := sim.tuning.get_int("quota.completed_per_week")
+	var quota := Career.quota(sim, month_number)
 	var week_dicts: Array[Dictionary] = []
 	var weeks_met := 0
 	var totals := _zero_totals()
@@ -46,7 +49,7 @@ static func month(sim: Simulation, month_number: int = 0) -> Dictionary:
 			exact += 1
 		if difference <= 1:
 			within_one += 1
-	return {
+	var out := {
 		"month": month_number,
 		"weeks": week_dicts,
 		"weeks_quota_met": weeks_met,
@@ -60,16 +63,20 @@ static func month(sim: Simulation, month_number: int = 0) -> Dictionary:
 			"percent_exact": SimMath.round_half_up(100.0 * exact / rated) if rated > 0 else 0,
 		},
 	}
+	var review := Career.shown(sim, month_number)
+	if not review.is_empty():
+		out["review"] = review
+	return out
 
 
 ## Every month so far, with the campaign's totals.
-static func campaign(sim: Simulation) -> Dictionary:
+static func campaign_figures(sim: Simulation) -> Dictionary:
 	var months: Array[Dictionary] = []
 	var totals := _zero_totals()
 	var weeks_met := 0
 	var week_count := 0
 	for month_number: int in range(1, sim.calendar.month() + 1):
-		var summary := month(sim, month_number)
+		var summary := month_figures(sim, month_number)
 		months.append(summary)
 		weeks_met += int(summary["weeks_quota_met"])
 		week_count += (summary["weeks"] as Array).size()
@@ -134,6 +141,13 @@ static func month_lines(month: Dictionary) -> Array[String]:
 	else:
 		lines.append("Rating accuracy: %d of %d exact (%d%%), %d within one rank" % [
 			accuracy["exact"], accuracy["rated"], accuracy["percent_exact"], accuracy["within_one"]])
+	var review: Dictionary = month.get("review", {})
+	if not review.is_empty():
+		lines.append("Review: %s" % review["result_words"])
+		for part: Dictionary in review["parts"]:
+			lines.append("  %s: %s" % [part["name"], part["words"]])
+		for line: String in review["follows"]:
+			lines.append("  " + line)
 	return lines
 
 

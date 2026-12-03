@@ -123,8 +123,8 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
-## tests/fixtures/save_v1.save to save_v6.save were written by the game as
-## it was at format versions 1 to 6: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v7.save were written by the game as
+## it was at format versions 1 to 7: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -145,6 +145,7 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 			assert_false(event.has("clerk_knows"), "version 3's flag on each event is gone")
 		assert_gt((game["beliefs"]["rows"] as Array).size(), 0, "version 5 had no beliefs; hall news is rebuilt")
 		assert_eq(int(game["marks_against"]), 0, "version 6 kept no marks against the clerk")
+		assert_eq([game["good_reviews"], game["warnings"], game["reviews"]], [0, 0, []], "version 7 had no reviews")
 		for adventurer: Dictionary in game["adventurers"]:
 			assert_eq(adventurer["owed_back"], {}, "version 6 had nothing owed back")
 		for adventurer: Dictionary in game["adventurers"]:

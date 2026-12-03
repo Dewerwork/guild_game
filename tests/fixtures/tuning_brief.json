@@ -30,9 +30,6 @@
     "min_slips_per_day": 1,
     "max_slips_per_day": 2
   },
-  "quota": {
-    "completed_per_week": 3
-  },
   "party": {
     "min_size": 1,
     "max_size": 4
@@ -529,12 +526,23 @@
     ],
     "ask_ambition_at": 65,
     "ask_percent": 0,
-    "clerk_authority": [
-      "F",
-      "E",
-      "D"
-    ],
     "s_petition_quests": 3
+  },
+  "career": {
+    "enabled": false,
+    "ranks": [
+      {"title": "Junior clerk", "authority": "F", "quota": 3, "commission_points": 0},
+      {"title": "Clerk", "authority": "E", "quota": 3, "commission_points": 1},
+      {"title": "Senior clerk", "authority": "D", "quota": 4, "commission_points": 1},
+      {"title": "Chief clerk", "authority": "B", "quota": 4, "commission_points": 2},
+      {"title": "Deputy director", "authority": "A", "quota": 5, "commission_points": 2},
+      {"title": "Director", "authority": "S", "quota": 5, "commission_points": 3}
+    ],
+    "goods_to_rise": 2, "warnings_to_dismiss": 3,
+    "review": {
+      "quota_good_weeks": 3, "quota_poor_weeks": 1, "deaths_good_most": 1, "deaths_poor_underrated": 2,
+      "deaths_poor_all": 4, "reputation_good_from": 5, "reputation_poor_at": -5, "good_goods": 2, "poor_poors": 2
+    }
   },
   "clerk": {
     "start_rank": 0, "read_scores": [0, 12, 14, 15, 17, 18], "aside_from_rank": 1, "italics_from_rank": 4

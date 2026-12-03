@@ -6031,6 +6031,104 @@
       "draft": true
     },
     {
+      "id": "generic.opener.clerk_promoted_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "They tell me you're {title} now. Well done.",
+        "So it's {title} now, is it? I heard it in the hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_promoted.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk's been made {title}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_promoted.hall",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The desk's been made {title}. It was all round the hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_warned_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "I hear the review didn't go your way.",
+        "Word in the hall is you've had a warning. Hard luck."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_warned.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk had a warning at its review."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_warned.hall",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The desk had a warning at the month's review. The whole hall heard."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.dodge.backstory.1",
       "kind": "answer",
       "topic": "dodge.backstory",

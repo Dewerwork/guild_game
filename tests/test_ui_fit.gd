@@ -565,6 +565,20 @@ func test_the_notices_at_their_longest() -> void:
 			await _check(main.notice_dialog, "the %s notice" % notice["type"])
 			main.notice_dialog.close()
 	assert_true(wanted["campaign_summary"], "the campaign summary came")
+	# A month's summary with its review at its longest: every part poor, and
+	# every line of what follows.
+	var month: Dictionary = notices.filter(func(notice: Dictionary) -> bool: return notice["type"] == "month_summary")[0]
+	var words: Dictionary = main.sim.data.reports["review"]
+	var review := {"result": "poor", "result_words": words["results"]["poor"], "parts": [], "follows": []}
+	for part: String in Career.PARTS:
+		(review["parts"] as Array).append({"part": part, "name": words["parts"][part]["name"], "mark": "poor",
+			"words": words["parts"][part]["poor"]})
+	for key: String in Career.FOLLOWS:
+		(review["follows"] as Array).append(str(words["follows"][key]).format({"title": "Deputy director"}))
+	month["summary"]["review"] = review
+	main.notice_dialog.show_notice(month)
+	await _check(main.notice_dialog, "a month's summary with its review")
+	main.notice_dialog.close()
 	main.notice_dialog.show_notice({"type": "died_in_town", "id": "a01", "name": "Bartholomew Ashdown-Pell",
 		"cause": "a wound gone bad", "in_bed": true, "exam": "", "last_words": H.long_text(300),
 		"staff_line": H.long_text(200)})

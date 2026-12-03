@@ -68,6 +68,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
+	"good_reviews": "now", "warnings": "now", "reviews": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -315,8 +316,14 @@ var grieved_in_town: int = 0
 var bed_nights: int = 0
 ## Every exam booked, in order. See TestRun.
 var runs: Array[TestRun] = []
-## The clerk's own rank, which sets what they may sign (D8). No promotions yet.
+## The clerk's own rank, which sets what they may sign (D8), their quota and
+## commission (Career). The monthly review raises it.
 var clerk_rank: int = 0
+## Good reviews since the last change of rank, warnings standing, and every
+## monthly review so far (Career.review).
+var good_reviews: int = 0
+var warnings: int = 0
+var reviews: Array[Dictionary] = []
 ## Adventurer id -> the rank of the exam they came to the desk asking to sit.
 var request_exams: Dictionary = {}
 ## The visiting examiner's visits, by their first day, once announced:
@@ -950,7 +957,7 @@ func debrief(party_id: int) -> Dictionary:
 	elif completed and not late:
 		var payment := Money.client_payment(quest.agreed_reward, {"pay_multiplier": _pay_multiplier(party)})
 		var fee := Money.guild_fee(payment, tuning)
-		var commission := tuning.get_int("money.commission_per_quest")
+		var commission := Career.commission(self, tuning.get_int("money.commission_per_quest"))
 		money.earn(fee)
 		money.pay_commission(commission)
 		week.earnings += fee
@@ -1568,7 +1575,7 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 	week.purchases += spent
 	var commission := 0
 	if not sold_items.is_empty():
-		commission = tuning.get_int("trade.commission_per_sale")
+		commission = Career.commission(self, tuning.get_int("trade.commission_per_sale"))
 		money.pay_commission(commission)
 	var lift := Market.standing_for_bill(earned + spent, tuning)
 	if terms >= tuning.get_int("bargain.hard_bargain_percent"):
@@ -1790,8 +1797,9 @@ func mark_dead(party_id: int) -> Dictionary:
 
 
 ## Ends the day. After the last day of each week this queues the week's
-## summary, after the last day of each month the month's, and after the last
-## day of the campaign the campaign's.
+## summary, after the last day of each month the month's, with its review
+## (Career), and after the last day of the campaign, or a dismissal, the
+## campaign's.
 func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
@@ -1800,8 +1808,9 @@ func end_day() -> Dictionary:
 	if calendar.is_week_end():
 		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
+		Career.month_end(self)
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
-	if calendar.is_campaign_end():
+	if calendar.is_campaign_end() or Career.dismissed(self):
 		_settle_away_runs(true)
 		campaign_over = true
 		if calendar.months_in_campaign > 1:
@@ -2046,7 +2055,7 @@ func _build_view() -> Dictionary:
 		"desk_budget": money.desk_budget,
 		"purse": money.purse,
 		"completed_this_week": _current_week().completed,
-		"quota": tuning.get_int("quota.completed_per_week"),
+		"quota": Career.quota(self),
 		"campaign_over": campaign_over,
 		"ranks": data.ranks.duplicate(),
 		"classes": data.class_names(),
@@ -2721,17 +2730,17 @@ func quest_view(quest: Quest) -> Dictionary:
 
 
 func week_summary(week_number: int) -> Dictionary:
-	return Summary.week(self, week_number)
+	return Summary.week_figures(self, week_number)
 
 
-## One month's figures (Summary.month). month 0 means the current month.
+## One month's figures (Summary.month_figures). month 0 means the current month.
 func month_summary(month: int = 0) -> Dictionary:
-	return Summary.month(self, month)
+	return Summary.month_figures(self, month)
 
 
-## Every month so far, with the campaign's totals (Summary.campaign).
+## Every month so far, with the campaign's totals (Summary.campaign_figures).
 func campaign_summary() -> Dictionary:
-	return Summary.campaign(self)
+	return Summary.campaign_figures(self)
 
 
 # --- Hidden values, for the F3 overlay and tests ---------------------------
@@ -6896,8 +6905,7 @@ func _book_exam(adventurer: Adventurer, rank_letter: String, ordered_by: String,
 
 ## The highest rank the clerk may sign at their rank (D8).
 func _clerk_authority() -> String:
-	var authority: Array = tuning.value("exams.clerk_authority")
-	return str(authority[clampi(clerk_rank, 0, authority.size() - 1)])
+	return Career.authority(self)
 
 
 ## How someone signs: "you" for the clerk, else their record's signs_as.

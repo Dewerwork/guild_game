@@ -50,6 +50,7 @@ paperwork on the desk below.
 | 31. The clerk's part in gossip (pull request 2 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines and the eight inventions in draft. In a chat, under Gossip, the clerk can pass on news the clerk knows, in the clerk's own version, or start a rumour in three picks: about whom, which of eight inventions (four unkind, four favourable), and with whom or on which job. A rumour the clerk knows someone holds can be denied (on trust, harder the more people they had it from), corrected from the file (where the file says otherwise), or they can be asked to drop it (on liking and discipline). Whoever a rumour from the clerk reaches within three tellers, and who knows better, catches the clerk out: news of that travels too, costs trust (and from whom it was about, liking and loyalty, or lifts them if it was kind), and counts a mark against the clerk for the review to come. Lost trust and liking come back a point a week. Telling a private fact from someone's file waits for a later pull request |
 | 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
 | 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the numbers in draft. Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
+| 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the review's words, the rank titles and the numbers in draft. The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
 
 1314 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -734,7 +735,8 @@ so changing numbers in `data/tuning.json` does not touch them.
 The old save fixtures (see "Saving") were written with the settings of their
 time, so a feature switched on in `Golden.SETTINGS` is switched off again in
 `Golden.old_save_settings()`, which their test plays on. Gossip was the first;
-honesty, with the game's own `temperament.honest_at`, the second.
+honesty, with the game's own `temperament.honest_at`, the second; the
+career the third.
 
 ### The slow test: a full year at scale
 
@@ -791,17 +793,20 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 6. The step from version 1 drops four copies of history that
+  is at version 8. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
   of conditions and memories; the step from 5 rebuilds what the hall knows
-  by hearsay. `tests/fixtures/save_v1.save` to `save_v5.save` are real saves from those versions that a test loads,
-  brings up to date and plays on, with the golden master's settings of their
-  time (`Golden.old_save_settings()`). Gossip changed no saved shape: a
-  heard memory is a new `via` value, a rumour a belief with a new `how`, a
-  rumour exchange a new key on the day's exchange, and blame a new fact on an
-  event. So the format stayed at version 6.
+  by hearsay; the step from 6 adds nothing owed back and no marks against
+  the clerk; the step from 7 adds no reviews and no warnings.
+  `tests/fixtures/save_v1.save` to `save_v7.save` are real
+  saves from those versions that a test loads, brings up to date and plays
+  on, with the golden master's settings of their time
+  (`Golden.old_save_settings()`). Gossip changed no saved shape: a heard
+  memory is a new `via` value, a rumour a belief with a new `how`, a rumour
+  exchange a new key on the day's exchange, and blame a new fact on an
+  event.
 
 Everyone's backstory is also events before day 1: each fact on a sheet is a
 `backstory` event with a negative id, built from the content at the start
@@ -933,7 +938,6 @@ script again. No code needs changing.
 | `calendar` | Days in the month, days per week, time slots per day, months in the campaign (0 for no end) |
 | `slot_costs` | Slots used by each stamped action |
 | `intake` | How many new clients arrive each morning (fewest and most) |
-| `quota` | Quests to complete each week |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, and high or low morale), and the 5 to 95 limits |
 | `roll` | The range of the outcome roll |
@@ -956,8 +960,9 @@ script again. No code needs changing.
 | `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, and from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork |
 | `living` | The clerk's room (L7): whether room and board are charged (`enabled`, off in the tests' fixture), the rent and the food a week in copper, due on the week's last day, and the most furnishings a visiting tradesperson brings |
-| `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, the highest rank the clerk signs at each clerk rank, and what an S petition needs |
-| `clerk` | The clerk's rank, which sets what they may sign, and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
+| `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, and what an S petition needs |
+| `career` | The clerk's career: whether the monthly review runs (`enabled`, off in the tests' fixture); the six ranks (`ranks`), each with its `title`, the highest exam rank the clerk may sign (`authority`), the quests to complete each week (`quota`) and the copper added to each commission (`commission_points`); the good reviews that earn a promotion (`goods_to_rise`) and the warnings that are dismissal (`warnings_to_dismiss`); and each part's marks (`review`): the weeks the quota was met for good and for poor, the deaths for good, under-rated and in all for poor, the average view of the clerk for good and for poor, and the goods and poors that make a good or a poor review |
+| `clerk` | The clerk's rank at the start (`start_rank`), and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
@@ -1031,7 +1036,7 @@ The other data files hold content:
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 52 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (28 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 54 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (30 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1049,6 +1054,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Hester's, for casters training in the Magic Room, with an accident (R7) |
+| `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Hester's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
@@ -1095,6 +1101,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   honesty.gd       Telling, holding back, dodging or lying about a protected matter; lies kept
                    and told again, and how a lie shows at the clerk's rank
   contradictions.gd  Putting a lie to the liar: what someone else said, or what the file says
+  career.gd        The clerk's rank and what it sets, and the monthly review: its marks,
+                   promotions, warnings and dismissal, and its words
   reputation.gd    Each person's view of the clerk: what counts, how it fades, what learning
                    of it moves, and the warm, wary or cold it is heard as
   rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
@@ -1488,8 +1496,8 @@ D32). The rest are this build's.
 
 - The rank test is gone (D5). Only an exam changes a certified rank (D6), and
   the starting roster begins certified (D7). The clerk's rank comes from
-  `clerk.start_rank` (D8) and `exams.clerk_authority` sets what each rank may
-  sign; at rank 0 that is F, so Hugh Tallis runs E and D.
+  `clerk.start_rank` (D8) and `exams.clerk_authority` (now each rank's
+  `authority` in `career.ranks`) sets what each rank may sign; at rank 0 that is F, so Hugh Tallis runs E and D.
 - A round is won on a roll at or under its chance (see `sim/exams.gd`): the
   gap between true rank and the exam's, the round's skill and best attribute,
   conditions and fatigue, nerves (courage under 40 with ambition 60 or more),
@@ -3637,6 +3645,95 @@ Who reads what this stores (rule 14):
   hall's speech bubbles.
 - `condition_found` at `hall`: as any `condition_found`.
 
+**The clerk's career (gossip, lies and standing, pull request 5)**
+
+Where the brief left a detail open:
+
+- The career is on with `career.enabled`: on in the game and in
+  `Golden.SETTINGS`, off in the tests' fixture. With it off there is no
+  review and the rank stays at `clerk.start_rank`, which still sets the
+  authority, the quota and the commission.
+- `career.ranks` holds the six ranks, each with a `title`, the highest exam
+  rank the clerk may sign (`authority`), the weekly `quota`, and
+  `commission_points`, the copper added to each commission paid into the
+  purse, for a job and for a sale. `exams.clerk_authority` and
+  `quota.completed_per_week` moved into it. Everything reads them by rank
+  through `Career.authority`, `Career.quota` and `Career.commission`.
+- The authority keeps the game's own F, E and D at ranks 0 to 2. The
+  design's table has F to D at rank 0 and F to C at ranks 1 and 2, which
+  would have taken the E and D exams from Hugh at the start. Ranks 3 to 5
+  have the design's B, A and S. Exams from C up are run away by the
+  visiting examiner, so those three change nothing yet.
+- The quota is 3, 3, 4, 4, 5 and 5 a week, and the commission as now, then
+  1, 1, 2, 2 and 3 copper more, as the design has them.
+- A week's quota is the one at the rank the clerk held that month, worked
+  out from the reviews (`Career.rank_in_month`), so a promotion does not
+  change the figures of weeks already past.
+- The review runs at each month's end, before the month's summary
+  (`Career.month_end`), and is kept in `Simulation.reviews`. Its parts:
+  - Quota: met in `quota_good_weeks` (3) weeks or more is good, in
+    `quota_poor_weeks` (1) or fewer poor.
+  - Deaths: the Journal's `died` events in the month. Under-rated are those
+    on a job the clerk rated below its true rank, and the deaths the
+    inquiry record keeps (someone dead at a rank the clerk certified, or in
+    an exam far above them), each person once. Good is none under-rated and
+    at most `deaths_good_most` (1) in all; poor is `deaths_poor_underrated`
+    (2) under-rated, or `deaths_poor_all` (4) in all. Deaths in town count
+    toward the total.
+  - Profit: good when the desk's earnings in the month beat its spending
+    (the week sheets count every change to the desk), poor when the desk
+    budget ends the month below zero. The clerk's own room and board does
+    not count.
+  - Reputation: `Reputation.average`, good from `reputation_good_from` (5),
+    poor at `reputation_poor_at` (-5) or below.
+- A mark against (`Simulation.marks_against`, one for each `clerk_caught`)
+  lowers one part a step at the next review, however many there are: the
+  first fair part to poor, or if none, the first good part to fair. Then
+  they are cleared.
+- The result is good with no poors and `good_goods` (2) goods, poor with
+  `poor_poors` (2) poors, and fair otherwise.
+- A good review strikes off one warning and counts toward a promotion:
+  `goods_to_rise` (2) since the last change of rank, not necessarily in a
+  row. A poor review is a warning. Warnings standing at
+  `warnings_to_dismiss` (3) is dismissal: the month's summary comes, then
+  the campaign's, and the campaign is over. Two standing is formal notice.
+  A rank is never lost, and there is no rank above Director.
+- A promotion and a warning are events: `clerk_promoted`, with the new
+  `title`, and `clerk_warned`, with the `warnings` standing and whether it
+  `dismissed` the clerk. Everyone in town is in the hall for them. Both are
+  tellable (juice 3 and 4) and on the clerk's file, and count toward the
+  view of the clerk (others +1 and -1), without moving trust or loyalty.
+- The month's summary gains `review` when the month had one: each part's
+  mark in words, the result, and what follows, from
+  `data/reports/review.json`. The reputation shows as a mark, never a
+  number. The screen shows it below the month's figures, and the
+  plain-text summary has it too. A month with no review has a summary
+  exactly as before.
+- The summaries' figures moved from `Simulation` to `Summary`, to make room.
+- Saves are version 8: version 7 had no `good_reviews`, `warnings` or
+  `reviews`, and upgrades with none. `tests/fixtures/save_v7.save` was
+  recorded before the change. `Golden.old_save_settings()` takes
+  `career.enabled` out.
+- In the golden campaigns, every review is fair or good, and nobody is
+  promoted or warned in their two months, so their daily traces are as they
+  were.
+
+Who reads what this stores (rule 14):
+
+- `Simulation.reviews`: `Career.rank_in_month`, for the quota of a week
+  already past, and `Career.shown`, for the month's summary.
+- `Simulation.good_reviews` and `warnings`: `Career.review`, and
+  `Career.dismissed`, which `end_day` reads to end the campaign.
+- `Simulation.clerk_rank`, now raised by the review: as before, the exam
+  authority and the read score (`Honesty`); now also the quota and the
+  commission.
+- `Simulation.marks_against`: read and cleared by the review.
+- `clerk_promoted` and `clerk_warned`: as any tellable event the clerk has a
+  part in. Memory (`in_hall`, `heard_of`), the clerk's file, the line bank
+  (openers and rumour lines), the telling step and "What's the talk?", which
+  holds news of the clerk back unless the teller trusts the clerk or is
+  undisciplined, and the view of the clerk (`Reputation`).
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -3736,7 +3833,7 @@ them) and in each sheet's `lines` (theirs alone):
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
   `{until}` (the day a promise runs to), `{title}` (the exam an event happened
-  in).
+  in, or the clerk's new rank).
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
