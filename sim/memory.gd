@@ -78,6 +78,12 @@ static func appraise(person: Person, event: Dictionary, part: String, rules: Dic
 	return _clamped(valence, strength, int(entry.get("half_life_percent", 100)))
 
 
+## How the event feels, before anyone's temperament or tastes, to whoever
+## plays this part: the type's base valence for it, by its facts.
+static func base_valence(rules: Dictionary, event: Dictionary, part: String) -> int:
+	return int(_pick(_base(rules, str(event["type"]), part), event["facts"]).get("valence", 0))
+
+
 ## The least this memory will ever fade to, from memory.floor in tuning:
 ## their own bad injury, a friend's death, coming back from the dead, their
 ## first finished quest, and the end of a couple or a marriage. 0 for anything else.

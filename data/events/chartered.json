@@ -2,6 +2,7 @@
   "id": "chartered",
   "tellable": true,
   "juice": 2,
+  "gist": "{people} were chartered as {title}",
   "parts": ["chartered"],
   "witness_subject": "chartered",
   "file": {

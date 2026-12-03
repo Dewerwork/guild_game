@@ -2,6 +2,7 @@
   "id": "left_guild",
   "tellable": true,
   "juice": 4,
+  "gist": "{people} left the guild",
   "parts": ["left", "in_hall"],
   "witness_subject": "left",
   "cannot_open": ["left"],

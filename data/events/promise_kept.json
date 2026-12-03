@@ -2,6 +2,7 @@
   "id": "promise_kept",
   "tellable": true,
   "juice": 2,
+  "gist": "{people} had a promise kept",
   "parts": ["promised", "promised_them"],
   "witness_subject": "promised",
   "clerk_parts": ["promised_them"],

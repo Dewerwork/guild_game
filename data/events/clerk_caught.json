@@ -1,0 +1,62 @@
+{
+  "id": "clerk_caught",
+  "about": "Someone caught the clerk out: news the clerk started or passed on reached someone who knew better (Gossip.check_caught). kind is unkind or favourable, as the news was to whom it was about; rumour is the id of the event the news was of. about is whom it was about; when they caught it themselves they play about, and nobody plays caught_them.",
+  "parts": [
+    "caught_them",
+    "about",
+    "caught"
+  ],
+  "clerk_parts": [
+    "caught"
+  ],
+  "witness_subject": "about",
+  "other_side": {
+    "caught_them": "about",
+    "about": "caught_them"
+  },
+  "tellable": true,
+  "juice": 5,
+  "gist": "the desk was caught telling tales about {people}",
+  "file": {
+    "subject": "about",
+    "other": "caught_them",
+    "wording": "You were caught out in what you had put about {people}."
+  },
+  "appraisal": {
+    "caught_them": {
+      "by": "kind",
+      "favourable": {
+        "valence": -5,
+        "strength": 30
+      },
+      "default": {
+        "valence": -20,
+        "strength": 45
+      }
+    },
+    "about": {
+      "by": "kind",
+      "favourable": {
+        "valence": 15,
+        "strength": 40
+      },
+      "default": {
+        "valence": -40,
+        "strength": 60
+      }
+    },
+    "heard_of": {
+      "by": "kind",
+      "favourable": {
+        "valence": -5,
+        "strength": 30,
+        "half_life_percent": 50
+      },
+      "default": {
+        "valence": -15,
+        "strength": 40,
+        "half_life_percent": 50
+      }
+    }
+  }
+}

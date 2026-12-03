@@ -28,8 +28,8 @@ func test_the_real_records_are_valid_and_fill_the_tables() -> void:
 	var files: Array = []
 	var records := GameData.read_records(EventLog.DIR, files)
 	assert_eq(EventLog.validate(records, files), [] as Array[String])
-	assert_eq(records.size(), 48)
-	assert_eq(EventLog.TYPES.size(), 48)
+	assert_eq(records.size(), 49)
+	assert_eq(EventLog.TYPES.size(), 49)
 	assert_eq(EventLog.TYPES["took_the_blow"], ["shielded", "spared"])
 	assert_has(EventLog.CLERK_PARTS, "debriefed")
 	assert_eq(EventLog.UNREMEMBERED_PARTS, ["died"] as Array[String])
@@ -214,7 +214,11 @@ func test_each_mistake_in_what_is_tellable_has_its_own_message() -> void:
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["parts"] = ["hurt", "saw", "heard_of"]),
 		"%s lists heard_of as a part; it is the part of someone told of it, and nobody plays it in the event." % where)
 	assert_has(_problems("backstory", func(r: Dictionary) -> void: r["juice"] = 2),
-		"Event type backstory has a juice but is not tellable.")
+		"Event type backstory has a juice or a gist but is not tellable.")
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r.erase("gist")),
+		"%s is tellable and needs a gist: the news in a few words, for the clerk's choices." % where)
+	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["gist"] = "{people} was {mood}"),
+		"%s: the gist uses {mood}; it may use %s." % [where, ", ".join(PackedStringArray(EventLog.GIST_BLANKS))])
 	assert_has(_problems("backstory", func(r: Dictionary) -> void: r["appraisal"]["heard_of"] = {"valence": 1, "strength": 1}),
 		"Event type backstory has an appraisal for heard_of, which only a tellable type has: how news of it lands second-hand.")
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["scales"] = {"size": ["small", "big"]}),

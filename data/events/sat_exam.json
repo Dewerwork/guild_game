@@ -2,6 +2,7 @@
   "id": "sat_exam",
   "tellable": true,
   "juice": 2,
+  "gist": "{people} sat the {rank} exam: {result}",
   "parts": ["sat", "ordered_exam"],
   "witness_subject": "sat",
   "clerk_parts": ["ordered_exam"],

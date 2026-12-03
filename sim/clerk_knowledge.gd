@@ -33,8 +33,9 @@ const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
 ## Read these through the questions below; add to them only through the
 ## add_ functions, one for each way the clerk can learn something.
 var entries: Array[Dictionary] = []
-## Event id -> true for every event an entry points at. Kept up as entries
-## are added and built again after a load.
+## Event id -> whether the clerk knows it other than by rumour (true), or
+## only by rumour (false), for every event an entry points at. Kept up as
+## entries are added and built again after a load.
 var _known_events: Dictionary = {}
 
 
@@ -137,15 +138,18 @@ func _add(entry: Dictionary) -> void:
 	if not HOWS.has(str(entry["how"])):
 		push_error("The clerk cannot learn something by \"%s\"; the ways are %s." % [entry["how"], ", ".join(PackedStringArray(HOWS))])
 	entries.append(entry)
+	_know(entry)
+
+
+func _know(entry: Dictionary) -> void:
 	for event_id: Variant in entry["events"]:
-		_known_events[int(event_id)] = true
+		_known_events[int(event_id)] = bool(_known_events.get(int(event_id), false)) or entry["how"] != "rumour"
 
 
 func load_extra(_saved: Dictionary) -> void:
 	_known_events.clear()
 	for entry: Dictionary in entries:
-		for event_id: Variant in entry["events"]:
-			_known_events[int(event_id)] = true
+		_know(entry)
 
 
 ## The clerk learns of an event as it is written: being there, or from the
@@ -231,6 +235,13 @@ func knows_event(event_id: int) -> bool:
 	return _known_events.has(event_id)
 
 
+## True if the clerk knows this event other than by rumour: saw it, has it on
+## file, or was told it by someone who was there. The clerk's version of it
+## is then the true one.
+func knows_on_file(event_id: int) -> bool:
+	return bool(_known_events.get(event_id, false))
+
+
 ## Entries that share any of these refs, newest first, leaving out the line
 ## itself (conversation key and index), if given.
 func bearing_on(refs: Dictionary, key: String = "", line_index: int = -1) -> Array[Dictionary]:
@@ -309,6 +320,28 @@ func quests_sent_on(person_id: String, journal: EventLog) -> Array[String]:
 	return out
 
 
+## The quests the clerk sent each person on, in one pass: person id ->
+## [quest ids], most recent first, each once.
+func quests_sent_index(journal: EventLog) -> Dictionary:
+	var out := {}
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		if entry["how"] == "heard" or entry["how"] == "rumour":
+			continue
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			if event.get("type", "") != "sent_out":
+				continue
+			for id: Variant in event["people"]:
+				if event["people"][id] != "member":
+					continue
+				if not out.has(id):
+					out[id] = []
+				if not (out[id] as Array).has(event["quest"]):
+					(out[id] as Array).append(event["quest"])
+	return out
+
+
 ## Everyone the clerk has seen this person with, sent them out with, or
 ## heard them name, most recent first. It may list them, and others, more
 ## than once.
@@ -330,6 +363,140 @@ func people_linked_to(person_id: String, journal: EventLog) -> Array:
 					found = people.keys()
 		out.append_array(found)
 	return out
+
+
+## The news the clerk could pass on to this listener, newest learned first:
+## the ids of tellable events the clerk knows, and of what the clerk made up
+## (Inventions). Left out: news the clerk knows the listener was in (on file,
+## or made up about them), news they told the clerk or the clerk told them,
+## and the clerk's being caught out. At most `most` of them (all if -1).
+func tellable_events(listener_id: String, beliefs: Beliefs, journal: EventLog, most: int = -1) -> Array[int]:
+	var found: Array = []
+	var skip := {}
+	for i: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[i]
+		var from_them: bool = (entry["how"] == "heard" or entry["how"] == "rumour") and entry["from"] == listener_id
+		for event_id: Variant in entry["events"]:
+			if from_them:
+				skip[int(event_id)] = true
+			else:
+				found.append([int(entry["day"]), int(event_id)])
+	for event: Dictionary in beliefs.unreal:
+		if event.has("invention"):
+			found.append([int(event["day"]), int(event["id"])])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for row: Dictionary in beliefs.of(listener_id):
+		if row["from"] == EventLog.CLERK:
+			skip[int(row["event"])] = true
+	var out: Array[int] = []
+	for pair: Array in found:
+		if out.size() == most:
+			break
+		var event_id: int = pair[1]
+		if skip.has(event_id):
+			continue
+		skip[event_id] = true
+		var event := beliefs.unreal_event(event_id) if Beliefs.is_unreal(event_id) else journal.find(event_id)
+		var type := str(event.get("type", ""))
+		# Someone the clerk knows was there is told nothing; but what the
+		# clerk has only by rumour may be told even to someone who was.
+		var there := (event["people"] as Dictionary).has(listener_id) and (Beliefs.is_unreal(event_id) or knows_on_file(event_id))
+		if EventLog.is_tellable(type) and type != "clerk_caught" and not there and not told_by(listener_id).has(event_id):
+			out.append(event_id)
+	return out
+
+
+## The rumours the clerk knows this person holds, newest first: those they
+## told the clerk, and those the clerk told them. Left out: what they were
+## in, which they know rather than hold as a rumour; and one the clerk has
+## got them to disbelieve, or has set right from the file. At most `most`
+## of them (all if -1).
+func rumours_held_by(person_id: String, beliefs: Beliefs, journal: EventLog, most: int = -1) -> Array[int]:
+	var out: Array[int] = []
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in beliefs.of(EventLog.CLERK):
+		if row["from"] == person_id:
+			rows.append(row)
+	for row: Dictionary in beliefs.of(person_id):
+		if row["from"] == EventLog.CLERK:
+			rows.append(row)
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) > int(b["day"]))
+	for row: Dictionary in rows:
+		if out.size() == most:
+			break
+		var event_id := int(row["event"])
+		if out.has(event_id) or quashed_for_good(person_id, event_id, beliefs):
+			continue
+		if not Beliefs.is_unreal(event_id) and (journal.find(event_id).get("people", {}) as Dictionary).has(person_id):
+			continue
+		out.append(event_id)
+	return out
+
+
+## Whether the clerk has got this person to disbelieve it, or set them right
+## from the file: marks the clerk put on their rows, so the clerk knows them.
+static func quashed_for_good(person_id: String, event_id: int, beliefs: Beliefs) -> bool:
+	return beliefs.ever_marked(person_id, event_id, "disbelieved") or beliefs.ever_marked(person_id, event_id, "corrected")
+
+
+## The version of a rumour the clerk knows this person holds: what they told
+## the clerk, or what the clerk told them, the newest. {} for the true one.
+static func version_held(person_id: String, event_id: int, beliefs: Beliefs) -> Dictionary:
+	var rows := beliefs.about(event_id)
+	for i: int in range(rows.size() - 1, -1, -1):
+		var row: Dictionary = rows[i]
+		if (row["knower"] == person_id and row["from"] == EventLog.CLERK) \
+				or (row["knower"] == EventLog.CLERK and row["from"] == person_id):
+			return row["changes"]
+	return {}
+
+
+## Whether the clerk holds a file record that contradicts this version of
+## an event (design 2.4): for a real event, any change from the truth, when
+## the clerk has it on file. For one that never happened: an exam on file,
+## a filing that has them still on the roster, a file that has the one hurt
+## sound, or a debrief sheet for the job, none of which shows it.
+func record_against(event: Dictionary, changes: Dictionary, sim: Simulation) -> bool:
+	var event_id := int(event["id"])
+	if not Beliefs.is_unreal(event_id):
+		return not changes.is_empty() and knows_on_file(event_id)
+	var people: Dictionary = event["people"]
+	for id: Variant in people:
+		match [str(event["type"]), str(people[id])]:
+			["sat_exam", "sat"]:
+				return not _on_file_as(event, sim.events)
+			["left_guild", "left"]:
+				var person := sim.find_adventurer(str(id))
+				return person != null and person.on_roster
+			["hurt", "hurt"]:
+				return (conditions_on_file.get(str(id), {}) as Dictionary).is_empty()
+	var quest := str(event["quest"])
+	if quest.is_empty():
+		return false
+	for entry: Dictionary in entries:
+		if entry["how"] != "report":
+			continue
+		for known_id: Variant in entry["events"]:
+			if str(sim.events.find(int(known_id)).get("quest", "")) == quest:
+				return not _on_file_as(event, sim.events)
+	return false
+
+
+## Whether the clerk has on file a real event like this one: the same type
+## and job, everyone in it in the same part, and the same facts.
+func _on_file_as(event: Dictionary, journal: EventLog) -> bool:
+	for known_id: Variant in _known_events:
+		if not _known_events[known_id] or Beliefs.is_unreal(int(known_id)):
+			continue
+		var known := journal.find(int(known_id))
+		if known.get("type", "") != event["type"] or known.get("quest", "") != event["quest"]:
+			continue
+		var people: Dictionary = event["people"]
+		var facts: Dictionary = event["facts"]
+		if people.keys().all(func(id: Variant) -> bool: return (known["people"] as Dictionary).get(id, "") == people[id]) \
+				and facts.keys().all(func(fact: Variant) -> bool: return str((known["facts"] as Dictionary).get(fact, "")) == str(facts[fact])):
+			return true
+	return false
 
 
 ## What the clerk has seen of someone on looking in on a room, newest first:

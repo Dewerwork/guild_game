@@ -5317,6 +5317,421 @@
         "{person} told me something the other day. I'm still turning it over."
       ],
       "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_caught.caught.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "caught_them"
+        },
+        {
+          "valence_at_most": -1
+        }
+      ],
+      "text": [
+        "You've been telling tales about {person}. I know better, and I'm not the only one now.",
+        "I heard what you've been putting about. It isn't so, and I know it isn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_caught.caught.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "caught_them"
+        },
+        {
+          "valence_at_least": 0
+        }
+      ],
+      "text": [
+        "That story you put about {person}? Kindly meant, I'm sure. But it isn't true."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've heard what you've been saying about me. It isn't true, and you know it.",
+        "You've been telling tales about me. Did you think it wouldn't come back to me?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Something you said about me came back round. I don't know what you meant by it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I hear you've been talking me up. Kind of you. Not true, mind, but kind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_caught.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk was caught telling tales about {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_caught.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk has been telling lies about {about} for weeks."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_caught.caught",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "caught_them"
+        }
+      ],
+      "text": [
+        "The desk put a tale about {about} round the hall. I knew better, and I said so."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_caught.self.bad",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "valence_at_most": -1
+        }
+      ],
+      "text": [
+        "The desk has been telling tales about me. Watch what you tell it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.clerk_caught.self.good",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "valence_at_least": 0
+        }
+      ],
+      "text": [
+        "The desk has been talking me up, and none of it true. I don't know whether to thank it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.new.good.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Is that so? Good to hear.",
+        "Well, there's something. Thank you for telling me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.new.mixed.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Huh. I didn't know that.",
+        "Is that right? I'll keep it in mind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.new.bad.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That's hard to hear.",
+        "No. Truly? That's bad news."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.new.person.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "feeling_at_least": 3
+        }
+      ],
+      "text": [
+        "{person}? I'd not have believed it of them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.knew.1",
+      "kind": "answer",
+      "topic": "pass.knew",
+      "when": [],
+      "text": [
+        "I'd heard.",
+        "Old news, that. Half the hall has it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.there.1",
+      "kind": "answer",
+      "topic": "pass.there",
+      "when": [],
+      "text": [
+        "I was there. I know how it went.",
+        "You're telling me? I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.pass.false.1",
+      "kind": "answer",
+      "topic": "pass.false",
+      "when": [],
+      "text": [
+        "That's not so, and I should know.",
+        "Who told you that? It isn't true, and I'll say so to anyone who asks."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quash.deny.worked.1",
+      "kind": "answer",
+      "topic": "quash.deny",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "If you say so, I'll not believe it.",
+        "All right. I'll take your word over theirs."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quash.deny.failed.1",
+      "kind": "answer",
+      "topic": "quash.deny",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "You would say that.",
+        "Hm. I've heard it from too many to doubt it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quash.correct.1",
+      "kind": "answer",
+      "topic": "quash.correct",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "Well. The file doesn't lie, I suppose.",
+        "I stand corrected. I'll put them right too."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quash.drop.worked.1",
+      "kind": "answer",
+      "topic": "quash.drop",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "All right. I'll keep it to myself.",
+        "Fair enough. Not another word."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quash.drop.failed.1",
+      "kind": "answer",
+      "topic": "quash.drop",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "Why? Is it true, then?",
+        "I'll say what I like, thank you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.urged.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "urged": true
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": false
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk wants this kept quiet, which tells you something. It's about {about}, and {source} had it first."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.urged.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "urged": true
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk asked me to keep quiet about {about}. I'll not. You should hear what {source} told me."
+      ],
+      "draft": true
     }
   ]
 }

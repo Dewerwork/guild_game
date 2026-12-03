@@ -24,6 +24,7 @@ A kind of thing that can happen and be remembered: someone was hurt, a party cam
   "hidden_facts": [],
   "tellable": true,
   "juice": 3,
+  "gist": "{people} was {condition}",
   "scales": {"": ["", ""]},
   "reasons": ["", ""],
   "file": {
@@ -63,6 +64,7 @@ Only `id` and `parts` are required. Leave out any other field the type does not 
 | `hidden_facts` | Truth the event carries that the clerk is not told with it, such as a quest's true rank. The file wording may not use one. |
 | `tellable` | `true` when people pass news of it on to each other at the tables. A tellable type needs a `juice`, a `witness_subject`, and an appraisal for `heard_of`. |
 | `juice` | How likely news of it is passed on, from 1 (a signing) to 5 (a death). Only on a tellable type. |
+| `gist` | The news in a few words, for the clerk's choices ("Pass on: Mira was hurt"). Blanks: `{people}` (whoever plays the `witness_subject` part), `{other}` (the part across from them, by `other_side`), `{quest}`, `{condition}`, `{tier}`, and any of the facts `{rank}`, `{result}`, `{title}`, `{class}`, `{field}`, `{filed}`, `{words}`. Every tellable type needs one, and only a tellable type has one. |
 | `scales` | Soft facts whose values are steps, in order from least to most, as `{"condition": ["Hurt", "Badly hurt"]}`. When a retelling exaggerates, it moves one of these a step up, or the size. Each must be a soft fact. |
 | `reasons` | What a retelling may give as the reason instead of the true one, as `["loyalty", "follows", "grief"]`. A tellable type whose `reason` is soft needs it. |
 | `file` | What the clerk's file says. Leave it out for a type the clerk is never told of directly. |

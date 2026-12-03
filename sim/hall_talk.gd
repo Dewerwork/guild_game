@@ -12,6 +12,13 @@ extends RefCounted
 ## What the clerk is offered (topic_choices) is built only from what the
 ## clerk knows, the roster and the board, through Simulation.known_quests_of()
 ## and known_people_of(). What they say (answer, bank_line) may read anything.
+##
+## With gossip on, the clerk may also pass on news (pass:<event id>), start
+## a rumour in three picks (invent:<template>:<about>:<with>, offered as one
+## "invent" choice with its "picks"), and deny, correct or ask them to drop
+## a rumour the clerk knows they hold (deny:, correct:, drop:<event id>; see
+## Quash). Tell is the clerk's word for passing on a test report, so news is
+## "pass".
 
 const SPEC := {
 	"public": ["can_carry_pay", "has_kit_to_fix"],
@@ -105,7 +112,90 @@ func topic_choices() -> Array[Dictionary]:
 	for offer: Dictionary in sim.promise_offers(adventurer):
 		out.append({"id": "promise:%s:%s" % [offer["kind"], offer["arg"]], "text": str(offer["label"]),
 			"heading": str(promise_def.get("heading", "Promises")), "topic": true, "more": false})
+	if bool(sim.tuning.value("gossip.enabled")):
+		_gossip_choices(out, topics, shown)
 	return out
+
+
+## News the clerk could pass on, a rumour to start, and the rumours the
+## clerk knows they hold, to quash. From the clerk's knowledge and the
+## clerk's own beliefs only.
+func _gossip_choices(out: Array[Dictionary], topics: Dictionary, shown: int) -> void:
+	var most := sim.tuning.get_int("gossip.offered")
+	var news := sim.knowledge.tellable_events(adventurer.id, sim.beliefs, sim.events, most)
+	for i: int in range(news.size()):
+		var event := Gossip.event_of(sim, news[i])
+		out.append(_topic("pass", topics, "pass:%d" % news[i],
+			RumourWords.gist(sim, Gossip.as_told(event, Gossip.clerk_changes(sim, event))), i >= shown))
+	var picks := invention_picks()
+	if not (picks["about"] as Array).is_empty():
+		var choice := _topic("invent", topics, "invent", "", false)
+		choice["picks"] = picks
+		out.append(choice)
+	var held := sim.knowledge.rumours_held_by(adventurer.id, sim.beliefs, sim.events, most)
+	for i: int in range(held.size()):
+		var event := Gossip.event_of(sim, held[i])
+		var version := ClerkKnowledge.version_held(adventurer.id, held[i], sim.beliefs)
+		var gist := RumourWords.gist(sim, Gossip.as_told(event, version))
+		out.append(_topic("deny", topics, "deny:%d" % held[i], gist, i >= shown))
+		if sim.knowledge.record_against(event, version, sim):
+			out.append(_topic("correct", topics, "correct:%d" % held[i], gist, i >= shown))
+		if not sim.beliefs.ever_marked(adventurer.id, held[i], "dropped"):
+			out.append(_topic("drop", topics, "drop:%d" % held[i], gist, i >= shown))
+
+
+func _topic(topic: String, topics: Dictionary, id: String, gist: String, more: bool) -> Dictionary:
+	var def: Dictionary = topics.get(topic, {})
+	return {"id": id, "text": str(def.get("label", topic)).replace("{gist}", gist), "heading": str(def.get("heading", "")),
+		"topic": true, "more": more}
+
+
+## The three picks for starting a rumour: "about" and "people", everyone
+## else on the roster ({"id", "text"}); "templates", each invention
+## ({"id", "text", "needs", "kind"}); and "quests", person id -> the jobs the
+## clerk sent them on ({"id", "text"}).
+func invention_picks() -> Dictionary:
+	var people: Array = []
+	var quests := {}
+	var sent := sim.knowledge.quests_sent_index(sim.events)
+	for other: Adventurer in sim.adventurers:
+		if other == adventurer or not other.on_roster or not other.alive:
+			continue
+		people.append({"id": other.id, "text": other.name})
+		var jobs: Array = []
+		for quest_id: Variant in sent.get(other.id, []):
+			if sim.quests.has(quest_id):
+				jobs.append({"id": str(quest_id), "text": sim.quest_title(str(quest_id))})
+		quests[other.id] = jobs
+	var templates: Array = []
+	for def: Dictionary in data.inventions:
+		templates.append({"id": str(def["id"]), "text": str(def["label"]), "needs": Inventions.need_of(def),
+			"kind": str(def["kind"])})
+	return {"about": people, "people": people, "templates": templates, "quests": quests}
+
+
+## Whether a topic is on offer: one of topic_choices(), or a rumour to start
+## made of the invent choice's picks.
+func offers(topic_id: String) -> bool:
+	if topic_id.begins_with("invent:"):
+		var parts := topic_id.split(":", true, 3)
+		var def := Inventions.find(data, parts[1]) if parts.size() == 4 else {}
+		if def.is_empty() or not bool(sim.tuning.value("gossip.enabled")):
+			return false
+		var picks := invention_picks()
+		var is_one := func(list: Array, id: String) -> bool: return list.any(func(pick: Dictionary) -> bool: return pick["id"] == id)
+		if not is_one.call(picks["about"], parts[2]):
+			return false
+		match Inventions.need_of(def):
+			"person":
+				return parts[3] != parts[2] and is_one.call(picks["people"], parts[3])
+			"quest":
+				return is_one.call((picks["quests"] as Dictionary).get(parts[2], []), parts[3])
+		return parts[3].is_empty()
+	for topic: Dictionary in topic_choices():
+		if topic["id"] == topic_id:
+			return not topic.has("picks")
+	return false
 
 
 ## What the clerk says to raise the topic, in the chosen approach.
@@ -117,6 +207,17 @@ func clerk_line(topic_id: String, approach: String) -> String:
 	var subject := topic_id.get_slice(":", 1)
 	if topic == "promise":
 		return sim.promise_clerk_words(adventurer, subject, topic_id.get_slice(":", 2))
+	if topic == "invent":
+		var parts := topic_id.split(":", true, 3)
+		return Inventions.words(Inventions.find(data, parts[1]), "told", RumourWords.invention_values(sim,
+			{"about": parts[2], "with": parts[3], "quest": parts[3] if sim.quests.has(parts[3]) else ""}), conversation.rng)
+	if ["pass", "deny", "correct", "drop"].has(topic):
+		var event := Gossip.event_of(sim, int(subject))
+		if topic == "pass" and event.has("invention"):
+			return RumourWords.invented(sim, event, "", conversation.rng)
+		var version := Gossip.clerk_changes(sim, event) if topic == "pass" \
+			else ClerkKnowledge.version_held(adventurer.id, int(subject), sim.beliefs)
+		return text.replace("{gist}", RumourWords.gist(sim, Gossip.as_told(event, version)))
 	if topic == "quest":
 		text = text.replace("{quest}", sim.quest_title(subject))
 	elif (topic == "person" or topic == "patch") and sim.find_adventurer(subject) != null:
@@ -150,6 +251,17 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _patch(subject, approach)
 		"promise":
 			out = _promise(subject, topic_id.get_slice(":", 2), approach)
+		"pass":
+			out = _pass(int(subject), approach)
+		"invent":
+			var parts := topic_id.split(":", true, 3)
+			out = _pass(int(Inventions.make(sim, Inventions.find(data, parts[1]), parts[2], parts[3])["id"]), approach)
+		"deny":
+			out = _one(Quash.deny(self, int(subject), approach)["line"])
+		"correct":
+			out = _one(Quash.correct(self, int(subject), approach)["line"])
+		"drop":
+			out = _one(Quash.drop(self, int(subject), approach)["line"])
 	var said: Array[Dictionary] = []
 	for line: Dictionary in out:
 		if not line.is_empty():
@@ -368,9 +480,9 @@ func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
 	var incidents: Array[Dictionary] = []
 	var types: Array = []
 	for memory: Dictionary in adventurer.memories:
-		var event := sim.events.find(int(memory["event"]))
 		if Gossip.is_heard(memory):
 			continue
+		var event := sim.events.find(int(memory["event"]))
 		if event["quest"] == quest_id and int(event["day"]) == int(back_event["day"]) and EventLog.INCIDENTS.has(str(event["type"])):
 			incidents.append(memory)
 			types.append(str(event["type"]))
@@ -423,7 +535,7 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 		out.append(_line("answer", "person.relation", approach, about, {"person": short_name(other.name)}, refs))
 	var shared: Dictionary = {}
 	for memory: Dictionary in adventurer.memories:
-		var event := sim.events.find(int(memory["event"]))
+		var event := Gossip.event_of(sim, int(memory["event"]))
 		var people: Dictionary = event["people"]
 		if not people.has(person_id) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
 			continue
@@ -454,12 +566,49 @@ func _memory_line(kind: String, topic: String, approach: String, memory: Diction
 	return _line(kind, topic, approach, info["facts"], info["values"], info["refs"])
 
 
+## The clerk tells them news, or something the clerk made up (Gossip.told_by_clerk),
+## and they say what they make of it: new to them, already known, something
+## they were at, or something they know is not so, and the clerk caught out.
+## Someone who already knows it is told nothing new.
+func _pass(event_id: int, approach: String) -> Array[Dictionary]:
+	var event := Gossip.event_of(sim, event_id)
+	var topic := "pass.new"
+	if not Beliefs.is_unreal(event_id) and (event["people"] as Dictionary).has(adventurer.id):
+		topic = "pass.there"
+	elif sim.beliefs.knows(adventurer.id, event_id):
+		topic = "pass.knew"
+	var facts := {}
+	if topic != "pass.knew":
+		var memories := adventurer.memories.size()
+		if Gossip.told_by_clerk(sim, adventurer, event, conversation.rng) > 0:
+			topic = "pass.false"
+		elif adventurer.memories.size() > memories:
+			facts["valence"] = int(adventurer.memories[memories]["valence"])
+	return _one(gossip_line(topic, approach, event_id, facts))
+
+
+## Their answer about some news (pass.*, quash.*): a line from the bank,
+## knowing whom the news is about, and saying nothing the clerk learns from.
+func gossip_line(topic: String, approach: String, event_id: int, extra: Dictionary) -> Dictionary:
+	var event := Gossip.event_of(sim, event_id)
+	var facts := _self_facts()
+	facts.merge(extra, true)
+	facts["event_type"] = str(event["type"])
+	var values := {"quest": sim.quest_title(str(event["quest"]))}
+	var about := sim.find_adventurer(Gossip.about_of(event))
+	if about != null and about != adventurer:
+		facts["person"] = about.id
+		facts["feeling"] = sim.feeling_toward(adventurer, about)
+		values["person"] = short_name(about.name)
+	return _line("answer", topic, approach, facts, values, {})
+
+
 ## They tell the clerk a rumour they remember, as they believe it and naming
 ## whom they had it from: never in a line written for someone who was there.
 ## The clerk now holds it as from them (Gossip.clerk_believes); what they
 ## said reaches the clerk's knowledge as a rumour (ClerkKnowledge.add_heard).
 func _rumour_line(memory: Dictionary, approach: String) -> Dictionary:
-	var event := sim.events.find(int(memory["event"]))
+	var event := Gossip.event_of(sim, int(memory["event"]))
 	var heard := Gossip.is_heard(memory)
 	var row := sim.beliefs.latest(adventurer.id, int(event["id"])) if heard else {}
 	var said := RumourWords.info(sim, adventurer, Gossip.believed(sim, adventurer.id, event), int(memory["valence"]),

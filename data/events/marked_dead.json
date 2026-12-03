@@ -2,6 +2,7 @@
   "id": "marked_dead",
   "tellable": true,
   "juice": 5,
+  "gist": "{people} was marked dead",
   "parts": ["marked_dead", "marked_them", "in_hall"],
   "clerk_parts": ["marked_them"],
   "witness_subject": "marked_dead",

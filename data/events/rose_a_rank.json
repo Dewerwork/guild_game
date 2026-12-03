@@ -2,6 +2,7 @@
   "id": "rose_a_rank",
   "tellable": true,
   "juice": 2,
+  "gist": "{people} has grown",
   "parts": ["grew"],
   "witness_subject": "grew",
   "file": {

@@ -2,6 +2,7 @@
   "id": "took_the_blow",
   "tellable": true,
   "juice": 4,
+  "gist": "{people} took a blow meant for {other}",
   "parts": ["shielded", "spared"],
   "witness_subject": "shielded",
   "incident": true,

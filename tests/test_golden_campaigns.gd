@@ -90,15 +90,17 @@ func test_the_campaigns_pass_news_on_and_some_of_it_drifts() -> void:
 
 
 ## Gossip may change only soft facts, keeps the truth beside what was told,
-## and every rumour leads back through its tellers to someone who was there
-## or to news the whole hall had.
+## and every rumour leads back through its tellers to someone who was there,
+## to news the whole hall had, or to the clerk: knowing it other than by
+## rumour, or having made it up.
 func test_every_rumour_agrees_with_its_event_and_leads_back_to_someone_who_knew() -> void:
 	for played: Dictionary in _played:
 		var sim: Simulation = played["sim"]
 		for row: Dictionary in sim.beliefs.rows:
 			if row["how"] != "gossip":
 				continue
-			var event := sim.events.find(int(row["event"]))
+			var event := Gossip.event_of(sim, int(row["event"]))
+			assert_false(event.is_empty(), "a rumour is of an event in the Journal, or one the clerk made up")
 			var type := str(event["type"])
 			for fact: Variant in row["changes"]:
 				assert_true(EventLog.is_soft(type, str(fact)), "%s is a hard fact of a %s" % [fact, type])
@@ -108,5 +110,6 @@ func test_every_rumour_agrees_with_its_event_and_leads_back_to_someone_who_knew(
 			assert_false(chain.is_empty())
 			var first := chain[chain.size() - 1]
 			var knew := (event["people"] as Dictionary).has(first) or (event["witnesses"] as Array).has(first) \
-				or str(sim.beliefs.latest(first, int(row["event"])).get("how", "")) == "hearsay"
+				or str(sim.beliefs.latest(first, int(row["event"])).get("how", "")) == "hearsay" \
+				or (first == EventLog.CLERK and (Beliefs.is_unreal(int(row["event"])) or sim.knowledge.knows_on_file(int(row["event"]))))
 			assert_true(knew, "%s's rumour of event %d leads back to %s, who did not know it" % [row["knower"], row["event"], first])

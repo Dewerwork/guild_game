@@ -2,6 +2,7 @@
   "id": "signed_on",
   "tellable": true,
   "juice": 1,
+  "gist": "{people} signed on as {class}",
   "parts": ["signed", "signed_them"],
   "witness_subject": "signed",
   "clerk_parts": ["signed_them"],

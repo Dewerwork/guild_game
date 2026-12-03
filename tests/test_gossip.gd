@@ -58,7 +58,7 @@ func test_a_heard_memory_is_marked_heard_and_measured_by_whom_it_is_about() -> v
 	assert_eq(fond["via"], "heard")
 	assert_eq(fond["part"], EventLog.HEARD_PART)
 	assert_gt(int(fond["strength"]), int(cold["strength"]), "news of a friend lands harder than news of someone disliked")
-	assert_eq(str(sim._memory_rows(sim.find_adventurer("fond"))[0]["via"]), "heard", "the inspector shows it as heard")
+	assert_eq(str(DebugView.memory_rows(sim, sim.find_adventurer("fond"))[0]["via"]), "heard", "the inspector shows it as heard")
 
 
 func test_nothing_a_person_says_changes_when_the_truth_does() -> void:

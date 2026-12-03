@@ -2,6 +2,7 @@
   "id": "relation_changed",
   "tellable": true,
   "juice": 1,
+  "gist": "{people} are on new terms",
   "parts": ["party"],
   "witness_subject": "party",
   "other_side": {

@@ -389,7 +389,7 @@ static func needs_comfort(sim: Simulation, who: Adventurer) -> bool:
 		return true
 	for memory: Dictionary in who.memories:
 		if int(memory["valence"]) < 0 and not Memory.is_faded(memory, sim.calendar.day, sim.tuning) \
-				and LOSSES.has(str(sim.events.find(int(memory["event"])).get("type", ""))):
+				and LOSSES.has(str(Gossip.event_of(sim, int(memory["event"])).get("type", ""))):
 			return true
 	return false
 

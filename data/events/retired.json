@@ -2,6 +2,7 @@
   "id": "retired",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} retired",
   "parts": ["retired", "spouse"],
   "witness_subject": "retired",
   "other_side": {

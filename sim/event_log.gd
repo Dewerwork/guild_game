@@ -21,7 +21,11 @@ const DIR := "res://data/events"
 ## What a record may say. See docs/content/event.md.
 const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
 	"witness_subject", "other_side", "reported", "cannot_open", "soft_facts", "hidden_facts", "file", "appraisal",
-	"relations", "tastes", "tellable", "juice", "scales", "reasons"]
+	"relations", "tastes", "tellable", "juice", "scales", "reasons", "gist"]
+## The blanks a tellable type's gist may use (RumourWords.gist): the people
+## it is about, the other side of it, and these facts as they are believed.
+const GIST_BLANKS: Array[String] = ["people", "other", "quest", "condition", "tier", "rank", "result", "title", "class",
+	"field", "filed", "words"]
 const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
 ## The part on a memory of something someone was told of and was not at
 ## (gossip). Nobody plays it in the event, so it is in no type's parts; a
@@ -305,13 +309,21 @@ static func _gossip_problems(where: String, record: Dictionary, parts: Array) ->
 			problems.append("%s is tellable and needs a juice from 1 to 5: how likely news of it is passed on." % where)
 		if not record.has("witness_subject"):
 			problems.append("%s is tellable and needs a witness_subject: whom news of it is about." % where)
+		var gist: Variant = record.get("gist")
+		if not gist is String or (gist as String).is_empty():
+			problems.append("%s is tellable and needs a gist: the news in a few words, for the clerk's choices." % where)
+		else:
+			for found: RegExMatch in RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(str(gist)):
+				if not GIST_BLANKS.has(found.get_string(1)):
+					problems.append("%s: the gist uses {%s}; it may use %s." % [where, found.get_string(1),
+						", ".join(PackedStringArray(GIST_BLANKS))])
 		var heard: Variant = (record.get("appraisal", {}) as Dictionary).get(HEARD_PART) if record.get("appraisal") is Dictionary else null
 		if not heard is Dictionary or (heard as Dictionary).is_empty():
 			problems.append("%s is tellable and needs an appraisal for %s: how the news lands on someone told of it." % [where, HEARD_PART])
 		elif (heard as Dictionary).has("by") and not (heard as Dictionary).has("default"):
 			problems.append("%s: the appraisal for %s splits by %s but has no default." % [where, HEARD_PART, heard["by"]])
-	elif record.has("juice"):
-		problems.append("%s has a juice but is not tellable." % where)
+	elif record.has("juice") or record.has("gist"):
+		problems.append("%s has a juice or a gist but is not tellable." % where)
 	var soft: Array = record.get("soft_facts", []) if record.get("soft_facts", []) is Array else []
 	if record.has("scales"):
 		var scales: Variant = record["scales"]

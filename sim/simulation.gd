@@ -36,7 +36,7 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
 	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
-	&"_romance_week", &"_departures", &"_queue_week_summary"]
+	&"_romance_week", &"_owed_back_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"_next_party_id": "meta", "_carried_log": "temporary", "_next_uid": "meta", "_last_trader_id": "meta",
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
-	"living_paid_week": "now", "arrears": "now", "furnishings": "now",
+	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -219,6 +219,9 @@ var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
 var beliefs := Beliefs.new()
+## Times the clerk was caught out in a rumour this month (Gossip.check_caught),
+## for the review.
+var marks_against: int = 0
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -2809,163 +2812,7 @@ static func _add_totals(totals: Dictionary, figures: Dictionary) -> void:
 
 
 func debug_view() -> Dictionary:
-	var adventurer_rows: Array[Dictionary] = []
-	for adventurer: Adventurer in adventurers:
-		if adventurer.arrives_day > calendar.day:
-			continue
-		adventurer_rows.append({
-			"id": adventurer.id,
-			"name": adventurer.name,
-			"true_rank": data.rank_letter(adventurer.true_rank),
-			"claimed_rank": data.rank_letter(adventurer.claimed_rank),
-			"class": adventurer.adventurer_class,
-			"class_best": adventurer.class_best,
-			"skills": adventurer.skills.duplicate(),
-			"loyalty": adventurer.loyalty,
-			"morale": adventurer.morale,
-			"earned": adventurer.earned,
-			"funds": adventurer.funds.duplicate(),
-			"xp": adventurer.xp,
-			"potential": data.rank_letter(adventurer.potential),
-			"attributes": adventurer.attributes.duplicate(),
-			"kit_fit": adventurer.kit_fit(),
-			"alive": adventurer.alive,
-			"on_roster": adventurer.on_roster,
-			"condition": adventurer.condition_name(),
-			"heal_days_left": adventurer.heal_days_left,
-			"conditions": _conditions_debug(adventurer),
-			"fatigue": adventurer.fatigue,
-			"coin": adventurer.coin,
-			"held": adventurer.held,
-			"clear_day": _clearance_estimate(adventurer),
-			"signed_fit": adventurer.signed_fit,
-			"in_bed": adventurer.in_bed,
-			"place": ["in town", "away", "waiting for debrief", "applying", "left"][adventurer.place],
-			"patience": (conversations[sign_up_key(adventurer.id)] as Conversation).patience
-				if applicants.has(adventurer.id) else -1,
-			"trust": adventurer.trust,
-			"liking": adventurer.liking,
-			"resting_point": Memory.resting_point(adventurer, calendar.day, tuning),
-			"memories": _memory_rows(adventurer),
-			"patience_left": adventurer.patience_left,
-			"patience_allowance": patience_allowance(adventurer),
-			"relations": adventurer.relations.duplicate(true),
-			"grieving_days": Grief.days_left(adventurer, calendar.day),
-			"grieving_for": adventurer.grieving_for if Grief.is_grieving(adventurer, calendar.day) else "",
-			"retired": adventurer.retired,
-		})
-	var party_rows: Array[Dictionary] = []
-	for party: Party in parties:
-		if party.state == Party.State.DEBRIEFED:
-			continue
-		party_rows.append({
-			"id": party.id,
-			"quest_title": _quest_title(party),
-			"fit": party.fit.duplicate(true),
-			"roll": party.roll,
-			"margin": party.margin,
-			"tier": str(party.tier["name"]),
-			"returns": party.returns,
-			"return_day": party.return_day,
-			"expected_return_day": party.expected_return_day,
-			"waiting_debrief": party.state == Party.State.WAITING_DEBRIEF,
-			"marked_dead": party.marked_dead,
-			"fates": party.fates.duplicate(true),
-			"kind": party.kind,
-			"kit": party.kit.duplicate(),
-			"finding": party.finding.duplicate(true),
-			"rescued_ids": party.rescued_ids.duplicate(),
-		})
-	var quest_rows: Array[Dictionary] = []
-	for quest_id: String in intake + board + desk_slips:
-		var quest: Quest = quests[quest_id]
-		var hazard_labels: Array[String] = []
-		for hazard: String in quest.hidden_hazards:
-			hazard_labels.append(data.tag_label(hazard))
-		quest_rows.append({
-			"id": quest.id,
-			"title": quest.title,
-			"claimed_rank": data.rank_letter(quest.claimed_rank),
-			"true_rank": data.rank_letter(quest.true_rank),
-			"hidden_hazards": hazard_labels,
-			"in_tray": intake.has(quest_id),
-			"party_size": quest.party_size,
-			"client": _client_debug(quest),
-		})
-	var trader_rows: Array[Dictionary] = []
-	for trader: Market.Trader in traders:
-		trader_rows.append({"name": trader.name, "standing": trader.standing, "visiting": trader.visiting})
-	var staff_rows: Array[Dictionary] = []
-	for member: Staff in staff.values():
-		var row := member.snapshot()
-		row["name"] = member.name
-		staff_rows.append(row)
-	# Haggles under way, with what the screen never shows.
-	var bargain_rows: Array[Dictionary] = []
-	for party: Party in parties:
-		if party.bargain != null and party.bargain.is_open():
-			bargain_rows.append(_bargain_debug("Loot from \"%s\"" % _quest_title(party), party.bargain, party.loot_wear))
-	for trader: Market.Trader in traders:
-		if trader.bargain != null and trader.bargain.is_open():
-			bargain_rows.append(_bargain_debug(trader.name, trader.bargain, []))
-	return {"seed": rng_seed, "adventurers": adventurer_rows, "parties": party_rows, "quests": quest_rows,
-		"traders": trader_rows, "staff": staff_rows, "beds": beds.duplicate(), "inquiry_record": inquiry_record.duplicate(true),
-		"hidden_at_debrief": hidden_at_debrief, "deaths_in_town": deaths_in_town, "grieved_in_town": grieved_in_town,
-		"bed_nights": bed_nights,
-		"runs": _run_snapshots(), "visits": visits.duplicate(true), "petitions": petitions.duplicate(),
-		"seniority": _seniority_debug(), "talk_trace": talk_traces.duplicate(true),
-		"draft_lines": line_bank.draft_count(), "bargains": bargain_rows,
-		"pairs": relations.pairs.duplicate(true), "hall_exchanges": hall_exchanges.duplicate(true),
-		"wards": {"state": ward_state, "warden_purse": warden_purse, "share": ward_share, "accident_percent": _accident_percent(),
-			"enabled": bool(tuning.value("magic.enabled"))}}
-
-
-func _seniority_debug() -> Dictionary:
-	var out := {}
-	for adventurer: Adventurer in adventurers:
-		if adventurer.on_roster and adventurer.alive:
-			out[adventurer.id] = seniority(adventurer)
-	return out
-
-
-## Every condition, known or not, for F3 and tests.
-func _conditions_debug(adventurer: Adventurer) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for cond: Dictionary in adventurer.conditions:
-		out.append({
-			"uid": cond["uid"], "id": cond["id"], "name": cond["name"], "place": cond["place"],
-			"severity": cond["severity"], "heal_left": cond["heal_left"], "aware": cond["aware"],
-			"hidden": cond["hidden"], "known": knowledge.knows_condition(cond), "treated": (cond["treated"] as Array).duplicate(),
-		})
-	return out
-
-
-func _bargain_debug(label: String, bargain: Bargain, wear: Array[String]) -> Dictionary:
-	return {"label": label, "terms": bargain.terms, "limit": bargain.limit, "temper": bargain.temper,
-		"temper_start": bargain.temper_start, "strength": bargain.strength, "wear": wear.duplicate()}
-
-
-## Each of their memories as it sits with them today, newest first.
-func _memory_rows(adventurer: Adventurer) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for i: int in range(adventurer.memories.size() - 1, -1, -1):
-		var memory: Dictionary = adventurer.memories[i]
-		var event := events.find(int(memory["event"]))
-		out.append({
-			"event": int(memory["event"]),
-			"type": str(event.get("type", "")),
-			"day": int(event.get("day", 0)),
-			"part": str(memory["part"]),
-			"via": str(memory["via"]),
-			"valence": int(memory["valence"]),
-			"strength": int(memory["strength"]),
-			"effective": snappedf(Memory.effective(memory, calendar.day), 0.1),
-			"faded": Memory.is_faded(memory, calendar.day, tuning),
-			"floor": int(memory["floor"]),
-			"half_life": int(memory["half_life"]),
-			"told_clerk": knowledge.told_by(adventurer.id).has(int(memory["event"])),
-		})
-	return out
+	return DebugView.of(self)
 
 
 ## The fit a party would have on a quest, carrying this kit, without dispatching it.
@@ -3047,6 +2894,10 @@ func _romance_day() -> void:
 
 func _romance_week() -> void:
 	Romance.weekly(self)
+
+
+func _owed_back_week() -> void:
+	Gossip.repay_week(self)
 
 
 func _staff_stories() -> void:

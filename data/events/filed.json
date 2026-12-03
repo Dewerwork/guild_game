@@ -2,6 +2,7 @@
   "id": "filed",
   "tellable": true,
   "juice": 2,
+  "gist": "{people} was filed: {field} {filed}",
   "parts": ["filed", "filed_them"],
   "witness_subject": "filed",
   "clerk_parts": ["filed_them"],
