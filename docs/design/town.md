@@ -12,6 +12,8 @@ This document turns the requirements for the town and downtime (TWN-1 to TWN-11 
 
 Every number here is a first draft. They are gathered in section 13.
 
+**Revised the same day, after a review against the code and the content.** The review found that most clients live outside the town, that every client already comes back each month, that the monthly quest pool leaves a weighted daily draw little to do, that two of the twelve places belong to other towns, and that dropping a townsperson's faded memories would break the positions reputation keeps into the list. Each is dealt with where it falls. Sections 3.1, 7.1, 8.3 and 14 change the most, and section 16 gains questions 10 to 13. Appendices A and B are the two lists section 16 promised.
+
 ## 0. Where the game stands
 
 ### 0.1 What it is built on
@@ -28,13 +30,17 @@ Every number here is a first draft. They are gathered in section 13.
 
 ### 0.2 What stands in the way
 
-The survey for this design found five things in the code that a town runs into. Each is dealt with in section 11, as work to do before or with the first build step.
+The survey for this design found nine things in the code and the content that a town runs into. The first five are dealt with in section 11, as work to do before or with the first build step; the other four where they fall.
 
 1. **Gossip and hall life take adventurers only.** Every function in `Gossip`, `RumourWords` and the hall's exchanges is typed to `Adventurer` and finds people with `find_adventurer`. A townsperson cannot tell or be told anything today.
 2. **Only people on the roster remember.** An event forms memories only for adventurers. A client is not in the event of their own job coming home.
 3. **A client is two lines of text.** All 48 quests name a different client, none twice, with no id.
 4. **Several loops assume the roster is everyone,** and two assume the opposite. The weekly drift, hall news and the weekly repaying of trust would skip townspeople. The clerk's review would count them, since it averages over everyone `People.everyone` returns.
 5. **`sim/simulation.gd` has one line to spare** under its limit.
+6. **Most clients do not live in town.** Of the 48 quests, 29 are two or three days out, and most of their clients live out there: a shepherd at Fallow Ford, the mayor of Kell, the harbourmaster at Gull Cove. Thirteen live in Thornwick, and seven are passing through or one-off by nature: an heir, a valet, a peddler, a caravan master (appendix B).
+7. **Every client already comes back.** On the first of each month every quest not in play goes back into the pool (`_refill_quest_pool`), and one or two slips a day draw about 42 of them in a 28-day month. Each quest, and so its client, comes to the desk about once a month, and the pool is nearly empty by the month's end.
+8. **Hall life runs in the morning,** after the rooms are chosen (`MORNING_STEPS`). The day's count of tells (`Gossip.new_day`) is made inside it and thrown away. Nothing happens of an evening.
+9. **"In town" already has a meaning.** `Adventurer.is_in_town()` and `Place.IN_TOWN` mean here rather than away on a job. `talk()` checks only that, so the clerk can talk today to someone in the yard or the Magic Room.
 
 ### 0.3 The budget, measured today
 
@@ -47,7 +53,7 @@ At 100 people over a year, after the gossip work:
 | `view()`, rebuilt | under 16 ms | 9.4 ms |
 | Memory after a year | under 150 MB | **189 MB** |
 
-Memory is already over its limit, before the town adds 40 to 60 people. Speed has room, but the hall's daily step has doubled since phase 5. Section 14 says what the town may cost and how it is kept there. **The memory figure should be looked into before the town is built** (section 12, step 0).
+Memory is already over its limit, before the town adds 40 to 60 people. Speed has room, but the hall's daily step has doubled since phase 5. Section 14 says what the town may cost and how it is kept there. **The memory figure should be looked into before the town is built** (section 12, step 0). The 189 MB is from a run made for this design and is not yet in `architecture.md`, whose last figure is 136 MB at the end of phase 5. Pull request 0 records it there first.
 
 ## 1. Who lives in town
 
@@ -61,6 +67,7 @@ A townsperson is a `Townsperson`, extending `Person`. They have what every perso
 | `lives_at`, `works_at` | Places (section 2). |
 | `ties` | Who they are tied to, and how: kin, friend, creditor, employer, sweetheart. Every townsperson has at least one (TWN-2). |
 | `roles` | What they are to the guild: `client`, `tradesperson`, `landlord`, `family`. A list; most have one. |
+| `reach` | `town`, or `country` for a client who lives outside Thornwick: a record, memories and a view of the guild, but no part in the day or the evening (section 7.1). |
 | `where` | Where they are now. Their routine is state, not events (architecture 2.6). |
 | `guild_view` | What they think of the guild (section 8). Worked out, not stored as truth. |
 
@@ -70,20 +77,28 @@ They have no rank, class, skills, file, bed in the infirmary or seat in the hall
 
 | Source | How many | How |
 |---|---|---|
-| **Named in the cast's backstories** | about 12 to 18 | The sheets name 34 people. Many are dead (a fact of kind `loss`) or live elsewhere (Saltmarch, Brindle). Those alive and in or near Thornwick are written as records: Tamsin's family, Hal's, the people someone owes. |
-| **Clients** | 15 to 20 | Written. Section 7. |
+| **Named in the cast's backstories** | 10 | The sheets name 34 people, and the cast documents one more. Eleven are dead. Most of the rest live elsewhere: Saltmarch, Cray's Fen, the western forests, and Lower Wend, two days' walk south, where all of Tamsin's family live. Ten are alive and in Thornwick (appendix A): Hal's mother, sisters and old teacher, Dunmore's brother and niece, Hob's cousin, the Kesh children's father, Edda's old teacher, and the Master who wrote to Isaura. |
+| **Clients** | 13 in town, 28 in the country | Written. Section 7.1 and appendix B. Only those in town count toward the 50. |
 | **Tradespeople** | 5 | The five who already visit the desk. Each gains a townsperson record with the role `tradesperson`, tied to their trader record by id. |
 | **The landlady** | 1 | Collects the clerk's room and board today, unnamed. She becomes a person, with the role `landlord`. |
-| **Generated** | the rest, to about 50 | Households and workmates of the people above: a spouse, a child, an apprentice, a neighbour. Made from templates at the start of a campaign, on their own generator, so each run's town differs a little. |
+| **Generated** | the rest, to about 50 (about 22) | Households and workmates of the people above: a spouse, a child, an apprentice, a neighbour. Made from templates at the start of a campaign, on their own generator, so each run's town differs a little. |
 
 **Generated people** take a name from a list by people (as the desks' nominees do), an age, a temperament drawn around the default, a home and workplace from their anchor's, and a tie to their anchor. They are saved with the campaign, since they are made by dice. Written people are content: only their state is saved.
 
-**Names to settle before records are written** (found by the survey; section 16):
+Their first anchors are the people the quests already mention: the cooper and his three large sons who owe the wine merchant (q012), Tilly Brook's grandmother (q007), the sexton of St Bride's (q009), the son who saw the owlbear's feathers (q035). **A generated name never repeats a first name** held by anyone in town or on the roster, since a rumour names its source by first name (`HallTalk.short_name`): "Mags says" must mean one Mags.
+
+**Names and places to settle before records are written** (found by the survey and the review; section 16):
 
 - "Pell" in Maren's backstory, the adventurer Odo Pell, and "old Pell" in a quest.
-- "Aldric" in Tamsin's and "Aldric Ferrow" in Hob's: likely one man.
-- Jory Ferrow, and Jory Brask on the staff.
+- "Aldric" in Tamsin's and "Aldric Ferrow" in Hob's: one man. The cast documents agree: Tamsin's grandfather and Hob's old corporal, five years dead.
+- Jory Ferrow, Jory Brask on the staff, and Jory Penhale, a client (q025).
 - Two backstory facts list a person by id (`ivo_kesh`, `linna_kesh`) where the rest use names.
+- **The Gull and Anchor is in Saltmarch.** Corvin grew up on the Saltmarch waterfront passing the hat there, and writes to his mother, who still sings there. Thornwick's inn needs another name. Proposed: the Barley Mow, whose brewer already posts a quest (q006).
+- **Ferrow's Mill is at Lower Wend,** two days' walk south, not in Thornwick. Thornwick's mill is Tallow Mill, whose miller posts q011 and whose daughter posts q014.
+- **Brother Anselm** is Edda's blind old teacher in the temple almshouse, and also the curate of St Bride's who posts q009. Rename the curate.
+- **Magister Quell** of the college posts q032, and Magister Ambrose Quell is the mage trader. Make them one man: a tradesperson who is also a client.
+- **Hester Pike** keeps the Pike orchard and posts q035; **Hesta Pike**, 19, is Dunmore's niece. Proposed: one household, with Hester as Hesta's mother and Brannoc's wife. Hester also echoes Hester Lune on the staff, so one of the three may want another name.
+- Lesser echoes, to leave or rename: Brother Teague and Marshal Teague (q045); Master Corran Hale, Linna's old master, and Dunstan Hale (q006); Corvin's Ashbys and Walt Ashby (q018); Mags Dray and Mags Reedy (q020); Hob Garrity and Hob Fenner (q001).
 
 ### 1.3 Ties replace names
 
@@ -110,21 +125,21 @@ Townspeople do not form the pair records that make friends, rivals, feuds and co
 
 ## 2. Places
 
-The town is a list of places that are never drawn (TWN-3). One exists today: Thornwick. The cast's backstories already name most of the rest.
+The town is a list of places that are never drawn (TWN-3). One exists today: Thornwick. The cast's backstories and the quests already name most of the rest.
 
 **First draft, twelve places:**
 
-| Place | Kind | What happens there | Named in backstories as |
+| Place | Kind | What happens there | Named in the content as |
 |---|---|---|---|
-| The Gull and Anchor | building | Drinking, gambling, talk, brawls | the Gull and Anchor |
+| The Barley Mow | building | Drinking, gambling, talk, brawls | its brewer, Dunstan Hale (q006). Not the Gull and Anchor, which is in Saltmarch |
 | The temple and its almshouse | building | Praying, mourning, charity | the temple almshouse |
 | The market | district | Shopping, side work | |
 | Anvil Row | district | Mending gear, helping a tradesperson | Anvil Row |
 | Tanners' Row | district | Homes, side work | Tanners' Row |
 | The docks and Lower Quay | district | Side work, gambling, brawls | Thornwick docks, Lower Quay |
-| The mill | building | Side work, family | the mill |
+| Tallow Mill | building | Side work, family | its miller and his daughter (q011, q014); Mill Lane (q007). Not Ferrow's Mill, which is at Lower Wend |
 | The garrison | building | Training, old comrades | Thornwick garrison |
-| The Collegium's reading room | building | Studying | the Collegium |
+| The Collegium's reading room | building | Studying | the Collegium, which sits its examination in Thornwick |
 | Homes | district | Visiting family, resting, courting | |
 | The country nearby | wild | Hunting, fishing, walking | |
 | The guild | building | The hall, the yard, the rooms: as today | |
@@ -144,18 +159,19 @@ Places beyond the town (Saltmarch, Brindle, Cray's Fen) stay as names in backsto
 
 Today each person in town picks one place for the day each morning: the hall, the yard or the Magic Room. Nothing happens in the evening.
 
-**The day gains a fourth choice, the town, and the day gains an evening** (TWN-5).
+**The day gains a fourth choice, going out into Thornwick, and the day gains an evening** (TWN-5). In the code the choice is the room `out`, never `town`, because "in town" already means here rather than away (section 0.2, item 9). The hall row says "out".
 
 | When | Today | With the town |
 |---|---|---|
-| The day | Hall, yard or Magic Room | Hall, yard, Magic Room, **or the town** |
-| The evening | Nothing | **Everyone in town chooses again:** stay in, or go out |
+| The day | Hall, yard or Magic Room | Hall, yard, Magic Room, **or out** |
+| The evening | Nothing | **Everyone here chooses again:** stay in, or go out |
 
-- **Someone who spends the day in town is not at a hall table.** The draft weights keep this modest (about one in six on an ordinary day), so the hall is not emptied. It rises with a full purse, low morale and nothing booked.
-- **The evening is where most of the town happens.** It runs after the day's work at the desk is over, with the night's other steps, so it never takes anyone away from the clerk.
+- **Going out is a second roll.** The morning's roll between hall, yard and Magic Room (`Rooms.choose`) stays exactly as it is. Then, on a generator of its own keyed by person and day, they may go out instead: draft 15 in 100, rising with a full purse, low morale and nothing booked. Adding `out` to the first roll's weights would move everyone's draw, not only the draws of those who go out. As a second roll, with downtime off, no draw changes.
+- **Someone who is out is not at a hall table, and the clerk cannot talk to them until tomorrow** (open question 11). `talk()` gains that one check. Everything else still reaches them: they can be sent on a job, booked, sent to a room or put to bed, and each brings them back, as each overrides the hall today.
+- **The evening is a night step,** the first of `NIGHT_STEPS`, after the clerk's day is over, so it never takes anyone from the clerk. What happens there is a memory by morning, so the next morning's hall life can pass it on, and the hall row shows "something to tell" at once: "last night" is literal.
 - Someone in a bed, on a quest, booked for an exam or resting on orders does not go out.
 
-The day and the evening each have their own generator, so adding them changes none of the hall's draws.
+The evening has a generator of its own too.
 
 ### 3.2 Activities
 
@@ -229,6 +245,8 @@ A debt is new state on a person: who it is owed to and how much. It raises side 
 
 Of an evening, the people at one place fall into talk in groups, by the place's `meets`, as the hall seats tables. For each pair in a group, the gossip telling step runs, exactly as it does at a hall table: the same score, the same drift, the same limit of two a day each, counted across the hall and the town together.
 
+For that last part, the day's count of tells moves out of `HallLife` onto `Simulation`: made each morning before hall life, read again by the evening, and never saved, like `hall_tables`. Today it is made and thrown away inside the morning's hall life (section 0.2, item 8).
+
 **This is how news crosses the guild's door.**
 
 - A townsperson tells an adventurer what the town is saying, and the adventurer may tell the clerk under "What's the talk?", naming them: "My mother says the reeve won't use us again."
@@ -276,27 +294,39 @@ Family and townsfolk come to the desk for two things only.
 
 **To post work.** As today, but the client is a person (section 7).
 
-**For a death.** When an adventurer dies or is marked dead and has kin in town, one of them comes to the desk the next morning. This is a new kind of visit, beside requests and farewells.
+**For a death.** When an adventurer dies or is marked dead and has kin or a friend in town, one of them comes to the desk the next morning. This is a new kind of visit, beside requests and farewells.
 
 - The clerk has three answers, as a farewell has: tell them plainly, soften it, or pay something from the desk toward the family.
 - What the clerk says, against what the kin already believe from gossip, moves their view of the guild and of the clerk. Telling them a softened version that a returning party later contradicts is a lie that can be found out, by the rules already built for lies.
 - When a party is overdue, the family's complaint (a counted line in the log today) comes from a named person, and is something they tell others.
 
+**Who comes.** Kin first; failing kin, a friend in town, as Edda's old teacher is. As appendix A stands, a death brings someone for 6 of the 18 adventurers: Hal, Dunmore, Hob, Ivo, Linna and Edda. Tamsin's family are two days away, and the six adventurers outside the cast name nobody. Proposed: at the start of a campaign, each adventurer with nobody in town gains one generated tie (a landlady, a drinking friend, a sweetheart), which is also a first anchor for the generated households.
+
 Everything else about townspeople reaches the clerk through what other people say.
 
 ## 7. Clients
 
-### 7.1 The pool
+### 7.1 Who the clients are
 
-About 15 to 20 townspeople are the ones who bring the guild work: a miller, the reeve, a merchant, the temple's almoner, a few smallholders and carters. Each posts several quests over a campaign.
+The first draft regrouped the 48 clients into a pool of 15 to 20 townspeople, each posting several jobs. The quests do not fit that. Most of their clients live in the country, a day to three out, and each already comes back about once a month (section 0.2, items 6 and 7). Regrouping would mean rewriting who brings each job: the goatherd from Upper Hennet would become someone else.
 
-The 48 quests name 48 different clients today. They are regrouped: each quest file names a client by id, and the 48 names collapse to the pool. A client's record carries what the quest file's `client` block holds today (name, and a line about them), so the intake conversation reads the same.
+**Instead, each client becomes a person, by where they live** (open question 10, which revises the decision at the top of this document):
 
-| Quest file today | With the pool |
+| Reach | Who | How many | What they are |
+|---|---|---|---|
+| **Town** | They live in Thornwick: the brewer at the Barley Mow, the miller at Tallow Mill and his daughter, the wine merchant, the master weaver, the constable, the banker | 13 people, 13 quests | Townspeople, with everything in section 1: a home, ties, the day and the evening, gossip. They count double in the town's standing. |
+| **Country** | They live a day or more out: the goatherd at Upper Hennet, the ferrywoman at Marsh End, the mayor of Kell | 28 people, 28 quests | Townspeople of reach `country`: a record, memories, a view of the guild. No day, no evening, and no gossip until the region gives them somewhere to meet. They count once in the standing. |
+| **Passing** | One-off by nature: an heir, a valet, a peddler, a caravan master | 7 quests | Text, as today. No record and no memory. |
+
+The decision's aims are kept. **Several jobs:** every client comes back each month with theirs, and a household may post two (the miller and his daughter). **Remembering:** every client but those passing remembers how the last went. **Telling others:** town clients tell, in the places of section 2.
+
+Each quest file names its client by id, except a passing one. A client's record carries what the quest file's `client` block holds today (name, and a line about them), so the intake conversation reads the same.
+
+| Quest file today | With clients as people |
 |---|---|
 | `"client": {"name": "Hob Fenner", "about": "goatherd from Upper Hennet"}` | `"client": "hob_fenner"` |
 
-A few quests are one-off by their nature (an heir, a stranger passing through). Those keep a client of their own, as a townsperson with one job, who leaves town afterwards.
+A passing quest also comes back each month today, so the sole heir is a sole heir every month. A `once` mark on a quest would end that. It belongs to the quests, not to this design.
 
 ### 7.2 A client remembers
 
@@ -304,8 +334,8 @@ A client is added to the event of their job coming home, with a part of their ow
 
 - **They remember it,** by the usual fading.
 - **Their view of the guild moves** (section 8).
-- **They tell others,** by gossip, where they meet people.
-- **Their next visit shows it.** At intake a client's patience, and the most they will pay, start higher or lower by their view. A client with a very low view takes some of their work elsewhere: their quests are drawn less often (section 8.3).
+- **Town clients tell others,** by gossip, where they meet people. Country clients keep it until the region gives them somewhere to meet.
+- **Their next visit shows it.** At intake a client's patience, and the most they will pay, start higher or lower by their view. A client with a very low view takes their work elsewhere: their job sits out some months (section 8.3).
 - **What they say at the desk changes.** Greetings by their view, as tradespeople already greet by standing.
 
 A client knows what anyone in their place would: whether the job was done, and whether anyone died doing it. They learn nothing else about how it went unless someone tells them. How a client comes to know the result (the day the party is debriefed, or the day the board shows it) is for the build brief to settle against the code.
@@ -320,7 +350,7 @@ The intake conversation, the haggle, the client's rumour about the job, and what
 
 Each townsperson holds a view of the guild, from -50 to +50, built the way a person's view of the clerk is built: a total over what they remember, own and second-hand, that the guild had a hand in, each fading with its memory.
 
-The town's standing is the average over townspeople, weighted so that clients and tradespeople count double. It is one figure. Districts each get their own later, if the region needs it.
+The town's standing is the average over townspeople of both reaches, weighted so that town clients and tradespeople count double, and everyone else once. It is one figure. Districts each get their own later, if the region needs it.
 
 Event types gain a `standing` entry beside `reputation`: how it counts for the townsperson it happened to, and for one who hears of it.
 
@@ -339,9 +369,9 @@ Event types gain a `standing` entry beside `reputation`: how it counts for the t
 | The clerk's room and board in arrears | -2 a week | -1 | The landlady |
 | A tradesperson left waiting or sent away | as their standing moves today | 0 | Them |
 | A member retires into town life | +1 | 0 | Their neighbours |
-| The clerk dismissed, or warned | -3 | -2 | Whoever hears |
+| The clerk warned at the monthly review | -3 | -2 | Whoever hears |
 
-This replaces the draft table in `gossip-lies-standing.md` section 6.2. Two rows there had nothing behind them: tradespeople's bills are paid at once, so none is ever unpaid, and "a scandal" was not defined. The arrears that exist are the clerk's own, to the landlady.
+This replaces the draft table in `gossip-lies-standing.md` section 6.2. Two rows there had nothing behind them: tradespeople's bills are paid at once, so none is ever unpaid, and "a scandal" was not defined. The arrears that exist are the clerk's own, to the landlady. A dismissal ends the campaign (`Career.dismissed`), so it has no row.
 
 A false story moves standing as a true one does, until it is corrected: the same rule as the clerk's reputation.
 
@@ -349,13 +379,17 @@ A false story moves standing as a true one does, until it is corrected: the same
 
 | Effect | Rule | Draft |
 |---|---|---|
-| The work offered | Each morning's quests are drawn with weights. A quest's weight rises with its client's view of the guild, and a high town standing favours better-paid and higher-ranked work. | A client at -20 or below is drawn half as often; at +20, half again as often |
-| How much work | The number of slips a day moves at the extremes. | +1 above +25, -1 below -25, never under one |
+| The work offered | **At the monthly refill.** Each quest goes back into the pool with a chance by its client's view, rolled on a generator of its own. A client who sits out a month has taken the work elsewhere. The daily draw stays uniform. | Always at -10 or above; 50 in 100 at -30; 25 in 100 at -50; in a straight line between |
+| How much work | Below the low mark, one slip fewer a day. Nothing more above the high mark: the pool is the limit. | -1 below -25, never under one |
 | Tradespeople | Each tradesperson's standing with the guild settles, once a month, a step toward where the town's standing puts it. | 5 points a month |
 | Clients at the desk | Starting patience and the ceiling on what they pay. | up to a quarter either way |
 | The review | Section 8.4 |
 
-The quest draw is uniform today, on the main generator. Weighting it changes which quests come in, so it changes the game from the first day it is switched on.
+**Why the refill and not the daily draw.** One or two slips a day draw about 42 quests a month from a pool of 48, less those in play, so the pool is nearly empty by the month's end (section 0.2, item 7). Weighting the daily draw would mostly change the order the quests arrive in, and touch only the few left at the month's end. An extra slip a day would only empty the pool sooner. At the refill, a client who sits out a month is a visit the clerk does not get, which is what "work going elsewhere" means.
+
+So a good name is not more work. It shows in better terms: patience and pay at intake, and tradespeople's prices. More work for a good name needs more quests than the pool holds, which is a question for the quests.
+
+The refill changes which quests come in, so it changes the game from the first month it is switched on.
 
 ### 8.4 The review
 
@@ -375,7 +409,7 @@ Nothing is drawn. No new screen.
 
 | Where | What is new |
 |---|---|
-| The hall | Some days someone is "in town" where they would have been at a table. |
+| The hall | Some days someone is "out" where they would have been at a table, and cannot be talked to until tomorrow. |
 | The chat | A topic for advice. Openers about what they did last night. Rumours that name townspeople as the source. Backstory that names real people. |
 | The desk | Clients who come back and remember. Kin after a death. |
 | The month's summary | A line on the town's regard. |
@@ -400,10 +434,11 @@ For everything newly stored, every place that reads that kind of thing today, an
 | | The clerk's file wording for the event | Unchanged: the wording names the party, not the client. |
 | | The relations rules for the event | No rule names `client`, so none fires. |
 | | Reputation and career, which read this event's losses | Unchanged. |
-| **`room_today` set to the town** | Hall seating | Not seated. |
+| **`room_today` set to `out`** | Hall seating | Not seated. |
 | | Counting yard days and training | Not counted. |
-| | The room views and "look in on a room" | Not in any room. The hall row says "in town". |
-| | Send to a room, exams, sparring, the infirmary | Each overrides the town, as it overrides the hall today. |
+| | The room views and "look in on a room" | Not in any room. The hall row says "out". |
+| | Send to a room, exams, sparring, the infirmary | Each overrides going out, as it overrides the hall today. |
+| | `talk()`, which checks only `is_in_town()` | Refuses someone who is out: "Hal has gone out for the day." |
 | **Where someone is of an evening** | Nothing today | The evening step only. Cleared each morning. |
 | **A debt** | Nothing today | The activity choice, morale, the creditor's view. Not on the clerk's file. |
 | **A tie from a backstory fact to a townsperson id** | Talk's wording of a fact; `sim.find_adventurer` on each name in it | Resolves through `People.find`. |
@@ -411,7 +446,11 @@ For everything newly stored, every place that reads that kind of thing today, an
 | | `RumourWords`, which names the source | Looks the name up among everyone. |
 | **A quest's client as an id** | Intake, the board's slip, the debrief sheet, the file wording | Each shows the client's name, from their record. |
 | | `Townsfolk.is_known_person`, which accepts a quest id as a tie | Ties to clients are to the person now; quest ids are no longer accepted. |
-| **The guild's standing** | Nothing today | The morning's quest draw, the slips a day, the monthly settling of tradespeople, the month's summary. |
+| **The guild's standing** | Nothing today | The monthly refill, the slips a day, the monthly settling of tradespeople, the month's summary. |
+| **A generated townsperson** | `PERSON_SAVE_SKIP`, which leaves name, sheet, facts and the rest out of a save as content | A generated person has no content record, so their made record (name, age, temperament, ties) is saved with them. A written person's is not. |
+| **A country client** | `People.everyone` | Asked for with the town. Never in the day's or the evening's steps. |
+| **The day's count of tells** | `HallLife`, which makes it and throws it away | Made on `Simulation` each morning, read by hall life and the evening. |
+| **The quest pool's refill** | `_refill_quest_pool`, on the first of the month | Rolls each quest's chance by its client's view. |
 
 ## 11. What must change first
 
@@ -421,6 +460,7 @@ Work that makes room for the town without changing the game. Each is its own com
 2. **Memories form for anyone.** The step that forms memories when an event is written finds people with `People.find`.
 3. **Make room in `Simulation`.** Architecture phase 6 begins here: the desk's morning visits (slips, applicants, requests, farewells) move out to a file of their own, since death notices and client visits change that code anyway.
 4. **`People.everyone` says who it means.** A way to ask for the guild only; every caller chooses.
+5. **The day's count of tells lives on `Simulation`** (section 4).
 
 ## 12. Build order
 
@@ -430,13 +470,13 @@ Each is one pull request, playable, in order. Those that change the game re-reco
 |---|---|---|---|
 | 0 | **Memory.** Find why memory after a year rose to 189 MB and bring it under 150, before anything is added. | No | The benchmark is within every limit. |
 | 1 | **Room for the town** (section 11). | No | Traces unchanged; `Simulation` has room; gossip's tests pass with a made-up non-adventurer in a pair. |
-| 2 | **Townspeople and places.** `Townsperson`, the records for those the backstories name, the tradespeople and the landlady, the generated rest, the twelve places, ties in place of names. They exist, are saved, and do nothing. | No | Everyone has a tie; a save and a load give the same town; nothing on screen moves. |
-| 3 | **Clients.** The pool; quest files name a client by id; the client's part in a job coming home; greetings by their view. | Yes | A client who was failed is harder at their next intake; the intake reads as before for a client with no history. |
-| 4 | **Downtime.** The town as a day's choice, the evening, the fifteen activities, their effects and outcomes, debts, and talking about it. | Yes | Over a campaign every activity is done; effects stay small beside a quest's; an untold outcome lights the hall row. |
+| 2 | **Townspeople and places.** `Townsperson`, the records for those the backstories name, the tradespeople and the landlady, the generated rest, the twelve places, ties in place of names, and the fixes to names and places in section 1.2. They exist, are saved, and do nothing. | No | Everyone has a tie; a save and a load give the same town; nothing on screen moves. |
+| 3 | **Clients.** Town and country clients as people (section 7.1); quest files name a client by id; the client's part in a job coming home; greetings by their view. | Yes | A client who was failed is harder at their next intake; the intake reads as before for a client with no history. |
+| 4 | **Downtime.** Going out as a day's choice, the evening as a night step, the fifteen activities, their effects and outcomes, debts, and talking about it. | Yes | Over a campaign every activity is done; effects stay small beside a quest's; an untold outcome lights the hall row; with downtime off, traces are unchanged. |
 | 5 | **Gossip in town.** People who meet of an evening tell each other; townspeople meet each other. | Yes | A job's outcome reaches a townsperson who was not the client, with a chain; a rumour told to the clerk names a townsperson as its source. |
 | 6 | **Advice.** The topic, whether it is taken, how it turned out. | Only when used | Advice moves the choice by trust; a bad outcome costs trust once. |
 | 7 | **The desk.** Kin after a death; the overdue complaint from a named person. | Yes | A death with kin in town brings one to the desk; each answer moves their view by its rule. |
-| 8 | **The guild's standing.** Views, the town's figure, the quest draw, slips a day, tradespeople settling, the summary's line. | Yes | The figure equals a total recomputed from memories; a run of failed jobs lowers the work offered; a run of good ones raises it. |
+| 8 | **The guild's standing.** Views, the town's figure, the monthly refill, slips a day, tradespeople settling, the summary's line. | Yes | The figure equals a total recomputed from memories; a client failed again and again sits out months; the figure falls with a run of failures and rises with a run of good work. |
 
 Benchmarks: one after pull request 5 and one after 8.
 
@@ -447,7 +487,7 @@ All first drafts, under `town`, `advice` and `standing` in `data/tuning.json`.
 | Key | Draft | Meaning |
 |---|---|---|
 | `town.size` | 50 | Townspeople, written and generated together |
-| `town.day_weight` | 25 | Base weight of the town as a day's choice, beside hall 50, yard 20, Magic Room 15 |
+| `town.out_percent` | 15 | Base chance someone goes out for the day instead of where the room roll put them |
 | `town.evening_out_percent` | 60 | Base chance someone goes out of an evening |
 | `town.outcome_percent` | 8 | Base chance an activity has a notable outcome |
 | `town.effects.*` | section 3.4 | Sizes of the everyday effects |
@@ -458,9 +498,9 @@ All first drafts, under `town`, `advice` and `standing` in `data/tuning.json`.
 | `advice.trust_floor` | 40 | Trust at or below which advice does nothing |
 | `advice.went_well_trust`, `advice.went_badly_trust` | +2, -3 | |
 | `standing.cap` | 50 | Bounds of a view, and of the town's figure |
-| `standing.client_weight` | 2 | How much a client or tradesperson counts in the average |
-| `standing.draw.*` | section 8.3 | The quest draw's weights |
-| `standing.slips_at` | 25 | Beyond this either way, one slip more or fewer a day |
+| `standing.client_weight` | 2 | How much a town client or tradesperson counts in the average; anyone else counts 1 |
+| `standing.refill.*` | section 8.3 | The chance a quest goes back into the pool, by its client's view |
+| `standing.slips_below` | -25 | Below this, one slip fewer a day |
 | `standing.trader_step` | 5 | Points a month a tradesperson settles toward the town |
 
 ## 14. Speed and memory
@@ -471,12 +511,12 @@ The limits are in section 0.3. Estimates for 50 townspeople beside 100 adventure
 |---|---|---|
 | The evening step | 4 to 8 ms a night | One choice per person; groups by place; the telling step is the same one the hall runs, capped at two tells each across the whole day. |
 | Townspeople meeting by day | 2 to 4 ms | Only at their workplace and home; groups of two or three. |
-| The quest draw | none | A weight per quest in the pool. |
+| The monthly refill | none | One roll per quest, once a month. |
 | Standing | none daily | Kept up as memories form, like reputation. |
 | Memory: feelings | about 1 MB | Kept only for ties and people met (section 1.4), not for every pair. |
-| Memory: memories and beliefs | 15 to 25 MB | A townsperson's faded memories are dropped: nobody asks them about the past, and a faded memory is not retold. A belief another chain passes through is kept. |
+| Memory: memories and beliefs | 15 to 25 MB | Measured, not dropped. If pull request 5's benchmark calls for less, a townsperson forms fewer: only of what the guild had a hand in, or what happened to someone they know. |
 
-That last row is the one place this design drops state. It is safe only because the clerk never talks to a townsperson: the fault found in the gossip brief (a dropped belief turning a drifted story into the true one) arose when a person was asked. If a later design lets the clerk question townspeople, this rule must go.
+**This design drops no state.** The first draft dropped a townsperson's faded memories. That would have broken things. A memory is never removed today (`Memory`), and each person's `clerk_memories` points into the list by position, as their view of the guild will, so dropping one shifts every later one. A faded memory also still counts toward a view at its floor, so dropping it would have moved views and the standing. Forming fewer avoids both. Country clients cost little: they form a memory only when their own job comes home.
 
 Memory is already over its limit. Pull request 0 comes first for that reason, and the town's own cost is measured at pull requests 5 and 8.
 
@@ -484,11 +524,12 @@ Memory is already over its limit. Pull request 0 comes first for that reason, an
 
 | For | What | Rough count |
 |---|---|---|
-| Townspeople | Records for those the backstories name, the clients, tradespeople and the landlady | 35 to 40 |
+| Townspeople | Records for those the backstories name (10), town clients (13), tradespeople (5, one of them a client) and the landlady | 28 |
+| Country clients | Short records: a name, a home, a line about them | 28 |
 | Generated people | Name lists by people, and household templates | 5 templates |
 | Places | Records | 12 |
 | Activities | Records, with weights, effects and outcomes | 15 |
-| Quests | A client id on each | 48 edits |
+| Quests | A client id on each but the 7 passing | 41 edits |
 | Backstory | People named by id where a record exists | about 20 facts |
 | Talking about downtime | An opener and an answer per outcome, by how it went | 30 |
 | The town as a source | "My mother says" variants for rumour lines | 10 |
@@ -505,15 +546,19 @@ None blocks pull requests 0 to 2. Each has a default.
 
 | # | Question | Default |
 |---|---|---|
-| 1 | Who among the 34 people named in backstories is alive and in or near Thornwick? | I propose a list from the facts' kinds and places, for you to correct. |
-| 2 | The name clashes in section 1.2. | Rename the fewest: "old Pell" in the quest, and Jory Ferrow. Aldric is one man. |
-| 3 | Which 15 to 20 people are the clients, and which of the 48 quests does each post? | I propose a grouping by the "about" lines the quests already have. |
+| 1 | Who among the people named in backstories is alive and in Thornwick? | The ten in appendix A. |
+| 2 | The name clashes in section 1.2. | Rename the fewest: "old Pell" in the quest, Jory Ferrow, and the curate of St Bride's. Aldric is one man; so is Quell. The lesser echoes stay. |
+| 3 | Which clients live in town, which in the country, and which are passing? | Appendix B. |
 | 4 | Does the guild's standing become a fifth part of the review? | No (section 8.4). |
 | 5 | Can an adventurer court or marry a townsperson? | Yes, as an activity and a tie; no hall exchange. |
 | 6 | Do staff go into town? | No. They stay as they are. |
-| 7 | Should the day in town take people from the hall at all, or should the town be evenings only? | A modest share by day (section 3.1). Evenings only is the safe fallback if the hall feels thin. |
+| 7 | Should going out by day take people from the hall at all, or should the town be evenings only? | A modest share by day (section 3.1). Evenings only is the safe fallback if the hall feels thin. |
 | 8 | Does a generated townsperson differ run to run, or is the town fixed by the campaign's seed alone? | By seed: the same seed gives the same town. |
-| 9 | The twelve places. | As listed in section 2. |
+| 9 | The twelve places. | As listed in section 2, with the Barley Mow as the inn and Tallow Mill as the mill. |
+| 10 | Clients by where they live (section 7.1), in place of a pool of 15 to 20 regrouped from the 48. This revises a decision at the top. | By where they live. |
+| 11 | Can the clerk talk to someone who has gone out for the day? | No, until tomorrow. Everything else reaches them. |
+| 12 | Do country clients count in the town's standing? | Yes, once each. |
+| 13 | The Pike household: is Hester Pike, who keeps the orchard, Hesta's mother and Brannoc's wife? | Yes. |
 
 ## 17. Requirements covered
 
@@ -531,3 +576,54 @@ None blocks pull requests 0 to 2. Each has a default.
 | TWN-10 something to tell shows in the hall | 3.5, already built |
 | TWN-11 townsfolk at the desk only for work and deaths | 6 |
 | `gossip-lies-standing.md` section 6, the guild's standing | 8, replacing its tables |
+
+## Appendix A. Who in the backstories lives in Thornwick
+
+From the facts on the sheets and the people listed in `docs/cast/`. For open question 1.
+
+**Alive and in Thornwick: ten, written as records.**
+
+| Person | Tied to | Tie | Where | Note |
+|---|---|---|---|---|
+| Mags Dray, 47 | Hal Dray | kin: mother | Lower Quay, a fish stall | Thinks the guild a waste of a good pair of legs |
+| Tib Dray, 15 | Hal Dray | kin: sister | Lower Quay | In the cast document, not in a fact |
+| Rosie Dray, 12 | Hal Dray | kin: sister | Lower Quay | Runs messages, and wants to be a courier |
+| Brother Teague, seventy-odd | Hal Dray | friend: his old teacher | the quay, every morning | |
+| Brannoc Pike, 61 | Dunmore Pike | kin: elder brother | Anvil Row, the family forge | Thinks guild work is beneath a Pike |
+| Hesta Pike, 19 | Dunmore Pike | kin: niece | Anvil Row (open question 13) | Brings him pies; sent him to the guild |
+| Nan Ostry, 58 | Hob Garrity | kin: cousin | Homes | He lodges in her back room |
+| Gil Kesh, 55 | Ivo and Linna Kesh | kin: father | Tanners' Row, the tannery | |
+| Brother Anselm | Edda Quill | friend: her old teacher | the temple almshouse | Blind; she reads to him on Sundays |
+| Master Ambrel | Isaura Vell | rival | the Collegium | Signed the letter asking her to leave |
+
+**Dead: eleven.** Agnes Oxley, Tobiah Marle, Corporal Hay, Oswin Quill, Bet Garrity, Aldric Ferrow, Lady Orrin, Rosa Kesh, Corin, Pell and Agnes Pryce. They stay names in facts.
+
+**Alive and elsewhere: thirteen, waiting for the region.** In Saltmarch: Lys Ashby, Mother Grell, Tilde Quill, Ansel and Hedda Voss, and Master Corran Hale. At Lower Wend: Jory, Maud, Pip and Wat Ferrow. In Cray's Fen: Tobin Pryce, and the Lady under the Fen. In the western forests: Caelith Vell. Corporal Hay's mother, unnamed, lives at Wendle, a walk out; Dunmore takes her what he can spare each month.
+
+## Appendix B. The clients, by where they live
+
+By each quest's `about` line and text. For open questions 3 and 10.
+
+**Town: 13.**
+
+| Quest | Client | Note |
+|---|---|---|
+| q006 | Dunstan Hale, brewer at the Barley Mow | The inn (section 2) |
+| q007 | Tilly Brook, of Mill Lane | Her grandmother is a first anchor for a household |
+| q009 | The curate of St Bride's | Renamed from Brother Anselm (section 1.2) |
+| q011 | Amos Weir, miller at Tallow Mill | One household with q014 |
+| q014 | Ruth Callow, the miller's daughter | One household with q011 |
+| q012 | Cedric Vane, wine merchant | The cooper and his sons owe him |
+| q015 | Agnes Loom, master weaver | |
+| q028 | Gideon Halloran, glass merchant | |
+| q032 | Magister Quell, of the college | One man with the mage trader |
+| q035 | Hester Pike, of the Pike orchard | The Pike household (open question 13) |
+| q037 | Salter Bramwell, salt merchant | |
+| q042 | Aurelian Gold, banker of the Exchange | |
+| q046 | Constable Ferris, of the town watch | |
+
+**Country: 28.** Hob Fenner (q001, Upper Hennet), Marta Clew (q002, Hennet), Ada Wick (q003, the Brindle road), Mother Ilse (q005, Hollin), Osric Pym (q008, cheesemaker), Nell Harrow (q010, Westcombe), Ellis Marr (q013, steward to Lady Ambry), Bess Arden (q016, Wardens' End), Father Colm (q017, the hill parishes), Walt Ashby (q018, Ashen Wood), Brother Tomas (q019, the bishop's secretary), Mags Reedy (q020, Marsh End), Deacon Hollis (q022, Pellow), Jory Penhale (q025, Gull Cove), Tam Shearling (q026, Fallow Ford), Abbot Wyn (q027, St Aldo's), Eda Rook (q029, the high pasture), Sela Brann (q030, Sallow), Gareth Moor (q031, Highmoor), Ned Gallow (q033, Gallows Hill), Brother Aldous (q036, the lake priory), Mayor Dorrit (q039, Kell), Captain Ysolde Barr (q040, the border watch), Ned Larch (q041, the drovers' guild), Mistress Kestrel (q044, the Kestrel mine), Marshal Teague (q045, the border office), Agatha Penn (q047, Coldwater), Abbot Simeon (q048, the ruined abbey).
+
+**Passing: 7.** Piers Lomond (q004, nephew and sole heir), Fenwick Tull (q021, travelling peddler), Rowan Fennick (q023, a distant cousin of the late lord), Kit Sorrel (q024, agent for a city fletcher), Mistress Varga (q034, caravan master), Mister Crane (q038, valet to Lord Ashcombe), Lucan Holloway (q043, the lady's nephew).
+
+The close calls: Osric Pym and the two merchants could each go either way, and the steward and the bishop's secretary could be passing. Moving one changes a count by one and nothing else.
