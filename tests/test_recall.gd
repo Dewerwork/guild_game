@@ -83,7 +83,7 @@ func test_the_clerks_knowledge_holds_only_events_the_clerk_was_told_of() -> void
 ## question, so what the clerk knows has one home.
 func test_only_the_clerks_knowledge_reads_its_own_entries() -> void:
 	var found: Array[String] = []
-	for dir: String in ["res://sim", "res://ui", "res://ui/views", "res://ui/desk"]:
+	for dir: String in ["res://sim", "res://ui", "res://ui/views", "res://ui/views/rooms", "res://ui/desk", "res://ui/paper", "res://ui/talk"]:
 		for file_name: String in DirAccess.get_files_at(dir):
 			if file_name.ends_with(".gd") and FileAccess.get_file_as_string(dir.path_join(file_name)).contains("knowledge.entries"):
 				found.append(dir.path_join(file_name))

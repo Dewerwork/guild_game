@@ -100,6 +100,7 @@ func lay_out() -> void:
 		if child.has_meta(PIECE):
 			remove_child(child)
 			child.queue_free()
+	_unroll_tall()
 	var page := 0
 	var y := 0.0
 	# [block, page, y, height]
@@ -115,6 +116,10 @@ func lay_out() -> void:
 			block.position = AWAY
 			continue
 		block.scale = Vector2.ONE
+		# A line of print wider than the page wraps rather than run off it.
+		var print := block as Label
+		if print != null and print.autowrap_mode == TextServer.AUTOWRAP_OFF and print.get_minimum_size().x > page_size.x + 0.5:
+			print.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if not is_equal_approx(block.size.x, page_size.x):
 			block.size = Vector2(page_size.x, block.size.y)
 		if block.is_in_group(FLOWS) and block is Label:
@@ -154,6 +159,27 @@ func lay_out() -> void:
 	laid_out.emit()
 
 
+## A column of parts taller than a page is unrolled: its parts become blocks
+## of their own, in its place, so they can go over the page. The emptied
+## column stays, hidden, under its name.
+func _unroll_tall() -> void:
+	for child: Node in get_children():
+		var column := child as VBoxContainer
+		if column == null or not column.visible or column.top_level or column.has_meta(NEW_PAGE) or column.get_child_count() < 2:
+			continue
+		if not is_equal_approx(column.size.x, page_size.x):
+			column.size = Vector2(page_size.x, column.size.y)
+		if column.get_combined_minimum_size().y <= page_size.y + 0.5:
+			continue
+		var at := column.get_index() + 1
+		for part: Node in column.get_children():
+			column.remove_child(part)
+			add_child(part)
+			move_child(part, at)
+			at += 1
+		column.visible = false
+
+
 ## A paragraph that may break across pages: the same text on each page it
 ## touches, each showing its own share of the lines.
 func _flow_text(label: Label, page: int, y: float, placed: Array) -> Array:
@@ -172,6 +198,8 @@ func _flow_text(label: Label, page: int, y: float, placed: Array) -> Array:
 		var take := mini(maxi(room, 1), total - from)
 		piece.lines_skipped = from
 		piece.max_lines_visible = take if from + take < total or from > 0 else -1
+		# The label's kept minimum is for the lines it showed before.
+		piece.update_minimum_size()
 		var height := take * line_height
 		piece.size = Vector2(page_size.x, height)
 		placed.append([piece, page, y, height])

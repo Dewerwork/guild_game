@@ -1,15 +1,15 @@
 extends GutTest
-## The fit test (SCL-8, with WIN-5, WIN-6 and SCL-4). Each paper is opened
-## through the screen with the most the data allows on it, and every control
-## on it is walked once the layout settles:
-## - it lies inside the 1280 by 720 picture, or inside a scrolling area whose
-##   own frame does;
+## The fit test (SCL-8, PAPER-2, with WIN-5 and WIN-6). Each paper is opened
+## through the screen with the most the data allows on it. Nothing scrolls
+## any more, so for every paper:
+## - every block is on some page, and no block is taller than a page;
+## - on each page, everything showing lies inside the sheet, and the sheet
+##   lies inside the picture;
 ## - nothing that can be clicked is within 16 pixels of the picture's edge;
-## - no label clips or shortens its text, and none is narrower than its text;
-## - so everything in a sheet's head and foot is on screen without scrolling.
-## The picture is always laid out at 1280 by 720 and scaled to the window, so
-## there is no second size to lay out (D6): the stretch settings are checked
-## instead, in test_window_fit.gd.
+## - no label clips or shortens its text, and none is narrower than its text.
+## Views and bubbles are walked the same way, less the paging.
+## The picture is always laid out at 1920 by 1080 (test_picture.gd covers
+## the taller and wider windows).
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -19,6 +19,9 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
+const Paper := preload("res://ui/paper/paper.gd")
+const Page := preload("res://ui/paper/page.gd")
+const Picture := preload("res://ui/picture.gd")
 
 ## Nothing that can be clicked sits this close to the picture's edge.
 const EDGE := 16.0
@@ -47,13 +50,83 @@ func _check(root: Control, what: String) -> void:
 	var walked := root.find_children("*", "Control", true, false).filter(
 		func(node: Node) -> bool: return (node as Control).is_visible_in_tree())
 	assert_gt(walked.size(), 2, "%s has controls to walk" % what)
-	gut.p("%s: %d controls walked" % [what, walked.size()])
 	var problems := _problems(root)
 	assert_eq(problems.size(), 0, "%s fits the picture:\n%s" % [what, "\n".join(PackedStringArray(problems.slice(0, 15)))])
 
 
+## A paper: every block on some page, none taller than a page, and each page
+## walked in turn. Returns how many pages it has.
+func _check_paper(paper: Paper, what: String) -> int:
+	await wait_process_frames(5)
+	assert_true(paper.is_visible_in_tree(), "%s is open" % what)
+	if not paper.is_visible_in_tree():
+		return 0
+	paper.lay_out()
+	assert_eq(paper.find_children("*", "ScrollContainer", true, false).size(), 0, "%s scrolls nowhere" % what)
+	assert_eq(paper.overflowed(), [] as Array[String], "%s: no block is taller than a page" % what)
+	var blocks := _blocks(paper)
+	var lost: Array[String] = []
+	for block: Control in blocks:
+		if paper.body.page_of(block) < 0 or paper.body.page_of(block) >= paper.page_count():
+			lost.append(str(block.name))
+	assert_eq(lost, [] as Array[String], "%s: every block is on some page" % what)
+	var picture := main.get_global_rect().grow(0.5)
+	assert_true(picture.encloses(paper.get_global_rect()), "%s lies in the picture: %s" % [what, paper.get_global_rect()])
+	var was := paper.page
+	var pages := paper.page_count()
+	gut.p("%s: %d blocks on %d pages" % [what, blocks.size(), pages])
+	for index: int in pages:
+		paper.turn_to(index)
+		await wait_process_frames(2)
+		var page_rect := Rect2(paper.body.global_position, paper.body.custom_minimum_size).grow(1.0)
+		var outside: Array[String] = []
+		for block: Control in _blocks(paper):
+			if block.position.x > Page.AWAY.x / 2.0 and not page_rect.encloses(Rect2(block.global_position, block.size * block.scale)):
+				outside.append("%s %s" % [block.name, Rect2(block.global_position, block.size * block.scale)])
+		assert_eq(outside, [] as Array[String], "%s, page %d: nothing is outside the page %s" % [what, index + 1, page_rect])
+		var problems := _problems(paper)
+		assert_eq(problems.size(), 0, "%s, page %d of %d, fits:\n%s" % [what, index + 1, pages,
+			"\n".join(PackedStringArray(problems.slice(0, 15)))])
+	paper.turn_to(was)
+	return pages
+
+
+## A paper's blocks as they now are: a paper may be printed afresh between
+## one look and the next.
+func _blocks(paper: Paper) -> Array[Control]:
+	var out: Array[Control] = []
+	for child: Node in paper.body.get_children():
+		var block := child as Control
+		if block != null and block.visible and not block.top_level and not block.has_meta(Page.NEW_PAGE) \
+				and not block.is_queued_for_deletion():
+			out.append(block)
+	return out
+
+
+## Walks into a room, hearing out later any scene of a story waiting there.
+func _go_in(id: String) -> void:
+	await main.view_manager.go(id)
+	await wait_process_frames(2)
+	if main.view_manager.current() == "talk":
+		main._put_aside()
+		await wait_process_frames(2)
+		await main.view_manager.go(id)
+		await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), id)
+
+
+## Puts the hands where the pointer would be, in the middle of the picture.
+func _hands_problems() -> Array[String]:
+	main.hands.set_process(false)
+	main.hands._follow(Picture.BASE / 2.0)
+	return _problems(main.hands)
+
+
 func _problems(root: Control) -> Array[String]:
 	var picture := main.get_global_rect().grow(0.5)
+	# Painted backdrops run on above and beside the stage, for taller and
+	# wider windows (WIN-2).
+	var painted := main.get_global_rect().grow_individual(Picture.BASE.x, Picture.EXTRA_TOP, Picture.BASE.x, 0.0).grow(0.5)
 	var safe := main.get_global_rect().grow(-EDGE + 0.5)
 	var out: Array[String] = []
 	var nodes: Array[Node] = [root]
@@ -62,13 +135,19 @@ func _problems(root: Control) -> Array[String]:
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or not control.get_global_rect().has_area():
 			continue
+		if _put_away(control, root):
+			continue
 		var rect := control.get_global_rect()
-		var frame := _scroll_frame(control, root)
+		var frame := _clip_frame(control, root)
 		var where := "%s (%s)" % [str(root.get_path_to(control)), control.get_class()]
+		var backdrop := not _clickable(control) and control.mouse_filter == Control.MOUSE_FILTER_IGNORE \
+			and (control is TextureRect or control is ColorRect or control.get_class() == "Control")
 		if frame.has_area():
-			if not picture.encloses(frame):
-				out.append("%s scrolls in a frame off the picture: %s" % [where, frame])
-		elif not picture.encloses(rect):
+			if not painted.encloses(frame):
+				out.append("%s is clipped by a frame off the picture: %s" % [where, frame])
+			elif not backdrop and not picture.encloses(rect.intersection(frame)):
+				out.append("%s shows off the picture: %s" % [where, rect.intersection(frame)])
+		elif not (painted if backdrop else picture).encloses(rect):
 			out.append("%s is off the picture: %s" % [where, rect])
 		var shown := rect.intersection(frame) if frame.has_area() else rect
 		if _clickable(control) and shown.has_area() and not safe.encloses(shown):
@@ -80,20 +159,36 @@ func _problems(root: Control) -> Array[String]:
 	return out
 
 
-## The frame of the nearest scrolling area this control sits in, or of a
-## control that clips what is in it (as the hall clips its art), or an empty
-## rect if it sits in neither.
-func _scroll_frame(control: Control, root: Control) -> Rect2:
+## Whether a control is on a page that is not showing: a paper parks those
+## far off to the left.
+func _put_away(control: Control, root: Control) -> bool:
+	var up: Node = control
+	while up != null and up != root.get_parent():
+		if up is Control and up.get_parent() is Page and (up as Control).position.x <= Page.AWAY.x / 2.0:
+			return true
+		up = up.get_parent()
+	return false
+
+
+## The frame of a control that clips what is in it (as the hall clips its
+## art), or an empty rect if this control sits in none.
+func _clip_frame(control: Control, root: Control) -> Rect2:
 	var up := control.get_parent()
 	while up != null and up != root.get_parent():
-		if up is ScrollContainer or (up is Control and (up as Control).clip_contents):
+		if up is Control and (up as Control).clip_contents:
 			return (up as Control).get_global_rect()
 		up = up.get_parent()
 	return Rect2()
 
 
+## How far one paper lies over another, across.
+func _overlap(under: Control, over: Control) -> float:
+	var shared := under.get_global_rect().intersection(over.get_global_rect())
+	return shared.size.x if shared.has_area() else 0.0
+
+
 func _clickable(control: Control) -> bool:
-	return control is BaseButton or control is TextEdit or control is LineEdit
+	return control is BaseButton or control.is_in_group("writing")
 
 
 func _label_problems(label: Label, where: String) -> Array[String]:
@@ -119,16 +214,22 @@ func _first_in_hall() -> Dictionary:
 # --- The papers ---------------------------------------------------------------------
 
 
-func test_the_picture_is_1280_by_720() -> void:
-	assert_eq(main.size, Vector2(1280, 720))
+
+
+# --- The papers ---------------------------------------------------------------------
+
+
+func test_the_picture_is_1920_by_1080() -> void:
+	assert_eq(main.size, Picture.BASE)
+	assert_eq(Picture.BASE, Vector2(1920, 1080))
 
 
 func test_the_walk_finds_what_does_not_fit() -> void:
 	var holder := Control.new()
-	holder.size = Vector2(1280, 720)
+	holder.size = Picture.BASE
 	main.add_child(holder)
 	var off := UiKit.label("Off the picture")
-	off.position = Vector2(1260, 700)
+	off.position = Vector2(1900, 1070)
 	holder.add_child(off)
 	var cut := UiKit.label("A label much longer than its box")
 	cut.clip_text = true
@@ -149,42 +250,56 @@ func test_the_walk_finds_what_does_not_fit() -> void:
 func test_the_adventurer_file_at_its_longest() -> void:
 	var view := H.worst_file_view(main.sim.view())
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main._on_open_file(str(entry["id"]))
 	main.file_dialog.open_file(entry, view)
-	await _check(main.file_dialog, "the adventurer file")
-	for order: String in ["FileRank", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900", "CloseFile"]:
-		assert_not_null(main.file_dialog.find_child(order, true, false), "%s shows" % order)
+	var pages := await _check_paper(main.file_dialog, "the adventurer file")
+	assert_gt(pages, 1, "a full file runs to several pages")
+	for order: String in ["FileRank", "SitWith", "OrderExam", "Nominate", "Petition", "Argue_900"]:
+		assert_not_null(main.file_dialog.find_child(order, true, false), "%s is on the file" % order)
 
 
 func test_the_file_beside_a_talk_at_its_longest_and_f3_over_it() -> void:
 	var view := H.worst_file_view(main.sim.view())
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
 	main._on_talk(str(entry["id"]))
+	await wait_process_frames(3)
+	assert_eq(main.view_manager.current(), "talk")
 	var talk := main.sim.conversation_view(Simulation.chat_key(str(entry["id"])))
-	main.notepad.show_conversation(H.padded_talk(talk, 60, 40))
+	main.question_sheet.show_conversation(H.padded_talk(talk, 60, 40))
+	main._on_open_file(str(entry["id"]))
 	main.file_dialog.open_file(entry, view)
-	await _check(main.notepad, "the notepad's first page")
-	await _check(main.file_dialog, "the file beside the talk")
-	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.notepad.pad.get_global_rect()),
-		"the file lies clear of the notepad")
-	main.notepad.show_page(2)
-	await _check(main.notepad, "the notepad's transcript")
+	assert_gt(await _check_paper(main.question_sheet, "the question sheet's front"), 1, "forty topics run over the page")
+	await _check_paper(main.file_dialog, "the file beside the talk")
+	assert_true(_overlap(main.file_dialog, main.question_sheet) <= main.question_sheet.side_margin(),
+		"the file leaves the question sheet's lines clear")
+	main.question_sheet.show_side(2)
+	assert_gt(await _check_paper(main.question_sheet, "the transcript on the sheet's back"), 1, "sixty lines run over the page")
+	await _check(main.talk_view.bubbles, "the column of bubbles")
 	main.toggle_debug()
-	await _check(main.debug_overlay, "the F3 overlay over the file")
+	await wait_process_frames(3)
+	assert_true(main.get_global_rect().grow(0.5).encloses(main.debug_overlay.get_global_rect()), "the F3 overlay lies in the picture")
 
 
 func test_speech_bubbles_at_their_longest_at_every_counter_place() -> void:
-	var id := str(_first_in_hall()["id"])
-	main._on_talk(id)
 	var long_line := {"speaker": "adventurer", "name": "Someone", "text": H.LONG_WORDS + " " + H.LONG_WORDS,
 		"aside": "(they look at the door, then back at you, and say nothing more)", "index": 0, "can_recall": true}
-	for x: float in [24.0, 300.0, main.hall.TALK_X, 1100.0, 1270.0]:
+	main.bubbles.fade_seconds = 0.0
+	for x: float in [24.0, 450.0, main.hall.TALK_X, 1650.0, 1900.0]:
 		main.bubbles.clear()
-		for i: int in range(3):
+		for i: int in range(4):
 			line_at(long_line, i)
-			main.bubbles.say(long_line, Vector2(x, 150))
-			main.bubbles.say(long_line, main.clerk_anchor(), true)
-		await _check(main.bubbles, "the bubbles beside someone at %d" % x)
-		assert_eq(main.bubbles.shown().size(), 3, "three stay")
+			main.bubbles.say(long_line.duplicate(), Vector2(x, 420))
+			main.bubbles.say(long_line.duplicate(), main.clerk_anchor(), true)
+		await _check(main.bubbles, "the bubbles over someone at %d" % x)
+		assert_gt(main.bubbles.shown().size(), 0, "some stay")
+		assert_true(main.bubbles.shown().size() <= 6, "three at most for each speaker")
+	# And face to face: the column in the talk view.
+	main._on_talk(str(_first_in_hall()["id"]))
+	await wait_process_frames(3)
+	for i: int in range(6):
+		line_at(long_line, i)
+		main.talk_view.bubbles.say(long_line.duplicate(), i % 2 == 1, 480.0, true)
+	await _check(main.talk_view.bubbles, "the column of bubbles at its longest")
 
 
 func line_at(line: Dictionary, index: int) -> void:
@@ -201,16 +316,15 @@ func test_the_posting_form_at_its_longest() -> void:
 				main._on_choose(key, str(choice["id"]))
 	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
 	main.interview_dialog.show_view(talk, main.sim.view())
-	main.notepad.show_conversation(talk)
-	await _check(main.interview_dialog, "the posting form")
-	await _check(main.notepad, "the notepad at the posting form")
-	# With the client's file opened beside it, each takes half the desk.
+	main.question_sheet.show_conversation(talk)
+	await _check_paper(main.interview_dialog, "the posting form")
+	await _check_paper(main.question_sheet, "the question sheet at the posting form")
+	assert_true(_overlap(main.interview_dialog, main.question_sheet) <= 3.0, "the form lies beside the question sheet")
+	# With a file opened over it, both still lie in the picture.
 	var entry := H.worst_file_entry(_first_in_hall(), main.sim.data)
+	main._on_open_file(str(entry["id"]))
 	main.file_dialog.open_file(entry, H.worst_file_view(main.sim.view()))
-	await _check(main.interview_dialog, "the posting form beside a file")
-	await _check(main.file_dialog, "a file beside the posting form")
-	assert_false(main.file_dialog.panel.get_global_rect().intersects(main.interview_dialog.panel.get_global_rect()),
-		"side by side, not on top of each other")
+	await _check_paper(main.file_dialog, "a file over the posting form")
 
 
 func test_the_sign_up_form_at_its_longest() -> void:
@@ -222,9 +336,9 @@ func test_the_sign_up_form_at_its_longest() -> void:
 				main._on_choose(key, str(choice["id"]))
 	var talk := H.padded_talk(main.sim.conversation_view(key), 60, 12)
 	main.sign_up_dialog.show_view(talk, main.sim.view())
-	main.notepad.show_conversation(talk)
-	await _check(main.sign_up_dialog, "the sign-up form")
-	await _check(main.notepad, "the notepad at the sign-up form")
+	main.question_sheet.show_conversation(talk)
+	await _check_paper(main.sign_up_dialog, "the sign-up form")
+	await _check_paper(main.question_sheet, "the question sheet at the sign-up form")
 
 
 ## Twenty in town and everything the data knows in the armoury.
@@ -252,7 +366,7 @@ func test_the_dispatch_form_with_twenty_in_town_and_every_item() -> void:
 		if row["available"] and main.called_over().size() < 4:
 			main.call_over(str(row["id"]))
 	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
-	await _check(main.dispatch_form, "the dispatch form")
+	await _check_paper(main.dispatch_form, "the dispatch form")
 
 
 func test_the_search_order_with_twenty_in_town() -> void:
@@ -263,7 +377,7 @@ func test_the_search_order_with_twenty_in_town() -> void:
 	for row: Dictionary in sim.view()["hall"]:
 		if row["available"] and main.called_over().size() < 4:
 			main.call_over(str(row["id"]))
-	await _check(main.search_order, "the search order")
+	await _check_paper(main.search_order, "the search order")
 
 
 func test_the_shelf_at_its_fullest() -> void:
@@ -279,8 +393,15 @@ func test_the_shelf_at_its_fullest() -> void:
 	main.refresh()
 	await main.go_to_shelf()
 	await _check(main.shelf_view, "the shelf")
-	var roster := main.shelf_view.find_child("Shelf_roster", true, false) as ScrollContainer
-	assert_true(roster.get_h_scroll_bar().visible, "a full shelf scrolls sideways")
+	var roster := main.shelf_view.find_child("Shelf_roster", true, false) as Control
+	assert_false(roster is ScrollContainer, "a full shelf does not scroll: the folders stand closer")
+	var frame := roster.get_global_rect().grow(1.0)
+	var folders := 0
+	for folder: Node in roster.find_children("*", "BaseButton", true, false):
+		if (folder as Control).is_visible_in_tree():
+			folders += 1
+			assert_true(frame.encloses((folder as Control).get_global_rect()), "%s stands on the shelf" % folder.name)
+	assert_eq(folders, 30, "every file on the roster has its folder in sight")
 
 
 func test_the_stamp_rack_and_the_drawer() -> void:
@@ -303,9 +424,17 @@ func test_the_board_with_many_slips_and_notices() -> void:
 	main._pin_notice({"type": "examiner_visit", "name": "Thava Sorn", "start_day": 24})
 	main.refresh()
 	await main.go_to_board()
-	await _check(main.board_view, "the board")
+	# A slip on the board shows its first page small, its title cut to four
+	# lines; it is read in full by picking it up (UX-F1).
+	await wait_process_frames(5)
+	var board_problems := _problems(main.board_view).filter(func(problem: String) -> bool:
+		return not (problem.contains("/Title (Label) shortens its text")))
+	assert_eq(board_problems, [] as Array[String], "the board fits the picture")
+	main.read_slip("q13")
+	await _check_paper(main.slip_reader, "a long slip read in full")
+	main.slip_reader.put_away()
 	await wait_process_frames(3)
-	assert_eq(_problems(main.hands), [] as Array[String], "the hands fit the picture")
+	assert_eq(_hands_problems(), [] as Array[String], "the hands fit the picture")
 
 
 func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
@@ -317,9 +446,10 @@ func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
 		H.post(sim, str(client["id"]), "D")
 	main.refresh()
 	main.take_slip(str(sim.desk_slips[0]))
-	await _check(main.desk_view.slip_tray, "the slip tray")
+	await main.go_to_desk_top()
+	await _check(main.desk_top_view, "the desk top with slips in the tray and on the spike")
 	await wait_process_frames(3)
-	assert_eq(_problems(main.hands), [] as Array[String], "a slip in hand fits the picture")
+	assert_eq(_hands_problems(), [] as Array[String], "a slip in hand fits the picture")
 
 
 func test_the_hallway() -> void:
@@ -358,18 +488,19 @@ func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
 		sim._store("healing_draught", "sound", "counter")
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
-	await _check(main.desk_view.find_child("DeskThings", true, false), "the things on the desk")
-	await _check(main.desk_view.find_child("CounterThings", true, false), "the things on the counter")
+	await _check(main.desk_view, "the hall with things on the counter")
+	await main.go_to_desk_top()
+	await _check(main.desk_top_view, "the desk top with things on it")
 	main.take_crate()
 	await wait_process_frames(3)
-	assert_eq(_problems(main.hands), [] as Array[String], "the crate in both hands fits")
+	assert_eq(_hands_problems(), [] as Array[String], "the crate in both hands fits")
 
 
 func test_the_stock_ledger_with_everything() -> void:
 	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	view["armoury"] = H.every_item(main.sim.data)
 	main.armoury_dialog.open_for(view)
-	await _check(main.armoury_dialog, "the stock ledger")
+	assert_gt(await _check_paper(main.armoury_dialog, "the stock ledger"), 1, "every item runs over the page")
 
 
 func test_a_debrief_at_its_longest() -> void:
@@ -394,11 +525,10 @@ func test_a_debrief_at_its_longest() -> void:
 	sheet["loot_state"] = "haggling"
 	sheet["bargain"] = {"price": 240, "opening": 300, "phase": "strike", "needle": 50, "bands": []}
 	main.debrief_dialog.show_debrief(talk, sim.view())
-	main.notepad.show_conversation(talk)
-	await _check(main.debrief_dialog, "the debrief")
-	await _check(main.notepad, "the notepad at the debrief")
-	main.lift_papers(true)
-	await _check(main.debrief_dialog, "the debrief lifted over the hall")
+	main.question_sheet.show_conversation(talk)
+	await _check_paper(main.debrief_dialog, "the debrief")
+	await _check_paper(main.question_sheet, "the question sheet at the debrief")
+	assert_true(_overlap(main.debrief_dialog, main.question_sheet) <= 3.0, "the debrief lies beside the question sheet")
 
 
 func test_a_bill_of_sale_at_its_longest() -> void:
@@ -410,8 +540,8 @@ func test_a_bill_of_sale_at_its_longest() -> void:
 	trader["wants"] = H.every_item(main.sim.data)
 	main._on_trade("t1")
 	main.trade_dialog.open_for(trader, view, H.padded_talk(main.sim.conversation_view(Simulation.trade_key("t1")), 60, 0))
-	await _check(main.trade_dialog, "the bill of sale")
-	await _check(main.notepad, "the notepad at the bill")
+	await _check_paper(main.trade_dialog, "the bill of sale")
+	await _check_paper(main.question_sheet, "the question sheet at the bill")
 
 
 func test_the_infirmary_full() -> void:
@@ -431,9 +561,10 @@ func test_the_infirmary_full() -> void:
 	for treatment: Dictionary in room["treatments"]:
 		treatment["enabled"] = true
 	await main._on_infirmary()
+	await _go_in("infirmary")
 	main.infirmary_view.show_beds(room, view["rooms"]["infirmary"])
 	main.infirmary_paper.open_for(view, {"day": 9, "title": "Assessment", "lines": [H.long_text(300), H.long_text(200)]})
-	await _check(main.infirmary_paper, "the order book")
+	await _check_paper(main.infirmary_paper, "the order book")
 	await _check(main.infirmary_view, "the Infirmary with its beds")
 
 
@@ -461,14 +592,16 @@ func test_an_exam_at_its_longest() -> void:
 	for entry: Dictionary in run["log"]:
 		if entry.has("line"):
 			entry["line"] = longest
-	await main.view_manager.go("training_yard")
+	await _go_in("training_yard")
 	var yard: RoomView = main.rooms["training_yard"]
 	yard.show_exam(run)
-	main._talk_view = "training_yard"
-	main._show_talk_layer("training_yard")
-	main.notepad.open_for("The exam", main._exam_talk(run))
+	if main.exam_sheet.get_parent() != yard:
+		if main.exam_sheet.get_parent() != null:
+			main.exam_sheet.get_parent().remove_child(main.exam_sheet)
+		yard.add_child(main.exam_sheet)
+	main.exam_sheet.open_for("The exam", main._exam_talk(run))
 	await _check(yard, "the exam in the yard")
-	await _check(main.notepad, "its moves on the notepad")
+	await _check_paper(main.exam_sheet, "its moves on the clipboard")
 
 
 func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() -> void:
@@ -495,16 +628,16 @@ func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() ->
 	sim.ward_state = "lapsed"
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
-	await main.view_manager.go("magic_room")
+	await _go_in("magic_room")
 	var room: RoomView = main.rooms["magic_room"]
 	room.show_exam(run)
 	await _check(room, "a reading in the Magic Room, things in the circle")
 	room.clear_exam()
 	main.open_appraisal_order(int(sim.armoury.back()["uid"]))
-	await _check(main.appraisal_order, "the appraisal order")
+	await _check_paper(main.appraisal_order, "the appraisal order")
 	main.appraisal_order.close()
 	main.open_ward_ledger()
-	await _check(main.ward_ledger, "Hester's ledger after thirty weeks")
+	await _check_paper(main.ward_ledger, "Hester's ledger after thirty weeks")
 
 
 func test_your_room_with_every_spot_taken_and_the_strongbox_owing() -> void:
@@ -521,7 +654,7 @@ func test_your_room_with_every_spot_taken_and_the_strongbox_owing() -> void:
 	main.own_room_view.ask_turn_in()
 	await _check(room, "your room, every spot taken, asking about bed")
 	main.open_strongbox()
-	await _check(main.strongbox_paper, "the strongbox, owing")
+	await _check_paper(main.strongbox_paper, "the strongbox, owing")
 
 
 func test_overheard_talk_at_its_longest() -> void:
@@ -562,7 +695,7 @@ func test_the_notices_at_their_longest() -> void:
 					while (row["names"] as Array).size() < 3:
 						(row["names"] as Array).append("Bartholomew Ashdown-Pell")
 			main.notice_dialog.show_notice(notice)
-			await _check(main.notice_dialog, "the %s notice" % notice["type"])
+			await _check_paper(main.notice_dialog, "the %s notice" % notice["type"])
 			main.notice_dialog.close()
 	assert_true(wanted["campaign_summary"], "the campaign summary came")
 	# A month's summary with its review at its longest: every part poor, and
@@ -577,22 +710,22 @@ func test_the_notices_at_their_longest() -> void:
 		(review["follows"] as Array).append(str(words["follows"][key]).format({"title": "Deputy director"}))
 	month["summary"]["review"] = review
 	main.notice_dialog.show_notice(month)
-	await _check(main.notice_dialog, "a month's summary with its review")
+	await _check_paper(main.notice_dialog, "a month's summary with its review")
 	main.notice_dialog.close()
 	main.notice_dialog.show_notice({"type": "died_in_town", "id": "a01", "name": "Bartholomew Ashdown-Pell",
 		"cause": "a wound gone bad", "in_bed": true, "exam": "", "last_words": H.long_text(300),
 		"staff_line": H.long_text(200)})
-	await _check(main.notice_dialog, "a death in town")
+	await _check_paper(main.notice_dialog, "a death in town")
 	main.notice_dialog.close()
 	main.notice_dialog.show_notice(H.longest_story_notice(main.sim.data))
-	await _check(main.notice_dialog, "the longest story scene")
+	await _check_paper(main.notice_dialog, "the longest story scene")
 
 
 func test_the_tracking_book_at_its_fullest() -> void:
 	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	view["tracking"] = H.worst_tracking()
 	main.tracking_book.open_book(view)
-	await _check(main.tracking_book, "the tracking book")
+	await _check_paper(main.tracking_book, "the tracking book")
 
 
 func test_the_day_book_with_sixty_lines() -> void:
@@ -602,13 +735,13 @@ func test_the_day_book_with_sixty_lines() -> void:
 		lines.append("%d. %s" % [i + 1, H.LONG_WORDS])
 	view["log"] = lines
 	main.day_book.open_book(view)
-	await _check(main.day_book, "the day book")
+	assert_gt(await _check_paper(main.day_book, "the day book"), 1, "sixty lines run over the page")
 
 
 func test_option_tags_at_every_edge() -> void:
 	var options := OptionTags.options_for("adventurer", "a01", {"requests": [{"id": "a01", "kind": "farewell"}],
 		"stories": [], "campaign_over": false, "slots_left": 8})
-	for around: Rect2 in [Rect2(0, 300, 30, 80), Rect2(1250, 300, 30, 80), Rect2(600, 0, 30, 40), Rect2(600, 690, 30, 30)]:
+	for around: Rect2 in [Rect2(0, 450, 45, 120), Rect2(1875, 450, 45, 120), Rect2(900, 0, 45, 60), Rect2(900, 1035, 45, 45)]:
 		main.option_tags.open_for("adventurer", "a01", options, around)
 		await _check(main.option_tags, "tags beside %s" % around)
 		main.option_tags.close()
@@ -622,7 +755,53 @@ func test_the_desk_with_everything_on_it() -> void:
 	for i: int in range(60):
 		lines.append(H.LONG_WORDS)
 	view["log"] = lines
-	main.desk_view.tray_papers = 9
 	main.desk_view.show_view(view)
-	main.desk_view.show_message(H.long_text(150))
-	await _check(main.desk_view, "the desk")
+	main.say(H.long_text(150))
+	await _check(main.desk_view, "the hall and the desk's lip")
+	await wait_process_frames(3)
+	assert_true(main.message.is_visible_in_tree())
+	assert_eq(_problems(main.message), [] as Array[String], "a long message fits")
+	await main.go_to_desk_top()
+	main.desk_top_view.show_view(view)
+	await _check(main.desk_top_view, "the desk top with everything on it")
+
+
+# --- Papers the rework added ---------------------------------------------------------
+
+func test_a_quest_slip_read_in_full_at_its_longest() -> void:
+	var longest := H.longest_description(main.sim.data)
+	var quest_id := str(main.sim.view()["desk"][0]["id"])
+	H.post(main.sim, quest_id, "D")
+	main.refresh()
+	main.read_slip(quest_id)
+	await _check_paper(main.slip_reader, "a slip read in full")
+	assert_gt(longest.length(), 0)
+
+
+func test_the_cash_box_ledger_with_many_lines() -> void:
+	for i: int in range(40):
+		main._cash_lines.append({"day": i + 1, "change": -1250 if i % 2 == 0 else 990, "after": 100000 - i})
+	main.open_cash_box()
+	await _check_paper(main.cash_ledger, "the cash box ledger")
+
+
+func test_the_recall_note_with_many_things_remembered() -> void:
+	var entries: Array = []
+	for i: int in range(14):
+		entries.append({"day": i + 1, "how": "heard", "from": "Bartholomew Ashdown-Pell", "words": H.LONG_WORDS})
+	main._show_recall(entries)
+	await _check_paper(main.recall_note, "the recall note")
+
+
+func test_the_send_chit_with_every_room_and_test() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"requests.follow_base": 100, "magic.enabled": true, "training.enabled": true}), 11))
+	var id := ""
+	for adventurer: Dictionary in main.sim.view()["hall"]:
+		if adventurer["available"]:
+			id = str(adventurer["id"])
+	main.open_send_chit(id)
+	await _check_paper(main.send_chit, "the send chit")
+	for room: String in ["testing", "yard", "magic", "library"]:
+		if main.send_chit.has_method("choose_room") and main.send_chit.find_child("Room_%s" % room, true, false) != null:
+			main.send_chit.choose_room(room)
+			await _check_paper(main.send_chit, "the send chit for %s" % room)

@@ -60,6 +60,10 @@ func say(line: Dictionary, anchor: Vector2, mine: bool = false, small: bool = fa
 	var narration := str(line.get("speaker", "")) == "narrator"
 	if mine:
 		anchor = CLERK_AT
+	elif is_inside_tree():
+		# A head is given as it is on screen. On a window taller than the
+		# picture the stage, and this layer with it, starts lower down.
+		anchor -= global_position
 	var widest := TABLE_WIDTH if small else MAX_WIDTH
 	var entry := {"anchor": anchor, "mine": mine, "small": small, "narration": narration, "line": line,
 		"speaker": "clerk" if mine else "narrator" if narration else "%d:%d" % [roundi(anchor.x / 6.0), roundi(anchor.y / 6.0)]}
@@ -73,8 +77,26 @@ func say(line: Dictionary, anchor: Vector2, mine: bool = false, small: bool = fa
 		_shown.erase(oldest)
 		_fade(oldest)
 	_make_room(entry, widest)
+	# A column taller than the room above the speaker's head loses its oldest.
+	while _too_tall(str(entry["speaker"])):
+		var above := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == entry["speaker"])
+		var oldest: Dictionary = above[0]
+		_shown.erase(oldest)
+		_fade(oldest)
 	_lay_out()
 	return entry["bubble"]
+
+
+## Whether a speaker's column, more than one bubble of it, reaches past the
+## top of the picture.
+func _too_tall(speaker: String) -> bool:
+	var above := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == speaker)
+	if above.size() < 2:
+		return false
+	var tall := 0.0
+	for other: Dictionary in above:
+		tall += (other["bubble"] as Control).size.y + GAP + (0.0 if bool(other["narration"]) else TAIL)
+	return (above[0]["anchor"] as Vector2).y - tall < EDGE
 
 
 ## Takes every bubble away at once.
@@ -201,8 +223,23 @@ func _column(speaker: String) -> Dictionary:
 		if bool(entry["mine"]):
 			x = anchor.x - area.x
 		x = clampf(x, EDGE, PICTURE.x - EDGE - area.x)
-		out[entry] = Rect2(Vector2(x, maxf(EDGE, y)).round(), area)
+		out[entry] = Rect2(Vector2(x, y).round(), area)
 		y -= GAP + (0.0 if bool(entry["narration"]) else TAIL)
+	# Kept inside the picture, top and bottom, the whole column together.
+	var top := INF
+	var bottom := -INF
+	for rect: Rect2 in out.values():
+		top = minf(top, rect.position.y)
+		bottom = maxf(bottom, rect.end.y)
+	var shift := 0.0
+	if top < EDGE:
+		shift = EDGE - top
+	elif bottom > PICTURE.y - EDGE:
+		shift = PICTURE.y - EDGE - bottom
+	if shift != 0.0:
+		for key: Dictionary in out:
+			var rect: Rect2 = out[key]
+			out[key] = Rect2(rect.position + Vector2(0, roundf(shift)), rect.size)
 	return out
 
 

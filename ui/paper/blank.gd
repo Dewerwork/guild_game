@@ -31,6 +31,12 @@ var editable: bool = true
 ## The first written line drawn here: above 0 for a page that carries on
 ## from another.
 var first_line: int = 0
+## Painted behind the line where the blank is not on a paper (a shelf's
+## plate). Clear for none.
+var backing: Color = Color(0, 0, 0, 0):
+	set(value):
+		backing = value
+		queue_redraw()
 
 var _writing: bool = false
 var _blink: float = 0.0
@@ -146,6 +152,8 @@ func written_lines() -> PackedStringArray:
 
 
 func _draw() -> void:
+	if backing.a > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), backing)
 	var font := UiKit.hand_font()
 	var font_size := UiKit.fs(16)
 	for i: int in range(lines):

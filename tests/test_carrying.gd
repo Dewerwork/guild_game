@@ -1,6 +1,6 @@
 extends GutTest
 ## Carrying (L6; CAR-1 to CAR-8, SCR-8, HAL-8): things bought land on the desk
-## and are picked up from its edge; two hands carry two things, shared with
+## and are picked up from the desk top; two hands carry two things, shared with
 ## slips; the crate takes everything on the desk and the counter in both
 ## hands; what is held survives a change of view; putting a thing down in
 ## another room calls move_item once; the bell rings for someone new at the
@@ -53,14 +53,20 @@ func test_things_bought_lie_along_the_desk_edge_and_two_hands_carry_two() -> voi
 	var sim := _bought()
 	var on_desk := _desk_uids(sim)
 	assert_eq(on_desk.size(), 3)
+	# They lie on the desk top, a look down from the hall (UXD-3).
+	await main.go_to_desk_top()
+	assert_eq(main.view_manager.current(), "desk_top")
 	for uid: int in on_desk:
-		assert_not_null(main.desk_view.find_child("DeskThing_%d" % uid, true, false), "on the desk's edge")
-	(main.desk_view.find_child("DeskThing_%d" % on_desk[0], true, false) as Button).pressed.emit()
-	(main.desk_view.find_child("DeskThing_%d" % on_desk[1], true, false) as Button).pressed.emit()
+		var thing := main.desk_top_view.find_child("DeskThing_%d" % uid, true, false) as Button
+		assert_not_null(thing, "on the desk top")
+		assert_true(thing != null and thing.is_visible_in_tree(), "and in sight there")
+	(main.desk_top_view.find_child("DeskThing_%d" % on_desk[0], true, false) as Button).pressed.emit()
+	(main.desk_top_view.find_child("DeskThing_%d" % on_desk[1], true, false) as Button).pressed.emit()
 	assert_true(main.hands.is_full(), "two hands, two things")
-	(main.desk_view.find_child("DeskThing_%d" % on_desk[2], true, false) as Button).pressed.emit()
+	(main.desk_top_view.find_child("DeskThing_%d" % on_desk[2], true, false) as Button).pressed.emit()
 	assert_false(main.hands.holding("item:%d" % on_desk[2]), "no third")
-	assert_string_contains(main.desk_view.message.get_node("MessageText").text, "Both hands are full")
+	assert_true(main.message.visible, "the clerk says so, in a bubble")
+	assert_string_contains((main.message.get_node("MessageText") as Label).text, "Both hands are full")
 	assert_eq(str(sim.find_stored(on_desk[0])["room"]), "desk", "held, it is still on the desk until put down")
 
 
@@ -81,10 +87,17 @@ func test_the_crate_carries_everything_and_puts_each_down_with_one_move() -> voi
 	main.refresh()
 	assert_not_null(main.desk_view.find_child("CounterThing_%d" % shield, true, false), "on the counter")
 	var before := _moves(sim)
-	main.desk_view.crate.pressed.emit()
+	# The crate stands on the desk top.
+	await main.go_to_desk_top()
+	assert_true(main.desk_top_view.crate.is_visible_in_tree(), "the crate is on the desk top")
+	main.desk_top_view.crate.pressed.emit()
 	assert_true(main.hands.carrying_crate, "in both hands")
 	assert_eq(main.hands.crate.size(), 4, "everything on the desk and the counter")
 	assert_false(main.hands.hold({"kind": "slip", "id": "q9", "title": "x"}), "no hand free")
+	main.view_manager.back()
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "desk")
+	assert_true(main.hands.carrying_crate, "still carried back at the hall")
 	await main.go_to_hallway(true)
 	await main.enter_room("armoury")
 	var store: StoreView = main.stores["armoury"]
@@ -99,7 +112,8 @@ func test_the_crate_carries_everything_and_puts_each_down_with_one_move() -> voi
 	assert_eq(_moves(sim), before + 4, "one move for each thing")
 	for entry: Dictionary in sim.armoury:
 		assert_eq(str(entry["room"]), "armoury", str(entry["item"]))
-	assert_true(main.desk_view.find_children("DeskThing_*", "", true, false).is_empty(), "the desk is clear")
+	assert_true(main.desk_top_view.find_children("DeskThing_*", "", true, false).is_empty(), "the desk is clear")
+	assert_true(main.desk_view.find_children("CounterThing_*", "", true, false).is_empty(), "and the counter")
 
 
 func test_what_is_held_survives_a_change_of_view_and_goes_back_on_the_desk() -> void:
@@ -119,7 +133,10 @@ func test_what_is_held_survives_a_change_of_view_and_goes_back_on_the_desk() -> 
 	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.hands.holding("item:%d" % shield), "still in hand at the desk")
 	var before := _moves(sim)
-	(main.desk_view.find_child("DeskEdge", true, false) as Button).pressed.emit()
+	# Things are put down on the desk top.
+	await main.go_to_desk_top()
+	assert_true(main.hands.holding("item:%d" % shield), "still in hand over the desk top")
+	(main.desk_top_view.find_child("DeskEdge", true, false) as Button).pressed.emit()
 	assert_eq(str(sim.find_stored(shield)["room"]), "desk", "put down on the desk")
 	assert_eq(_moves(sim), before + 1, "once")
 	assert_false(main.hands.holding("item:%d" % shield))

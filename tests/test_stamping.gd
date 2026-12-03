@@ -11,6 +11,7 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const Paper := preload("res://ui/paper/paper.gd")
 
 var main: Main
 
@@ -40,10 +41,34 @@ func _pick(stamp: String) -> void:
 	assert_eq(main.stamp_hand.held, stamp, "%s in hand" % stamp)
 
 
-## Presses the held stamp at the middle of a box, once laid out.
+## Presses the held stamp at the middle of a box, once laid out. A box on a
+## later page of its paper is turned to first, as the folded corner does.
 func _press_on(box: Control) -> String:
 	await wait_process_frames(3)
-	return main.stamp_hand.press_at(box.get_global_rect().get_center())
+	if _turn_to(box):
+		await wait_process_frames(2)
+	# A stamp box is wider than the printed box the stamp goes in: aim for that.
+	var at := (box as StampBox).centre() if box is StampBox else box.get_global_rect().get_center()
+	return main.stamp_hand.press_at(at)
+
+
+## Turns the paper a control is printed on to the page it lies on. Returns
+## whether a page was turned. What is in the foot is on every page.
+func _turn_to(control: Control) -> bool:
+	var node: Node = control
+	while node != null and not node is Paper:
+		node = node.get_parent()
+	var paper := node as Paper
+	if paper == null or paper == control or not paper.body.is_ancestor_of(control):
+		return false
+	var block: Node = control
+	while block.get_parent() != paper.body:
+		block = block.get_parent()
+	var page := paper.body.page_of(block as Control)
+	if page < 0 or page == paper.page:
+		return false
+	paper.turn_to(page)
+	return true
 
 
 func _see_client() -> String:
@@ -98,7 +123,8 @@ func test_a_wrong_stamp_or_a_press_off_the_paper_does_nothing() -> void:
 	_pick("seal")
 	assert_eq(await _press_on(main.interview_dialog.panel), "not_ready",
 		"the seal on a form not ready to post does nothing")
-	assert_eq(main.stamp_hand.press_at(Vector2(640, 150)), "nothing", "a press on the hall does nothing")
+	assert_false(main.interview_dialog.get_global_rect().has_point(Vector2(480, 300)), "the client's side of the talk view")
+	assert_eq(main.stamp_hand.press_at(Vector2(480, 300)), "nothing", "a press off the paper does nothing")
 	assert_true(main.stamp_hand.is_holding(), "the stamp stays in hand after a miss")
 	main.stamp_hand.put_back()
 	main.stamp_hand.pick_up("missing")
@@ -117,7 +143,8 @@ func test_on_the_sign_up_form_each_seal_box_does_its_own_action() -> void:
 	_pick("seal")
 	assert_eq(await _press_on(_box("SitMark", main.sign_up_dialog)), "done", "the seal in The Mark's box")
 	await wait_process_frames(2)
-	assert_eq(main.notepad.key.get_slice(":", 0), "exam", "orders The Mark, played in the Testing Room")
+	assert_eq(main._sheet().key.get_slice(":", 0), "exam", "orders The Mark, played in the Testing Room")
+	assert_eq(main.view_manager.current(), "testing_room")
 	assert_false(main.sim.find_adventurer("tamsin_ferrow").on_roster, "and does not sign her")
 	main._close_exam()
 	await wait_process_frames(3)
@@ -141,7 +168,7 @@ func test_a_rank_stamp_on_a_file_stays_where_it_was_pressed_and_is_there_again()
 	main.file_dialog.close_file()
 	main._on_open_file("tamsin_ferrow")
 	await wait_process_frames(3)
-	var marks := main.file_dialog.pages.marks()
+	var marks := main.file_dialog.marks()
 	assert_eq(marks.size(), 1, "the mark is there again")
 	assert_almost_eq((marks[0] as Control).get_global_rect().get_center(), at, Vector2(4, 4), "in the same place")
 
@@ -150,7 +177,8 @@ func test_the_seal_does_each_papers_action() -> void:
 	# The dispatch form.
 	var quest_id := _see_client()
 	_ready_the_form(quest_id)
-	main.press_stamp("seal", _box("PostForm", main.interview_dialog))
+	await wait_process_frames(2)
+	assert_eq(main.press_stamp("seal", _box("PostForm", main.interview_dialog)), "done", "posted")
 	main._on_dispatch_requested(quest_id)
 	for row: Dictionary in main.sim.view()["hall"]:
 		if row["available"] and main.sim.find_adventurer(str(row["id"])).morale > 40 and main.called_over().is_empty():
@@ -188,7 +216,14 @@ func test_the_debrief_sheet_is_opened_by_the_seal() -> void:
 
 func test_infirmary_orders_are_sealed_in_the_room() -> void:
 	var id := str(main.sim.view()["hall"][0]["id"])
+	# Sister Thole's first scene would be played on walking in: it is heard already.
+	var keeper: Staff = main.sim.staff["margery_thole"]
+	keeper.fired_beats.append("day_one")
+	keeper.scene = {}
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	await main._on_infirmary()
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "infirmary", "in her room")
 	main.open_infirmary_paper()
 	main.infirmary_paper.select_for_assessment(id)
 	await wait_process_frames(3)
@@ -208,8 +243,8 @@ func test_with_no_slot_left_the_pad_is_dry_and_the_seal_leaves_a_faint_ring() ->
 	assert_eq(await _press_on(_box("PostForm", main.interview_dialog)), "dry")
 	assert_not_null(main.stamp_hand.find_child("DryRing", true, false), "a faint ring")
 	assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "nothing posted")
-	assert_string_contains((main.desk_view.find_child("MessageText", true, false) as Label).text, "dry",
-		"the message slip says why")
+	assert_true(main.message.visible, "the clerk says why, in a bubble")
+	assert_string_contains((main.message.find_child("MessageText", true, false) as Label).text, "dry")
 	main.stamp_hand.put_back()
 	assert_true(_box("FormRank", main.interview_dialog).disabled, "the rank is settled with the fee")
 	main.stamp_hand.pick_up("C")
@@ -222,6 +257,7 @@ func test_enter_is_the_fast_path_when_it_is_turned_on() -> void:
 	var enter := InputEventKey.new()
 	enter.keycode = KEY_ENTER
 	enter.pressed = true
+	await wait_process_frames(2)
 	main._input(enter)
 	assert_false(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "off by default")
 	main.stamps_key = true

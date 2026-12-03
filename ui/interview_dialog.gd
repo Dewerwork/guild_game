@@ -201,6 +201,8 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 		missing.append("an agreed fee")
 	# The guild seal posts it, pressed in its box; it uses a time slot.
 	var post := StampBox.new("PostForm", ["seal"], "Guild seal")
+	# The form's one seal action: a press anywhere on it counts (STP-3).
+	post.area = self
 	if view["campaign_over"]:
 		post.set_ready(false, "The campaign is over.")
 	elif not missing.is_empty():

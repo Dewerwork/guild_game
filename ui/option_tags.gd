@@ -205,6 +205,9 @@ func open_for(person_kind: String, id: String, options: Array[Dictionary], aroun
 	_column.reset_size()
 	var tag_size := _column.get_combined_minimum_size()
 	var picture := get_rect()
+	# `around` is on screen; the tags are placed in the stage's own pixels,
+	# which a taller or wider window sets off from the screen's.
+	around.position -= get_global_rect().position - picture.position
 	var at := Vector2(around.end.x + GAP, around.position.y + around.size.y * 0.15)
 	if at.x + tag_size.x > picture.end.x - EDGE:
 		at.x = around.position.x - GAP - tag_size.x

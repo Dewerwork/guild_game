@@ -821,6 +821,11 @@ func _input(event: InputEvent) -> void:
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _any_dialog_open() \
+			and not option_tags.is_open() and not _typing():
+		# Esc puts down the paper on top: a notice, a book, a slip read close (6.1).
+		get_viewport().set_input_as_handled()
+		(top_dialog() as Paper).put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not _any_dialog_open() \
 			and not option_tags.is_open():
 		get_viewport().set_input_as_handled()
@@ -1693,6 +1698,10 @@ func _after_sign_up(key: String, result: Dictionary) -> void:
 		sign_up_dialog.show_view(shown, sim.view())
 		sign_up_dialog.show_error("" if result["ok"] else str(result["error"]))
 	_talk_on(key)
+	# An applicant who has walked out takes the form with them: left open, it
+	# would lie beside the next talk.
+	if sign_up_dialog.visible and _counter.is_empty() and not shown.is_empty() and bool(shown["ended"]):
+		sign_up_dialog.close()
 	refresh()
 
 
@@ -1711,6 +1720,10 @@ func _after_interview(key: String, result: Dictionary) -> void:
 		interview_dialog.show_view(shown, sim.view())
 		interview_dialog.show_error("" if result["ok"] else str(result["error"]))
 	_talk_on(key)
+	# A client who has walked out takes the form with them: left open, it
+	# would lie beside the next talk.
+	if interview_dialog.visible and _counter.is_empty() and not shown.is_empty() and bool(shown["ended"]):
+		interview_dialog.close()
 	refresh()
 
 
@@ -2363,9 +2376,11 @@ func _on_moved(_from: String, to: String) -> void:
 					_open_exam.call_deferred(int(run["id"]), {})
 					reopened = true
 					break
-		# A scene of their story waiting in the room is played on walking in (R8).
+		# A scene of their story waiting in the room is played on walking in (R8):
+		# not on turning back from a talk there, or a scene put aside would
+		# start again at once and could never be left.
 		var room_view: RoomView = rooms[to]
-		if not reopened and _exam.is_empty() and _counter.is_empty() and not room_view.sim_room.is_empty():
+		if not reopened and _from != "talk" and _exam.is_empty() and _counter.is_empty() and not room_view.sim_room.is_empty():
 			var keeper: Dictionary = (sim.view()["rooms"] as Dictionary).get(room_view.sim_room, {}).get("staff", {})
 			if bool(keeper.get("scene", false)):
 				talk_to_staff.call_deferred(str(keeper["id"]))

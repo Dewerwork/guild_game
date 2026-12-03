@@ -1,9 +1,10 @@
 extends GutTest
 ## The staff on screen (R8.3): Talk on a member of staff, in their room,
-## opens the notepad and bubbles there; a scene of their story waiting is
-## played on walking in, in bubbles, with its choices on the notepad, and a
-## word on their door meanwhile; a successor stands in their room with their
-## adventurer figure. They press the real buttons.
+## turns to face them there, with the question sheet and bubbles; a scene of
+## their story waiting is played on walking in, in bubbles, with its choices
+## on the question sheet, and a word on their door's sign meanwhile; a
+## successor stands in their room with their adventurer figure. They press
+## the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -49,8 +50,9 @@ func _press(node_name: String, root: Node = null) -> void:
 		(button as BaseButton).pressed.emit()
 
 
+## What is said face to face, in the talk view's column of bubbles.
 func _said() -> String:
-	return "\n".join(PackedStringArray(main.bubbles.texts()))
+	return "\n".join(PackedStringArray(main.talk_view.bubbles.texts()))
 
 
 func test_talk_on_a_member_of_staff_opens_the_notepad_in_their_room() -> void:
@@ -64,11 +66,15 @@ func test_talk_on_a_member_of_staff_opens_the_notepad_in_their_room() -> void:
 	main._on_person_clicked("staff", "hugh_tallis", hugh.get_global_rect().get_center())
 	_press("StaffTalk_hugh_tallis", main.option_tags)
 	await wait_process_frames(1)
-	assert_true(main.notepad.is_open(), "the notepad, in the room")
+	assert_true(main.question_sheet.is_open(), "the question sheet, in the room")
+	assert_eq(main.view_manager.current(), "talk", "face to face with him")
+	assert_true(main.talk_view.in_room(), "against his room, not the hall's counter")
+	assert_not_null(main.talk_view.figure_of("hugh_tallis"), "Hugh in front of the clerk")
 	assert_string_contains(_said(), sim.staff["hugh_tallis"].line("greeting"), "his greeting in a bubble")
-	_press("Choice_room", main.notepad)
+	_press("Choice_room", main.question_sheet)
 	assert_string_contains(_said(), "sand tray")
-	_press("Choice_goodbye", main.notepad)
+	_press("Choice_goodbye", main.question_sheet)
+	assert_false(main.question_sheet.is_open(), "the talk is over")
 	assert_eq(main.view_manager.current(), "testing_room", "the talk was where he stands")
 
 
@@ -84,11 +90,13 @@ func test_a_waiting_scene_plays_on_walking_in_with_its_choices_on_the_notepad() 
 	await main.enter_room("infirmary")
 	await wait_process_frames(3)
 	assert_eq(str(thole.scene.get("beat", "")), "her_hand", "the third morning watched is this one")
-	assert_true(main.notepad.is_open(), "played on walking in")
+	assert_true(main.question_sheet.is_open(), "played on walking in")
+	assert_eq(main.view_manager.current(), "talk", "face to face with her")
+	assert_true(main.talk_view.in_room(), "in her room")
 	assert_string_contains(_said(), "threading a needle")
-	assert_true(_enabled(_find("Choice_scene_1", main.notepad)), "her choices on the notepad")
-	assert_null(_find("Choice_goodbye", main.notepad), "answered before anything else")
-	_press("Choice_scene_1", main.notepad)
+	assert_true(_enabled(_find("Choice_scene_1", main.question_sheet)), "her choices on the question sheet")
+	assert_null(_find("Choice_goodbye", main.question_sheet), "answered before anything else")
+	_press("Choice_scene_1", main.question_sheet)
 	assert_true(thole.flags.has("hand_kept"))
 	assert_string_contains(_said(), "Nobody will hear it from me.")
 
@@ -97,7 +105,11 @@ func test_a_word_waits_on_their_door() -> void:
 	var sim := _start()
 	sim.look_in("yard")
 	main.refresh()
-	assert_string_contains(main.hallway_view.door_for("training_yard").tooltip_text, "Jory Brask would like a word")
+	# Hover only names the door (UX-F2): the word is written on its sign.
+	assert_eq(main.hallway_view.door_for("training_yard").tooltip_text, "Training Yard")
+	var sign := main.hallway_view.find_child("Sign_training_yard", true, false) as Label
+	assert_not_null(sign, "the yard's sign")
+	assert_string_contains(sign.text, "Jory Brask would like a word")
 
 
 func test_a_successor_stands_in_their_room_as_they_looked() -> void:
@@ -112,7 +124,11 @@ func test_a_successor_stands_in_their_room_as_they_looked() -> void:
 	var room: RoomView = main.rooms["infirmary"]
 	var orderly := room.person_for("orderly_r1")
 	assert_not_null(orderly, "beside Sister Thole")
-	assert_string_contains(orderly.tooltip_text, "Orderly")
+	# Hover only names them; their post is the word under their feet.
+	assert_string_contains(orderly.tooltip_text, sim.find_adventurer("r1").name)
+	var post := room.find_child("Doing_orderly_r1", true, false) as Label
+	assert_not_null(post, "their post, under their feet")
+	assert_string_contains(post.text, "Orderly")
 	main._on_person_clicked("staff", "orderly_r1", orderly.get_global_rect().get_center())
 	assert_not_null(_find("StaffTalk_orderly_r1", main.option_tags), "they can be talked to")
 

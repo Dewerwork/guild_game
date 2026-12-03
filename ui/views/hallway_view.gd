@@ -182,6 +182,15 @@ func _update_tips(view: Dictionary) -> void:
 			lines.append(str(state["text"]))
 		if str(state.get("sign", "")) == "glow":
 			glowing.append(room)
+		# Hover only names the door (UX-F2): what it shows anyone walking past
+		# today is written on its sign, under its name (HAL-7).
+		var words := str(state.get("text", ""))
+		var sign: Label = _signs[room]
+		var sign_text := str(NAMES[room]) if words.is_empty() else "%s\n%s" % [NAMES[room], words]
+		if sign.text != sign_text:
+			sign.text = sign_text
+			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_place_sign(ROOMS.find(room))
 		(_doors[room] as Button).tooltip_text = UiKit.tip("\n".join(PackedStringArray(lines)))
 	if glowing != _glowing:
 		_glowing = glowing

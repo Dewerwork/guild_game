@@ -157,6 +157,15 @@ func _init() -> void:
 	_cat = _layer(HallArt.cat_frames()[0], Vector2(316, HallArt.FLOOR_TOP + 4))
 	add_child(_cat)
 
+	# What hangs on the back wall (the calendar, the tally slate): behind
+	# anyone who stands in front of it.
+	wall_slot = Control.new()
+	wall_slot.name = "WallSlot"
+	# Its things are placed in the stage's own pixels.
+	wall_slot.position = -TOP_LEFT
+	wall_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wall_slot)
+
 	_back = _plain_layer("Hall")
 	add_child(_back)
 	add_child(_layer(HallArt.tables()))
@@ -177,6 +186,7 @@ func _init() -> void:
 	add_child(_bubbles)
 
 	_night = ColorRect.new()
+	_night.name = "NightLight"
 	_night.color = Color(0.06, 0.07, 0.2, 0.0)
 	_night.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_night.size = custom_minimum_size

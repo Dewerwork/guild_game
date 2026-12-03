@@ -27,6 +27,7 @@ signal thing_dropped(uid: int, spot: String, slot: int)
 signal label_changed(spot: String, text: String)
 signal put_rest_pressed
 
+const Blank := preload("res://ui/paper/blank.gd")
 const RoomArt := preload("res://ui/art/room_art.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 const Layout := preload("res://ui/layout.gd")
@@ -344,7 +345,7 @@ func _draw() -> void:
 		var ghost := _picture(row, "Outline_%d" % uid, str(place["spot"]), int(place["slot"]))
 		ghost.modulate = Color(0.1, 0.07, 0.05, 0.28)
 		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ghost.tooltip_text = "Where %s was kept. %s" % [row["name"], row.get("status", "")]
+		ghost.tooltip_text = UiKit.tip("Where %s was kept" % row["name"])
 		_thing_layer.add_child(ghost)
 	for uid: int in _here:
 		var place: Dictionary = _here[uid]
@@ -430,25 +431,23 @@ func _plate(spot: Dictionary) -> Control:
 	plate.add_theme_color_override("font_hover_color", Color("1e140e"))
 	plate.size = Vector2(0, 33)
 	plate.reset_size()
-	var edit := LineEdit.new()
-	edit.name = "PlateEdit_%s" % spot["id"]
-	edit.max_length = Layout.LABEL_LENGTH
+	# The plate is written on as any printed line is: no text box (UXD-7).
+	var edit := Blank.new("PlateEdit_%s" % spot["id"], Layout.LABEL_LENGTH)
 	edit.text = words
 	edit.placeholder_text = "Label"
+	edit.backing = Color("e9dcb8")
 	edit.visible = false
-	edit.size = Vector2(300, 36)
-	edit.add_theme_font_size_override("font_size", UiKit.fs(12))
+	edit.size = Vector2(300, Blank.LINE_HEIGHT)
 	var done := func() -> void:
 		if not edit.visible:
 			return
 		edit.visible = false
 		label_changed.emit(key, edit.text)
 	edit.text_submitted.connect(func(_text: String) -> void: done.call())
-	edit.focus_exited.connect(done)
 	plate.pressed.connect(func() -> void:
 		plate.visible = false
 		edit.visible = true
-		edit.grab_focus.call_deferred())
+		edit.start.call_deferred())
 	holder.add_child(plate)
 	holder.add_child(edit)
 	return holder

@@ -37,7 +37,7 @@ func test_1920_by_1200_is_offered_only_on_a_16_by_10_screen() -> void:
 	assert_eq(_check(Vector2i(1920, 1200), Vector2i.ZERO, Vector2i(1920, 1200)), Vector2i(1920, 1200))
 	assert_eq(_check(Vector2i(2560, 1560), Vector2i(16, 48), Vector2i(2560, 1600)), Vector2i(1920, 1200))
 	assert_eq(_check(Vector2i(1940, 1260), Vector2i(16, 48), Vector2i(2560, 1440)), Vector2i(1920, 1080), "not on 16:9")
-	assert_eq(_check(Vector2i(1920, 1160), Vector2i(16, 48), Vector2i(1920, 1200)), Vector2i(1920, 1080), "the taskbar leaves no room")
+	assert_eq(_check(Vector2i(1940, 1160), Vector2i(16, 48), Vector2i(1920, 1200)), Vector2i(1920, 1080), "the taskbar leaves no room for the tall one")
 
 
 func test_a_laptop_too_short_for_720_gets_the_largest_16_by_9_that_fits() -> void:

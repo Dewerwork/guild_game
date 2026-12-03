@@ -1,7 +1,7 @@
 extends GutTest
 ## Drills and charters on screen (R6.4): the Send to chit orders a drill with
 ## those ticked, and it is played in its room, the party in front of the
-## slate, Jory's words in bubbles and the twists on the notepad; Watch supper
+## slate, Jory's words in bubbles and the twists on the sheet on the clipboard; Watch supper
 ## is a tag on a hall table and plays in bubbles; a chartered party is called
 ## over in one click from the dispatch form, and calling part of it says the
 ## morale cost before anyone is asked. They press the real buttons.
@@ -52,6 +52,8 @@ func _enabled(button: Variant) -> bool:
 
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -78,14 +80,14 @@ func test_a_drill_is_ordered_on_the_chit_and_played_in_the_yard() -> void:
 	for i: int in range(3):
 		assert_not_null(_scene().find_child("Member_%d" % i, true, false), "the party in front of the slate")
 	assert_null(main.rooms["training_yard"].person_for("a2"), "not twice in the room")
-	_press("Choice_hold", main.notepad)
-	assert_true(_enabled(_find("Choice_twist|lose_leader", main.notepad)), "the twists on the notepad")
-	_press("Choice_twist|lose_leader", main.notepad)
+	_press("Choice_hold", main.exam_sheet)
+	assert_true(_enabled(_find("Choice_twist|lose_leader", main.exam_sheet)), "the twists on the sheet on the clipboard")
+	_press("Choice_twist|lose_leader", main.exam_sheet)
 	var said := "\n".join(PackedStringArray(main.bubbles.texts()))
 	assert_string_contains(said, "took charge", "Jory says what happened, in a bubble")
 	for i: int in range(6):
-		if _enabled(_find("Choice_hold", main.notepad)):
-			_press("Choice_hold", main.notepad)
+		if _enabled(_find("Choice_hold", main.exam_sheet)):
+			_press("Choice_hold", main.exam_sheet)
 	var run: TestRun = sim.runs.back()
 	assert_false(run.is_open())
 	assert_not_null(_scene().find_child("Report", true, false), "the report under its headings")
@@ -117,6 +119,12 @@ func test_a_chartered_party_is_called_over_in_one_click() -> void:
 	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
 	_press("Dispatch_q1", main.option_tags)
 	await wait_process_frames(1)
+	# With nobody called yet the form waits on the desk lip: clicking it turns
+	# to the counter, where the form lies.
+	assert_eq(main.view_manager.current(), "desk")
+	_press("WaitingForm", main.desk_view)
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "talk")
 	_press("Charter_1", main.dispatch_form)
 	assert_eq(main.called_over(), ["a1", "a2", "a3"] as Array[String], "the whole party")
 	var note := _find("SplitNote", main.dispatch_form) as Label

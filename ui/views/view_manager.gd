@@ -26,6 +26,8 @@ var moves: Dictionary = {}
 
 var _views: Dictionary = {}
 var _current: String = ""
+## The view the one on screen was come to from, for its entered().
+var came_from: String = ""
 var _moving: bool = false
 var _last_view: Dictionary = {}
 var _blocker: Control
@@ -85,6 +87,7 @@ func go(id: String, how: String = "cut") -> void:
 	_current = id
 	_moving = false
 	_blocker.visible = false
+	came_from = from
 	new.entered()
 	moved.emit(from, id)
 

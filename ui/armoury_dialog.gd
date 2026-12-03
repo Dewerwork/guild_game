@@ -44,6 +44,12 @@ func open_for(view: Dictionary) -> void:
 		row.add_child(UiKit.wrapped(str(entry["status"]), UiKit.INK_FAINT if entry["in_store"] else UiKit.INK_WARN, SMALL_PRINT))
 		row.add_child(UiKit.wrapped("%s  ·  %s" % [UiKit.item_kind_text(str(entry["kind"])), entry["category"]], UiKit.INK_FAINT, SMALL_PRINT))
 		row.add_child(UiKit.wrapped(str(entry["description"]), UiKit.INK, SMALL_PRINT))
+		# Magic (R7): what it does once appraised, or that nobody knows yet.
+		# Hover no longer carries it (UX-F2).
+		if entry.has("does"):
+			var does := UiKit.wrapped(str(entry["does"]), UiKit.INK, SMALL_PRINT)
+			does.name = "Does_%d" % int(entry["uid"])
+			row.add_child(does)
 		row.add_child(rule())
 		list.add_child(row)
 

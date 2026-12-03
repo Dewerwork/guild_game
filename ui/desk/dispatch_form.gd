@@ -29,6 +29,9 @@ const ANSWER_SIZE := Vector2(22, 22)
 
 ## Set by the main screen. Returns the hidden fit breakdown for the F3 overlay;
 ## called only while the overlay is showing.
+## A long kit list is printed in parts of this many.
+const KIT_PART := 12
+
 var fit_preview: Callable
 ## Returns the promises this party would break, in words (Simulation.promise_warnings).
 var warnings_for: Callable
@@ -287,6 +290,13 @@ func _build_rows() -> void:
 		body.move_child(block, at)
 		at += 1
 		_row_blocks.append(block)
+		# A long kit list is a block of its own, so it may go over the page.
+		if block.has_meta("kit_over"):
+			var kit: Control = block.get_meta("kit_over")
+			body.add_child(kit)
+			body.move_child(kit, at)
+			at += 1
+			_row_blocks.append(kit)
 
 
 ## Someone at the counter: their name with the tick or cross of their
@@ -340,7 +350,18 @@ func _person_row(id: String, row: Dictionary) -> Control:
 		slip.pressed_with.connect(func(_seal: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
 		block.add_child(slip)
 	if not _kit_rows.is_empty() and not greyed:
-		block.add_child(_kit_picker(id))
+		var pickers := _kit_pickers(id)
+		if pickers.size() > 1 or pickers[0].is_long():
+			block.add_child(UiKit.label("Kit: see over", UiKit.PRINT_FADED, SMALL_PRINT))
+			var over := UiKit.vbox(3)
+			over.name = "KitOver_%s" % id
+			over.add_child(UiKit.label("Kit for %s" % str(row["name"]), UiKit.PRINT_FADED, SMALL_PRINT))
+			for picker: Choices in pickers:
+				over.add_child(picker)
+			over.add_child(rule())
+			block.set_meta("kit_over", over)
+		else:
+			block.add_child(pickers[0])
 	block.add_child(rule())
 	return block
 
@@ -348,21 +369,37 @@ func _person_row(id: String, row: Dictionary) -> Control:
 ## The kit under someone's name: none, or one piece from the armoury,
 ## ringed. Each option carries its armoury uid as metadata (-1 for none).
 func _kit_picker(id: String) -> Choices:
+	return _kit_pickers(id)[0]
+
+
+## The kit list for someone. A long list is printed in several parts, each
+## short enough to go over the page whole; one ring among them all.
+func _kit_pickers(id: String) -> Array[Choices]:
+	var out: Array[Choices] = []
+	var chosen := int(_kit_of.get(id, -1))
 	var picker := Choices.new("Kit_%s" % id)
 	picker.add_item("No kit")
 	picker.set_item_metadata(0, -1)
-	var chosen := int(_kit_of.get(id, -1))
 	picker.select(0)
+	out.append(picker)
 	for entry: Dictionary in _kit_rows:
+		if picker.item_count >= KIT_PART and _kit_rows.size() + 1 > Choices.LONG:
+			picker = Choices.new("Kit_%s_%d" % [id, out.size() + 1])
+			out.append(picker)
 		var uid := int(entry["uid"])
 		picker.add_item("%s (%s)" % [entry["name"], "lent" if entry["kind"] == "gear" or bool(entry.get("lendable", false)) else "used up"])
 		var index := picker.item_count - 1
 		picker.set_item_metadata(index, uid)
 		if uid == chosen:
+			out[0].select(-1)
 			picker.select(index)
-	picker.item_selected.connect(func(index: int) -> void:
-		set_kit(id, int(picker.get_item_metadata(index))))
-	return picker
+	for part: Choices in out:
+		part.item_selected.connect(func(index: int) -> void:
+			for other: Choices in out:
+				if other != part:
+					other.select(-1)
+			set_kit(id, int(part.get_item_metadata(index))))
+	return out
 
 
 ## The index of an armoury uid (or -1 for none) in a kit list.

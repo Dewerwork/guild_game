@@ -189,8 +189,7 @@ func _show_spots() -> void:
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			button.add_theme_stylebox_override(state, box)
 		button.icon = ItemArt.picture(str(row["id"])) if not row.is_empty() else null
-		button.tooltip_text = "%s. Click to pick it up again." % row["name"] if not row.is_empty() \
-			else "A spot for a furnishing. Carry one up and click here to put it down."
+		button.tooltip_text = UiKit.tip(str(row["name"])) if not row.is_empty() else "A spot for a furnishing"
 
 
 func _flat_button(node_name: String, rect: Rect2, tip: String) -> Button:

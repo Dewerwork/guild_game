@@ -4,7 +4,7 @@ extends GutTest
 ## word for what they are doing; walking in looks in once; the bedside tags
 ## lay a paper whose sealed treatment order treats; the send chit sends
 ## someone, or their refusal comes in a bubble; a talk happens where they
-## stand; Come to the desk brings them to the counter; a fixture is bought
+## stand, face to face; Come to the desk brings them to the counter; a fixture is bought
 ## with the seal; and the visiting examiner sits in the Testing Room.
 
 const MainScene := preload("res://ui/main.tscn")
@@ -53,6 +53,8 @@ func _enabled(button: Variant) -> bool:
 
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -65,8 +67,20 @@ func _press(node_name: String, root: Node = null) -> void:
 func _go(room: String) -> RoomView:
 	await main.go_to_hallway(true)
 	await main.enter_room(room)
-	await wait_process_frames(1)
+	await _hear_out()
 	return main.rooms[room]
+
+
+## A scene of the keeper's story waiting in a room is played on walking in,
+## face to face (R8): it is heard out with a goodbye, and the clerk is back
+## in the room.
+func _hear_out() -> void:
+	await wait_process_frames(2)
+	for i: int in range(4):
+		if main.counter().is_empty():
+			return
+		main.leave_counter()
+		await wait_process_frames(2)
 
 
 func _looks(sim: Simulation) -> Array:
@@ -90,13 +104,20 @@ func test_each_room_shows_who_the_rooms_view_lists() -> void:
 	assert_null(main.hall.person_for("a1"), "not in the hall today")
 
 
-func test_walking_in_looks_in_once_and_the_words_show_on_hover() -> void:
+func test_walking_in_looks_in_once_and_the_words_show_when_they_are_clicked() -> void:
 	var sim := _start()
 	var yard := await _go("training_yard")
 	assert_eq(_looks(sim).size(), 1, "walking in is a look in (ROM-2)")
 	var seen := str(sim.rooms_view()["yard"]["people"][0]["seen"])
 	assert_ne(seen, "")
-	assert_string_contains(yard.person_for("a1").tooltip_text, seen, "what was seen shows on hover")
+	# Hover only names them (UX-F2); what was seen is said in the room's note
+	# when they are clicked.
+	var person := yard.person_for("a1")
+	assert_eq(person.tooltip_text, sim.find_adventurer("a1").name, "hover names them")
+	(person as BaseButton).pressed.emit()
+	assert_string_contains(yard.note_text(), seen, "what was seen shows when they are clicked")
+	assert_true((yard.find_child("RoomNote", true, false) as Control).is_visible_in_tree())
+	main.option_tags.close()
 	main.view_manager.back()
 	await wait_process_frames(1)
 	await main.enter_room("training_yard")
@@ -112,6 +133,7 @@ func test_a_sealed_treatment_order_at_the_bedside_treats() -> void:
 	cut["source"] = "quest:99"
 	main.refresh()
 	await main._on_infirmary()
+	await _hear_out()
 	_press("Bed_a3", main.infirmary_view)
 	_press("BedTreat_a3", main.option_tags)
 	assert_true(main.infirmary_paper.visible, "the bedside paper")
@@ -150,13 +172,18 @@ func test_a_talk_in_a_room_happens_where_they_stand() -> void:
 	var yard := await _go("training_yard")
 	_press("File_a1", yard)
 	_press("Talk_a1", main.option_tags)
-	assert_true(main.notepad.is_open())
-	assert_true(main.notepad.visible, "the notepad, in the yard")
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "talk", "face to face")
+	assert_true(main.talk_view.in_room(), "against the yard, with the clipboard")
+	assert_eq(main.talk_view.people_ids(), ["a1"] as Array[String])
+	assert_true(main.question_sheet.is_open())
+	assert_true(main.question_sheet.is_visible_in_tree(), "the question sheet, in the yard")
 	assert_eq(str(main.counter()["where"]), "training_yard", "nobody walks anywhere (CTR-12)")
 	assert_true(main.hall.talking().is_empty())
 	main.leave_counter()
 	await wait_process_frames(1)
-	assert_false(main.notepad.is_open())
+	assert_false(main.question_sheet.is_open())
+	assert_eq(main.view_manager.current(), "training_yard", "and back in the yard after")
 
 
 func test_come_to_the_desk_brings_them_to_the_counter() -> void:
@@ -165,8 +192,11 @@ func test_come_to_the_desk_brings_them_to_the_counter() -> void:
 	_press("File_a1", yard)
 	_press("ComeToDesk_a1", main.option_tags)
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "desk")
+	assert_eq(main.view_manager.current(), "talk", "face to face, once they are there")
+	assert_false(main.talk_view.in_room(), "at the counter in the hall, not in the yard")
+	assert_eq(main.talk_view.back_to, "desk")
 	assert_eq(str(main.counter()["id"]), "a1", "at the counter (CTR-11)")
+	assert_eq(str(main.counter()["where"]), "desk")
 	assert_not_null(main.hall.person_for("a1"), "drawn at the counter, up from the hallway")
 
 
@@ -182,7 +212,9 @@ func test_a_fixture_is_bought_with_the_seal() -> void:
 	assert_true(sim.fixtures_bought.has("two_more_beds"))
 	assert_eq(sim.money.desk_budget, budget - 60)
 	assert_eq(int(sim.infirmary_view()["bed_count"]), 6)
-	assert_string_contains((infirmary.find_child("Fixture_two_more_beds", true, false) as Button).tooltip_text, "Bought")
+	var bought := infirmary.find_child("Fixture_two_more_beds", true, false) as Button
+	assert_string_contains(bought.tooltip_text, "Bought")
+	assert_false(bought.text.begins_with("+"), "it stands in its spot")
 
 
 func test_the_visiting_examiner_sits_in_the_testing_room() -> void:
@@ -192,7 +224,10 @@ func test_the_visiting_examiner_sits_in_the_testing_room() -> void:
 		sim.find_adventurer("a1").room_today = "yard"
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
-	assert_string_contains(main.hallway_view.door_for("testing_room").tooltip_text, "examiner", "her door says so")
+	# Hover only names the door (UX-F2): its sign says who is in.
+	assert_string_contains((main.hallway_view.find_child("Sign_testing_room", true, false) as Label).text, "examiner",
+		"her door says so")
+	assert_eq(main.hallway_view.door_for("testing_room").tooltip_text, "Testing Room")
 	var testing := await _go("testing_room")
 	assert_not_null(testing.person_for("thava_sorn"), "Thava Sorn in the Testing Room")
 	assert_null(testing.person_for("hugh_tallis"))

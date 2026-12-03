@@ -32,7 +32,7 @@ const BUST := 192.0
 const PAPER_AT := Vector2(976, 40)
 const SHEET_AT := Vector2(1514, 40)
 ## A second paper lies a little down and right of the first, whose edge shows.
-const SECOND_PAPER_AT := Vector2(1012, 76)
+const SECOND_PAPER_AT := Vector2(992, 76)
 const CLIPBOARD := Rect2(1490, 16, 438, 690)
 const SWAP_SECONDS := 0.2
 ## Where busts stand along the counter, by how near the middle.

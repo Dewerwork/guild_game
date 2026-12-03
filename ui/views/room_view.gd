@@ -111,6 +111,10 @@ func note_text() -> String:
 
 ## Walking in is looking in (ROM-2), if the simulation can.
 func entered() -> void:
+	# Turning back from a talk held here is not walking in again.
+	var manager := get_parent()
+	if manager != null and str(manager.get("came_from")) == "talk":
+		return
 	if looks and simulation != null and simulation.has_method("look_in"):
 		simulation.call("look_in", room_id)
 
@@ -142,7 +146,11 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		person.drawn = str(row.get("look", ""))
 		person.place_at(places[i], HallPerson.NEAR)
 		person.tooltip_text = UiKit.tip(person_tip(row))
+		# Hover only names them (UX-F2): what the clerk saw of them on looking
+		# in is said where the clerk stands when they are clicked.
+		var seen := str(row.get("seen", ""))
 		person.pressed.connect(func() -> void:
+			say_note(seen)
 			person_clicked.emit("adventurer", id, person.get_global_rect().get_center()))
 		_people.add_child(person)
 		if not str(row.get("doing", "")).is_empty():
@@ -294,10 +302,8 @@ func show_fixtures(rows: Array) -> void:
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			spot.add_theme_stylebox_override(state, box)
 		spot.add_theme_color_override("font_color", UiKit.INK if row["bought"] else UiKit.TEXT)
-		var tip := "%s. %d copper." % [row["does"], row["cost"]]
-		if not row["works"]:
-			tip += " Bought now, it does nothing until the rooms phase %s builds it." % row["phase"]
-		spot.tooltip_text = ("Bought. " if row["bought"] else "An empty spot. ") + tip
+		# Hover names it (UX-F2): what it does and its cost are on its order.
+		spot.tooltip_text = UiKit.tip(("Bought: %s" if row["bought"] else "Empty spot: %s") % row["name"])
 		spot.position = fixture_spots()[id]
 		spot.reset_size()
 		spot.pressed.connect(func() -> void: fixture_clicked.emit(id, spot.get_global_rect().get_center()))

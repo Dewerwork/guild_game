@@ -159,7 +159,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 	_seal.area = self
 	_seal.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 		send_requested.emit(adventurer_id, _room, _purpose, _arg))
-	set_foot(_seal)
+	foot.add_child(_seal)
 	_seal.set_ready(false, "The campaign is over." if campaign_over else "Ring the room or the test first")
 	open()
 

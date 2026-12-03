@@ -545,3 +545,37 @@ static func stamp_for(box: Node, asked: String) -> String:
 static func is_box(node: Node) -> bool:
 	return node != null and node.is_in_group("stamp_boxes")
 
+
+# --- Papers of several pages (UX rework) -----------------------------------------
+
+
+## Turns a paper to the page a node on it lies on, as the clerk would before
+## pressing it. The foot is put in its place now (a paper opened this frame
+## has not shown it yet); the pages are not laid out here, since blocks made
+## this frame have no size yet: on a paper not laid out, and for a node in
+## the foot, nothing is turned. Returns the page, or -1.
+static func turn_to_page_of(paper: Node, node: Node) -> int:
+	if paper == null or node == null or paper.get("body") == null:
+		return -1
+	var body: Node = paper.get("body")
+	paper.call("_arrange")
+	var block := node
+	while block != null and block.get_parent() != body:
+		block = block.get_parent()
+	if block == null:
+		return -1
+	var page := int(body.call("page_of", block))
+	if page >= 0:
+		paper.call("turn_to", page)
+	return page
+
+
+## Turns whichever paper a node lies on to the node's page (see
+## turn_to_page_of). A node on no paper is left alone.
+static func turn_to_see(node: Node) -> void:
+	var paper := node.get_parent() if node != null else null
+	while paper != null and not paper.is_in_group("papers"):
+		paper = paper.get_parent()
+	if paper != null:
+		turn_to_page_of(paper, node)
+

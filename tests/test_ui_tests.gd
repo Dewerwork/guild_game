@@ -2,7 +2,7 @@ extends GutTest
 ## Attribute tests on screen (R4.4): the Send to chit lists the formats that
 ## suit someone, with their costs and times, and only those; sealed, they go
 ## to its room and the test opens there; it is played to the end on the
-## notepad with the proctor's advice in bubbles; the report comes to the desk
+## sheet on the clipboard with the proctor's advice in bubbles; the report comes to the desk
 ## the next morning; and their next talk offers to tell them what it said.
 ## They press the real buttons.
 
@@ -42,6 +42,8 @@ func _enabled(button: Variant) -> bool:
 
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -63,8 +65,10 @@ func _scene() -> ExamScene:
 	return room.exam if room != null else null
 
 
+## Whether the sheet in use (the exam's on the clipboard in a room, or the
+## question sheet in a talk) offers a line.
 func _has_move(move: String) -> bool:
-	return _enabled(_find("Choice_%s" % move, main.notepad))
+	return main._sheet().is_open() and _enabled(_find("Choice_%s" % move, main._sheet()))
 
 
 func _end_day() -> void:
@@ -82,9 +86,11 @@ func test_the_chit_lists_the_tests_that_suit_with_costs_and_times() -> void:
 	var lift := _find("Test_lift", main.send_chit) as Button
 	assert_not_null(lift)
 	assert_string_contains(lift.text, "5 c")
-	assert_string_contains(lift.tooltip_text, "Half a day")
-	main.send_chit.choose_test("long_march")
+	# Hover no longer carries its time (UX-F2): ringed, the chit says it.
+	lift.pressed.emit()
 	var detail := _find("ChitDetail", main.send_chit) as Label
+	assert_string_contains(detail.text, "Half a day")
+	main.send_chit.choose_test("long_march")
 	assert_string_contains(detail.text, "A day, 15 copper")
 	assert_string_contains(detail.text, "J. Brask")
 	main.send_chit.close()
@@ -104,7 +110,7 @@ func test_the_chit_lists_the_tests_that_suit_with_costs_and_times() -> void:
 	assert_null(_find("Test_paper", main.send_chit))
 
 
-func test_a_test_is_played_to_the_end_in_the_yard_through_the_notepad() -> void:
+func test_a_test_is_played_to_the_end_in_the_yard_on_the_clipboard_sheet() -> void:
 	_start()
 	var id := _free_in_hall()
 	var budget := main.sim.money.desk_budget
@@ -121,18 +127,18 @@ func test_a_test_is_played_to_the_end_in_the_yard_through_the_notepad() -> void:
 	assert_true(_has_move("call"))
 	assert_true(_has_move("change_tack|rope"), "another Strength test")
 	for i: int in range(3):
-		_press("Choice_push", main.notepad)
+		_press("Choice_push", main.exam_sheet)
 	assert_true(_has_move("hold"))
 	var said := "\n".join(PackedStringArray(main.bubbles.texts()))
 	assert_string_contains(said, "Let 'em go", "Jory advises in a bubble")
 	assert_true(_scene().log_texts().has("Passed"), "the steps on the slate")
-	_press("Choice_call", main.notepad)
+	_press("Choice_call", main.exam_sheet)
 	var word := _scene().find_child("ResultWord", true, false) as Label
 	assert_not_null(word, "the reading chalked up")
 	assert_false(word.text.is_empty())
 	assert_not_null(_scene().find_child("Report", true, false))
 	assert_false(_has_move("push"))
-	_press("Choice_close", main.notepad)
+	_press("Choice_close", main.exam_sheet)
 	await wait_process_frames(1)
 	assert_true(main._exam.is_empty())
 	# The report on the desk the next morning, signed, not sealed.
@@ -162,18 +168,22 @@ func test_their_next_talk_offers_to_tell_them_what_the_report_said() -> void:
 	main.sim.test_move(run_id, "push")
 	main.sim.test_move(run_id, "call")
 	await _end_day()
-	while main.notice_dialog.visible:
+	for i: int in range(40):
+		if not main.notice_dialog.visible:
+			break
 		main.notice_dialog.close()
 	await wait_process_frames(1)
 	_press("File_%s" % id, main.desk_view)
 	_press("Talk_%s" % id, main.option_tags)
 	await wait_process_frames(2)
-	assert_true(main.notepad.is_open())
+	assert_eq(main.view_manager.current(), "talk", "face to face at the counter")
+	assert_true(main.question_sheet.is_open())
+	assert_eq(main._sheet(), main.question_sheet)
 	assert_true(_has_move("tell_straight"), "Tell them straight")
 	assert_true(_has_move("tell_soften"))
 	assert_true(_has_move("tell_keep"))
-	_press("Choice_tell_straight", main.notepad)
-	assert_string_contains("\n".join(PackedStringArray(main.bubbles.texts())), "The report has your strength at")
+	_press("Choice_tell_straight", main.question_sheet)
+	assert_string_contains("\n".join(PackedStringArray(main.talk_view.bubbles.texts())), "The report has your strength at")
 	assert_eq(main.sim.find_adventurer(id).untold_run, 0)
 	assert_false(_has_move("tell_straight"), "told once")
 

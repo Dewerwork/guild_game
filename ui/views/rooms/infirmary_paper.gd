@@ -47,6 +47,8 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -
 	add_block(greeting)
 	if not report.is_empty():
 		add_report(self, report)
+		# It is on the first page: a paper already open turns back to it.
+		body.shown = 0
 	var beds: Array = room["beds"]
 	if not only_id.is_empty():
 		# One person's orders, at their bedside (or wherever they are).
