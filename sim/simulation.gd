@@ -2721,92 +2721,17 @@ func quest_view(quest: Quest) -> Dictionary:
 
 
 func week_summary(week_number: int) -> Dictionary:
-	return weeks[clampi(week_number, 1, weeks.size()) - 1].to_dict(tuning.get_int("quota.completed_per_week"))
+	return Summary.week(self, week_number)
 
 
-## One month's figures: its weeks, their totals, and how well the quests
-## debriefed that month were rated. month 0 means the current month.
+## One month's figures (Summary.month). month 0 means the current month.
 func month_summary(month: int = 0) -> Dictionary:
-	if month <= 0:
-		month = calendar.month()
-	var quota := tuning.get_int("quota.completed_per_week")
-	var week_dicts: Array[Dictionary] = []
-	var weeks_met := 0
-	var totals := _zero_totals()
-	for week: WeekStats in weeks:
-		if week.month != month:
-			continue
-		var summary := week.to_dict(quota)
-		week_dicts.append(summary)
-		if summary["quota_met"]:
-			weeks_met += 1
-		_add_totals(totals, summary)
-	var rated := 0
-	var exact := 0
-	var within_one := 0
-	for quest: Quest in quests.values():
-		if not quest.debriefed or quest.player_rating == 0:
-			continue
-		if calendar_month_of_day(quest.debriefed_day) != month:
-			continue
-		rated += 1
-		var difference := absi(quest.player_rating - quest.true_rank)
-		if difference == 0:
-			exact += 1
-		if difference <= 1:
-			within_one += 1
-	return {
-		"month": month,
-		"weeks": week_dicts,
-		"weeks_quota_met": weeks_met,
-		"totals": totals,
-		"desk_budget": money.desk_budget,
-		"purse": money.purse,
-		"rating_accuracy": {
-			"rated": rated,
-			"exact": exact,
-			"within_one": within_one,
-			"percent_exact": SimMath.round_half_up(100.0 * exact / rated) if rated > 0 else 0,
-		},
-	}
+	return Summary.month(self, month)
 
 
-## Every month so far, with the campaign's totals.
+## Every month so far, with the campaign's totals (Summary.campaign).
 func campaign_summary() -> Dictionary:
-	var months: Array[Dictionary] = []
-	var totals := _zero_totals()
-	var weeks_met := 0
-	var week_count := 0
-	for month: int in range(1, calendar.month() + 1):
-		var summary := month_summary(month)
-		months.append(summary)
-		weeks_met += int(summary["weeks_quota_met"])
-		week_count += (summary["weeks"] as Array).size()
-		_add_totals(totals, summary["totals"])
-	return {
-		"months": months,
-		"weeks_quota_met": weeks_met,
-		"weeks": week_count,
-		"totals": totals,
-		"desk_budget": money.desk_budget,
-		"purse": money.purse,
-	}
-
-
-func calendar_month_of_day(day: int) -> int:
-	return floori(float(day - 1) / float(calendar.days_in_month)) + 1
-
-
-static func _zero_totals() -> Dictionary:
-	var totals := {}
-	for key: String in Summary.TOTAL_KEYS:
-		totals[key] = 0
-	return totals
-
-
-static func _add_totals(totals: Dictionary, figures: Dictionary) -> void:
-	for key: String in Summary.TOTAL_KEYS:
-		totals[key] += int(figures[key])
+	return Summary.campaign(self)
 
 
 # --- Hidden values, for the F3 overlay and tests ---------------------------

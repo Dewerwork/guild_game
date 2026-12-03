@@ -1,12 +1,104 @@
 class_name Summary
 extends RefCounted
-## Plain-text versions of the weekly, monthly and campaign summaries.
+## The weekly, monthly and campaign summaries: their figures, worked out from
+## the simulation's week sheets, quests and money, and plain-text versions.
 
 const TOTAL_KEYS: Array[String] = [
 	"completed", "failed", "expired", "walked_out", "signed", "applicants_lost", "departures",
 	"injuries", "deaths", "complaints", "desk_earnings", "desk_spending",
 	"rescued", "sales", "purchases",
 ]
+
+
+## One week's figures, by its number from 1.
+static func week(sim: Simulation, week_number: int) -> Dictionary:
+	return sim.weeks[clampi(week_number, 1, sim.weeks.size()) - 1].to_dict(sim.tuning.get_int("quota.completed_per_week"))
+
+
+## One month's figures: its weeks, their totals, and how well the quests
+## debriefed that month were rated. month 0 means the current month.
+static func month(sim: Simulation, month_number: int = 0) -> Dictionary:
+	if month_number <= 0:
+		month_number = sim.calendar.month()
+	var quota := sim.tuning.get_int("quota.completed_per_week")
+	var week_dicts: Array[Dictionary] = []
+	var weeks_met := 0
+	var totals := _zero_totals()
+	for week_stats: WeekStats in sim.weeks:
+		if week_stats.month != month_number:
+			continue
+		var summary := week_stats.to_dict(quota)
+		week_dicts.append(summary)
+		if summary["quota_met"]:
+			weeks_met += 1
+		_add_totals(totals, summary)
+	var rated := 0
+	var exact := 0
+	var within_one := 0
+	for quest: Quest in sim.quests.values():
+		if not quest.debriefed or quest.player_rating == 0:
+			continue
+		if month_of_day(sim, quest.debriefed_day) != month_number:
+			continue
+		rated += 1
+		var difference := absi(quest.player_rating - quest.true_rank)
+		if difference == 0:
+			exact += 1
+		if difference <= 1:
+			within_one += 1
+	return {
+		"month": month_number,
+		"weeks": week_dicts,
+		"weeks_quota_met": weeks_met,
+		"totals": totals,
+		"desk_budget": sim.money.desk_budget,
+		"purse": sim.money.purse,
+		"rating_accuracy": {
+			"rated": rated,
+			"exact": exact,
+			"within_one": within_one,
+			"percent_exact": SimMath.round_half_up(100.0 * exact / rated) if rated > 0 else 0,
+		},
+	}
+
+
+## Every month so far, with the campaign's totals.
+static func campaign(sim: Simulation) -> Dictionary:
+	var months: Array[Dictionary] = []
+	var totals := _zero_totals()
+	var weeks_met := 0
+	var week_count := 0
+	for month_number: int in range(1, sim.calendar.month() + 1):
+		var summary := month(sim, month_number)
+		months.append(summary)
+		weeks_met += int(summary["weeks_quota_met"])
+		week_count += (summary["weeks"] as Array).size()
+		_add_totals(totals, summary["totals"])
+	return {
+		"months": months,
+		"weeks_quota_met": weeks_met,
+		"weeks": week_count,
+		"totals": totals,
+		"desk_budget": sim.money.desk_budget,
+		"purse": sim.money.purse,
+	}
+
+
+## The month a day falls in, from 1.
+static func month_of_day(sim: Simulation, day: int) -> int:
+	return floori(float(day - 1) / float(sim.calendar.days_in_month)) + 1
+
+
+static func _zero_totals() -> Dictionary:
+	var totals := {}
+	for key: String in TOTAL_KEYS:
+		totals[key] = 0
+	return totals
+
+
+static func _add_totals(totals: Dictionary, figures: Dictionary) -> void:
+	for key: String in TOTAL_KEYS:
+		totals[key] += int(figures[key])
 
 
 static func week_lines(week: Dictionary) -> Array[String]:

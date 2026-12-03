@@ -1153,7 +1153,7 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
   overrules.gd     Signing someone fit over the infirmary's advice, as it plays out on a job
   week_stats.gd    One week's figures
-  summary.gd       Text for the weekly and monthly summaries
+  summary.gd       The weekly, monthly and campaign summaries: figures and text
   game_data.gd     Loads and checks the JSON files
   tuning.gd        Reads numbers from tuning.json
   sim_math.gd      Rounding rules
