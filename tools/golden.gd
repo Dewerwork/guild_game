@@ -38,6 +38,10 @@ const SETTINGS := {
 	"magic.enabled": true,
 	"living.enabled": true,
 	"gossip.enabled": true,
+	"honesty.enabled": true,
+	# The tests' tuning has everyone honest; at the game's own mark, some of
+	# the cast lie (Honesty).
+	"temperament.honest_at": 50,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -77,11 +81,13 @@ static func settings_for(scale: bool) -> Dictionary:
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v5.save) were written with: these, before gossip. They are real saves
-## from older versions, so they cannot be written again.
+## save_v6.save) were written with: these, before gossip and honesty. They are
+## real saves from older versions, so they cannot be written again.
 static func old_save_settings() -> Dictionary:
 	var settings := SETTINGS.duplicate()
 	settings["gossip.enabled"] = false
+	settings.erase("honesty.enabled")
+	settings.erase("temperament.honest_at")
 	return settings
 
 

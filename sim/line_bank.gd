@@ -20,7 +20,7 @@ extends RefCounted
 ## the conversation's generator.
 
 const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
-	"rumour"]
+	"rumour", "shifty"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -36,6 +36,10 @@ const TOPICS: Array[String] = [
 	"pass.new", "pass.knew", "pass.there", "pass.false",
 	# The clerk tries to quash a rumour they hold (Quash), worked or not.
 	"quash.deny", "quash.correct", "quash.drop",
+	# Changing the subject rather than answer (Honesty), by the kind of matter.
+	"dodge.backstory", "dodge.relationship", "dodge.condition",
+	# A lie of theirs put to them (Contradictions): owned up to, or held to.
+	"contradiction.owned", "contradiction.held",
 ]
 ## Which kinds take a topic. The rest take none.
 const TOPIC_KINDS: Array[String] = ["answer", "decline"]
@@ -46,6 +50,8 @@ const CONDITIONS: Array[String] = [
 	"clerk_posted_below_true",
 	# About what the pair are to each other (see Relations).
 	"kind", "romance", "holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked",
+	# A romance they deny (Honesty): a lie.
+	"romance_denied",
 	# Why they will not go out (wont_go lines).
 	"reason",
 	# What the clerk has just promised them (the promise topic).
@@ -204,7 +210,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
-				"about_self", "blamed", "urged":
+				"about_self", "blamed", "urged", "romance_denied":
 			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))
@@ -444,6 +450,14 @@ static func coverage_probes() -> Array[Dictionary]:
 	for romance: String in ["courting", "couple", "married"]:
 		add.call("answer", "person.relation", {"kind": "none", "romance": romance, "feeling": 0, "person": "x"})
 	add.call("answer", "person.relation", {"kind": "none", "romance_guarded": true, "feeling": 0, "person": "x"})
+	add.call("answer", "person.relation", {"kind": "none", "romance_denied": true, "feeling": 0, "person": "x"})
+	# Honesty: a dodge for each kind of matter asked about in the hall, a lie
+	# put to them owned or held to, and the aside on a lie the clerk reads.
+	for topic: String in ["dodge.backstory", "dodge.relationship", "dodge.condition", "contradiction.owned",
+			"contradiction.held"]:
+		add.call("answer", topic, {})
+	add.call("answer", "dodge.backstory", {"fact_kind": "secret"})
+	add.call("shifty", "", {})
 	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
 	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
 	for worked: bool in [true, false]:

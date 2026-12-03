@@ -49,8 +49,9 @@ paperwork on the desk below.
 | 30. Gossip between people (pull request 1 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines in draft. People at a table pass on what they remember to those who do not know it, the juiciest and freshest first, more readily between friends and from the sociable than the disciplined. A retelling can grow, give the wrong reason or blame the wrong person, in soft facts only; someone who was there tells it as it was. Whoever hears it remembers having heard it, never as having been there, and feels about the people in it as an onlooker would, more faintly. A juicy rumour becomes the pair's overheard exchange. The clerk can ask "What's the talk?", hears whom it came from, and holds it as told, true or not. Hurts and deaths on a job someone pressed on carry the blame. The lies, inquiries and standing of the later pull requests are not built |
 | 31. The clerk's part in gossip (pull request 2 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines and the eight inventions in draft. In a chat, under Gossip, the clerk can pass on news the clerk knows, in the clerk's own version, or start a rumour in three picks: about whom, which of eight inventions (four unkind, four favourable), and with whom or on which job. A rumour the clerk knows someone holds can be denied (on trust, harder the more people they had it from), corrected from the file (where the file says otherwise), or they can be asked to drop it (on liking and discipline). Whoever a rumour from the clerk reaches within three tellers, and who knows better, catches the clerk out: news of that travels too, costs trust (and from whom it was about, liking and loyalty, or lifts them if it was kind), and counts a mark against the clerk for the review to come. Lost trust and liking come back a point a week. Telling a private fact from someone's file waits for a later pull request |
 | 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
+| 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the numbers in draft. Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
 
-1301 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1314 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -732,7 +733,8 @@ so changing numbers in `data/tuning.json` does not touch them.
 
 The old save fixtures (see "Saving") were written with the settings of their
 time, so a feature switched on in `Golden.SETTINGS` is switched off again in
-`Golden.old_save_settings()`, which their test plays on. Gossip is the first.
+`Golden.old_save_settings()`, which their test plays on. Gossip was the first;
+honesty, with the game's own `temperament.honest_at`, the second.
 
 ### The slow test: a full year at scale
 
@@ -955,7 +957,7 @@ script again. No code needs changing.
 | `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, and from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork |
 | `living` | The clerk's room (L7): whether room and board are charged (`enabled`, off in the tests' fixture), the rent and the food a week in copper, due on the week's last day, and the most furnishings a visiting tradesperson brings |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, the highest rank the clerk signs at each clerk rank, and what an S petition needs |
-| `clerk` | The clerk's rank, which sets what they may sign |
+| `clerk` | The clerk's rank, which sets what they may sign, and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
 | `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
@@ -974,7 +976,7 @@ script again. No code needs changing.
 | `feud` | The liking at which someone takes a side in a feud, and what a side-taker loses for the other side each day |
 | `mentor` | The extra experience a pupil gains on a quest with their mentor |
 | `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
-| `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty needed to own up to a hidden hazard |
+| `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty at which someone counts as honest (`honest_at`): they own up to a hidden hazard and never lie |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
 | `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
 | `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
@@ -992,9 +994,10 @@ script again. No code needs changing.
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
-| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off; how many quests and people show before "Others..." |
+| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
 | `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
 | `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
+| `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -1028,7 +1031,7 @@ The other data files hold content:
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 51 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (28 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 52 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (28 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1081,13 +1084,17 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   debug_view.gd    The hidden values for the F3 overlay and tests (Simulation.debug_view)
   field_kinds.gd   The kinds of state: every variable of every state class says which it is
   beliefs.gd       What people believe about events they were not at, or were told
-                   differently: hearsay in the hall, and what a party shades at its debrief,
-                   each with the truth beside it. Hard facts cannot be believed otherwise
+                   differently: hearsay in the hall, rumours, and lies (each kept as a story
+                   standing for the truth), each with the truth beside it. Hard facts cannot
+                   be believed otherwise
   gossip.gd        Rumours: who tells whom what at a table, how a retelling drifts, and
                    what hearing it does to the listener; also what the clerk overhears,
                    what the clerk tells, being caught out, and what that costs
   inventions.gd    What the clerk can make up: the templates' checks, and making one up
   quash.gd         Denying a rumour, correcting it from the file, or asking them to drop it
+  honesty.gd       Telling, holding back, dodging or lying about a protected matter; lies kept
+                   and told again, and how a lie shows at the clerk's rank
+  contradictions.gd  Putting a lie to the liar: what someone else said, or what the file says
   reputation.gd    Each person's view of the clerk: what counts, how it fades, what learning
                    of it moves, and the warm, wary or cold it is heard as
   rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
@@ -3508,6 +3515,128 @@ Who reads what this stores (rule 14):
 - `quest_returned`'s `losses`: the reputation only. It is hidden from the
   clerk, and the file wording does not use it.
 
+**Lies, dodges and holding back (gossip, lies and standing, pull request 4)**
+
+- `honesty.enabled` switches it on: off in the tests' fixture, on in
+  `Golden.SETTINGS`. With it off, each caller decides as it did before
+  (`Honesty.as_before`), so a campaign without it plays as it did.
+- The scores, in draft (design 4.1). Concealment is the matter's privacy
+  (`honesty.privacy`: open 0, guarded 20, secret 40) and its stake
+  (`honesty.stakes`: backstory 20, condition 25, quest 20, relationship 20,
+  deed 20), plus `pressed_dislike` (10) when someone whose courage is under
+  `dislikes_pressing_below` (30) is pressed, and `low_patience` (10). Telling
+  is trust up to `trust_most` (40), loyalty up to `loyalty_most` (15), and
+  `warm` (10), `businesslike_work` (10, for a job or a deed) or `pressed`
+  (16). They tell when telling is at least concealment. The honest hold
+  back, or dodge at a gap of `lie_gap` (20) or more; anyone else lies at
+  that gap or when asked straight out, and dodges below it.
+- Low patience is read as it stood when the question was put, before the
+  question took its share. Read after, every second question about
+  themselves would meet low patience, and the trust levels the talk tests
+  use would no longer open a guarded fact.
+- The numbers keep today's gates at the trust levels the talk tests use: a
+  guarded fact is held back at trust 50 taken warmly (37.5 against 40), and
+  told at 60 (41.5) or pressed at 50 (43.5); a romance is held back at 52 and
+  told at 60. `tests/test_honesty.gd` plays those cases with honesty on.
+- The callers:
+  - "Tell me about yourself": an open fact they have not told, then their
+    first untold guarded fact, then a secret. Holding back a guarded fact is
+    the decline it always was; holding back a secret says nothing of it, as
+    before. A lie is "There's not much to tell" (`yourself.nothing`).
+  - A person, when the pair are courting, a couple or married: holding back
+    is the guarded line, a dodge is `dodge.relationship`, and a lie denies it
+    (`romance_denied`). While they keep it from the clerk, a memory of the
+    romance is not what they bring up about the two of them either.
+  - "How are you keeping?", when they hide a condition they know they have:
+    owning up makes it known, written as `condition_found` at `hall`.
+    Holding back and lying both say the keeping line as the clerk's file has
+    them; the lie is recorded as one.
+  - The debrief, in its own commit: a matter of kind quest, secret, asked
+    straight out with no approach. Its concealment (60) is more than trust
+    and loyalty can pull (55), so the answer is exactly whether they are
+    honest. The golden masters did not move in that commit.
+- Holding back reuses the lines that already held back (the decline, the
+  guarded romance lines the cast have in their own voices, the keeping line)
+  rather than new `hold_back.<kind>` topics, which would have left those
+  voiced lines unsaid. Dodges have new lines. A job and a deed have no
+  caller in the hall yet, so no dodge lines.
+- A lie is kept (`Honesty.keep_lie`) as an unreal event standing for the
+  true one. A denial is the new type `nothing_happened`, with the liar as
+  `denied`. Any other lie is the true event with the facts it changes
+  (`said`, and for a table of facts `said_parts`), soft facts only. The liar
+  has a row with `how: "lie"`, the clerk a row from them, and the truth is
+  kept beside both. Asked again, they find their lie and tell it again
+  (HON-4). The event also keeps the kind and privacy of what it hides
+  (`matter`), for when it is put to them.
+- A romance denied stands for the pair's newest `courting`, `became_couple`
+  or `married` event; a romance they arrived with has none, so only the words
+  are a lie. A backstory lie is not kept: a backstory event's id can differ
+  after a load (`EventLog.add_backstory`), and saying there is nothing to
+  tell says nothing that could differ next time. A condition has no event to
+  stand for, so that lie is the line alone.
+- Contradictions (`ClerkKnowledge.contradictions_for`) are the clerk's rows
+  from the liar about their own lie, still believed, set against two
+  sources:
+  - another account: any other row of the clerk's, from someone named, about
+    the true event or another story standing for it, that has it happen
+    where the lie denies it (or the reverse), or tells a fact the lie
+    speaks to otherwise;
+  - the file (`record_against`): for a lie, the true event on file, and
+    either a denial or a fact the lie speaks to that the file has otherwise.
+    A debrief lie speaks to the party's bands, the hazards and the loot's
+    wear, none of which is on the event, so the file never contradicts one.
+- `heard_otherwise:` names the newest such source, in the choice and in what
+  the clerk says, and the source loses `named_source_trust` (3) at once. The
+  liar answers by Honesty again, asked straight out, with the stake raised by
+  `contradiction_stake` (10).
+  - Owning up: the clerk's rows on the lie are marked disbelieved and the
+    liar's dropped, and their line refers to the true event, now on file,
+    and to a romance as told.
+  - Holding to it: `contradiction.held`, recorded as a lie when it is one.
+    Held against the file, they are flagged `caught_out`, a person flag, so
+    there is no new save field.
+- Caught out: `correct` is offered for a rumour the clerk had from them, or
+  that someone told the clerk they had from them, and it works. With
+  nothing on file to set it right by, they stop believing it, as for
+  something made up.
+- Catching by rank: `clerk.read_scores` is 0, 12, 14, 15, 17, 18 by
+  `clerk_rank`, so nobody is read before the first promotion. A line said as
+  a lie carries `lie` in the transcript. When the read score is at least the
+  liar's charisma it also carries `mark`: `aside` from
+  `clerk.aside_from_rank` (1), with a `shifty` aside after the line in place
+  of any other, or `italics` from `clerk.italics_from_rank` (4). The view
+  carries `mark`, never `lie`. Nothing promotes the clerk until pull
+  request 5, so for now no lie is read in play.
+- The scramble test needs no allowed place for the mark: the mark is set as
+  the line is said, and the clerk's rank is 0 in its campaign, so scrambling
+  charisma changes nothing it can see. `test_honesty.gd` checks the mark at
+  every rank over a month played with half the cast below the honest mark
+  and the lie gap at 0.
+- The debrief's own lines are not marked: they are said by its dialog
+  graph, not the hall's. Its lies are kept.
+- `Golden.SETTINGS` gains `temperament.honest_at` 50, the game's own. The
+  tests' tuning has it at 0, which makes everyone honest, and the golden
+  masters would not have moved. With it, campaign 1234/99 keeps a debrief
+  lie; nobody in the three campaigns is asked about themselves often
+  enough to reach a guarded fact. `Golden.old_save_settings()` takes both
+  out again.
+
+Who reads what this stores (rule 14):
+
+- A lie's unreal event (`lie_by`, `said`, `said_parts`, `matter`) and its
+  rows (`how: "lie"`, and the listener's): `Honesty.own_lie` (the same lie
+  told again); `ClerkKnowledge.contradictions_for`, `other_account` and
+  `record_against` (the choices); `ClerkKnowledge.own_account`, which keeps
+  someone's own account out of the rumours to quash; and `Contradictions`
+  (the answer), which marks them when they own up.
+- `nothing_happened`: the same. It is not tellable, and nobody remembers
+  being `denied`.
+- The `caught_out` flag: `Quash.from_caught_out`, for `correct`.
+- A transcript line's `lie`: the tests only. Its `mark`:
+  `Simulation.conversation_view`, and through it the chat window and the
+  hall's speech bubbles.
+- `condition_found` at `hall`: as any `condition_found`.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -3579,14 +3708,18 @@ them) and in each sheet's `lines` (theirs alone):
 
 - `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
   `excuse`, `goodbye`, `not_today`, `aside`, `wont_go` (refusing a job
-  for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`), or
-  `rumour` (passing news on: see "Writing a rumour line").
+  for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`),
+  `rumour` (passing news on: see "Writing a rumour line"), or `shifty` (the
+  aside after a lie the clerk reads, from the clerk's first promotion).
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
   `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
   `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
   `promise` (their reply to a promise, by `promise_kind`), `talk.nothing`
-  (no news to pass on).
+  (no news to pass on), `dodge.backstory`, `dodge.relationship`,
+  `dodge.condition` (changing the subject rather than answer), and
+  `contradiction.owned`, `contradiction.held` (a lie of theirs put to them,
+  with `{about}`: the job, "you and {person}", or "it").
 - `approach` limits a line to some approaches; leave it out for all.
 - `when`: conditions, all of which must hold. About a memory: `valence_at_least`,
   `valence_at_most`, `strength_at_least`, `faded`, `tier`, `tag`, `role` (their
@@ -3598,7 +3731,7 @@ them) and in each sheet's `lines` (theirs alone):
   `trust_at_least`, `liking_at_least`, `patience_band`. About a fact:
   `fact_kind`, `told_before`. About what they are to the person asked about:
   `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
-  `romance_guarded`; about patching things up: `worked`; about a refusal:
+  `romance_guarded`, `romance_denied` (a lie); about patching things up: `worked`; about a refusal:
   `reason`; about a promise just made: `promise_kind`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,

@@ -94,6 +94,14 @@ static func can_hide(cond: Dictionary) -> bool:
 	return not (bool(cond["visible"]) and int(cond["severity"]) >= 3)
 
 
+## Makes it known: on the clerk's file, no longer hidden, and known to
+## whoever has it.
+static func reveal(cond: Dictionary, file: ClerkKnowledge) -> void:
+	file.file_condition(cond)
+	cond["hidden"] = false
+	cond["aware"] = true
+
+
 ## True if the holder keeps a new condition from the guild: a rule on courage
 ## and ambition against the pain of it, or masking their spirits for a hurt
 ## of the mind. Nobody hides what they do not know they have.

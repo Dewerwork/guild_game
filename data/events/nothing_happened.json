@@ -1,0 +1,10 @@
+{
+  "id": "nothing_happened",
+  "about": "A denial: someone told the clerk that something did not happen when it did (Honesty.keep_lie). Only ever an unreal event, standing for the true one; the liar plays denied. Nobody remembers it as having happened, so it needs no appraisal.",
+  "parts": [
+    "denied"
+  ],
+  "unremembered_parts": [
+    "denied"
+  ]
+}

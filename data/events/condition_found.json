@@ -8,6 +8,7 @@
     "wording_by_place": {
       "infirmary": "Sister Thole found {condition} on {people}.",
       "desk": "{people} owned up to {condition} at the desk.",
+      "hall": "{people} owned up to {condition} when you asked how they were keeping.",
       "test": "{people}'s {condition} showed in a test.",
       "lantern": "The Lantern showed {condition} on {people}."
     }

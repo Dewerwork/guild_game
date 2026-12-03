@@ -1008,7 +1008,7 @@ func debrief(party_id: int) -> Dictionary:
 	DebriefTalk.assess(party, quest, survivors, data)
 	# Whether they would own up to a hidden hazard when asked: the most honest
 	# of them answers (see DebriefTalk).
-	var reported := DebriefTalk.is_honest(DebriefTalk.most(survivors, "honesty", tuning), tuning)
+	var reported := DebriefTalk.tells_true(DebriefTalk.most(survivors, "honesty", tuning), tuning)
 	_pay_and_react(party, quest, outcome)
 	_spirits_after_quest(party, survivors)
 	TripEvents.write(self, party, quest, {
@@ -2447,8 +2447,9 @@ func conversation_view(key: String) -> Dictionary:
 	for i: int in range(conversation.transcript.size()):
 		var line: Dictionary = conversation.transcript[i]
 		var shown := {"speaker": line["speaker"], "name": line["name"], "text": line["text"], "index": i}
-		if not str(line.get("aside", "")).is_empty():
-			shown["aside"] = str(line["aside"])
+		for field: String in ["aside", "mark"]:
+			if not str(line.get(field, "")).is_empty():
+				shown[field] = str(line[field])
 		if line.has("refs"):
 			shown["can_recall"] = true
 		transcript.append(shown)
@@ -6029,18 +6030,12 @@ func _worsen_conditions() -> void:
 			if was_known:
 				_log("%s's %s has got worse: %s." % [adventurer.name, was, Conditions.label(cond).to_lower()])
 			elif not Conditions.can_hide(cond):
-				_reveal(cond)
+				Conditions.reveal(cond, knowledge)
 				revealed = true
 				_log("%s can no longer hide it: %s." % [adventurer.name, Conditions.label(cond).to_lower()])
 			_write_worsened(adventurer, cond, was_words, "untreated")
 			if revealed:
 				_write_found(adventurer, cond, "town", "", false, hiding)
-
-
-func _reveal(cond: Dictionary) -> void:
-	knowledge.file_condition(cond)
-	cond["hidden"] = false
-	cond["aware"] = true
 
 
 ## How a condition is written in an event, so that it reads in a line such as
@@ -6061,7 +6056,7 @@ func _is_hiding(cond: Dictionary) -> bool:
 
 ## A condition has just become known, the first time, whatever made it known
 ## (A8). where is "infirmary" for an assessment, "desk" for a refusal at
-## dispatch (rooms D27) or "town" for one that got too bad to hide; from rooms
+## dispatch (rooms D27), "hall" owned up in a chat, "town" too bad to hide; from rooms
 ## stage 4, "test". by is the staff member who found it, or "" (A9). ordered
 ## is true when the clerk sent them to be seen. hiding: see _is_hiding().
 func _write_found(adventurer: Adventurer, cond: Dictionary, where: String, by: String, ordered: bool,
@@ -6120,7 +6115,7 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", 
 		deaths_in_town += 1
 	requests.erase(adventurer.id)
 	stories.erase(adventurer.id)
-	_reveal(cause)
+	Conditions.reveal(cause, knowledge)
 	var words: Array = adventurer.sheet.get("last_words", [])
 	var last := str(words[0]) if not words.is_empty() else _voice_line(adventurer, "last_words")
 	if was_in_bed:
@@ -6433,7 +6428,7 @@ func _assess(adventurer: Adventurer, nurse: Staff, look_for: String, ordered: bo
 		var hiding := _is_hiding(cond)
 		if not was_known or not knowledge.condition_named(cond) or skill >= 2:
 			knowledge.name_condition(cond, skill >= 2)
-		_reveal(cond)
+		Conditions.reveal(cond, knowledge)
 		if not was_known:
 			_write_found(adventurer, cond, "infirmary", nurse.id, ordered, hiding)
 		found_any = true
@@ -7121,7 +7116,7 @@ func _exam_harm(run: TestRun, adventurer: Adventurer, harm: int, part_def: Dicti
 		return
 	var fate := Outcome.FATE_HURT if harm == 1 else Outcome.FATE_BADLY_HURT
 	for cond: Dictionary in _harm_conditions(adventurer, fate, part_def.get("tags", []), "exam:%d" % run.id, run.rng):
-		_reveal(cond)
+		Conditions.reveal(cond, knowledge)
 		run.harm_uids.append(int(cond["uid"]))
 
 
@@ -8130,7 +8125,7 @@ func _test_harm(run: TestRun, adventurer: Adventurer, harm_list: Array, entry: D
 	run.worst_harm = maxi(run.worst_harm, 1)
 	var cond_def := data.condition_def(str(harm_list[run.rng.randi_range(0, harm_list.size() - 1)]))
 	var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, run.rng), calendar.day, "test:%d" % run.id)
-	_reveal(cond)
+	Conditions.reveal(cond, knowledge)
 	run.harm_uids.append(int(cond["uid"]))
 	entry["harm"] = Conditions.label(cond).to_lower()
 
@@ -8351,7 +8346,7 @@ func _test_catches(run: TestRun, adventurer: Adventurer) -> Array[Dictionary]:
 				if target.has("uid"):
 					var cond := adventurer.find_condition(int(target["uid"]))
 					var hiding := _is_hiding(cond)
-					_reveal(cond)
+					Conditions.reveal(cond, knowledge)
 					_write_found(adventurer, cond, "test", run.proctor, true, hiding)
 				found.append(target)
 	return found
@@ -8876,7 +8871,7 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 	if adventurer.fatigue_band(tuning) >= 2 and picker.randi_range(1, 100) <= tuning.get_int("training.strain_percent"):
 		var cond_def := data.condition_def(STRAINS[picker.randi_range(0, STRAINS.size() - 1)])
 		var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, "training:%d" % week)
-		_reveal(cond)
+		Conditions.reveal(cond, knowledge)
 		out["result"] = "strained"
 		out["condition"] = Conditions.label(cond).to_lower()
 		_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "training", "condition": _condition_words(cond),
@@ -9453,7 +9448,7 @@ func _drill_harm(run: TestRun, def: Dictionary) -> void:
 		return
 	var cond_def := data.condition_def(str(harm[run.rng.randi_range(0, harm.size() - 1)]))
 	var cond := who.add_condition(cond_def, Conditions.place_for(cond_def, run.rng), calendar.day, "drill:%d" % run.id)
-	_reveal(cond)
+	Conditions.reveal(cond, knowledge)
 	run.worst_harm = 1
 	run.harm_uids.append(int(cond["uid"]))
 	var words: Dictionary = data.drills_meta.get("words", {})
@@ -10158,7 +10153,7 @@ func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dict
 		if run.rng.randi_range(1, 100) > int(chances[clampi(skill, 0, chances.size() - 1)]):
 			continue
 		var hiding := _is_hiding(cond)
-		_reveal(cond)
+		Conditions.reveal(cond, knowledge)
 		cond["found_where"] = "lantern"
 		_write_found(adventurer, cond, "lantern", _post_id("warden"), true, hiding)
 		if bargain and Bias.has_for(warden, "borrowed_power", adventurer):
@@ -10210,7 +10205,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 		return {"died": true}
 	var cond_def := data.condition_def("wild_magic_burns")
 	var cond := adventurer.add_condition(cond_def, Conditions.place_for(cond_def, picker), calendar.day, source)
-	_reveal(cond)
+	Conditions.reveal(cond, knowledge)
 	_write_event("hurt", 2, {adventurer.id: "hurt"}, {"where": "magic", "condition": _condition_words(cond), "title": "the Magic Room"})
 	_exam_to_infirmary(adventurer, cond)
 	return {"condition": _condition_words(cond), "died": false}

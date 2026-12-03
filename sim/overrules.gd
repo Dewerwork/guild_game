@@ -79,6 +79,6 @@ static func worsen_one(sim: Simulation, adventurer: Adventurer) -> void:
 		var days: Variant = def.get("heal_days")
 		worst["heal_left"] = int(worst["heal_left"]) + (int(days) if days != null else 3)
 		reopened = true
-	sim._reveal(worst)
+	Conditions.reveal(worst, sim.knowledge)
 	sim._write_worsened(adventurer, worst, was_words, "trip", reopened)
 	sim._log("%s's %s is worse for the trip: %s." % [adventurer.name, was, Conditions.label(worst).to_lower()])

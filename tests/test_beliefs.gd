@@ -78,13 +78,17 @@ func test_beliefs_survive_a_save_and_a_load() -> void:
 ## Every belief the game records in a campaign is checked against the truth
 ## it names.
 func test_what_a_campaign_records_agrees_with_the_truth() -> void:
-	var counts := {"hearsay": 0, "told": 0, "gossip": 0}
+	var counts := {"hearsay": 0, "told": 0, "gossip": 0, "lie": 0}
 	var told_facts := {}
 	for campaign: Dictionary in Golden.CAMPAIGNS:
 		var sim: Simulation = Golden.play(campaign)
 		for row: Dictionary in sim.beliefs.rows:
 			var event := Gossip.event_of(sim, int(row["event"]))
 			assert_false(event.is_empty(), "a belief is about an event in the Journal, or one the clerk made up")
+			if event.has("lie_by"):
+				_check_lie(sim, row, event)
+				counts[row["how"]] = int(counts[row["how"]]) + 1
+				continue
 			if Beliefs.is_unreal(int(row["event"])):
 				assert_eq(row["how"], "gossip", "something made up only travels as gossip")
 				assert_eq(row["changes"], {}, "and it is told as it was made up")
@@ -117,7 +121,27 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 				if str(event["people"][id]) == "in_hall":
 					assert_true(sim.beliefs.knows(str(id), int(event["id"])))
 	assert_gt(int(counts["hearsay"]), 0, "the campaigns have hall news")
-	# Nobody in these campaigns shades a debrief; the tests below make them.
+	assert_gt(int(counts["lie"]), 0, "and a lie")
+
+
+## A lie (Honesty.keep_lie) as the liar holds it, or as whoever they told it
+## to: standing for something they were in, changing only its soft facts or
+## denying it, and kept as told.
+func _check_lie(sim: Simulation, row: Dictionary, lie: Dictionary) -> void:
+	var liar := str(lie["lie_by"])
+	if row["how"] == "lie":
+		assert_eq(str(row["knower"]), liar, "only the liar holds a lie as their own")
+	else:
+		assert_eq(str(row["how"]), "told")
+		assert_eq(str(row["from"]), liar, "a lie is had from the liar")
+	assert_eq(row["changes"], {}, "a lie is kept as told, on its event")
+	var truth := sim.events.find(int(lie["stands_for"]))
+	assert_false(truth.is_empty(), "a lie stands for something that happened")
+	assert_true((truth["people"] as Dictionary).has(liar), "that the liar was in")
+	if str(lie["type"]) != Honesty.DENIAL:
+		assert_eq(str(lie["type"]), str(truth["type"]))
+		for fact: Variant in lie["said"]:
+			assert_true(EventLog.is_soft(str(lie["type"]), str(fact)), "a lie changes only soft facts: %s" % fact)
 
 
 const LIARS := {"temperament.honest_at": 50}
@@ -135,6 +159,18 @@ func _told(sim: Simulation) -> Array[Dictionary]:
 	return sim.beliefs.of(EventLog.CLERK)
 
 
+## What the clerk was told that was not how it was: each a lie, kept as the
+## teller's own story of the return standing for the truth (Honesty.keep_lie),
+## with the truth of what it says on the clerk's row.
+func _lies(sim: Simulation) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row: Dictionary in _told(sim):
+		var told := sim.beliefs.unreal_event(int(row["event"]))
+		if row["how"] == "told" and told.has("lie_by"):
+			out.append({"from": str(row["from"]), "told": told, "truth": row["truth"]})
+	return out
+
+
 func test_a_shaded_account_of_how_someone_did_is_the_clerks_belief_with_the_truth_beside_it() -> void:
 	var sim := H.quiet_sim({}, [
 		H.adventurer("a1", "Cleric", "D", {"temperament": {"honesty": 20, "sociability": 90}, "chemistry": {"a2": 5}}),
@@ -145,18 +181,19 @@ func test_a_shaded_account_of_how_someone_did_is_the_clerks_belief_with_the_trut
 	H.ask(sim, party_id, ["ask_member_1", "ask_member_2"])
 	var back := JournalLookups.return_of(sim, "q1")
 	var seen := 0
-	for row: Dictionary in _told(sim):
-		assert_eq([row["event"], row["how"]], [int(back["id"]), "told"])
-		for subject: String in row["changes"]["member_bands"]:
+	for lie: Dictionary in _lies(sim):
+		var told: Dictionary = lie["told"]
+		assert_eq([told["stands_for"], told["lie_by"]], [int(back["id"]), lie["from"]], "the teller's story of the return")
+		assert_eq(sim.beliefs.latest(lie["from"], int(told["id"]))["how"], "lie", "which the teller keeps as their own")
+		for subject: String in told["said_parts"]["member_bands"]:
 			seen += 1
-			assert_eq(row["changes"]["member_bands"][subject], party.said_bands[subject], "what was said")
-			assert_eq(row["truth"]["member_bands"][subject], party.member_bands[subject], "how it was")
+			assert_eq(told["facts"]["member_bands"][subject], party.said_bands[subject], "what was said")
+			assert_eq(lie["truth"]["member_bands"][subject], party.member_bands[subject], "how it was")
 			assert_ne(party.said_bands[subject], party.member_bands[subject])
-			assert_ne(str(row["from"]), "", "and who said it")
 	var shaded := 0
 	for subject: String in party.said_bands:
 		shaded += 1 if party.said_bands[subject] != party.member_bands[subject] else 0
-	assert_eq(seen, shaded, "one belief for each account that was not how it was")
+	assert_eq(seen, shaded, "one lie told for each account that was not how it was")
 	assert_gt(seen, 0)
 
 
@@ -174,11 +211,12 @@ func test_a_hazard_left_out_is_the_clerks_belief_that_there_was_none() -> void:
 		[H.adventurer("a1", "Cleric", "D", {"temperament": {"honesty": 20}})], LIARS)
 	var party_id := _debriefed(sim, ["a1"])
 	H.ask(sim, party_id, ["ask_hazards"])
-	var rows := _told(sim).filter(func(row: Dictionary) -> bool: return (row["changes"] as Dictionary).has("hazards"))
-	assert_eq(rows.size(), 1)
-	assert_eq([rows[0]["from"], rows[0]["changes"]["hazards"], rows[0]["truth"]["hazards"]], ["a1", [], ["arcane"]])
+	var lies := _lies(sim).filter(func(lie: Dictionary) -> bool: return (lie["told"]["said"] as Array).has("hazards"))
+	assert_eq(lies.size(), 1)
+	assert_eq([lies[0]["from"], lies[0]["told"]["facts"]["hazards"], lies[0]["truth"]["hazards"]], ["a1", [], ["arcane"]])
 	var loaded := Simulation.from_save(sim.data, sim.snapshot())
 	assert_eq(loaded.beliefs.of(EventLog.CLERK), _told(sim), "and it is saved")
+	assert_eq(loaded.beliefs.unreal, sim.beliefs.unreal)
 
 
 func test_worn_loot_called_sound_is_the_clerks_belief_once_told() -> void:
@@ -191,8 +229,8 @@ func test_worn_loot_called_sound_is_the_clerks_belief_once_told() -> void:
 	sim.changed()
 	H.ask(sim, party_id, ["ask_loot"])
 	assert_true(party.loot_told)
-	var rows := _told(sim).filter(func(row: Dictionary) -> bool: return (row["changes"] as Dictionary).has("loot_wear"))
-	assert_eq(rows.size(), 1)
-	assert_eq(rows[0]["changes"]["loot_wear"], party.loot_said)
-	assert_eq(rows[0]["truth"]["loot_wear"], party.loot_wear)
-	assert_eq(str(rows[0]["from"]), party.seller_id)
+	var lies := _lies(sim).filter(func(lie: Dictionary) -> bool: return (lie["told"]["said"] as Array).has("loot_wear"))
+	assert_eq(lies.size(), 1)
+	assert_eq(lies[0]["told"]["facts"]["loot_wear"], party.loot_said)
+	assert_eq(lies[0]["truth"]["loot_wear"], party.loot_wear)
+	assert_eq(lies[0]["from"], party.seller_id)

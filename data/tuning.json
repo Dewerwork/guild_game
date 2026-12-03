@@ -537,7 +537,7 @@
     "s_petition_quests": 3
   },
   "clerk": {
-    "start_rank": 0
+    "start_rank": 0, "read_scores": [0, 12, 14, 15, 17, 18], "aside_from_rank": 1, "italics_from_rank": 4
   },
   "examiner": {
     "months_between": 3,
@@ -847,6 +847,14 @@
     "trace_links": 3,
     "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
       "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
+  },
+  "honesty": {
+    "enabled": true,
+    "privacy": {"open": 0, "guarded": 20, "secret": 40},
+    "stakes": {"backstory": 20, "condition": 25, "quest": 20, "relationship": 20, "deed": 20},
+    "trust_most": 40, "loyalty_most": 15, "warm": 10, "businesslike_work": 10, "pressed": 16,
+    "pressed_dislike": 10, "dislikes_pressing_below": 30, "low_patience": 10, "lie_gap": 20,
+    "contradiction_stake": 10, "named_source_trust": 3
   },
   "reputation": {
     "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60

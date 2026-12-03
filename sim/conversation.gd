@@ -35,7 +35,8 @@ var started: bool = false
 ## The node whose choices are showing.
 var node_id: String = ""
 ## Every line said, in order: {"speaker": role, "name": shown name, "text": words},
-## and, for a line from a line bank, "line_id", "aside" and "refs".
+## and, for a line from a line bank, "line_id", "aside" and "refs"; for a lie
+## (Honesty), "lie": true, never shown, and "mark": how it shows, if caught.
 var transcript: Array[Dictionary] = []
 ## Ids of the choices the player has picked, in order, without repeats.
 var asked: Array[String] = []
@@ -167,7 +168,7 @@ func finish(reason: String) -> void:
 
 func say(speaker: String, text: String, ctx: Object, extra: Dictionary = {}) -> void:
 	var entry := {"speaker": speaker, "name": str(ctx.call("speaker_name", speaker)), "text": text}
-	for key: String in ["line_id", "aside", "refs"]:
+	for key: String in ["line_id", "aside", "refs", "lie", "mark"]:
 		if extra.has(key):
 			entry[key] = extra[key].duplicate(true) if extra[key] is Dictionary else extra[key]
 	transcript.append(entry)
