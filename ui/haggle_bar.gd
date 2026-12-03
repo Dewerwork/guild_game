@@ -33,7 +33,7 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	tooltip_text = "Click, or press Space, to stop the needle. The red zone wins the most."
+	tooltip_text = "Click or press Space to stop the needle"
 	set_process(false)
 
 

@@ -61,7 +61,7 @@ func _init() -> void:
 	super()
 	name = "TalkView"
 	back_to = "desk"
-	back_move = "pull_out"
+	back_move = "turn_away"
 	var rows := Picture.EXTRA_ROWS
 	_wall = _picture(TalkArt.wall(320, 360 + rows), Vector2(0, -rows * S), Vector2(HALF, 1080 + rows * S))
 	_wall.name = "Wall"

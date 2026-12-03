@@ -182,7 +182,7 @@ func _update_tips(view: Dictionary) -> void:
 			lines.append(str(state["text"]))
 		if str(state.get("sign", "")) == "glow":
 			glowing.append(room)
-		(_doors[room] as Button).tooltip_text = "\n".join(PackedStringArray(lines))
+		(_doors[room] as Button).tooltip_text = UiKit.tip("\n".join(PackedStringArray(lines)))
 	if glowing != _glowing:
 		_glowing = glowing
 		_glow.queue_redraw()

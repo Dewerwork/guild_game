@@ -234,9 +234,10 @@ func pick(index: int) -> void:
 	chosen.emit(option_id, picked_kind, picked_id)
 
 
-## A paper tag: its number and words.
+## A paper tag: its words, with no number (UX-G1). Number keys still pick
+## in order.
 func _tag(index: int, option: Dictionary) -> Button:
-	var label := "%d. %s" % [index + 1, option["label"]]
+	var label := str(option["label"])
 	# Every tag is free and in black ink: stamping is done with the seal (L3).
 	var tag := UiKit.button(label, str(option["node"]))
 	var ink := UiKit.INK

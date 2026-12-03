@@ -141,7 +141,7 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		person.condition = str(row.get("condition", "Healthy"))
 		person.drawn = str(row.get("look", ""))
 		person.place_at(places[i], HallPerson.NEAR)
-		person.tooltip_text = person_tip(row)
+		person.tooltip_text = UiKit.tip(person_tip(row))
 		person.pressed.connect(func() -> void:
 			person_clicked.emit("adventurer", id, person.get_global_rect().get_center()))
 		_people.add_child(person)
@@ -156,7 +156,7 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		figure.drawn = str(helper.get("look", ""))
 		var at := staff_place() + Vector2(-165.0 * (i + 1), 30)
 		figure.place_at(at, HallPerson.NEAR)
-		figure.tooltip_text = "%s\n%s" % [helper["name"], helper.get("post", "")]
+		figure.tooltip_text = UiKit.tip("%s\n%s" % [helper["name"], helper.get("post", "")])
 		figure.pressed.connect(func() -> void:
 			person_clicked.emit("staff", helper_id, figure.get_global_rect().get_center()))
 		_people.add_child(figure)

@@ -352,7 +352,7 @@ func _draw() -> void:
 			continue
 		var row: Dictionary = _rows[uid]
 		var thing := _picture(row, "Thing_%d" % uid, str(place["spot"]), int(place["slot"]))
-		thing.tooltip_text = ledger_line(row)
+		thing.tooltip_text = UiKit.tip(ledger_line(row))
 		thing.mouse_filter = Control.MOUSE_FILTER_STOP
 		if _held.has(uid):
 			thing.modulate.a = 0.35

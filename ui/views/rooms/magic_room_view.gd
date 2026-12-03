@@ -56,7 +56,7 @@ func _init() -> void:
 	_circle.focus_mode = Control.FOCUS_NONE
 	_circle.position = CIRCLE.position
 	_circle.size = CIRCLE.size
-	_circle.tooltip_text = "The Circle. Lay something in it to have %s appraise it." % StaffNames.called("warden")
+	_circle.tooltip_text = "The Circle"
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		_circle.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_circle.pressed.connect(func() -> void: circle_clicked.emit())
@@ -85,7 +85,7 @@ func _init() -> void:
 	slate.border_color = Color("6e4729")
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		_ledger.add_theme_stylebox_override(state, slate)
-	_ledger.tooltip_text = "%s's chalk ledger: what the wards cost, and who paid. Click to read it, or set the desk's share." % StaffNames.called("warden")
+	_ledger.tooltip_text = "The chalk ledger"
 	_ledger.pressed.connect(func() -> void: ledger_clicked.emit())
 	_ledger.visible = false
 	add_child(_ledger)
@@ -132,8 +132,7 @@ func show_circle(rows: Array, held: Array = []) -> void:
 		picture.size = Vector2(THING, THING)
 		picture.position = thing_spot(i)
 		picture.mouse_filter = Control.MOUSE_FILTER_STOP
-		picture.tooltip_text = "%s\n%s" % [row["name"], str(row.get("does", "Nothing magical in it."))] \
-			if bool(row.get("magical", false)) or bool(row.get("appraised", false)) else "%s\nNot yet appraised." % row["name"]
+		picture.tooltip_text = UiKit.tip(str(row["name"]))
 		if held.has(uid):
 			picture.modulate.a = 0.35
 		picture.gui_input.connect(func(event: InputEvent) -> void:

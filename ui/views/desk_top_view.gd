@@ -145,7 +145,7 @@ func _init() -> void:
 func _object(node_name: String, at: Vector2, art_size: Vector2i, texture: Texture2D, tip: String) -> DeskObject:
 	var object := DeskObject.new(node_name, at, Vector2(art_size) * S)
 	object.set_picture(texture)
-	object.tooltip_text = tip
+	object.tooltip_text = UiKit.tip(tip)
 	add_child(object)
 	return object
 

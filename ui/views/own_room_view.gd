@@ -201,7 +201,7 @@ func _flat_button(node_name: String, rect: Rect2, tip: String) -> Button:
 	button.position = rect.position
 	button.size = rect.size
 	button.custom_minimum_size = rect.size
-	button.tooltip_text = tip
+	button.tooltip_text = UiKit.tip(tip)
 	for state: String in ["normal", "pressed", "focus"]:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	var lit := StyleBoxFlat.new()

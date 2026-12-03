@@ -41,7 +41,7 @@ func _init() -> void:
 	_pad.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_pad.position = Vector2(0, RECT.size.y - 30)
 	_pad.mouse_filter = Control.MOUSE_FILTER_PASS
-	_pad.tooltip_text = "The ink pad."
+	_pad.tooltip_text = "The ink pad"
 	add_child(_pad)
 	var x := 72.0
 	for kind: String in ["seal"] + RANKS:
@@ -55,8 +55,7 @@ func _init() -> void:
 func show_slots(slots_left: int) -> void:
 	_dry = slots_left <= 0
 	_pad.texture = DeskArt.ink_pad(_dry)
-	_pad.tooltip_text = "The ink pad is dry: no time slots are left today. The seal will leave only a faint ring." \
-		if _dry else "The ink pad. Each press of the seal uses a time slot."
+	_pad.tooltip_text = "The ink pad, dry" if _dry else "The ink pad"
 
 
 func is_dry() -> bool:
@@ -80,8 +79,7 @@ func _stamp_button(kind: String) -> Button:
 	button.size = button.custom_minimum_size
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	button.tooltip_text = "The guild seal. Press it on a paper to post, sign, send or order; each press uses a time slot." \
-		if kind == "seal" else "The %s rank stamp. Press it on a form or a file to put %s on it. Free." % [kind, kind]
+	button.tooltip_text = "The guild seal" if kind == "seal" else "The %s rank stamp" % kind
 	button.pressed.connect(func() -> void: stamp_chosen.emit(kind))
 	if kind != "seal":
 		var letter := UiKit.label(kind, UiKit.TEXT, 12)

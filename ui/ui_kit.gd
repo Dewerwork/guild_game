@@ -429,9 +429,16 @@ static func attitude_color(attitude: String) -> Color:
 
 
 ## A tick box with a line of words, for picking things off a list on a form.
+## A hover names a thing and nothing more (UX-F2): its first line, cut to
+## forty characters.
+static func tip(text: String) -> String:
+	var line := text.get_slice("\n", 0).strip_edges()
+	return line if line.length() <= 40 else line.left(39).strip_edges() + "\u2026"
+
+
 static func tick(text: String, node_name: String, tooltip: String = "") -> BaseButton:
 	var out: BaseButton = (load("res://ui/paper/tick_box.gd") as GDScript).new(text, node_name)
-	out.tooltip_text = tooltip.left(40)
+	out.tooltip_text = tip(tooltip)
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return out
 

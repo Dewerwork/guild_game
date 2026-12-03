@@ -75,7 +75,7 @@ func show_beds(infirmary: Dictionary, room_row: Dictionary) -> void:
 		var watched: Dictionary = seen.get(id, {})
 		if not str(watched.get("seen", "")).is_empty():
 			tip.append(str(watched["seen"]))
-		bed.tooltip_text = "\n".join(tip)
+		bed.tooltip_text = UiKit.tip("\n".join(tip))
 		bed.pressed.connect(func() -> void: bed_clicked.emit(id, bed.get_global_rect().get_center()))
 		_beds.add_child(bed)
 

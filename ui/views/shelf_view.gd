@@ -245,7 +245,7 @@ func _build_drawer() -> void:
 func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObject:
 	var book := DeskObject.new(node_name, BOOKS_AT + Vector2(place * (BOOK.x * S + 30), 0), Vector2(BOOK) * S)
 	book.set_picture(DeskArt.book(BOOK.x, BOOK.y, cover, false))
-	book.tooltip_text = tip
+	book.tooltip_text = UiKit.tip(tip)
 	add_child(book)
 	return book
 

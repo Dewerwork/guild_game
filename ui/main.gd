@@ -155,6 +155,8 @@ var question_sheet: QuestionSheet
 var exam_sheet: QuestionSheet
 ## What the clerk remembers about something said (REC-1).
 var recall_note: Paper
+## The cash box, opened as a ledger page (UXD-4).
+var cash_ledger: Paper
 ## What is said in scenes: at the tables, in rooms, in an exam.
 var bubbles: Bubbles
 ## Where things are put, which the simulation never reads (SIM-1).
@@ -2991,9 +2993,21 @@ static func _money_lines(lines: Array, nothing: String) -> Array:
 ## out this week.
 func open_cash_box() -> void:
 	var view := sim.view()
-	notice_dialog.show_notice({"type": "page", "title": "The cash box", "lines": [
-		"Desk budget: %d c" % int(view["desk_budget"]), "Guild fees come in here; exams and back pay go out.", "This week:"]
-		+ _money_lines(_cash_lines, "Nothing in or out yet.")})
+	if cash_ledger == null:
+		cash_ledger = Paper.new("ledger")
+		cash_ledger.name = "CashBox"
+		add_child(cash_ledger)
+		move_child(cash_ledger, slip_reader.get_index())
+	cash_ledger.clear()
+	cash_ledger.add_heading("The cash box")
+	var budget := UiKit.hand("%d copper" % int(view["desk_budget"]), Paper.PRINT_SIZE + 2)
+	budget.name = "DeskBudget"
+	cash_ledger.add_block(Paper.field("Desk budget", budget))
+	cash_ledger.add_text("Guild fees come in here; exams and back pay go out.", "faint")
+	cash_ledger.add_section("This week")
+	for line: Variant in _money_lines(_cash_lines, "Nothing in or out yet."):
+		cash_ledger.add_text(str(line), "hand" if not _cash_lines.is_empty() else "faint")
+	cash_ledger.open()
 
 
 ## The coin pouch, opened (UXD-4): the clerk's own purse, and the commission
@@ -3181,7 +3195,7 @@ func _face_them() -> void:
 ## Turns back from the talk view to where it was entered from.
 func _leave_talk(where: String) -> void:
 	if view_manager.current() == "talk":
-		view_manager.go(where if view_manager.view_of(where) != null else "desk", "face")
+		view_manager.go(where if view_manager.view_of(where) != null else "desk", "turn_away")
 
 
 ## Who stands in the talk view for a dealing: [{"id", "name", "figure", "look", "condition"}].
@@ -3502,8 +3516,8 @@ func _marks_by_page(paper: String) -> Dictionary:
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader]:
-		if dialog.visible and (top == null or dialog.get_index() > top.get_index()):
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger]:
+		if dialog != null and dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
 	return top
 
@@ -3542,8 +3556,8 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader]:
-		if dialog.visible:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger]:
+		if dialog != null and dialog.visible:
 			return true
 	return false
 

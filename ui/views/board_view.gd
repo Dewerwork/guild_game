@@ -108,7 +108,7 @@ func _init() -> void:
 	tin.name = "PinTin"
 	tin.position = Vector2(CORK.end.x + 24, CORK.position.y + 12)
 	tin.size = Vector2(135, 105)
-	tin.tooltip_text = "The tin of pins: red, blue, green, brass and white. Click a slip's pin to change its colour."
+	tin.tooltip_text = "The tin of pins"
 	tin.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(tin)
 	var tin_box := ColorRect.new()
@@ -235,7 +235,7 @@ func _pinned_slip(id: String, paper: Control) -> Control:
 	holder.pivot_offset = Layout.SLIP_SIZE / 2.0
 	holder.rotation_degrees = float(entry["tilt"])
 	holder.mouse_filter = Control.MOUSE_FILTER_STOP
-	holder.tooltip_text = paper.tooltip_text
+	holder.tooltip_text = UiKit.tip(paper.tooltip_text)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.size = Layout.SLIP_SIZE
 	holder.add_child(paper)

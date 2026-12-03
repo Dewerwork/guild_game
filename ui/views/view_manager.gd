@@ -17,7 +17,7 @@ const Moves := preload("res://ui/views/moves.gd")
 ## A walk through a door takes its own time and then the door's: desk to
 ## inside a room is a swing, a walk and a door, 1.15 seconds in all (SCR-6).
 const DURATIONS := {"cut": 0.0, "tilt_down": 0.4, "tilt_up": 0.4, "push_in": 0.45, "pull_out": 0.45, "swing": 0.45,
-	"swing_left": 0.45, "walk": 0.4, "door": Moves.DOOR_SECONDS, "door_out": 0.3, "face": 0.2}
+	"swing_left": 0.45, "walk": 0.4, "door": Moves.DOOR_SECONDS, "door_out": 0.3, "face": 0.3, "turn_away": 0.3}
 
 ## Every move is a cut when set (the views/skip_moves setting, or Shift held).
 var skip_moves: bool = false

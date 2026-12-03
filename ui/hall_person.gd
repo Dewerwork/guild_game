@@ -75,6 +75,8 @@ func _init() -> void:
 
 	_tag = Label.new()
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Hidden while a speech bubble covers it (UX-C5).
+	_tag.add_to_group("name_tags")
 	_tag.add_theme_font_override("font", UiKit.bold_font())
 	_tag.add_theme_font_size_override("font_size", UiKit.fs(12))
 	_tag.add_theme_color_override("font_color", UiKit.TEXT)

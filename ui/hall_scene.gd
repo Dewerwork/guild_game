@@ -316,7 +316,7 @@ func show_view(view: Dictionary) -> void:
 		person.set_condition(str(adventurer["condition"]), str(adventurer.get("look", "")))
 		# The speech mark has gone: someone with a word comes to the counter.
 		person.set_word(false)
-		person.tooltip_text = _tooltip(adventurer, str(reasons.get(id, "")))
+		person.tooltip_text = UiKit.tip(_tooltip(adventurer, str(reasons.get(id, ""))))
 		person.show_tag = true
 
 		var close := at_counter.has(id)
@@ -812,6 +812,7 @@ func show_words() -> void:
 		var slip := PanelContainer.new()
 		slip.name = "Word_%s" % person.person_id
 		slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slip.add_to_group("name_tags")
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.11, 0.075, 0.05, 0.82)
 		box.set_corner_radius_all(5)
@@ -936,7 +937,7 @@ func _show_suppers(groups: Array, enabled: bool) -> void:
 		var tag := UiKit.button("Watch supper", "Supper_%d" % t)
 		tag.focus_mode = Control.FOCUS_NONE
 		tag.add_theme_font_size_override("font_size", UiKit.fs(11))
-		tag.tooltip_text = "Watch them eat together. Free."
+		tag.tooltip_text = "Watch them eat together"
 		tag.modulate.a = 0.85
 		tag.position = Vector2(centre.x - 60.0, centre.y + 4.0 * S)
 		var ids := members.duplicate()
@@ -961,7 +962,7 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	# Debrief lays the blank sheet on the desk, for free; the seal opens it (L3-2).
 	var debrief := UiKit.button("Debrief", "Debrief_%d" % party["id"])
-	debrief.tooltip_text = "Lay the debrief sheet on the desk. The guild seal opens it."
+	debrief.tooltip_text = "Debrief them"
 	debrief.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var party_id := int(party["id"])
 	debrief.pressed.connect(func() -> void: _clicked("party", str(party_id), debrief))
@@ -990,7 +991,7 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_ov
 		if arriving:
 			person = _make_client(id)
 			_clients[id] = person
-		person.tooltip_text = _client_tooltip(client)
+		person.tooltip_text = UiKit.tip(_client_tooltip(client))
 		person.set_counter_word(str(client.get("mood", "")) if client["seen"] else "", UiKit.mood_color(str(client.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
@@ -1027,7 +1028,7 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 		if applicant["seen"]:
 			lines.append(str(applicant["mood"]))
 		lines.append("Click for what you can do")
-		person.tooltip_text = "\n".join(lines)
+		person.tooltip_text = UiKit.tip("\n".join(lines))
 		person.set_counter_word(str(applicant.get("mood", "")) if applicant["seen"] else "", UiKit.mood_color(str(applicant.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
@@ -1061,9 +1062,7 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 			person.show_tag = false
 			person.pressed.connect(func() -> void: _clicked("trader", id, person))
 			_traders[id] = person
-		person.tooltip_text = "%s\n%s  ·  %s\n%s\nBuys: %s\nClick for what you can do" % [trader["name"],
-			str(trader["trade"]).capitalize(), trader["attitude"], UiKit.speech(str(trader["greeting"])),
-			", ".join(PackedStringArray(trader["buys"])).to_lower()]
+		person.tooltip_text = UiKit.tip("%s, %s" % [trader["name"], str(trader["trade"]).to_lower()])
 		person.set_counter_word(str(trader["attitude"]), UiKit.attitude_color(str(trader["attitude"])))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)

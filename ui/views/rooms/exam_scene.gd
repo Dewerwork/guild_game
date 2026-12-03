@@ -139,7 +139,7 @@ func show_run(run: Dictionary) -> void:
 		var member := StaffNames.by_name(proctor_name)
 		_proctor.setup("proctor_%s" % proctor_name, StaffNames.figure_of(str(member.get("id", "")), "Paladin"),
 			Figures.look_for(proctor_name), str(member.get("called", proctor_name.get_slice(" ", 0))))
-		_proctor.tooltip_text = proctor_name
+		_proctor.tooltip_text = UiKit.tip(proctor_name)
 		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
 		_proctor.place_at(Vector2(639, 930) if drilling else PROCTOR_AT, HallPerson.NEAR)
 	_show_log(run["log"])
