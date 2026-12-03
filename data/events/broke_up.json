@@ -2,6 +2,7 @@
   "id": "broke_up",
   "tellable": true,
   "juice": 5,
+  "gist": "{other} broke it off with {people}",
   "parts": ["left_them", "was_left"],
   "witness_subject": "was_left",
   "other_side": {

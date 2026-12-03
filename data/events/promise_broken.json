@@ -2,6 +2,7 @@
   "id": "promise_broken",
   "tellable": true,
   "juice": 4,
+  "gist": "{people} was let down on a promise",
   "parts": ["promised", "promised_them"],
   "witness_subject": "promised",
   "clerk_parts": ["promised_them"],

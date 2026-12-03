@@ -2,6 +2,7 @@
   "id": "rescued",
   "tellable": true,
   "juice": 4,
+  "gist": "{other} brought {people} home",
   "parts": ["rescued", "rescuer", "debriefed"],
   "witness_subject": "rescued",
   "clerk_parts": ["debriefed"],

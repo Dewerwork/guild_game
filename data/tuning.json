@@ -838,6 +838,14 @@
     "wrong_person_grudge_percent": 10,
     "share_morale": 1,
     "share_liking": 1,
-    "feelings_percent": 50
+    "feelings_percent": 50,
+    "deny_trust_at": 55,
+    "deny_per_source": 5,
+    "deny_failed_trust": 1,
+    "drop_liking_at": 50,
+    "offered": 10,
+    "trace_links": 3,
+    "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
+      "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
   }
 }

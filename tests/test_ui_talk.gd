@@ -56,12 +56,14 @@ func _tag(person: String, tag: String) -> void:
 
 ## Three back from a heavy-combat job that a1 dreads, debriefed, with one
 ## quest and one person shown before "Others...".
-func _back_from_a_job() -> void:
+func _back_from_a_job(overrides: Dictionary = {}) -> void:
+	var all := {"talk.recent_topics_shown": 1}
+	all.merge(overrides, true)
 	var sim := H.quiet_sim({"visible_tags": ["heavy_combat"], "party_size": 3}, [
 		H.adventurer("a1", "Fighter", "D", {"dreads": ["heavy_combat"]}),
 		H.adventurer("a2", "Cleric", "D"),
 		H.adventurer("a3", "Rogue", "D"),
-	], {"talk.recent_topics_shown": 1})
+	], all)
 	H.post(sim, "q1", "D", 3)
 	H.force_margin(sim, "q1", ["a1", "a2", "a3"], 20)
 	var party_id := int(H.send(sim, "q1", ["a1", "a2", "a3"])["party_id"])
@@ -87,6 +89,33 @@ func test_topics_sit_under_their_headings_and_older_ones_wait_behind_others() ->
 	_press("Others_People", chat)
 	people = ["Choice_person_a2", "Choice_person_a3"].filter(func(name: String) -> bool: return _enabled(_find(name, chat)))
 	assert_eq(people.size(), 2, "Others... shows the rest")
+
+
+## A rumour is started in three picks, one step at a time on the notepad:
+## about whom, saying what, and with whom. Back steps back.
+func test_a_rumour_is_started_in_three_picks() -> void:
+	_back_from_a_job({"gossip.enabled": true})
+	_open_chat("a1")
+	var chat := main.notepad
+	assert_not_null(_find("Heading_Gossip", chat), "a Gossip heading")
+	_press("Choice_invent", chat)
+	assert_eq(str((_find("PickHeading", chat) as Label).text), "About whom?")
+	assert_null(_find("Choice_pick_a1", chat), "not about whom they are telling")
+	_press("Choice_pick_a2", chat)
+	assert_eq(str((_find("PickHeading", chat) as Label).text), "Saying what?")
+	_press("PickBack", chat)
+	assert_eq(str((_find("PickHeading", chat) as Label).text), "About whom?", "back a step")
+	_press("Choice_pick_a2", chat)
+	_press("Choice_pick_carried_home", chat)
+	assert_eq(str((_find("PickHeading", chat) as Label).text), "With whom?")
+	assert_null(_find("Choice_pick_a2", chat), "with someone else")
+	_press("Choice_pick_a3", chat)
+	var made: Dictionary = main.sim.beliefs.unreal.back()
+	assert_eq([made["invention"], made["about"], made["with"]], ["carried_home", "a2", "a3"])
+	assert_null(_find("PickHeading", chat), "the choices are back")
+	var transcript: Array = main.sim.conversation_view("adventurer:a1")["transcript"]
+	var said := (transcript.filter(func(l: Dictionary) -> bool: return l["speaker"] == "clerk") as Array).back() as Dictionary
+	assert_string_contains(str(said["text"]), "carried", "the clerk tells it")
 
 
 func test_the_approach_tabs_choose_how_to_ask_and_stay_chosen() -> void:

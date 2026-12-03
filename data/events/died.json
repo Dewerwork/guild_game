@@ -2,6 +2,7 @@
   "id": "died",
   "tellable": true,
   "juice": 5,
+  "gist": "{people} died on \"{quest}\"",
   "parts": ["died", "saw", "in_hall"],
   "unremembered_parts": ["died"],
   "incident": true,

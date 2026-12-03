@@ -1882,6 +1882,9 @@ func _on_tell(key: String, how: String) -> void:
 
 
 func _is_topic(key: String, choice_id: String) -> bool:
+	# A rumour to start is put together from the invent choice's picks.
+	if choice_id.begins_with("invent:"):
+		return true
 	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
 		if choice["id"] == choice_id:
 			return bool(choice.get("topic", false))

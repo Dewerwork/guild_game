@@ -100,6 +100,11 @@ var interactions: Dictionary = {}
 var lines_exchanges: Dictionary = {}
 ## What the clerk can promise, from data/talk/promises.json. See Promises.
 var talk_promises: Dictionary = {}
+## What the clerk can make up about someone, from data/talk/inventions.json,
+## in the file's order. See Inventions.
+var inventions: Array[Dictionary] = []
+## The file as written, for Inventions.validate.
+var _inventions_doc: Variant = null
 ## The tradespeople who visit the desk, as written in traders.json.
 var traders: Array[Dictionary] = []
 ## Condition id -> its definition from conditions.json. See Conditions.
@@ -266,6 +271,11 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["talk_promises", "talk/promises.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
+	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
+	if data._inventions_doc is Dictionary and (data._inventions_doc as Dictionary).get("inventions") is Array:
+		for def: Variant in data._inventions_doc["inventions"]:
+			if def is Dictionary:
+				data.inventions.append(def)
 	var interactions_doc: Variant = extras.get("interactions", read_json(DATA_DIR.path_join("relations/interactions.json")))
 	if interactions_doc is Dictionary and (interactions_doc as Dictionary).get("interactions") is Dictionary:
 		data.interactions = interactions_doc["interactions"]
@@ -853,6 +863,7 @@ func validate() -> Array[String]:
 	problems.append_array(HallLife.validate(interactions))
 	problems.append_array(ExchangeBank.new(self).validate())
 	problems.append_array(Promises.validate(talk_promises))
+	problems.append_array(Inventions.validate(_inventions_doc))
 	problems.append_array(LineBank.new(self).validate(self))
 	problems.append_array(_validate_adventurers())
 	problems.append_array(Talents.validate(talents))

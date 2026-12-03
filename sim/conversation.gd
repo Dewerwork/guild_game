@@ -20,6 +20,8 @@ extends RefCounted
 ##   clerk_line(topic_id, approach) -> String  what the clerk says to raise it
 ##   answer(topic_id, approach) -> Array       the lines said in reply, like bank_line's
 ##   talked_out() -> bool                      true once they have no patience left
+## and may provide offers(topic_id) -> bool, for topics built from a choice's
+## picks rather than listed whole.
 ##
 ## Each conversation has its own random number generator, seeded from its
 ## key, so talking never moves the simulation's main rolls.
@@ -104,9 +106,12 @@ func ask(topic_id: String, approach: String, ctx: Object) -> bool:
 	if not has_topics():
 		return false
 	var offered := false
-	for topic: Variant in ctx.call("topic_choices"):
-		if str((topic as Dictionary)["id"]) == topic_id:
-			offered = true
+	if ctx.has_method("offers"):
+		offered = bool(ctx.call("offers", topic_id))
+	else:
+		for topic: Variant in ctx.call("topic_choices"):
+			if str((topic as Dictionary)["id"]) == topic_id:
+				offered = true
 	if not offered:
 		return false
 	say(graph.player, str(ctx.call("clerk_line", topic_id, approach)), ctx)

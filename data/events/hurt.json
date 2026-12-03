@@ -2,6 +2,7 @@
   "id": "hurt",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} was {condition}",
   "parts": ["hurt", "saw"],
   "incident": true,
   "witness_subject": "hurt",

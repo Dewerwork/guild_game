@@ -10,6 +10,14 @@ extends RefCounted
 ##    "changes": {soft fact: as this knower has it},
 ##    "truth": {the same facts: as they really are}}
 ##
+## and, once the clerk has tried to quash it (Quash), on every row of that
+## knower's about that event: "disbelieved": day (they no longer believe
+## it, and pass it on no more), "dropped": day (they still believe it, and
+## pass it on no more), "urged": day (asked to drop it, they will pass it on
+## once more; "urged_told" once they have), "denied_failed": how many
+## denials have failed. A correction from the clerk is a new row with
+## "corrected": true.
+##
 ## Being there means knowing: nobody has a row for an event they played a
 ## part in or saw. Rows are for hearsay, and for what someone was told.
 ##
@@ -27,6 +35,8 @@ extends RefCounted
 const HOWS: Array[String] = ["hearsay", "told", "gossip"]
 ## Unreal events take ids from here up, which the Journal never reaches.
 const UNREAL_FROM := 1000000000
+## The marks Quash puts on a knower's rows (mark()).
+const MARKS: Array[String] = ["disbelieved", "dropped", "urged", "urged_told", "denied_failed", "corrected"]
 
 ## What kind of thing each variable is (FieldKinds).
 const FIELD_KINDS := {
@@ -38,8 +48,11 @@ const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERI
 ## Every belief, in the order it was come by. Read these through the
 ## questions below; add to them only through add().
 var rows: Array[Dictionary] = []
-## The unreal events, oldest first: {"id", "day", "type", "people", "facts",
-## "stands_for": the true event's id, or 0}.
+## The unreal events, oldest first, in the shape of an event: {"id", "day",
+## "type", "size", "people", "facts", "quest", "witnesses", "stands_for": the
+## true event's id, or 0}, and for one the clerk made up (Inventions),
+## "invention": its template's id, "about": whom it is about, "with": the
+## person or quest it names, or "".
 var unreal: Array[Dictionary] = []
 ## Knower -> indexes into rows, and event id -> indexes into rows. Kept up
 ## as rows are added and built again after a load.
@@ -84,6 +97,15 @@ func tell(teller: String, listener: String, event: Dictionary, day: int, changes
 	return add(listener, event, "gossip", teller, day, changes, truth)
 
 
+## The clerk sets someone right from the file: a new row in the file's
+## version, from the clerk, which they pass on in place of what they had.
+func correct(knower: String, event: Dictionary, day: int, changes: Dictionary, truth: Dictionary) -> bool:
+	if not add(knower, event, "gossip", EventLog.CLERK, day, changes, truth):
+		return false
+	rows[rows.size() - 1]["corrected"] = true
+	return true
+
+
 ## News the whole hall has of an event: everyone in it as "in_hall" was not
 ## there, and knows of it by hearsay.
 func note_hall_news(event: Dictionary, day: int) -> void:
@@ -95,11 +117,14 @@ func note_hall_news(event: Dictionary, day: int) -> void:
 ## Keeps an unreal event and returns it: something said to have happened
 ## that did not. stands_for is the id of the true event it replaces, or 0
 ## for something made up whole.
-func add_unreal(day: int, type: String, people: Dictionary, facts: Dictionary, stands_for: int = 0) -> Dictionary:
+## extra is kept on the event too (an invention's template, about and with).
+func add_unreal(day: int, type: String, people: Dictionary, facts: Dictionary, stands_for: int = 0,
+		size: int = 2, quest: String = "", extra: Dictionary = {}) -> Dictionary:
 	if not EventLog.TYPES.has(type):
 		push_error("Unknown event type %s." % type)
-	var event := {"id": UNREAL_FROM + unreal.size(), "day": day, "type": type, "people": people.duplicate(),
-		"facts": facts.duplicate(true), "stands_for": stands_for}
+	var event := {"id": UNREAL_FROM + unreal.size(), "day": day, "type": type, "size": size, "people": people.duplicate(),
+		"facts": facts.duplicate(true), "quest": quest, "witnesses": [], "stands_for": stands_for}
+	event.merge(extra.duplicate(true))
 	unreal.append(event)
 	return event
 
@@ -154,6 +179,33 @@ func chain(knower: String, event_id: int) -> Array[String]:
 		seen[teller] = true
 		row = _latest_by(teller, event_id, int(row["day"]))
 	return out
+
+
+## Marks every row this knower has about this event (one of MARKS).
+func mark(knower: String, event_id: int, field: String, value: Variant) -> void:
+	if not MARKS.has(field):
+		push_error("A belief cannot be marked %s; the marks are %s." % [field, ", ".join(PackedStringArray(MARKS))])
+		return
+	for at: int in _by_event.get(event_id, []):
+		if rows[at]["knower"] == knower:
+			rows[at][field] = value
+
+
+## Whether any of this knower's rows about this event has this mark: one
+## the clerk put there, so something the clerk knows.
+func ever_marked(knower: String, event_id: int, field: String) -> bool:
+	for at: int in _by_event.get(event_id, []):
+		if rows[at]["knower"] == knower and rows[at].has(field):
+			return true
+	return false
+
+
+## Whether this knower has stopped passing this on: they no longer believe it,
+## have agreed to drop it, or were asked to and have had their last say. A
+## correction since then, or hearing it again, is passed on.
+func is_quashed(knower: String, event_id: int) -> bool:
+	var row := latest(knower, event_id)
+	return row.has("disbelieved") or row.has("dropped") or row.has("urged_told")
 
 
 ## Whether this knower has a belief about this event. Someone who was there

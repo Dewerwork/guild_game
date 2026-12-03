@@ -2,6 +2,7 @@
   "id": "came_back",
   "tellable": true,
   "juice": 5,
+  "gist": "{people} walked back in after being marked dead",
   "parts": ["came_back", "took_them_back", "in_hall"],
   "clerk_parts": ["took_them_back"],
   "witness_subject": "came_back",

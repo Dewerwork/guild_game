@@ -9,8 +9,10 @@ extends VBoxContainer
 ## view follows them down. Choices are numbered lines in plain ink, and keys
 ## 1 to 9 pick them. In a chat in the hall, topics are grouped under their
 ## headings, with older quests and people behind "Others...", and three small
-## tabs choose how to ask. Clicking one of their lines asks to recall what you
-## know about it. Reads only conversation_view() and recall().
+## tabs choose how to ask. A choice made in steps, such as a rumour to start,
+## shows its picks one step at a time in place of the choices, and sends its
+## whole id once the last is picked. Clicking one of their lines asks to
+## recall what you know about it. Reads only conversation_view() and recall().
 
 signal choice_pressed(choice_id: String)
 signal approach_changed(approach: String)
@@ -42,6 +44,9 @@ var _opened: Dictionary = {}
 var _last_choices: Array = []
 var _last_ended: bool = false
 var _last_approaches: Array = []
+## A choice being made in steps (one with "picks"): {"choice", and as each is
+## picked "about" and "template"}. Kept on the screen only.
+var _picking: Dictionary = {}
 var _recall_note: PanelContainer
 var _recall_rows: VBoxContainer
 
@@ -107,6 +112,7 @@ func show_conversation(view: Dictionary) -> void:
 		_shown = 0
 		_key = key
 		_opened.clear()
+		_picking = {}
 		_recall_note.visible = false
 	var player := str(view.get("player", "clerk"))
 	for i: int in range(_shown, transcript.size()):
@@ -218,6 +224,9 @@ func _show_choices(choices: Array, ended: bool) -> void:
 		return
 	if not _last_approaches.is_empty():
 		_choices.add_child(_approach_tabs())
+	if not _picking.is_empty():
+		_show_picks()
+		return
 	var number := 0
 	var heading := ""
 	var hidden_here := 0
@@ -241,7 +250,8 @@ func _show_choices(choices: Array, ended: bool) -> void:
 	_add_others(heading, hidden_here)
 
 
-func _choice_button(choice: Dictionary, index: int) -> Button:
+## on_press, if given, is called in place of sending the choice.
+func _choice_button(choice: Dictionary, index: int, on_press: Callable = Callable()) -> Button:
 	var choice_id := str(choice["id"])
 	var number := "%d.  " % (index + 1) if index < MAX_HOTKEYS else ""
 	# A topic id such as "person:a2" is named Choice_person_a2: node names cannot hold a colon.
@@ -254,8 +264,86 @@ func _choice_button(choice: Dictionary, index: int) -> Button:
 	if index < MAX_HOTKEYS:
 		button.shortcut = _hotkey(index)
 		button.shortcut_in_tooltip = false
-	button.pressed.connect(func() -> void: choice_pressed.emit(choice_id))
+	if on_press.is_valid():
+		button.pressed.connect(on_press)
+	elif choice.has("picks"):
+		button.pressed.connect(func() -> void:
+			_picking = {"choice": choice}
+			_show_choices(_last_choices, _last_ended))
+	else:
+		button.pressed.connect(func() -> void: choice_pressed.emit(choice_id))
 	return button
+
+
+## The step of a rumour being started: about whom, saying what, and with
+## whom or on which job, where the template needs one. Back goes a step back,
+## and from the first, back to the choices.
+func _show_picks() -> void:
+	var picks: Dictionary = (_picking["choice"] as Dictionary)["picks"]
+	var about := str(_picking.get("about", ""))
+	var title := "About whom?"
+	var options: Array = picks.get("about", [])
+	if _picking.has("template"):
+		var need := str((_picking["template"] as Dictionary).get("needs", ""))
+		title = "With whom?" if need == "person" else "On which job?"
+		options = _others(picks, about) if need == "person" else (picks.get("quests", {}) as Dictionary).get(about, [])
+	elif not about.is_empty():
+		title = "Saying what?"
+		options = []
+		for template: Dictionary in picks.get("templates", []):
+			var need := str(template.get("needs", ""))
+			if (need == "person" and _others(picks, about).is_empty()) \
+					or (need == "quest" and ((picks.get("quests", {}) as Dictionary).get(about, []) as Array).is_empty()):
+				continue
+			options.append(template)
+	var heading := UiKit.label(title, UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	heading.name = "PickHeading"
+	heading.add_theme_font_override("font", UiKit.bold_font())
+	_choices.add_child(heading)
+	for i: int in range(options.size()):
+		var option: Dictionary = options[i]
+		_choices.add_child(_choice_button({"id": "pick:" + str(option["id"]), "text": str(option["text"])}, i,
+			func() -> void: _pick(option)))
+	var back := UiKit.button("Back", "PickBack")
+	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	back.focus_mode = Control.FOCUS_NONE
+	back.disabled = not _choices_enabled
+	_dialogue_look(back)
+	back.add_theme_color_override("font_color", UiKit.INK_FAINT)
+	back.pressed.connect(func() -> void:
+		for step: String in ["template", "about", "choice"]:
+			if _picking.has(step):
+				_picking.erase(step)
+				break
+		if not _picking.has("choice"):
+			_picking = {}
+		_show_choices(_last_choices, _last_ended))
+	_choices.add_child(back)
+
+
+## Everyone in the picks but whom it is about.
+func _others(picks: Dictionary, about: String) -> Array:
+	return (picks.get("people", []) as Array).filter(func(person: Dictionary) -> bool: return person["id"] != about)
+
+
+## Takes a pick; once the last is made, sends the whole choice:
+## "invent:<template>:<about>:<with>".
+func _pick(option: Dictionary) -> void:
+	var with := ""
+	if not _picking.has("about"):
+		_picking["about"] = str(option["id"])
+		_show_choices(_last_choices, _last_ended)
+		return
+	if not _picking.has("template"):
+		_picking["template"] = option
+		if not str(option.get("needs", "")).is_empty():
+			_show_choices(_last_choices, _last_ended)
+			return
+	else:
+		with = str(option["id"])
+	var choice_id := "invent:%s:%s:%s" % [(_picking["template"] as Dictionary)["id"], _picking["about"], with]
+	_picking = {}
+	choice_pressed.emit(choice_id)
 
 
 ## "Others..." under a heading with older quests or people hidden. Opening it

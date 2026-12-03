@@ -5,6 +5,11 @@ extends RefCounted
 ## It has its own random number generator, so the simulation's generator only
 ## ever drives the simulation. It never uses Godot's global random functions.
 
+## The chat topics that pass on, start or quash a rumour (HallTalk), and how
+## often a chat raises one when there are any.
+const GOSSIP_TOPICS: Array[String] = ["pass", "invent", "deny", "correct", "drop"]
+const GOSSIP_CHANCE := 0.1
+
 var rng := RandomNumberGenerator.new()
 
 
@@ -239,20 +244,59 @@ func _play_exam(sim: Simulation, run_id: int) -> void:
 
 ## Talks a while: raises a few topics on offer in a random approach, now
 ## and then sees to their kit or carries their pay, and usually says goodbye.
+## Now and then, where there are any, it passes on news, starts a rumour or
+## quashes one instead (the gossip topics, drawn for apart so that a chat
+## with none on offer plays as it always did).
 func _chat(sim: Simulation, key: String) -> void:
 	for i: int in range(rng.randi_range(0, 4)):
 		var view := sim.conversation_view(key)
 		if view.is_empty() or view["ended"]:
 			return
-		var topics: Array = (view["choices"] as Array).filter(func(c: Dictionary) -> bool: return c.get("topic", false))
+		var topics: Array = (view["choices"] as Array).filter(func(c: Dictionary) -> bool:
+			return c.get("topic", false) and not GOSSIP_TOPICS.has(str(c["id"]).get_slice(":", 0)))
+		var gossip: Array = (view["choices"] as Array).filter(func(c: Dictionary) -> bool:
+			return c.get("topic", false) and GOSSIP_TOPICS.has(str(c["id"]).get_slice(":", 0)))
 		var approaches: Array = view.get("approaches", [])
 		if topics.is_empty() or approaches.is_empty():
 			break
-		var topic: Dictionary = topics[rng.randi_range(0, topics.size() - 1)]
-		sim.ask(key, str(topic["id"]), str(approaches[rng.randi_range(0, approaches.size() - 1)]["id"]))
+		var topic_id := ""
+		if not gossip.is_empty() and rng.randf() < GOSSIP_CHANCE:
+			# A kind first (pass, invent, deny...), then one of that kind, so
+			# a long list of news does not crowd out the rest.
+			var kinds: Array = []
+			for choice: Dictionary in gossip:
+				if not kinds.has(str(choice["id"]).get_slice(":", 0)):
+					kinds.append(str(choice["id"]).get_slice(":", 0))
+			var kind: String = kinds[rng.randi_range(0, kinds.size() - 1)]
+			var of_kind := gossip.filter(func(c: Dictionary) -> bool: return str(c["id"]).get_slice(":", 0) == kind)
+			var chosen: Dictionary = of_kind[rng.randi_range(0, of_kind.size() - 1)]
+			topic_id = _invention(chosen["picks"]) if chosen.has("picks") else str(chosen["id"])
+		if topic_id.is_empty():
+			topic_id = str(topics[rng.randi_range(0, topics.size() - 1)]["id"])
+		sim.ask(key, topic_id, str(approaches[rng.randi_range(0, approaches.size() - 1)]["id"]))
 	for choice_id: String in ["see_to_kit", "carry_pay", "goodbye"]:
 		if rng.randf() < 0.6 and _open(sim, key):
 			sim.choose(key, choice_id)
+
+
+## A rumour to start, from the invent choice's picks: about whom, which
+## template, and with whom or on which job. "" if nothing fits.
+func _invention(picks: Dictionary) -> String:
+	var about: Array = picks["about"]
+	if about.is_empty():
+		return ""
+	var about_id := str(about[rng.randi_range(0, about.size() - 1)]["id"])
+	var people: Array = (picks["people"] as Array).filter(func(p: Dictionary) -> bool: return p["id"] != about_id)
+	var quests: Array = (picks["quests"] as Dictionary).get(about_id, [])
+	var templates: Array = (picks["templates"] as Array).filter(func(t: Dictionary) -> bool:
+		return (t["needs"] != "person" or not people.is_empty()) and (t["needs"] != "quest" or not quests.is_empty()))
+	var template: Dictionary = templates[rng.randi_range(0, templates.size() - 1)]
+	var with := ""
+	if template["needs"] == "person":
+		with = str(people[rng.randi_range(0, people.size() - 1)]["id"])
+	elif template["needs"] == "quest":
+		with = str(quests[rng.randi_range(0, quests.size() - 1)]["id"])
+	return "invent:%s:%s:%s" % [template["id"], about_id, with]
 
 
 ## Sees a client, asks a few questions, rates the job near their own estimate,

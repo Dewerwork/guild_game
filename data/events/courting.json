@@ -2,6 +2,7 @@
   "id": "courting",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} is courting {other}",
   "parts": ["approached", "approached_by"],
   "witness_subject": "approached",
   "other_side": {

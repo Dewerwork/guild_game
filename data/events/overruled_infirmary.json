@@ -2,6 +2,7 @@
   "id": "overruled_infirmary",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} was signed fit against advice",
   "parts": ["signed_fit", "signed_them_fit"],
   "witness_subject": "signed_fit",
   "clerk_parts": ["signed_them_fit"],

@@ -31,6 +31,11 @@ const TOPICS: Array[String] = [
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk.nothing",
+	# The clerk passes on news (pass) or makes it up (invent): new to them,
+	# already known, something they were at, or something they know is false.
+	"pass.new", "pass.knew", "pass.there", "pass.false",
+	# The clerk tries to quash a rumour they hold (Quash), worked or not.
+	"quash.deny", "quash.correct", "quash.drop",
 ]
 ## Which kinds take a topic. The rest take none.
 const TOPIC_KINDS: Array[String] = ["answer", "decline"]
@@ -52,6 +57,8 @@ const CONDITIONS: Array[String] = [
 	# version changed in the telling, whether it is about themselves, and
 	# whether anyone is blamed in it.
 	"first_hand", "drifted", "about_self", "blamed",
+	# A rumour they pass on though the clerk asked them to drop it (Quash).
+	"urged",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
 	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason"]
@@ -194,7 +201,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
-				"about_self", "blamed":
+				"about_self", "blamed", "urged":
 			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))
@@ -437,6 +444,14 @@ static func coverage_probes() -> Array[Dictionary]:
 		add.call("wont_go", "", {"reason": reason, "person": "x"})
 	for kind: String in Promises.KINDS:
 		add.call("answer", "promise", {"promise_kind": kind, "person": "x"})
+	# What they make of the clerk's news, and of the clerk's quashing it.
+	for band: String in VALENCE_BANDS:
+		add.call("answer", "pass.new", {"event_type": "hurt", "valence": VALENCE_BANDS[band]})
+	for topic: String in ["pass.knew", "pass.there", "pass.false", "quash.correct"]:
+		add.call("answer", topic, {"event_type": "hurt", "worked": true})
+	for worked: bool in [true, false]:
+		add.call("answer", "quash.deny", {"event_type": "hurt", "worked": worked})
+		add.call("answer", "quash.drop", {"event_type": "hurt", "worked": worked})
 	# A rumour, for every tellable type, as told by each part that remembers
 	# it and by someone told of it, in each valence band.
 	add.call("answer", "talk.nothing", {})

@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 6
+const VERSION := 7
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -190,6 +190,18 @@ static func _from_5(saved: Dictionary) -> Dictionary:
 				rows.append({"knower": str(id), "event": int(event["id"]), "how": "hearsay", "from": "",
 					"day": int(event["day"]), "changes": {}, "truth": {}})
 	game["beliefs"] = {"rows": rows, "unreal": []}
+	return saved
+
+
+## Version 6 had no fading losses on people and no marks against the clerk:
+## nobody had caught the clerk out, so nothing is owed and nothing counted.
+static func _from_6(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	for record: Variant in game.get("adventurers", []):
+		(record as Dictionary)["owed_back"] = {}
+	for record: Variant in (game.get("staff", {}) as Dictionary).values():
+		(record as Dictionary)["owed_back"] = {}
+	game["marks_against"] = 0
 	return saved
 
 

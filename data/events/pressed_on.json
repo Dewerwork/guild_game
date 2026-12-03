@@ -2,6 +2,7 @@
   "id": "pressed_on",
   "tellable": true,
   "juice": 4,
+  "gist": "{people} would not turn back on \"{quest}\"",
   "parts": ["pressed_on", "member"],
   "witness_subject": "pressed_on",
   "incident": true,

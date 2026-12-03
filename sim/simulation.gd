@@ -36,7 +36,7 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
 	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
-	&"_romance_week", &"_departures", &"_queue_week_summary"]
+	&"_romance_week", &"_owed_back_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"_next_party_id": "meta", "_carried_log": "temporary", "_next_uid": "meta", "_last_trader_id": "meta",
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
-	"living_paid_week": "now", "arrears": "now", "furnishings": "now",
+	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -219,6 +219,9 @@ var events := EventLog.new()
 ## Everything the clerk has seen, been told, or written down. See ClerkKnowledge.
 var knowledge := ClerkKnowledge.new()
 var beliefs := Beliefs.new()
+## Times the clerk was caught out in a rumour this month (Gossip.check_caught),
+## for the review.
+var marks_against: int = 0
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -2891,6 +2894,10 @@ func _romance_day() -> void:
 
 func _romance_week() -> void:
 	Romance.weekly(self)
+
+
+func _owed_back_week() -> void:
+	Gossip.repay_week(self)
 
 
 func _staff_stories() -> void:

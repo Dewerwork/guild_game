@@ -148,7 +148,7 @@ static func memory_rows(sim: Simulation, adventurer: Adventurer) -> Array[Dictio
 	var out: Array[Dictionary] = []
 	for i: int in range(adventurer.memories.size() - 1, -1, -1):
 		var memory: Dictionary = adventurer.memories[i]
-		var event := sim.events.find(int(memory["event"]))
+		var event := Gossip.event_of(sim, int(memory["event"]))
 		out.append({
 			"event": int(memory["event"]),
 			"type": str(event.get("type", "")),

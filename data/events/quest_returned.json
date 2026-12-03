@@ -2,6 +2,7 @@
   "id": "quest_returned",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} came back from \"{quest}\": {tier}",
   "parts": ["member", "debriefed"],
   "witness_subject": "member",
   "clerk_parts": ["debriefed"],

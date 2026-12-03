@@ -7,11 +7,14 @@ extends RefCounted
 ##
 ## It is given the event as the speaker believes it (Gossip.believed or
 ## Gossip.as_told) and nothing else, so it cannot say the truth by mistake.
-## Hidden facts are never worded.
+## Hidden facts are never worded. Something the clerk made up is said in its
+## template's own words (Inventions), not the bank's.
 
 ## The words for a soft reason, by its value, from data/talk/topics.json's
 ## talk topic ("reasons"); this when it has none.
 const REASON_DEFAULT := "had their reasons"
+## What a rumour calls the clerk, as whom it was had from.
+const CLERK_NAME := "the desk"
 
 
 ## What a rumour line may ask about, the words to fill it with, and what it
@@ -19,7 +22,7 @@ const REASON_DEFAULT := "had their reasons"
 ## speaker has it; valence how they feel about it; source_id whom they had it
 ## from ("" for someone who was there).
 static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, valence: int, source_id: String,
-		first_hand: bool, role: String = "") -> Dictionary:
+		first_hand: bool, role: String = "", urged: bool = false) -> Dictionary:
 	var facts_in: Dictionary = believed["facts"]
 	var subjects := EventLog.subjects_of(believed)
 	var others: Array[String] = []
@@ -36,6 +39,7 @@ static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, val
 		"blamed": not blamed.is_empty(),
 		"role": role if first_hand else EventLog.HEARD_PART,
 		"days_since": sim.calendar.day - int(believed["day"]),
+		"urged": urged,
 	}
 	if facts_in.has("reason"):
 		facts["reason"] = str(facts_in["reason"])
@@ -48,7 +52,7 @@ static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, val
 	var reasons: Dictionary = ((sim.data.talk_topics.get("topics", {}) as Dictionary).get("talk", {}) as Dictionary).get("reasons", {})
 	var values := {
 		"about": _names(sim, others),
-		"source": _names(sim, [source_id] as Array[String]) if not source_id.is_empty() else "",
+		"source": source_name(sim, source_id),
 		"blamed": _names(sim, [blamed] as Array[String]) if not blamed.is_empty() else "",
 		"reason": str(reasons.get(str(facts_in.get("reason", "")), REASON_DEFAULT)),
 		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "",
@@ -65,10 +69,12 @@ static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, val
 
 ## Picks a rumour line and fills it, for words nobody records as heard by the
 ## clerk (an exchange at a table). Returns {"text", "line_id"}, or {} when
-## nothing fits.
+## nothing fits. urged: the clerk asked them to drop it, and they say so.
 static func say(sim: Simulation, speaker: Adventurer, believed: Dictionary, valence: int, source_id: String,
-		first_hand: bool, rng: RandomNumberGenerator) -> Dictionary:
-	var said := info(sim, speaker, believed, valence, source_id, first_hand)
+		first_hand: bool, rng: RandomNumberGenerator, urged: bool = false) -> Dictionary:
+	if believed.has("invention"):
+		return {"text": invented(sim, believed, source_id, rng), "line_id": "invention." + str(believed["invention"])}
+	var said := info(sim, speaker, believed, valence, source_id, first_hand, "", urged)
 	var query := {"speaker": speaker.id, "kind": "rumour", "topic": "", "approach": "", "facts": said["facts"]}
 	var none: Array[Dictionary] = []
 	var picked := sim.line_bank.choose(query, none, {}, sim.calendar.day, 0, rng)
@@ -89,3 +95,58 @@ static func _names(sim: Simulation, ids: Array[String]) -> String:
 	if found.size() <= 1:
 		return found[0] if not found.is_empty() else ""
 	return "%s and %s" % [", ".join(PackedStringArray(found.slice(0, found.size() - 1))), found[found.size() - 1]]
+
+
+## Whom a rumour was had from, by name: "the desk" for the clerk, "" for nobody.
+static func source_name(sim: Simulation, source_id: String) -> String:
+	if source_id == EventLog.CLERK:
+		return CLERK_NAME
+	return _names(sim, [source_id] as Array[String]) if not source_id.is_empty() else ""
+
+
+## Something the clerk made up, passed on in its template's retold words (or,
+## with source_id the clerk's own, its told words), as this version has it.
+static func invented(sim: Simulation, believed: Dictionary, source_id: String, rng: RandomNumberGenerator) -> String:
+	var def := Inventions.find(sim.data, str(believed["invention"]))
+	return Inventions.words(def, "told" if source_id.is_empty() else "retold", invention_values(sim, believed, source_id), rng)
+
+
+## The names an invention's words are filled with.
+static func invention_values(sim: Simulation, event: Dictionary, source_id: String = "") -> Dictionary:
+	var with := str(event.get("with", ""))
+	return {
+		"about": _names(sim, [str(event["about"])] as Array[String]),
+		"person": _names(sim, [with] as Array[String]) if sim.find_adventurer(with) != null else "",
+		"quest": sim.quest_title(str(event["quest"])),
+		"source": source_name(sim, source_id),
+	}
+
+
+## The news in a few words, as this version has it (the type's gist, or an
+## invention's): for the clerk's choices.
+static func gist(sim: Simulation, believed: Dictionary) -> String:
+	if believed.has("invention"):
+		return Inventions.words(Inventions.find(sim.data, str(believed["invention"])), "gist", invention_values(sim, believed))
+	var type := str(believed["type"])
+	var facts: Dictionary = believed["facts"]
+	var main := str(EventLog.MAIN_PART.get(type, ""))
+	var other_part := str((EventLog.OTHER_PART.get(type, {}) as Dictionary).get(main, ""))
+	var mains: Array[String] = []
+	var others: Array[String] = []
+	for id: Variant in believed["people"]:
+		var part := str(believed["people"][id])
+		if part == main:
+			mains.append(str(id))
+		elif part == other_part and not other_part.is_empty():
+			others.append(str(id))
+	var values := {
+		"people": _names(sim, mains),
+		"other": _names(sim, others),
+		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "a job",
+		"condition": str(facts.get("condition", "")).to_lower(),
+		"tier": str(facts.get("tier_name", "")).to_lower(),
+	}
+	var out := str(EventLog.record(type).get("gist", type))
+	for blank: String in EventLog.GIST_BLANKS:
+		out = out.replace("{%s}" % blank, str(values.get(blank, facts.get(blank, ""))))
+	return out

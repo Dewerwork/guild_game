@@ -25,6 +25,10 @@ var morale: int = 50
 var trust: int = 50
 ## Liking: how much they like the clerk as a person.
 var liking: int = 50
+## Trust and liking lost that come back by themselves, a point a week, until
+## repaid: {"trust": n, "liking": n}. Only for learning the clerk was caught
+## out (Gossip.caught_costs, Gossip.repay_week).
+var owed_back: Dictionary = {}
 
 # --- Their story --------------------------------------------------------------
 ## Ids of the story beats that have happened to them.
@@ -176,7 +180,7 @@ const PERSON_FIELD_KINDS := {
 	"earned": "derived", "coin": "now", "funds": "now", "dreads": "now", "seeks": "content", "avoids": "content",
 	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
 	"now", "liking_start": "then",
-	"backstory": "content",
+	"backstory": "content", "owed_back": "now",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).

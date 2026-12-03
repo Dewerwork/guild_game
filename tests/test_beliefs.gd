@@ -83,8 +83,11 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 	for campaign: Dictionary in Golden.CAMPAIGNS:
 		var sim: Simulation = Golden.play(campaign)
 		for row: Dictionary in sim.beliefs.rows:
-			var event := sim.events.find(int(row["event"]))
-			assert_false(event.is_empty(), "a belief is about an event in the Journal")
+			var event := Gossip.event_of(sim, int(row["event"]))
+			assert_false(event.is_empty(), "a belief is about an event in the Journal, or one the clerk made up")
+			if Beliefs.is_unreal(int(row["event"])):
+				assert_eq(row["how"], "gossip", "something made up only travels as gossip")
+				assert_eq(row["changes"], {}, "and it is told as it was made up")
 			var type := str(event["type"])
 			counts[row["how"]] = int(counts[row["how"]]) + 1
 			assert_gte(int(row["day"]), int(event["day"]), "nobody knows of it before it happens")

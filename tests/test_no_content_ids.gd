@@ -129,7 +129,8 @@ func _names() -> Dictionary:
 func _hook_kinds() -> Dictionary:
 	return {"conditions": _data.conditions, "treatments": _data.treatments, "talents": _data.talents,
 		"drills": _data.drills, "twists": _data.drill_twists, "tests": _data.tests, "fixtures": _data.fixtures,
-		"items": _data.items, "furnishings": _data.furnishings, "exams": _ids_of(_data.exams), "traders": _ids_of(_data.traders)}
+		"items": _data.items, "furnishings": _data.furnishings, "exams": _ids_of(_data.exams), "traders": _ids_of(_data.traders),
+		"inventions": _ids_of(_data.inventions)}
 
 
 func _ids_of(records: Array) -> Dictionary:

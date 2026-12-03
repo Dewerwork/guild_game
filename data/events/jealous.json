@@ -2,6 +2,7 @@
   "id": "jealous",
   "tellable": true,
   "juice": 3,
+  "gist": "{people} is jealous of {other}",
   "parts": ["jealous", "of", "with"],
   "witness_subject": "jealous",
   "other_side": {
