@@ -13,7 +13,8 @@ extends RefCounted
 ##
 ## Offered only for rumours the clerk knows they hold
 ## (ClerkKnowledge.rumours_held_by), and correct only where the clerk's file
-## says otherwise (ClerkKnowledge.record_against).
+## says otherwise (ClerkKnowledge.record_against) or the rumour came from
+## someone caught out in a lie (from_caught_out).
 
 
 ## Deny it: works when their trust in the clerk is at least
@@ -40,14 +41,15 @@ static func deny(talk: HallTalk, event_id: int, approach: String) -> Dictionary:
 
 
 ## Correct it from the file: offered only where the clerk's file says
-## otherwise, and then it works. Their belief is replaced by the file's
-## version, from the clerk, which they pass on in its place, and they feel
-## about it again as the file has it; something that never happened, they
-## stop believing.
+## otherwise, or it came from someone caught out, and then it works. Their
+## belief is replaced by the file's version, from the clerk, which they pass
+## on in its place, and they feel about it again as the file has it;
+## something that never happened, or that the file does not have, they stop
+## believing.
 static func correct(talk: HallTalk, event_id: int, approach: String) -> Dictionary:
 	var sim := talk.sim
 	var person := talk.adventurer
-	if Beliefs.is_unreal(event_id):
+	if Beliefs.is_unreal(event_id) or not sim.knowledge.knows_on_file(event_id):
 		disbelieve(sim, person, event_id)
 	else:
 		var event := sim.events.find(event_id)
@@ -58,6 +60,26 @@ static func correct(talk: HallTalk, event_id: int, approach: String) -> Dictiona
 			sim.data.appraisal, sim.tuning, Gossip.closeness(sim, person, event))
 		Gossip.feel(sim, person, as_filed, {}, memory)
 	return {"worked": true, "line": talk.gossip_line("quash.correct", approach, event_id, {"worked": true})}
+
+
+## Whether the clerk knows this rumour came from someone caught out in a lie
+## (Honesty.CAUGHT_OUT): the clerk had it from them, or this person named
+## them as whom they had it from when they told the clerk. Their word is then
+## no answer to the file, so correcting it always works.
+static func from_caught_out(sim: Simulation, person_id: String, event_id: int) -> bool:
+	var told_clerk := false
+	var sources: Array[String] = []
+	for row: Dictionary in sim.beliefs.about(event_id):
+		if row["knower"] == EventLog.CLERK:
+			sources.append(str(row["from"]))
+			told_clerk = told_clerk or row["from"] == person_id
+	if told_clerk:
+		sources.append(str(sim.beliefs.latest(person_id, event_id).get("from", "")))
+	for id: String in sources:
+		var source := sim.find_adventurer(id)
+		if source != null and source.flags.has(Honesty.CAUGHT_OUT):
+			return true
+	return false
 
 
 ## Ask them to drop it: works when their liking of the clerk is at least

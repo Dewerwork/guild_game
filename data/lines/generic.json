@@ -6029,6 +6029,108 @@
         "I saw the desk sit with {about} in the infirmary. Took its time over it, too."
       ],
       "draft": true
+    },
+    {
+      "id": "generic.answer.dodge.backstory.1",
+      "kind": "answer",
+      "topic": "dodge.backstory",
+      "text": [
+        "Another time, clerk. Is the board busy today?",
+        "Oh, there's not much worth the ink. What's that you're writing?",
+        "Ask me again when I've a drink in me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.dodge.backstory.pressed.1",
+      "kind": "answer",
+      "topic": "dodge.backstory",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "You ask a lot of questions for a clerk. Have you eaten today?",
+        "Is this for the file, or are you just nosy? Either way, how's the board?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.dodge.relationship.1",
+      "kind": "answer",
+      "topic": "dodge.relationship",
+      "text": [
+        "{person}? Have you seen the state of the yard? Someone ought to see to it.",
+        "Hm? Sorry, I was thinking about the job. What were you asking?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.dodge.condition.1",
+      "kind": "answer",
+      "topic": "dodge.condition",
+      "text": [
+        "Never mind me. How are you finding the work?",
+        "Oh, you know. Is that rain coming in?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.relation.denied.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance_denied": true
+        }
+      ],
+      "text": [
+        "{person}? No. Nothing like that.",
+        "There's nothing between me and {person}. Who's been talking?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.contradiction.owned.1",
+      "kind": "answer",
+      "topic": "contradiction.owned",
+      "text": [
+        "All right. It wasn't as I said, about {about}. I'm sorry, clerk.",
+        "You've caught me. I didn't tell you the truth about {about}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.contradiction.held.1",
+      "kind": "answer",
+      "topic": "contradiction.held",
+      "text": [
+        "Then they've got it wrong. I told you how it was.",
+        "I know what I said about {about}, and I'll say it again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.contradiction.held.pressed.1",
+      "kind": "answer",
+      "topic": "contradiction.held",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "The file can say what it likes. I was there.",
+        "Are you calling me a liar, clerk?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.shifty.1",
+      "kind": "shifty",
+      "text": [
+        "({name} answers a little too quickly.)",
+        "({name}'s eyes go to the door and back.)",
+        "({name} smiles, and the smile doesn't stay.)"
+      ],
+      "draft": true
     }
   ]
 }

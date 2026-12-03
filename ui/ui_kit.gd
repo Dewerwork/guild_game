@@ -36,6 +36,7 @@ const TITLE_SIZE := 16
 const HEADING_SIZE := 22
 
 static var _bold: FontVariation
+static var _italic: FontVariation
 
 
 static func bold_font() -> Font:
@@ -44,6 +45,16 @@ static func bold_font() -> Font:
 		_bold.base_font = BODY_FONT
 		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 680}
 	return _bold
+
+
+## The body face, slanted: the one use of italics in speech, for a line the
+## clerk reads as a lie (a line's "mark", Honesty.mark_for).
+static func italic_font() -> Font:
+	if _italic == null:
+		_italic = FontVariation.new()
+		_italic.base_font = BODY_FONT
+		_italic.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
+	return _italic
 
 
 static func make_theme() -> Theme:

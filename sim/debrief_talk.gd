@@ -557,7 +557,8 @@ func eff_ask_about(arg: Variant) -> void:
 ## standing for the truth, which the clerk now holds from them (HON-4).
 func _told_otherwise(teller: Adventurer, changes: Dictionary, truth: Dictionary) -> void:
 	if beliefs != null and not back_event.is_empty() and teller != null:
-		Honesty.keep_lie(beliefs, teller.id, EventLog.CLERK, back_event, changes, day, truth)
+		Honesty.keep_lie(beliefs, teller.id, EventLog.CLERK, back_event, changes, day,
+			{"kind": "quest", "privacy": "secret"}, truth)
 
 
 ## How someone says another did. An honest teller says it as it was. Anyone

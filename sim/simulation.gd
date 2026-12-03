@@ -2447,8 +2447,9 @@ func conversation_view(key: String) -> Dictionary:
 	for i: int in range(conversation.transcript.size()):
 		var line: Dictionary = conversation.transcript[i]
 		var shown := {"speaker": line["speaker"], "name": line["name"], "text": line["text"], "index": i}
-		if not str(line.get("aside", "")).is_empty():
-			shown["aside"] = str(line["aside"])
+		for field: String in ["aside", "mark"]:
+			if not str(line.get(field, "")).is_empty():
+				shown[field] = str(line[field])
 		if line.has("refs"):
 			shown["can_recall"] = true
 		transcript.append(shown)
@@ -6055,7 +6056,7 @@ func _is_hiding(cond: Dictionary) -> bool:
 
 ## A condition has just become known, the first time, whatever made it known
 ## (A8). where is "infirmary" for an assessment, "desk" for a refusal at
-## dispatch (rooms D27) or "town" for one that got too bad to hide; from rooms
+## dispatch (rooms D27), "hall" owned up in a chat, "town" too bad to hide; from rooms
 ## stage 4, "test". by is the staff member who found it, or "" (A9). ordered
 ## is true when the clerk sent them to be seen. hiding: see _is_hiding().
 func _write_found(adventurer: Adventurer, cond: Dictionary, where: String, by: String, ordered: bool,

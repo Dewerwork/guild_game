@@ -19,6 +19,12 @@ extends RefCounted
 ## a rumour the clerk knows they hold (deny:, correct:, drop:<event id>; see
 ## Quash). Tell is the clerk's word for passing on a test report, so news is
 ## "pass".
+##
+## With honesty on, what they say of a guarded or secret matter (a fact of
+## their past, a romance, a hidden condition) is chosen by Honesty: told,
+## held back, dodged or lied about. A lie of theirs the clerk can show is
+## not so can be put to them (heard_otherwise:, file_says:<lie id>; see
+## Contradictions).
 
 const SPEC := {
 	"public": ["can_carry_pay", "has_kit_to_fix"],
@@ -36,6 +42,8 @@ const SPEC := {
 }
 ## The topics always on offer, before quests and people.
 const THEM_TOPICS: Array[String] = ["keeping", "yourself", "work"]
+## The event types a romance is told by, any of which a denial stands for.
+const ROMANCE_EVENTS: Array[String] = ["courting", "became_couple", "married"]
 ## Words kept with a name when it is shortened: "Sister Maelis", not "Sister".
 const TITLES: Array[String] = ["Sister", "Brother", "Master", "Mistress", "Lady", "Lord", "Old", "Corporal", "Mother", "Father"]
 
@@ -47,6 +55,9 @@ var conversation: Conversation
 ## that follows it in the same call.
 var _kit_item: Dictionary = {}
 var _kit_fixed: bool = false
+## Whether they were nearly out of patience when the question being answered
+## was put, before it took its share (Honesty).
+var _short_when_asked: bool = false
 
 
 func _init(world: Simulation, who: Adventurer, chat: Conversation) -> void:
@@ -112,6 +123,8 @@ func topic_choices() -> Array[Dictionary]:
 	for offer: Dictionary in sim.promise_offers(adventurer):
 		out.append({"id": "promise:%s:%s" % [offer["kind"], offer["arg"]], "text": str(offer["label"]),
 			"heading": str(promise_def.get("heading", "Promises")), "topic": true, "more": false})
+	if bool(sim.tuning.value("honesty.enabled")):
+		Contradictions.choices(self, out, topics)
 	if bool(sim.tuning.value("gossip.enabled")):
 		_gossip_choices(out, topics, shown)
 	return out
@@ -138,7 +151,7 @@ func _gossip_choices(out: Array[Dictionary], topics: Dictionary, shown: int) -> 
 		var version := ClerkKnowledge.version_held(adventurer.id, held[i], sim.beliefs)
 		var gist := RumourWords.gist(sim, Gossip.as_told(event, version))
 		out.append(_topic("deny", topics, "deny:%d" % held[i], gist, i >= shown))
-		if sim.knowledge.record_against(event, version, sim):
+		if sim.knowledge.record_against(event, version, sim) or Quash.from_caught_out(sim, adventurer.id, held[i]):
 			out.append(_topic("correct", topics, "correct:%d" % held[i], gist, i >= shown))
 		if not sim.beliefs.ever_marked(adventurer.id, held[i], "dropped"):
 			out.append(_topic("drop", topics, "drop:%d" % held[i], gist, i >= shown))
@@ -205,6 +218,8 @@ func clerk_line(topic_id: String, approach: String) -> String:
 	var lines: Array = (def.get("ask", {}) as Dictionary).get(approach, [])
 	var text := str(def.get("label", topic_id)) if lines.is_empty() else str(lines[conversation.rng.randi_range(0, lines.size() - 1)])
 	var subject := topic_id.get_slice(":", 1)
+	if Contradictions.TOPICS.has(topic):
+		return Contradictions.clerk_line(self, topic_id, approach)
 	if topic == "promise":
 		return sim.promise_clerk_words(adventurer, subject, topic_id.get_slice(":", 2))
 	if topic == "invent":
@@ -231,6 +246,7 @@ func clerk_line(topic_id: String, approach: String) -> String:
 ## Their reply to a topic. Spends their patience and takes the approach as it
 ## lands first, so the reply hears both.
 func answer(topic_id: String, approach: String) -> Array[Dictionary]:
+	_short_when_asked = sim.patience_band(adventurer) == "low"
 	sim.take_approach(adventurer, topic_id, approach)
 	var out: Array[Dictionary] = []
 	var subject := topic_id.get_slice(":", 1)
@@ -262,6 +278,8 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _one(Quash.correct(self, int(subject), approach)["line"])
 		"drop":
 			out = _one(Quash.drop(self, int(subject), approach)["line"])
+		"heard_otherwise", "file_says":
+			out = _one(Contradictions.answer(self, topic_id, approach))
 	var said: Array[Dictionary] = []
 	for line: Dictionary in out:
 		if not line.is_empty():
@@ -342,37 +360,63 @@ func _talk(approach: String) -> Array[Dictionary]:
 	return _one(_rumour_line(ranked[0]["memory"], approach))
 
 
+## How they are keeping. Someone hiding a condition (Conditions.hides)
+## answers by Honesty: owning up makes it known, as at the desk; a dodge
+## changes the subject; holding back says what they would say anyway, and a
+## lie says the same, meant to mislead.
 func _keeping(approach: String) -> Array[Dictionary]:
-	var out := _one(_line("answer", "keeping", approach, _self_facts(), {}, {}))
+	var hidden := _hidden_condition()
+	var said := "hold_back" if hidden.is_empty() \
+		else honesty(Honesty.matter("condition", "guarded", sim.tuning), approach)
+	if said == "tell":
+		var was_known := sim.knowledge.knows_condition(hidden)
+		Conditions.reveal(hidden, sim.knowledge)
+		if not was_known:
+			sim._write_found(adventurer, hidden, "hall", "", false, true)
+	var out := _one(_line("answer", "dodge.condition" if said == "dodge" else "keeping", approach, _self_facts(), {}, {}))
+	if said == "lie":
+		as_lie(out[0], approach)
 	var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
 	if not memory.is_empty():
 		out.append(_memory_line("opener", "", approach, memory))
 	return out
 
 
+## Something about themselves: an open fact they have not told, then the
+## first guarded one, then a secret, each by Honesty. Holding back a guarded
+## fact is a decline; holding back a secret says nothing of it, as if there
+## were none to keep. A lie says there is nothing to tell. Then what they
+## have told before, or that there is nothing to tell.
 func _yourself(approach: String) -> Array[Dictionary]:
-	var untold_guarded: Array[Dictionary] = []
+	var guarded: Dictionary = {}
+	var secret: Dictionary = {}
 	var told: Array[Dictionary] = []
 	for fact: Dictionary in adventurer.facts:
-		var told_already := adventurer.told_facts.has(str(fact["id"]))
-		if told_already:
+		var privacy := str(fact.get("privacy", ""))
+		if adventurer.told_facts.has(str(fact["id"])):
 			told.append(fact)
-		elif str(fact.get("privacy", "")) == "open":
+		elif privacy == "open":
 			return _one(_tell_fact(fact))
-		elif str(fact.get("privacy", "")) == "guarded":
-			untold_guarded.append(fact)
-	if not untold_guarded.is_empty():
-		var fact := untold_guarded[0]
-		var needed := sim.tuning.get_int("talk.guarded_trust_at")
-		if bool(sim.approach_def(approach).get("guarded_discount", false)):
-			needed -= sim.tuning.get_int("talk.pressing_trust_discount")
-		if adventurer.trust >= needed:
-			var said := _tell_fact(fact)
-			sim.confide(adventurer, fact)
-			return _one(said)
+		elif privacy == "guarded" and guarded.is_empty():
+			guarded = fact
+		elif privacy == "secret" and secret.is_empty():
+			secret = fact
+	if not guarded.is_empty() or not secret.is_empty():
+		var fact := guarded if not guarded.is_empty() else secret
+		var privacy := str(fact.get("privacy", ""))
 		var facts := _self_facts()
 		facts["fact_kind"] = str(fact.get("kind", ""))
-		return _one(_line("decline", "yourself", approach, facts, {}, {}))
+		match honesty(Honesty.matter("backstory", privacy, sim.tuning), approach):
+			"tell":
+				var said := _tell_fact(fact)
+				sim.confide(adventurer, fact)
+				return _one(said)
+			"dodge":
+				return _one(_line("answer", "dodge.backstory", approach, facts, {}, {}))
+			"lie":
+				return _one(as_lie(_line("answer", "yourself.nothing", approach, _self_facts(), {}, {}), approach))
+		if privacy == "guarded":
+			return _one(_line("decline", "yourself", approach, facts, {}, {}))
 	if not told.is_empty():
 		var fact := told[conversation.rng.randi_range(0, told.size() - 1)]
 		var facts := _self_facts()
@@ -529,6 +573,9 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 	var pair := sim.relations.pair_of(adventurer.id, person_id)
 	var kind := str(pair.get("kind", "none"))
 	var romance := str(pair.get("romance", ""))
+	# With honesty on, a romance they keep from the clerk is kept out of what
+	# they recall of the two of them, too.
+	var keeping_it := false
 	if kind != "none" or not romance.is_empty():
 		var about := _self_facts()
 		about["person"] = person_id
@@ -540,19 +587,33 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 		about["pupil_of"] = kind == "mentor" and str(pair.get("who", "")) != adventurer.id
 		about["kin"] = kind == "kin" or kind == "like_kin"
 		var refs := {"people": [person_id]}
-		if not romance.is_empty():
-			if adventurer.trust >= sim.tuning.get_int("talk.romance_trust_at"):
-				about["romance"] = romance
-				# Told, the romance is something the clerk knows (promise_offers reads it).
-				refs["facts"] = ["romance:" + Chemistry.pair_key(adventurer.id, person_id)]
-			else:
+		# A romance is told by Honesty: held back, it is the guarded line;
+		# denied, a lie kept as one (Honesty.keep_lie).
+		var said := "tell" if romance.is_empty() \
+			else honesty(Honesty.matter("relationship", "guarded", sim.tuning), approach)
+		match said:
+			"tell":
+				if not romance.is_empty():
+					about["romance"] = romance
+					# Told, the romance is something the clerk knows (promise_offers reads it).
+					refs["facts"] = ["romance:" + Chemistry.pair_key(adventurer.id, person_id)]
+			"lie":
+				about["romance_denied"] = true
+			"hold_back":
 				about["romance_guarded"] = true
-		out.append(_line("answer", "person.relation", approach, about, {"person": short_name(other.name)}, refs))
+		var relation := _line("answer", "dodge.relationship" if said == "dodge" else "person.relation", approach, about,
+			{"person": short_name(other.name)}, refs)
+		if said == "lie":
+			as_lie(relation, approach)
+			_deny_romance(person_id)
+		out.append(relation)
+		keeping_it = said != "tell" and bool(sim.tuning.value("honesty.enabled"))
 	var shared: Dictionary = {}
 	for memory: Dictionary in adventurer.memories:
 		var event := Gossip.event_of(sim, int(memory["event"]))
 		var people: Dictionary = event["people"]
-		if not people.has(person_id) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
+		if not people.has(person_id) or Memory.is_faded(memory, sim.calendar.day, sim.tuning) \
+				or keeping_it and ROMANCE_EVENTS.has(str(event["type"])):
 			continue
 		if shared.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(shared, sim.calendar.day):
 			shared = memory
@@ -562,6 +623,50 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 		var info := _memory_info(shared, person_id)
 		out.append(_line("answer", "person.shared", approach, info["facts"], info["values"], info["refs"]))
 	return out
+
+
+## The worst condition they know they have and are keeping from the guild,
+## or {}.
+func _hidden_condition() -> Dictionary:
+	var worst: Dictionary = {}
+	for cond: Dictionary in adventurer.conditions:
+		if bool(cond["hidden"]) and bool(cond["aware"]) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+			worst = cond
+	return worst
+
+
+## Keeps their denial of a romance with this person (Honesty.keep_lie), as
+## standing for its newest event; a romance with no event (one they arrived
+## with) leaves nothing to deny but the words.
+func _deny_romance(person_id: String) -> void:
+	var true_event: Dictionary = {}
+	for event: Dictionary in sim.events.with(adventurer.id):
+		if ROMANCE_EVENTS.has(str(event["type"])) and (event["people"] as Dictionary).has(person_id):
+			true_event = event
+	if not true_event.is_empty():
+		Honesty.keep_lie(sim.beliefs, adventurer.id, EventLog.CLERK, true_event, {}, sim.calendar.day,
+			Honesty.matter("relationship", "guarded", sim.tuning))
+
+
+## Their answer about a matter (Honesty.answer), by how short of patience
+## they were when asked.
+func honesty(the_matter: Dictionary, approach: String) -> String:
+	return Honesty.answer(sim, adventurer, the_matter, approach, _short_when_asked)
+
+
+## A line said as a lie: "lie" in the transcript's hidden part, and the mark
+## the clerk's rank allows (Honesty.mark_for). An aside mark says a shifty
+## aside after the line, in place of any other. Returns the line.
+func as_lie(line: Dictionary, approach: String) -> Dictionary:
+	if line.is_empty():
+		return line
+	line["lie"] = true
+	var mark := Honesty.mark_for(sim, adventurer)
+	if not mark.is_empty():
+		line["mark"] = mark
+	if mark == "aside":
+		line["aside"] = str(_line("shifty", "", approach, _self_facts(), {}, {}).get("text", ""))
+	return line
 
 
 ## Their newest memory of an event that passes the test, or {}: of one they
@@ -600,6 +705,12 @@ func _pass(event_id: int, approach: String) -> Array[Dictionary]:
 		elif adventurer.memories.size() > memories:
 			facts["valence"] = int(adventurer.memories[memories]["valence"])
 	return _one(gossip_line(topic, approach, event_id, facts))
+
+
+## Their answer when a lie of theirs is put to them (Contradictions): owned
+## up to or held to, about the job or the person it was about.
+func contradiction_line(topic: String, approach: String, values: Dictionary, refs: Dictionary) -> Dictionary:
+	return _line("answer", topic, approach, _self_facts(), values, refs)
 
 
 ## Their answer about some news (pass.*, quash.*): a line from the bank,

@@ -241,6 +241,40 @@
           "Don't repeat that. Any of it."
         ]
       }
+    },
+    "heard_otherwise": {
+      "heading": "People",
+      "about": "Shown under the heading of the topic the lie was told in (Contradictions); this one is used only if that has none.",
+      "label": "{source} told it otherwise: {about}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "{source} told it differently, about {about}. I'd rather hear it from you."
+        ],
+        "businesslike": [
+          "I have another account of {about}, from {source}. It doesn't match yours."
+        ],
+        "pressing": [
+          "{source} says otherwise about {about}. One of you isn't telling me the truth."
+        ]
+      }
+    },
+    "file_says": {
+      "heading": "People",
+      "about": "Shown under the heading of the topic the lie was told in (Contradictions); this one is used only if that has none.",
+      "label": "The file says otherwise: {about}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "I've been through the file on {about}. It doesn't say what you told me."
+        ],
+        "businesslike": [
+          "The record on {about} doesn't match what you said. Here it is."
+        ],
+        "pressing": [
+          "What you told me about {about} isn't what's on file. Explain that."
+        ]
+      }
     }
   }
 }

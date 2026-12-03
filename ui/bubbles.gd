@@ -118,6 +118,8 @@ func _bubble(line: Dictionary, mine: bool, narration: bool, small: bool) -> Pane
 	said.name = "BubbleText"
 	said.visible = not text.is_empty()
 	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if str(line.get("mark", "")) == "italics":
+		said.add_theme_font_override("font", UiKit.italic_font())
 	column.add_child(said)
 	var aside_text := str(line.get("aside", ""))
 	if not aside_text.is_empty():

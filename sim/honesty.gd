@@ -22,7 +22,10 @@ extends RefCounted
 ## this was built (as_before), so a campaign without it plays as it did.
 ##
 ## A lie is kept (keep_lie): an unreal event in Beliefs standing for the true
-## one, which the liar finds and tells again next time (HON-4).
+## one, which the liar finds and tells again next time (HON-4). Where the
+## clerk holds another account of it, or a file record, the clerk can put it
+## to them (Contradictions). A line said as a lie is marked when the clerk's
+## rank lets them read the liar (mark_for).
 
 ## The kinds of matter, and those that are work, which a businesslike
 ## approach helps.
@@ -30,12 +33,19 @@ const KINDS: Array[String] = ["backstory", "condition", "quest", "relationship",
 const WORK_KINDS: Array[String] = ["quest", "deed"]
 ## The event type a denial is kept as: that the true event never happened.
 const DENIAL := "nothing_happened"
+## The flag on someone who held to a lie the clerk's file contradicts
+## (Contradictions): a rumour they started can then always be corrected.
+const CAUGHT_OUT := "caught_out"
 
 
 ## Their answer, asked in a chat with this approach. matter: {"kind",
 ## "privacy": "open" | "guarded" | "secret", "stake": 0 to 30, "direct": bool}.
-static func answer(sim: Simulation, person: Adventurer, matter: Dictionary, approach: String) -> String:
-	return choose(person, matter, approach, sim.approach_def(approach), sim.tuning, sim.patience_band(person) == "low")
+## patience_low: whether they were nearly out of patience when asked, before
+## the question took its share; null to read it now.
+static func answer(sim: Simulation, person: Adventurer, the_matter: Dictionary, approach: String,
+		patience_low: Variant = null) -> String:
+	var low: bool = sim.patience_band(person) == "low" if patience_low == null else bool(patience_low)
+	return choose(person, the_matter, approach, sim.approach_def(approach), sim.tuning, low)
 
 
 ## A matter of this kind and privacy, at the stake honesty.stakes gives its
@@ -122,18 +132,21 @@ static func as_before(person: Adventurer, the_matter: Dictionary, approach_def: 
 ## liar tells them; none means they deny it happened (DENIAL). truth is what
 ## those facts really are, kept on the rows beside the lie, for facts the true
 ## event does not carry itself (a party's bands are kept on the party). The
-## unreal event carries "lie_by" and "said" (the facts the lie speaks to); a
-## fact told again keeps the value it was first told with. Returns the event.
+## unreal event carries "lie_by", "said" (the facts the lie speaks to) and
+## "matter" (the kind and privacy of what it hides, for when it is put to
+## them); a fact told again keeps the value it was first told with. Returns
+## the event.
 static func keep_lie(beliefs: Beliefs, liar_id: String, listener_id: String, true_event: Dictionary,
-		false_facts: Dictionary, day: int, truth: Dictionary = {}) -> Dictionary:
+		false_facts: Dictionary, day: int, the_matter: Dictionary, truth: Dictionary = {}) -> Dictionary:
 	var made := own_lie(beliefs, liar_id, int(true_event["id"]), false_facts.is_empty())
 	if made.is_empty():
 		var denial := false_facts.is_empty()
 		var facts: Dictionary = {} if denial else (true_event["facts"] as Dictionary).duplicate(true)
 		made = beliefs.add_unreal(day, DENIAL if denial else str(true_event["type"]),
 			{liar_id: "denied"} if denial else true_event["people"], facts, int(true_event["id"]),
-			int(true_event.get("size", 2)), "" if denial else str(true_event.get("quest", "")),
-			{"lie_by": liar_id, "said": [], "said_parts": {}})
+			int(true_event.get("size", 2)), str(true_event.get("quest", "")),
+			{"lie_by": liar_id, "said": [], "said_parts": {},
+				"matter": {"kind": str(the_matter.get("kind", "")), "privacy": str(the_matter.get("privacy", "guarded"))}})
 	_say(made, false_facts)
 	_beside(beliefs, liar_id, made, "lie", "", day, truth)
 	_beside(beliefs, listener_id, made, "told", liar_id, day, truth)
@@ -189,3 +202,28 @@ static func _say(made: Dictionary, false_facts: Dictionary) -> void:
 			facts[key] = str_to_var(var_to_str(value))
 		if not said.has(key):
 			said.append(key)
+
+
+# --- Catching a lie by rank ----------------------------------------------------------
+
+
+## The clerk's read score at the clerk's rank (clerk.read_scores): 0, which
+## catches nobody, until the first promotion.
+static func read_score(sim: Simulation) -> int:
+	var scores: Array = sim.tuning.value("clerk.read_scores")
+	return int(scores[clampi(sim.clerk_rank, 0, scores.size() - 1)]) if not scores.is_empty() else 0
+
+
+## How a deliberate lie from this person shows, as the clerk's rank allows:
+## "italics" from clerk.italics_from_rank, "aside" from clerk.aside_from_rank,
+## or "" when the clerk cannot read them (a read score below their charisma).
+## Charisma is hidden; this is the one place it shows, and only on a lie.
+static func mark_for(sim: Simulation, liar: Adventurer) -> String:
+	if liar == null or read_score(sim) < liar.attribute("charisma", sim.tuning):
+		return ""
+	if sim.clerk_rank >= sim.tuning.get_int("clerk.italics_from_rank"):
+		return "italics"
+	if sim.clerk_rank >= sim.tuning.get_int("clerk.aside_from_rank"):
+		return "aside"
+	return ""
+

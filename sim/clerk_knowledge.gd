@@ -441,6 +441,66 @@ static func own_account(person_id: String, event_id: int, beliefs: Beliefs) -> b
 	return Beliefs.is_unreal(event_id) and (beliefs.unreal_event(event_id).get("people", {}) as Dictionary).has(person_id)
 
 
+## The lies the clerk could put to this person (Contradictions): their own
+## accounts the clerk holds (Honesty.keep_lie) that someone else's account,
+## or the file (record_against), says otherwise, oldest first. Each
+## {"event": the lie, "source": whom the other account is from, or "",
+## "file": whether the file says otherwise}. Read from the clerk's own rows
+## and file only; a lie the clerk no longer believes is left out.
+func contradictions_for(person_id: String, sim: Simulation) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	for row: Dictionary in sim.beliefs.of(EventLog.CLERK):
+		var lie := sim.beliefs.unreal_event(int(row["event"]))
+		if row["from"] != person_id or str(lie.get("lie_by", "")) != person_id or row.has("disbelieved") \
+				or seen.has(int(lie["id"])):
+			continue
+		seen[int(lie["id"])] = true
+		var source := other_account(lie, sim.beliefs, sim.events)
+		var by_file := record_against(lie, {}, sim)
+		if not source.is_empty() or by_file:
+			out.append({"event": int(lie["id"]), "source": source, "file": by_file})
+	return out
+
+
+## Whom the clerk last had another account of what this lie stands for from
+## (the true event, or another story standing for it), one that differs from
+## the lie: one has it happen and the other not, or a fact the lie speaks to
+## is told otherwise. "" if nobody. Hall news, from nobody, names no one.
+static func other_account(lie: Dictionary, beliefs: Beliefs, journal: EventLog) -> String:
+	var true_id := int(lie["stands_for"])
+	var accounts: Array[Dictionary] = [journal.find(true_id)]
+	for event: Dictionary in beliefs.unreal:
+		if int(event.get("stands_for", 0)) == true_id and event["id"] != lie["id"]:
+			accounts.append(event)
+	var found := ""
+	var newest := -1
+	for account: Dictionary in accounts:
+		for row: Dictionary in beliefs.about(int(account.get("id", 0))):
+			if row["knower"] != EventLog.CLERK or str(row["from"]).is_empty() or row["from"] == lie["lie_by"] \
+					or row.has("disbelieved") or int(row["day"]) < newest:
+				continue
+			if _told_otherwise(lie, account, row["changes"]):
+				found = str(row["from"])
+				newest = int(row["day"])
+	return found
+
+
+## Whether an account (an event, as changed by what the teller had
+## otherwise) differs from the lie, in what the lie speaks to.
+static func _told_otherwise(lie: Dictionary, account: Dictionary, changes: Dictionary) -> bool:
+	var denies := str(account["type"]) == Honesty.DENIAL
+	if (str(lie["type"]) == Honesty.DENIAL) != denies:
+		return true
+	if denies:
+		return false
+	for fact: Variant in lie["said"]:
+		var told: Variant = changes.get(fact, (account["facts"] as Dictionary).get(fact))
+		if told != null and str(told) != str((lie["facts"] as Dictionary)[fact]):
+			return true
+	return false
+
+
 ## Whether the clerk has got this person to disbelieve it, or set them right
 ## from the file: marks the clerk put on their rows, so the clerk knows them.
 static func quashed_for_good(person_id: String, event_id: int, beliefs: Beliefs) -> bool:
@@ -461,11 +521,20 @@ static func version_held(person_id: String, event_id: int, beliefs: Beliefs) -> 
 
 ## Whether the clerk holds a file record that contradicts this version of
 ## an event (design 2.4): for a real event, any change from the truth, when
-## the clerk has it on file. For one that never happened: an exam on file,
-## a filing that has them still on the roster, a file that has the one hurt
+## the clerk has it on file. For a lie (Honesty.keep_lie), the true event on
+## file: one that denies it, or a fact it speaks to that the file has
+## otherwise. For anything else that never happened: an exam on file, a
+## filing that has them still on the roster, a file that has the one hurt
 ## sound, or a debrief sheet for the job, none of which shows it.
 func record_against(event: Dictionary, changes: Dictionary, sim: Simulation) -> bool:
 	var event_id := int(event["id"])
+	if event.has("lie_by"):
+		var true_id := int(event.get("stands_for", 0))
+		if true_id == 0 or not knows_on_file(true_id):
+			return false
+		var on_file: Dictionary = sim.events.find(true_id).get("facts", {})
+		return str(event["type"]) == Honesty.DENIAL or (event["said"] as Array).any(func(fact: Variant) -> bool:
+			return on_file.has(fact) and str(on_file[fact]) != str((event["facts"] as Dictionary)[fact]))
 	if not Beliefs.is_unreal(event_id):
 		return not changes.is_empty() and knows_on_file(event_id)
 	var people: Dictionary = event["people"]
