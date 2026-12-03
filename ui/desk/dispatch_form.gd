@@ -123,7 +123,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 		for charter: Dictionary in charters:
 			var ids: Array = (charter["members"] as Array).map(func(row: Dictionary) -> String: return str(row["id"]))
 			var pick := UiKit.button("Call %s" % charter["name"], "Charter_%d" % int(charter["id"]))
-			pick.add_theme_font_size_override("font_size", 12)
+			pick.add_theme_font_size_override("font_size", UiKit.fs(12))
 			pick.disabled = not bool(charter["all_free"])
 			pick.tooltip_text = "%s, chartered at %s: %s." % [charter["name"], charter["rank"], ", ".join(PackedStringArray(
 				(charter["members"] as Array).map(func(row: Dictionary) -> String: return str(row["name"]))))] \
@@ -356,7 +356,7 @@ func _kit_picker(id: String) -> OptionButton:
 	picker.focus_mode = Control.FOCUS_NONE
 	picker.custom_minimum_size = Vector2(160, 28)
 	picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	picker.add_theme_font_size_override("font_size", 12)
+	picker.add_theme_font_size_override("font_size", UiKit.fs(12))
 	# A kit list in black ink, slimmer than a button.
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		var box := UiKit.paper_style(0, UiKit.PAPER)

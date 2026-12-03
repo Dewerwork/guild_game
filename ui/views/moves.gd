@@ -24,15 +24,17 @@ extends RefCounted
 
 const View := preload("res://ui/views/view.gd")
 const HallwayArt := preload("res://ui/art/hallway_art.gd")
-const HEIGHT := 720.0
-const WIDTH := 1280.0
+const Picture := preload("res://ui/picture.gd")
+## A slide carries a view right off a window taller or wider than the stage.
+const HEIGHT := Picture.BASE.y + Picture.EXTRA_TOP * 2.0
+const WIDTH := Picture.BASE.x * 1.4
 ## How far the hallway swells toward a door, and how high the walk bobs.
 const WALK_SWELL := 2.2
 const BOB := 2.0
 ## The three frames of a door opening take this long in all.
 const DOOR_SECONDS := 0.3
 ## The middle of the quest board in the hall, on screen: where push_in swells.
-const BOARD_FOCUS := Vector2(258, 190)
+const BOARD_FOCUS := Vector2(120, 312)
 const SWELL := 2.6
 
 

@@ -54,7 +54,7 @@ func _init() -> void:
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(who)
 	_name = UiKit.heading("")
-	_name.add_theme_font_size_override("font_size", 22)
+	_name.add_theme_font_size_override("font_size", UiKit.fs(22))
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_name)
 	_about = UiKit.wrapped("", UiKit.INK_FAINT)

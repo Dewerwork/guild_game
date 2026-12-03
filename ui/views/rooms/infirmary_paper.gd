@@ -275,5 +275,5 @@ static func condition_text(cond: Dictionary) -> String:
 
 func _small(target: Button) -> Button:
 	UiKit.slim(target)
-	target.add_theme_font_size_override("font_size", 13)
+	target.add_theme_font_size_override("font_size", UiKit.fs(13))
 	return target

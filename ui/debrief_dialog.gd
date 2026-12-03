@@ -64,7 +64,7 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(titles)
 	var heading := UiKit.heading("Debrief")
-	heading.add_theme_font_size_override("font_size", 22)
+	heading.add_theme_font_size_override("font_size", UiKit.fs(22))
 	titles.add_child(heading)
 	titles.add_child(UiKit.wrapped("%s  ·  %s" % [sheet["quest_title"], sheet["outcome"]], UiKit.INK, 16))
 	_mood = UiKit.label("", UiKit.INK_FAINT, UiKit.TITLE_SIZE)

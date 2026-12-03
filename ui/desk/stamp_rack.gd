@@ -16,7 +16,7 @@ const Pixel := preload("res://ui/art/pixel.gd")
 
 ## Where the rack lies: the front strip of the desk, which papers and
 ## dialogs leave clear.
-const RECT := Rect2(16, 640, 424, 62)
+const RECT := Rect2(1480, 1002, 424, 62)
 const S := Pixel.SCALE
 const RANKS := ["F", "E", "D", "C", "B", "A", "S"]
 

@@ -92,7 +92,7 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 		status_color = UiKit.INK_DANGER
 	var status_label := UiKit.label(status, status_color)
 	status_label.add_theme_font_override("font", UiKit.HEADING_FONT)
-	status_label.add_theme_font_size_override("font_size", 18)
+	status_label.add_theme_font_size_override("font_size", UiKit.fs(18))
 	status_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(status_label)
 
@@ -143,7 +143,7 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 		top.add_child(UiKit.spacer())
 		var after := UiKit.button("Send after them", "Search_%d" % party_id)
 		after.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		after.add_theme_font_size_override("font_size", 13)
+		after.add_theme_font_size_override("font_size", UiKit.fs(13))
 		after.tooltip_text = "Send a runner for news, or a rescue to bring them home. The order is stamped."
 		after.pressed.connect(func() -> void: search_requested.emit(party_id))
 		top.add_child(after)
@@ -169,7 +169,7 @@ func _quarry_entry(candidate: Dictionary) -> Control:
 	top.add_child(UiKit.title(str(candidate["name"]), UiKit.INK, 15))
 	var status := UiKit.label("At the quarry", UiKit.INK_FAINT)
 	status.add_theme_font_override("font", UiKit.HEADING_FONT)
-	status.add_theme_font_size_override("font_size", 18)
+	status.add_theme_font_size_override("font_size", UiKit.fs(18))
 	top.add_child(status)
 	lines.add_child(UiKit.wrapped("%s, the %s exam  ·  back day %d" % [candidate["exam"], candidate["rank"],
 		candidate["return_day"]], UiKit.INK_FAINT, 14))

@@ -17,13 +17,13 @@ const PaperScroll := preload("res://ui/paper_scroll.gd")
 
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 ## Dialogs centre in the picture above it, so the rack is always in reach.
-const FRONT_STRIP := 84.0
+const FRONT_STRIP := 126.0
 ## No sheet is taller than this, leaving room above it and the front strip
 ## clear below it.
-const MAX_HEIGHT := 600.0
-const MARGIN_TOP := 18.0
-const MARGIN_BOTTOM := 20.0
-const GAP := 10
+const MAX_HEIGHT := 900.0
+const MARGIN_TOP := 27.0
+const MARGIN_BOTTOM := 30.0
+const GAP := 15
 
 var panel: PanelContainer
 ## The tallest the whole sheet may be: MAX_HEIGHT, or less for a paper
@@ -67,8 +67,8 @@ func _init(width: float = 620.0) -> void:
 
 	panel = PanelContainer.new()
 	var sheet := UiKit.paper_style(0, Color(0.949, 0.910, 0.816))
-	sheet.content_margin_left = 26
-	sheet.content_margin_right = 26
+	sheet.content_margin_left = 39
+	sheet.content_margin_right = 39
 	sheet.content_margin_top = MARGIN_TOP
 	sheet.content_margin_bottom = MARGIN_BOTTOM
 	sheet.set_border_width_all(2)
@@ -77,7 +77,7 @@ func _init(width: float = 620.0) -> void:
 	sheet.shadow_size = 14
 	sheet.shadow_offset = Vector2(3, 6)
 	panel.add_theme_stylebox_override("panel", sheet)
-	panel.custom_minimum_size = Vector2(width, 0)
+	panel.custom_minimum_size = Vector2(UiKit.px(width), 0)
 	_center.add_child(panel)
 
 	_frame = UiKit.vbox(GAP)
@@ -141,7 +141,7 @@ func clear_sheet() -> void:
 ## A heading with a ruled line under it, as on a printed form, in the head.
 func add_heading(text: String) -> Label:
 	var heading := UiKit.heading(text)
-	heading.add_theme_font_size_override("font_size", 26)
+	heading.add_theme_font_size_override("font_size", UiKit.fs(26))
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(heading)
 	head.add_child(heading_rule())

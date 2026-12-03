@@ -22,6 +22,8 @@ const BoardView := preload("res://ui/views/board_view.gd")
 const Hands := preload("res://ui/hands.gd")
 const ViewManager := preload("res://ui/views/view_manager.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
+const DeskTopView := preload("res://ui/views/desk_top_view.gd")
+const Picture := preload("res://ui/picture.gd")
 const ShelfView := preload("res://ui/views/shelf_view.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
 const RoomView := preload("res://ui/views/room_view.gd")
@@ -90,6 +92,18 @@ var sim: Simulation
 
 var view_manager: ViewManager
 var desk_view: DeskView
+## The desk top, a look down from the base view (UXD-3).
+var desk_top_view: DeskTopView
+## What the clerk says with nobody to say it to: a refusal, a word about
+## carrying. A bubble at the right edge, above the stamp rack (UX-B5).
+var message: PanelContainer
+var _message_text: Label
+var _message_round: int = 0
+## The desk budget and the purse as last seen, and each change seen this
+## week, for the cash box's and the pouch's pages: {"day", "change", "after"}.
+var _money_seen: Dictionary = {}
+var _cash_lines: Array[Dictionary] = []
+var _purse_lines: Array[Dictionary] = []
 ## The shelf of files under the desk.
 var shelf_view: ShelfView
 var hall: HallScene
@@ -219,13 +233,27 @@ func _ready() -> void:
 	settings = Settings.new() if use_settings else Settings.new("")
 	_open_window()
 	theme = UiKit.make_theme()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The screen is laid out on a stage of 1920 by 1080 (picture.gd); a window
+	# of another shape shows more round it.
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	size = Picture.BASE
+	get_viewport().size_changed.connect(_fit_stage)
+	_fit_stage()
 	var data := start_data if start_data != null else GameData.load_default()
 	for problem: String in data.validate():
 		push_error(problem)
 	_build()
 	use_simulation(Simulation.new(data, _pick_seed()))
 	_offer_saved_campaign()
+
+
+## Puts the stage where the window shows it: its bottom edge on the window's,
+## and its middle in the window's middle (UXD-8).
+func _fit_stage() -> void:
+	if not is_inside_tree():
+		return
+	size = Picture.BASE
+	position = Picture.stage_origin(Picture.shown_size(get_viewport()))
 
 
 ## Plays on with a different simulation. The game uses this once; tests use it
@@ -247,6 +275,9 @@ func use_simulation(new_sim: Simulation) -> void:
 			paper.close()
 	_calling = {}
 	_notices.clear()
+	_money_seen = {}
+	_cash_lines.clear()
+	_purse_lines.clear()
 	_month_summary = {}
 	_kept_papers.clear()
 	_shelf_sections = {}
@@ -329,7 +360,7 @@ func save_campaign() -> String:
 		_content_fingerprint = SaveFile.fingerprint()
 	var problem := SaveFile.write(path, SaveFile.pack(sim.snapshot(), screen_state(), _content_fingerprint))
 	if not problem.is_empty():
-		desk_view.show_message(problem)
+		say(problem)
 	return problem
 
 
@@ -373,7 +404,7 @@ func _show_start_card(header: Dictionary, words: String) -> void:
 	start_card = UiKit.paper(16)
 	start_card.name = "StartCard"
 	start_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	start_card.custom_minimum_size = Vector2(420, 0)
+	start_card.custom_minimum_size = Vector2(630, 0)
 	start_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	start_card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var body := UiKit.vbox(10)
@@ -424,7 +455,8 @@ func _pick_seed() -> int:
 func _build() -> void:
 	var background := ColorRect.new()
 	background.color = UiKit.BACKGROUND
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.position = -Picture.BASE
+	background.size = Picture.BASE * 3.0
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
@@ -433,10 +465,17 @@ func _build() -> void:
 	add_child(view_manager)
 	desk_view = DeskView.new()
 	view_manager.register("desk", desk_view)
+	desk_top_view = DeskTopView.new()
+	view_manager.register("desk_top", desk_top_view)
 	shelf_view = ShelfView.new()
 	shelf_view.layout = layout
 	shelf_view.folder_pulled.connect(_on_folder_pulled)
 	shelf_view.drawer_stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
+	shelf_view.tracking_pressed.connect(func() -> void: _open_book("tracking"))
+	shelf_view.day_book_pressed.connect(func() -> void: _open_book("day"))
+	shelf_view.armoury_pressed.connect(func() -> void: _open_book("stock"))
+	shelf_view.cash_box_pressed.connect(open_cash_box)
+	shelf_view.purse_pressed.connect(open_purse)
 	board_view = BoardView.new()
 	board_view.layout = layout
 	board_view.slip_rows = _slip_rows
@@ -487,8 +526,13 @@ func _build() -> void:
 	hall = desk_view.hall
 	hall.person_clicked.connect(_on_person_clicked)
 	desk_view.board_pressed.connect(go_to_board)
-	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
-	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
+	desk_view.lip_pressed.connect(go_to_desk_top)
+	desk_view.calendar_pressed.connect(open_calendar)
+	desk_view.quota_pressed.connect(open_tally)
+	desk_view.message.connect(say)
+	desk_view.waiting_form_pressed.connect(func() -> void: _show_calling(sim.view()))
+	desk_top_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
+	desk_top_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
 	hall.supper_requested.connect(_on_supper)
 	hall.talker_arrived.connect(_on_talker_arrived)
@@ -500,14 +544,12 @@ func _build() -> void:
 	bubbles.recall_requested.connect(func(line_index: int) -> void:
 		_on_recall(_overheard_key if not _overheard_key.is_empty() else str(_counter.get("key", "")), line_index))
 	desk_view.end_day_pressed.connect(_on_end_day)
-	desk_view.tray_pressed.connect(_on_tray)
-	desk_view.month_summary_pressed.connect(_on_month_summary)
-	desk_view.armoury_pressed.connect(_on_armoury)
-	desk_view.tracking_pressed.connect(_on_tracking_book)
-	desk_view.day_book_pressed.connect(func() -> void: day_book.open_book(sim.view()))
+	desk_top_view.tray_pressed.connect(_on_tray)
+	desk_top_view.month_summary_pressed.connect(_on_month_summary)
 	desk_view.thing_clicked.connect(pick_up_thing)
-	desk_view.crate_pressed.connect(take_crate)
-	desk_view.desk_edge_pressed.connect(put_down_on_desk)
+	desk_top_view.thing_clicked.connect(pick_up_thing)
+	desk_top_view.crate_pressed.connect(take_crate)
+	desk_top_view.desk_edge_pressed.connect(put_down_on_desk)
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
@@ -589,8 +631,8 @@ func _build() -> void:
 	infirmary_paper.sit_with_requested.connect(sit_with_at_bedside)
 	infirmary_paper.fit_limb_requested.connect(func(id: String, uid: int) -> void: _infirmary_free(sim.fit_limb(id, uid)))
 	infirmary_view.add_child(infirmary_paper)
-	infirmary_paper.max_height = 560.0
-	infirmary_paper.set_place(Rect2(180, 60, 920, 560))
+	infirmary_paper.max_height = 840.0
+	infirmary_paper.set_place(Rect2(270, 90, 1380, 840))
 
 	send_chit = SendChit.new()
 	send_chit.send_requested.connect(_on_send_to_room)
@@ -644,6 +686,7 @@ func _build() -> void:
 	add_child(stamp_rack)
 	hands = Hands.new()
 	hands.changed.connect(func() -> void: _show_slips(sim.view()))
+	hands.put_back_pressed.connect(put_back_held)
 	add_child(hands)
 	stamp_hand = StampHand.new()
 	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not _over()
@@ -658,7 +701,7 @@ func _build() -> void:
 	bell_box.content_margin_left = 10
 	bell_box.content_margin_right = 10
 	bell_mark.add_theme_stylebox_override("normal", bell_box)
-	bell_mark.position = Vector2(960, 18)
+	bell_mark.position = Vector2(1440, 27)
 	bell_mark.visible = false
 	bell_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bell_mark)
@@ -667,6 +710,24 @@ func _build() -> void:
 	_bell.volume_db = -10.0
 	add_child(_bell)
 
+	# What the clerk says to nobody: a tan bubble at the right edge (UX-B5).
+	message = PanelContainer.new()
+	message.name = "Message"
+	var said := UiKit.style(Color("e3cfa4"), Color("1e140e"), 12)
+	said.set_border_width_all(3)
+	said.set_corner_radius_all(12)
+	message.add_theme_stylebox_override("panel", said)
+	message.mouse_filter = Control.MOUSE_FILTER_STOP
+	message.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed:
+			say(""))
+	_message_text = UiKit.wrapped("", UiKit.INK, 15)
+	_message_text.name = "MessageText"
+	_message_text.custom_minimum_size = Vector2(420, 0)
+	message.add_child(_message_text)
+	message.visible = false
+	add_child(message)
 	effects = Control.new()
 	effects.name = "Effects"
 	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -679,7 +740,8 @@ func _build() -> void:
 func refresh() -> void:
 	StaffNames.use(sim.staff_view())
 	var view := sim.view()
-	desk_view.tray_papers = _notices.size() + _kept_papers.size()
+	desk_top_view.tray_papers = _notices.size() + _kept_papers.size()
+	_note_money(view)
 	_keep_slips_in_step(view)
 	view_manager.show_view(view)
 	_show_slips(view)
@@ -691,6 +753,8 @@ func refresh() -> void:
 	if not _calling.is_empty():
 		_show_calling(view)
 	desk_view.show_things(_thing_rows(view), hands.held_uids())
+	desk_top_view.show_things(_thing_rows(view), hands.held_uids())
+	desk_view.show_waiting_form(not _calling.is_empty() and str(hall.talking().get("kind", "")) != "called")
 	if rooms.has(view_manager.current()):
 		_show_room(view_manager.current(), view)
 	hallway_view.show_view(view)
@@ -698,6 +762,7 @@ func refresh() -> void:
 	_note_shelf_changes()
 	if view_manager.current() == "shelf":
 		shelf_view.show_files(sim.files_view())
+		shelf_view.show_view(view)
 	if notepad.is_open() and not _counter.is_empty():
 		var talk := sim.conversation_view(str(_counter["key"]))
 		if not talk.is_empty():
@@ -744,12 +809,16 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
 			and not option_tags.is_open() and not _typing():
-		# The down arrow tilts the view to the shelf under the desk; up comes
-		# back. From the hallway, down comes back to the desk.
+		# The down arrow looks down at the desk top, and again under the
+		# desk; up comes back, a step at a time (UXD-3). From the hallway,
+		# down comes back to the desk.
 		if key.keycode == KEY_DOWN and view_manager.current() == "desk":
 			get_viewport().set_input_as_handled()
+			go_to_desk_top()
+		elif key.keycode == KEY_DOWN and view_manager.current() == "desk_top":
+			get_viewport().set_input_as_handled()
 			go_to_shelf()
-		elif key.keycode == KEY_UP and view_manager.current() == "shelf":
+		elif key.keycode == KEY_UP and view_manager.current() in ["shelf", "desk_top"]:
 			get_viewport().set_input_as_handled()
 			view_manager.back()
 		elif key.keycode == KEY_DOWN and view_manager.current() == "hallway":
@@ -896,7 +965,7 @@ func call_over(adventurer_id: String) -> void:
 	if called.has(adventurer_id):
 		return
 	if called.size() >= int(sim.view()["party_max"]):
-		desk_view.show_message("The counter takes %d at most. Send someone back first." % int(sim.view()["party_max"]))
+		say("The counter takes %d at most. Send someone back first." % int(sim.view()["party_max"]))
 		return
 	called.append(adventurer_id)
 	_show_calling(sim.view())
@@ -1114,7 +1183,7 @@ func _say_exam_lines(run: Dictionary) -> void:
 
 ## Where the clerk's own words rise from in a room: low on the left.
 static func room_clerk_anchor() -> Vector2:
-	return Vector2(420, 640)
+	return Vector2(630, 960)
 
 
 ## A move in the exam (free), from the notepad. When it ends, the result is
@@ -1282,7 +1351,7 @@ func _infirmary_free(result: Dictionary) -> void:
 		if not result["ok"]:
 			infirmary_paper.show_error(str(result["error"]))
 	elif not result["ok"]:
-		desk_view.show_message(str(result["error"]))
+		say(str(result["error"]))
 
 
 ## An order from someone's file: an assessment or a signature (stamped), or
@@ -1748,7 +1817,7 @@ func _on_overhear(day: int, index: int) -> void:
 func _on_supper(member_ids: Array) -> void:
 	var result := sim.watch_supper(member_ids)
 	if not result["ok"]:
-		desk_view.show_message(str(result["error"]))
+		say(str(result["error"]))
 		return
 	_round += 1
 	bubbles.clear()
@@ -1758,7 +1827,7 @@ func _on_supper(member_ids: Array) -> void:
 		line["index"] = i
 		bubbles.say(line, hall.head_of_named(str(line["name"]), Vector2(HallScene.TALK_X, 120)), false, true)
 		i += 1
-	desk_view.show_message(" ".join(PackedStringArray(result["report"]["lines"])))
+	say(" ".join(PackedStringArray(result["report"]["lines"])))
 	refresh()
 
 
@@ -1811,7 +1880,7 @@ func _on_choose(key: String, choice_id: String) -> void:
 		result = sim.choose(key, choice_id)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:"):
 		if not result["ok"]:
-			desk_view.show_message(str(result["error"]))
+			say(str(result["error"]))
 		refresh()
 		if str(_counter.get("key", "")) == key:
 			_show_counter_talk()
@@ -1869,7 +1938,7 @@ func _on_tell(key: String, how: String) -> void:
 	var adventurer_id := key.trim_prefix("adventurer:")
 	var result := sim.tell_reading(adventurer_id, how)
 	if not result["ok"]:
-		desk_view.show_message(str(result["error"]))
+		say(str(result["error"]))
 	elif not str(result["said"]).is_empty():
 		var who := _name_of(adventurer_id)
 		var room: RoomView = rooms.get(str(_counter.get("where", "desk")))
@@ -1943,12 +2012,12 @@ func _on_month_summary() -> void:
 func _report(result: Dictionary) -> void:
 	_notices.append_array(sim.take_notices())
 	refresh()
-	desk_view.show_message("" if result["ok"] else str(result["error"]))
+	say("" if result["ok"] else str(result["error"]))
 	var room: RoomView = rooms.get(view_manager.current())
 	if room != null:
 		room.say_note("" if result["ok"] else str(result["error"]))
 	if _over():
-		desk_view.show_message("The campaign is over.")
+		say("The campaign is over.")
 	_show_next_notice()
 
 
@@ -1961,7 +2030,7 @@ func _show_next_notice() -> void:
 	var notice: Dictionary = _notices.pop_front()
 	if str(notice["type"]) == "staff_word":
 		# Not a paper: a word on the desk, and on their door (R8).
-		desk_view.show_message("%s would like a word, in %s." % [notice["name"], Rooms.NAMES.get(str(notice["room"]), "their room")])
+		say("%s would like a word, in %s." % [notice["name"], Rooms.NAMES.get(str(notice["room"]), "their room")])
 		_show_next_notice()
 		return
 	_pin_notice(notice)
@@ -1980,8 +2049,8 @@ func _show_next_notice() -> void:
 
 ## The tray's count of papers, which changes as notices are read.
 func refresh_tray() -> void:
-	desk_view.tray_papers = _notices.size() + _kept_papers.size()
-	desk_view.show_tray(sim.view())
+	desk_top_view.tray_papers = _notices.size() + _kept_papers.size()
+	desk_top_view.show_tray(sim.view())
 
 
 ## The morning tray: the next notice waiting, or the newest summary kept in
@@ -2033,13 +2102,13 @@ func _on_pin_requested(at: Vector2) -> void:
 func take_slip(quest_id: String) -> void:
 	var row: Dictionary = _slip_rows.get(quest_id, {})
 	if not hands.hold({"kind": "slip", "id": quest_id, "title": str(row.get("title", quest_id))}):
-		desk_view.show_message("Both hands are full.")
+		say("Both hands are full.")
 
 
 ## Takes a slip down from the board into a hand (BRD-10).
 func take_down_slip(quest_id: String) -> void:
 	if hands.is_full():
-		desk_view.show_message("Both hands are full.")
+		say("Both hands are full.")
 		return
 	var result := sim.take_down(quest_id)
 	if not result["ok"]:
@@ -2128,11 +2197,11 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 ## The slips on the desk and the small board, as they now stand.
 func _show_slips(view: Dictionary) -> void:
 	var held := hands.held_ids()
-	desk_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
+	desk_top_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
 		return not held.has(str(row["id"]))))
 	var spiked: Array = layout.slips_in("spiked").map(func(id: String) -> String:
 		return str((_slip_rows.get(id, {}) as Dictionary).get("title", id)))
-	desk_view.show_spike(spiked)
+	desk_top_view.show_spike(spiked)
 	desk_view.board.show_board(layout, (view["board"] as Array).size())
 	if view_manager.current() == "board":
 		board_view.show_view(view)
@@ -2171,9 +2240,11 @@ func go_to_room(room: String) -> void:
 
 func _on_moved(_from: String, to: String) -> void:
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
-	stamp_rack.visible = to == "desk" or view_manager.view_of(to) is RoomView
+	stamp_rack.visible = to in ["desk", "desk_top"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
 		bell_mark.visible = false
+	if to == "shelf":
+		shelf_view.show_view(sim.view())
 	if rooms.has(to):
 		_show_room(to, sim.view())
 		# Walking into a room where an exam was left open goes back to it.
@@ -2261,7 +2332,8 @@ func pick_up_thing(uid: int) -> void:
 	if hands.holding("item:%d" % uid):
 		return
 	var large := str(row.get("size", "")) == "large"
-	if not hands.hold({"kind": "thing", "id": "item:%d" % uid, "uid": uid, "title": str(row["name"]), "large": large}):
+	if not hands.hold({"kind": "thing", "id": "item:%d" % uid, "uid": uid, "title": str(row["name"]), "large": large,
+			"item": str(row["item"]), "wear": str(row.get("wear", "sound"))}):
 		if large and not hands.carrying_crate:
 			_say_where("That takes both hands. Put down what you are holding first.")
 		else:
@@ -2279,13 +2351,28 @@ func take_crate() -> void:
 	var things: Array = []
 	for row: Dictionary in sim.view()["armoury"]:
 		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
-			things.append({"kind": "thing", "id": "item:%d" % int(row["uid"]), "uid": int(row["uid"]), "title": str(row["name"])})
+			things.append({"kind": "thing", "id": "item:%d" % int(row["uid"]), "uid": int(row["uid"]), "title": str(row["name"]),
+				"item": str(row["item"]), "wear": str(row.get("wear", "sound"))})
 	if things.is_empty():
-		desk_view.show_message("Nothing on the desk or the counter to carry.")
+		say("Nothing on the desk or the counter to carry.")
 		return
 	if not hands.hold_crate(things):
-		desk_view.show_message("Put down what you are holding first: the crate takes both hands.")
+		say("Put down what you are holding first: the crate takes both hands.")
 		return
+	refresh()
+
+
+## A right click with something held puts the last thing taken back where
+## it was: a slip to the slip tray, a thing to where it lay, the crate to
+## under the desk (UXD-4).
+func put_back_held() -> void:
+	if hands.carrying_crate:
+		hands.put_crate_back()
+	else:
+		var item := hands.next_item()
+		if item.is_empty():
+			return
+		hands.release(str(item["id"]))
 	refresh()
 
 
@@ -2413,7 +2500,7 @@ static func _thing_rows(view: Dictionary) -> Array:
 ## A word about carrying, where the clerk is: the message slip at the desk,
 ## or the note in a room.
 func _say_where(text: String) -> void:
-	desk_view.show_message(text)
+	say(text)
 
 
 ## Rings the bell when someone new comes to the counter while the clerk is
@@ -2519,9 +2606,9 @@ func _lay_paper(paper: DeskPaper, here: Control) -> void:
 		if paper.get_parent() != null:
 			paper.get_parent().remove_child(paper)
 		here.add_child(paper)
-	var wide := maxf(480.0, paper.wanted_width) if paper == send_chit else 480.0
-	paper.set_place(Rect2(640 - wide / 2.0, HallScene.HEIGHT + 10, wide, DeskPaper.LYING_HEIGHT) if here == desk_view \
-		else Rect2(640 - wide / 2.0, 140, wide, 400))
+	var wide := maxf(720.0, paper.wanted_width) if paper == send_chit else 720.0
+	paper.set_place(Rect2(960 - wide / 2.0, DeskPaper.LYING_TOP, wide, DeskPaper.LYING_HEIGHT) if here == desk_view \
+		else Rect2(960 - wide / 2.0, 210, wide, 600))
 
 
 ## The seal on the chit: they go, or say why not, in a bubble (WAT-3). Sent
@@ -2542,7 +2629,7 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 		send_chit.close()
 		_report(result)
 		if result["ok"] and purpose == "train" and result.has("partner_refused"):
-			desk_view.show_message("Sent to train. The sparring partner would not: %s" % result["partner_refused"])
+			say("Sent to train. The sparring partner would not: %s" % result["partner_refused"])
 		if result["ok"] and purpose == "reading":
 			_open_exam(int(result["run"]["id"]), {})
 			return
@@ -2551,7 +2638,7 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 			if str(run["venue"]) == "guild":
 				_open_exam(int(run["id"]), {})
 			else:
-				desk_view.show_message("%s will play %s out in the market. The report comes to the desk tomorrow." % [
+				say("%s will play %s out in the market. The report comes to the desk tomorrow." % [
 					run["proctor"], run["exam"]])
 			return
 		var room_view: RoomView = rooms.get(view_manager.current())
@@ -2577,7 +2664,7 @@ func _on_order_drill(adventurer_id: String, arg: String) -> void:
 		send_chit.close()
 		_report(result)
 		if drill_id == "party_exam":
-			desk_view.show_message("%s and %s will judge them over two days. Their report comes to the desk after." % [
+			say("%s and %s will judge them over two days. Their report comes to the desk after." % [
 				StaffNames.short("yard_master"), StaffNames.short("examiner")])
 		else:
 			_open_exam(int(result["run"]["id"]), {}))
@@ -2751,7 +2838,7 @@ func argue_with_examiner() -> void:
 				var name_said := str(sim.view()["examiner"]["name"])
 				bubbles.visible = true
 				bubbles.say({"speaker": StaffNames.id_in("visiting_examiner"), "name": name_said, "text": UiKit.speech(str(result["line"])), "index": 0},
-					room.anchor_for(name_said) if room != null else Vector2(640, 300))
+					room.anchor_for(name_said) if room != null else Vector2(960, 450))
 			return
 
 
@@ -2763,7 +2850,116 @@ func go_to_shelf() -> void:
 	if view_manager.is_moving() or view_manager.current() == "shelf":
 		return
 	shelf_view.show_files(sim.files_view())
+	shelf_view.show_view(sim.view())
 	await view_manager.go("shelf", "tilt_down")
+
+
+## Looks down at the desk top from the base view (UXD-3).
+func go_to_desk_top() -> void:
+	if view_manager.is_moving() or view_manager.current() == "desk_top":
+		return
+	await view_manager.go("desk_top", "tilt_down" if view_manager.current() == "desk" else "tilt_up")
+
+
+## A book taken from the drawer under the desk: the view goes up to the
+## desk top, and the book lies open there (UXD-3).
+func _open_book(which: String) -> void:
+	if view_manager.current() != "desk_top":
+		await view_manager.go("desk_top", "tilt_up")
+	match which:
+		"tracking":
+			_on_tracking_book()
+		"day":
+			day_book.open_book(sim.view())
+		"stock":
+			_on_armoury()
+
+
+## Notes each change to the desk budget and the purse, as the view shows
+## them, for the cash box's and the pouch's pages. A new week starts afresh.
+func _note_money(view: Dictionary) -> void:
+	var week := int(view["week"])
+	if int(_money_seen.get("week", week)) != week:
+		_cash_lines.clear()
+		_purse_lines.clear()
+	for entry: Array in [["desk_budget", _cash_lines], ["purse", _purse_lines]]:
+		var now := int(view[entry[0]])
+		if _money_seen.has(entry[0]) and int(_money_seen[entry[0]]) != now:
+			(entry[1] as Array).append({"day": int(view["day"]), "change": now - int(_money_seen[entry[0]]), "after": now})
+		_money_seen[entry[0]] = now
+	_money_seen["week"] = week
+
+
+static func _money_lines(lines: Array, nothing: String) -> Array:
+	if lines.is_empty():
+		return [nothing]
+	return lines.map(func(line: Dictionary) -> String:
+		return "Day %d: %s%d c, leaving %d c" % [line["day"], "+" if int(line["change"]) > 0 else "", line["change"], line["after"]])
+
+
+## The cash box, opened (UXD-4): the desk budget, and what came in and went
+## out this week.
+func open_cash_box() -> void:
+	var view := sim.view()
+	notice_dialog.show_notice({"type": "page", "title": "The cash box", "lines": [
+		"Desk budget: %d c" % int(view["desk_budget"]), "Guild fees come in here; exams and back pay go out.", "This week:"]
+		+ _money_lines(_cash_lines, "Nothing in or out yet.")})
+
+
+## The coin pouch, opened (UXD-4): the clerk's own purse, and the commission
+## earned this week.
+func open_purse() -> void:
+	var view := sim.view()
+	var earned := 0
+	for line: Dictionary in _purse_lines:
+		earned += maxi(0, int(line["change"]))
+	notice_dialog.show_notice({"type": "page", "title": "The coin pouch", "lines": [
+		"Your purse: %d c" % int(view["purse"]), "Commission earned this week: %d c" % earned, "This week:"]
+		+ _money_lines(_purse_lines, "Nothing in or out yet.")})
+
+
+## The calendar read close (B1; D12): the day and the week, the examiner's
+## days and her closing day, and any exam held in the guild today.
+func open_calendar() -> void:
+	var view := sim.view()
+	var lines: Array = ["Month %d, day %d of %d" % [view["month"], view["day_of_month"], view["days_in_month"]],
+		"Week %d" % view["week_of_month"]]
+	var examiner: Dictionary = view["examiner"]
+	if examiner["announced"]:
+		lines.append("%s visits on days %d to %d." % [examiner["name"], examiner["start_day"], examiner["end_day"]])
+		lines.append("Nominations close on day %d." % examiner["close_day"] if examiner["open"] else "Nominations are closed.")
+	if not view["campaign_over"]:
+		for run: Dictionary in view["open_runs"]:
+			var what := str(run["exam"]) if str(run.get("kind", "")) == "test" else "%s exam" % run["rank"]
+			lines.append("Today: %s sits %s in %s." % [str(run["candidate"]["name"]).get_slice(" ", 0), what,
+				{"testing": "the Testing Room", "cellar": "the Cellar", "yard": "the yard"}.get(str(run.get("room", "")), "the guild")])
+	notice_dialog.show_notice({"type": "page", "title": "The calendar", "lines": lines})
+
+
+## The tally slate read close (B1): the week's figures.
+func open_tally() -> void:
+	var view := sim.view()
+	notice_dialog.show_notice({"type": "page", "title": "The tally slate", "lines": [
+		"Quests completed this week: %d" % int(view["completed_this_week"]), "The week's quota: %d" % int(view["quota"])]})
+
+
+## Says something with nobody to say it to, in the clerk's bubble at the
+## right edge, above the stamp rack (UX-B5). "" takes it away. It goes by
+## itself after a while.
+func say(text: String) -> void:
+	_message_round += 1
+	_message_text.text = text
+	message.visible = not text.is_empty()
+	if text.is_empty():
+		return
+	message.reset_size()
+	var bubble_size := message.get_combined_minimum_size()
+	message.position = Vector2(Picture.BASE.x - 24.0 - bubble_size.x, StampRack.RECT.position.y - 24.0 - bubble_size.y)
+	var round := _message_round
+	if is_inside_tree():
+		await get_tree().create_timer(6.0).timeout
+		if round == _message_round:
+			message.visible = false
 
 
 ## File on a person: the view tilts down, their folder slides out, and the
@@ -2890,7 +3086,7 @@ func _bubble_lines() -> void:
 		if speaker == player:
 			bubbles.say(line, clerk_anchor() if room == null else room_clerk_anchor(), true)
 		elif speaker == "narrator":
-			bubbles.say(line, Vector2(640, 150) if room != null else Vector2(HallScene.TALK_X, 120))
+			bubbles.say(line, Vector2(960, 225) if room != null else Vector2(HallScene.TALK_X, 330))
 		elif room != null:
 			# A talk in a room: from where they stand, or lie (CTR-12).
 			bubbles.say(line, room.anchor_for(str(line.get("name", ""))))
@@ -2901,7 +3097,7 @@ func _bubble_lines() -> void:
 
 ## Where the clerk's own words rise from: the desk edge, left of the talking spot.
 static func clerk_anchor() -> Vector2:
-	return Vector2(HallScene.TALK_X - 230.0, HallScene.HEIGHT)
+	return Vector2(HallScene.TALK_X - 345.0, HallScene.HEIGHT)
 
 
 ## The counter conversation as it now stands, on the pad and in bubbles. Once
@@ -3057,12 +3253,12 @@ func _close_desk_paper(paper: DeskPaper) -> void:
 func _arrange_papers() -> void:
 	if notepad == null:
 		return
-	var top := HallScene.HEIGHT + DeskPaper.EDGE
+	var top := DeskPaper.LYING_TOP
 	var height := DeskPaper.LYING_HEIGHT
-	var area := Rect2(140, top, DeskPaper.MAX_WIDTH, height)
+	var area := Rect2(210, top, 1500, height)
 	if notepad.is_open():
-		var left := Notepad.RECT.end.x + 16.0
-		area = Rect2(left, top, 1280.0 - 16.0 - left, height)
+		var left := Notepad.RECT.end.x + 24.0
+		area = Rect2(left, top, Picture.BASE.x - 24.0 - left, height)
 	var open := _desk_papers().filter(func(paper: DeskPaper) -> bool: return paper.visible)
 	# A file lies to the right of the form beside it.
 	open.sort_custom(func(a: DeskPaper, b: DeskPaper) -> bool: return a != file_dialog and b == file_dialog)
@@ -3070,9 +3266,9 @@ func _arrange_papers() -> void:
 		for paper: DeskPaper in open:
 			paper.set_place(area)
 		return
-	var half := (area.size.x - 8.0) / open.size()
+	var half := (area.size.x - 12.0) / open.size()
 	for i: int in range(open.size()):
-		(open[i] as DeskPaper).set_place(Rect2(area.position.x + i * (half + 8.0), top, half, height))
+		(open[i] as DeskPaper).set_place(Rect2(area.position.x + i * (half + 12.0), top, half, height))
 
 
 ## The examiner's visit and her seat list are also pinned in the board's
@@ -3113,7 +3309,7 @@ func top_dialog() -> Control:
 ## A press that did nothing: a dry pad says so on the message slip.
 func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
 	if why == "dry":
-		desk_view.show_message("The ink pad is dry: no time slots are left today." if not _over()
+		say("The ink pad is dry: no time slots are left today." if not _over()
 			else "The campaign is over.")
 
 

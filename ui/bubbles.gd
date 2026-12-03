@@ -17,14 +17,14 @@ signal recall_requested(line_index: int)
 const UiKit := preload("res://ui/ui_kit.gd")
 const UiArt := preload("res://ui/art/ui_art.gd")
 
-const MAX_WIDTH := 380.0
+const MAX_WIDTH := 570.0
 ## Bubbles over a table are smaller, as the people there are.
-const TABLE_WIDTH := 240.0
+const TABLE_WIDTH := 360.0
 const KEEP := 3
 ## Nothing is closer than this to the picture's edge.
-const EDGE := 16.0
+const EDGE := 24.0
 const GAP := 6.0
-const PICTURE := Vector2(1280, 720)
+const PICTURE := Vector2(1920, 1080)
 ## The clerk's own words, on tan paper.
 const CLERK_PAPER := Color(0.808, 0.741, 0.608)
 const SPEECH_PAPER := Color("efe4c9")

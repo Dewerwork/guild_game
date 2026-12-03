@@ -8,10 +8,10 @@ const Figures := preload("res://ui/art/figures.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 
 ## Screen pixels per art pixel out in the hall, and up close at the counter.
-const FAR := 3.0
-const NEAR := 6.0
+const FAR := 6.0
+const NEAR := 9.0
 ## Screen pixels per second when walking.
-const WALK_SPEED := 190.0
+const WALK_SPEED := 285.0
 
 var person_id: String = ""
 var figure: String = "Fighter"
@@ -76,7 +76,7 @@ func _init() -> void:
 	_tag = Label.new()
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tag.add_theme_font_override("font", UiKit.bold_font())
-	_tag.add_theme_font_size_override("font_size", 12)
+	_tag.add_theme_font_size_override("font_size", UiKit.fs(12))
 	_tag.add_theme_color_override("font_color", UiKit.TEXT)
 	var pill := StyleBoxFlat.new()
 	pill.bg_color = Color(0.11, 0.075, 0.05, 0.72)
@@ -93,7 +93,7 @@ func _init() -> void:
 	_word.text = "..."
 	_word.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_word.add_theme_font_override("font", UiKit.bold_font())
-	_word.add_theme_font_size_override("font_size", 12)
+	_word.add_theme_font_size_override("font_size", UiKit.fs(12))
 	_word.add_theme_color_override("font_color", UiKit.INK)
 	var bubble := StyleBoxFlat.new()
 	bubble.bg_color = Color(1, 1, 1, 0.9)

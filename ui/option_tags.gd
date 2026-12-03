@@ -15,7 +15,7 @@ signal chosen(option_id: String, kind: String, person_id: String)
 const UiKit := preload("res://ui/ui_kit.gd")
 
 ## Nothing that can be clicked sits closer than this to the picture's edge.
-const EDGE := 16.0
+const EDGE := 24.0
 const GAP := 6.0
 
 ## The person the tags are open for.
@@ -260,7 +260,7 @@ func _tag(index: int, option: Dictionary) -> Button:
 	tag.add_theme_stylebox_override("disabled", faded)
 	tag.add_theme_color_override("font_pressed_color", ink)
 	tag.add_theme_color_override("font_hover_pressed_color", ink)
-	tag.add_theme_font_size_override("font_size", 14)
+	tag.add_theme_font_size_override("font_size", UiKit.fs(14))
 	tag.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tag.disabled = not bool(option["enabled"])
 	tag.tooltip_text = str(option["why"])

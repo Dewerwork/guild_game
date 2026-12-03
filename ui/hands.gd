@@ -1,26 +1,34 @@
 extends Control
-## The clerk's two hands (L4, L6; CAR-8), at the bottom right of the picture
-## over every view. Each holds one slip or one thing; slips and things share
-## them. Or both hands carry the crate from under the desk, which holds
-## everything that was on the desk and the counter. What is held stays held
-## from view to view, and Esc does not drop it. Holding is not the
-## simulation's business: a held thing still counts as being where it was
-## picked up until it is put down.
+## The clerk's two hands (L4, L6; CAR-8; UXD-4). There are no boxes: what is
+## held is drawn small beside the pointer and follows it over every view. Each
+## hand holds one slip or one thing; slips and things share them. Or both
+## hands carry the crate from under the desk, which holds everything that
+## was on the desk and the counter. What is held stays held from view to
+## view, and Esc does not drop it. A right click puts the last thing taken
+## back where it was. Holding is not the simulation's business: a held thing
+## still counts as being where it was picked up until it is put down.
 ##
-## Clicking a hand makes it the one whose slip or thing is used next: pinned
-## to the board, laid back in the slip tray, or put down in a slot. With the
-## crate, the next thing out of it is used.
+## The thing taken last is the one used next: pinned to the board, laid back
+## in the slip tray, or put down in a slot. With the crate, the next thing
+## out of it is used.
 
 signal changed
+## A right click with something held: put the last thing taken back.
+signal put_back_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
+const DeskArt := preload("res://ui/art/desk_art.gd")
+const ItemArt := preload("res://ui/art/item_art.gd")
+const Picture := preload("res://ui/picture.gd")
 
-## Where the hands are, at the bottom right, clear of the stamp rack.
-const RECT := Rect2(1068, 640, 196, 62)
-const HAND_SIZE := Vector2(94, 62)
+## How big a held thing is drawn, and where it sits from the pointer.
+const HELD_SIZE := Vector2(54, 54)
+const FROM_POINTER := Vector2(18, 12)
+const SECOND_STEP := Vector2(42, 18)
 
 ## What each hand holds: {"kind": "slip", "id", "title"} or {"kind":
-## "thing", "id": "item:<uid>", "uid", "title"}, or {} when empty.
+## "thing", "id": "item:<uid>", "uid", "title", "item", "wear"}, or {} when
+## empty.
 var held: Array[Dictionary] = [{}, {}]
 ## The hand used next.
 var active: int = 0
@@ -29,29 +37,62 @@ var active: int = 0
 var carrying_crate: bool = false
 var crate: Array[Dictionary] = []
 
-var _slots: Array[Button] = []
+var _slots: Array[TextureRect] = []
+var _count: Label
 
 
 func _init() -> void:
 	name = "Hands"
-	position = RECT.position
-	size = RECT.size
+	position = Vector2.ZERO
+	size = Picture.BASE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i: int in range(2):
-		var hand := UiKit.button("", "Hand_%d" % i)
-		hand.position = Vector2(i * (HAND_SIZE.x + 8.0), 0)
-		hand.size = HAND_SIZE
-		hand.custom_minimum_size = HAND_SIZE
-		hand.focus_mode = Control.FOCUS_NONE
-		hand.clip_text = false
-		hand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hand.add_theme_font_size_override("font_size", 11)
-		hand.pressed.connect(func() -> void:
-			active = i
-			_show())
+		var hand := TextureRect.new()
+		hand.name = "Hand_%d" % i
+		hand.size = HELD_SIZE
+		hand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(hand)
 		_slots.append(hand)
+	# How many things are in the crate: a figure, on the crate.
+	_count = UiKit.label("", UiKit.TEXT, 12)
+	_count.name = "CrateCount"
+	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_count)
 	_show()
+
+
+func _process(_delta: float) -> void:
+	if is_empty_handed():
+		return
+	_follow(get_local_mouse_position())
+
+
+func _follow(at: Vector2) -> void:
+	_slots[active].position = at + FROM_POINTER
+	_slots[1 - active].position = at + FROM_POINTER + SECOND_STEP
+	_count.position = _slots[0].position + Vector2(HELD_SIZE.x, 0)
+	if carrying_crate:
+		_slots[0].position = at + FROM_POINTER
+		_slots[1].position = at + FROM_POINTER
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and not is_empty_handed():
+		put_back_pressed.emit()
+		get_viewport().set_input_as_handled()
+
+
+## The picture drawn for something held.
+static func picture_of(item: Dictionary) -> Texture2D:
+	if str(item.get("kind", "")) == "thing" and item.has("item"):
+		return ItemArt.picture(str(item["item"]), str(item.get("wear", "sound")))
+	if str(item.get("kind", "")) == "thing":
+		return DeskArt.crate(false)
+	return DeskArt.small_slip(14, 18)
 
 
 ## Takes something in a free hand. Returns false if both are full or it is
@@ -175,31 +216,12 @@ func _show() -> void:
 		var hand := _slots[i]
 		var item := held[i]
 		if carrying_crate:
-			hand.text = "The crate" if i == 0 else "%d thing%s" % [crate.size(), "" if crate.size() == 1 else "s"]
-			hand.tooltip_text = "Carrying the crate. Click a slot to put down the next thing in it: %s." % \
-				str(crate[0].get("title", "")) if not crate.is_empty() else "Carrying the crate."
-			var wood := UiKit.paper_style(4, Color(0.55, 0.36, 0.2))
-			wood.border_color = UiKit.STAMP_RED
-			wood.set_border_width_all(2)
-			for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-				hand.add_theme_stylebox_override(state, wood)
-			hand.add_theme_color_override("font_color", UiKit.TEXT)
-			hand.add_theme_color_override("font_hover_color", UiKit.TEXT)
+			hand.texture = DeskArt.crate(true) if i == 0 else null
+			hand.visible = i == 0
 			continue
-		hand.text = "Empty hand" if item.is_empty() else str(item.get("title", item["id"]))
-		if i == 1 and bool(item.get("large", false)):
-			hand.text = "(both hands)"
-		if item.is_empty():
-			hand.tooltip_text = "Nothing held."
-		elif str(item.get("kind", "")) == "thing":
-			hand.tooltip_text = "Holding %s. Click a slot in a store to put it down, or the desk's edge." % item.get("title", "")
-		else:
-			hand.tooltip_text = "Holding the slip for \"%s\". Click the cork to pin it, or the slip tray to lay it down." % \
-				item.get("title", "")
-		var box := UiKit.paper_style(4, Color(0.95, 0.91, 0.80) if not item.is_empty() else Color(0.3, 0.22, 0.16, 0.6))
-		box.border_color = UiKit.STAMP_RED if i == active and not item.is_empty() else Color(0.2, 0.14, 0.1)
-		box.set_border_width_all(2)
-		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			hand.add_theme_stylebox_override(state, box)
-		hand.add_theme_color_override("font_color", UiKit.INK if not item.is_empty() else UiKit.TEXT_FAINT)
-		hand.add_theme_color_override("font_hover_color", UiKit.INK if not item.is_empty() else UiKit.TEXT)
+		# Something large is in both hands, and is drawn once.
+		hand.visible = not item.is_empty() and not (i == 1 and bool(item.get("large", false)))
+		hand.texture = picture_of(item) if hand.visible else null
+	_count.text = str(crate.size()) if carrying_crate else ""
+	if is_inside_tree():
+		_follow(get_local_mouse_position())

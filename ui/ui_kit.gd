@@ -34,8 +34,31 @@ const FONT_SIZE := 15
 const SMALL_SIZE := 13
 const TITLE_SIZE := 16
 const HEADING_SIZE := 22
+## The stage is half as big again as the sizes above were written for
+## (UXD-8), and no text is smaller than this on screen.
+const FONT_SCALE := 1.5
+const SMALLEST_TEXT := 18
+
+
+## A font size written for the old 1280 by 720 picture, as it is on the
+## 1920 by 1080 stage: text reads the same size as it did.
+static func fs(size: float) -> int:
+	return maxi(roundi(size * FONT_SCALE), SMALLEST_TEXT)
+
+
+## A length written for the old picture, on the stage.
+static func px(length: float) -> float:
+	return roundf(length * FONT_SCALE)
+
+## The clerk's own hand (UXD-7): everything the clerk fills in on a paper.
+const HAND_FONT := preload("res://ui/fonts/Caveat.ttf")
+## Blue-black ink, for the clerk's hand.
+const HAND_INK := Color(0.106, 0.133, 0.243)
+## Faded brown, for what is printed on a form: labels, rules, boxes.
+const PRINT_FADED := Color(0.541, 0.435, 0.302)
 
 static var _bold: FontVariation
+static var _hand: FontVariation
 static var _italic: FontVariation
 
 
@@ -45,6 +68,25 @@ static func bold_font() -> Font:
 		_bold.base_font = BODY_FONT
 		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 680}
 	return _bold
+
+
+static func hand_font() -> Font:
+	if _hand == null:
+		_hand = FontVariation.new()
+		_hand.base_font = HAND_FONT
+		_hand.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+	return _hand
+
+
+## A line in the clerk's hand. Caveat runs small, so it is set larger than
+## print of the same size.
+static func hand(text: String, font_size: int = FONT_SIZE) -> Label:
+	var out := Label.new()
+	out.text = text
+	out.add_theme_font_override("font", hand_font())
+	out.add_theme_font_size_override("font_size", fs(font_size * 1.25))
+	out.add_theme_color_override("font_color", HAND_INK)
+	return out
 
 
 ## The body face, slanted: the one use of italics in speech, for a line the
@@ -60,7 +102,7 @@ static func italic_font() -> Font:
 static func make_theme() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = BODY_FONT
-	theme.default_font_size = FONT_SIZE
+	theme.default_font_size = fs(FONT_SIZE)
 	theme.set_color("font_color", "Label", INK)
 
 	_button_type(theme, "Button", INK, PAPER_DARK)
@@ -130,7 +172,7 @@ static func make_theme() -> Theme:
 	tip.shadow_size = 4
 	theme.set_stylebox("panel", "TooltipPanel", tip)
 	theme.set_color("font_color", "TooltipLabel", INK)
-	theme.set_font_size("font_size", "TooltipLabel", SMALL_SIZE)
+	theme.set_font_size("font_size", "TooltipLabel", fs(SMALL_SIZE))
 	return theme
 
 
@@ -253,7 +295,7 @@ static func label(text: String, color: Color = INK, font_size: int = 0) -> Label
 	out.text = text
 	out.add_theme_color_override("font_color", color)
 	if font_size > 0:
-		out.add_theme_font_size_override("font_size", font_size)
+		out.add_theme_font_size_override("font_size", fs(font_size))
 	return out
 
 
@@ -396,7 +438,7 @@ static func tick(text: String, node_name: String, tooltip: String = "") -> Check
 	out.focus_mode = Control.FOCUS_NONE
 	out.tooltip_text = tooltip
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	out.add_theme_font_size_override("font_size", 14)
+	out.add_theme_font_size_override("font_size", fs(14))
 	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return out
 

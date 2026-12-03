@@ -1,16 +1,18 @@
 extends PanelContainer
-## A faint box on a paper where a stamp is expected (STP-3). The paper says
-## which stamps the box takes (the guild seal, the rank stamps F to S, or the
-## drawer's Missing and Deceased) and what a press does.
+## A printed box on a paper where a stamp is expected (STP-3; UX-E5): faded
+## brown, with a small printed label under it ("Guild seal", "Rank",
+## "Missing"). The paper says which stamps the box takes (the guild seal,
+## the rank stamps F to S, or the drawer's Missing and Deceased) and what a
+## press does.
 ##
 ## A box can stand for the whole paper: with `area` set, a press anywhere on
 ## that control counts, though the box is still drawn where the stamp goes.
 ## A paper with two seal actions has two boxes of its own, and a press counts
 ## for the box it lands in (L3-4).
 ##
-## A box that is not ready says why in its own words, and a press on it does
-## nothing. The held stamp (stamp_hand.gd) finds boxes by the group they
-## join.
+## Nothing is written inside the box. When it is not ready, the reason is
+## printed faintly beside it, and a press on it does nothing. The held stamp
+## (stamp_hand.gd) finds boxes by the group they join.
 
 signal pressed_with(stamp: String, at: Vector2)
 
@@ -34,42 +36,58 @@ var area: Control = null
 ## What the box says when it is ready, such as "Seal here to post".
 var caption: String = ""
 
+## The box itself, where the mark lands.
+const BOX := Vector2(96, 54)
+
 var _caption: Label
+var _why: Label
+var _box: Control
 
 
 ## `node_name` keeps the name of the button the box replaces (L1-14).
-func _init(node_name: String, takes: Array, words: String, faint: bool = true) -> void:
+## `words` is the label printed under the box.
+func _init(node_name: String, takes: Array, words: String, _faint: bool = true) -> void:
 	name = node_name
 	stamps.assign(takes)
 	caption = words
 	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(1, 1, 1, 0.18) if faint else Color(0, 0, 0, 0)
-	box.border_color = Color(UiKit.STAMP_RED, 0.4)
-	box.set_border_width_all(2 if faint else 0)
-	box.set_corner_radius_all(4)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 6
-	box.content_margin_bottom = 6
-	add_theme_stylebox_override("panel", box)
-	custom_minimum_size = Vector2(120, 40)
-	_caption = UiKit.wrapped(words, Color(UiKit.STAMP_RED, 0.65), UiKit.SMALL_SIZE)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var row := UiKit.hbox(9)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(row)
+	var column := UiKit.vbox(0)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	_box = Control.new()
+	_box.name = "Box"
+	_box.custom_minimum_size = BOX
+	_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.draw.connect(func() -> void:
+		_box.draw_rect(Rect2(Vector2(1, 1), BOX - Vector2(2, 2)), Color(UiKit.PRINT_FADED, 0.9 if can_press else 0.45), false, 2.0))
+	column.add_child(_box)
+	_caption = UiKit.label(words, UiKit.PRINT_FADED, 12)
 	_caption.name = "BoxCaption"
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_caption)
+	column.add_child(_caption)
+	_why = UiKit.wrapped("", Color(UiKit.INK_FAINT, 0.85), 12)
+	_why.name = "BoxWhy"
+	_why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_why.custom_minimum_size = Vector2(150, 0)
+	_why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_why.visible = false
+	row.add_child(_why)
 
 
 ## Says whether a press will do anything now, and why not.
 func set_ready(on: bool, reason: String = "") -> void:
 	can_press = on
 	why = reason
-	_caption.text = caption if on or reason.is_empty() else reason
-	_caption.add_theme_color_override("font_color", Color(UiKit.STAMP_RED, 0.65) if on else UiKit.INK_FAINT)
-	modulate.a = 1.0 if on else 0.7
+	_why.text = "" if on else reason
+	_why.visible = not _why.text.is_empty()
+	_box.queue_redraw()
 
 
 func takes(stamp: String) -> bool:
@@ -78,7 +96,7 @@ func takes(stamp: String) -> bool:
 
 ## Where a press counts for this box, on screen.
 func hit_rect() -> Rect2:
-	return area.get_global_rect() if area != null and is_instance_valid(area) else get_global_rect()
+	return area.get_global_rect() if area != null and is_instance_valid(area) else _box.get_global_rect()
 
 
 ## A stamp pressed at `at` (on screen). Returns whether anything happened.
@@ -91,7 +109,7 @@ func press(stamp: String, at: Vector2) -> bool:
 
 ## The box's middle, on screen: where a fast-path press lands.
 func centre() -> Vector2:
-	return get_global_rect().get_center()
+	return _box.get_global_rect().get_center()
 
 
 ## Every rank stamp, for a box that takes them.

@@ -18,28 +18,30 @@ signal lifted_changed(lifted: bool)
 const HallScene := preload("res://ui/hall_scene.gd")
 
 const MAX_WIDTH := 1000.0
+## Where a paper lies: over the lower hall, above the desk lip.
+const LYING_TOP := 380.0
 ## Lying down, a paper runs from the desk's back edge to the front strip,
 ## where the stamp rack lies.
-const LYING_HEIGHT := 720.0 - FRONT_STRIP - HallScene.HEIGHT - 10.0
+const LYING_HEIGHT := 474.0
 ## Lifted, it rises over the hall, still clear of the front strip.
-const LIFTED_HEIGHT := 720.0 - FRONT_STRIP - 20.0
+const LIFTED_HEIGHT := 1080.0 - FRONT_STRIP - 30.0
 ## Where the desk top starts, and the gap kept from its edges.
 const DESK_TOP := HallScene.HEIGHT
-const EDGE := 10.0
+const EDGE := 15.0
 ## A click this close to the paper's top edge lifts it or puts it down.
-const GRIP := 14.0
+const GRIP := 21.0
 
 ## Whether the paper is lifted over the hall.
 var lifted: bool = false
 ## The width the paper asks for, before the place it is given narrows it.
 var wanted_width: float = 620.0
 ## The part of the picture the paper may use, lying down.
-var place: Rect2 = Rect2(140, DESK_TOP + EDGE, MAX_WIDTH, 720 - DESK_TOP - 2 * EDGE)
+var place: Rect2 = Rect2(210, LYING_TOP, 1500, LYING_HEIGHT)
 
 
 func _init(width: float = 620.0) -> void:
 	super(minf(width, MAX_WIDTH))
-	wanted_width = minf(width, MAX_WIDTH)
+	wanted_width = UiKit.px(minf(width, MAX_WIDTH))
 	name = "DeskPaper"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dim.visible = false
@@ -61,7 +63,7 @@ func set_place(rect: Rect2) -> void:
 	panel.custom_minimum_size.x = minf(wanted_width, rect.size.x)
 	var sheet := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if sheet != null:
-		var margin := 14.0 if rect.size.x < 600.0 else 26.0
+		var margin := 21.0 if rect.size.x < 900.0 else 39.0
 		sheet.content_margin_left = margin
 		sheet.content_margin_right = margin
 	_queue_fit()
@@ -96,7 +98,7 @@ func _fit() -> void:
 func _place_panel() -> void:
 	var paper_size := panel.get_combined_minimum_size()
 	var x := place.position.x + maxf(0.0, (place.size.x - paper_size.x) / 2.0)
-	var y := 20.0 if lifted else place.position.y
+	var y := 30.0 if lifted else place.position.y
 	panel.position = Vector2(roundf(x), roundf(y))
 	panel.size = paper_size
 

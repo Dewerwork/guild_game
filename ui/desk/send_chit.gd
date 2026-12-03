@@ -161,7 +161,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			var id := str(reading["id"])
 			var pick := UiKit.button("%s, %d c" % [str(reading["name"]).trim_prefix("The "), int(reading["cost"])], "Reading_%s" % id)
 			pick.toggle_mode = true
-			pick.add_theme_font_size_override("font_size", 12)
+			pick.add_theme_font_size_override("font_size", UiKit.fs(12))
 			pick.tooltip_text = "%s %s %d copper.%s" % [reading["name"], reading["text"], int(reading["cost"]),
 				" They must agree to it." if reading.get("consent", false) else ""]
 			pick.toggled.connect(func(on: bool) -> void:
@@ -189,7 +189,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 				var id := str(test["id"])
 				var pick := UiKit.button("%s, %d c" % [str(test["name"]).trim_prefix("The "), int(test["cost"])], "Test_%s" % id)
 				pick.toggle_mode = true
-				pick.add_theme_font_size_override("font_size", 12)
+				pick.add_theme_font_size_override("font_size", UiKit.fs(12))
 				pick.tooltip_text = "%s %s. %s, %d copper. %s proctors it, in %s." % [test["name"], str(test["text"]).trim_suffix("."),
 					test["time"], int(test["cost"]), str(test["proctor"]).capitalize(), test["room_words"]]
 				pick.toggled.connect(func(on: bool) -> void:

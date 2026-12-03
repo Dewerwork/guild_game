@@ -95,7 +95,7 @@ static func rating_stamp(rating: String) -> Control:
 	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var letter := UiKit.heading(rating, UiKit.STAMP_RED)
-	letter.add_theme_font_size_override("font_size", 17)
+	letter.add_theme_font_size_override("font_size", UiKit.fs(17))
 	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(letter)
 	return box

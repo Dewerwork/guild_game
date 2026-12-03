@@ -12,4 +12,4 @@ func _init() -> void:
 
 
 func staff_place() -> Vector2:
-	return Vector2(570, 420)
+	return Vector2(855, 630)

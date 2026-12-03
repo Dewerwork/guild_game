@@ -12,9 +12,9 @@ const RoomArt := preload("res://ui/art/room_art.gd")
 
 ## The beds' places on screen, as many as the Infirmary can hold with its
 ## fixture, and her table.
-const BED_RECTS: Array[Rect2] = [Rect2(40, 410, 150, 130), Rect2(200, 410, 150, 130), Rect2(360, 410, 150, 130),
-	Rect2(520, 410, 150, 130), Rect2(680, 410, 150, 130), Rect2(840, 410, 150, 130)]
-const TABLE := Rect2(1020, 440, 220, 110)
+const BED_RECTS: Array[Rect2] = [Rect2(60, 615, 225, 195), Rect2(300, 615, 225, 195), Rect2(540, 615, 225, 195),
+	Rect2(780, 615, 225, 195), Rect2(1020, 615, 225, 195), Rect2(1260, 615, 225, 195)]
+const TABLE := Rect2(1530, 660, 330, 165)
 
 var _beds: Control
 var _bed_count: int = -1
@@ -32,7 +32,7 @@ func _init() -> void:
 
 
 func staff_place() -> Vector2:
-	return Vector2(1130, 470)
+	return Vector2(1695, 705)
 
 
 ## Shows the beds from the simulation's infirmary view (who is in each, and
@@ -60,14 +60,14 @@ func show_beds(infirmary: Dictionary, room_row: Dictionary) -> void:
 		bed.text = str(row["name"]).get_slice(" ", 0)
 		bed.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bed.add_theme_color_override("font_color", UiKit.INK)
-		bed.add_theme_font_size_override("font_size", 13)
+		bed.add_theme_font_size_override("font_size", UiKit.fs(13))
 		for state: String in ["normal", "pressed", "focus"]:
 			bed.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		var lit := StyleBoxFlat.new()
 		lit.bg_color = Color(1, 0.9, 0.6, 0.18)
 		bed.add_theme_stylebox_override("hover", lit)
-		bed.position = rect.position + Vector2(8, 26)
-		bed.size = Vector2(rect.size.x - 16, rect.size.y - 50)
+		bed.position = rect.position + Vector2(12, 39)
+		bed.size = Vector2(rect.size.x - 24, rect.size.y - 75)
 		var tip := PackedStringArray([str(row["name"])])
 		for cond: Dictionary in row.get("conditions", []):
 			tip.append(str(cond["name"]))
@@ -90,7 +90,7 @@ func anchor_for(full_name: String) -> Vector2:
 	for node: Node in _beds.get_children():
 		var bed := node as Button
 		if bed != null and bed.tooltip_text.get_slice("\n", 0) == full_name:
-			return bed.get_global_rect().position + Vector2(40, 0)
+			return bed.get_global_rect().position + Vector2(60, 0)
 	return super(full_name)
 
 

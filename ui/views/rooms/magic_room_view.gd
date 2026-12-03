@@ -22,12 +22,12 @@ const RoomArt := preload("res://ui/art/room_art.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 
 ## The circle on the floor, on screen, where things are laid.
-const CIRCLE := Rect2(429, 600, 420, 96)
+const CIRCLE := Rect2(645, 900, 630, 144)
 ## Hester's chalk ledger, on the wall between the shelves.
-const LEDGER := Rect2(530, 54, 220, 120)
+const LEDGER := Rect2(795, 81, 330, 180)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
-const THING := 46.0
+const THING := 69.0
 
 ## How the wards' chalk is drawn: "fresh", "worn" or "broken" ("" while
 ## the wards are off).
@@ -77,7 +77,7 @@ func _init() -> void:
 	_ledger.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_ledger.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ledger.add_theme_font_size_override("font_size", 12)
+	_ledger.add_theme_font_size_override("font_size", UiKit.fs(12))
 	_ledger.add_theme_color_override("font_color", CHALK)
 	_ledger.add_theme_color_override("font_hover_color", Color.WHITE)
 	var slate := UiKit.style(Color("2f3236"), Color("1c1e21"), 6)
@@ -93,7 +93,7 @@ func _init() -> void:
 
 
 func staff_place() -> Vector2:
-	return Vector2(640, 500)
+	return Vector2(960, 750)
 
 
 ## Draws the wards from the simulation's wards view (R7-3), and chalks the
@@ -147,7 +147,7 @@ func show_circle(rows: Array, held: Array = []) -> void:
 static func thing_spot(i: int) -> Vector2:
 	var across := [0, -1, 1, -2, 2, -3, 3]
 	var step: int = across[i % across.size()]
-	return Vector2(CIRCLE.get_center().x - THING / 2.0 + step * (THING + 8.0), CIRCLE.position.y + 30.0 - (i / across.size()) * 24.0)
+	return Vector2(CIRCLE.get_center().x - THING / 2.0 + step * (THING + 12.0), CIRCLE.position.y + 45.0 - (i / across.size()) * 36.0)
 
 
 ## The things in the circle, by uid, for tests.
@@ -168,7 +168,7 @@ func ledger_text() -> String:
 func _draw_wards() -> void:
 	if chalk.is_empty():
 		return
-	var y := 574.0
+	var y := 861.0
 	var colour := CHALK
 	var gaps := 0
 	match chalk:
@@ -180,17 +180,17 @@ func _draw_wards() -> void:
 			gaps = 2
 		_:
 			colour = Color(CHALK, 0.85)
-	var x := 30.0
+	var x := 45.0
 	var k := 0
-	while x < 1250.0:
+	while x < 1875.0:
 		var whole := gaps == 0 or k % gaps != 0
 		if whole:
 			var drop := 0.0 if chalk != "broken" else float((k * 7) % 5) - 2.0
-			_wards.draw_line(Vector2(x, y + drop), Vector2(x + 52.0, y - drop), colour, 2.0)
+			_wards.draw_line(Vector2(x, y + drop), Vector2(x + 78.0, y - drop), colour, 2.0)
 			# A rune: a little triangle with a stroke through it.
-			var rx := x + 26.0
-			_wards.draw_polyline(PackedVector2Array([Vector2(rx - 6, y - 4), Vector2(rx, y - 14), Vector2(rx + 6, y - 4),
+			var rx := x + 39.0
+			_wards.draw_polyline(PackedVector2Array([Vector2(rx - 9, y - 6), Vector2(rx, y - 21), Vector2(rx + 9, y - 6),
 				Vector2(rx - 6, y - 4)]), colour, 1.5)
-			_wards.draw_line(Vector2(rx, y - 14), Vector2(rx, y - 2), colour, 1.5)
-		x += 60.0
+			_wards.draw_line(Vector2(rx, y - 21), Vector2(rx, y - 2), colour, 1.5)
+		x += 90.0
 		k += 1

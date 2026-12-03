@@ -25,8 +25,8 @@ const HallScene := preload("res://ui/hall_scene.gd")
 
 ## Where the notepad lies on the desk.
 ## It stops short of the front strip, where the stamp rack lies.
-const RECT := Rect2(16, HallScene.HEIGHT + 8, 360, 720 - 84 - HallScene.HEIGHT - 8)
-const PAGE_HEIGHT := 250.0
+const RECT := Rect2(24, 380, 540, 474)
+const PAGE_HEIGHT := 375.0
 
 var conversation: ConversationView
 ## The conversation on the pad, by its key.
@@ -99,8 +99,8 @@ func _init() -> void:
 
 	# The recall note lies beside the pad, on the desk.
 	var note := conversation.recall_note
-	note.position = Vector2(RECT.size.x + 8, 20)
-	note.custom_minimum_size = Vector2(300, 0)
+	note.position = Vector2(RECT.size.x + 12, 30)
+	note.custom_minimum_size = Vector2(450, 0)
 	add_child(note)
 	_set_page(1)
 
@@ -165,4 +165,4 @@ func _place_note() -> void:
 	var note := conversation.recall_note
 	note.reset_size()
 	var tall := note.get_combined_minimum_size().y
-	note.position.y = clampf(20.0, -RECT.position.y + 16.0, 720.0 - 16.0 - RECT.position.y - tall)
+	note.position.y = clampf(30.0, -RECT.position.y + 24.0, 1080.0 - 24.0 - RECT.position.y - tall)

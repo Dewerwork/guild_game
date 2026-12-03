@@ -56,6 +56,12 @@ func show_notice(notice: Dictionary) -> void:
 			add_heading("Room and board unpaid")
 			body.add_child(UiKit.wrapped("Your purse could not cover the week's room and board: %d copper short. %d copper is owed in all. Pay it at the strongbox in your room." % [
 				int(notice["short"]), int(notice["arrears"])], UiKit.INK))
+		"page":
+			# A plain page: something on the wall or under the desk read
+			# close (the calendar, the slate, the cash box, the pouch).
+			add_heading(str(notice["title"]))
+			for line: Variant in notice["lines"]:
+				body.add_child(UiKit.wrapped(str(line), UiKit.INK))
 		"chartered":
 			add_heading("Chartered: %s" % notice["name"])
 			body.add_child(UiKit.wrapped("%s passed the party exam and are chartered at %s as %s. Their name is on the board, and the dispatch form calls them over in one click." % [

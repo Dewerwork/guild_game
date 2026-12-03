@@ -57,7 +57,7 @@ func _init() -> void:
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(who)
 	_name = UiKit.heading("")
-	_name.add_theme_font_size_override("font_size", 22)
+	_name.add_theme_font_size_override("font_size", UiKit.fs(22))
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_name)
 	_about = UiKit.wrapped("Wants to sign up with the guild", UiKit.INK_FAINT)
@@ -181,7 +181,7 @@ func _class_grid(form: Dictionary, can_edit: bool) -> Control:
 	grid.add_theme_constant_override("v_separation", 3)
 	for cls: String in form["classes"]:
 		var button := _toggle(cls, "FormClass_%s" % cls, form["class"] == cls)
-		button.add_theme_font_size_override("font_size", UiKit.SMALL_SIZE)
+		button.add_theme_font_size_override("font_size", UiKit.fs(UiKit.SMALL_SIZE))
 		button.disabled = not can_edit
 		button.pressed.connect(func() -> void: class_requested.emit(adventurer_id, cls))
 		grid.add_child(button)

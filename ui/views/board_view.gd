@@ -26,9 +26,9 @@ const Layout := preload("res://ui/layout.gd")
 const QuestSlip := preload("res://ui/desk/quest_slip.gd")
 
 ## The cork, on screen.
-const CORK := Rect2(Vector2(40, 52), Layout.CORK_SIZE)
+const CORK := Rect2(Vector2(60, 78), Layout.CORK_SIZE)
 ## The corner of the cork kept for notices, in the cork's own pixels.
-const NOTICES := Rect2(860, 8, 232, 300)
+const NOTICES := Rect2(1290, 12, 348, 450)
 ## A drag shorter than this is a click.
 const DRAG_START := 5.0
 
@@ -61,13 +61,13 @@ func _init() -> void:
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wall)
 	_title = UiKit.heading("Quest board", UiKit.TEXT)
-	_title.add_theme_font_size_override("font_size", 22)
-	_title.position = Vector2(CORK.position.x, 10)
+	_title.add_theme_font_size_override("font_size", UiKit.fs(22))
+	_title.position = Vector2(CORK.position.x, 15)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title)
 	var hint := UiKit.label("Pin a slip from your hand with a click. Drag to move, right click to send to the back. Esc: back to the desk.",
 		UiKit.TEXT_FAINT, 12)
-	hint.position = Vector2(CORK.position.x, CORK.end.y + 14)
+	hint.position = Vector2(CORK.position.x, CORK.end.y + 21)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
 
@@ -94,7 +94,7 @@ func _init() -> void:
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cork.add_child(corner)
 	var corner_label := UiKit.label("Notices", UiKit.TEXT_FAINT, 12)
-	corner_label.position = NOTICES.position + Vector2(8, NOTICES.size.y - 20)
+	corner_label.position = NOTICES.position + Vector2(12, NOTICES.size.y - 30)
 	corner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cork.add_child(corner_label)
 	_pinned = Control.new()
@@ -106,20 +106,20 @@ func _init() -> void:
 	# The tin of pins, and the basket, beside the board.
 	var tin := Control.new()
 	tin.name = "PinTin"
-	tin.position = Vector2(CORK.end.x + 16, CORK.position.y + 8)
-	tin.size = Vector2(90, 70)
+	tin.position = Vector2(CORK.end.x + 24, CORK.position.y + 12)
+	tin.size = Vector2(135, 105)
 	tin.tooltip_text = "The tin of pins: red, blue, green, brass and white. Click a slip's pin to change its colour."
 	tin.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(tin)
 	var tin_box := ColorRect.new()
 	tin_box.color = P.IRON_1
-	tin_box.size = Vector2(84, 40)
-	tin_box.position = Vector2(0, 24)
+	tin_box.size = Vector2(126, 60)
+	tin_box.position = Vector2(0, 36)
 	tin_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tin.add_child(tin_box)
 	for i: int in range(Layout.PIN_COLOURS):
 		var pin := UiKit.picture(UiArt.pin_coloured(i))
-		pin.position = Vector2(6 + i * 15, 30)
+		pin.position = Vector2(9 + i * 22.5, 45)
 		pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tin.add_child(pin)
 	var tin_label := UiKit.label("Pins", UiKit.TEXT_FAINT, 12)
@@ -127,7 +127,7 @@ func _init() -> void:
 	tin.add_child(tin_label)
 	_basket = UiKit.label("Basket\n0", UiKit.TEXT_FAINT, 12)
 	_basket.name = "Basket"
-	_basket.position = Vector2(CORK.end.x + 16, CORK.end.y - 120)
+	_basket.position = Vector2(CORK.end.x + 24, CORK.end.y - 180)
 	_basket.tooltip_text = "Lapsed slips go in the basket."
 	_basket.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_basket)
@@ -195,8 +195,8 @@ func add_notice(id: String, title: String, text: String) -> void:
 	var fresh := not layout.slips.has(key)
 	var entry := layout.slip(key)
 	if fresh:
-		entry["x"] = NOTICES.position.x + 8.0 + float(_notices.size() - 1) * 14.0
-		entry["y"] = NOTICES.position.y + 8.0 + float(_notices.size() - 1) * 18.0
+		entry["x"] = NOTICES.position.x + 12.0 + float(_notices.size() - 1) * 21.0
+		entry["y"] = NOTICES.position.y + 12.0 + float(_notices.size() - 1) * 27.0
 	entry["state"] = "live"
 	redraw()
 

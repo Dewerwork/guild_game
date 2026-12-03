@@ -22,16 +22,16 @@ const ItemArt := preload("res://ui/art/item_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 
 ## The window's glass, the bed, the strongbox, and the shelf, on screen.
-const GLASS := Rect2(450, 150, 210, 174)
-const BED := Rect2(870, 450, 360, 144)
-const STRONGBOX := Rect2(186, 492, 96, 72)
-const SHELF := Rect2(750, 150, 240, 50)
+const GLASS := Rect2(675, 225, 315, 261)
+const BED := Rect2(1305, 675, 540, 216)
+const STRONGBOX := Rect2(279, 738, 144, 108)
+const SHELF := Rect2(1125, 225, 360, 75)
 ## The marked spots for furnishings, by id: where each sits on screen.
-const SPOTS := {"wall": Vector2(296, 236), "sill": Vector2(520, 298), "corner": Vector2(764, 500),
-	"floor_left": Vector2(330, 610), "floor_mid": Vector2(560, 616), "foot": Vector2(800, 622)}
-const SPOT_SIZE := 64.0
+const SPOTS := {"wall": Vector2(444, 354), "sill": Vector2(780, 447), "corner": Vector2(1146, 750),
+	"floor_left": Vector2(495, 915), "floor_mid": Vector2(840, 924), "foot": Vector2(1200, 933)}
+const SPOT_SIZE := 96.0
 ## Spots larger than the rest: the middle of the floor takes a rug.
-const SPOT_SIZES := {"floor_mid": 112.0}
+const SPOT_SIZES := {"floor_mid": 168.0}
 const SEASONS: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
 
 ## The season in the window now.
@@ -71,16 +71,16 @@ func _init() -> void:
 	var paper := UiKit.paper_style(3)
 	paper.set_content_margin_all(4)
 	_door_note.add_theme_stylebox_override("normal", paper)
-	_door_note.position = Vector2(52, 300)
-	_door_note.size = Vector2(100, 0)
-	_door_note.custom_minimum_size = Vector2(100, 0)
+	_door_note.position = Vector2(78, 450)
+	_door_note.size = Vector2(150, 0)
+	_door_note.custom_minimum_size = Vector2(150, 0)
 	_door_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_door_note)
 	_shelf = UiKit.wrapped("No letters yet.", UiKit.TEXT_FAINT, 12)
 	_shelf.name = "Shelf"
-	_shelf.position = SHELF.position + Vector2(8, 14)
-	_shelf.size = Vector2(SHELF.size.x - 16, 0)
-	_shelf.custom_minimum_size = Vector2(SHELF.size.x - 16, 0)
+	_shelf.position = SHELF.position + Vector2(12, 21)
+	_shelf.size = Vector2(SHELF.size.x - 24, 0)
+	_shelf.custom_minimum_size = Vector2(SHELF.size.x - 24, 0)
 	_shelf.tooltip_text = "The shelf, for the letters you are sent."
 	_shelf.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_shelf)
@@ -113,7 +113,7 @@ func _init() -> void:
 	row.add_child(yes)
 	row.add_child(no)
 	column.add_child(row)
-	_ask.position = Vector2(860, 330)
+	_ask.position = Vector2(1290, 495)
 	_ask.visible = false
 	add_child(_ask)
 	_show_spots()
