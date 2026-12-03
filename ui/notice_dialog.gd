@@ -136,6 +136,20 @@ func _month(month: Dictionary) -> void:
 				accuracy["rated"], accuracy["exact"], accuracy["percent_exact"], accuracy["within_one"]]))
 	body.add_child(UiKit.label("At month end the desk budget is %d copper and your purse holds %d copper." % [
 		month["desk_budget"], month["purse"]], UiKit.INK_FAINT))
+	_review(month.get("review", {}))
+
+
+## The month's review (Career): each part's mark in words, the result, and
+## what follows. Nothing for a month without one.
+func _review(review: Dictionary) -> void:
+	if review.is_empty():
+		return
+	var ink := {"good": UiKit.INK, "fair": UiKit.INK, "poor": UiKit.INK_WARN}
+	body.add_child(UiKit.title(str(review["result_words"]), ink[review["result"]]))
+	for part: Dictionary in review["parts"]:
+		body.add_child(UiKit.wrapped("%s: %s" % [part["name"], part["words"]], ink[part["mark"]]))
+	for line: String in review["follows"]:
+		body.add_child(UiKit.wrapped(line))
 
 
 func _campaign(campaign: Dictionary) -> void:

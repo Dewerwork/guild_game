@@ -1,0 +1,19 @@
+{
+  "id": "clerk_warned",
+  "about": "The clerk was warned at the month's review (Career.review). warnings is how many now stand; dismissed is true when this one ended the clerk's time at the desk. Everyone in town hears of it in the hall.",
+  "parts": ["warned", "in_hall"],
+  "clerk_parts": ["warned"],
+  "witness_subject": "warned",
+  "tellable": true,
+  "juice": 4,
+  "gist": "the desk was given a warning",
+  "file": {
+    "subject": "warned",
+    "wording": "You were given a warning at the month's review."
+  },
+  "appraisal": {
+    "in_hall": {"valence": -10, "strength": 35},
+    "heard_of": {"valence": -5, "strength": 30, "half_life_percent": 50}
+  },
+  "reputation": {"moves": false, "own": 0, "others": -1}
+}

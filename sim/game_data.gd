@@ -877,6 +877,7 @@ func validate() -> Array[String]:
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
+	problems.append_array(Career.validate(self))
 	problems.append_array(AttributeTests.validate(self))
 	problems.append_array(_validate_drills())
 	problems.append_array(_validate_desks())
