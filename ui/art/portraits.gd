@@ -21,12 +21,18 @@ const DEFAULT_BUST := Rect2i(32, 8, 64, 64)
 ## How many of the sprite's rows a stand-in shows, from the top.
 const STAND_IN_ROWS := 40
 
+## Where drawn portraits are looked for. Tests point it at their fixtures.
+static var folder: String = FOLDER:
+	set(value):
+		folder = value
+		_cache.clear()
+
 static var _cache: Dictionary = {}
 
 
 ## Whether a drawn portrait exists for this id.
 static func has_drawn(id: String) -> bool:
-	return not id.is_empty() and ResourceLoader.exists(FOLDER + id + ".png")
+	return not id.is_empty() and (ResourceLoader.exists(folder + id + ".png") or FileAccess.file_exists(folder + id + ".png"))
 
 
 ## The portrait for the talk view, SIZE big. `figure` is the hall figure a
@@ -59,7 +65,7 @@ static func bust(id: String, look: int, condition: String = "Healthy", figure: S
 
 static func talk_image(id: String, look: int, condition: String, figure: String) -> Image:
 	if has_drawn(id):
-		var drawn := (load(FOLDER + id + ".png") as Texture2D).get_image()
+		var drawn := _drawn(id)
 		if drawn.get_format() != Image.FORMAT_RGBA8:
 			drawn.convert(Image.FORMAT_RGBA8)
 		if drawn.get_size() != SIZE:
@@ -70,6 +76,16 @@ static func talk_image(id: String, look: int, condition: String, figure: String)
 			Pixel.rect(drawn, int(head[0]) - 20, int(head[1]), 40, 6, Color(0.93, 0.91, 0.86))
 		return drawn
 	return _stand_in(figure if not figure.is_empty() else "Fighter", look, condition)
+
+
+## The drawn file as an image: imported with the game, or read as it lies.
+static func _drawn(id: String) -> Image:
+	var path := folder + id + ".png"
+	if ResourceLoader.exists(path):
+		var texture := load(path) as Texture2D
+		if texture != null:
+			return texture.get_image()
+	return Image.load_from_file(ProjectSettings.globalize_path(path))
 
 
 ## The hall figure's top rows, scaled by a whole number to fit the frame,
@@ -94,7 +110,7 @@ static func _stand_in_bust() -> Rect2i:
 
 
 static func _notes(id: String) -> Dictionary:
-	var path := FOLDER + id + ".json"
+	var path := folder + id + ".json"
 	if id.is_empty() or not FileAccess.file_exists(path):
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

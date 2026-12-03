@@ -583,12 +583,20 @@ func _input(event: InputEvent) -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and focused.has_method("is_writing") and focused.call("is_writing"):
 		return
-	if key.keycode in [KEY_RIGHT, KEY_PAGEDOWN] and body.shown < page_count() - 1:
+	if turn_by_key(key.keycode):
+		get_viewport().set_input_as_handled()
+
+
+## Right and Page Down turn on, Left and Page Up turn back. Returns whether
+## a page was turned.
+func turn_by_key(keycode: Key) -> bool:
+	if keycode in [KEY_RIGHT, KEY_PAGEDOWN] and body.shown < page_count() - 1:
 		turn_to(body.shown + 1)
-		get_viewport().set_input_as_handled()
-	elif key.keycode in [KEY_LEFT, KEY_PAGEUP] and body.shown > 0:
+		return true
+	if keycode in [KEY_LEFT, KEY_PAGEUP] and body.shown > 0:
 		turn_to(body.shown - 1)
-		get_viewport().set_input_as_handled()
+		return true
+	return false
 
 
 ## Whether a point on screen is over a paper, or over something a paper is

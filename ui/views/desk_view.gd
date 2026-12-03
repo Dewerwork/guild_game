@@ -138,8 +138,9 @@ func _build_lip() -> void:
 	lip.tooltip_text = "The desk"
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		lip.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	lip.position = LIP.position + Vector2(0, 12)
-	lip.size = LIP.size - Vector2(0, 12)
+	# Clear of the picture's edge, as everything clickable is.
+	lip.position = LIP.position + Vector2(18, 12)
+	lip.size = LIP.size - Vector2(36, 30)
 	lip.pressed.connect(func() -> void: lip_pressed.emit())
 	add_child(lip)
 	end_day = _object("EndDay", SNUFFER_AT, Vector2i(14, 22), DeskArt.snuffer(), "The snuffer: end the day")
