@@ -177,7 +177,7 @@ Today each person in town picks one place for the day each morning: the hall, th
 - **Someone who is out is not at a hall table, and the clerk cannot talk to them until they are brought back** (decided: question 11). `talk()` gains that one check. Anything that puts them somewhere brings them back: being sent on a job, booked, sent to a room or put to bed, each of which overrides going out as it overrides the hall today. Once back they can be talked to. So the clerk can always reach someone, at the price of an order they did not choose.
 - **Coming to the desk brings them back too.** Someone who goes out and is then drawn to bring a request or a farewell comes in for it, and is in the hall for the rest of the day. The request and farewell draws are not changed.
 - **Nobody goes out on the day they come back from a job:** the party is waiting to be debriefed.
-- **The evening is a night step,** the first of `NIGHT_STEPS`, after the clerk's day is over, so it never takes anyone from the clerk. What happens there is a memory by morning, so the next morning's hall life can pass it on, and the hall row shows "something to tell" at once: "last night" is literal.
+- **The evening is a night step,** the last of `NIGHT_STEPS`, after the clerk's day is over and the day's exams and debriefs are settled, so it never takes anyone from the clerk. What happens there is a memory by morning, so the next morning's hall life can pass it on, and the hall row shows "something to tell" at once: "last night" is literal.
 - Someone in a bed, on a quest, booked for an exam or resting on orders does not go out.
 
 The evening has a generator of its own too.
