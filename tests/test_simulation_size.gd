@@ -6,9 +6,10 @@ extends GutTest
 ## Raised once, by 20 in phase 3, for the table of kinds of the class's own
 ## variables; lowered in phase 5 as the clerk's knowledge questions moved out,
 ## again as the trip events moved out to make room for gossip, as the
-## overrules moved out to make room for reputation, and as making a condition
-## known moved out to make room for honesty.
-const LIMIT := 10748
+## overrules moved out to make room for reputation, as making a condition
+## known moved out to make room for honesty, and as the summaries' figures
+## moved out to make room for the career.
+const LIMIT := 10681
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:
