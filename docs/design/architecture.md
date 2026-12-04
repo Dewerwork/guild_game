@@ -303,9 +303,11 @@ At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is
 | A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms |
 | `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most |
 | Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s |
-| Memory after a year | Under 150 MB | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own |
+| Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own |
 
 The last two columns were measured on a slower machine than phase 5's: there, the code at the end of phase 5 takes 55.1 ms a night on average, 200.2 ms at worst and 11.6 ms a `view()`. Memory does not depend on the machine: it measures 136 MB there too. Save times vary by a third between runs.
+
+**The memory budget was doubled** to 300 MB on 4 December 2026, after pull request 0 had brought the year at scale under the old 150. The town adds 40 to 60 people, and with 4 MB to spare the old limit would have forced packed columns for beliefs and memories before the town was built.
 
 **What the town's pull request 0 did** (`town-build-brief.md` section 5):
 - **The 189 MB** was the reading after the play: the engine, the compiled scripts and one simulation, all together. The first simulation is freed before the replay, which adds 49 MB, not a second 96. `tools/bench.gd` now also gives the simulation's own share: after the play less at the start.
@@ -314,7 +316,7 @@ The last two columns were measured on a slower machine than phase 5's: there, th
 - **Finished talks:** a client's interview and a party's debrief take a new key every time, and 819 of them were kept all year with 12,500 lines of transcript, read by nothing once over. `sim/finished_talks.gd` lets them go each new day. 11 MB.
 - **Speed:** the hall's row for each person passes by a memory too weak to be what they open with before asking anything else of it; the clerk's hall index is kept until an entry is added or the day turns; a file's yard log is built once; and the weekly drift leaves a feeling already home as it is.
 - **Nothing in the game changed:** every trace is the same, and only the conversations digest was recorded again.
-- **Memory has 4 MB to spare.** The town's people will cross it. Moving beliefs and memories to packed columns behind their store (above) is the planned answer, at the town's first benchmark.
+- **Memory had 4 MB to spare** against the old limit of 150 MB, and the town's people would have crossed it. Against 300 MB it has 154 MB to spare. Moving beliefs and memories to packed columns behind their store (above) is still the answer if a benchmark ever calls for it.
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 

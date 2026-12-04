@@ -60,9 +60,11 @@ At 100 people over a year, after the gossip work:
 | A night, on average | under 100 ms | 51.4 ms |
 | A night, at worst | under 250 ms | 178.1 ms |
 | `view()`, rebuilt | under 16 ms | 9.4 ms |
-| Memory after a year | under 150 MB | **189 MB** |
+| Memory after a year | under 300 MB (150 MB when this was written) | **189 MB** |
 
 Memory is already over its limit, before the town adds 40 to 60 people. Speed has room, but the hall's daily step has doubled since phase 5. Section 14 says what the town may cost and how it is kept there. **The memory figure should be looked into before the town is built** (section 12, step 0). The 189 MB is from a run made for this design and is not yet in `architecture.md`, whose last figure is 136 MB at the end of phase 5. Pull request 0 records it there first.
+
+Pull request 0 brought it to 146 MB, under the limit of 150 MB. After that the limit was doubled to 300 MB (`architecture.md`, section 6).
 
 ## 1. Who lives in town
 
@@ -534,7 +536,7 @@ The limits are in section 0.3. Estimates for 50 townspeople beside 100 adventure
 
 **This design drops no state.** The first draft dropped a townsperson's faded memories. That would have broken things. A memory is never removed today (`Memory`), and each person's `clerk_memories` points into the list by position, as their view of the guild will, so dropping one shifts every later one. A faded memory also still counts toward a view at its floor, so dropping it would have moved views and the standing. Forming fewer avoids both. Country clients cost little: they form a memory only when their own job comes home.
 
-Memory is already over its limit. Pull request 0 comes first for that reason, and the town's own cost is measured at pull requests 5 and 8.
+Memory was over its limit when this was written. Pull request 0 came first for that reason and brought it to 146 MB, and the limit is now 300 MB. The town's own cost is measured at pull requests 5 and 8.
 
 ## 15. Content needed
 
