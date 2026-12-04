@@ -2066,10 +2066,19 @@ func _play_overheard(view: Dictionary, table: int) -> void:
 	_overheard_view = view
 	bubbles.clear()
 	var fallback := hall.table_top(table)
+	# Whoever has left the table since is still heard from it, a little to one
+	# side, so two voices do not rise from one head.
+	var aside := {}
 	for line: Dictionary in view.get("transcript", []):
 		if round != _round:
 			return
-		bubbles.say(line, hall.head_of_named(str(line.get("name", "")), fallback), false, true)
+		var who := str(line.get("name", ""))
+		var at := hall.head_of_named(who, Vector2.INF)
+		if at == Vector2.INF:
+			if not aside.has(who):
+				aside[who] = fallback + Vector2(150.0 * (1 if aside.size() % 2 == 0 else -1), 0)
+			at = aside[who]
+		bubbles.say(line, at, false, true)
 		if not skip_moves and is_inside_tree():
 			await get_tree().create_timer(1.6).timeout
 	if not skip_moves and is_inside_tree():

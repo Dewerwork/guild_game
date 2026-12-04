@@ -436,7 +436,11 @@ func _arrange() -> void:
 		bottom = foot.position.y - 9.0
 	if _note.visible:
 		_note.size = Vector2(wide, 0)
-		var note_height := _note.get_combined_minimum_size().y
+		# Measured from the words: a wrapped label asked for its height in the
+		# frame its width is set still answers for the width it had before.
+		var note_font := _note.get_theme_font("font")
+		var note_height := ceilf(note_font.get_multiline_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, wide,
+			_note.get_theme_font_size("font_size"), -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y) + 2.0
 		_note.position = Vector2(side_margin(), bottom - note_height)
 		_note.size = Vector2(wide, note_height)
 		bottom = _note.position.y - 6.0
