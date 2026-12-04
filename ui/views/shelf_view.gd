@@ -407,24 +407,22 @@ func _spine(entry: Dictionary, section: String) -> Spine:
 	var tab_name := _tab_name(str(entry["name"]))
 	if _fit_size(tab_name, TAB_WIDE) < 0 and tab_name.contains(" "):
 		tab_name = tab_name.get_slice(" ", 1)
+	var name_size := absi(_fit_size(tab_name, TAB_WIDE))
+	tab_name = _cut_to(tab_name, TAB_WIDE, name_size)
 	var name_label := UiKit.label(tab_name, UiKit.INK, 11)
 	name_label.name = "FolderName"
-	name_label.add_theme_font_size_override("font_size", absi(_fit_size(tab_name, TAB_WIDE)))
+	name_label.add_theme_font_size_override("font_size", name_size)
 	name_label.position = Vector2(9, 0)
-	name_label.size = Vector2(TAB_WIDE, 30)
-	name_label.clip_text = true
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spine.add_child(name_label)
 	var cover_wide := FOLDER_SIZE.x * S - 16.0
-	var class_line := str(entry["class_on_file"])
+	var class_size := absi(_fit_size(str(entry["class_on_file"]), cover_wide))
+	var class_line := _cut_to(str(entry["class_on_file"]), cover_wide, class_size)
 	var rank := UiKit.label("%s\n%s" % [class_line, entry["rank_on_file"] if not str(entry["rank_on_file"]).is_empty() else "unrated"],
 		UiKit.STAMP_RED if entry["examined"] else UiKit.INK_FAINT, 11)
 	rank.name = "FolderRank"
-	rank.add_theme_font_size_override("font_size", absi(_fit_size(class_line, cover_wide)))
+	rank.add_theme_font_size_override("font_size", class_size)
 	rank.position = Vector2(8, 40)
-	rank.size = Vector2(cover_wide, 60)
-	rank.clip_text = true
 	rank.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spine.add_child(rank)
 	return spine
@@ -443,6 +441,17 @@ static func _fit_size(text: String, wide: float) -> int:
 		if UiKit.BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= wide:
 			return size
 	return -TAB_SIZES[-1]
+
+
+## A line cut to a width at a size, ending in a full stop where it was cut:
+## the words themselves are shortened, so the label never clips them.
+static func _cut_to(text: String, wide: float, size: int) -> String:
+	if UiKit.BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= wide:
+		return text
+	var out := text
+	while out.length() > 1 and UiKit.BODY_FONT.get_string_size(out + ".", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > wide:
+		out = out.left(out.length() - 1)
+	return out.strip_edges() + "."
 
 
 ## The name as it fits on a folder's tab: the first name, or a title and

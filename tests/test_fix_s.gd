@@ -390,7 +390,8 @@ func test_a_folders_words_fit_its_tab() -> void:
 		var name_label := spine.get_node("FolderName") as Label
 		var size := name_label.get_theme_font_size("font_size")
 		assert_false(name_label.text.contains("\n"))
-		assert_true(name_label.clip_text, "never run off the tab")
+		assert_lte(name_label.get_theme_font("font").get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x,
+			main.shelf_view.TAB_WIDE + 0.5, "never run off the tab")
 		if UiKit.BODY_FONT.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > ShelfView.TAB_WIDE:
 			assert_eq(name_label.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS, "a name too long is cut with a mark")
 		var rank := spine.get_node("FolderRank") as Label
