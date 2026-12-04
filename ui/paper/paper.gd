@@ -616,7 +616,8 @@ func _is_top_with_pages() -> bool:
 	var top: Control = null
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var paper := node as Control
-		if paper != null and paper.is_visible_in_tree() and paper.has_method("page_count") and int(paper.call("page_count")) > 1:
+		var pages := paper.get("body") as Page if paper != null else null
+		if pages != null and paper.is_visible_in_tree() and pages.page_count() > 1:
 			top = paper
 	return top == self
 

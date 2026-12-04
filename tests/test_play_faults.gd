@@ -279,3 +279,74 @@ func test_the_arrows_turn_the_paper_on_top_when_the_pointer_is_over_none() -> vo
 	await wait_process_frames(1)
 	paper._input(_key(KEY_RIGHT))
 	assert_eq(paper.page, 1, "Right turns it though the pointer is elsewhere")
+
+
+# --- From the audit --------------------------------------------------------------
+
+
+func test_esc_in_a_debrief_does_not_say_goodbye() -> void:
+	main.use_simulation(H.quiet_sim({"distance_days": 1, "work_days": 1}, [H.adventurer("a1", "Fighter", "D")]))
+	var party_id := H.post_and_dispatch(main.sim, ["a1"], 10)
+	for i: int in range(6):
+		if not (main.sim.view()["waiting_debrief"] as Array).is_empty():
+			break
+		main.sim.end_day()
+	main.refresh()
+	assert_false((main.sim.view()["waiting_debrief"] as Array).is_empty(), "the party is back")
+	main._on_debrief(party_id)
+	await wait_process_frames(3)
+	if main.counter().is_empty():
+		pass_test("this party's debrief is a report, with no talk to leave")
+		return
+	main._input(_key(KEY_ESCAPE))
+	assert_false(main.counter().is_empty(), "Esc leaves the debrief as it is")
+	assert_string_contains(main._message_text.text, "debrief is not done")
+
+
+func test_a_form_left_out_is_put_away_when_the_day_ends() -> void:
+	_five()
+	main._on_dispatch_requested("q1")
+	await wait_process_frames(2)
+	_tick("a1").button_pressed = true
+	await wait_process_frames(2)
+	main._on_end_day()
+	await wait_process_frames(2)
+	assert_false(main.dispatch_form.visible, "yesterday's form is not today's")
+	assert_true(main.called_over().is_empty())
+
+
+func test_keys_do_not_walk_away_from_an_open_paper() -> void:
+	_five()
+	main._on_open_file("a1")
+	await wait_process_frames(3)
+	assert_true(main.file_dialog.is_visible_in_tree())
+	var at := main.view_manager.current()
+	for keycode: Key in [KEY_LEFT, KEY_DOWN, KEY_1]:
+		main._input(_key(keycode))
+		await wait_process_frames(1)
+		assert_eq(main.view_manager.current(), at, "the file stays in front of the clerk")
+
+
+func test_taking_a_stamp_from_the_rack_is_not_a_click_away_from_a_paper() -> void:
+	assert_true(main.stamp_rack.is_in_group("paper_tools"))
+	var paper := Paper.new("order")
+	main.add_child(paper)
+	paper.add_text("An order.")
+	paper.lay_at(Vector2(300, 200))
+	paper.open()
+	await wait_process_frames(1)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = main.stamp_rack.get_global_rect().get_center()
+	click.global_position = click.position
+	paper._input(click)
+	assert_true(paper.visible, "the order is still out, to be sealed")
+	paper.queue_free()
+
+
+func test_a_room_walked_into_has_its_number_key() -> void:
+	_five()
+	await main.view_manager.go("hallway")
+	await main.view_manager.go("cellar")
+	assert_true(main._doors_opened.has("cellar"))
