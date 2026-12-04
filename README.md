@@ -978,7 +978,9 @@ unless a test sets `Main.save_path`.
 ### Measuring speed
 
 `tools/bench.gd` measures each night and morning step, each kind of action,
-each `view()`, memory, and how big a save would be. It replays the campaign
+each `view()`, memory (all of it, and the simulation's own: after the play
+less at the start, which is the engine and the scripts), and how big a save
+would be. It replays the campaign
 with measuring on, so the random player's own work is not counted. It also
 counts the beliefs the campaign ends with, and of them the rumours passed on,
 a day.

@@ -118,7 +118,8 @@ static func measure(scale: bool, months: int, seed_value: int) -> Dictionary:
 		"actions": actions,
 		"steps": replay.step_times.duplicate(),
 		"memory_mb": {"start": _mb(memory_start), "after_play": _mb(memory_played),
-			"after_replay": _mb(memory_replayed), "peak": _mb(OS.get_static_memory_peak_usage())},
+			"after_replay": _mb(memory_replayed), "peak": _mb(OS.get_static_memory_peak_usage()),
+			"simulation": _mb(memory_played - memory_start)},
 		"save": {"snapshot_ms": snapshot_usec / 1000, "bytes": bytes.size(),
 			"compressed": bytes.compress(FileAccess.COMPRESSION_ZSTD).size()},
 	}
@@ -217,6 +218,8 @@ static func lines_of(report: Dictionary) -> Array[String]:
 	var memory: Dictionary = report["memory_mb"]
 	out.append("Memory (MB): at start %.1f, after the play %.1f, after the replay %.1f, peak %.1f." % [
 		memory["start"], memory["after_play"], memory["after_replay"], memory["peak"]])
+	out.append("  The simulation's own (after the play less at start): %.1f. At start is the engine and the scripts." % [
+		memory["simulation"]])
 	var save: Dictionary = report["save"]
 	out.append("A save of it: snapshot %d ms, %.1f MB as bytes, %.1f MB compressed." % [save["snapshot_ms"],
 		float(save["bytes"]) / 1048576.0, float(save["compressed"]) / 1048576.0])
