@@ -2246,10 +2246,7 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["seen"] = _seen_of(adventurer.id, index)
 	out["readings"] = _readings_view(adventurer)
 	out["font"] = adventurer.font_found.duplicate()
-	var yard_log: Array[Dictionary] = []
-	for row: Dictionary in JournalLookups.yard_lines(self, adventurer.id):
-		yard_log.push_front({"week": row["week"], "day": row["day"], "line": row["line"], "room": row["room"]})
-	out["yard_log"] = yard_log
+	out["yard_log"] = JournalLookups.yard_log(self, adventurer.id)
 	out["training"] = {} if adventurer.training_focus.is_empty() else {
 		"focus": _focus_words(str(adventurer.training_focus["focus"])), "until_week": int(adventurer.training_focus["until_week"])}
 	out["warnings"] = adventurer.warnings.duplicate(true)
