@@ -1,0 +1,32 @@
+{
+  "id": "doran_kettle",
+  "name": "Doran Kettle",
+  "people": "Human",
+  "age": 39,
+  "work": "blacksmith",
+  "lives_at": "anvil_row",
+  "works_at": "anvil_row",
+  "ties": [
+    {
+      "to": "brannoc_pike",
+      "kind": "rival",
+      "words": "the other forge on Anvil Row"
+    }
+  ],
+  "temperament": {
+    "courage": 55,
+    "honesty": 65,
+    "ambition": 60,
+    "discipline": 60,
+    "empathy": 50,
+    "sociability": 60
+  },
+  "roles": [
+    "tradesperson"
+  ],
+  "reach": "town",
+  "trader": "t_smith",
+  "about": "The forge at the bottom of Anvil Row. Cheaper than the Pikes, and says so.",
+  "gender": "man",
+  "draft": true
+}

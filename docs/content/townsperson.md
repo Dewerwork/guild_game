@@ -1,6 +1,6 @@
 # A townsperson
 
-Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's sweetheart, someone's mother. Everyone is tied to at least one person the game knows (TWN-2). Nothing uses townsfolk yet; the Town system will.
+Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's sweetheart, someone's mother, a client in the country. Everyone is tied to at least one person the game knows (TWN-2). The game makes each one a `Townsperson` when a campaign starts, and makes more around them (`TownMaker`). They are never on the screen.
 
 **Where it goes:** `data/townsfolk/<id>.json`, one person per file.
 
@@ -30,9 +30,13 @@ Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's 
     "empathy": 50,
     "sociability": 50
   },
+  "roles": [],
+  "reach": "town",
   "about": "",
   "gender": "",
-  "drawn_to": []
+  "drawn_to": [],
+  "trader": "",
+  "draft": true
 }
 ```
 
@@ -47,12 +51,18 @@ Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's 
 | `work` | yes | What they do, in a word or two |
 | `lives_at` | yes | A place id, or `""` |
 | `works_at` | yes | A place id, or `""` |
-| `ties` | yes | At least one: `to` is the id of an adventurer, member of staff, trader, townsperson or quest (for its client); `kind` such as `kin`; `words` such as "his uncle" |
+| `ties` | yes | At least one: `to` is the id of an adventurer, member of staff, trader, townsperson or quest (for its client); `kind` is one of `kin`, `spouse`, `sweetheart`, `friend`, `workmate`, `employer`, `creditor` (to the one they owe) or `rival`; `words` say who `to` is to them, such as "his uncle". A tie gives both sides a starting liking by its kind (`town.tie_liking`) |
 | `temperament` | yes | The six traits, each 0 to 100 |
+| `roles` | yes | What they are to the guild: any of `client`, `tradesperson`, `landlord`, `family`. Most have one; it may be empty |
+| `reach` | yes | `town`, or `country` for a client who lives outside Thornwick (`lives_at` a place outside it, or `""`) |
 | `about` | yes | A sentence for other writers |
 | `gender` | no | As on a character sheet; leave the field out if not given |
 | `drawn_to` | no | A list, as on a character sheet; leave the field out if not given |
+| `trader` | no | For a tradesperson, and only one: the id of their record in `traders.json`. No trader is two people |
+| `draft` | no | `true` while the words wait for review |
+
+No two people who can be a rumour's source share a first name: adventurers, staff, and townspeople whose reach is `town`. A rumour names its source by first name alone, so "Mags says" must mean one Mags. A title such as Brother or Magister is not a first name.
 
 ## What checks it
 
-- `Townsfolk.validate` (`sim/townsfolk.gd`), for example: `Townsperson ada is tied to hal_dry, who is nobody the game knows.`
+- `Townsfolk.validate` (`sim/townsfolk.gd`), for example: `Townsperson ada is tied to hal_dry, who is nobody the game knows.`, or `Mags Dray and Mags Reedy share the first name Mags, and a rumour names its source by first name alone.`

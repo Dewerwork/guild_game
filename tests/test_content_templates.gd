@@ -51,7 +51,7 @@ func test_a_blank_quest_and_place_filled_in_pass_the_checks() -> void:
 	quest.merge({"title": "A test", "client": {"name": "A client", "about": "from the mill"}, "client_text": "Help."}, true)
 	var place := _template("place")
 	place.merge({"id": "docks", "name": "The docks", "about": "By the river."}, true)
-	var town := {"id": "town", "name": "Town", "kind": "town", "in": "", "home": true, "about": "The town."}
+	var town := {"id": "town", "name": "Town", "kind": "town", "in": "", "home": true, "meets": 3, "about": "The town."}
 	var data := preload("res://tests/helpers.gd").custom_data([quest], [], {}, {"places": [town, place]})
 	assert_eq(Quest.validate(data), [] as Array[String])
 	assert_eq(Places.validate(data), [] as Array[String])

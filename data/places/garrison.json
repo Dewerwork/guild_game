@@ -1,0 +1,9 @@
+{
+  "id": "garrison",
+  "name": "The garrison",
+  "kind": "building",
+  "in": "thornwick",
+  "home": false,
+  "meets": 4,
+  "about": "The garrison and the watch house beside it. Old soldiers drink to old comrades here, and the watch keeps its cells."
+}

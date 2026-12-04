@@ -5,16 +5,20 @@ extends RefCounted
 ## data/places/, named by its id:
 ##
 ##   {"id": "thornwick", "name": "Thornwick", "kind": "town", "in": "",
-##    "home": true, "about": "..."}
+##    "home": true, "meets": 3, "about": "..."}
 ##
 ## "in" is the place it lies in, or "" for none. Exactly one place is home:
-## the town the guild stands in. Nothing in the game moves people between
-## places yet; quests and townsfolk may already name them.
+## the town the guild stands in. meets is how many people can fall into talk
+## there at once: its table size, from 2 to 6. Nothing in the game moves
+## people between places yet; quests and townsfolk already name them.
 
 ## The kinds of place there are.
 const KINDS: Array[String] = ["town", "district", "building", "wild"]
 ## The fields every place has.
-const FIELDS: Array[String] = ["id", "name", "kind", "in", "home", "about"]
+const FIELDS: Array[String] = ["id", "name", "kind", "in", "home", "meets", "about"]
+## The smallest and largest table a place can have.
+const MEETS_LEAST := 2
+const MEETS_MOST := 6
 
 
 ## Every problem with the places, in plain words for whoever wrote them.
@@ -42,11 +46,27 @@ static func validate(data: GameData) -> Array[String]:
 			problems.append("Place %s: home must be true or false." % label)
 		elif home:
 			homes.append(label)
+		var meets: Variant = place.get("meets", 0)
+		if place.has("meets") and (not (meets is int or meets is float) or int(meets) != meets
+				or int(meets) < MEETS_LEAST or int(meets) > MEETS_MOST):
+			problems.append("Place %s: meets is a table size, a whole number from %d to %d." % [label, MEETS_LEAST, MEETS_MOST])
 		problems.append_array(_inside_problems(data, place, label))
 	if not data.places.is_empty() and homes.size() != 1:
 		problems.append("Exactly one place must be home, the town the guild stands in; %d are%s." % [
 			homes.size(), "" if homes.is_empty() else " (%s)" % ", ".join(homes)])
 	return problems
+
+
+## Whether a place is the town, or lies in it by way of "in".
+static func lies_in(data: GameData, place: String, town: String) -> bool:
+	var at := place
+	for i: int in range(data.places.size() + 1):
+		if at == town:
+			return true
+		at = str(data.place_def(at).get("in", ""))
+		if at.is_empty():
+			return false
+	return false
 
 
 ## The place it lies in must be a place, and following "in" must never lead

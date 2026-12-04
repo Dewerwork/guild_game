@@ -7,26 +7,37 @@ extends RefCounted
 ##   {"id": "...", "name": "...", "people": "Human", "age": 40,
 ##    "work": "goatherd", "lives_at": "", "works_at": "",
 ##    "ties": [{"to": "<who>", "kind": "kin", "words": "his uncle"}],
-##    "temperament": {"courage": 50, ...}, "about": "..."}
+##    "temperament": {"courage": 50, ...}, "roles": ["family"],
+##    "reach": "town", "about": "..."}
 ##
 ## Everyone is tied to at least one adventurer, member of staff, trader,
 ## client (by the quest they posted) or other townsperson (TWN-2). lives_at
-## and works_at are places, or "". gender and drawn_to may be given as on a
-## character sheet (PPL-7). Nothing in the game uses townsfolk yet.
+## and works_at are places, or "". roles are what they are to the guild
+## (Townsperson.ROLES); reach is town, or country for a client who lives
+## outside Thornwick. A tradesperson names their trader record. gender and
+## drawn_to may be given as on a character sheet (PPL-7). The game makes
+## each one a Townsperson (TownMaker).
 
 ## The fields every townsperson has.
 const FIELDS: Array[String] = ["id", "name", "people", "age", "work", "lives_at", "works_at", "ties", "temperament",
-	"about"]
-## Fields a townsperson may have.
-const OPTIONAL: Array[String] = ["gender", "drawn_to"]
+	"roles", "reach", "about"]
+## Fields a townsperson may have. draft marks words still to be reviewed.
+const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "draft"]
 ## The fields every tie has.
 const TIE_FIELDS: Array[String] = ["to", "kind", "words"]
+## The kinds of tie there are, each with its starting liking
+## (town.tie_liking.*). A creditor tie is to the one they owe.
+const TIE_KINDS: Array[String] = ["kin", "spouse", "sweetheart", "friend", "workmate", "employer", "creditor", "rival"]
+## Words a name may start with that are not a first name, besides
+## HallTalk.TITLES.
+const MORE_TITLES: Array[String] = ["Magister", "Constable"]
 
 
 ## Every problem with the townsfolk, in plain words for whoever wrote them.
 static func validate(data: GameData) -> Array[String]:
 	var problems: Array[String] = []
 	var seen := {}
+	var traders := {}
 	for person: Dictionary in data.townsfolk:
 		var label := str(person.get("id", "?"))
 		for field: String in FIELDS:
@@ -53,10 +64,88 @@ static func validate(data: GameData) -> Array[String]:
 					"lives at" if field == "lives_at" else "works at", place])
 		problems.append_array(_tie_problems(data, person, label))
 		problems.append_array(_temperament_problems(person, label))
+		problems.append_array(_role_problems(data, person, label, traders))
 		if person.has("gender") and str(person["gender"]).is_empty():
 			problems.append("Townsperson %s: gender, if given, must not be empty." % label)
 		if person.has("drawn_to") and not person["drawn_to"] is Array:
 			problems.append("Townsperson %s: drawn_to must be a list." % label)
+		if person.has("draft") and not person["draft"] is bool:
+			problems.append("Townsperson %s: draft must be true or false." % label)
+	problems.append_array(first_name_problems(data))
+	return problems
+
+
+## Roles, reach, and the trader a tradesperson is. traders is trader id ->
+## the townsperson already found naming it.
+static func _role_problems(data: GameData, person: Dictionary, label: String, traders: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var roles: Variant = person.get("roles", [])
+	if not roles is Array:
+		problems.append("Townsperson %s: roles must be a list." % label)
+		roles = []
+	for role: Variant in roles:
+		if not Townsperson.ROLES.has(str(role)):
+			problems.append("Townsperson %s has an unknown role, %s; a role is one of %s." % [label, role, ", ".join(Townsperson.ROLES)])
+	var reach := str(person.get("reach", "town"))
+	if not Townsperson.REACHES.has(reach):
+		problems.append("Townsperson %s reaches %s; reach is town or country." % [label, reach])
+	elif reach == "country":
+		if not (roles as Array).has("client"):
+			problems.append("Townsperson %s lives in the country, so is a client: give them the role client." % label)
+		var home := str(data.home_place().get("id", ""))
+		var lives := str(person.get("lives_at", ""))
+		if not lives.is_empty() and not home.is_empty() and Places.lies_in(data, lives, home):
+			problems.append("Townsperson %s lives in the country, but at %s, which is in town." % [label, lives])
+	var trader := str(person.get("trader", ""))
+	if (roles as Array).has("tradesperson"):
+		if trader.is_empty():
+			problems.append("Townsperson %s is a tradesperson, so names their trader record." % label)
+		elif data.trader_def(trader).is_empty():
+			problems.append("Townsperson %s is the trader %s, who is not in traders.json." % [label, trader])
+		elif traders.has(trader):
+			problems.append("Townsperson %s and %s are both the trader %s." % [traders[trader], label, trader])
+		else:
+			traders[trader] = label
+	elif person.has("trader"):
+		problems.append("Townsperson %s names a trader, so has the role tradesperson." % label)
+	return problems
+
+
+## The first name a rumour would know someone by: the first word of their
+## name that is not a title. "Sister Margery Thole" is Margery.
+static func first_name(full: String) -> String:
+	var words := full.split(" ", false)
+	var i := 0
+	while i < words.size() - 1 and (HallTalk.TITLES.has(words[i]) or MORE_TITLES.has(words[i])):
+		i += 1
+	return words[i] if not words.is_empty() else ""
+
+
+## No two people who can be a rumour's source share a first name (town
+## design 1.2): adventurers, staff and townspeople in town. A rumour names
+## its source by first name alone, so "Mags says" must mean one Mags.
+static func first_name_problems(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var named := {}
+	var sources: Array[String] = []
+	for sheet: Dictionary in data.adventurers:
+		sources.append(str(sheet.get("name", "")))
+	for record: Dictionary in data.staff_defs:
+		sources.append(str(record.get("name", "")))
+		var returning: Variant = record.get("returning", {})
+		if returning is Dictionary and (returning as Dictionary).has("name"):
+			sources.append(str(returning["name"]))
+	for person: Dictionary in data.townsfolk:
+		if str(person.get("reach", "town")) == "town":
+			sources.append(str(person.get("name", "")))
+	for full: String in sources:
+		var first := first_name(full)
+		if first.is_empty():
+			continue
+		if named.has(first) and str(named[first]) != full:
+			problems.append("%s and %s share the first name %s, and a rumour names its source by first name alone." % [
+				named[first], full, first])
+		named[first] = full
 	return problems
 
 
@@ -73,6 +162,9 @@ static func _tie_problems(data: GameData, person: Dictionary, label: String) -> 
 		for field: String in TIE_FIELDS:
 			if str((tie as Dictionary).get(field, "")).is_empty():
 				problems.append("Townsperson %s has a tie without %s." % [label, field])
+		var kind := str((tie as Dictionary).get("kind", ""))
+		if not kind.is_empty() and not TIE_KINDS.has(kind):
+			problems.append("Townsperson %s has a tie of kind %s; a tie is one of %s." % [label, kind, ", ".join(TIE_KINDS)])
 		var to := str((tie as Dictionary).get("to", ""))
 		if to.is_empty():
 			continue

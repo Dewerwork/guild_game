@@ -1,0 +1,31 @@
+{
+  "id": "cedric_vane",
+  "name": "Cedric Vane",
+  "people": "Human",
+  "age": 52,
+  "work": "wine merchant",
+  "lives_at": "homes",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "aurelian_gold",
+      "kind": "creditor",
+      "words": "the banker who holds the note on his cellars"
+    }
+  ],
+  "temperament": {
+    "courage": 40,
+    "honesty": 45,
+    "ambition": 75,
+    "discipline": 60,
+    "empathy": 30,
+    "sociability": 60
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "about": "Sells wine from a shop on the market. The cooper owes him forty silver, and he means to have it.",
+  "gender": "man",
+  "draft": true
+}

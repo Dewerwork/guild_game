@@ -1,0 +1,42 @@
+{
+  "id": "elspeth_pike",
+  "name": "Elspeth Pike",
+  "people": "Dwarf",
+  "age": 54,
+  "work": "keeps the Pike orchard",
+  "lives_at": "anvil_row",
+  "works_at": "country_round",
+  "ties": [
+    {
+      "to": "brannoc_pike",
+      "kind": "spouse",
+      "words": "her husband"
+    },
+    {
+      "to": "hesta_pike",
+      "kind": "kin",
+      "words": "her daughter"
+    },
+    {
+      "to": "dunmore_pike",
+      "kind": "kin",
+      "words": "her husband's brother"
+    }
+  ],
+  "temperament": {
+    "courage": 60,
+    "honesty": 65,
+    "ambition": 45,
+    "discipline": 70,
+    "empathy": 60,
+    "sociability": 50
+  },
+  "roles": [
+    "client",
+    "family"
+  ],
+  "reach": "town",
+  "about": "Brannoc's wife and Hesta's mother. Keeps the Pike orchard outside the walls, and believes her son about the feathers.",
+  "gender": "woman",
+  "draft": true
+}

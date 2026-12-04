@@ -1,0 +1,31 @@
+{
+  "id": "mags_dray",
+  "name": "Mags Dray",
+  "people": "Human",
+  "age": 47,
+  "work": "fishwife",
+  "lives_at": "lower_quay",
+  "works_at": "lower_quay",
+  "ties": [
+    {
+      "to": "hal_dray",
+      "kind": "kin",
+      "words": "her son"
+    }
+  ],
+  "temperament": {
+    "courage": 55,
+    "honesty": 60,
+    "ambition": 35,
+    "discipline": 55,
+    "empathy": 45,
+    "sociability": 70
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "about": "Hal's mother. Keeps a fish stall on the Lower Quay and thinks the guild is a waste of a good pair of legs.",
+  "gender": "woman",
+  "draft": true
+}

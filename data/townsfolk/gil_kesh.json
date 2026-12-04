@@ -1,0 +1,36 @@
+{
+  "id": "gil_kesh",
+  "name": "Gil Kesh",
+  "people": "Human",
+  "age": 55,
+  "work": "tanner",
+  "lives_at": "tanners_row",
+  "works_at": "tanners_row",
+  "ties": [
+    {
+      "to": "ivo_kesh",
+      "kind": "kin",
+      "words": "his son"
+    },
+    {
+      "to": "linna_kesh",
+      "kind": "kin",
+      "words": "his daughter"
+    }
+  ],
+  "temperament": {
+    "courage": 50,
+    "honesty": 60,
+    "ambition": 30,
+    "discipline": 70,
+    "empathy": 45,
+    "sociability": 30
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "about": "Ivo and Linna's father. Works the Kesh tannery pits, has given up asking where Ivo goes at night, and is quietly proud of Linna.",
+  "gender": "man",
+  "draft": true
+}

@@ -1,0 +1,31 @@
+{
+  "id": "salter_bramwell",
+  "name": "Salter Bramwell",
+  "people": "Human",
+  "age": 45,
+  "work": "salt merchant",
+  "lives_at": "homes",
+  "works_at": "lower_quay",
+  "ties": [
+    {
+      "to": "cedric_vane",
+      "kind": "rival",
+      "words": "who outbid him for the old customs house"
+    }
+  ],
+  "temperament": {
+    "courage": 55,
+    "honesty": 50,
+    "ambition": 70,
+    "discipline": 55,
+    "empathy": 40,
+    "sociability": 60
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "about": "Brings salt up the old salt road. Counts his losses in stone sheep.",
+  "gender": "man",
+  "draft": true
+}

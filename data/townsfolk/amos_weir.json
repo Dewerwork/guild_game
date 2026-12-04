@@ -1,0 +1,31 @@
+{
+  "id": "amos_weir",
+  "name": "Amos Weir",
+  "people": "Human",
+  "age": 56,
+  "work": "miller",
+  "lives_at": "tallow_mill",
+  "works_at": "tallow_mill",
+  "ties": [
+    {
+      "to": "ruth_callow",
+      "kind": "kin",
+      "words": "his daughter"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 45,
+    "ambition": 50,
+    "discipline": 60,
+    "empathy": 35,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "about": "The miller at Tallow Mill. Calls every job simple, and every price too high.",
+  "gender": "man",
+  "draft": true
+}

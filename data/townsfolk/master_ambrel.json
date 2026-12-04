@@ -1,0 +1,29 @@
+{
+  "id": "master_ambrel",
+  "name": "Master Ambrel",
+  "people": "Elf",
+  "age": 230,
+  "work": "Master of the Collegium",
+  "lives_at": "reading_room",
+  "works_at": "reading_room",
+  "ties": [
+    {
+      "to": "isaura_vell",
+      "kind": "rival",
+      "words": "the student he asked to leave"
+    }
+  ],
+  "temperament": {
+    "courage": 35,
+    "honesty": 55,
+    "ambition": 70,
+    "discipline": 85,
+    "empathy": 30,
+    "sociability": 40
+  },
+  "roles": [],
+  "reach": "town",
+  "about": "The Master who signed the polite letter asking Isaura to continue her studies elsewhere. Still alive. Still a Master.",
+  "gender": "man",
+  "draft": true
+}

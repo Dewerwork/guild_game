@@ -1,0 +1,32 @@
+{
+  "id": "sabine_orrel",
+  "name": "Sabine Orrel",
+  "people": "Human",
+  "age": 34,
+  "work": "enchanter",
+  "lives_at": "homes",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "ambrose_quell",
+      "kind": "rival",
+      "words": "who says her wards will not last a winter"
+    }
+  ],
+  "temperament": {
+    "courage": 50,
+    "honesty": 55,
+    "ambition": 75,
+    "discipline": 55,
+    "empathy": 45,
+    "sociability": 60
+  },
+  "roles": [
+    "tradesperson"
+  ],
+  "reach": "town",
+  "trader": "t_enchanter",
+  "about": "Puts wards on blades and buckles above a cutler's shop on the market. Undercuts Quell, and he knows it.",
+  "gender": "woman",
+  "draft": true
+}

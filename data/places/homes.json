@@ -1,0 +1,9 @@
+{
+  "id": "homes",
+  "name": "The lanes",
+  "kind": "district",
+  "in": "thornwick",
+  "home": false,
+  "meets": 3,
+  "about": "The houses and lanes where most of Thornwick lives, Mill Lane among them. Visiting, resting, courting."
+}
