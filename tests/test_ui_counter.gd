@@ -245,8 +245,6 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	main.refresh()
 	_press("Debrief_%d" % party_id)
 	await wait_process_frames(2)
-	_press("OpenDebrief", main.debrief_dialog)
-	await wait_process_frames(2)
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
 	assert_false(party.loot.is_empty(), "a clean success brings something back")
@@ -336,8 +334,6 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 		if party["kind"] == "news":
 			_press("Debrief_%d" % party["id"])
 			await wait_process_frames(2)
-			_press("OpenDebrief", main.debrief_dialog)
-			await wait_process_frames(2)
 			report = _texts(main.debrief_dialog)
 	assert_false(report.is_empty(), "the runner comes back to report")
 	assert_false(report.contains("True rank"), "a news run has no rank or pay to file")
@@ -354,8 +350,6 @@ func _debrief_on_screen() -> int:
 	H.end_days(main.sim, 3)
 	main.refresh()
 	_press("Debrief_%d" % party_id)
-	await wait_process_frames(2)
-	_press("OpenDebrief", main.debrief_dialog)
 	await wait_process_frames(2)
 	return party_id
 

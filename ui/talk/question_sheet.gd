@@ -281,6 +281,18 @@ func _show_front() -> void:
 	var has_topics := choices.any(func(choice: Dictionary) -> bool: return _is_topic(choice))
 	var older: Array = []
 	var heading := ""
+	# What they have just brought up comes first, so it can be answered: a
+	# quest or a person named in their last line is asked about from the top.
+	var raised := _raised(choices)
+	if not raised.is_empty():
+		# One line in the clerk's hand, with no heading: it takes little room.
+		for choice: Dictionary in raised.slice(0, 1):
+			var follow := choice.duplicate()
+			follow["text"] = "Tell me about %s." % str(choice["text"])
+			var asked := _line(follow, true)
+			# The topic keeps its own line under its heading as well.
+			asked.name = "Raised_%s" % str(choice["id"]).replace(":", "_")
+			add_block(asked)
 	for choice: Dictionary in choices:
 		if has_topics and not _is_topic(choice):
 			continue
@@ -303,6 +315,28 @@ func _show_front() -> void:
 		for choice: Dictionary in choices:
 			if not _is_topic(choice):
 				foot.add_child(_line(choice, true))
+
+
+## The quest and people topics named in the last thing they said.
+func _raised(choices: Array) -> Array:
+	var player := str(_view.get("player", "clerk"))
+	var said := ""
+	for line: Dictionary in _view.get("transcript", []):
+		if not str(line.get("speaker", "")) in [player, "narrator"]:
+			said = str(line.get("text", ""))
+		else:
+			said = "" if str(line.get("speaker", "")) == player else said
+	var out: Array = []
+	if said.is_empty():
+		return out
+	for choice: Dictionary in choices:
+		var id := str(choice.get("id", ""))
+		if not _is_topic(choice) or not (id.begins_with("quest:") or id.begins_with("person:")):
+			continue
+		var named := str(choice.get("text", "")).replace("\"", "").strip_edges()
+		if named.length() >= 3 and said.contains(named):
+			out.append(choice)
+	return out
 
 
 static func _is_topic(choice: Dictionary) -> bool:

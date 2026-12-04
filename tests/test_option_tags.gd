@@ -56,7 +56,7 @@ func test_each_person_is_offered_what_their_card_offered() -> void:
 	assert_eq(_ids(OptionTags.options_for("adventurer", "a05", view)), ["HearStory_a05", "OpenFile_a05", "SendTo_a05"], "a word, and anyone free can be sent to a room (R3)")
 	var party := OptionTags.options_for("party", "7", view)
 	assert_eq(_ids(party), ["Debrief_7"], "a returned party's bubble has the one Debrief tag (D5)")
-	assert_false(party[0]["stamps"], "in black: it lays the blank sheet out, and the seal opens it (L3)")
+	assert_false(party[0]["stamps"], "in black: it opens the debrief")
 	var client := OptionTags.options_for("client", "q900", view)
 	assert_eq(_ids(client), ["SeeClient_q900", "Reject_q900"])
 	assert_eq(str(client[0]["label"]), "See client")
