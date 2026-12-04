@@ -287,7 +287,7 @@ static func _family_name(full: String) -> String:
 
 ## Every first name the content gives anyone: the roster, the staff, the
 ## town's written people, the tradespeople, the clients and everyone a
-## backstory names.
+## backstory names in words (one it names by id is among the others).
 func _take_content_names() -> void:
 	var names: Array[String] = []
 	for sheet: Dictionary in _data.adventurers:
@@ -295,7 +295,8 @@ func _take_content_names() -> void:
 		for fact: Variant in sheet.get("facts", []):
 			if fact is Dictionary:
 				for named: Variant in (fact as Dictionary).get("people", []):
-					names.append(str(named))
+					if _data.townsperson_def(str(named)).is_empty() and _data.adventurer_def(str(named)).is_empty():
+						names.append(str(named))
 	for record: Dictionary in _data.staff_defs:
 		names.append(str(record.get("name", "")))
 		names.append(str((record.get("returning", {}) as Dictionary).get("name", "")) if record.get("returning") is Dictionary else "")

@@ -36,6 +36,34 @@ func test_all_twelve_come_to_the_desk_and_pass_validation() -> void:
 	assert_eq(data.validate(), [] as Array[String])
 
 
+## A fact names a written townsperson by id; anyone the game does not hold
+## is named in words (town-build-brief 7.5).
+func test_facts_name_townspeople_by_id() -> void:
+	var town := {}
+	for record: Dictionary in data.townsfolk:
+		town[str(record["id"])] = str(record["name"])
+	var by_id := 0
+	for def: Dictionary in data.adventurers:
+		for fact: Dictionary in def.get("facts", []):
+			for named: Variant in fact.get("people", []):
+				assert_false(town.values().has(str(named)), "%s names %s by name" % [fact["id"], named])
+				if town.has(str(named)):
+					by_id += 1
+	assert_eq(by_id, 11, "Pikes, Drays, Brother Teague, Brother Anselm, Nan Ostry, Master Ambrel and Gil Kesh")
+	var sheet := data.adventurer_def("hal_dray")
+	var facts: Array = sheet["facts"]
+	var mags: Dictionary = facts.filter(func(fact: Dictionary) -> bool: return fact["id"] == "hal.mags")[0]
+	var kept: Array = mags["people"]
+	mags["people"] = ["Mags Dray"]
+	assert_has(data.validate(), "Adventurer hal_dray's fact hal.mags names Mags Dray, who lives in town: name them by their id, mags_dray.")
+	mags["people"] = ["mags_dry"]
+	assert_has(data.validate(), "Adventurer hal_dray's fact hal.mags names mags_dry, who is no adventurer or written townsperson.")
+	mags["people"] = [""]
+	assert_has(data.validate(), "Adventurer hal_dray's fact hal.mags names someone with no name.")
+	mags["people"] = kept
+	assert_eq(data.validate(), [] as Array[String])
+
+
 func test_tamsin_is_first_and_everyone_arrives_in_the_first_two_months() -> void:
 	for def: Dictionary in _cast():
 		var day := int(def["arrives_day"])

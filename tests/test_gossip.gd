@@ -522,3 +522,22 @@ func test_someone_who_is_not_an_adventurer_and_was_there_catches_the_clerk_out()
 	assert_gt(caught_id, 0, "they were there and know better")
 	assert_eq(sim.events.find(caught_id)["people"], {"wenna": "caught_them", "a1": "about", EventLog.CLERK: "caught"})
 	assert_eq(sim.marks_against, 1)
+
+
+## The clerk's rumour can be traced back through a townsperson now that
+## People.find finds one (town-build-brief 7.6); through someone the game
+## does not hold, the trail goes cold.
+func test_the_clerk_is_caught_out_through_a_townsperson() -> void:
+	var sim := _sim()
+	var event := _hurt(sim)
+	var a2 := sim.find_adventurer("a2")
+	var chain: Array[String] = ["tilly", EventLog.CLERK]
+	var changes := {"condition": "Badly hurt"}
+	assert_eq(Gossip.check_caught(sim, a2, event, changes, chain, _rng()), 0, "nobody called tilly is in the game")
+	var tilly := Townsperson.new()
+	tilly.id = "tilly"
+	tilly.name = "Tilly Marsh"
+	sim.town[tilly.id] = tilly
+	var caught_id := Gossip.check_caught(sim, a2, event, changes, chain, _rng())
+	assert_gt(caught_id, 0, "a2 was there, and the trail runs through the town to the clerk")
+	assert_eq(sim.marks_against, 1)
