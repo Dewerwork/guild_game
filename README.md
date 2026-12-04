@@ -408,8 +408,9 @@ there next time. Words to click on a paper are free, in black ink.
      talks down someone they cannot stand, keeps quiet about a hidden hazard,
      and calls worn goods sound. An honest one may tell you the rank on file
      flatters someone, or sells them short.
-   - **What they brought back**: where it came from and what state it is in,
-     as they tell it. Tick the pieces you want and ask their price. Then
+   - **What they brought back**: on a loose sheet of its own beside the
+     debrief sheet, the bill of materials: where it came from and what
+     state it is in, as they tell it. Tick the pieces you want and ask their price. Then
      haggle, Potion Craft style. Each round, make your case in words; how it
      lands with them sets the zones on the bar. A needle sweeps across the
      bar, faster each round. Click it, or press Space, to stop it: the narrow
@@ -468,7 +469,11 @@ there next time. Words to click on a paper are free, in black ink.
    the tracking book, which is kept in the drawer of books beside it and
    opens on the desk top. Fetching it is the confirmation. A missing party
    can be marked dead with the **Deceased** stamp, which takes its members
-   off the roster. If they walk back in,
+   off the roster. The Missing mark and the Deceased box have their own
+   places on the entry. An entry stamped Deceased stays in the book for the
+   rest of the day, struck through, and says so if a rescue or a runner is
+   still out for them. A book opened from under the desk goes back there
+   when you close it. If they walk back in,
    the desk owes them back pay.
 7. **Send after them** on any party in the tracking book, at any time. The
    book is put away, the view comes back to the hall, and a search order
@@ -482,10 +487,12 @@ there next time. Words to click on a paper are free, in black ink.
    party the news says is lost can be marked dead straight away.
 8. Most mornings a tradesperson comes in and waits at the counter all day.
    Click them and choose **Trade**: they step up, the screen turns to them, and
-   the bill of sale lies on the desk beside the question sheet. Tick their
-   goods to buy and anything in
-   the armoury they would buy from you, check the totals, and press the guild
-   seal on the bill to sign it. Prices follow how they feel about the guild, which shows only in
+   three loose sheets lie on the desk: the bill of sale, **Their wares**
+   under it, and **The guild's, to sell** under the question sheet. Tick
+   their wares to buy and anything of the guild's they would buy from you:
+   each tick writes a line on the bill. Check the totals there and press the
+   guild seal on the bill to sign it; the bill then lists what changed hands
+   under "Signed today". Prices follow how they feel about the guild, which shows only in
    how they greet you (Warm, Friendly, Cool, Wary). Once something is ticked
    you can ask them to do better, once a visit, and haggle over the bill on
    the same bar as for loot: what you win comes off what you pay and onto
@@ -1396,7 +1403,10 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    and summaries, back-from-the-dead, departure, examiner,
                    wedding and farewell notices
   trade_dialog.gd, armoury_dialog.gd
-                   The bill of sale (on the desk), and the stock ledger
+                   The bill of sale (on the desk; its two lists to tick are
+                   loose sheets of ui/desk/trade_list.gd), and the stock
+                   ledger; ui/desk/loot_bill.gd is the bill of materials
+                   beside a debrief
   stamp_mark.gd    The stamp that lands on stamped paperwork
   debug_overlay.gd, debug_text.gd         The F3 overlay
   ui_kit.gd        Colours, fonts, the theme, and small builders
@@ -3996,6 +4006,54 @@ Changed after David played it:
 - Right click with things in hand puts the last one back anywhere, and a
   second thing can be picked up in a store while a hand is free.
 - A form left out is put away when the day ends.
+
+Decided by David after the audit, and built:
+
+- The snuffer still ends the day at once. Its hover text says so
+  ("Snuffer: ends the day"), and a click that puts a paper away does not
+  also end the day.
+- A client or applicant about to walk out gives a sign first: one line of
+  narration, "(They glance at the door.)", with no mood word and no meter.
+  It shows on reaching the last of the three mood bands the conversation
+  view gives. An exact sign would need the patience left from `sim/`,
+  which was not changed.
+- What a party brought back is on a loose sheet of its own, the bill of
+  materials, beside the debrief sheet: a ruled table with a tick, the kind
+  and what they say of each thing, the price asked, Buy and the haggle.
+  The debrief sheet holds the job, the party, the pay and what was noted,
+  and turns to the page where a new note lands.
+- The bill of sale is three loose sheets: the bill, their wares, and the
+  guild's things to sell. A row and its description are never split, and a
+  signed bill shows what changed hands.
+- The search order is a full form with its two seal boxes one under the
+  other, and turns to those called over. The send chit is a full form of
+  three pages, each heading with its list.
+- At a bedside the infirmary paper opens on the person's card, at the box
+  for the tag that was clicked, with no greeting.
+- A file ends on its notes page; a spare ruled page appears only when the
+  notes run past the first. A file keeps one rank mark.
+- The tracking book: separate places for the Missing mark and the Deceased
+  box, and a Deceased entry kept for the day, struck through. The screen
+  keeps that entry, so it is not there after a save and load the same day.
+- A dispatch form or search order waits through a talk started while it is
+  out, and comes back when the talk ends. A second Dispatch is refused
+  while one form is out.
+- Every kept paper in the morning tray can be read again, newest first,
+  with "Earlier paper" and "Later paper" at the foot. The examiner's seat
+  list is kept while her visit applies.
+- A book opened from under the desk returns there when closed.
+- The roster greys those who cannot go, with the reason.
+- The clerk's message never takes a click.
+- Number keys 1 to 8 work in the hallway, and a shut or unopened door says
+  why.
+- In the hall a click goes to the figure drawn under the pointer, so
+  someone seated behind a person at the counter can be clicked. The
+  counter's standing spots could not be moved clear of the seats.
+- An exam's slate ends before the exam sheet, the candidate is drawn once,
+  and bystanders stand to the left. Door signs wrap and lift clear of each
+  other. The Magic Room has its own places around the circle. Narration in
+  a talk is on a dark band. Paper edges are no longer nibbled at the
+  bottom and right, where the shadow showed through as specks.
 
 Decided while building it, where the brief was silent:
 
