@@ -870,6 +870,9 @@ func _input(event: InputEvent) -> void:
 				and not _top_paper() in [dispatch_form, search_order, roster]:
 			# Esc puts away the paper on top.
 			_close_paper(_top_paper())
+		elif question_sheet.is_visible_in_tree() and question_sheet.step_back():
+			# Esc in the middle of a choice made in steps goes back to the topics.
+			pass
 		elif not _counter.is_empty() and view_manager.current() == "talk":
 			# Esc at the counter ends the talk, or puts the dealing aside (CTR-9).
 			leave_counter()
@@ -950,7 +953,8 @@ func _on_post(quest_id: String) -> void:
 	_talk_on(Simulation.intake_key(quest_id))
 	_stamp_then(interview_dialog, "POSTED", func() -> void:
 		interview_dialog.close()
-		_report(result))
+		_report(result)
+		say("Posted. The slip is in the tray on the desk top (Down)."))
 
 
 ## Signs the applicant. They say their thanks, and the stamp lands on the
@@ -1034,6 +1038,8 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	if slip.is_empty():
 		return
 	_put_aside()
+	if slip_reader.visible:
+		slip_reader.put_away()
 	if view_manager.current() != "desk":
 		await view_manager.go("desk", "pull_out" if view_manager.current() == "board" else "cut")
 	_put_away_calling()
@@ -1244,6 +1250,10 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 		return
 	var room := str(EXAM_ROOMS.get(str(run.get("room", "")), "testing_room"))
 	_put_aside()
+	# Putting a talk aside turns the screen away from it: the walk to the
+	# exam's room waits for that turn, or it would never be made.
+	while view_manager.is_moving():
+		await view_manager.moved
 	_exam_return = back
 	_exam = {"run_id": run_id, "room": room}
 	_said_in_exam = 0
@@ -1552,7 +1562,17 @@ func _on_sign_bill(trader_id: String, buy_uids: Array, sell_uids: Array) -> void
 		return
 	_stamp_then(trade_dialog.panel, "SIGNED", func() -> void:
 		_report(result)
-		_on_trade(trader_id))
+		_on_trade(trader_id)
+		say("Signed: %s." % _trade_words(buy_uids.size(), sell_uids.size())))
+
+
+func _trade_words(bought: int, sold: int) -> String:
+	var parts: Array[String] = []
+	if bought > 0:
+		parts.append("%d bought" % bought)
+	if sold > 0:
+		parts.append("%d sold" % sold)
+	return " and ".join(PackedStringArray(parts)) if not parts.is_empty() else "nothing changed hands"
 
 
 ## Sends someone after a party in the tracking book.
@@ -1706,6 +1726,9 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 
 func _on_reject(quest_id: String) -> void:
 	_report(sim.reject_quest(quest_id))
+	# Turned away while being talked with: the talk is over.
+	if str(_counter.get("key", "")) == Simulation.intake_key(quest_id):
+		_show_counter_talk()
 
 
 ## Calls a client up to the desk, or goes back to one already seen.
@@ -1738,6 +1761,8 @@ func _on_see_applicant(adventurer_id: String) -> void:
 
 func _on_turn_away_applicant(adventurer_id: String) -> void:
 	_report(sim.turn_away_applicant(adventurer_id))
+	if str(_counter.get("key", "")) == Simulation.sign_up_key(adventurer_id):
+		_show_counter_talk()
 
 
 func _on_sign_up_class(adventurer_id: String, cls: String) -> void:
@@ -2361,6 +2386,9 @@ func take_slip(quest_id: String) -> void:
 	var row: Dictionary = _slip_rows.get(quest_id, {})
 	if not hands.hold({"kind": "slip", "id": quest_id, "title": str(row.get("title", quest_id))}):
 		say("Both hands are full.")
+	elif slip_reader.visible:
+		# In hand, it is no longer held up to read.
+		slip_reader.put_away()
 
 
 ## Takes a slip down from the board into a hand (BRD-10).
@@ -2528,6 +2556,8 @@ func _on_moved(_from: String, to: String) -> void:
 		_exam_return = {}
 		exam_sheet.close()
 		_talk_view = "desk"
+	# Tags belong to whoever they were opened on, in the view they stood in.
+	option_tags.close()
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
 	stamp_rack.visible = to in ["desk", "desk_top", "talk"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
@@ -3338,6 +3368,7 @@ func _begin_counter(kind: String, id: String, key: String, title: String, member
 		_put_aside()
 	_put_away_calling()
 	_close_overheard()
+	option_tags.close()
 	_round += 1
 	_overheard_key = ""
 	var view := sim.conversation_view(key)
@@ -3484,11 +3515,18 @@ func _end_counter() -> void:
 		talk_view.bubbles.clear()
 		_leave_talk(where)
 		return
-	await get_tree().create_timer(LAST_WORDS).timeout
+	# Their last words stay long enough to read: longer for a longer line.
+	var said := talk_view.bubbles.texts()
+	await get_tree().create_timer(last_words_seconds(str(said.back()) if not said.is_empty() else "")).timeout
 	if round == _round:
 		talk_view.bubbles.clear()
 		if _counter.is_empty() and (_calling.is_empty() or view_manager.current() != "talk"):
 			_leave_talk(where)
+
+
+## How long the last words of a talk stay before the screen turns away.
+static func last_words_seconds(text: String) -> float:
+	return clampf(LAST_WORDS + 0.045 * text.length(), LAST_WORDS, 6.0)
 
 
 ## Shows the counter talk again if `key` is the conversation going on there.

@@ -94,6 +94,10 @@ func show_mark(word: String) -> void:
 	mark.set_meta("word", word)
 	_box.add_child(mark)
 	mark.place(BOX / 2.0, -8.0)
+	# Measured again once it is on the page: before that it has no theme to
+	# size its word by, and would sit off the box.
+	if not mark.is_inside_tree():
+		mark.ready.connect(func() -> void: mark.place.call_deferred(BOX / 2.0, -8.0))
 
 
 ## The word stamped in the box, or "".

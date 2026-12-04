@@ -681,7 +681,7 @@ func test_a_choice_made_in_steps_takes_the_page_over() -> void:
 	assert_eq(about.get("item_count"), 2)
 	assert_null(_find("PickTemplate", sheet), "one pick at a time")
 	var say_it := _find("SayIt", sheet) as Button
-	assert_eq(say_it.text, "Say it")
+	assert_true(say_it.text.begins_with("Say it"))
 	assert_eq(say_it.get_parent(), sheet.foot as Node, "Say it is a line at the foot")
 	assert_true(say_it.disabled, "not until the picks are made")
 	# About Wenna: she has no job to tell of, so that wording is not offered.

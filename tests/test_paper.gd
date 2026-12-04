@@ -212,8 +212,13 @@ func test_keys_turn_only_the_paper_under_the_pointer_and_not_while_writing() -> 
 	var key := InputEventKey.new()
 	key.keycode = KEY_RIGHT
 	key.pressed = true
+	# Another paper lies under the pointer: the keys are that one's.
+	var other := _paper()
+	other.add_text("One page.")
+	other.lay_at(get_viewport().get_mouse_position() - Vector2(40, 40))
+	other.open()
 	paper._input(key)
-	assert_eq(paper.page, 0, "the pointer is not over it")
+	assert_eq(paper.page, 0, "the pointer is over another paper")
 
 
 func test_the_page_is_kept_across_a_redraw() -> void:

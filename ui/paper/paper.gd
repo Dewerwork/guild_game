@@ -441,8 +441,13 @@ func _arrange() -> void:
 		var note_font := _note.get_theme_font("font")
 		var note_height := ceilf(note_font.get_multiline_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, wide,
 			_note.get_theme_font_size("font_size"), -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y) + 2.0
+		# The label is held to that many lines, so it cannot keep itself
+		# taller than its words on the strength of a width it once had.
+		var line_height := maxf(1.0, note_font.get_height(_note.get_theme_font_size("font_size")))
+		_note.max_lines_visible = maxi(1, int(round((note_height - 2.0) / line_height)))
 		_note.position = Vector2(side_margin(), bottom - note_height)
 		_note.size = Vector2(wide, note_height)
+		_note.position.y = bottom - _note.size.y
 		bottom = _note.position.y - 6.0
 	body.position = Vector2(side_margin(), top_margin())
 	body.page_size = Vector2(page_width(), maxf(60.0, bottom - top_margin()))
@@ -594,13 +599,26 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or page_count() < 2:
 		return
-	if not get_global_rect().has_point(get_global_mouse_position()):
+	# The paper under the pointer turns; with the pointer over no paper, the
+	# one with pages lying on top does.
+	var pointer := get_global_mouse_position()
+	if not get_global_rect().has_point(pointer) and (_over_any_paper(pointer) or not _is_top_with_pages()):
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and focused.has_method("is_writing") and focused.call("is_writing"):
 		return
 	if turn_by_key(key.keycode):
 		get_viewport().set_input_as_handled()
+
+
+## Whether this is the uppermost paper on screen that has pages to turn.
+func _is_top_with_pages() -> bool:
+	var top: Control = null
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var paper := node as Control
+		if paper != null and paper.is_visible_in_tree() and paper.has_method("page_count") and int(paper.call("page_count")) > 1:
+			top = paper
+	return top == self
 
 
 ## Right and Page Down turn on, Left and Page Up turn back. Returns whether
