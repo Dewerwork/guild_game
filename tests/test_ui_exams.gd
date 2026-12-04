@@ -1,7 +1,7 @@
 extends GutTest
 ## Exams on screen, played in their rooms (R3; ROM-3): ordering one from the
 ## file, the candidate in front with the margin on the slate and the moves on
-## the notepad, the result stamped, stepping away and walking back in, The
+## the sheet on the clipboard, the result stamped, stepping away and walking back in, The
 ## Mark from the sign-up desk, the visiting examiner on the calendar,
 ## nominating, the quarry in the tracking book, her notices, arguing a
 ## result, and F3. They press the real buttons.
@@ -12,6 +12,8 @@ const H := preload("res://tests/helpers.gd")
 const DebugText := preload("res://ui/debug_text.gd")
 const RoomView := preload("res://ui/views/room_view.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
+const Choices := preload("res://ui/paper/choices.gd")
+const Picture := preload("res://ui/picture.gd")
 
 ## Every round won, or every round lost without harm.
 const WIN := {"exams.base": 1000, "exams.chance_max": 100}
@@ -53,6 +55,8 @@ func _enabled(button: Variant) -> bool:
 ## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -86,13 +90,21 @@ func _exam() -> ExamScene:
 	return _room().exam if _room() != null else null
 
 
-## Presses a move on the notepad.
+## Presses a move on the exam's sheet, on the clipboard in its room.
 func _move(move: String) -> void:
-	_press("Choice_%s" % move, main.notepad)
+	_press("Choice_%s" % move, main.exam_sheet)
 
 
 func _has_move(move: String) -> bool:
-	return _enabled(_find("Choice_%s" % move, main.notepad))
+	return main.exam_sheet.is_open() and _enabled(_find("Choice_%s" % move, main.exam_sheet))
+
+
+## The calendar read close: the page of words it opens (D12).
+func _calendar_words() -> String:
+	main.open_calendar()
+	var text := _text_under(main.notice_dialog)
+	main.notice_dialog.close()
+	return text
 
 
 ## Watches or plays the open exam to its end with the first move each time.
@@ -121,8 +133,10 @@ func test_ordering_an_exam_from_the_file_is_stamped_and_opens_the_exam() -> void
 	assert_false(main.file_dialog.visible)
 	assert_true(main.view_manager.current() in ["testing_room", "cellar", "training_yard"], "in its room")
 	assert_not_null(_exam(), "the exam laid in the room")
-	assert_true(_has_move("hold"), "the moves on the notepad")
+	assert_true(_has_move("hold"), "the moves on the sheet on the clipboard")
 	assert_true(_has_move("call"))
+	assert_eq(main.exam_sheet.get_parent(), _room(), "laid in the room")
+	assert_eq(main._sheet(), main.exam_sheet)
 	assert_eq((_exam().find_child("Candidate", true, false) as Control).tooltip_text, main.sim.find_adventurer(id).name,
 		"the candidate stands in front")
 
@@ -130,11 +144,11 @@ func test_ordering_an_exam_from_the_file_is_stamped_and_opens_the_exam() -> void
 func test_an_exam_above_the_clerks_authority_says_hugh_runs_it() -> void:
 	_start()
 	main._on_open_file(_free_in_hall())
-	var picker := main.file_dialog.find_child("ExamRank", true, false) as OptionButton
+	var picker := main.file_dialog.find_child("ExamRank", true, false) as Choices
 	var hint := main.file_dialog.find_child("ExamHint", true, false) as Label
+	assert_gt(picker.item_count, 1)
 	for i: int in range(picker.item_count):
-		picker.select(i)
-		picker.item_selected.emit(i)
+		picker.choose(i)
 		if picker.get_item_text(i) == "F":
 			assert_string_contains(hint.text, "You run the F exam")
 		else:
@@ -178,8 +192,11 @@ func test_stepping_away_leaves_it_open_and_walking_back_in_goes_back_to_it() -> 
 	await wait_process_frames(1)
 	assert_true(main._exam.is_empty(), "stepped away")
 	main.file_dialog.close_file()
-	assert_string_contains(main.hallway_view.door_for(room).tooltip_text, "Exam in progress", "its door says so")
-	assert_true((main.desk_view.find_child("ExamsToday", true, false) as Control).visible, "and the tray")
+	# Hover only names a door (UX-F2): its sign says so, and the calendar
+	# read close lists the exam held today (the old tray line).
+	assert_string_contains((main.hallway_view.find_child("Sign_%s" % room, true, false) as Label).text, "Exam in progress",
+		"its door says so")
+	assert_string_contains(_calendar_words(), "Today: ", "and the calendar")
 	await main.view_manager.go(room)
 	await wait_process_frames(1)
 	assert_not_null(_exam(), "walking in goes back to it")
@@ -192,13 +209,14 @@ func test_an_exam_left_open_is_finished_overnight_and_its_line_goes() -> void:
 	_move("close")
 	await wait_process_frames(1)
 	main.file_dialog.close_file()
-	var today := main.desk_view.find_child("ExamsToday", true, false) as Control
-	assert_true(today.visible)
+	assert_string_contains(_calendar_words(), "Today: ", "on the calendar while it is open")
 	main._on_end_day()
-	while main.notice_dialog.visible:
+	for i: int in range(40):
+		if not main.notice_dialog.visible:
+			break
 		main.notice_dialog.close()
 	await wait_process_frames(2)
-	assert_false(today.visible, "no line once the run has ended")
+	assert_false(_calendar_words().contains("Today: "), "no line once the run has ended")
 
 
 func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
@@ -224,9 +242,12 @@ func test_an_applicant_sits_the_mark_at_the_sign_up_desk() -> void:
 
 func test_the_examiner_shows_on_the_calendar_and_her_visit_is_a_notice() -> void:
 	_start(VISIT)
-	var label := main.desk_view.calendar.find_child("Examiner", true, false) as Label
-	assert_true(label.visible)
-	assert_string_contains(label.text, "days 24 to 28")
+	# The calendar on the wall rings her days, with no words (D12); read
+	# close, it says them.
+	for day: int in range(1, int(main.sim.view()["days_in_month"]) + 1):
+		assert_eq(main.desk_view.calendar.find_child("Ring_%d" % day, true, false) != null, day >= 24 and day <= 28,
+			"day %d" % day)
+	assert_string_contains(_calendar_words(), "visits on days 24 to 28.")
 	main._report({"ok": true})
 	assert_true(main.notice_dialog.visible)
 	assert_string_contains(_text_under(main.notice_dialog), "will hold the C, B and A exams on days 24 to 28 of month 1.")
@@ -270,7 +291,10 @@ func test_the_seat_list_names_every_desk_and_the_quarry_is_in_the_tracking_book(
 	assert_string_contains(text, "(C, your desk)")
 	assert_string_contains(text, "Odo Fenn's desk")
 	main.notice_dialog.close()
-	_press("TrackingBook")
+	await main.go_to_shelf()
+	_press("TrackingBook", main.shelf_view)
+	await wait_process_frames(2)
+	assert_true(main.tracking_book.visible, "the tracking book, open on the desk top")
 	var entry := main.tracking_book.find_child("Quarry_%s" % id, true, false)
 	assert_not_null(entry)
 	assert_string_contains(_text_under(entry), "At the quarry")
@@ -284,7 +308,9 @@ func test_her_report_comes_as_a_notice_and_the_result_may_be_argued_once() -> vo
 	main._report({"ok": true})
 	assert_true(main.notice_dialog.visible)
 	assert_string_contains(_text_under(main.notice_dialog), "The examiner's report")
-	while main.notice_dialog.visible:
+	for i: int in range(40):
+		if not main.notice_dialog.visible:
+			break
 		main.notice_dialog.close()
 	main._on_open_file(id)
 	var run_id := int(main.sim.find_adventurer(id).exams.back()["run"])
@@ -320,8 +346,17 @@ func test_end_day_stays_on_screen_with_the_examiner_and_an_exam_open() -> void:
 	await wait_process_frames(1)
 	main.file_dialog.close_file()
 	await wait_process_frames(3)
+	# The tray line for the day's exams is gone: the calendar on the wall
+	# carries her ringed days and, read close, the exam held today. It and the
+	# snuffer that ends the day stay inside the picture.
 	var end_day: BaseButton = _find("EndDay", main.desk_view)
-	var today := main.desk_view.find_child("ExamsToday", true, false) as Control
-	assert_true(today.visible)
-	assert_lte(today.get_global_rect().end.x, 1280.0)
-	assert_lte(end_day.get_global_rect().end.x, 1280.0)
+	var calendar: Control = main.desk_view.calendar
+	assert_eq(main.view_manager.current(), "desk")
+	assert_true(end_day.is_visible_in_tree())
+	assert_true(calendar.is_visible_in_tree())
+	assert_not_null(calendar.find_child("Ring_24", true, false), "her days ringed")
+	assert_eq(main.size, Picture.BASE)
+	var stage := main.get_global_rect()
+	assert_true(stage.encloses(calendar.get_global_rect()), "the calendar: %s" % calendar.get_global_rect())
+	assert_true(stage.encloses(end_day.get_global_rect()), "the snuffer: %s" % end_day.get_global_rect())
+	assert_string_contains(_calendar_words(), "Today: ")

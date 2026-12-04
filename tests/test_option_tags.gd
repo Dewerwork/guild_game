@@ -9,6 +9,8 @@ const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
+const Picture := preload("res://ui/picture.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
 
 var main: Main
 
@@ -111,22 +113,46 @@ func test_talk_calls_them_to_the_counter_with_the_chat_on_the_notepad() -> void:
 	var id := str(main.sim.view()["hall"][0]["id"])
 	(main.hall.person_for(id) as BaseButton).pressed.emit()
 	(main.option_tags.find_child("Talk_%s" % id, true, false) as BaseButton).pressed.emit()
-	assert_true(main.notepad.is_open(), "Talk opens the notepad")
+	# The notepad is the question sheet now, in the talk view, face to face.
+	assert_true(main.question_sheet.is_open(), "Talk opens the question sheet")
 	assert_eq(main.counter()["id"], id, "with them at the counter")
+	assert_eq(main.view_manager.current(), "talk", "face to face")
+	assert_eq(main.talk_view.people_ids(), [id], "and nobody else")
 	assert_false(main.file_dialog.visible, "the file stays shut until asked for")
+
+
+func test_tags_carry_no_numbers() -> void:
+	var options := OptionTags.options_for("adventurer", "a01", _view())
+	main.option_tags.open_for("adventurer", "a01", options, Rect2(main.global_position + Vector2(600, 300), Vector2(45, 120)))
+	var tags := main.option_tags.find_child("Tags", true, false).get_children()
+	assert_eq(tags.size(), options.size(), "a tag for each option")
+	for i: int in range(tags.size()):
+		var tag := tags[i] as Button
+		assert_eq(tag.text, str(options[i]["label"]), "the tag says what it does, and no more (UX-G1)")
+		for digit: String in "0123456789".split(""):
+			assert_false(tag.text.contains(digit), "no number on \"%s\"" % tag.text)
+		assert_eq(tag.find_children("*", "Label", true, false).size(), 0, "nor beside it")
+	main.option_tags.close()
 
 
 func test_tags_stay_inside_the_picture_at_every_edge() -> void:
 	var options := OptionTags.options_for("adventurer", "a01", _view())
-	var picture := Rect2(16, 16, 1280 - 32, 720 - 32)
-	for around: Rect2 in [Rect2(0, 300, 30, 80), Rect2(1250, 300, 30, 80), Rect2(600, 0, 30, 40),
-			Rect2(600, 690, 30, 30), Rect2(1240, 690, 40, 30)]:
+	# The stage on screen, and what is left of it clear of the edge.
+	var stage := Rect2(main.global_position, Picture.BASE)
+	var picture := stage.grow(-OptionTags.EDGE)
+	for place: Rect2 in [Rect2(0, 450, 45, 120), Rect2(1875, 450, 45, 120), Rect2(900, 0, 45, 60),
+			Rect2(900, 1035, 45, 45), Rect2(1860, 1035, 60, 45), Rect2(900, 450, 45, 120)]:
+		var around := Rect2(stage.position + place.position, place.size)
 		main.option_tags.open_for("adventurer", "a01", options, around)
 		await wait_process_frames(1)
 		var tags := main.option_tags.find_child("Tags", true, false) as Control
-		assert_true(picture.encloses(tags.get_global_rect()), "tags beside %s sit inside the picture: %s" % [around, tags.get_global_rect()])
-		if around.position.x > 1200:
+		assert_true(picture.grow(0.5).encloses(tags.get_global_rect()), "tags beside %s sit inside the picture: %s" % [place, tags.get_global_rect()])
+		if place.position.x > 1800:
 			assert_lt(tags.get_global_rect().end.x, around.position.x + 1, "near the right edge they open to the left")
+		elif place.position.x == 900 and place.position.y == 450:
+			assert_almost_eq(tags.get_global_rect().position.x, around.end.x + OptionTags.GAP, 1.0, "with room, just to their right")
+			assert_true(tags.get_global_rect().position.y >= around.position.y and tags.get_global_rect().position.y <= around.end.y,
+				"and level with them, wherever the stage lies in the window")
 		main.option_tags.close()
 
 
@@ -205,7 +231,8 @@ func test_words_at_a_crowded_counter_never_cover_each_other() -> void:
 	assert_gte(slips.size(), 6, "words over those asking, the moods seen and the tradespeople")
 	for i: int in range(slips.size()):
 		var rect := (slips[i] as Control).get_global_rect()
-		assert_true(Rect2(0, 0, 1280, 300).encloses(rect), "%s is inside the hall" % slips[i].name)
+		assert_true(Rect2(main.global_position, Vector2(Picture.BASE.x, DeskView.LIP_TOP)).encloses(rect),
+			"%s is inside the hall: %s" % [slips[i].name, rect])
 		for j: int in range(i + 1, slips.size()):
 			assert_false(rect.intersects((slips[j] as Control).get_global_rect()),
 				"%s and %s do not overlap" % [slips[i].name, slips[j].name])

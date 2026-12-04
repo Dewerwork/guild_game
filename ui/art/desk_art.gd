@@ -369,3 +369,41 @@ static func crate(full: bool) -> Texture2D:
 			Pixel.rect(img, 9, 2, 5, 3, P.RED_2)
 			Pixel.rect(img, 7, 0, 2, 5, P.WOOD_5)
 		return img)
+
+
+## A form lying on the desk lip, waiting while people are called over (B8):
+## a sheet with a slip clipped to its corner.
+static func waiting_form(w: int, h: int) -> Texture2D:
+	return _kept("waiting_form_%d_%d" % [w, h], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_sheet(img, 0, 2, w - 2, h - 3)
+		for y: int in range(8, h - 4, 4):
+			Pixel.hline(img, 4, y, w - 18, PAPER_EDGE)
+		_sheet(img, w - 14, 0, 12, 14)
+		Pixel.rect(img, w - 10, 0, 4, 2, P.IRON_2)
+		return img)
+
+
+## A quest slip seen small, lying in the slip tray or fanned off the spike:
+## cheap paper with a few lines on it.
+static func small_slip(w: int, h: int, grey: bool = false) -> Texture2D:
+	return _kept("small_slip_%d_%d_%s" % [w, h, grey], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_sheet(img, 0, 0, w - 1, h - 1)
+		if grey:
+			Pixel.rect(img, 1, 1, w - 3, h - 3, Color("b8b3a8"))
+		Pixel.hline(img, 3, 3, w - 8, P.WOOD_1)
+		for y: int in range(7, h - 8, 3):
+			Pixel.hline(img, 3, y, w - 9, PAPER_EDGE)
+		return img)
+
+
+## A paper lying in the morning tray to be read: the campaign's summary.
+static func summary_paper(w: int, h: int) -> Texture2D:
+	return _kept("summary_paper_%d_%d" % [w, h], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_sheet(img, 0, 0, w - 1, h - 1)
+		Pixel.rect(img, 3, 3, w - 8, 2, P.RED_1)
+		for y: int in range(8, h - 4, 3):
+			Pixel.hline(img, 3, y, w - 8, PAPER_EDGE)
+		return img)

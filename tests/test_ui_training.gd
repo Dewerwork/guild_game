@@ -60,9 +60,22 @@ func _to_week_end() -> void:
 	var week := main.sim.calendar.week()
 	while main.sim.calendar.week() == week:
 		main._on_end_day()
-		while main.notice_dialog.visible:
+		for i: int in range(40):
+			if not main.notice_dialog.visible:
+				break
 			main.notice_dialog.close()
 	await wait_process_frames(2)
+
+
+## A scene of Jory's story waiting in the yard is played on walking in, face
+## to face (R8): it is heard out or put aside, and the clerk is back in the yard.
+func _hear_out() -> void:
+	await wait_process_frames(2)
+	for i: int in range(4):
+		if main.counter().is_empty():
+			return
+		main.leave_counter()
+		await wait_process_frames(2)
 
 
 func test_the_chit_sends_someone_to_train_with_a_partner() -> void:
@@ -94,7 +107,8 @@ func test_the_yard_shows_trainees_and_jorys_log_on_the_wall() -> void:
 	main.refresh()
 	await main.go_to_hallway(true)
 	await main.enter_room("training_yard")
-	await wait_process_frames(1)
+	await _hear_out()
+	assert_eq(main.view_manager.current(), "training_yard")
 	var yard := main.rooms["training_yard"] as YardView
 	assert_not_null(yard.person_for(id), "the trainee in the yard")
 	assert_not_null(yard.person_for("jory_brask"), "with Jory")
@@ -107,7 +121,8 @@ func test_the_yard_shows_trainees_and_jorys_log_on_the_wall() -> void:
 	await _to_week_end()
 	await main.go_to_hallway(true)
 	await main.enter_room("training_yard")
-	await wait_process_frames(1)
+	await _hear_out()
+	assert_eq(main.view_manager.current(), "training_yard")
 	var name := main.sim.find_adventurer(id).name.get_slice(" ", 0)
 	assert_true(yard.log_texts().any(func(line: String) -> bool: return line.begins_with(name)), str(yard.log_texts()))
 	main.view_manager.back()

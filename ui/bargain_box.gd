@@ -18,14 +18,14 @@ func _init() -> void:
 	add_theme_constant_override("separation", 4)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(UiKit.caption("Haggling"))
-	_price = UiKit.wrapped("", UiKit.INK, UiKit.TITLE_SIZE)
+	_price = UiKit.wrapped("", UiKit.INK, 13)
 	_price.name = "HagglePrice"
 	_price.add_theme_font_override("font", UiKit.bold_font())
 	add_child(_price)
 	bar = HaggleBar.new()
 	bar.struck.connect(func(at: int) -> void: struck.emit(at))
 	add_child(bar)
-	_status = UiKit.wrapped("", UiKit.INK_FAINT, UiKit.SMALL_SIZE)
+	_status = UiKit.wrapped("", UiKit.INK_FAINT, 12)
 	_status.name = "HaggleStatus"
 	add_child(_status)
 	visible = false
@@ -55,5 +55,5 @@ func show_bargain(haggle: Dictionary, price_text: String) -> void:
 			how = "Agreed."
 		"declined":
 			how = "Let go."
-	_status.text = "%s  ·  %s" % [how, rounds] if phase == "argue" or phase == "strike" else how
+	_status.text = "%s %s." % [how, rounds.capitalize()] if phase == "argue" or phase == "strike" else how
 	bar.show_haggle(haggle)

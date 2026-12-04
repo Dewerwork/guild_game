@@ -27,32 +27,33 @@ signal thing_dropped(uid: int, spot: String, slot: int)
 signal label_changed(spot: String, text: String)
 signal put_rest_pressed
 
+const Blank := preload("res://ui/paper/blank.gd")
 const RoomArt := preload("res://ui/art/room_art.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 const Layout := preload("res://ui/layout.gd")
 
 ## A slot's step and a thing's picture, in screen pixels.
-const STEP := 56.0
-const ICON := 48.0
+const STEP := 84.0
+const ICON := 72.0
 ## Every store's spots, in the order things are put away by default. "table"
 ## names the spot the rest of a crate goes on.
 const STORES := {
 	"armoury": {"title": "Armoury", "table": "table", "spots": [
-		{"id": "shelf_1", "kind": "shelf", "at": Vector2(60, 110), "cols": 7, "rows": 1},
-		{"id": "shelf_2", "kind": "shelf", "at": Vector2(60, 220), "cols": 7, "rows": 1},
-		{"id": "shelf_3", "kind": "shelf", "at": Vector2(60, 330), "cols": 7, "rows": 1},
-		{"id": "rack", "kind": "rack", "at": Vector2(540, 110), "cols": 5, "rows": 2},
-		{"id": "pegs", "kind": "pegs", "at": Vector2(880, 110), "cols": 4, "rows": 1},
-		{"id": "table", "kind": "table", "at": Vector2(540, 400), "cols": 9, "rows": 2},
+		{"id": "shelf_1", "kind": "shelf", "at": Vector2(90, 165), "cols": 7, "rows": 1},
+		{"id": "shelf_2", "kind": "shelf", "at": Vector2(90, 330), "cols": 7, "rows": 1},
+		{"id": "shelf_3", "kind": "shelf", "at": Vector2(90, 495), "cols": 7, "rows": 1},
+		{"id": "rack", "kind": "rack", "at": Vector2(810, 165), "cols": 5, "rows": 2},
+		{"id": "pegs", "kind": "pegs", "at": Vector2(1320, 165), "cols": 4, "rows": 1},
+		{"id": "table", "kind": "table", "at": Vector2(810, 600), "cols": 9, "rows": 2},
 	]},
 	"cellar": {"title": "Cellar", "table": "bench", "spots": [
-		{"id": "barrels", "kind": "barrels", "at": Vector2(60, 130), "cols": 5, "rows": 1},
-		{"id": "crates", "kind": "crates", "at": Vector2(60, 290), "cols": 6, "rows": 2},
-		{"id": "hooks", "kind": "hooks", "at": Vector2(520, 110), "cols": 8, "rows": 1},
-		{"id": "bench", "kind": "bench", "at": Vector2(520, 400), "cols": 9, "rows": 2},
+		{"id": "barrels", "kind": "barrels", "at": Vector2(90, 195), "cols": 5, "rows": 1},
+		{"id": "crates", "kind": "crates", "at": Vector2(90, 435), "cols": 6, "rows": 2},
+		{"id": "hooks", "kind": "hooks", "at": Vector2(780, 165), "cols": 8, "rows": 1},
+		{"id": "bench", "kind": "bench", "at": Vector2(780, 600), "cols": 9, "rows": 2},
 	]},
 }
-const BAY_BAR := Rect2(1172, 110, 88, 300)
+const BAY_BAR := Rect2(1758, 165, 132, 450)
 
 var layout: Layout = Layout.new()
 ## The bay on show, from 0.
@@ -91,7 +92,7 @@ func _init(store: String = "armoury") -> void:
 	_bay_bar.visible = false
 	add_child(_bay_bar)
 	_put_rest = UiKit.button("Put the rest on the table", "PutRest")
-	_put_rest.position = Vector2(540, 560)
+	_put_rest.position = Vector2(810, 840)
 	_put_rest.visible = false
 	_put_rest.pressed.connect(func() -> void: put_rest_pressed.emit())
 	add_child(_put_rest)
@@ -344,7 +345,7 @@ func _draw() -> void:
 		var ghost := _picture(row, "Outline_%d" % uid, str(place["spot"]), int(place["slot"]))
 		ghost.modulate = Color(0.1, 0.07, 0.05, 0.28)
 		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ghost.tooltip_text = "Where %s was kept. %s" % [row["name"], row.get("status", "")]
+		ghost.tooltip_text = UiKit.tip("Where %s was kept" % row["name"])
 		_thing_layer.add_child(ghost)
 	for uid: int in _here:
 		var place: Dictionary = _here[uid]
@@ -352,7 +353,7 @@ func _draw() -> void:
 			continue
 		var row: Dictionary = _rows[uid]
 		var thing := _picture(row, "Thing_%d" % uid, str(place["spot"]), int(place["slot"]))
-		thing.tooltip_text = ledger_line(row)
+		thing.tooltip_text = UiKit.tip(ledger_line(row))
 		thing.mouse_filter = Control.MOUSE_FILTER_STOP
 		if _held.has(uid):
 			thing.modulate.a = 0.35
@@ -406,7 +407,7 @@ func _plate(spot: Dictionary) -> Control:
 	var holder := Control.new()
 	holder.name = "PlateHolder_%s" % spot["id"]
 	holder.position = Vector2(rect.position.x, rect.end.y + 4)
-	holder.size = Vector2(minf(rect.size.x, 200.0), 22)
+	holder.size = Vector2(minf(rect.size.x, 300.0), 33)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var words := layout.label_of(key)
 	var plate := Button.new()
@@ -414,7 +415,7 @@ func _plate(spot: Dictionary) -> Control:
 	plate.text = words if not words.is_empty() else "· · ·"
 	plate.tooltip_text = "A brass plate. Click to write on it."
 	plate.focus_mode = Control.FOCUS_NONE
-	plate.add_theme_font_size_override("font_size", 12)
+	plate.add_theme_font_size_override("font_size", UiKit.fs(12))
 	var brass := StyleBoxFlat.new()
 	brass.bg_color = Color("c8902e")
 	brass.border_color = Color("8a5f1c")
@@ -428,27 +429,25 @@ func _plate(spot: Dictionary) -> Control:
 		plate.add_theme_stylebox_override(state, brass)
 	plate.add_theme_color_override("font_color", Color("2a2118"))
 	plate.add_theme_color_override("font_hover_color", Color("1e140e"))
-	plate.size = Vector2(0, 22)
+	plate.size = Vector2(0, 33)
 	plate.reset_size()
-	var edit := LineEdit.new()
-	edit.name = "PlateEdit_%s" % spot["id"]
-	edit.max_length = Layout.LABEL_LENGTH
+	# The plate is written on as any printed line is: no text box (UXD-7).
+	var edit := Blank.new("PlateEdit_%s" % spot["id"], Layout.LABEL_LENGTH)
 	edit.text = words
 	edit.placeholder_text = "Label"
+	edit.backing = Color("e9dcb8")
 	edit.visible = false
-	edit.size = Vector2(200, 24)
-	edit.add_theme_font_size_override("font_size", 12)
+	edit.size = Vector2(300, Blank.LINE_HEIGHT)
 	var done := func() -> void:
 		if not edit.visible:
 			return
 		edit.visible = false
 		label_changed.emit(key, edit.text)
 	edit.text_submitted.connect(func(_text: String) -> void: done.call())
-	edit.focus_exited.connect(done)
 	plate.pressed.connect(func() -> void:
 		plate.visible = false
 		edit.visible = true
-		edit.grab_focus.call_deferred())
+		edit.start.call_deferred())
 	holder.add_child(plate)
 	holder.add_child(edit)
 	return holder

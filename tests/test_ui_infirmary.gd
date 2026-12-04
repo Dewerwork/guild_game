@@ -42,6 +42,8 @@ func _enabled(button: Variant) -> bool:
 ## the stamp it takes and presses it in.
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -51,9 +53,22 @@ func _press(node_name: String, root: Node = null) -> void:
 		(button as BaseButton).pressed.emit()
 
 
+## Into the Infirmary. A scene of Sister Thole's story waiting there is
+## played on walking in, face to face (R8): it is heard out with a goodbye.
+func _walk_in() -> void:
+	await main._on_infirmary()
+	await wait_process_frames(2)
+	for i: int in range(4):
+		if main.counter().is_empty():
+			break
+		main.leave_counter()
+		await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "infirmary")
+
+
 ## Into the Infirmary, and her order book open from her table.
 func _order_book() -> void:
-	await main._on_infirmary()
+	await _walk_in()
 	_press("Staff_margery_thole", main.infirmary_view)
 	_press("OrderBook", main.option_tags)
 
@@ -71,8 +86,7 @@ func _text_under(root: Node) -> String:
 
 func test_the_infirmary_is_a_room_with_her_at_her_table_and_her_greeting() -> void:
 	_start()
-	await main._on_infirmary()
-	assert_eq(main.view_manager.current(), "infirmary")
+	await _walk_in()
 	assert_not_null(main.infirmary_view.person_for("margery_thole"), "Sister Thole at her table")
 	assert_eq(main.infirmary_view.find_children("Bed_*", "", true, false).size(), 0, "four empty beds")
 	_press("Staff_margery_thole", main.infirmary_view)
@@ -93,9 +107,13 @@ func test_assessing_from_the_infirmary_is_stamped_and_shows_her_report() -> void
 	_press("Assess", main.infirmary_paper)
 	assert_eq(main.sim.calendar.slots_left, 7)
 	assert_true(main.sim.knowledge.knows_condition(ribs))
-	var report := main.infirmary_paper.find_child("Report", true, false)
+	# Her report is written on the paper a line a block, under its title.
+	var report := main.infirmary_paper.find_child("Report", true, false) as Label
 	assert_not_null(report, "her report shows")
-	assert_string_contains(_text_under(report), "Cracked ribs, torso.")
+	await wait_process_frames(2)
+	assert_eq(main.infirmary_paper.page, 0, "the paper turns back to it")
+	assert_eq(main.infirmary_paper.body.page_of(report), 0, "first, on the page that opens")
+	assert_string_contains(_text_under(main.infirmary_paper), "Cracked ribs, torso.")
 	assert_not_null(_find("SignFit_%s" % id, main.infirmary_paper), "kept back, so she can be overruled")
 
 
@@ -108,7 +126,9 @@ func test_a_treatment_puts_them_in_a_bed_and_send_home_frees_it() -> void:
 	_press("Treat_%s_%d_care" % [id, ribs["uid"]], main.infirmary_paper)
 	assert_true(main.sim.find_adventurer(id).in_bed)
 	assert_not_null(main.infirmary_paper.find_child("Card_%s" % id, true, false))
-	_press("CloseInfirmary", main.infirmary_paper)
+	# No Close button: the paper is put down.
+	main.infirmary_paper.put_away()
+	assert_false(main.infirmary_paper.visible)
 	# In a bed in the room now: the bedside tags.
 	assert_not_null(main.infirmary_view.bed_for(id), "in a bed")
 	_press("Bed_%s" % id, main.infirmary_view)
@@ -128,12 +148,12 @@ func test_the_file_shows_what_is_on_file_and_her_clearance() -> void:
 	await _order_book()
 	main.infirmary_paper.select_for_assessment(id)
 	_press("Assess", main.infirmary_paper)
-	_press("CloseInfirmary", main.infirmary_paper)
+	main.infirmary_paper.put_away()
 	await main.view_manager.go("desk")
 	main._on_open_file(id)
 	var health := main.file_dialog.find_child("Health", true, false)
 	assert_not_null(health)
-	assert_string_contains(_text_under(health), "Deep cut")
+	assert_string_contains(_text_under(main.file_dialog), "Deep cut", "under Health, a line a block")
 	var clearance := main.file_dialog.find_child("Clearance", true, false) as Label
 	assert_string_contains(clearance.text, "Sister Thole will sign them fit on day")
 	assert_not_null(main.file_dialog.find_child("Report", true, false))
@@ -171,14 +191,20 @@ func test_a_death_in_town_brings_a_notice() -> void:
 	_start({"conditions.grave_untreated_death_percent": 100})
 	var id := _first_in_hall()
 	C.give(main.sim, id, "septic_wound")
+	# A notice has no Next button: put down, the next one opens.
 	_press("EndDay")
-	while main.notice_dialog.visible:
-		_press("NoticeNext", main.notice_dialog)
+	for i: int in range(40):
+		if not main.notice_dialog.visible:
+			break
+		main.notice_dialog.put_away()
+	assert_false(main.notice_dialog.visible)
 	_press("EndDay")
 	var seen := PackedStringArray()
-	while main.notice_dialog.visible:
+	for i: int in range(40):
+		if not main.notice_dialog.visible:
+			break
 		seen.append(_text_under(main.notice_dialog))
-		_press("NoticeNext", main.notice_dialog)
+		main.notice_dialog.put_away()
 	assert_string_contains("\n".join(seen), "died of wound gone bad")
 
 
@@ -199,14 +225,18 @@ func test_sitting_with_someone_in_bed_opens_a_talk_at_the_bedside() -> void:
 	main.sim.treat(id, int(ribs["uid"]), "care")
 	C.give(main.sim, id, "shaken")
 	main.refresh()
-	await main._on_infirmary()
+	await _walk_in()
 	_press("Bed_%s" % id, main.infirmary_view)
 	_press("BedSitWith_%s" % id, main.option_tags)
 	assert_eq(main.sim.find_adventurer(id).sat_with_day, main.sim.calendar.day, "the sitting counts")
-	assert_true(main.notepad.is_open(), "a talk at the bedside (R3-4)")
-	assert_true(main.notepad.visible, "on the notepad, in the room")
+	await wait_process_frames(1)
+	assert_true(main.question_sheet.is_open(), "a talk at the bedside (R3-4)")
+	assert_true(main.question_sheet.is_visible_in_tree(), "on the question sheet")
 	assert_eq(str(main.counter()["where"]), "infirmary", "nobody walks to the counter")
-	assert_eq(main.view_manager.current(), "infirmary")
+	assert_eq(main.view_manager.current(), "talk", "face to face")
+	assert_true(main.talk_view.in_room(), "against the Infirmary, with the clipboard")
+	assert_eq(main.talk_view.people_ids(), [id] as Array[String])
+	assert_eq(main.talk_view.back_to, "infirmary", "and back to the Infirmary after")
 
 
 func test_a_limb_on_her_table_can_be_fitted_and_one_on_the_desk_cannot() -> void:
@@ -216,7 +246,7 @@ func test_a_limb_on_her_table_can_be_fitted_and_one_on_the_desk_cannot() -> void
 	main.sim.treat(id, int(C.give(main.sim, id, "cracked_ribs")["uid"]), "care")
 	var hook := H.stock(main.sim, "iron_hook")
 	main.refresh()
-	await main._on_infirmary()
+	await _walk_in()
 	_press("Bed_%s" % id, main.infirmary_view)
 	_press("BedFitLimb_%s" % id, main.option_tags)
 	assert_eq(str(hand["fitted"]), "", "on the desk, it cannot be fitted (CAR-10)")

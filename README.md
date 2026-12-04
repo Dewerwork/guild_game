@@ -51,8 +51,9 @@ paperwork on the desk below.
 | 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
 | 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the numbers in draft. Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
 | 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the review's words, the rank titles and the numbers in draft. The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
+| 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 
-1327 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1472 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -120,53 +121,152 @@ godot --path . -- --seed=42
 
 ### How to play
 
-The top half of the screen is the view from the desk: the quest board on the
-partition at the left, and the guild hall across the counter. The bottom half
-is the desk itself, with the things you work with lying on it. There is no
-top bar and there are no panels: everything is something on the desk, and
-people are clicked for what you can do with them.
+You sit behind the front desk and look out at the guild hall. The hall
+takes four fifths of the screen: people stand and sit in it, the quest
+board hangs on its left wall, and the calendar and the tally slate hang on
+the back wall beside the door. Below the hall is only the lip of the desk:
+the snuffer and the candles at the left, the stamp rack at the right, and
+between them a small form while a dispatch or a search waits. There is no
+top bar and there are no panels. Nothing in the hall or lying on the desk
+carries printed words: resting the pointer on a thing names it (40
+characters at most), and clicking it reads it or picks it up. People are
+clicked for what you can do with them.
 
-Whoever you deal with comes to the middle of the counter and talks in speech
-bubbles, and you choose what to say on the notepad on the left of the desk.
-Their form, sheet or bill, and any file you open, lie on the desk with the
-hall still in view. Tab, or a click on a paper's top edge, lifts the papers
-over the hall for reading and puts them back. The down arrow tilts the view
-down to the shelf of files under the desk; the up arrow or Esc comes back.
-The left or right arrow turns to the hallway of doors; Esc or the down arrow
-turns back. Once you have opened a door, its number key (1 to 8) at the desk
-goes straight to that room. Holding Shift makes any move between views a cut.
+**The picture and the window.** The picture is a stage of 1920 by 1080,
+scaled to the window. A window of another shape shows more of the scene
+round the stage: a 16:10 window gives its extra height to the hall. The
+window opens at the largest of 3840 by 2160, 2560 by 1440, 1920 by 1200
+(on a 16:10 screen only), 1920 by 1080 or 1280 by 720 that fits your
+screen, title bar and taskbar included, and can be dragged to any size
+down to 1280 by 720. F11 switches to full screen and back. The size is
+remembered for next time.
 
-The window opens at the largest size that fits your screen, title bar and
-taskbar included, and can be dragged to any size down to 960 by 540; the
-picture scales to fit. F11 switches to full screen and back. The size is
-remembered for next time. Any paper with more on it than fits has a scroll
-bar: the mouse wheel, the bar, Page Up and Page Down, and the arrow keys all
-scroll it, and its buttons stay put at its foot.
+**Looking about.** The down arrow, or a click on the desk lip, looks down
+at the desk top: the morning tray, the slip tray, the spike, the crate and
+whatever has landed on the desk. The down arrow again looks under the
+desk: the shelves of files, the drawer of books, the cash box, the coin
+pouch and the stamp drawer. The up arrow or Esc comes back up, a step at a
+time. A click on the board walks up to it, and Esc walks back. The left or
+right arrow turns to the hallway of doors; Esc or the down arrow turns
+back. Once you have opened a door, its number key (1 to 8) in the hall
+goes straight to that room. Holding Shift makes any move between views a
+cut. If someone new comes to the counter while you are looking elsewhere,
+a bell rings, and its mark shows until you are back at the hall.
+
+**Papers.** Every form, slip, file, book and notice is a paper with pages
+of a fixed size. Nothing scrolls, and nothing dims the screen behind a
+paper. When there is more than fits on a page, the bottom right corner is
+turned up: click it to turn the page, and click the bottom left corner to
+turn back. With the pointer over the paper, the right arrow or Page Down
+turns on and the left arrow or Page Up turns back. "2 of 3" in small print
+between the corners says where you are. A book lies open at two facing
+pages. A paper's foot, with its stamp boxes, fee lines, totals and the
+words you can click, is printed on every page, so the seal is in reach
+whatever page shows. To put a paper down, drag it off its place, or click
+outside it (a paper that belongs to a dealing stays while you click
+elsewhere), or press Esc, which puts down the paper on top.
+
+**Filling in a form.** There are no drop-down lists, tick lists or text
+boxes: a form is filled in with ink, in the clerk's own handwriting.
+- Where choices are printed in a row or a column, click one to ring it.
+  Clicking another moves the ring. A choice printed faint cannot be
+  ringed.
+- A printed square is ticked with a click; another click crosses the tick
+  out.
+- A printed row of amounts works like choices: ring one.
+- A printed line is a blank. Click it and type: letters write, Backspace
+  rubs out, and Enter or a click elsewhere finishes. The notes page in a
+  file is ruled the same way; there Enter starts a new line, and Esc or a
+  click elsewhere finishes.
+- A stamp box is a printed box with its label under it ("Guild seal",
+  "Rank", "Missing"). Carry a stamp from the rack and press it there.
+  When a box is not ready, the reason is printed faintly beside it.
+- Words in black ink at a paper's foot, such as **Offer the job** or
+  **File it**, are clicked, and are free.
+
+**Talking.** Talk is face to face. Whoever you deal with walks to the
+middle of the counter, and the screen turns to them: this is the talk
+view.
+- They stand on the left half, close, behind the counter. One person
+  stands in the middle. Of several (a party, those called over, a pair
+  overheard), whoever spoke last stands in the middle at full size and
+  the rest are busts along the counter; when someone else speaks, the two
+  swap places. Click anyone there for their tags.
+- What is said rises above them in a column of bubbles, the newest at the
+  bottom. Their bubbles lean left, with a tail pointing at whoever spoke
+  (and their name, when several are there); yours lean right, in tan.
+  Narration is a line of faint italic print with no bubble. A bubble
+  pushed off the top is gone from the screen, and is still on the
+  transcript. Click one of their bubbles to remember what you know about
+  it, on a note laid over the paper.
+- On the right half is the desk. At its right lies the question sheet:
+  the person's name at its head, the topics you can raise printed under
+  their headings, older quests and people on its next page, and at its
+  foot, in your own hand, the other things you can say (an answer, an
+  offer, a goodbye). Click a line to say it. Number keys 1 to 9 pick the
+  lines on the page showing, in reading order, though no numbers are
+  printed. A topic printed faint cannot be raised now.
+- The brass dial at the head of the sheet sets how you ask: **Warm**,
+  **Businesslike** or **Pressing**. A click turns it on to the next mark,
+  a right click turns it back, and a mark can be clicked too. The wording
+  of each topic changes at once to match, and the dial stays where you
+  left it between conversations.
+- Tab, or the turned corner at the sheet's top left, turns the sheet
+  over. Its back is the transcript: every line said in this dealing,
+  theirs in print and yours in your own hand, opened at its newest page.
+  Clicking one of their lines there remembers what you know about it too.
+  Tab turns it back.
+- The dealing's paper (the posting form, the sign-up form, the debrief
+  sheet, the bill of sale, the dispatch form or the search order) lies
+  beside the sheet, at the left of the desk. A file opened from the
+  person's tags lies on top of it, a little down and to the right, with
+  the first paper's edge still showing.
+- Esc says goodbye if a goodbye can be said. Otherwise it puts the
+  dealing aside: they go back to wait, and you can take it up again
+  later, with its last lines shown afresh. Putting down the dealing's
+  paper puts the dealing aside too. When a talk ends, their last words
+  stay a moment and the screen turns back to where you were.
+
+**In a room**, talk happens where the person stands: the left half of the
+talk view is the room itself, there is no desk, and the question sheet
+and its dial are on a clipboard at the right. An exam, a test, a drill or
+a reading keeps its own scene in its room, with its moves printed on an
+exam sheet at the right.
+
+**Things in hand.** What you carry is drawn small beside the pointer and
+goes with you from view to view: a slip or a thing in each hand, or the
+crate in both. The thing taken last is the one used next. A right click
+puts it back where it came from. A stamp you have picked up follows the
+pointer in the same way, and a right click or Esc puts it back.
+
+**When something is refused**, whoever refuses says so in a bubble, or
+the reason is printed faintly on the paper concerned. With nobody to say
+it, the clerk says it in a tan bubble at the right edge, above the stamp
+rack; it goes after a few seconds, or when clicked.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| The desk, along the back | The calendar: the day and the week, and the visiting examiner's days ringed in red while her visit is announced. A candle for each time slot, lit while it is left, which burns down when a stamp uses it. The tally slate: quests completed this week against the quota. The cash box: the desk budget. The coin pouch: your own purse. Hover over any of them for what it is. | **End Day**: the snuffer at the end of the candles, or the bed in your room |
-| The desk, on the left | The morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again, and a line for each exam held in the guild today, saying who sits it and in which room. The slip tray, with the slips you have posted and not pinned, and the spike, with this week's filed slips | Click the tray to read what is in it. Click a slip in the slip tray to **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down |
-| The desk, on the right | The tracking book, with how many parties are away and a red ribbon when any is overdue or missing. The day book, with the last thing that happened under it. The stock ledger, with how much is in store and, for each thing, the room it is in | Click a book to open it |
-| The desk, along the front | The message slip: why something was refused. Right of the stamp rack, the crate kept under the desk, and the things lying on the desk: goods from a signed bill and loot bought at a debrief land here | Click the message slip to put it aside. Click a thing to pick it up. With a thing in hand, click the desk's front edge to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back |
-| Quest board, on the partition | The slips pinned on it, drawn small. Click it to go up to the board: a cork board with your slips where you pinned them, overlapping, each with its tags, agreed fee, deadline and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket. Hover over a slip to lift it and read the whole of it | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. The dispatch form lies on the desk under the slip; it warns in red ink when the party at the counter would break a promise, and you can still seal it |
-| Your hands, at the bottom right | What you are carrying, from view to view: a slip or a thing in each, or the crate in both | Click a hand to use what it holds next |
-| The hallway, left or right arrow from the desk | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign; hover for its name. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. A door shows what anyone passing would notice: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room |
-| The Training Yard, the Magic Room and the Testing Room | Jory Brask, Hester Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word for what they are doing; hover for what you saw on walking in. An empty spot for each fixture the room could have, with its price | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags, and **Talk** happens where they stand; **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, and seal it to buy it |
-| The Infirmary | Its beds, with whoever lies in each, and Sister Thole at her table. Hover over a bed for what is on file | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
-| The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for what the stock ledger says of it | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
+| The hall | Every adventurer in town, at the tables or by the walls. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. A name shows only while the pointer is over someone, or while their tags are open; their class, rank, condition and how tired they look are in their file | Click someone for their tags: **Talk** calls them over to the counter, and the screen turns to them; **File** opens their file (the view tilts down under the desk, pulls their folder, and tilts back); **Send to...**, for anyone free, lays the chit that sends them to a room. With a dispatch form or a search order waiting, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in small bubbles over the table. Click one of those bubbles, or the "..." again while they show, to open it in the talk view: those talking stand as busts, and the sheet shows only the transcript, where clicking a line recalls what you know about it. **Esc** goes back |
+| The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
+| The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
+| The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
+| The desk lip, below the hall | The snuffer, and a candle for each time slot, lit while it is left, which burns down when a stamp uses it. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
+| The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
+| The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. **Up arrow** or **Esc** to the hall |
+| Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
+| The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
+| The Training Yard, the Magic Room and the Testing Room | Jory Brask, Hester Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
+| The Infirmary | Its beds, with the name of whoever lies in each, and Sister Thole at her table. What is on file for them is on the papers, not on a hover | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
+| The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for its name; the stock ledger says the rest | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate and type to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
 | Your room, up the stairs | A bed, a strongbox by the door, a window showing the season, a shelf for letters (empty: nothing sends any yet), a paper on the door saying what is owed for room and board and when, and six marked spots on the floor and walls, with each furnishing where you put it | Click the bed: **Turn in** ends the day and the morning starts at the desk; **Not yet** stays. Click the strongbox for your purse, what is due and when, and any arrears, with **Pay**, which is free. With a furnishing in hand, click a spot to put it down; click one standing on a spot to pick it up again. **Esc** to the hallway |
-| The hall | Every adventurer in town, at the tables or by the walls, with a name tag. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Someone with something on their mind comes to the counter in the morning to wait for a word. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. Hover over someone for their class, claimed rank, condition, and how tired they look. | Click someone for their tags: **Talk** calls them over to the counter to talk; **File** lays their file on the desk (the view tilts down to the shelf, pulls their folder, and tilts back). With a dispatch form or a search order on the desk, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in bubbles over the table, and clicking a bubble recalls what you know about it |
-| The counter | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with stands; a party you debrief, or up to four you have called over for a job or a search, stands there side by side. Either side of it: a party back from a quest, up close under a bubble. Clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. A small word under each name says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you; hover for the rest, such as what a tradesperson buys | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away** |
-| The notepad, on the left of the desk while someone is at the counter | Page one (**Say**): the topics under their headings, **Others...**, the **Warm**, **Businesslike** and **Pressing** tabs, and the numbered lines you can say. Page two (**Said**): everything said so far. What they say shows in bubbles over the counter, your own words in tan bubbles over the desk edge | Pick a line, or press its number. Click one of their lines or bubbles to remember what you know about it, on a note beside the pad. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
-| Papers on the desk | The posting form, the sign-up form, the debrief sheet, the bill of sale, the dispatch form, a search order, or a file, lying on the desk at most 326 pixels tall. A file can lie beside a form, each taking half | **Tab**, or a click on a paper's top edge, lifts the papers over the hall and puts them back. **Esc** puts the top one away |
-| The shelf, under the desk | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). A shelf with more folders than show scrolls sideways. The drawer at the bottom is shut for now | **Down arrow** from the desk. Click a folder to lay its file on the desk. Drag a folder along its shelf to put it where you like. Click the drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
-| The stamp rack, along the front of the desk | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is always in reach, over any paper or dialog | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
-| Tracking book, opened from the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. The marks pressed on each entry | **Send after them**: the book is put away and a search order lies on the desk. Press the **Missing** stamp on an overdue party's entry, then the **Deceased** stamp; both are in the drawer under the desk |
-| Day book, opened from the desk | What happened today | Nothing |
+| The talk view, while you deal with someone | Them on the left half, with what is said in a column of bubbles above them. On the right half, the desk, with the question sheet and the dealing's paper; in a room, the room and a clipboard (see **Talking**, above) | Click a line on the sheet, or press its number key, to say it. Click the dial to change how you ask. **Tab** turns the sheet over to the transcript. Click one of their bubbles or lines to remember what you know about it. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
+| Tracking book, from the drawer under the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. The marks pressed on each entry | **Send after them**: the book is put away and a search order waits for people to be called over. Press the **Missing** stamp on an overdue party's entry, then the **Deceased** stamp; both are in the stamp drawer under the desk |
+| Day book, from the drawer under the desk | What happened today, down the left page and then the right, opened at its newest lines | Turn its pages |
+| Stock ledger, from the drawer under the desk | Everything the guild owns, its state, and where it is: the room it lies in, or the party it is out with | Turn its pages |
 
-Tags open beside the person, numbered: the number keys pick one, and Esc or
-a click anywhere else closes them. Every tag is free.
+Tags open beside the person, with no numbers printed: the number keys
+still pick one, in order, and Esc or a click anywhere else closes them.
+Every tag is free.
 
 The hall is alive but never tells you anything the paperwork does not.
 People breathe and blink, the fire burns, and the cat sleeps by the hearth.
@@ -175,25 +275,29 @@ with them. A party you send out walks to the door; one coming back walks in
 to the counter. Ending the day brings a quick dusk over the hall.
 
 There are no red buttons. What is stamped is done with a stamp: pick up the
-guild seal from the rack and press it on the paper, in the faint box where it
-is expected, and it posts, signs, sends or orders. Each press of the seal
-uses a time slot; with none left the ink pad is dry, and the seal leaves only
-a faint ring. A rank stamp, pressed on a form or a file, puts that rank on it
-for free. A stamp pressed where nothing takes it makes a dull thud and does
-nothing. The mark stays where you pressed it, and on a file or a tracking
-book entry it is still there next time. Buttons are free, in black ink.
+guild seal from the rack and press it on the paper, in the printed box
+where it is expected, and it posts, signs, sends or orders. A paper with
+one seal action takes the seal anywhere on it; a paper with two has a box
+for each, and the press counts for the box it lands in. Each press of the
+seal uses a time slot; with none left the ink pad is dry, and the seal
+leaves only a faint ring. A rank stamp, pressed on a form or a file, puts
+that rank on it for free. A stamp pressed where nothing takes it makes a
+dull thud and does nothing. The mark stays where you pressed it, on the
+page you pressed it on, and on a file or a tracking book entry it is still
+there next time. Words to click on a paper are free, in black ink.
 
 1. Now and then someone walks in to sign up with the guild. Tamsin Ferrow is
    the first, on day 1; eleven more follow over the first two months. They
    wait at the counter, in the kit of the class they say they are. Click one
-   and choose **See applicant**: they step up to the counter, and the sign-up
-   form lies on the desk.
+   and choose **See applicant**: they step up to the counter, the screen
+   turns to them, and the sign-up form lies on the desk beside the question
+   sheet.
    - They tell you who they are, the class they say suits them, and the rank
      they put themselves at. That goes on the sign-up form.
    - Ask what work they have done, why they want the guild, and whether there
      is work they will not take. Their answers go in the form's notes, in their
      own words. Some are honest. Some are not.
-   - Put a **Class on file** on the form, and press a rank stamp anywhere on
+   - Ring a **Class on file** on the form, and press a rank stamp anywhere on
      it for the **Rank**. They react to both.
      The class need not be the one they claim: people misjudge themselves, and
      someone filed in a class that does not suit them does a little worse on
@@ -209,35 +313,45 @@ book entry it is still there next time. Buttons are free, in black ink.
      walk into the hall, ready to be sent out. **Turn away** sends them off for
      good, and so does keeping them waiting too long.
 2. Each morning one or two clients come in and wait at the counter. Click one
-   and choose **See client**: they step up to the counter and tell you what
-   they want, and the basics (distance, work, deadline, what it involves, and
-   their own guess at the rank) go straight onto the posting form on the desk.
-   Ask on the notepad.
+   and choose **See client**: they step up to the counter, the screen turns
+   to them, and they tell you what they want. The basics (distance, work,
+   deadline, what it involves, and their own guess at the rank) go straight
+   onto the posting form on the desk. Ask from the question sheet.
    - Ask questions if you like: how many hands it will take, whether anyone
      has tried it, and whether there is anything else you ought to know. What
      they say goes into the form's notes in their own words. They can be wrong.
-   - Press a rank stamp on the form for the **Rank**, and choose a recommended
+   - Press a rank stamp on the form for the **Rank**, and ring a recommended
      **Party** size. Rate it above
      their estimate and they will pay more, but they argue; rate it below and
      the price drops.
    - Say "Let's talk about the fee." They name a figure. Push for more, or agree.
-   - Every question and every push tries their patience, shown as a mood word
-     (Patient, Restless, Losing patience). Run it out and they walk out.
+   - Every question and every push tries their patience. Face to face it
+     shows only in what they say; once you have seen them, a mood word
+     (Patient, Restless, Losing patience) stands over them while they wait
+     at the counter. Run it out and they walk out.
    - When the form has a rank, a party size and an agreed fee, press the
      guild seal on it to **post** it. The form folds into a slip in the slip
-     tray on the desk. Take it in hand, click the board in the hall to go up
-     to it, and click the cork where you want it pinned. Adventurers only ask
-     for what is on the board.
-     **Step away** leaves them waiting; **Turn away** sends them off for free.
-   - Number keys 1 to 9 pick the numbered lines on the notepad, but never
-     while you are typing in a file's notes.
+     tray on the desk top. Look down, click the slip and choose **Take in
+     hand**, click the board in the hall to walk up to it, and click the
+     cork where you want it pinned. Adventurers only ask for what is on the
+     board.
+     **Esc** puts the client aside to wait; **Turn away**, on their tags in
+     the hall, sends them off for free.
+   - Number keys 1 to 9 pick the lines on the question sheet, but never
+     while you are writing in a file's notes or in a blank.
 3. Click a slip, on the board or in the slip tray, and choose **Dispatch**:
-   the slip lies on the desk with the dispatch form under it. Click people in
-   the hall and choose **Call over**; up to four stand at the counter and
-   are written on the form (**Send back** on their tag returns them). Beside
-   each name you can pick one piece of gear or a consumable from the guild's
-   armoury. Gear is lent and comes back with the party; a consumable is used
-   up. The form gives no advice. Press **Offer the job**: each answers in turn,
+   the view comes back to the hall, and the dispatch form, with what the
+   slip says copied at its head, waits as a small form on the desk lip.
+   Click people in the hall and choose **Call over**: they walk to the
+   counter, and the screen turns to those called over, with the form on the
+   desk beside them. Esc steps back to the hall to call others, and the form
+   waits on the lip; click it to take it up again. Up to four stand at the
+   counter and are written on the form (**Send back** on their tag returns
+   them). Under each name the armoury's kit is printed: ring one piece of
+   gear or a consumable at most. Gear is lent and comes back with the party;
+   a consumable is used up. The form gives no advice, though it warns in red
+   ink when the party at the counter would break a promise, and you can
+   still seal it. Click **Offer the job**: each answers in turn,
    in a bubble, and a tick or a cross goes by their name. Asking is free, and
    the same question gets the same answer all day. Change who is at the
    counter, or the kit, and the marks are cleared: ask again. Once every
@@ -248,29 +362,35 @@ book entry it is still there next time. Buttons are free, in black ink.
    above their rank without the nerve for it, made to go with someone they
    hold a grudge against or without their spouse, or grieving, says no.
    Someone who cannot go out at all (a known injury that bars it, a bed in
-   the Infirmary, a test booked) stands greyed at the counter with the
-   reason, and is not asked. Someone Sister Thole is keeping back shows her
-   note, with a fitness slip beside them: the seal on it signs them fit over
-   her advice before you ask (see the infirmary, below).
+   the Infirmary, a test booked) is greyed on the form with the reason, and
+   is not asked. Someone Sister Thole is keeping back shows her note, with
+   a fitness slip beside them: the seal on it signs them fit over her
+   advice before you ask (see the infirmary, below). Esc in the hall, with
+   the form waiting, puts the form away, and those called over go back to
+   their places.
    - Some mornings someone from the hall comes to the desk asking for work,
      sometimes for a particular quest; then they go to the board first and
      take its slip down to bring it to you. Click them and choose **Answer**:
-     they step up and ask, and you answer on the notepad. Say no, and they
-     pin the slip back where it was. Say yes and the dispatch
+     they step up and ask, and you answer from the question sheet. Say no,
+     and they pin the slip back where it was. Say yes and the dispatch
      form opens with them already at the counter: they asked for it, so they
      agree without being asked. Or say no with
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble and the blank debrief sheet lies on the desk; press the guild seal
-   on it to open the debrief. They step up to the counter side by side. Each answer comes in a bubble from whoever gives it.
+   bubble and the blank debrief sheet is laid in front of you; press the
+   guild seal on it to open the debrief. They step up to the counter and the
+   screen turns to them: whoever speaks stands in the middle, and the others
+   are busts beside them. Each answer comes in a bubble from whoever gives
+   it, with their name on it.
    They give you the gist: how it went, who is hurt or dead, and the
    pay. Injuries are told by name and place, such as cracked ribs (torso),
    but only what each of them owns up to: the brave and the ambitious keep a
    wound quiet if it does not hurt too much, and nobody mentions nightmares
    at a debrief. Survivors split the client's payment, less the guild's fee,
    and anyone with something to say says it. Then ask them what you want to
-   know, on the notepad; the debrief sheet fills in as they answer. Every
+   know, from the question sheet; the debrief sheet, on the desk beside it,
+   fills in as they answer. Every
    question is free, and each is asked once.
    - **The job**: how hard it really was (the true rank), whether they had
      enough hands, anything the slip did not tell them (a hidden hazard),
@@ -289,32 +409,38 @@ book entry it is still there next time. Buttons are free, in black ink.
      lands with them sets the zones on the bar. A needle sweeps across the
      bar, faster each round. Click it, or press Space, to stop it: the narrow
      red zone takes the most off, the wide amber ones a little, and a miss
-     tries their temper, shown as a mood word (Easy, Prickly, Fed up). Run it
+     tries their temper. Run it
      out and they go back to their first price. Shake on the price, or let it
      go. **Buy it** buys what is ticked at the price as it stands. A hard
      bargain costs the seller some goodwill; turning them down disappoints them.
    - **File it** when you are done. Anything unsold goes elsewhere, and so
      does anything still on offer when the day ends.
-5. Click anyone in the hall and choose **File** to lay their file on the
-   desk: their likeness, past quests, who they keep company with, and your
-   own notes. Files of people away or gone are on the shelf under the desk.
+5. Click anyone in the hall and choose **File** to open their file. It is
+   pages in a folder, each part starting a page of its own: who they are,
+   with their likeness and who they keep company with; their record of
+   past quests; their health; their kit and reports; the orders that can
+   be sealed; and your own notes, a ruled page you write on. Files of
+   people away or gone are on the shelves under the desk.
    Choose **Talk** to call them over to the counter; talking costs nothing,
-   and their file can lie beside the talk. Pick a topic: how they are
+   and their file, opened from their tags during the talk, lies on the desk
+   beside the question sheet. Pick a topic: how they are
    keeping, their past, what work suits them, a quest you sent them on, or
    someone you have seen them work with or heard them name. Topics sit under
-   their headings; older quests and people wait behind **Others...**. The
-   three tabs above them choose how you ask (**Warm**, **Businesslike**,
-   **Pressing**), and the choice stays until you change it. How they take it
+   their headings; older quests and people are on the sheet's next page. The
+   dial at the head of the sheet sets how you ask (**Warm**, **Businesslike**,
+   **Pressing**), and it stays until you turn it. How they take it
    depends on who they are. Someone with something on their mind comes to
-   the counter in the morning, with "Something on their mind" under their
-   name, and opens with it. Each
+   the counter in the morning, with "Something on their mind" over their
+   head, and opens with it. Each
    person has only so much patience for talk in a day; when it runs out they
-   excuse themselves, at no cost. Click one of their lines to remember what
+   excuse themselves, at no cost. Click one of their bubbles, or one of
+   their lines on the transcript, to remember what
    you know about it: what they said before, the debrief, what you saw. The
    rank on file says whether an exam certified it, when, and who signed it,
    and the Exams section lists every exam they have sat. People grow with
    experience, so a certified rank can fall behind; only another exam changes
-   it. The file lets you re-file someone in another class for free, and
+   it. The file lets you re-file someone in another class for free, by
+   ringing it, and
    re-rate them with a rank stamp while their rank is unexamined, and lists
    the kit they carry.
    Their health shows what is on file: each condition you know of, a word for
@@ -326,30 +452,33 @@ book entry it is still there next time. Buttons are free, in black ink.
    say so in a chat, and if they are willing the guild sees to it, sometimes
    at a cost to the desk.
    Each of the cast has a story. As it unfolds, they come to the desk wanting
-   a word (they wait at the counter, and the word under their name says so),
+   a word (they wait at the counter, and the word over their head says so),
    or a notice tells
    you what happened. Hear them out at the counter. What you say, and
    how they stand with the guild when the moment comes, decides how their
    story goes, and whether they stay.
 6. A party that is late shows as Overdue. From 4 days overdue, each day it
    draws a complaint until you mark it missing: fetch the **Missing** stamp
-   from the drawer under the desk and press it on the party's entry in the
-   tracking book. Fetching it is the confirmation. A missing party can be
-   marked dead with the **Deceased** stamp, which takes its members off the
-   roster. If they walk back in,
+   from the stamp drawer under the desk and press it on the party's entry in
+   the tracking book, which is kept in the drawer of books beside it and
+   opens on the desk top. Fetching it is the confirmation. A missing party
+   can be marked dead with the **Deceased** stamp, which takes its members
+   off the roster. If they walk back in,
    the desk owes them back pay.
 7. **Send after them** on any party in the tracking book, at any time. The
-   book is put away and a search order lies on the desk; call the runner or
-   the rescue party over to the counter as for a dispatch, and press the
-   seal in the news box or the rescue box. Searchers are not asked. One
+   book is put away, the view comes back to the hall, and a search order
+   waits on the desk lip; call the runner or the rescue party over to the
+   counter as for a dispatch, and press the seal in the news box or the
+   rescue box. Searchers are not asked. One
    runner goes for news and comes back with what they saw, which is written
    into the book. A rescue of one to four goes in to bring them home: if it
    gets there in time and gets through, it saves everyone who would have
    died. Late, it finds the dead; too weak, it can come to grief itself. A
    party the news says is lost can be marked dead straight away.
-8. Most mornings a tradesperson comes in and waits at the desk all day. Click
-   them and choose **Trade**: they step up, and the bill of sale lies on the
-   desk. Tick their goods to buy and anything in
+8. Most mornings a tradesperson comes in and waits at the counter all day.
+   Click them and choose **Trade**: they step up, the screen turns to them, and
+   the bill of sale lies on the desk beside the question sheet. Tick their
+   goods to buy and anything in
    the armoury they would buy from you, check the totals, and press the guild
    seal on the bill to sign it. Prices follow how they feel about the guild, which shows only in
    how they greet you (Warm, Friendly, Cool, Wary). Once something is ticked
@@ -360,9 +489,10 @@ book entry it is still there next time. Buttons are free, in black ink.
    them, a hard bargain less so; leaving them waiting all day, sending them
    away with nothing, or haggling until they lose patience, cools them. A bill
    that sells something pays your commission. Worn goods fetch less. The stock
-   ledger on the desk lists everything the guild owns, its state, and where it is.
-   What you buy lands on the desk: carry it to the Armoury or the Cellar and
-   put it where you like. A tradesperson takes what they buy from wherever it
+   ledger, in the drawer under the desk, lists everything the guild owns, its
+   state, and where it is.
+   What you buy lands on the desk top: carry it to the Armoury or the Cellar
+   and put it where you like. A tradesperson takes what they buy from wherever it
    lies, and a party takes its kit the same way, so where a thing is kept is
    only looks.
 9. Posting, signing up, dispatching, debriefing, ordering an exam,
@@ -378,12 +508,13 @@ book entry it is still there next time. Buttons are free, in black ink.
    (`calendar.months_in_campaign`); after its last day the campaign summary
    follows. The morning tray keeps the last week's and month's summaries to
    read again, and once the campaign is over, its summary.
-11. The Infirmary is a room off the hallway (key 6 at the desk once you have
+11. The Infirmary is a room off the hallway (key 6 in the hall once you have
    been): four beds with whoever is in them, and Sister Thole at her table.
    Click a bed for the bedside tags, or her for her order book, which lists
    who is in her beds, who she is keeping back at home, and anyone else with
    something on file.
-   - Seal an **assessment order** for someone (5 copper) and she examines
+   - On the **assessment order**, ring who it is for and what she should
+     look for, and seal it (5 copper). She examines
      them: her report
      says what is wrong, and catches what they kept quiet, except from a
      practised liar who is not in pain, whom she catches on a second look.
@@ -404,7 +535,7 @@ book entry it is still there next time. Buttons are free, in black ink.
    - **Sit with** is free, once a day: it eases a hurt of the mind a step,
      and you talk with them at the bedside. A fitted hand, hook or leg from
      the blacksmith gives back half of what a lost hand, foot or leg took;
-     carry it from the desk and put it down on her table first.
+     carry it from the desk top and put it down on her table first.
    - Left alone, some injuries get worse, and a grave one can kill. People in
      pain sometimes come in on their own; the restless walk out of their
      beds, and she tells you who. Friends visit, which lifts spirits.
@@ -424,8 +555,9 @@ book entry it is still there next time. Buttons are free, in black ink.
      the exam has got to and the proctor's word are chalked on a slate. No
      chances show. Each room takes a few bookings a day, and the other desks
      take some: a room with none left is "booked for today".
-   - The moves are on the notepad, numbered (keys 1 to 9 pick them, and
-     every move is free). In an exam you run: **Next round**, **One more round** at the end
+   - The moves are printed on an exam sheet at the right of the room (keys
+     1 to 9 pick them in order, and every move is free). In an exam you
+     run: **Next round**, **One more round** at the end
      of a part (up to two in an exam: a won round lifts the result, a lost
      one can hurt them), and **Call it**. Watching Hugh's, **Watch** lets him
      decide. You may **Call it** in any exam held in the guild, whoever runs
@@ -454,8 +586,9 @@ book entry it is still there next time. Buttons are free, in black ink.
      once; it never changes her result, and costs her trust in you.
 
 13. Attribute tests read what someone is made of, in words. **Send to...**
-   on anyone free lays a chit listing the tests that suit them, by
-   attribute, each with its cost and time: Strength (the Lift, the Rope, the
+   on anyone free lays a chit, a half sheet whose pages list what they can
+   be sent for, each to be ringed. Among them are the tests that suit them,
+   by attribute, each with its cost and time: Strength (the Lift, the Rope, the
    Wall), Dexterity (the Bags, the Pin Board, the Lockbox) and Constitution
    (the Short Run, the Long March, the Cold Night) in the yard with Jory
    Brask; Intelligence (the Paper, the Oral, the Puzzle Box), Wisdom (the
@@ -463,7 +596,7 @@ book entry it is still there next time. Buttons are free, in black ink.
    Panel) in the Testing Room with Hugh Tallis; and the Market Errand, which
    Hugh plays out in the market and reports. The seal sends them, if they
    will go; the desk pays, and the test opens in its room.
-   - On the notepad: **Push** tries the next step up a ladder (Below average
+   - On the exam sheet: **Push** tries the next step up a ladder (Below average
      or better, Average or better, and so on to Legendary), **Hold** tries
      the same step again to settle it, **Change tack** moves to another test
      of the same attribute in the same room (the reading widens by a band),
@@ -486,7 +619,7 @@ book entry it is still there next time. Buttons are free, in black ink.
      the wrong class, talents, a brave face over low spirits. A report that
      finds a condition, a dread or a weakness files a warning; send them on
      work it bears on, and if it fails, the inquiry record says so.
-   - The report is laid on the desk the next morning, signed by the
+   - The report comes to the desk as a notice the next morning, signed by the
      proctor, and kept in their file, whose Readings table notes when a rise
      in rank may have made a reading stale. Their next talk offers **Tell
      them straight**, **Soften it** or **Keep it on file**. Being tested three
@@ -529,7 +662,7 @@ book entry it is still there next time. Buttons are free, in black ink.
      the march, who found the error in the map and who followed the old plan
      all the way down, who opened the chest, who slept on watch, how the
      purse was split. Nothing is scripted: it is read from who they are.
-   - **Twists** on the notepad set off a complication when you choose: lose
+   - **Twists** on the exam sheet set off a complication when you choose: lose
      the leader, pull out the healer, add a stranger, rush it, put out the
      lights. If you set none, Jory sets off his own partway through.
    - The report is words only, under **Who leads** (in practice, and who
@@ -544,7 +677,8 @@ book entry it is still there next time. Buttons are free, in black ink.
    - The **party exam** (on the chit, 50 copper) is the Carry, the Wrong Map
      and the Long Watch over two days, judged by Jory and Hugh. A pass
      charters the party: it takes a name, goes on the board with its rank,
-     and the dispatch form's **Call** button calls them all over at once.
+     and **Call** with its name, on the dispatch form, calls them all over
+     at once.
      Sending only part of a chartered party costs those sent some morale,
      said on the form before anyone is asked, unless the rest are hurt or
      dead.
@@ -591,14 +725,16 @@ book entry it is still there next time. Buttons are free, in black ink.
      condition, done by Hester.
 
 17. The staff have their own stories. Click any member of staff where they
-   work and choose **Talk**: bubbles over them and the notepad, as with
-   anyone. Ask how the room is, ask what they can be asked (Hugh about Lark
+   work and choose **Talk**: the screen turns to them against their room,
+   with the question sheet on the clipboard, as with anyone talked to in a
+   room. Ask how the room is, ask what they can be asked (Hugh about Lark
    Penhallow, Jory's tally-stick at the Bull once he has told you about
    Ned), or let them get on.
-   - When a beat of their story comes, they would like a word: the desk
-     says so, and so does their door. Walk into their room and it plays as
-     a scene, in bubbles; if it asks something of you, your answers are on
-     the notepad, and nothing else is until you answer.
+   - When a beat of their story comes, they would like a word: the clerk
+     says so in a bubble, and so does their door. Walk into their room and
+     it plays as a scene, face to face, in bubbles; if it asks something of
+     you, your answers are on the question sheet, and nothing else is until
+     you answer.
    - Sister Thole's hand shows on the third morning you watch the
      Infirmary. Jory tells you about Ned at the Bull once you have called
      one of his bouts while the candidate was losing or hurt. Hester offers
@@ -629,8 +765,8 @@ book entry it is still there next time. Buttons are free, in black ink.
      notice says so. Nothing more comes of arrears yet.
    - A visiting tradesperson may bring furnishings for your room. They are
      on the bill under **For your own room, from your purse**, each with
-     its price and a black **Buy** button, and buying takes no time slot.
-     What you buy lands on the desk. Carry it up (a rug, a chair, a quilt,
+     its price and **Buy** in black ink, and buying takes no time slot.
+     What you buy lands on the desk top. Carry it up (a rug, a chair, a quilt,
      a shelf of books or a washstand takes both hands) and click a spot to
      set it down. It stays where you put it, and does nothing but look
      well.
@@ -696,9 +832,9 @@ even when it found no tests at all. The end of the output should look like this:
 ```
 Totals
 ------
-Scripts              55
-Tests               581
-Passing Tests       581
+Scripts              147
+Tests               1472
+Passing Tests       1472
 ...
 ---- All tests passed! ----
 ```
@@ -902,30 +1038,29 @@ godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 -
 
 ### Take screenshots
 
-`tools/screenshot.gd` plays a few random days, waits for everyone to reach
-their places, and saves a picture of the screen. With `--dialogs` it also
-saves the two books, someone's tags, the shelf of files, talk overheard at a
-table, an interview (and its form lifted over the hall), a talk at the
-counter with the notepad's two pages, the dispatch form, an adventurer file
-beside a talk, a debrief (a few
-questions in, and haggling over the haul), and the armoury; if anyone is
-waiting to sign up, the sign-up form and the new recruit's file (`--days=0`
-catches Tamsin on day 1); and, when that day has them, a bill of sale (with a
-haggle under way), a request at the counter, and a search order; and the
-infirmary with a bed taken and her report, that person's file, and the
-dispatch form asking to sign them fit. Then the exams: The Mark at the
-sign-up desk (with `--days=0`), a file with its exam controls, an exam Hugh
-runs, mid-way and finished, the file after, the examiner's visit announced,
-a file with **Nominate**, the seat list, the tracking book with someone at
-the quarry, F3's exams, and her report. It needs
-a display, so not `--headless`:
+`tools/screenshot.gd` plays a few random days through the screen, waits
+for everyone to reach their places, and saves pictures of what the player
+sees. Each picture is saved twice, at 1920 by 1080 and at 1920 by 1200, as
+`<name>_1080.png` and `<name>_1200.png`, so both window shapes can be
+checked side by side.
+
+Without `--dialogs` it saves the views: the hall, the desk top, under the
+desk, the board, the hallway, a chat in the talk view and the back of its
+question sheet, a talk in a room with the clipboard, and an exam in a room
+when that day allows one. With `--dialogs` it also saves every kind of
+paper (the first and second page of any that runs over), and each kind of
+dealing in the talk view. It needs a display, so not `--headless`:
 
 ```bash
-godot -s tools/screenshot.gd --path . -- --seed=42 --days=4 --out=shots --dialogs
+godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots --dialogs
 ```
 
-On Linux without a screen, put `xvfb-run -s "-screen 0 1280x720x24"` in
-front. `--wait=SECONDS` changes how long it lets people walk first (default 4).
+On Linux without a screen, put `xvfb-run -a -s "-screen 0 1920x1200x24"`
+in front. The flags: `--seed=N` (default 42); `--days=N` random days to
+play first (default 3; 0 catches the first morning); `--out=DIR` (default
+`user://shots`); `--wait=SECONDS` to let people walk to their places first
+(default 3); `--dialogs`; and `--only=a,b` to save only the pictures so
+named.
 
 ## 6. Change tuning values
 
@@ -1176,14 +1311,21 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    which the simulation never reads
   stamp_hand.gd    The stamp in the clerk's hand: picked up, pressed, put back
   window_fit.gd    The window's size on start: the largest that fits the screen
+  picture.gd       The picture: 1920 by 1080, three screen pixels to the art pixel,
+                   and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
                    and through it),
-                   view.gd (the base for a view), desk_view.gd (the base screen: the
-                   hall above, the desk top below, with the things on it),
-                   shelf_view.gd (the shelf of files under the desk), board_view.gd
+                   view.gd (the base for a view), desk_view.gd (the base view: the
+                   hall, and below it the lip of the desk with the candles, the
+                   stamp rack and a waiting dispatch form), desk_top_view.gd (the
+                   desk top, looked down on, with what is in use on it),
+                   shelf_view.gd (under the desk: the files, the cash box, the
+                   coin pouch and the drawer of books), talk_view.gd (the talk
+                   view: whoever is spoken to on the left, the desk or a room's
+                   clipboard and its papers on the right), board_view.gd
                    (the quest board close up: the cork, the pins, notices, basket),
                    hallway_view.gd (the hallway of doors, their signs and who walks
                    it), room_view.gd (the base for a room seen from its door: staff,
@@ -1199,9 +1341,20 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    the wards' chalk and Hester's ledger), and exam_scene.gd (an
                    exam, test, drill or reading played in its room: the
                    candidate, the proctor, and the slate)
+  paper/           paper.gd (every paper in the game: a fixed page size for its
+                   kind, a head, a foot printed on every page, corners that turn,
+                   no scrolling), page.gd (flows blocks onto pages), choices.gd
+                   (a printed list, one ringed), tick_box.gd (a box ticked in
+                   ink), blank.gd (a line written on from the keys), notes_page.gd
+                   (lined paper typed on), and amount_row.gd (a sum raised and
+                   lowered by its printed steps)
+  talk/            bubble_column.gd (what is said, in bubbles rising over whoever
+                   said it: theirs to the left, the clerk's to the right),
+                   question_sheet.gd (the clerk's side: topics under headings on
+                   the front, the transcript on the back) and tone_dial.gd (the
+                   dial that sets the approach)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
-                   click), desk_paper.gd (a paper lying on the desk, which lifts
-                   over the hall), notepad.gd (the clerk's side of a conversation),
+                   click),
                    tracking_book.gd and day_book.gd (the two books, opened as papers),
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
@@ -1216,20 +1369,17 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (Hester's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
-  bubbles.gd       Speech bubbles at the counter and over the tables
+  bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
+                   column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
                    spot, the returned parties' bubbles, clients, and the word under
                    each name at the counter
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
-  small_board.gd   The quest board on the partition, drawn small from the layout record
+  small_board.gd   The quest board on the hall's left wall, drawn small from the
+                   layout record: slips as flecks of colour, too small to read
   hands.gd         The clerk's two hands, which carry slips and things from view to
                    view, or the crate in both
-  modal.gd         Base for dialogs that open over the screen: a fixed head, a
-                   middle that scrolls, a fixed foot, or columns that scroll each
-  paper_scroll.gd  A scrolling area on paper: the bar, its keys, marks for more
-  conversation_view.gd  A conversation's lines and numbered choices (keys 1 to 9), in
-                   two pages on the notepad
   interview_dialog.gd   The posting form, lying on the desk while a client is seen
   sign_up_dialog.gd     The sign-up form, lying on the desk while an applicant is seen
   haggle_bar.gd, bargain_box.gd
@@ -1261,16 +1411,28 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     item_art.gd      A small picture of every item, worn, sound or fine, and of
                      every furnishing
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
-  fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
-                   SIL Open Font License files
+    paper_art.gd     Paper for each kind: grain, an uneven edge, a shadow, the
+                     guild's letterhead, a folder's tab, a book's spine
+    talk_art.gd      The talk view's wall and counter, and the clipboard in rooms
+    portraits.gd     A talk portrait for anyone: a drawn one from art/portraits/
+                     when it exists, or a stand-in built from the sprite
+  fonts/           Vollkorn (text), IM Fell English SC (headings) and Caveat (the
+                   clerk's handwriting), with their SIL Open Font License files
+art/portraits/   Drawn talk portraits, 128 by 160, named by character id, each
+                 with an optional .json for where the face is; its README says how
 tests/           GUT tests for everything in sim/, a test that every variable
                  is in its class's snapshot or listed with the reason it need not
                  be (test_snapshot_complete.gd), a test that plays a month
                  through the screen's tags and buttons, tests for the hall and its
                  art, the desk, the views, the tags, the window, the counter, the
-                 notepad, speech bubbles, the shelf, stamping, pinning and the board,
-                 and the layout record, the fit
-                 test (every paper at its fullest, inside the picture), and
+                 talk view, speech bubbles, the shelf, stamping, pinning and the
+                 board, and the layout record, the paper and its fields
+                 (test_paper.gd, test_fields.gd), portraits, the picture at both
+                 window shapes (test_picture.gd), the fit test (test_paper_fit.gd:
+                 every paper at its fullest, nothing off its page or cut short),
+                 the test that a week played through the screen never shows a
+                 text box, scroll bar, drop-down or check box
+                 (test_no_widgets.gd), and
                  tests/fixtures/ (the brief's tuning, and a small conversation
                  graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
@@ -1281,7 +1443,9 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  loose ends in detail), layout-requirements.md, layout-build-plan.md
                  (the layout's seven stages) and layout-stage-1-build-brief.md,
                  rooms-build-plan.md (the eight stages of rooms and testing), and
-                 the conversation system's requirements and stage 1 build brief;
+                 the conversation system's requirements and stage 1 build brief,
+                 ux-rework-build-brief.md (the UX rework: the hall view, paper
+                 with pages, and the talk view);
                  and architecture.md (proposed: how the simulation should be
                  structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
@@ -1292,7 +1456,7 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  size) and scale_world.gd (a world of about 100 people for a year)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
-project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
+project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
 
@@ -3747,6 +3911,83 @@ Who reads what this stores (rule 14):
   Badly hurt, one of which an injured adventurer says when asked how they are.
 - Each quest has a `client` with a `name` and an `about`, and may have
   `rumours`, its client's own words about a hidden hazard.
+
+**The UX rework** (`docs/design/ux-rework-build-brief.md`, section 14; each is a default David can change)
+
+- B1. The calendar and the tally slate hang on the hall's back wall as
+  pictures, and are read close by clicking them.
+- B2. The candles and the stamp rack stay on the lip of the desk in the base
+  view, the only things there besides a waiting dispatch form.
+- B3. A paper's foot is printed on every page, so stamp boxes, fees and
+  totals are in reach without turning back.
+- B4. The question sheet and the dealing's paper lie side by side on the
+  right half of the talk view, the sheet at the far right.
+- B5. At most the question sheet and two papers are out at once in the talk
+  view. A file lies on top of the dealing's paper with its edge showing.
+- B6. With several people, whoever spoke last is centred and the others are
+  busts to either side. They swap when another speaks.
+- B7. Narration is a line of faint italic print across the bubble column,
+  not a bubble.
+- B8. The dispatch form waits on the lip of the desk while people are called
+  over. The talk view shows those at the counter with the form.
+- B9. Exams in rooms keep their scene. Their moves go on an exam sheet on
+  the clipboard.
+- B10. Hover text names a thing and nothing more, 40 characters at most. A
+  test reads every tooltip in the code and fails on a longer one.
+- B11. Right click on the dial turns it back. Right click with things in
+  hand puts the last one back.
+- B12. Typing into a blank or the notes is built without text widgets, from
+  key events, so the no-widget test can hold.
+- B13. Stand-in portraits use the sprite's top 40 rows at a whole-number
+  scale until a drawn portrait exists.
+- B14. A 16:10 window gives its extra height to the hall in the base view,
+  to the bubble column and the desk in the talk view, and to more desk on
+  the desk top.
+
+The rework replaces what earlier entries in this section say about the
+1280 by 720 picture, scroll bars on papers, and the notepad: the picture is
+1920 by 1080, papers turn pages, and the question sheet took the notepad's
+place. Those entries are kept as the record of what was decided then.
+
+Decided while building it, where the brief was silent:
+
+- A block taller than a page (a long list in one column) is unrolled, and
+  its rows flow onto the following pages one by one.
+- A printed list of choices longer than twelve is split into parts that
+  share one ring, so it can run over a page. On the dispatch form a long
+  kit list is printed under its row, and the row says "Kit: see over".
+- The yard's log has no scroll: a click on its board shows the next
+  boardful. An exam's round log keeps its newest lines in view.
+- Each topic on the question sheet is printed with its label. The dial sets
+  the approach it is asked with; the wording of a topic does not change
+  with the dial, because the simulation's view gives one label a topic.
+- The table's mark plays overheard talk in small bubbles over the table.
+  Clicking one of those bubbles, or the mark again while they show, opens
+  the exchange in the talk view. There a bubble is clicked to recall.
+- Names show over people in the hall only under the pointer, and over
+  whoever's option tags are open. Whoever waits at the counter keeps the
+  slip with their name and what they came for.
+- Esc puts down the paper on top first (a notice, a book, a slip being
+  read, the cash box), then ends the talk, then steps back toward the hall.
+- When a caller walks out during an interview or a sign-up, their form is
+  put away with them.
+- Clicking someone in a room says what is seen of them in a note in the
+  room, and a door's sign in the hallway carries a second line for what the
+  door shows (a lamp lit, a bed taken), since hover text may no longer.
+- Entering a room where a staff member's scene waits starts it at once, but
+  not when turning back from a talk there, so a scene put aside stays put
+  aside until the room is next walked into.
+- The search order is a half sheet, as the other orders are.
+- `tests/test_fit.gd` is kept: it tests how well a party fits a quest, not
+  the screen. `tests/test_ui_fit.gd` and `tests/test_paper_scroll.gd` are
+  replaced by `tests/test_paper_fit.gd` and `tests/test_paper.gd`, and
+  `tests/test_notepad.gd` by `tests/test_talk_view.gd`.
+- The screen turns to a talk with a move of its own, "face": a push in
+  toward the counter, where the board's push in swells about the board.
+  "turn_away" is the same reversed.
+- Not yet built from the brief: tabs on the edge of a room's clipboard (an
+  order a room talk needs lies beside the sheet, as at the desk); and
+  people in the hall are drawn from their sprites, not from the portraits.
 
 ## Writing conversations
 

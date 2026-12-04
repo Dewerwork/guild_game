@@ -1,325 +1,184 @@
 extends "res://ui/views/view.gd"
-## The base screen (SCR-2, DSK-1): the hall across the counter at the top,
-## with the quest board on its partition, and the desk top below with the
-## things on it in place of the top bar and the panels (DSK-2):
+## The base view (UXD-1, UXD-2): the guild hall across the counter, taking
+## four fifths of the stage, and below it only the lip of the desk.
 ##
-## - along the back edge, the calendar (with the visiting examiner's days),
-##   a candle for each time slot and the snuffer that ends the day, the tally
-##   slate, the cash box and the coin pouch;
-## - on the left, the morning tray, and in front of it the Infirmary's bed
-##   board and a slip for each exam open today; beside them the slip tray,
-##   with the slips posted and not pinned (L4), and the spike, with this
-##   week's filed slips;
-## - along the front edge, right of the stamp rack, the crate kept under the
-##   desk and the things lying on the desk (L6; DSK-5, CAR-1); things left on
-##   the counter lie at its left end, in the hall;
-## - on the right, the tracking book, the day book and the stock ledger;
-## - along the front edge, the message slip.
-## The middle is kept clear for the papers later stages lay there.
+## - In the hall: the quest board on the left wall, too small to read until
+##   the clerk walks up to it; the calendar and the tally slate on the back
+##   wall beside the door (B1), read close by clicking; and things left at
+##   the counter's left end.
+## - On the desk lip: the snuffer and the row of candles at the left, the
+##   stamp rack at the right (Main lays it there, over every paper), and a
+##   small form waiting while people are called over for it (B2, B8).
 ##
-## Every readout shows without clicking and comes only from sim.view().
+## Nothing here carries printed words. Everything else that was on the desk
+## is on the desk top, a look down (desk_top_view.gd), or under it.
 
 signal end_day_pressed
-signal tray_pressed
-signal month_summary_pressed
-signal tracking_pressed
-signal day_book_pressed
-signal armoury_pressed
-## A slip in the slip tray was clicked.
-signal slip_clicked(quest_id: String, around: Rect2)
-## The slip tray itself was clicked: a slip in hand is laid down in it.
-signal slip_tray_pressed
 ## The board in the hall was clicked: go up to it.
 signal board_pressed
-## A thing lying on the desk or the counter was clicked: pick it up (L6).
+## The calendar or the tally slate on the wall was clicked: read it close.
+signal calendar_pressed
+signal quota_pressed
+## The desk lip was clicked: look down at the desk top.
+signal lip_pressed
+## The form waiting on the lip was clicked: take it up again.
+signal waiting_form_pressed
+## A thing lying on the counter was clicked: pick it up (L6).
 signal thing_clicked(uid: int)
-## The crate under the desk was clicked: take everything up in it, or put it back.
-signal crate_pressed
-## The desk's front edge was clicked: put down the thing in hand there.
-signal desk_edge_pressed
+## Something to say with nobody to say it: Main puts it in a bubble (UX-B5).
+signal message(text: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
 const SmallBoard := preload("res://ui/small_board.gd")
 const HallArt := preload("res://ui/art/hall_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
+const Picture := preload("res://ui/picture.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
 const DeskObject := preload("res://ui/desk/desk_object.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 
 const S := Pixel.SCALE
-## Where the desk top starts: the counter's edge.
-const DESK_TOP := HallScene.HEIGHT
-## The candles start here; each takes CANDLE_STEP across.
-const CANDLES_AT := Vector2(186, 326)
-const CANDLE_STEP := 25.0
-const CHALK := Color("e9e6dc")
-const CREAM := Color(0.957, 0.918, 0.835)
+## Where the desk lip starts: the counter's near edge.
+const LIP_TOP := HallScene.HEIGHT
+const LIP := Rect2(0, LIP_TOP, Picture.BASE.x, Picture.BASE.y - LIP_TOP)
+## The snuffer, at the left of the lip, and the candles after it; each
+## candle takes CANDLE_STEP across.
+const SNUFFER_AT := Vector2(48, LIP_TOP + 66)
+const CANDLES_AT := Vector2(120, LIP_TOP + 66)
+const CANDLE_STEP := 36.0
+## Where a form waits on the lip while people are called over (B8).
+const WAITING_AT := Vector2(820, LIP_TOP + 40)
+## How many things show at the counter's end before they pile.
+const COUNTER_THINGS_SHOWN := 6
 
 var hall: HallScene
 var board: SmallBoard
-var slip_tray: DeskObject
-var spike: DeskObject
-var crate: DeskObject
-var _desk_things: HBoxContainer
-var _counter_things: HBoxContainer
-var _things_more: Label
-var _tray_slips: HBoxContainer
-var _tray_count: Label
-var _exams_today: Label
-var _spike_count: Label
-## The things on the desk, by their node names.
+## The things on the wall and the lip, by their node names.
 var calendar: DeskObject
+var quota: DeskObject
 var candles: Control
 var end_day: DeskObject
-var quota: DeskObject
-var desk_budget: DeskObject
-var purse: DeskObject
-var tray: DeskObject
-var month_summary: Button
-var tracking_book: DeskObject
-var day_book: DeskObject
-var armoury: DeskObject
-var message: DeskObject
-## Papers waiting in the morning tray. Main keeps the count.
-var tray_papers: int = 0
+var lip: Button
+var waiting_form: DeskObject
 
-var _month_day: Label
-var _week: Label
 var _days: Control
-var _examiner: Label
-var _end_day_word: Label
 var _tally: Control
-var _quota_text: Label
-var _budget_text: Label
-var _purse_text: Label
-var _slip_count: Label
-var _tracking_count: Label
-var _day_book_day: Label
-var _last_line: Label
-var _ledger_count: Label
-var _message_text: Label
+var _counter_things: Control
 var _slots_shown: int = -1
+## What was last said with nobody to say it, for whoever asks.
+var last_message: String = ""
 
 
 func _init() -> void:
 	super()
 	name = "Desk"
-	var desk := TextureRect.new()
-	desk.name = "DeskTop"
-	var art := HallArt.desk(ceili(1280.0 / S), ceili((720.0 - DESK_TOP) / S))
-	desk.texture = Pixel.texture(art)
-	desk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	desk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	# The boards are painted a pixel wider than the picture; tiling into the
-	# picture's width trims that pixel rather than squeezing the grain.
-	desk.stretch_mode = TextureRect.STRETCH_TILE
-	desk.position = Vector2(0, DESK_TOP)
-	desk.size = Vector2(1280, 720 - DESK_TOP)
-	desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(desk)
-
 	hall = HallScene.new()
-	hall.position = Vector2.ZERO
-	hall.size = Vector2(1280, DESK_TOP)
 	add_child(hall)
 	board = SmallBoard.new()
 	board.pressed.connect(func() -> void: board_pressed.emit())
 	hall.board_slot.add_child(board)
-
-	_build_back_edge()
-	_build_left()
-	_build_slips()
-	_build_right()
-	_build_things()
-	_build_message()
+	_build_wall()
+	_build_lip()
+	_counter_things = Control.new()
+	_counter_things.name = "CounterThings"
+	_counter_things.position = Vector2(150, (HallArt.COUNTER_TOP - 11) * S)
+	_counter_things.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hall.add_child(_counter_things)
 
 
 # --- Building -----------------------------------------------------------------------
 
-
-func _object(node_name: String, at: Vector2, art_size: Vector2i, texture: Texture2D, tip: String) -> DeskObject:
+func _object(node_name: String, at: Vector2, art_size: Vector2i, texture: Texture2D, tip: String, into: Control = null) -> DeskObject:
 	var object := DeskObject.new(node_name, at, Vector2(art_size) * S)
 	object.set_picture(texture)
-	object.tooltip_text = tip
-	add_child(object)
+	object.tooltip_text = UiKit.tip(tip)
+	(into if into != null else self).add_child(object)
 	return object
 
 
-func _build_back_edge() -> void:
-	calendar = _object("Calendar", Vector2(24, DESK_TOP + 10), Vector2i(48, 54), DeskArt.calendar(48, 54),
-		"The calendar: the day and the week.")
-	calendar.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	_month_day = calendar.ink("MonthDay", Vector2(8, 26), 128, 13)
-	_month_day.add_theme_font_override("font", UiKit.bold_font())
-	_week = calendar.ink("Week", Vector2(8, 43), 128, 12, UiKit.INK_FAINT)
+## The calendar and the tally slate, hanging on the hall's back wall beside
+## the door (B1): pictures only, behind anyone who stands in front of them.
+func _build_wall() -> void:
+	calendar = _object("Calendar", Vector2(HallArt.CALENDAR.position) * S, HallArt.CALENDAR.size,
+		DeskArt.calendar(HallArt.CALENDAR.size.x, HallArt.CALENDAR.size.y), "The calendar", hall.wall_slot)
+	calendar.pressed.connect(func() -> void: calendar_pressed.emit())
 	_days = Control.new()
 	_days.name = "Days"
-	_days.position = Vector2(10, 62)
+	_days.position = Vector2(9, 36)
 	_days.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	calendar.add_child(_days)
-	_examiner = calendar.ink("Examiner", Vector2(8, 128), 128, 11, UiKit.STAMP_RED, true)
-
-	candles = Control.new()
-	candles.name = "Candles"
-	candles.position = CANDLES_AT
-	candles.size = Vector2(CANDLE_STEP * 8, 66)
-	candles.mouse_filter = Control.MOUSE_FILTER_STOP
-	candles.tooltip_text = "Time slots left today. Each stamp uses one."
-	add_child(candles)
-	end_day = _object("EndDay", CANDLES_AT + Vector2(CANDLE_STEP * 8 + 8, 0), Vector2i(14, 22), DeskArt.snuffer(),
-		"End Day: snuff the candles and close the desk for the night. Tomorrow brings new slips.")
-	end_day.pressed.connect(func() -> void: end_day_pressed.emit())
-	_end_day_word = end_day.ink("EndDayWord", Vector2(-10, -20), 70, 13)
-	_end_day_word.text = "End Day"
-	_end_day_word.add_theme_font_override("font", UiKit.bold_font())
-	_end_day_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_day_word.visible = false
-	end_day.mouse_entered.connect(func() -> void: _end_day_word.visible = true)
-	end_day.mouse_exited.connect(func() -> void: _end_day_word.visible = false)
-
-	quota = _object("Quota", Vector2(458, DESK_TOP + 18), Vector2i(38, 26), DeskArt.slate(38, 26),
-		"The tally slate: quests completed this week, against the quota.")
-	quota.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	quota = _object("Quota", Vector2(HallArt.SLATE.position) * S, HallArt.SLATE.size,
+		DeskArt.slate(HallArt.SLATE.size.x, HallArt.SLATE.size.y), "The tally slate", hall.wall_slot)
+	quota.pressed.connect(func() -> void: quota_pressed.emit())
 	_tally = Control.new()
 	_tally.name = "Tally"
 	_tally.position = Vector2(12, 12)
 	_tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quota.add_child(_tally)
-	_quota_text = quota.ink("QuotaText", Vector2(12, 46), 90, 14, CHALK)
-	_quota_text.add_theme_font_override("font", UiKit.bold_font())
-
-	desk_budget = _object("DeskBudget", Vector2(592, DESK_TOP + 20), Vector2i(40, 24), DeskArt.cash_box(40, 24),
-		"The cash box. Desk budget: guild fees come in here; exams and back pay go out.")
-	desk_budget.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	_budget_text = desk_budget.ink("BudgetText", Vector2(22, 46), 78, 12)
-	_budget_text.add_theme_font_override("font", UiKit.bold_font())
-	_budget_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	purse = _object("Purse", Vector2(730, DESK_TOP + 18), Vector2i(44, 26), DeskArt.pouch(44, 26),
-		"The coin pouch. Your own purse: your commission on completed quests.")
-	purse.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	_purse_text = purse.ink("PurseText", Vector2(54, 18), 72, 12)
-	_purse_text.add_theme_font_override("font", UiKit.bold_font())
-	_purse_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _build_left() -> void:
-	tray = _object("MorningTray", Vector2(24, DESK_TOP + 176), Vector2i(50, 30), DeskArt.tray(50, 30, 0),
-		"The morning tray: notices, and the week's and month's summaries to read again.")
-	tray.pressed.connect(func() -> void: tray_pressed.emit())
-	_tray_count = tray.ink("TrayCount", Vector2(12, 66), 126, 12, CREAM)
-	month_summary = UiKit.button("Summary", "MonthSummary")
-	month_summary.position = Vector2(30, 22)
-	month_summary.tooltip_text = "The summary of the campaign, to read again."
-	month_summary.visible = false
-	month_summary.pressed.connect(func() -> void: month_summary_pressed.emit())
-	tray.add_child(month_summary)
-
-	# A line in the tray says where today's exams are held (R3); the bed board
-	# and exam slips gave way to the rooms themselves.
-	_exams_today = UiKit.wrapped("", CREAM, 11)
-	_exams_today.name = "ExamsToday"
-	_exams_today.position = Vector2(24, DESK_TOP + 272)
-	_exams_today.size = Vector2(150, 0)
-	_exams_today.custom_minimum_size = Vector2(150, 0)
-	_exams_today.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_exams_today)
-
-
-func _build_right() -> void:
-	tracking_book = _book("TrackingBook", Vector2(944, DESK_TOP + 12), "red", "Tracking book",
-		"The tracking book: every party away, and when they are expected back.")
-	tracking_book.pressed.connect(func() -> void: tracking_pressed.emit())
-	_tracking_count = tracking_book.get_node("Count") as Label
-	day_book = _book("DayBook", Vector2(1108, DESK_TOP + 12), "blue", "Day book",
-		"The day book: what happened today.")
-	day_book.pressed.connect(func() -> void: day_book_pressed.emit())
-	_day_book_day = day_book.get_node("Count") as Label
-	_last_line = day_book.ink("LastLine", Vector2(4, 106), 142, 11, CREAM, true)
-	armoury = _book("Armoury", Vector2(944, DESK_TOP + 132), "green", "Stock ledger",
-		"The stock ledger: what the guild owns, what it is for, and where it is.")
-	armoury.pressed.connect(func() -> void: armoury_pressed.emit())
-	_ledger_count = armoury.get_node("Count") as Label
-
-
-## A book lying closed on the desk, with its title and a count on its label.
-func _book(node_name: String, at: Vector2, cover: String, title: String, tip: String) -> DeskObject:
-	var book := _object(node_name, at, Vector2i(50, 34), DeskArt.book(50, 34, cover, false), tip)
-	var heading := book.ink("Title", Vector2(24, 20), 100, 12)
-	heading.text = title
-	heading.add_theme_font_override("font", UiKit.bold_font())
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var count := book.ink("Count", Vector2(24, 40), 100, 12, UiKit.INK_FAINT)
-	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return book
-
-
-func _build_message() -> void:
-	message = _object("Message", Vector2(456, DESK_TOP + 356), Vector2i(200, 16), DeskArt.message_slip(200, 16),
-		"Click to put it aside.")
-	_message_text = message.ink("MessageText", Vector2(14, 6), 572, 13, UiKit.INK_DANGER, true)
-	message.pressed.connect(func() -> void: show_message(""))
-	message.visible = false
-
-
-## How many things show along the desk's edge, and on the counter, before
-## the rest are counted.
-const DESK_THINGS_SHOWN := 11
-const COUNTER_THINGS_SHOWN := 5
-## The strip along the desk's front edge where things lie, right of the rack.
-const DESK_EDGE := Rect2(512, 646, 540, 56)
-
-
-## The crate under the desk and the strip of things along its front edge,
-## and the things left at the counter's left end (L6).
-func _build_things() -> void:
-	var edge := Button.new()
-	edge.name = "DeskEdge"
-	edge.flat = true
-	edge.focus_mode = Control.FOCUS_NONE
-	edge.tooltip_text = "The desk's front edge. With a thing in hand, click to put it down here."
+## The desk's near edge: its boards, the snuffer and the candles at the left,
+## and the place a form waits. The whole lip is a look down at the desk top.
+func _build_lip() -> void:
+	var boards := TextureRect.new()
+	boards.name = "DeskLipBoards"
+	boards.texture = Pixel.texture(HallArt.desk(ceili(LIP.size.x / S), ceili(LIP.size.y / S)))
+	boards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	boards.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	boards.stretch_mode = TextureRect.STRETCH_TILE
+	boards.position = LIP.position
+	boards.size = LIP.size
+	boards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(boards)
+	lip = Button.new()
+	lip.name = "DeskLip"
+	lip.flat = true
+	lip.focus_mode = Control.FOCUS_NONE
+	lip.tooltip_text = "The desk"
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		edge.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	edge.position = DESK_EDGE.position
-	edge.size = DESK_EDGE.size
-	edge.pressed.connect(func() -> void: desk_edge_pressed.emit())
-	add_child(edge)
-	_desk_things = UiKit.hbox(4)
-	_desk_things.name = "DeskThings"
-	_desk_things.position = DESK_EDGE.position + Vector2(4, 6)
-	add_child(_desk_things)
-	_things_more = UiKit.label("", CREAM, 12)
-	_things_more.name = "MoreThings"
-	_things_more.position = Vector2(DESK_EDGE.end.x - 60, DESK_EDGE.position.y + 18)
-	_things_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_things_more)
-	crate = _object("Crate", Vector2(450, 648), Vector2i(18, 16), DeskArt.crate(false),
-		"The crate under the desk. Click to carry everything on the desk and the counter in it.")
-	crate.pressed.connect(func() -> void: crate_pressed.emit())
-	_counter_things = UiKit.hbox(3)
-	_counter_things.name = "CounterThings"
-	_counter_things.position = Vector2(528, DESK_TOP - 40)
-	hall.add_child(_counter_things)
+		lip.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	# Clear of the picture's edge, as everything clickable is.
+	lip.position = LIP.position + Vector2(18, 12)
+	lip.size = LIP.size - Vector2(36, 30)
+	lip.pressed.connect(func() -> void: lip_pressed.emit())
+	add_child(lip)
+	end_day = _object("EndDay", SNUFFER_AT, Vector2i(14, 22), DeskArt.snuffer(), "The snuffer: end the day")
+	end_day.pressed.connect(func() -> void: end_day_pressed.emit())
+	candles = Control.new()
+	candles.name = "Candles"
+	candles.position = CANDLES_AT
+	candles.size = Vector2(CANDLE_STEP * 8, 66)
+	candles.mouse_filter = Control.MOUSE_FILTER_STOP
+	candles.tooltip_text = "Candles: the time left today"
+	add_child(candles)
+	waiting_form = _object("WaitingForm", WAITING_AT, Vector2i(40, 28), DeskArt.waiting_form(40, 28), "The form, waiting")
+	waiting_form.pressed.connect(func() -> void: waiting_form_pressed.emit())
+	waiting_form.visible = false
 
 
-## The things lying on the desk and on the counter, from the stock ledger's
-## rows (room "desk" or "counter"). Those in hand show lifted.
+## Shows or hides the small form waiting on the lip (B8).
+func show_waiting_form(on: bool) -> void:
+	waiting_form.visible = on
+
+
+## The things left on the counter, from the stock ledger's rows (room
+## "counter"), at its left end. Those in hand show lifted. More than fit pile
+## closer together (UX-B4).
 func show_things(rows: Array, held: Array = []) -> void:
-	UiKit.clear(_desk_things)
 	UiKit.clear(_counter_things)
-	var on_desk := rows.filter(func(row: Dictionary) -> bool: return row["in_store"] and str(row["room"]) == "desk")
 	var on_counter := rows.filter(func(row: Dictionary) -> bool: return row["in_store"] and str(row["room"]) == "counter")
-	for row: Dictionary in on_desk.slice(0, DESK_THINGS_SHOWN):
-		_desk_things.add_child(_thing(row, "DeskThing_%d", 44, held))
-	for row: Dictionary in on_counter.slice(0, COUNTER_THINGS_SHOWN):
-		_counter_things.add_child(_thing(row, "CounterThing_%d", 32, held))
-	var more := maxi(0, on_desk.size() - DESK_THINGS_SHOWN) + maxi(0, on_counter.size() - COUNTER_THINGS_SHOWN)
-	_things_more.text = "+%d more" % more if more > 0 else ""
-	crate.set_picture(DeskArt.crate(not on_desk.is_empty() or not on_counter.is_empty()))
+	var step := 36.0 if on_counter.size() <= COUNTER_THINGS_SHOWN else 36.0 * (COUNTER_THINGS_SHOWN - 1) / (on_counter.size() - 1)
+	for i: int in range(on_counter.size()):
+		var thing := thing_button(on_counter[i], "CounterThing_%d", 33, held)
+		thing.position = Vector2(roundf(i * step), 0)
+		var uid := int(on_counter[i]["uid"])
+		thing.pressed.connect(func() -> void: thing_clicked.emit(uid))
+		_counter_things.add_child(thing)
 
 
-func _thing(row: Dictionary, pattern: String, size: int, held: Array) -> Button:
+## A thing lying somewhere, as a picture to click. Its hover names it.
+static func thing_button(row: Dictionary, pattern: String, size: int, held: Array) -> Button:
 	var uid := int(row["uid"])
 	var thing := Button.new()
 	thing.name = pattern % uid
@@ -328,122 +187,62 @@ func _thing(row: Dictionary, pattern: String, size: int, held: Array) -> Button:
 	thing.icon = ItemArt.picture(str(row["item"]), str(row.get("wear", "sound")))
 	thing.expand_icon = true
 	thing.custom_minimum_size = Vector2(size, size)
+	thing.size = Vector2(size, size)
 	thing.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for state: String in ["normal", "pressed", "focus"]:
+	for state: String in ["normal", "pressed", "focus", "hover"]:
 		thing.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	var lit := StyleBoxFlat.new()
-	lit.bg_color = Color(1, 0.9, 0.6, 0.2)
-	thing.add_theme_stylebox_override("hover", lit)
-	thing.tooltip_text = "%s, %s. Click to pick it up." % [row["name"], UiKit.room_name(str(row["room"])).to_lower()]
+	thing.mouse_entered.connect(func() -> void: thing.self_modulate = Color(1.2, 1.15, 1.0))
+	thing.mouse_exited.connect(func() -> void: thing.self_modulate = Color.WHITE)
+	thing.tooltip_text = str(row["name"]).left(40)
 	if held.has(uid):
-		thing.modulate.a = 0.35
-	thing.pressed.connect(func() -> void: thing_clicked.emit(uid))
+		thing.modulate = Color(0.55, 0.5, 0.45)
 	return thing
 
 
-## The slip tray, where a posted slip lies until it is pinned, and the spike
-## the week's filed slips go on (L4).
-func _build_slips() -> void:
-	slip_tray = _object("SlipTray", Vector2(190, DESK_TOP + 176), Vector2i(50, 30), DeskArt.tray(50, 30, 0),
-		"The slip tray: posted slips, not yet pinned to the board.")
-	slip_tray.pressed.connect(func() -> void: slip_tray_pressed.emit())
-	_tray_slips = UiKit.hbox(2)
-	_tray_slips.name = "TraySlips"
-	_tray_slips.position = Vector2(10, 12)
-	slip_tray.add_child(_tray_slips)
-	_slip_count = slip_tray.ink("SlipCount", Vector2(10, 66), 130, 12, CREAM)
-	spike = _object("Spike", Vector2(356, DESK_TOP + 176), Vector2i(14, 30), DeskArt.spike(0),
-		"The spike: this week's filed slips.")
-	_spike_count = spike.ink("SpikeCount", Vector2(-6, 92), 60, 11, CREAM)
-
-
-## The slips lying in the tray, not held: each a small slip to click.
-func show_desk_slips(rows: Array) -> void:
-	UiKit.clear(_tray_slips)
-	for row: Dictionary in rows.slice(0, 4):
-		var id := str(row["id"])
-		var slip := UiKit.button("%s  %s" % [row["rating"], str(row["title"]).left(10)], "DeskSlip_%s" % id)
-		slip.add_theme_font_size_override("font_size", 10)
-		slip.custom_minimum_size = Vector2(30, 40)
-		slip.clip_text = false
-		slip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		slip.text = str(row["rating"])
-		slip.tooltip_text = "%s\nClick for what to do with the slip." % row["title"]
-		slip.focus_mode = Control.FOCUS_NONE
-		slip.pressed.connect(func() -> void: slip_clicked.emit(id, slip.get_global_rect()))
-		_tray_slips.add_child(slip)
-	_slip_count.text = "No slips" if rows.is_empty() else "%d slip%s" % [rows.size(), "" if rows.size() == 1 else "s"]
-	slip_tray.set_picture(DeskArt.tray(50, 30, 0))
-
-
-## The slips on the spike: this week's filed debriefs.
-func show_spike(titles: Array) -> void:
-	spike.set_picture(DeskArt.spike(titles.size()))
-	_spike_count.text = str(titles.size()) if not titles.is_empty() else ""
-	spike.tooltip_text = "The spike: this week's filed slips." + ("" if titles.is_empty() else "\n" + "\n".join(PackedStringArray(titles)))
-
-
 # --- Showing the view ---------------------------------------------------------------
-
 
 func show_view(view: Dictionary) -> void:
 	hall.show_view(view)
 	_show_calendar(view)
 	show_slots(view)
 	_show_quota(view)
-	_budget_text.text = "Desk %d c" % int(view["desk_budget"])
-	_purse_text.text = "Purse\n%d c" % int(view["purse"])
-	show_tray(view)
-	_show_exams_today(view)
-	_show_books(view)
 	end_day.disabled = view["campaign_over"]
 	end_day.visible = not view["campaign_over"]
 	if view["campaign_over"]:
 		show_message("The campaign is over.")
 
 
-## The calendar: the day and the week, the month's days with today marked,
-## and, while the visiting examiner's visit is announced, her days ringed in
-## red with a line under them (D12).
+## The calendar: a mark for each of the month's days, today's in red, the
+## days gone crossed off, and, while the visiting examiner's visit is
+## announced, her days ringed in red (D12). No words: clicking it reads it.
 func _show_calendar(view: Dictionary) -> void:
-	_month_day.text = "Month %d, Day %d of %d" % [view["month"], view["day_of_month"], view["days_in_month"]]
-	_week.text = "Week %d" % view["week_of_month"]
 	var examiner: Dictionary = view["examiner"]
 	var per_month := int(view["days_in_month"])
-	var visit_month := 0
+	var today := int(view["day_of_month"])
 	var ringed := {}
 	if examiner["announced"]:
-		visit_month = (int(examiner["start_day"]) - 1) / per_month + 1
+		var visit_month := (int(examiner["start_day"]) - 1) / per_month + 1
 		if visit_month == int(view["month"]):
 			for day: int in range(int(examiner["start_day_of_month"]), int(examiner["end_day_of_month"]) + 1):
 				ringed[day] = true
 	UiKit.clear(_days)
 	for day: int in range(1, per_month + 1):
-		var at := Vector2(((day - 1) % 7) * 18, floori((day - 1) / 7.0) * 13)
+		var at := Vector2(((day - 1) % 7) * 18, floori((day - 1) / 7.0) * 21)
+		var mark := ColorRect.new()
+		mark.name = "Day_%d" % day
+		mark.color = UiKit.STAMP_RED if day == today else (UiKit.PAPER_BORDER if day < today else UiKit.INK_FAINT)
+		mark.size = Vector2(9, 9) if day >= today else Vector2(9, 3)
+		mark.position = at + (Vector2(3, 6) if day >= today else Vector2(3, 9))
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_days.add_child(mark)
 		if ringed.has(day):
 			var ring := TextureRect.new()
+			ring.name = "Ring_%d" % day
 			ring.texture = DeskArt.ring()
 			ring.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			ring.position = at + Vector2(-2, -1)
+			ring.position = at + Vector2(-2, 0)
 			ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_days.add_child(ring)
-		var number := UiKit.label(str(day), UiKit.STAMP_RED if day == int(view["day_of_month"]) else UiKit.INK_FAINT, 10)
-		number.position = at
-		number.custom_minimum_size = Vector2(17, 0)
-		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if day == int(view["day_of_month"]):
-			number.add_theme_font_override("font", UiKit.bold_font())
-		_days.add_child(number)
-	_examiner.visible = examiner["announced"]
-	calendar.tooltip_text = "The calendar: the day and the week."
-	if examiner["announced"]:
-		_examiner.text = "Examiner, days %d to %d" % [examiner["start_day_of_month"], examiner["end_day_of_month"]]
-		if visit_month != int(view["month"]):
-			_examiner.text = "Examiner, month %d, days %d to %d" % [visit_month, examiner["start_day_of_month"],
-				examiner["end_day_of_month"]]
-		calendar.tooltip_text += "\n%s visits on days %d to %d. %s" % [examiner["name"], examiner["start_day"],
-			examiner["end_day"], "Nominations close on day %d." % examiner["close_day"] if examiner["open"] else "Nominations are closed."]
 
 
 ## One candle per time slot, lit while it is left and burnt down once used.
@@ -465,7 +264,6 @@ func show_slots(view: Dictionary) -> void:
 	if puff and left >= 0 and left < total:
 		_smoke(left)
 	_slots_shown = left
-	end_day.position = CANDLES_AT + Vector2(CANDLE_STEP * total + 8, 0)
 
 
 func _smoke(index: int) -> void:
@@ -483,66 +281,27 @@ func _smoke(index: int) -> void:
 	rise.tween_callback(smoke.queue_free)
 
 
-## Chalk tally marks, in fives, and "2 of 3".
+## Chalk tally marks, in fives: quests completed this week. The figures are
+## on the notice the slate opens.
 func _show_quota(view: Dictionary) -> void:
 	var done := int(view["completed_this_week"])
 	UiKit.clear(_tally)
 	var left := done
 	var group := 0
-	while left > 0 and group < 3:
+	while left > 0 and group < 6:
 		var marks := TextureRect.new()
+		marks.name = "Marks_%d" % group
 		marks.texture = DeskArt.tally(mini(left, 5))
 		marks.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		marks.position = Vector2(group * 32, 0)
+		marks.position = Vector2((group % 3) * 32, floori(group / 3.0) * 27)
 		marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tally.add_child(marks)
 		left -= 5
 		group += 1
-	_quota_text.text = "%d of %d" % [done, view["quota"]]
 
 
-## The tray shows a stack, one paper for each waiting; once the campaign is
-## over it holds the summary.
-func show_tray(view: Dictionary) -> void:
-	tray.set_picture(DeskArt.tray(50, 30, tray_papers))
-	_tray_count.text = "Empty" if tray_papers == 0 else ("1 paper" if tray_papers == 1 else "%d papers" % tray_papers)
-	month_summary.visible = view["campaign_over"]
-
-
-## The tray's line for each exam or test held in the guild today: who sits
-## it, and in which room (R3, R4).
-func _show_exams_today(view: Dictionary) -> void:
-	var lines: Array[String] = []
-	if not view["campaign_over"]:
-		for run: Dictionary in view["open_runs"]:
-			var what := str(run["exam"]) if str(run.get("kind", "")) == "test" else "%s exam" % run["rank"]
-			lines.append("%s: %s in %s" % [str(run["candidate"]["name"]).get_slice(" ", 0), what,
-				{"testing": "the Testing Room", "cellar": "the Cellar", "yard": "the yard"}.get(str(run.get("room", "")), "the guild")])
-	_exams_today.text = "\n".join(PackedStringArray(lines))
-	_exams_today.visible = not lines.is_empty()
-
-
-## The books' readouts: parties away (a red ribbon when any is overdue or
-## missing), today in the day book with its last line, and what is in store.
-func _show_books(view: Dictionary) -> void:
-	var tracking: Array = view["tracking"]
-	var away := tracking.size() + (view["examiner"]["away"] as Array).size()
-	var worried := tracking.any(func(row: Dictionary) -> bool: return str(row["status"]) in ["Overdue", "Missing"])
-	tracking_book.set_picture(DeskArt.book(50, 34, "red", worried))
-	_tracking_count.text = "None away" if away == 0 else "%d away" % away
-	_tracking_count.add_theme_color_override("font_color", UiKit.INK_DANGER if worried else UiKit.INK_FAINT)
-	_day_book_day.text = "Day %d" % int(view["day"])
-	var log: Array = view["log"]
-	_last_line.text = str(log.back()) if not log.is_empty() else "Nothing yet today."
-	var in_store := 0
-	for entry: Dictionary in view["armoury"]:
-		if entry["in_store"]:
-			in_store += 1
-	_ledger_count.text = "%d in store" % in_store
-
-
-## Shows a short message on the slip at the front of the desk, such as why
-## an action was refused. "" puts the slip aside.
+## Something to say with nobody to say it, such as why an action was
+## refused. Main says it in a bubble; "" says nothing (UX-B5).
 func show_message(text: String) -> void:
-	_message_text.text = text
-	message.visible = not text.is_empty()
+	last_message = text
+	message.emit(text)

@@ -40,41 +40,46 @@ const UiArt := preload("res://ui/art/ui_art.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
 
 const S := Pixel.SCALE
-## The visible height: down to the counter's edge.
-const HEIGHT := (HallArt.COUNTER_TOP + 1) * S
+const Picture := preload("res://ui/picture.gd")
+## The hall's height on the stage: four fifths of it (UXD-1). The art has
+## Picture.EXTRA_ROWS more rows above, so the scene itself is placed that
+## much higher (TOP_LEFT) and a taller window shows more of the ceiling.
+const HEIGHT := HallArt.STAGE_ROWS * S
+const TOP_LEFT := Vector2(0, -Picture.EXTRA_TOP)
+const T := HallArt.TOP
 
 ## Places in the hall, best first, by where the feet go (art pixels). People at
 ## tables are hidden from the chest down by the table in front of them.
 const SPOTS := [
-	Vector2(199, 94), Vector2(339, 94), Vector2(232, 67), Vector2(224, 94),
-	Vector2(360, 67), Vector2(313, 94), Vector2(194, 67), Vector2(299, 67),
-	Vector2(372, 68), Vector2(211, 94), Vector2(326, 94), Vector2(183, 69),
+	Vector2(190, T + 250), Vector2(487, T + 250), Vector2(206, T + 198), Vector2(264, T + 250),
+	Vector2(374, T + 198), Vector2(414, T + 250), Vector2(168, T + 198), Vector2(336, T + 198),
+	Vector2(412, T + 199), Vector2(227, T + 250), Vector2(451, T + 250), Vector2(130, T + 200),
 ]
 ## The spots that make each table, by their places in the hall: front left,
 ## front right, back left and back right of the hearth. Who sits where comes
 ## from the simulation's hall_groups.
 const TABLE_SPOTS := [[0, 9, 3], [5, 10, 1], [11, 6, 2], [7, 4, 8]]
 ## Where people stand when they sit at no table: by the walls.
-const WALL_SPOTS := [Vector2(176, 82), Vector2(386, 84), Vector2(174, 96), Vector2(388, 97)]
-const DOOR := Vector2(397, 62)
+const WALL_SPOTS := [Vector2(112, T + 226), Vector2(546, T + 222), Vector2(108, T + 262), Vector2(590, T + 260)]
+const DOOR := Vector2(592, T + 152)
 ## In front of the quest board, where someone stands to take a slip down.
-const BOARD_SPOT := Vector2(172, 94)
+const BOARD_SPOT := Vector2(72, T + 196)
 ## Where the hallway opens off the hall, by the counter's left end, on
 ## screen: a party fetching its kit goes in there and comes back out (HAL-8).
-const HALLWAY_SPOT := Vector2(536, 351)
+const HALLWAY_SPOT := Vector2(60, (T + 300) * 3)
 ## How long they are gone into the hallway.
 const HALLWAY_SECONDS := 1.6
 ## Feet of someone at the counter, up close: hidden below the waist.
-const COUNTER_FEET_Y := 117.0
-const COUNTER_LEFT := 560.0
-const COUNTER_RIGHT := 1250.0
-const BUBBLE_WIDTH := 230.0
+const COUNTER_FEET_Y := T + 299.0
+const COUNTER_LEFT := 150.0
+const COUNTER_RIGHT := 1770.0
+const BUBBLE_WIDTH := 345.0
 ## The talking spot, in the middle of the counter, and the room kept clear
 ## around it; the waiting places are either side.
-const TALK_X := 905.0
-const TALK_ROOM := 150.0
+const TALK_X := 960.0
+const TALK_ROOM := 260.0
 ## How far apart a returned party stands at the talking spot.
-const TALK_MEMBER_GAP := 84.0
+const TALK_MEMBER_GAP := 150.0
 ## The word under the name of someone who has something on their mind.
 const ON_THEIR_MIND := "Something on their mind"
 ## Words kept in front of a first name on a name tag.
@@ -82,6 +87,8 @@ const TITLES := ["Sister", "Brother", "Father", "Mother", "Sir", "Dame", "Lady",
 
 ## The quest board's notes go in here, over the cork.
 var board_slot: Control
+## What hangs on the back wall goes in here, behind everyone (B1).
+var wall_slot: Control
 
 var _fire: TextureRect
 var _fire_frames: Array[Texture2D] = []
@@ -134,11 +141,12 @@ var _to_room: Dictionary = {}
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The art is a pixel wider than the picture; the hall clips it.
-	custom_minimum_size = Vector2(minf(HallArt.WIDTH * S, 1280.0), HEIGHT)
+	position = TOP_LEFT
+	custom_minimum_size = Vector2(HallArt.WIDTH, HallArt.HEIGHT) * S
+	size = custom_minimum_size
 
 	add_child(_layer(HallArt.backdrop()))
-	_glow = _layer(HallArt.hearth_glow(), Vector2(HallArt.FIREBOX.get_center().x - 55, HallArt.FLOOR_TOP))
+	_glow = _layer(HallArt.hearth_glow(), Vector2(HallArt.FIREBOX.get_center().x - 90, HallArt.FLOOR_TOP))
 	add_child(_glow)
 	for frame: Image in HallArt.fire_frames():
 		_fire_frames.append(Pixel.texture(frame))
@@ -146,8 +154,17 @@ func _init() -> void:
 	add_child(_fire)
 	for frame: Image in HallArt.cat_frames():
 		_cat_frames.append(Pixel.texture(frame))
-	_cat = _layer(HallArt.cat_frames()[0], Vector2(281, 59))
+	_cat = _layer(HallArt.cat_frames()[0], Vector2(316, HallArt.FLOOR_TOP + 4))
 	add_child(_cat)
+
+	# What hangs on the back wall (the calendar, the tally slate): behind
+	# anyone who stands in front of it.
+	wall_slot = Control.new()
+	wall_slot.name = "WallSlot"
+	# Its things are placed in the stage's own pixels.
+	wall_slot.position = -TOP_LEFT
+	wall_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wall_slot)
 
 	_back = _plain_layer("Hall")
 	add_child(_back)
@@ -158,8 +175,8 @@ func _init() -> void:
 
 	board_slot = Control.new()
 	board_slot.name = "BoardSlot"
-	board_slot.position = Vector2(HallArt.CORK.position.x * S, HallArt.PLAQUE.position.y * S)
-	board_slot.size = Vector2(HallArt.CORK.size.x * S, (HallArt.CORK.end.y - HallArt.PLAQUE.position.y) * S)
+	board_slot.position = Vector2(HallArt.BOARD[0]) * S
+	board_slot.size = Vector2(HallArt.BOARD[2] - HallArt.BOARD[0] + Vector2i(0, 8)) * S
 	board_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(board_slot)
 
@@ -169,6 +186,7 @@ func _init() -> void:
 	add_child(_bubbles)
 
 	_night = ColorRect.new()
+	_night.name = "NightLight"
 	_night.color = Color(0.06, 0.07, 0.2, 0.0)
 	_night.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_night.size = custom_minimum_size
@@ -308,7 +326,7 @@ func show_view(view: Dictionary) -> void:
 		person.set_condition(str(adventurer["condition"]), str(adventurer.get("look", "")))
 		# The speech mark has gone: someone with a word comes to the counter.
 		person.set_word(false)
-		person.tooltip_text = _tooltip(adventurer, str(reasons.get(id, "")))
+		person.tooltip_text = UiKit.tip(_tooltip(adventurer, str(reasons.get(id, ""))))
 		person.show_tag = true
 
 		var close := at_counter.has(id)
@@ -471,7 +489,7 @@ func _hall_feet(id: String) -> Vector2:
 		return WALL_SPOTS[extra] * S
 	# More people than places: line them up along the back wall.
 	extra -= WALL_SPOTS.size()
-	return Vector2(186 + (extra * 23) % 180, 66 + floori(extra / 8.0) % 2) * S
+	return Vector2(120 + (extra * 37) % 400, T + 196 + (floori(extra / 8.0) % 2) * 3) * S
 
 
 ## Screen x of everyone waiting at the counter, either side of the talking
@@ -493,9 +511,9 @@ func _counter_places(waiting: Array, clients: Array = [], applicants: Array = []
 		queue_keys.append(str(key))
 	if waiting.is_empty() and queue_keys.is_empty():
 		return out
-	var member_gap := 84.0
-	var party_gap := 60.0
-	var client_gap := 100.0
+	var member_gap := TALK_MEMBER_GAP
+	var party_gap := 100.0
+	var client_gap := 180.0
 	var figure_width := Figures.WIDTH * HallPerson.NEAR
 	var total := 0.0
 	for party: Dictionary in waiting:
@@ -669,7 +687,7 @@ func head_of_named(full_name: String, fallback: Vector2) -> Vector2:
 ## Over the middle of a table, on screen: where talk there is heard from.
 func table_top(table: int) -> Vector2:
 	if table < 0 or table >= TABLE_SPOTS.size():
-		return global_position + Vector2(TALK_X, 120)
+		return global_position + Vector2(TALK_X, (T + 150) * S)
 	var centre := Vector2.ZERO
 	for spot: int in TABLE_SPOTS[table]:
 		centre += SPOTS[spot] * S
@@ -804,6 +822,7 @@ func show_words() -> void:
 		var slip := PanelContainer.new()
 		slip.name = "Word_%s" % person.person_id
 		slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slip.add_to_group("name_tags")
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.11, 0.075, 0.05, 0.82)
 		box.set_corner_radius_all(5)
@@ -827,7 +846,7 @@ func show_words() -> void:
 		_words.add_child(slip)
 		var slip_size := slip.get_combined_minimum_size()
 		var head_top := person.goal.y - Figures.HEIGHT * HallPerson.NEAR
-		var x := clampf(person.goal.x - slip_size.x / 2.0, 4.0, size.x - slip_size.x - 4.0)
+		var x := clampf(person.goal.x - slip_size.x / 2.0, 6.0, size.x - slip_size.x - 6.0)
 		# The lowest row over their head where the slip covers no other.
 		var rect := Rect2(roundf(x), roundf(head_top - slip_size.y + 6.0), slip_size.x, slip_size.y)
 		var lowest := rect
@@ -857,22 +876,22 @@ func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> v
 			for id: Variant in ids:
 				centre += float(at_counter.get(str(id), COUNTER_LEFT))
 			centre /= ids.size()
-		var left := clampf(centre - BUBBLE_WIDTH / 2.0, 516.0, size.x - BUBBLE_WIDTH - 16.0)
+		var left := clampf(centre - BUBBLE_WIDTH / 2.0, 24.0, size.x - BUBBLE_WIDTH - 24.0)
 		# Raise a bubble that would overlap its neighbour.
 		row = (row + 1) % 2 if left < previous_right + 8.0 else 0
 		previous_right = left + BUBBLE_WIDTH
-		var bottom := 186.0 - row * 34.0
+		var bottom := (COUNTER_FEET_Y - Figures.HEIGHT * HallPerson.NEAR / S) * S - 12.0 - row * 51.0
 		# The bubble sits at the bottom of a column, so it grows upwards to fit its words.
 		var holder := VBoxContainer.new()
 		holder.alignment = BoxContainer.ALIGNMENT_END
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.position = Vector2(left, 44.0)
-		holder.size = Vector2(BUBBLE_WIDTH, bottom - 44.0)
+		holder.position = Vector2(left, bottom - 400.0)
+		holder.size = Vector2(BUBBLE_WIDTH, 400.0)
 		_bubbles.add_child(holder)
 		var bubble := _bubble(party, can_stamp)
 		holder.add_child(bubble)
 		var tail := UiKit.picture(UiArt.bubble_tail())
-		tail.position = Vector2(clampf(centre, left + 16, left + BUBBLE_WIDTH - 36) - 10.0, bottom - 3.0)
+		tail.position = Vector2(clampf(centre, left + 24, left + BUBBLE_WIDTH - 54) - 15.0, bottom - 3.0)
 		_bubbles.add_child(tail)
 		_waiting_cards[int(party["id"])] = bubble
 
@@ -900,12 +919,12 @@ func _show_overheard(audible: Array) -> void:
 		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			mark.add_theme_stylebox_override(state, box)
 		mark.add_theme_font_override("font", UiKit.bold_font())
-		mark.add_theme_font_size_override("font_size", 13)
+		mark.add_theme_font_size_override("font_size", UiKit.fs(13))
 		mark.add_theme_color_override("font_color", UiKit.INK)
 		mark.add_theme_color_override("font_hover_color", UiKit.INK)
 		mark.tooltip_text = "Listen in" if not row["read"] else "Read again"
 		mark.modulate.a = 0.55 if row["read"] else 1.0
-		mark.position = Vector2(centre.x - 14.0, centre.y - 31.0 * S)
+		mark.position = Vector2(centre.x - 21.0, centre.y - (Figures.HEIGHT + 1) * HallPerson.FAR - 30.0)
 		var day := int(row["day"])
 		var index := int(row["index"])
 		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
@@ -927,10 +946,10 @@ func _show_suppers(groups: Array, enabled: bool) -> void:
 		centre /= (TABLE_SPOTS[t] as Array).size()
 		var tag := UiKit.button("Watch supper", "Supper_%d" % t)
 		tag.focus_mode = Control.FOCUS_NONE
-		tag.add_theme_font_size_override("font_size", 11)
-		tag.tooltip_text = "Watch them eat together. Free."
+		tag.add_theme_font_size_override("font_size", UiKit.fs(11))
+		tag.tooltip_text = "Watch them eat together"
 		tag.modulate.a = 0.85
-		tag.position = Vector2(centre.x - 40.0, centre.y + 4.0 * S)
+		tag.position = Vector2(centre.x - 60.0, centre.y + 4.0 * S)
 		var ids := members.duplicate()
 		tag.pressed.connect(func() -> void: supper_requested.emit(ids))
 		_bubbles.add_child(tag)
@@ -953,7 +972,7 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	column.add_child(UiKit.wrapped(", ".join(PackedStringArray(party["members"])), UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	# Debrief lays the blank sheet on the desk, for free; the seal opens it (L3-2).
 	var debrief := UiKit.button("Debrief", "Debrief_%d" % party["id"])
-	debrief.tooltip_text = "Lay the debrief sheet on the desk. The guild seal opens it."
+	debrief.tooltip_text = "Debrief them"
 	debrief.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var party_id := int(party["id"])
 	debrief.pressed.connect(func() -> void: _clicked("party", str(party_id), debrief))
@@ -982,7 +1001,7 @@ func _show_clients(desk: Array, at_counter: Dictionary, first: bool, campaign_ov
 		if arriving:
 			person = _make_client(id)
 			_clients[id] = person
-		person.tooltip_text = _client_tooltip(client)
+		person.tooltip_text = UiKit.tip(_client_tooltip(client))
 		person.set_counter_word(str(client.get("mood", "")) if client["seen"] else "", UiKit.mood_color(str(client.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[client_key(id)], COUNTER_FEET_Y * S)
@@ -1019,7 +1038,7 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 		if applicant["seen"]:
 			lines.append(str(applicant["mood"]))
 		lines.append("Click for what you can do")
-		person.tooltip_text = "\n".join(lines)
+		person.tooltip_text = UiKit.tip("\n".join(lines))
 		person.set_counter_word(str(applicant.get("mood", "")) if applicant["seen"] else "", UiKit.mood_color(str(applicant.get("mood", "")), false))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[applicant_key(id)], COUNTER_FEET_Y * S)
@@ -1053,9 +1072,7 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 			person.show_tag = false
 			person.pressed.connect(func() -> void: _clicked("trader", id, person))
 			_traders[id] = person
-		person.tooltip_text = "%s\n%s  ·  %s\n%s\nBuys: %s\nClick for what you can do" % [trader["name"],
-			str(trader["trade"]).capitalize(), trader["attitude"], UiKit.speech(str(trader["greeting"])),
-			", ".join(PackedStringArray(trader["buys"])).to_lower()]
+		person.tooltip_text = UiKit.tip("%s, %s" % [trader["name"], str(trader["trade"]).to_lower()])
 		person.set_counter_word(str(trader["attitude"]), UiKit.attitude_color(str(trader["attitude"])))
 		person.disabled = campaign_over
 		var target := Vector2(at_counter[trader_key(id)], COUNTER_FEET_Y * S)

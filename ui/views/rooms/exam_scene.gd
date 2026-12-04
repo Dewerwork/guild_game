@@ -10,9 +10,9 @@ const HallPerson := preload("res://ui/hall_person.gd")
 const Figures := preload("res://ui/art/figures.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 
-const SLATE := Rect2(820, 70, 440, 540)
-const CANDIDATE_AT := Vector2(650, 690)
-const PROCTOR_AT := Vector2(500, 640)
+const SLATE := Rect2(1230, 105, 660, 810)
+const CANDIDATE_AT := Vector2(975, 1035)
+const PROCTOR_AT := Vector2(750, 960)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
 ## How a proctor is drawn, by the first word of their name.
@@ -28,7 +28,8 @@ var _position: Label
 var _advice: Label
 var _stop: Label
 var _log: VBoxContainer
-var _scroll: ScrollContainer
+## The round log's frame: it clips, and the newest lines stay in it.
+var _scroll: Control
 var _result: VBoxContainer
 var _candidate: HallPerson
 var _proctor: HallPerson
@@ -70,16 +71,18 @@ func _init() -> void:
 	_stop = UiKit.wrapped("", Color(0.98, 0.78, 0.45), UiKit.SMALL_SIZE)
 	_stop.name = "AskedToStop"
 	column.add_child(_stop)
-	_scroll = ScrollContainer.new()
+	# Nothing scrolls: the slate keeps its newest lines in sight, and the
+	# oldest go off the top as chalk is wiped (the whole is in the day book).
+	_scroll = Control.new()
 	_scroll.name = "RoundLog"
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.clip_contents = true
+	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_scroll)
 	_log = UiKit.vbox(2)
-	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_log)
-	_scroll.get_v_scroll_bar().changed.connect(func() -> void:
-		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value))
+	_scroll.resized.connect(_place_log)
+	_log.minimum_size_changed.connect(_place_log)
 	result_panel = PanelContainer.new()
 	result_panel.name = "Result"
 	result_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -96,6 +99,14 @@ func _init() -> void:
 	_proctor.disabled = true
 	_proctor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_proctor)
+
+
+## Keeps the foot of the round log at the foot of its frame.
+func _place_log() -> void:
+	_log.size = Vector2(_scroll.size.x, 0)
+	var tall := _log.get_combined_minimum_size().y
+	_log.size = Vector2(_scroll.size.x, tall)
+	_log.position = Vector2(0, minf(0.0, _scroll.size.y - tall))
 
 
 ## Shows the run as it stands: who sits it and who runs it, the margin, the
@@ -139,9 +150,9 @@ func show_run(run: Dictionary) -> void:
 		var member := StaffNames.by_name(proctor_name)
 		_proctor.setup("proctor_%s" % proctor_name, StaffNames.figure_of(str(member.get("id", "")), "Paladin"),
 			Figures.look_for(proctor_name), str(member.get("called", proctor_name.get_slice(" ", 0))))
-		_proctor.tooltip_text = proctor_name
+		_proctor.tooltip_text = UiKit.tip(proctor_name)
 		var drilling := not (run.get("members", []) as Array).is_empty() and str(run.get("kind", "")) in ["drill", "party_exam"]
-		_proctor.place_at(Vector2(425, 620) if drilling else PROCTOR_AT, HallPerson.NEAR)
+		_proctor.place_at(Vector2(639, 930) if drilling else PROCTOR_AT, HallPerson.NEAR)
 	_show_log(run["log"])
 	_show_result(run)
 
@@ -168,7 +179,7 @@ func _show_members(members: Array) -> void:
 		person.drawn = str(row.get("look", ""))
 		person.tooltip_text = str(row["name"])
 		person.modulate.a = 1.0 if bool(row.get("present", true)) else 0.45
-		person.place_at(Vector2(500 + i * 92, 690 if bool(row.get("present", true)) else 640), HallPerson.NEAR)
+		person.place_at(Vector2(750 + i * 138, 1035 if bool(row.get("present", true)) else 960), HallPerson.NEAR)
 	_candidate.visible = members.is_empty()
 
 
@@ -183,7 +194,7 @@ func anchor_for(full_name: String) -> Vector2:
 	# Staff speak under their short names ("Hester Lune" of "Magister Hester Lune").
 	if _proctor.visible and not full_name.is_empty() and _proctor.tooltip_text.ends_with(full_name):
 		return global_position + Vector2(_proctor.goal.x, _proctor.goal.y - Figures.HEIGHT * _proctor.goal_scale)
-	return global_position + Vector2(640, 300)
+	return global_position + Vector2(960, 450)
 
 
 ## The round log's lines and verdicts, for tests.

@@ -4,8 +4,13 @@ extends GutTest
 ## keys Simulation lists for the screen, and the F3 overlay's two. It never
 ## holds a real adventurer, member of staff, quest or party, so it cannot
 ## read what no view shows.
+##
+## It also keeps hover short (UX-F2): no tooltip written in the screen's code
+## is longer than 40 characters or runs over a line, and UiKit.tip() cuts
+## whatever is made up as the game runs to the same.
 
 const NoIds := preload("res://tests/test_no_content_ids.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
 
 ## Other things of Simulation's the screen may touch, and why.
 const ALSO := {
@@ -19,7 +24,11 @@ const ALSO := {
 const CALLED_BY_NAME := {
 	"look_in": "the action, called by a room view on the simulation it was handed",
 	"drop_folder": "a screen method on the desk, not the simulation's",
+	"is_writing": "a screen method on a Blank (ui/paper/blank.gd), asked of whatever has the keyboard; not the simulation's",
+	"add_block": "a screen method on a Paper, called on the paper a report is written on; not the simulation's",
 }
+## Hover names a thing and nothing more (UX-F2, build brief 6.6).
+const TIP_LENGTH := 40
 ## The simulation's other classes the screen may name, what of them, and why.
 const OTHER_CLASSES := {
 	"GameData": [["load_default"], "Main loads the content and checks it at the start"],
@@ -122,3 +131,56 @@ func test_only_main_holds_the_simulation() -> void:
 		if holds.search(str(entry[2])) != null and not str(entry[0]).ends_with("ui/main.gd"):
 			found.append(_at(entry))
 	assert_eq(found, [] as Array[String])
+
+
+## Every string written in the screen's code on a line that sets a tooltip:
+## the whole of it, or the pieces of one put together there. A tooltip handed
+## whole to UiKit.tip() is left out: tip() cuts it, whatever it is made of.
+func _tooltip_literals() -> Array:
+	var sets := RegEx.new()
+	sets.compile("\\btooltip_text\\s*=(?!=)")
+	var cut := RegEx.new()
+	cut.compile("\\btooltip_text\\s*=\\s*(?:UiKit\\.)?tip\\(")
+	var lines := {}
+	for entry: Array in _code:
+		if sets.search(str(entry[2])) != null and cut.search(str(entry[2])) == null:
+			lines["%s:%d" % [entry[0], int(entry[1])]] = true
+	var out: Array = []
+	for entry: Array in _strings:
+		if lines.has("%s:%d" % [entry[0], int(entry[1])]):
+			out.append(entry)
+	return out
+
+
+func test_no_tooltip_in_the_code_is_longer_than_a_short_line() -> void:
+	var literals := _tooltip_literals()
+	assert_gt(literals.size(), 20, "the scan sees the tooltips the code sets")
+	var found: Array[String] = []
+	for entry: Array in literals:
+		var raw := str(entry[2])
+		if raw.contains("\\n"):
+			found.append("%s runs over a line: %s" % [_at(entry), raw])
+		# As it reads on screen: an escaped character is one character.
+		var shown := raw.c_unescape()
+		if shown.length() > TIP_LENGTH:
+			found.append("%s is %d characters: %s" % [_at(entry), shown.length(), raw])
+	assert_eq(found, [] as Array[String],
+		"hover names a thing in one line of at most %d characters; the rest goes on a paper, or through UiKit.tip()" % TIP_LENGTH)
+
+
+func test_tip_cuts_hover_text_to_one_short_line() -> void:
+	assert_eq(UiKit.tip("The day book"), "The day book", "a short name is left alone")
+	assert_eq(UiKit.tip(""), "")
+	var exact := "x".repeat(TIP_LENGTH)
+	assert_eq(UiKit.tip(exact), exact, "%d characters fit" % TIP_LENGTH)
+	var cut := UiKit.tip("x".repeat(TIP_LENGTH + 1))
+	assert_eq(cut.length(), TIP_LENGTH, "one more is cut to fit")
+	assert_true(cut.ends_with("\u2026"), "and ends in an ellipsis")
+	assert_eq(UiKit.tip("Jory Brask\nYard master\nWould like a word"), "Jory Brask", "only the first line")
+	assert_eq(UiKit.tip("  Jory Brask  \n"), "Jory Brask")
+	for text: String in ["The Training Yard, where Jory Brask keeps the weapon rack and the board",
+			"A long first line that runs on and on past the end\nand a second", "word " .repeat(30),
+			"x".repeat(39) + " y", "\n\nNothing on the first line"]:
+		var tip := UiKit.tip(text)
+		assert_lte(tip.length(), TIP_LENGTH, "at most %d characters: %s" % [TIP_LENGTH, tip])
+		assert_false(tip.contains("\n"), "one line: %s" % tip)

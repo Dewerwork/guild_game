@@ -1,4 +1,4 @@
-extends "res://ui/desk/desk_paper.gd"
+extends "res://ui/paper/paper.gd"
 ## The papers laid in the Infirmary (R3; ROM-5): at a bedside, the orders
 ## for whoever lies there; from Sister Thole's table, her order book, with
 ## everyone in her beds, everyone she is keeping back at home, anyone else
@@ -15,130 +15,95 @@ signal discharge_requested(adventurer_id: String)
 signal sit_with_requested(adventurer_id: String)
 signal fit_limb_requested(adventurer_id: String, item_uid: int)
 
-const Figures := preload("res://ui/art/figures.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const Choices := preload("res://ui/paper/choices.gd")
 
-## What the "look for" picker offers: a label and what it asks her to look for.
+## What "looking for" offers: a label and what it asks her to look for.
 const LOOK_FOR := [["Anything", ""], ["Hurts of the mind", "mind"]]
 
-var _error: Label
-var _who: OptionButton
-var _look_for: OptionButton
-
+var _who: Choices
+var _look_for: Choices
 
 ## Whose bedside this paper lies at, or "" for her order book.
 var bedside: String = ""
 
 
 func _init() -> void:
-	super(920.0)
+	super("form")
 	name = "InfirmaryPaper"
+	outside_puts_down = false
 
 
 ## Lays the paper: her order book, or with `only_id` the orders at that
 ## person's bedside. A report just written, such as an assessment, shows
-## first; the beds and everyone kept back scroll beneath it.
+## first; then each bed and everyone kept back, a block each.
 func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -> void:
-	clear_sheet()
+	clear()
 	bedside = only_id
 	var room: Dictionary = view["infirmary"]
 	add_heading("%s's order book" % StaffNames.short("infirmary_keeper") if only_id.is_empty() else "At the bedside")
-	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK)
+	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK, SMALL_PRINT)
 	greeting.name = "Greeting"
-	head.add_child(greeting)
-
-	# The beds and everyone kept back are the sheet's scrolling middle.
-	var list := body
+	add_block(greeting)
 	if not report.is_empty():
-		list.add_child(_report(report))
+		add_report(self, report)
+		# It is on the first page: a paper already open turns back to it.
+		body.shown = 0
 	var beds: Array = room["beds"]
 	if not only_id.is_empty():
 		# One person's orders, at their bedside (or wherever they are).
 		for group: String in ["beds", "held", "on_file"]:
 			for adventurer: Dictionary in room[group]:
 				if str(adventurer["id"]) == only_id:
-					list.add_child(_card(adventurer, view, group == "beds"))
-		foot.add_child(_assess_row(view, room, only_id))
-		_finish(room, view)
+					add_block(_card(adventurer, view, group == "beds"))
+		_assess_block(view, room, only_id)
+		_finish(room)
 		return
-	list.add_child(UiKit.caption("Beds: %d of %d taken" % [beds.size(), room["bed_count"]]))
-	var grid := _grid("Beds")
+	var bed_title := add_section("Beds: %d of %d taken" % [beds.size(), room["bed_count"]])
+	bed_title.name = "Beds"
 	for i: int in range(int(room["bed_count"])):
-		grid.add_child(_card(beds[i] if i < beds.size() else {}, view, true))
-	list.add_child(grid)
-
+		add_block(_card(beds[i] if i < beds.size() else {}, view, true))
 	for group: Array in [["held", "Held", "Kept back, resting at home"], ["on_file", "OnFile", "Something on file, not in her care"]]:
 		var people: Array = room[group[0]]
 		if people.is_empty():
 			continue
-		list.add_child(UiKit.caption(str(group[2])))
-		var cards := _grid(str(group[1]))
+		var title := add_section(str(group[2]))
+		title.name = str(group[1])
 		for adventurer: Dictionary in people:
-			cards.add_child(_card(adventurer, view, false))
-		list.add_child(cards)
-
-	foot.add_child(_assess_row(view, room))
-	_finish(room, view)
+			add_block(_card(adventurer, view, false))
+	_assess_block(view, room)
+	_finish(room)
 
 
-## The paper's foot: what goes wrong, the prices, and Close.
-func _finish(room: Dictionary, _view: Dictionary) -> void:
-	_error = UiKit.wrapped("", UiKit.INK_DANGER)
-	foot.add_child(_error)
+## The prices, in small print at the end, and the paper is laid.
+func _finish(room: Dictionary) -> void:
 	var costs := PackedStringArray(["A bed is %d c a night" % room["bed_cost"]])
 	for treatment: Dictionary in room["treatments"]:
 		if treatment["enabled"]:
 			costs.append("%s %s" % [str(treatment["name"]).to_lower(), treatment["cost"]])
-	foot.add_child(UiKit.wrapped(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.",
-		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-	var done := UiKit.button("Put away", "CloseInfirmary")
-	done.custom_minimum_size = Vector2(100, 0)
-	done.pressed.connect(close)
-	add_buttons([done])
+	add_text(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.", "faint")
 	open()
 
 
-func _grid(node_name: String) -> GridContainer:
-	var grid := GridContainer.new()
-	grid.name = node_name
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	return grid
-
-
 func show_error(text: String) -> void:
-	if _error != null:
-		_error.text = text
+	note(text)
 
 
 ## One bed, or one person kept back at home: who, what is on file, when she
 ## will sign them fit, and what can be done.
 func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
-	var card := UiKit.paper(8)
-	card.custom_minimum_size = Vector2(416, 0)
-	var column := UiKit.vbox(3)
-	card.add_child(column)
+	var card := UiKit.vbox(0)
 	if adventurer.is_empty():
-		column.add_child(UiKit.label("An empty bed, made up tight.", UiKit.INK_FAINT))
+		card.add_child(UiKit.label("An empty bed, made up tight.", UiKit.INK_FAINT, SMALL_PRINT))
+		card.add_child(rule())
 		return card
 	var id := str(adventurer["id"])
 	card.name = "Card_%s" % id
-	var top := UiKit.hbox(8)
-	var drawn := str(adventurer.get("look", ""))
-	top.add_child(UiKit.picture(Figures.bust(str(adventurer["class"]), Figures.look_for(id),
-		drawn if not drawn.is_empty() else str(adventurer["condition"]))))
-	var who := UiKit.vbox(0)
-	who.add_child(UiKit.title(str(adventurer["name"]), UiKit.INK, 15))
-	who.add_child(UiKit.label(clearance_text(adventurer), UiKit.INK_WARN if adventurer["held"] else UiKit.INK_FAINT, 12))
-	top.add_child(who)
-	column.add_child(top)
+	card.add_child(UiKit.title(str(adventurer["name"]), UiKit.INK, 13))
+	card.add_child(UiKit.wrapped(clearance_text(adventurer), UiKit.INK_WARN if adventurer["held"] else UiKit.INK_FAINT, SMALL_PRINT))
 	for cond: Dictionary in adventurer["conditions"]:
-		column.add_child(UiKit.wrapped(condition_text(cond), UiKit.INK, 13))
+		card.add_child(UiKit.wrapped(condition_text(cond), UiKit.INK, SMALL_PRINT))
 
-	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", 6)
-	actions.add_theme_constant_override("v_separation", 4)
 	var offered := {}
 	for treatment: Dictionary in view["infirmary"]["treatments"]:
 		offered[str(treatment["id"])] = treatment
@@ -148,73 +113,80 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 			if treatment.is_empty() or not treatment["enabled"] or (cond["treated"] as Array).has(treatment_id):
 				continue
 			# A treatment order, naming the treatment and who pays: sealed, it is done.
-			var label := "Treatment order: %s, %s. %s" % [treatment["name"], str(cond["name"]).to_lower(), treatment["cost"]]
-			var treat := StampBox.new("Treat_%s_%d_%s" % [id, cond["uid"], treatment_id], ["seal"], label)
-			treat.custom_minimum_size = Vector2(190, 34)
-			treat.tooltip_text = "%s. %s" % [treatment["cost"], treatment["text"]]
+			card.add_child(UiKit.wrapped("Treatment order: %s, %s. %s" % [treatment["name"], str(cond["name"]).to_lower(), treatment["cost"]],
+				UiKit.PRINT_FADED, SMALL_PRINT))
+			var treat := StampBox.new("Treat_%s_%d_%s" % [id, cond["uid"], treatment_id], ["seal"], "Guild seal")
 			if view["campaign_over"]:
 				treat.set_ready(false, "The campaign is over.")
 			var uid := int(cond["uid"])
 			treat.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: treat_requested.emit(id, uid, treatment_id))
-			actions.add_child(treat)
+			card.add_child(treat)
 		for entry: Dictionary in view["armoury"]:
 			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])) and str(cond["fitted"]).is_empty():
 				var item_uid := int(entry["uid"])
 				var fit := _small(UiKit.button("Fit the %s" % str(entry["name"]).to_lower(), "Fit_%s_%d" % [id, item_uid]))
-				# It must lie on her table first (CAR-10).
-				fit.tooltip_text = "On her table: fit it." if str(entry.get("room", "")) == "infirmary" else \
-					"%s: carry it to her table first." % UiKit.room_name(str(entry.get("room", "")))
 				fit.pressed.connect(func() -> void: fit_limb_requested.emit(id, item_uid))
-				actions.add_child(fit)
+				card.add_child(fit)
+				# It must lie on her table first (CAR-10).
+				if str(entry.get("room", "")) != "infirmary":
+					card.add_child(UiKit.wrapped("%s: carry it to her table first." % UiKit.room_name(str(entry.get("room", ""))),
+						UiKit.INK_FAINT, SMALL_PRINT))
+	var free := HFlowContainer.new()
+	free.add_theme_constant_override("h_separation", 12)
 	if adventurer["conditions"].any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
 		var sit := _small(UiKit.button("Sit with them", "SitWith_%s" % id))
-		sit.tooltip_text = "Free, once a day. Eases a hurt of the mind a step."
 		sit.pressed.connect(func() -> void: sit_with_requested.emit(id))
-		actions.add_child(sit)
+		free.add_child(sit)
+	if in_bed:
+		var home := _small(UiKit.button("Send home", "SendHome_%s" % id))
+		home.pressed.connect(func() -> void: discharge_requested.emit(id))
+		free.add_child(home)
+	if free.get_child_count() > 0:
+		card.add_child(free)
+	else:
+		free.free()
 	if adventurer["held"] and not adventurer["signed_fit"]:
 		# The fitness slip carries her note: sealed, they are fit over her advice.
-		var sign := StampBox.new("SignFit_%s" % id, ["seal"], "Fitness slip. Against advice. Seal here")
-		sign.custom_minimum_size = Vector2(190, 34)
-		sign.tooltip_text = "Sign them fit for duty over %s's advice. It goes on record." % StaffNames.short("infirmary_keeper")
+		card.add_child(UiKit.wrapped("Fitness slip. Against advice.", UiKit.PRINT_FADED, SMALL_PRINT))
+		var sign := StampBox.new("SignFit_%s" % id, ["seal"], "Guild seal")
 		if view["campaign_over"]:
 			sign.set_ready(false, "The campaign is over.")
 		sign.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
-		actions.add_child(sign)
-	if in_bed:
-		var home := _small(UiKit.button("Send home", "SendHome_%s" % id))
-		home.tooltip_text = "Free the bed. They rest at home."
-		home.pressed.connect(func() -> void: discharge_requested.emit(id))
-		actions.add_child(home)
-	column.add_child(actions)
+		card.add_child(sign)
+	card.add_child(rule())
 	return card
 
 
-## Assess anyone in town (or only `only_id`): who, and what to ask her to
-## look for.
-func _assess_row(view: Dictionary, room: Dictionary, only_id: String = "") -> Control:
-	var row := UiKit.hbox(8)
-	row.add_child(UiKit.label("Have assessed:", UiKit.INK))
-	_who = OptionButton.new()
-	_who.name = "AssessWho"
-	_who.focus_mode = Control.FOCUS_NONE
+## The assessment order, for anyone in town (or only `only_id`): who, and
+## what to ask her to look for, each ringed; then the seal.
+func _assess_block(view: Dictionary, room: Dictionary, only_id: String = "") -> void:
+	start_page()
+	add_section("Assessment order")
+	_who = Choices.new("AssessWho")
 	for adventurer: Dictionary in view["hall"]:
 		if not only_id.is_empty() and str(adventurer["id"]) != only_id:
 			continue
 		_who.add_item(str(adventurer["name"]))
 		_who.set_item_metadata(_who.item_count - 1, str(adventurer["id"]))
-	row.add_child(_who)
-	row.add_child(UiKit.label("looking for", UiKit.INK))
-	_look_for = OptionButton.new()
-	_look_for.name = "LookFor"
-	_look_for.focus_mode = Control.FOCUS_NONE
+	if _who.item_count > 0:
+		_who.select(0)
+	var who_block := UiKit.vbox(0)
+	who_block.add_child(UiKit.label("Have assessed", UiKit.PRINT_FADED, SMALL_PRINT))
+	who_block.add_child(_who)
+	add_block(who_block)
+	_look_for = Choices.new("LookFor")
 	for option: Array in LOOK_FOR:
 		_look_for.add_item(str(option[0]))
-	_look_for.tooltip_text = "Name a hurt of the mind, or she writes it down as low spirits."
-	row.add_child(_look_for)
+	_look_for.select(0)
+	var look_block := UiKit.vbox(0)
+	look_block.add_child(UiKit.label("Looking for", UiKit.PRINT_FADED, SMALL_PRINT))
+	look_block.add_child(_look_for)
+	look_block.add_child(UiKit.wrapped("Name a hurt of the mind, or she writes it down as low spirits.", UiKit.INK_FAINT, SMALL_PRINT))
+	add_block(look_block)
 	var cost := int(room["assess_cost"])
 	# The assessment order: the guild seal in its box sends them to her.
-	var assess := StampBox.new("Assess", ["seal"], "Assessment order (%d c): seal here" % cost)
-	assess.custom_minimum_size = Vector2(200, 36)
+	var seal_block := UiKit.vbox(0)
+	var assess := StampBox.new("Assess", ["seal"], "Guild seal")
 	if view["campaign_over"]:
 		assess.set_ready(false, "The campaign is over.")
 	elif _who.item_count == 0:
@@ -223,8 +195,9 @@ func _assess_row(view: Dictionary, room: Dictionary, only_id: String = "") -> Co
 		assess.set_ready(false, "The desk budget cannot cover it.")
 	assess.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 		assess_requested.emit(str(_who.get_item_metadata(_who.selected)), str(LOOK_FOR[_look_for.selected][1])))
-	row.add_child(assess)
-	return row
+	seal_block.add_child(assess)
+	seal_block.add_child(UiKit.label("Fee for the assessment: %d c" % cost, UiKit.PRINT_FADED, SMALL_PRINT))
+	add_block(seal_block)
 
 
 func select_for_assessment(adventurer_id: String) -> void:
@@ -233,20 +206,25 @@ func select_for_assessment(adventurer_id: String) -> void:
 			_who.select(i)
 
 
-## A written report, as filed: its title and lines.
+## A written report, as filed: its title and lines, as one block.
 static func report_panel(report: Dictionary) -> Control:
-	var box := UiKit.paper(10)
-	box.name = "Report"
-	var column := UiKit.vbox(2)
-	box.add_child(column)
-	column.add_child(UiKit.title("%s, day %d" % [report["title"], report["day"]], UiKit.INK, 15))
+	var column := UiKit.vbox(0)
+	column.name = "Report"
+	column.add_child(UiKit.title("%s, day %d" % [report["title"], report["day"]], UiKit.INK, 13))
 	for line: String in report["lines"]:
-		column.add_child(UiKit.wrapped(line, UiKit.INK, 13))
-	return box
+		column.add_child(UiKit.wrapped(line, UiKit.INK, SMALL_PRINT))
+	return column
 
 
-func _report(report: Dictionary) -> Control:
-	return report_panel(report)
+## A written report on a paper: its title, then each line a block of its
+## own, so a long report runs on to the next page.
+static func add_report(paper: Control, report: Dictionary) -> void:
+	var title := UiKit.title("%s, day %d" % [report["title"], report["day"]], UiKit.INK, 13)
+	title.name = "Report"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	paper.call("add_block", title)
+	for line: String in report["lines"]:
+		paper.call("add_block", UiKit.wrapped(line, UiKit.INK, SMALL_PRINT))
 
 
 ## "Sister Thole will sign them fit on day 9", or why she will not need to.
@@ -274,6 +252,5 @@ static func condition_text(cond: Dictionary) -> String:
 
 
 func _small(target: Button) -> Button:
-	UiKit.slim(target)
-	target.add_theme_font_size_override("font_size", 13)
+	target.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return target

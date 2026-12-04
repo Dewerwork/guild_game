@@ -53,6 +53,30 @@ func test_everyone_spending_the_day_in_the_hall_is_there_and_opens_their_file() 
 	assert_eq(main.file_dialog.adventurer_id, first_id)
 
 
+func test_a_name_shows_under_the_pointer_and_while_their_tags_are_open() -> void:
+	var hall: Array = main.sim.view()["hall"].filter(func(row: Dictionary) -> bool: return str(row["room"]) == "hall")
+	# Someone out in the hall: whoever waits at the counter has a slip there.
+	var person: HallPerson = null
+	for row: Dictionary in hall:
+		var one := main.hall.person_for(str(row["id"])) as HallPerson
+		if one != null and is_equal_approx(one.art_scale, HallPerson.FAR) and one.show_tag:
+			person = one
+			break
+	assert_not_null(person, "someone stands out in the hall")
+	var tag := person.find_children("*", "Label", true, false).filter(func(label: Label) -> bool:
+		return label.is_in_group("name_tags"))[0] as Label
+	assert_false(tag.visible, "no name stands over anyone left alone (UX-A3)")
+	person.mouse_entered.emit()
+	assert_true(tag.visible, "the name shows under the pointer")
+	person.mouse_exited.emit()
+	assert_false(tag.visible, "and goes with it")
+	person.pressed.emit()
+	assert_true(main.option_tags.is_open())
+	assert_true(tag.visible, "the name stays up while their tags are open")
+	main.option_tags.close()
+	assert_false(tag.visible, "and comes down when they close")
+
+
 func test_people_keep_their_places_from_one_refresh_to_the_next() -> void:
 	var before := {}
 	for adventurer: Dictionary in main.sim.view()["hall"]:
@@ -89,7 +113,9 @@ func test_a_returned_party_waits_at_the_counter_with_a_debrief_bubble() -> void:
 
 	debrief.pressed.emit()
 	assert_true(main.debrief_dialog.is_blank(), "Debrief lays the blank sheet on the desk")
-	main.press_stamp("seal", main.debrief_dialog.find_child("OpenDebrief", true, false))
+	await wait_process_frames(2)
+	assert_eq(main.press_stamp("seal", main.debrief_dialog.find_child("OpenDebrief", true, false)), "done", "the seal opens the debrief")
+	await wait_process_frames(2)
 	assert_null(main.hall.waiting_card_for(party_id), "the bubble goes once debriefed")
 	var a1 := main.hall.person_for("a1") as HallPerson
 	var a2 := main.hall.person_for("a2") as HallPerson

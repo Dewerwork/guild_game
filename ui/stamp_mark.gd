@@ -28,7 +28,7 @@ func _init(word: String, font_size: int = 36) -> void:
 	var label := Label.new()
 	label.text = word
 	label.add_theme_color_override("font_color", INK_RED)
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", UiKit.fs(font_size))
 	label.add_theme_font_override("font", UiKit.HEADING_FONT)
 	_box.add_child(label)
 	add_child(_box)

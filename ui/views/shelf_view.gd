@@ -1,36 +1,60 @@
 extends "res://ui/views/view.gd"
-## The shelf under the desk (FIL-1 to FIL-9), reached by tilting the view
-## down from the desk (the down arrow, or File on a person). Three shelves
+## Under the desk (UXD-3, UXD-4; FIL-1 to FIL-9), reached by looking down
+## from the desk top (the down arrow, or File on a person). Three shelves
 ## hold a folder for every file the clerk keeps: On the roster, Away, and
 ## Closed (those gone, retired or known dead). More folders than a shelf
-## shows scroll sideways with a bar (SCL-7).
+## shows stand closer together, overlapping; nothing scrolls (UXD-7).
 ##
 ## Clicking a folder pulls it, and the view tilts back up with the file open
 ## on the desk. A folder can be dragged along its shelf; the order is kept in
-## the layout record, never in the simulation. The drawer at the bottom holds
-## the Missing and Deceased stamps (STP-6): click it open and pick one up;
-## fetching it is the confirmation. Up arrow or Esc goes back to the desk.
+## the layout record, never in the simulation.
 ##
-## Reads only files_view().
+## Below the shelves: a drawer with the tracking book, the day book and the
+## stock ledger, each opened on the desk top by clicking it; the cash box
+## and the coin pouch, which show no figure until opened; and the small
+## drawer with the Missing and Deceased stamps (STP-6): click it open and
+## pick one up; fetching it is the confirmation. Up arrow or Esc goes back
+## to the desk top.
+##
+## Reads only files_view() and view().
 
 signal folder_pulled(adventurer_id: String)
 signal folder_moved(section: String, adventurer_id: String, to_index: int)
 ## A stamp was picked up from the drawer: "missing" or "deceased".
 signal drawer_stamp_chosen(stamp: String)
+## A book in the drawer was clicked, or the cash box or the pouch.
+signal tracking_pressed
+signal day_book_pressed
+signal armoury_pressed
+signal cash_box_pressed
+signal purse_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
 const Pixel := preload("res://ui/art/pixel.gd")
 const Layout := preload("res://ui/layout.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
+const DeskObject := preload("res://ui/desk/desk_object.gd")
+const Picture := preload("res://ui/picture.gd")
+const P := preload("res://ui/art/palette.gd")
 
 const SECTIONS := ["roster", "away", "closed"]
 const TITLES := {"roster": "On the roster", "away": "Away", "closed": "Closed"}
 ## Where each shelf's row of folders sits.
-const ROW_X := 24.0
-const ROW_WIDTH := 1232.0
-const SHELF_TOPS := {"roster": 56.0, "away": 252.0, "closed": 448.0}
-const ROW_HEIGHT := 162.0
+const ROW_X := 36.0
+const ROW_WIDTH := 1848.0
+const SHELF_TOPS := {"roster": 48.0, "away": 270.0, "closed": 492.0}
+const ROW_HEIGHT := 204.0
+## Where the folders start below a shelf's plate, and the gap between them
+## when there is room.
+const PLATE := 36.0
+const GAP := 8.0
+## The drawer of books, the cash box and the pouch, below the shelves.
+const BOOKS_AT := Vector2(96, 780)
+const BOOK := Vector2i(60, 42)
+const CASH_BOX_AT := Vector2(840, 804)
+const POUCH_AT := Vector2(1110, 810)
+const STAMP_DRAWER_AT := Vector2(1410, 978)
 const FOLDER_SIZE := Vector2i(30, 44)
 const S := Pixel.SCALE
 ## How long a folder takes to slide in or out.
@@ -73,28 +97,34 @@ var _overlay: Control
 var _rows_shown: Array[Dictionary] = []
 var _drawer: Button
 var _drawer_stamps: Control
+## The books in the drawer, the cash box and the pouch, by their node names.
+var tracking_book: DeskObject
+var day_book: DeskObject
+var armoury: DeskObject
+var desk_budget: DeskObject
+var purse: DeskObject
 
 
 func _init() -> void:
 	super()
 	name = "Shelf"
-	back_to = "desk"
+	back_to = "desk_top"
 	back_move = "tilt_up"
+	# A taller window shows more of the desk's underside above.
+	var above := ColorRect.new()
+	above.color = P.WOOD_3
+	above.position = Vector2(0, -Picture.EXTRA_TOP)
+	above.size = Vector2(Picture.BASE.x, Picture.EXTRA_TOP)
+	above.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(above)
 	var back := TextureRect.new()
-	back.texture = ShelfArt.cupboard(427, 240)
+	back.texture = ShelfArt.cupboard(Picture.GRID.x, Picture.GRID.y)
 	back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	back.stretch_mode = TextureRect.STRETCH_SCALE
 	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	back.size = Vector2(1280, 720)
+	back.size = Picture.BASE
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
-
-	var hint := UiKit.label("Click a folder to lay its file on the desk. Drag one to move it along its shelf. Up arrow or Esc: back to the desk.",
-		UiKit.TEXT_FAINT, 12)
-	hint.name = "ShelfHint"
-	hint.position = Vector2(ROW_X, 26)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint)
 
 	for section: String in SECTIONS:
 		var top: float = SHELF_TOPS[section]
@@ -108,23 +138,22 @@ func _init() -> void:
 		var board := TextureRect.new()
 		board.texture = ShelfArt.shelf_board(int(ROW_WIDTH / S) + 4)
 		board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		board.position = Vector2(ROW_X - 6, top + 22 + FOLDER_SIZE.y * S + 2)
+		board.position = Vector2(ROW_X - 6, top + PLATE + FOLDER_SIZE.y * S + 2)
 		board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(board)
-		# The folders scroll sideways with a bar when there are more than show.
-		var scroll := ScrollContainer.new()
+		# The folders stand in a row; more than fit stand closer (UXD-7).
+		var scroll := Control.new()
 		scroll.name = "Shelf_%s" % section
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.position = Vector2(ROW_X, top + 22)
-		scroll.size = Vector2(ROW_WIDTH, ROW_HEIGHT - 22)
-		scroll.get_h_scroll_bar().custom_minimum_size = Vector2(0, 12)
+		scroll.position = Vector2(ROW_X, top + PLATE)
+		scroll.size = Vector2(ROW_WIDTH, ROW_HEIGHT - PLATE)
+		scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 		add_child(scroll)
 		var row := ShelfRow.new()
 		row.name = "Row_%s" % section
 		row.section = section
 		row.shelf = self
-		row.add_theme_constant_override("separation", 8)
+		row.add_theme_constant_override("separation", int(GAP))
+		row.custom_minimum_size = Vector2(ROW_WIDTH, FOLDER_SIZE.y * S)
 		scroll.add_child(row)
 		_rows[section] = row
 
@@ -135,15 +164,15 @@ func _init() -> void:
 	_drawer.focus_mode = Control.FOCUS_NONE
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		_drawer.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_drawer.position = Vector2(640 - 210, 636)
-	_drawer.tooltip_text = "The drawer, where the Missing and Deceased stamps are kept."
+	_drawer.position = STAMP_DRAWER_AT
+	_drawer.tooltip_text = "The stamp drawer"
 	_drawer.pressed.connect(func() -> void: open_drawer(not _drawer_stamps.visible))
 	add_child(_drawer)
 	# The drawer pulled out: the two stamps lying in it, to pick up.
 	_drawer_stamps = Control.new()
 	_drawer_stamps.name = "DrawerStamps"
-	_drawer_stamps.position = Vector2(640 - 200, 560)
-	_drawer_stamps.size = Vector2(400, 72)
+	_drawer_stamps.position = STAMP_DRAWER_AT + Vector2(10, -114)
+	_drawer_stamps.size = Vector2(400, 108)
 	_drawer_stamps.visible = false
 	add_child(_drawer_stamps)
 	var tray := Panel.new()
@@ -166,19 +195,66 @@ func _init() -> void:
 		stamp.add_theme_color_override("font_color", UiKit.TEXT)
 		stamp.add_theme_color_override("font_hover_color", UiKit.TEXT)
 		stamp.add_theme_font_override("font", UiKit.bold_font())
-		stamp.add_theme_font_size_override("font_size", 13)
-		stamp.tooltip_text = "The %s stamp. Press it on an entry in the tracking book. Fetching it is the confirmation." \
-			% kind.capitalize()
-		stamp.position = Vector2(x, 8)
+		stamp.add_theme_font_size_override("font_size", UiKit.fs(13))
+		stamp.tooltip_text = "The %s stamp" % kind.capitalize()
+		stamp.position = Vector2(x, 12)
 		stamp.pressed.connect(func() -> void: drawer_stamp_chosen.emit(kind))
 		_drawer_stamps.add_child(stamp)
 		x += 180.0
 
+	_build_drawer()
 	_overlay = Control.new()
 	_overlay.name = "Sliding"
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_overlay)
+
+
+## The drawer of books, the cash box and the coin pouch (UXD-3, UXD-4):
+## pictures to click. None shows a figure until it is opened.
+func _build_drawer() -> void:
+	var box := Panel.new()
+	box.name = "BookDrawer"
+	var inside := StyleBoxFlat.new()
+	inside.bg_color = Color(0.16, 0.10, 0.07)
+	inside.border_color = Color(0.45, 0.30, 0.18)
+	inside.set_border_width_all(6)
+	box.add_theme_stylebox_override("panel", inside)
+	box.position = BOOKS_AT - Vector2(30, 30)
+	box.size = Vector2(3 * (BOOK.x * S + 30) + 30, BOOK.y * S + 60)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	tracking_book = _book("TrackingBook", 0, "red", "The tracking book")
+	tracking_book.pressed.connect(func() -> void: tracking_pressed.emit())
+	day_book = _book("DayBook", 1, "blue", "The day book")
+	day_book.pressed.connect(func() -> void: day_book_pressed.emit())
+	armoury = _book("Armoury", 2, "green", "The stock ledger")
+	armoury.pressed.connect(func() -> void: armoury_pressed.emit())
+	desk_budget = DeskObject.new("DeskBudget", CASH_BOX_AT, Vector2(60, 36) * S)
+	desk_budget.set_picture(DeskArt.cash_box(60, 36))
+	desk_budget.tooltip_text = "The cash box"
+	desk_budget.pressed.connect(func() -> void: cash_box_pressed.emit())
+	add_child(desk_budget)
+	purse = DeskObject.new("Purse", POUCH_AT, Vector2(56, 34) * S)
+	purse.set_picture(DeskArt.pouch(56, 34))
+	purse.tooltip_text = "The coin pouch"
+	purse.pressed.connect(func() -> void: purse_pressed.emit())
+	add_child(purse)
+
+
+func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObject:
+	var book := DeskObject.new(node_name, BOOKS_AT + Vector2(place * (BOOK.x * S + 30), 0), Vector2(BOOK) * S)
+	book.set_picture(DeskArt.book(BOOK.x, BOOK.y, cover, false))
+	book.tooltip_text = UiKit.tip(tip)
+	add_child(book)
+	return book
+
+
+## The tracking book wears a red ribbon while any party is overdue or
+## missing. Nothing else here shows what it holds until it is opened.
+func show_view(view: Dictionary) -> void:
+	var worried := (view["tracking"] as Array).any(func(row: Dictionary) -> bool: return str(row["status"]) in ["Overdue", "Missing"])
+	tracking_book.set_picture(DeskArt.book(BOOK.x, BOOK.y, "red", worried))
 
 
 ## Pulls the drawer out, or pushes it shut.
@@ -207,6 +283,10 @@ func show_files(rows: Array[Dictionary]) -> void:
 		var order := layout.folder_order(section, here.map(func(r: Dictionary) -> String: return str(r["id"])))
 		for id: String in order:
 			row.add_child(_spine(by_id[id], section))
+		# More folders than the shelf shows stand closer, overlapping.
+		var wide := FOLDER_SIZE.x * S
+		var gap := GAP if order.size() < 2 else minf(GAP, floorf((ROW_WIDTH - order.size() * wide) / (order.size() - 1)))
+		row.add_theme_constant_override("separation", int(gap))
 		(_counts[section] as Label).text = "%s  ·  %d" % [TITLES[section], order.size()]
 
 
@@ -254,7 +334,7 @@ func pull(adventurer_id: String) -> void:
 	var ghost := _ghost(spine)
 	spine.modulate.a = 0.0
 	var tween := ghost.create_tween()
-	tween.tween_property(ghost, "position:y", ghost.position.y - 120.0, SLIDE_SECONDS)
+	tween.tween_property(ghost, "position:y", ghost.position.y - 180.0, SLIDE_SECONDS)
 	tween.parallel().tween_property(ghost, "modulate:a", 0.0, SLIDE_SECONDS)
 	await tween.finished
 	ghost.queue_free()
@@ -278,7 +358,7 @@ func play_changes(changes: Array) -> void:
 		var end := ghost.position
 		var from := str(change.get("from", ""))
 		if from.is_empty():
-			ghost.position.x = 1280.0
+			ghost.position.x = Picture.BASE.x
 		else:
 			ghost.position.y += float(SHELF_TOPS[from]) - float(SHELF_TOPS[str(change["to"])])
 		spine.modulate.a = 0.0
@@ -319,14 +399,12 @@ func _spine(entry: Dictionary, section: String) -> Spine:
 	spine.add_theme_constant_override("h_separation", 0)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		spine.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	spine.tooltip_text = "%s\n%s  ·  %s%s\nClick to lay the file on the desk" % [entry["name"], entry["class_on_file"],
-		entry["rank_on_file"] if not str(entry["rank_on_file"]).is_empty() else "unrated",
-		", certified" if entry["examined"] else ""]
+	spine.tooltip_text = str(entry["name"]).left(40)
 	spine.pressed.connect(func() -> void: folder_pulled.emit(id))
 	# The name on the tab; the class and rank on the cover below it.
 	var name_label := UiKit.label(_tab_name(str(entry["name"])), UiKit.INK, 11)
 	name_label.name = "FolderName"
-	name_label.position = Vector2(9, 3)
+	name_label.position = Vector2(9, 0)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spine.add_child(name_label)
 	var rank := UiKit.wrapped("%s\n%s" % [entry["class_on_file"], entry["rank_on_file"] if not str(entry["rank_on_file"]).is_empty() else "unrated"],

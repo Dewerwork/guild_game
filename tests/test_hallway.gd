@@ -92,7 +92,12 @@ func test_a_number_key_goes_straight_to_a_room_once_its_door_has_been_opened() -
 func test_shut_doors_say_why_and_every_room_is_open() -> void:
 	await _press_key(KEY_RIGHT)
 	assert_false(main.hallway_view.door_for("stairs").tooltip_text.contains("Not open yet"), "open from L7")
-	assert_string_contains(main.hallway_view.door_for("office").tooltip_text, "Not to be disturbed", "GMO-2")
+	# A door's hover is its short name, on one line; why it is shut is said on a click (GMO-2).
+	assert_eq(main.hallway_view.door_for("office").tooltip_text, "Guild master's office")
+	assert_string_contains(main.hallway_view.shut_reason("office"), "Not to be disturbed", "GMO-2")
+	for room: String in HallwayView.ROOMS:
+		var tip := main.hallway_view.door_for(room).tooltip_text
+		assert_true(not tip.is_empty() and tip.length() <= 40 and not tip.contains("\n"), "%s: a short name on hover" % room)
 	await _door("office")
 	assert_eq(main.view_manager.current(), "hallway")
 	assert_string_contains((main.hallway_view.find_child("DoorNote", true, false) as Label).text, "not to be disturbed")
@@ -100,7 +105,13 @@ func test_shut_doors_say_why_and_every_room_is_open() -> void:
 	assert_eq(main.view_manager.current(), "stairs", "up the stairs to your room")
 	for room: String in ["armoury", "cellar", "testing_room", "training_yard", "magic_room", "infirmary"]:
 		assert_false(main.hallway_view.door_for(room).tooltip_text.contains("Not"), "%s is open (R3)" % room)
+		assert_eq(main.hallway_view.shut_reason(room), "", "%s is open (R3)" % room)
 		await _door(room)
+		if main.view_manager.current() == "talk":
+			# Someone in the room had a word waiting: hear it later.
+			assert_eq(main.talk_view.back_to, room, "a word waiting in %s is heard there" % room)
+			main._put_aside()
+			await wait_process_frames(2)
 		assert_eq(main.view_manager.current(), room)
 		await _press_key(KEY_ESCAPE)
 

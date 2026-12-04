@@ -11,6 +11,7 @@ const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
+const Blank := preload("res://ui/paper/blank.gd")
 
 var main: Main
 
@@ -104,11 +105,15 @@ func test_a_brass_plate_takes_a_label_of_up_to_24_characters() -> void:
 	_start()
 	var store := await _armoury()
 	(store.find_child("Plate_shelf_1", true, false) as Button).pressed.emit()
-	var edit := store.find_child("PlateEdit_shelf_1", true, false) as LineEdit
+	# The plate is written on as any printed line is: a Blank, not a text box.
+	var edit := store.find_child("PlateEdit_shelf_1", true, false) as Blank
+	assert_not_null(edit)
 	assert_true(edit.visible, "a click on the plate writes on it")
+	await wait_process_frames(2)
+	assert_true(edit.is_writing(), "and the keys are the plate's")
 	assert_eq(edit.max_length, 24)
-	edit.text = "Draughts"
-	edit.text_submitted.emit(edit.text)
+	edit.write("Draughts")
+	edit.finish()
 	assert_eq(main.layout.label_of("armoury:shelf_1"), "Draughts")
 	assert_eq((store.find_child("Plate_shelf_1", true, false) as Button).text, "Draughts", "shown on the plate")
 	main.layout.set_label("armoury:shelf_2", "A label that runs on far too long to fit")
@@ -144,8 +149,22 @@ func test_hovering_shows_the_ledgers_line() -> void:
 	var store := await _armoury()
 	var shield := H.stored_uid(sim, "guild_shield")
 	var tip := (store.find_child("Thing_%d" % shield, true, false) as Control).tooltip_text
+	# The hover names it, on one short line (UX-F2); the ledger's whole line
+	# is in the stock ledger.
 	assert_string_contains(tip, "Old guild shield")
-	assert_string_contains(tip, "In store")
+	assert_lte(tip.length(), 40)
+	assert_false(tip.contains("\n"))
+	var row: Dictionary = {}
+	for entry: Dictionary in sim.view()["armoury"]:
+		if int(entry["uid"]) == shield:
+			row = entry
+	assert_eq(tip, StoreView.ledger_line(row).get_slice("\n", 0), "the first of the ledger's lines")
+	assert_string_contains(StoreView.ledger_line(row), "In store")
+	main._on_armoury()
+	var ledger: Array = main.armoury_dialog.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	assert_has(ledger, "Old guild shield")
+	assert_true(ledger.any(func(text: String) -> bool: return text.contains("In store")), "the stock ledger has the rest")
+	main.armoury_dialog.put_away()
 
 
 func test_more_things_than_slots_open_further_bays() -> void:

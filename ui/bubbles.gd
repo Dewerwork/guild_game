@@ -1,39 +1,49 @@
 extends Control
-## Speech bubbles (CTR-8): what someone says at the counter, at a table, or
-## later in a room, written in a bubble beside them with a tail that points
-## at them. A bubble sits to the right of whoever speaks, or to their left
-## near the right edge, wraps at MAX_WIDTH, and is always inside the picture.
+## Speech bubbles in scenes (CTR-8; UX-C1 to UX-C5): what is said at the
+## hall's tables, in a room, or in an exam, outside the talk view. (Talking
+## face to face uses ui/talk/bubble_column.gd.)
 ##
-## The last three said stay, the newest in front and the older ones pushed up
-## out of its way; anything older fades. The clerk's own lines rise from the
-## desk edge, on tan paper. A line the clerk can think back on is clickable:
-## it asks to recall what the clerk knows about it, as a transcript line does.
+## Fully opaque, in two styles: parchment for whoever speaks, tan for the
+## clerk. Each speaker has a column of their own above their head, newest
+## lowest, at most three; an older one leaves at the top. A bubble never
+## moves away from its speaker to dodge another: one that would overlap
+## another speaker's is narrowed, and if it still overlaps, the other
+## speaker's go first. Every bubble keeps its tail. The clerk has no body in
+## a scene: the clerk's lines stack at the right edge of the screen, above
+## the stamp rack, with the tail pointing down and right. Name tags (the
+## "name_tags" group) are hidden while a bubble covers them.
 ##
-## A layer over the whole picture: only a bubble that can be clicked takes
-## the mouse, so the hall behind can still be clicked.
+## A line the clerk can think back on is clickable: it asks to recall what
+## the clerk knows about it. A layer over the whole picture: only a bubble
+## that can be clicked takes the mouse.
 
 signal recall_requested(line_index: int)
 
 const UiKit := preload("res://ui/ui_kit.gd")
-const UiArt := preload("res://ui/art/ui_art.gd")
 
-const MAX_WIDTH := 380.0
-## Bubbles over a table are smaller, as the people there are.
-const TABLE_WIDTH := 240.0
+const MAX_WIDTH := 480.0
+## Bubbles over a table are narrower, as the people there are nearer each other.
+const TABLE_WIDTH := 330.0
+const NARROW := 210.0
 const KEEP := 3
 ## Nothing is closer than this to the picture's edge.
-const EDGE := 16.0
-const GAP := 6.0
-const PICTURE := Vector2(1280, 720)
-## The clerk's own words, on tan paper.
-const CLERK_PAPER := Color(0.808, 0.741, 0.608)
-const SPEECH_PAPER := Color("efe4c9")
+const EDGE := 24.0
+const GAP := 9.0
+const TAIL := 15.0
+const PAD_X := 12.0
+const PAD_Y := 6.0
+const TEXT_SIZE := 22
+const SMALL_TEXT := 18
+const PICTURE := Vector2(1920, 1080)
+## Where the clerk's lines stack: the right edge, above the stamp rack.
+const CLERK_AT := Vector2(1896, 978)
+const TAG_GROUP := "name_tags"
 
-## How long a bubble takes to fade. Tests may set 0.
+## How long a bubble takes to leave. Tests may set 0.
 var fade_seconds: float = 0.25
 
-## The bubbles on show, oldest first: {"bubble": PanelContainer, "tail":
-## TextureRect or null, "anchor": Vector2, "mine": bool, "small": bool}.
+## The bubbles on show, oldest first: {"bubble": Panel or Label, "anchor":
+## Vector2, "mine", "small", "narration", "line", "speaker": the column's key}.
 var _shown: Array[Dictionary] = []
 
 
@@ -43,27 +53,50 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Shows one line said. `anchor` is the top of the speaker's head, or for the
-## clerk a point on the desk edge. `small` is for people at table scale.
-## Returns the bubble.
+## Shows one line said. `anchor` is the top of the speaker's head; the
+## clerk's own (`mine`) go to the right edge wherever it is. `small` is for
+## people at a table. Returns the bubble.
 func say(line: Dictionary, anchor: Vector2, mine: bool = false, small: bool = false) -> Control:
 	var narration := str(line.get("speaker", "")) == "narrator"
-	var bubble := _bubble(line, mine, narration, small)
-	add_child(bubble)
-	var tail: TextureRect = null
-	if not narration:
-		tail = UiKit.picture(UiArt.bubble_tail())
-		tail.name = "Tail_%d" % int(line.get("index", -1))
-		tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if mine:
-			tail.modulate = Color(0.85, 0.78, 0.66)
-		add_child(tail)
-	_shown.append({"bubble": bubble, "tail": tail, "anchor": anchor, "mine": mine, "small": small,
-		"narration": narration})
-	while _shown.size() > KEEP:
-		_fade(_shown.pop_front())
+	if mine:
+		anchor = CLERK_AT
+	elif is_inside_tree():
+		# A head is given as it is on screen. On a window taller than the
+		# picture the stage, and this layer with it, starts lower down.
+		anchor -= global_position
+	var widest := TABLE_WIDTH if small else MAX_WIDTH
+	var entry := {"anchor": anchor, "mine": mine, "small": small, "narration": narration, "line": line,
+		"speaker": "clerk" if mine else "narrator" if narration else "%d:%d" % [roundi(anchor.x / 6.0), roundi(anchor.y / 6.0)]}
+	entry["bubble"] = _bubble(line, mine, narration, widest)
+	add_child(entry["bubble"])
+	_shown.append(entry)
+	# A speaker keeps three; the oldest leaves at the top.
+	var mine_here := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == entry["speaker"])
+	while mine_here.size() > KEEP:
+		var oldest: Dictionary = mine_here.pop_front()
+		_shown.erase(oldest)
+		_fade(oldest)
+	_make_room(entry, widest)
+	# A column taller than the room above the speaker's head loses its oldest.
+	while _too_tall(str(entry["speaker"])):
+		var above := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == entry["speaker"])
+		var oldest: Dictionary = above[0]
+		_shown.erase(oldest)
+		_fade(oldest)
 	_lay_out()
-	return bubble
+	return entry["bubble"]
+
+
+## Whether a speaker's column, more than one bubble of it, reaches past the
+## top of the picture.
+func _too_tall(speaker: String) -> bool:
+	var above := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == speaker)
+	if above.size() < 2:
+		return false
+	var tall := 0.0
+	for other: Dictionary in above:
+		tall += (other["bubble"] as Control).size.y + GAP + (0.0 if bool(other["narration"]) else TAIL)
+	return (above[0]["anchor"] as Vector2).y - tall < EDGE
 
 
 ## Takes every bubble away at once.
@@ -71,6 +104,7 @@ func clear() -> void:
 	for entry: Dictionary in _shown:
 		_drop(entry)
 	_shown.clear()
+	_show_tags()
 
 
 ## The bubbles on show, oldest first.
@@ -83,68 +117,61 @@ func shown() -> Array[Control]:
 
 ## The tail of a bubble on show, or null.
 func tail_of(bubble: Control) -> Control:
-	for entry: Dictionary in _shown:
-		if entry["bubble"] == bubble:
-			return entry["tail"]
-	return null
+	return bubble.get_node_or_null("Tail") if bubble != null and is_instance_valid(bubble) else null
 
 
 ## The words of every bubble on show, oldest first.
 func texts() -> Array[String]:
 	var out: Array[String] = []
-	for bubble: Control in shown():
-		var said := bubble.find_child("BubbleText", true, false) as Label
-		out.append(said.text if said != null else "")
+	for entry: Dictionary in _shown:
+		out.append(str((entry["line"] as Dictionary).get("text", "")))
 	return out
 
 
-func _bubble(line: Dictionary, mine: bool, narration: bool, small: bool) -> PanelContainer:
+## A bubble is a panel with its words placed by hand: their sizes are worked
+## out from the font, so its height is known at once.
+func _bubble(line: Dictionary, mine: bool, narration: bool, widest: float) -> Control:
 	var index := int(line.get("index", -1))
-	var bubble := PanelContainer.new()
+	var text := str(line.get("text", ""))
+	if narration:
+		var told := _words(text, UiKit.italic_font(), SMALL_TEXT, Color("e8dcc0"), widest)
+		told.name = "Bubble_%d" % index
+		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		told.add_theme_color_override("font_outline_color", UiKit.SPEECH_EDGE)
+		told.add_theme_constant_override("outline_size", 6)
+		return told
+	var bubble := Panel.new()
 	bubble.name = "Bubble_%d" % index
-	var paper := CLERK_PAPER if mine else SPEECH_PAPER
-	var box := UiKit.style(Color(paper, 0.94) if not narration else Color(0.11, 0.075, 0.05, 0.78),
-		Color("1e140e"), 6 if small else 8)
-	box.set_border_width_all(0 if narration else 2)
-	box.set_corner_radius_all(8)
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiKit.CLERK_PAPER if mine else UiKit.SPEECH_PAPER
+	box.border_color = UiKit.SPEECH_EDGE
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(9)
+	box.anti_aliasing = false
 	bubble.add_theme_stylebox_override("panel", box)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var column := UiKit.vbox(1)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.add_child(column)
-	var font_size := 13 if small else 15
-	var text := str(line.get("text", ""))
-	var said := UiKit.wrapped(text, UiKit.TEXT_FAINT if narration else UiKit.INK, font_size)
+	var font: Font = UiKit.italic_font() if str(line.get("mark", "")) == "italics" else UiKit.BODY_FONT
+	var aside_text := str(line.get("aside", ""))
+	var natural := maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x,
+		UiKit.BODY_FONT.get_string_size(aside_text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_TEXT).x) + 2.0
+	var inner := clampf(natural, 36.0, widest - 2.0 * PAD_X)
+	var said := _words(text, font, TEXT_SIZE, UiKit.INK, inner)
 	said.name = "BubbleText"
 	said.visible = not text.is_empty()
-	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if str(line.get("mark", "")) == "italics":
-		said.add_theme_font_override("font", UiKit.italic_font())
-	column.add_child(said)
-	var aside_text := str(line.get("aside", ""))
+	bubble.add_child(said)
 	if not aside_text.is_empty():
-		var aside := UiKit.wrapped(aside_text, UiKit.TEXT_FAINT if narration else UiKit.INK_FAINT, font_size - 2)
+		var aside := _words(aside_text, UiKit.BODY_FONT, SMALL_TEXT, UiKit.INK_FAINT, inner)
 		aside.name = "BubbleAside"
-		aside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(aside)
-	# As wide as the words need, up to the most a bubble may be.
-	var widest := TABLE_WIDTH if small else MAX_WIDTH
-	var margin := box.content_margin_left + box.content_margin_right
-	var font := UiKit.BODY_FONT
-	var natural := maxf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x,
-		font.get_string_size(aside_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size - 2).x) + margin + 4.0
-	var width := clampf(natural, 60.0, widest)
-	bubble.custom_minimum_size.x = width
-	# The words wrap at the bubble's width from the start, so the bubble
-	# knows its height before it is laid out.
-	for label: Label in [said, column.get_node_or_null("BubbleAside") as Label]:
-		if label != null:
-			label.custom_minimum_size.x = width - margin
-			label.size.x = width - margin
+		bubble.add_child(aside)
+	var tail := _Tail.new()
+	tail.name = "Tail"
+	tail.mine = mine
+	bubble.add_child(tail)
+	_fit(bubble, inner)
 	if bool(line.get("can_recall", false)) and not mine:
 		bubble.mouse_filter = Control.MOUSE_FILTER_STOP
 		bubble.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bubble.tooltip_text = "Click to remember what you know about this."
+		bubble.tooltip_text = "What do you know about this?"
 		bubble.gui_input.connect(func(event: InputEvent) -> void:
 			var click := event as InputEventMouseButton
 			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -152,81 +179,171 @@ func _bubble(line: Dictionary, mine: bool, narration: bool, small: bool) -> Pane
 	return bubble
 
 
-## Puts each bubble beside its speaker, newest first; an older bubble that
-## would overlap a newer one goes up above it. All stay inside the picture.
+## Wraps a bubble's words to a width and sizes the bubble about them.
+func _fit(bubble: Control, inner: float) -> void:
+	var y := PAD_Y
+	for child: Node in bubble.get_children():
+		var words := child as Label
+		if words == null or not words.visible:
+			continue
+		var font: Font = words.get_theme_font("font")
+		var font_size := words.get_theme_font_size("font_size")
+		words.position = Vector2(PAD_X, y)
+		words.size = Vector2(inner, ceilf(font.get_multiline_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, inner, font_size).y))
+		y += words.size.y
+	bubble.size = Vector2(inner + 2.0 * PAD_X, y + PAD_Y)
+
+
+func _words(text: String, font: Font, font_size: int, ink: Color, wide: float) -> Label:
+	var out := Label.new()
+	out.text = text
+	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	out.add_theme_font_override("font", font)
+	out.add_theme_font_size_override("font_size", font_size)
+	out.add_theme_color_override("font_color", ink)
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.size = Vector2(wide, ceilf(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, font_size).y))
+	return out
+
+
+## Where a speaker's column of bubbles goes, newest lowest: {entry: Rect2}.
+func _column(speaker: String) -> Dictionary:
+	var out := {}
+	var mine_here := _shown.filter(func(other: Dictionary) -> bool: return other["speaker"] == speaker)
+	if mine_here.is_empty():
+		return out
+	var anchor: Vector2 = mine_here[0]["anchor"]
+	var y := anchor.y - (0.0 if bool(mine_here[0]["narration"]) else TAIL)
+	for i: int in range(mine_here.size() - 1, -1, -1):
+		var entry: Dictionary = mine_here[i]
+		var bubble: Control = entry["bubble"]
+		var area := bubble.size
+		y -= area.y
+		var x := anchor.x - area.x / 2.0
+		if bool(entry["mine"]):
+			x = anchor.x - area.x
+		x = clampf(x, EDGE, PICTURE.x - EDGE - area.x)
+		out[entry] = Rect2(Vector2(x, y).round(), area)
+		y -= GAP + (0.0 if bool(entry["narration"]) else TAIL)
+	# Kept inside the picture, top and bottom, the whole column together.
+	var top := INF
+	var bottom := -INF
+	for rect: Rect2 in out.values():
+		top = minf(top, rect.position.y)
+		bottom = maxf(bottom, rect.end.y)
+	var shift := 0.0
+	if top < EDGE:
+		shift = EDGE - top
+	elif bottom > PICTURE.y - EDGE:
+		shift = PICTURE.y - EDGE - bottom
+	if shift != 0.0:
+		for key: Dictionary in out:
+			var rect: Rect2 = out[key]
+			out[key] = Rect2(rect.position + Vector2(0, roundf(shift)), rect.size)
+	return out
+
+
+## A new bubble that would overlap another speaker's is narrowed; if it
+## still overlaps, the other speaker's bubbles in its way go first.
+func _make_room(entry: Dictionary, widest: float) -> void:
+	if bool(entry["narration"]):
+		return
+	var bubble: Control = entry["bubble"]
+	for attempt: int in range(2):
+		var mine_rect: Rect2 = _column(str(entry["speaker"])).get(entry, Rect2())
+		var blocking: Array[Dictionary] = []
+		for other: Dictionary in _shown:
+			if other["speaker"] == entry["speaker"]:
+				continue
+			var rect: Rect2 = _column(str(other["speaker"])).get(other, Rect2())
+			if rect.grow(GAP / 2.0).intersects(mine_rect.grow(GAP / 2.0)):
+				blocking.append(other)
+		if blocking.is_empty():
+			return
+		if attempt == 0 and bubble.size.x > NARROW + 2.0 * PAD_X:
+			_fit(bubble, maxf(NARROW, (minf(widest, bubble.size.x) - 2.0 * PAD_X) * 0.6))
+			continue
+		for other: Dictionary in blocking:
+			_shown.erase(other)
+			_fade(other)
+		return
+
+
+## Puts each bubble in its speaker's column, with its tail, and hides the
+## name tags a bubble covers.
 func _lay_out() -> void:
-	var placed: Array[Rect2] = []
-	for i: int in range(_shown.size() - 1, -1, -1):
-		var entry: Dictionary = _shown[i]
-		var bubble: PanelContainer = entry["bubble"]
-		bubble.reset_size()
-		var bubble_size := bubble.get_combined_minimum_size()
-		var anchor: Vector2 = entry["anchor"]
-		var at := _natural_place(anchor, bubble_size, entry["mine"], entry["narration"])
-		var rect := Rect2(at, bubble_size)
-		for other: Rect2 in placed:
-			if rect.grow(GAP / 2.0).intersects(other.grow(GAP / 2.0)):
-				rect.position.y = other.position.y - GAP - bubble_size.y
-		rect.position.x = clampf(rect.position.x, EDGE, PICTURE.x - EDGE - bubble_size.x)
-		rect.position.y = clampf(rect.position.y, EDGE, PICTURE.y - EDGE - bubble_size.y)
-		placed.append(rect)
-		bubble.position = rect.position.round()
-		bubble.size = bubble_size
-		var newest := i == _shown.size() - 1
-		bubble.modulate.a = 1.0 if newest else 0.82
-		var tail: TextureRect = entry["tail"]
-		if tail != null:
-			# The tail hangs from the bubble's bottom edge, as near the speaker as
-			# the bubble allows, and only on the newest bubble from each speaker.
-			var tail_size := tail.get_combined_minimum_size()
-			var tail_x := clampf(anchor.x - tail_size.x / 2.0, rect.position.x + 10.0,
-				rect.end.x - 10.0 - tail_size.x)
-			tail.position = Vector2(roundf(tail_x), roundf(rect.end.y - 3.0))
-			tail.visible = newest or _speaks_last(i)
-			tail.modulate.a = bubble.modulate.a
+	var speakers := {}
+	for entry: Dictionary in _shown:
+		speakers[str(entry["speaker"])] = true
+	for speaker: String in speakers:
+		var column := _column(speaker)
+		for entry: Dictionary in column:
+			var bubble: Control = entry["bubble"]
+			var rect: Rect2 = column[entry]
+			bubble.position = rect.position
+			var tail := bubble.get_node_or_null("Tail") as _Tail
+			if tail != null:
+				tail.point_at((entry["anchor"] as Vector2).x - rect.position.x, rect.size.x, rect.size.y)
+	_show_tags()
 
 
-## Whether the bubble at `index` is the latest from its speaker's place.
-func _speaks_last(index: int) -> bool:
-	var anchor: Vector2 = _shown[index]["anchor"]
-	for j: int in range(index + 1, _shown.size()):
-		if (_shown[j]["anchor"] as Vector2).distance_to(anchor) < 4.0:
-			return false
-	return true
+func _show_tags() -> void:
+	if not is_inside_tree():
+		return
+	var covered: Array[Rect2] = []
+	if is_visible_in_tree():
+		for entry: Dictionary in _shown:
+			covered.append((entry["bubble"] as Control).get_global_rect())
+	for node: Node in get_tree().get_nodes_in_group(TAG_GROUP):
+		var tag := node as Control
+		if tag == null:
+			continue
+		var rect := tag.get_global_rect()
+		tag.modulate.a = 0.0 if covered.any(func(area: Rect2) -> bool: return area.intersects(rect)) else 1.0
 
 
-## Beside the speaker's head: to their right, or to their left near the
-## right edge, with its bottom a little below the top of their head so the
-## tail points at them. The clerk's lines sit just above the desk edge.
-## Narration sits centred over the anchor.
-func _natural_place(anchor: Vector2, bubble_size: Vector2, mine: bool, narration: bool) -> Vector2:
-	if narration:
-		return Vector2(anchor.x - bubble_size.x / 2.0, anchor.y - bubble_size.y - 14.0)
-	if mine:
-		return Vector2(anchor.x - bubble_size.x / 2.0, anchor.y - bubble_size.y - 16.0)
-	var x := anchor.x + 14.0
-	if x + bubble_size.x > PICTURE.x - EDGE:
-		x = anchor.x - 14.0 - bubble_size.x
-	return Vector2(x, anchor.y - bubble_size.y + 6.0)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_show_tags()
 
 
 func _fade(entry: Dictionary) -> void:
 	var bubble: Control = entry["bubble"]
-	var tail: Control = entry["tail"]
 	if fade_seconds <= 0.0 or not is_inside_tree():
 		_drop(entry)
 		return
-	bubble.name = "Fading_%d" % bubble.get_instance_id()
+	bubble.name = "Leaving_%d" % bubble.get_instance_id()
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fade := bubble.create_tween().set_parallel(true)
-	fade.tween_property(bubble, "modulate:a", 0.0, fade_seconds)
-	if tail != null:
-		fade.tween_property(tail, "modulate:a", 0.0, fade_seconds)
-	fade.chain().tween_callback(func() -> void: _drop(entry))
+	# It leaves at the top: up and out, staying opaque until it is gone.
+	var leave := bubble.create_tween()
+	leave.tween_property(bubble, "position:y", bubble.position.y - 36.0, fade_seconds)
+	leave.tween_callback(func() -> void: _drop(entry))
 
 
 func _drop(entry: Dictionary) -> void:
-	for key: String in ["bubble", "tail"]:
-		var node: Control = entry[key]
-		if node != null and is_instance_valid(node):
-			node.queue_free()
+	var node: Control = entry["bubble"]
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+
+
+## A bubble's tail: a small triangle under it, in the bubble's own colours.
+class _Tail extends Control:
+	var mine: bool = false
+	var _points: PackedVector2Array = []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## `toward` is where the speaker stands, across the bubble's own width.
+	func point_at(toward: float, wide: float, tall: float) -> void:
+		var root := clampf((wide - 48.0) if mine else toward - 12.0, 12.0, maxf(12.0, wide - 36.0))
+		var tip := Vector2(wide + 9.0 if mine else clampf(toward, root - 18.0, root + 42.0), tall + 15.0)
+		_points = PackedVector2Array([Vector2(root, tall - 3.0), Vector2(root + 24.0, tall - 3.0), tip])
+		queue_redraw()
+
+	func _draw() -> void:
+		if _points.size() < 3:
+			return
+		draw_colored_polygon(_points, UiKit.CLERK_PAPER if mine else UiKit.SPEECH_PAPER)
+		draw_line(_points[0], _points[2], UiKit.SPEECH_EDGE, 3.0)
+		draw_line(_points[1], _points[2], UiKit.SPEECH_EDGE, 3.0)

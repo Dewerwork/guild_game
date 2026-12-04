@@ -1,7 +1,7 @@
 extends GutTest
 ## The Magic Room on screen (R7.4): the Send to chit sends someone for a
 ## reading, and it is played in the Magic Room, Hester's words in bubbles,
-## the Circle's moves on the notepad, with a glow under the door meanwhile;
+## the Circle's moves on the sheet on the clipboard, with a glow under the door meanwhile;
 ## a caster can be sent to train with Hester; a thing carried in and laid in
 ## the circle is appraised there under the seal; the wards' chalk is drawn
 ## from their state, and Hester's ledger sets the desk's share; a magical
@@ -13,6 +13,8 @@ const H := preload("res://tests/helpers.gd")
 const RoomView := preload("res://ui/views/room_view.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
+const Choices := preload("res://ui/paper/choices.gd")
+const AmountRow := preload("res://ui/paper/amount_row.gd")
 
 const ON := {"magic.enabled": true, "training.enabled": true, "requests.follow_base": 100, "wards.accident_percent": 0,
 	"calendar.months_in_campaign": 3}
@@ -51,6 +53,8 @@ func _enabled(button: Variant) -> bool:
 
 func _press(node_name: String, root: Node = null) -> void:
 	var button: Variant = _find(node_name, root)
+	if button is Node:
+		H.turn_to_see(button)
 	assert_true(_enabled(button), "%s can be pressed" % node_name)
 	if not _enabled(button):
 		return
@@ -58,6 +62,18 @@ func _press(node_name: String, root: Node = null) -> void:
 		main.press_stamp(H.stamp_for(button, node_name), button)
 	else:
 		(button as BaseButton).pressed.emit()
+
+
+## A scene of Hester's story waiting in her room is played on walking in,
+## face to face (R8): it is heard out or put aside, and the clerk is back in
+## the room.
+func _hear_out() -> void:
+	await wait_process_frames(2)
+	for i: int in range(4):
+		if main.counter().is_empty():
+			return
+		main.leave_counter()
+		await wait_process_frames(2)
 
 
 func _scene() -> ExamScene:
@@ -76,13 +92,13 @@ func test_a_reading_is_sent_on_the_chit_and_played_in_the_magic_room() -> void:
 	assert_not_null(_scene())
 	main.hallway_view.show_view(sim.view())
 	assert_eq(main.hallway_view.glowing_doors(), ["magic_room"] as Array[String], "a glow under the door")
-	_press("Choice_hold", main.notepad)
-	assert_true(_enabled(_find("Choice_push", main.notepad)), "the Circle's moves on the notepad")
+	_press("Choice_hold", main.exam_sheet)
+	assert_true(_enabled(_find("Choice_push", main.exam_sheet)), "the Circle's moves on the sheet on the clipboard")
 	var said := "\n".join(PackedStringArray(main.bubbles.texts()))
 	assert_false(said.is_empty(), "Hester speaks in bubbles")
 	for i: int in range(10):
-		if _enabled(_find("Choice_hold", main.notepad)):
-			_press("Choice_hold", main.notepad)
+		if _enabled(_find("Choice_hold", main.exam_sheet)):
+			_press("Choice_hold", main.exam_sheet)
 	var run: TestRun = sim.runs.back()
 	assert_false(run.is_open())
 	assert_not_null(_scene().find_child("Report", true, false), "her report, margin and all, on the slate")
@@ -128,6 +144,7 @@ func test_a_cursed_thing_carried_to_the_circle_is_appraised_there() -> void:
 	main.refresh()
 	main.pick_up_thing(uid)
 	await main.enter_room("magic_room")
+	await _hear_out()
 	assert_eq(main.view_manager.current(), "magic_room")
 	main.lay_in_circle()
 	await wait_process_frames(1)
@@ -151,6 +168,7 @@ func test_a_cursed_thing_carried_to_the_circle_is_appraised_there() -> void:
 func test_the_chalk_and_the_ledger_show_the_wards() -> void:
 	var sim := _start()
 	await main.enter_room("magic_room")
+	await _hear_out()
 	var room := main.magic_room_view
 	assert_eq(room.chalk, "fresh", "nothing paid yet")
 	while sim.calendar.week() == 1:
@@ -162,8 +180,16 @@ func test_the_chalk_and_the_ledger_show_the_wards() -> void:
 	assert_true(main.ward_ledger.visible)
 	assert_not_null(_find("Week_1", main.ward_ledger))
 	var slots := sim.calendar.slots_left
-	main.ward_ledger.set_share_value(20)
-	_press("SetShare", main.ward_ledger)
+	# No Set button: the share is rung on its printed row, and that sets it.
+	var share := _find("ShareBox", main.ward_ledger) as AmountRow
+	assert_not_null(share)
+	assert_null(_find("SetShare", main.ward_ledger))
+	var rung := false
+	for i: int in range(share.item_count):
+		if is_equal_approx(float(share.get_item_id(i)), 20.0):
+			share.choose(i)
+			rung = true
+	assert_true(rung, "the whole of it is printed on the row")
 	assert_eq(sim.ward_share, 20)
 	assert_eq(sim.calendar.slots_left, slots, "free")
 	sim.ward_state = "lapsed"
@@ -177,14 +203,20 @@ func test_a_magical_thing_is_offered_as_kit_and_said_unknown() -> void:
 	var uid := H.stock(sim, "spell_scrolls")
 	main.refresh()
 	main._open_dispatch("q1", ["a1"])
-	var picker := main.dispatch_form.find_child("Kit_a1", true, false) as OptionButton
+	var picker := main.dispatch_form.find_child("Kit_a1", true, false) as Choices
 	assert_not_null(picker)
 	var index := DispatchForm.kit_index(picker, uid)
 	assert_gt(index, 0, "lent like gear")
 	assert_string_contains(picker.get_item_text(index), "(lent)")
-	assert_string_contains(picker.get_item_tooltip(index), "Unknown until appraised.")
+	# Hover no longer says what a thing does (UX-F2): the stock ledger does.
+	main._on_armoury()
+	assert_true(main.armoury_dialog.visible, "the stock ledger")
+	var does := main.armoury_dialog.find_child("Does_%d" % uid, true, false) as Label
+	assert_not_null(does, "on the stock ledger")
+	assert_string_contains(does.text, "Unknown until appraised.")
+	main.armoury_dialog.put_away()
 	var plain := H.stock(sim, "wolf_pelts")
 	main.refresh()
 	main._open_dispatch("q1", ["a1"])
-	picker = main.dispatch_form.find_child("Kit_a1", true, false) as OptionButton
+	picker = main.dispatch_form.find_child("Kit_a1", true, false) as Choices
 	assert_lt(DispatchForm.kit_index(picker, plain), 0, "plain loot stays in the store")

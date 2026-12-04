@@ -51,17 +51,31 @@ func _shelved() -> Simulation:
 
 
 func test_the_down_arrow_tilts_to_the_shelf_and_up_comes_back() -> void:
+	# Down looks at the desk top, and down again under the desk (UXD-3).
+	main._input(_key(KEY_DOWN))
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "desk_top")
 	main._input(_key(KEY_DOWN))
 	await wait_process_frames(1)
 	assert_eq(main.view_manager.current(), "shelf")
+	assert_true(main.shelf_view.visible)
+	main._input(_key(KEY_UP))
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "desk_top", "up comes back a step")
 	main._input(_key(KEY_UP))
 	await wait_process_frames(1)
 	assert_eq(main.view_manager.current(), "desk")
 	main._input(_key(KEY_DOWN))
 	await wait_process_frames(1)
+	main._input(_key(KEY_DOWN))
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "shelf")
 	main._input(_key(KEY_ESCAPE))
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk", "Esc comes back too")
+	assert_eq(main.view_manager.current(), "desk_top", "Esc comes back too")
+	main._input(_key(KEY_ESCAPE))
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "desk", "a step at a time")
 
 
 func test_every_file_is_on_its_shelf() -> void:

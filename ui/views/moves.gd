@@ -24,22 +24,66 @@ extends RefCounted
 
 const View := preload("res://ui/views/view.gd")
 const HallwayArt := preload("res://ui/art/hallway_art.gd")
-const HEIGHT := 720.0
-const WIDTH := 1280.0
+const Picture := preload("res://ui/picture.gd")
+## A slide carries a view right off a window taller or wider than the stage.
+const HEIGHT := Picture.BASE.y + Picture.EXTRA_TOP * 2.0
+const WIDTH := Picture.BASE.x * 1.4
 ## How far the hallway swells toward a door, and how high the walk bobs.
 const WALK_SWELL := 2.2
 const BOB := 2.0
 ## The three frames of a door opening take this long in all.
 const DOOR_SECONDS := 0.3
 ## The middle of the quest board in the hall, on screen: where push_in swells.
-const BOARD_FOCUS := Vector2(258, 190)
+const BOARD_FOCUS := Vector2(120, 312)
 const SWELL := 2.6
+## Where the talk view swells from: the talking spot at the counter.
+const FACE_FOCUS := Vector2(960, 700)
+const FACE_SWELL := 1.5
 
 
 ## Every move this file builds, by name.
 static func all() -> Dictionary:
 	return {"tilt_down": tilt_down, "tilt_up": tilt_up, "push_in": push_in, "pull_out": pull_out,
-		"swing": swing, "swing_left": swing_left, "walk": walk, "door": door, "door_out": door_out}
+		"swing": swing, "swing_left": swing_left, "walk": walk, "door": door, "door_out": door_out, "face": face, "turn_away": turn_away}
+
+
+## Turning to face someone (UXD-5): the view swells toward where they stand
+## while the talk view comes up through it.
+static func face(old: View, new: View, seconds: float) -> void:
+	new.visible = true
+	if old == null or seconds <= 0.0:
+		if old != null:
+			old.visible = false
+		return
+	old.pivot_offset = FACE_FOCUS
+	new.modulate.a = 0.0
+	new.move_to_front()
+	var tween := old.create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_property(old, "scale", Vector2(FACE_SWELL, FACE_SWELL), seconds)
+	tween.tween_property(new, "modulate:a", 1.0, seconds * 0.6).set_delay(seconds * 0.4)
+	await tween.finished
+	old.visible = false
+	old.scale = Vector2.ONE
+	new.modulate.a = 1.0
+
+
+## Turning away again: the same reversed.
+static func turn_away(old: View, new: View, seconds: float) -> void:
+	new.visible = true
+	if old == null or seconds <= 0.0:
+		if old != null:
+			old.visible = false
+		return
+	new.pivot_offset = FACE_FOCUS
+	new.scale = Vector2(FACE_SWELL, FACE_SWELL)
+	old.move_to_front()
+	var tween := new.create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(new, "scale", Vector2.ONE, seconds)
+	tween.tween_property(old, "modulate:a", 0.0, seconds * 0.6)
+	await tween.finished
+	old.visible = false
+	old.modulate.a = 1.0
+	new.scale = Vector2.ONE
 
 
 static func tilt_down(old: View, new: View, seconds: float) -> void:

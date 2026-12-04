@@ -7,6 +7,8 @@ Draft 4, 30 November 2026. Built from David's description of the rework and four
 
 Requirement numbers are stable between drafts; new ones are added at the end of each section. IDs such as WAT-1, RM-7 or TLK-3 refer to the other two requirements documents. Section 19 lists any open questions.
 
+The UX rework of 3 December 2026 (`ux-rework-build-brief.md`) replaced some of these requirements. Each one it replaced is marked "Superseded" below with the UXD number that took its place; its old wording is kept for the record.
+
 ---
 
 ## 1. Purpose
@@ -45,8 +47,8 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 
 ## 4. The desk
 
-- **DSK-1 [P]** The lower part of the base screen is the desk top, seen from above at an angle. The upper part is the hall across the counter.
-- **DSK-2 [P]** Every panel and top-bar item in the current build becomes an object:
+- **DSK-1 [P]** *Superseded by UXD-1 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The lower part of the base screen is the desk top, seen from above at an angle. The upper part is the hall across the counter.
+- **DSK-2 [P]** *Superseded by UXD-1, UXD-3 and UXD-4 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* Every panel and top-bar item in the current build becomes an object:
 
 | Today | Becomes |
 | --- | --- |
@@ -65,7 +67,7 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 | Month summary button | A paper kept in the tray |
 
 - **DSK-3 [P]** Hovering over an object names it. Hover text elsewhere stays as it is today.
-- **DSK-4 [P]** One paper or book is open at a time in the middle of the desk, with the exception that a file and a form can lie side by side (CTR-6).
+- **DSK-4 [P]** *Superseded by UXD-5 and UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* One paper or book is open at a time in the middle of the desk, with the exception that a file and a form can lie side by side (CTR-6).
 - **DSK-5 [P]** Things that land on the desk and counter (bought goods, loot, returned kit, slips waiting to be pinned) sit along the edges. An open paper always comes to the front, so a cluttered desk never blocks work.
 - **DSK-6 [P]** The F3 overlay stays as it is.
 
@@ -85,22 +87,22 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 | Staff, coworkers and other clerks' adventurers | Talk |
 
 - **MNU-3 [P]** Later systems add their options here: Send to a room (WAT-2), Order exam, Nominate.
-- **MNU-4 [P]** The options appear as small paper tags next to the figure. Number keys pick them. Clicking away closes them.
+- **MNU-4 [P]** *Superseded by UXD-5 (section 7.7 of the brief) in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The options appear as small paper tags next to the figure. Number keys pick them. Clicking away closes them.
 
 ## 6. Talking at the counter
 
 - **CTR-1 [D]** Choosing Talk has the adventurer walk over to the desk to speak with the clerk.
-- **CTR-2 [D]** What they say appears in speech bubbles to the right of them.
-- **CTR-3 [P]** The clerk's side is a notepad on the desk: topics under their headings, the three approach tabs (Warm, Businesslike, Pressing), and number keys as now. Typed input (TLK-6) goes on the same pad when it arrives.
-- **CTR-4 [P]** The clerk's own lines show as a bubble rising from the desk edge, so the exchange reads as two voices.
-- **CTR-5 [P]** The last three bubbles stay on screen and older ones fade. A second page of the notepad holds the whole transcript. Clicking a bubble, or a line in the transcript, is the recall action (REC-1).
+- **CTR-2 [D]** *Superseded by UXD-10 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* What they say appears in speech bubbles to the right of them.
+- **CTR-3 [P]** *Superseded by UXD-6 and UXD-11 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The clerk's side is a notepad on the desk: topics under their headings, the three approach tabs (Warm, Businesslike, Pressing), and number keys as now. Typed input (TLK-6) goes on the same pad when it arrives.
+- **CTR-4 [P]** *Superseded by UXD-10 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The clerk's own lines show as a bubble rising from the desk edge, so the exchange reads as two voices.
+- **CTR-5 [P]** *Superseded by UXD-10 and UXD-13 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The last three bubbles stay on screen and older ones fade. A second page of the notepad holds the whole transcript. Clicking a bubble, or a line in the transcript, is the recall action (REC-1).
 - **CTR-6 [P]** The file can lie open on the desk while its owner stands at the counter, so notes can be written during the talk. The chat inside the file dialog is removed, since talk now happens at the counter.
 - **CTR-7 [P]** Asides and lie markers (LIN-7, HON-5) appear in the bubbles exactly as they do in the transcript today.
-- **CTR-8 [P]** The counter has one talking spot in front of the clerk. Anyone else at the counter waits to either side. In a debrief, the bubble's tail points at whoever is speaking.
+- **CTR-8 [P]** *Superseded by UXD-9 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The counter has one talking spot in front of the clerk. Anyone else at the counter waits to either side. In a debrief, the bubble's tail points at whoever is speaking.
 - **CTR-9 [P]** When their patience runs out they excuse themselves and walk back to where they were (TLK-2). "That is all" from the clerk does the same.
 - **CTR-10 [P]** Someone with something on their mind walks up on their own and waits, in place of the speech mark over their head.
 - **CTR-11 [P]** Anyone in town can be called. Someone in the yard, the Testing Room or the Magic Room walks in from the hallway. Someone in an infirmary bed cannot come; the clerk goes to them.
-- **CTR-12 [P]** In a room, the same bubbles and notepad are used to talk to whoever is there, without anyone walking anywhere.
+- **CTR-12 [P]** *Superseded by UXD-12 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* In a room, the same bubbles and notepad are used to talk to whoever is there, without anyone walking anywhere.
 - **CTR-13 [P]** Overheard talk (NPC-3) shows as small bubbles over the tables. Where people sit in the hall follows who they get on with (REL-4).
 - **CTR-14 [P]** Interviews with clients and applicants, debriefs and trades use the same counter view: the person in front, bubbles to their right, and the form, debrief sheet or bill on the desk.
 
@@ -126,7 +128,7 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 - **BRD-6 [P]** On the board, a slip is dragged to move it, sits at a slight tilt, and goes on top of whatever it is dropped on. A right click sends it to the back.
 - **BRD-7 [P]** Hovering over a slip lifts it to the front and shows the whole slip, as hovering does today, so a buried slip can always be read.
 - **BRD-8 [P]** Pin colours are the player's choice and mean whatever the player wants them to.
-- **BRD-9 [P]** The board in the hall view is a small copy of the real layout.
+- **BRD-9 [P]** *Superseded by UXD-2 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The board in the hall view is a small copy of the real layout.
 - **BRD-10 [P]** Slips come down too. The player takes one down to dispatch it (section 9). A dispatched slip is clipped into the tracking book beside its party. When the debrief is filed, the slip goes onto a spike on the desk.
 - **BRD-11 [P]** A lapsed or withdrawn slip turns grey and stays where it is until the player takes it down and drops it in the basket. Old slips are one of the ways the board gets cluttered.
 - **BRD-12 [P]** An adventurer asking for a particular quest walks to the board, takes the slip, and brings it to the counter. If the answer is no, they pin it back where it was.
@@ -247,28 +249,28 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 | Hallway to a door | The view pushes forward with a slight bob, the nearer doors sliding past |
 | Through a door | The door swings open in three frames, then the room |
 
-- **VIS-4 [P]** The game is drawn at 1280 by 720 with art pixels three screen pixels wide. How big the window is on the screen is set out under "The window" below.
+- **VIS-4 [P]** *Superseded by UXD-8 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The game is drawn at 1280 by 720 with art pixels three screen pixels wide. How big the window is on the screen is set out under "The window" below.
 - **VIS-5 [P]** New art, all drawn in code: the desk top and its objects, the shelf and folder spines, the board close up with slips and pins, the hallway with its doors and signs, an interior for each room, a small picture for each of the 37 items and each furnishing, the stamps and their marks, bubbles with tails, and option tags.
 
 ### The window
 
 - **WIN-1 [D]** The game has a stated window size, so the whole game is always on the screen.
-- **WIN-2 [P]** Everything is laid out for 1280 by 720, as now. The picture is scaled to fill the window and keeps its shape, with plain bars at the sides or top if the window is a different shape.
-- **WIN-3 [P]** On start the window opens at the largest of 1280 by 720, 1920 by 1080, 2560 by 1440 or 3840 by 2160 that fits inside the usable part of the screen, leaving room for the taskbar and the window's title bar. On a screen too small for 1280 by 720 it opens smaller and scales down, so no part of the game is ever off the screen.
+- **WIN-2 [P]** *Superseded by UXD-8 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* Everything is laid out for 1280 by 720, as now. The picture is scaled to fill the window and keeps its shape, with plain bars at the sides or top if the window is a different shape.
+- **WIN-3 [P]** *Superseded by UXD-8 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* On start the window opens at the largest of 1280 by 720, 1920 by 1080, 2560 by 1440 or 3840 by 2160 that fits inside the usable part of the screen, leaving room for the taskbar and the window's title bar. On a screen too small for 1280 by 720 it opens smaller and scales down, so no part of the game is ever off the screen.
 - **WIN-4 [P]** The window can be resized by dragging, down to 960 by 540. F11 switches to full screen and back. The size and the full-screen choice are remembered for next time.
 - **WIN-5 [P]** Every view, paper and book fits inside 1280 by 720. Nothing is ever placed partly outside the picture, and nothing that can be clicked sits within 16 pixels of its edge.
-- **WIN-6 [P]** A paper or book never grows taller than the picture. When it has more on it than fits, it scrolls (SCL-1).
+- **WIN-6 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* A paper or book never grows taller than the picture. When it has more on it than fits, it scrolls (SCL-1).
 
 ### Scrolling
 
-- **SCL-1 [D]** Every menu has a scroll bar, so everything on it can be seen.
-- **SCL-2 [P]** "Menu" means every paper, form, book, ledger, list and pad: the file and each of its sections, the posting, sign-up and dispatch forms, the debrief sheet, bills of sale, the tracking book, the day book, the stock ledger, papers in the tray, summaries, the notepad's topics and transcript, option tags when there are many, and the F3 overlay.
-- **SCL-3 [P]** The bar shows whenever there is more than fits and is drawn in the paper's own style. It answers to the mouse wheel, dragging the bar, clicking the track, the up and down arrows while the pointer is over it, and Page Up and Page Down.
-- **SCL-4 [P]** Text is never cut off, never shortened with dots and never drawn under another thing. Long lines wrap.
-- **SCL-5 [P]** The part of a paper that must always be reachable (its stamp box, its closing button, a form's totals) stays fixed at the foot of the paper, outside the part that scrolls.
-- **SCL-6 [P]** A list that has scrolled keeps its place while the paper stays open, and shows a small mark at the top or bottom edge when there is more in that direction.
-- **SCL-7 [P]** The views themselves (hall, board, hallway, rooms) do not scroll. A store with more things than its shelves show gains another shelf, reached with a bar at the side of the room.
-- **SCL-8 [P]** A test opens every paper with the longest content the data allows, at 1280 by 720 and at 960 by 540, and fails if any text or control is outside the picture or cannot be scrolled to.
+- **SCL-1 [D]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* Every menu has a scroll bar, so everything on it can be seen.
+- **SCL-2 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* "Menu" means every paper, form, book, ledger, list and pad: the file and each of its sections, the posting, sign-up and dispatch forms, the debrief sheet, bills of sale, the tracking book, the day book, the stock ledger, papers in the tray, summaries, the notepad's topics and transcript, option tags when there are many, and the F3 overlay.
+- **SCL-3 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The bar shows whenever there is more than fits and is drawn in the paper's own style. It answers to the mouse wheel, dragging the bar, clicking the track, the up and down arrows while the pointer is over it, and Page Up and Page Down.
+- **SCL-4 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* Text is never cut off, never shortened with dots and never drawn under another thing. Long lines wrap.
+- **SCL-5 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The part of a paper that must always be reachable (its stamp box, its closing button, a form's totals) stays fixed at the foot of the paper, outside the part that scrolls.
+- **SCL-6 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* A list that has scrolled keeps its place while the paper stays open, and shows a small mark at the top or bottom edge when there is more in that direction.
+- **SCL-7 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* The views themselves (hall, board, hallway, rooms) do not scroll. A store with more things than its shelves show gains another shelf, reached with a bar at the side of the room.
+- **SCL-8 [P]** *Superseded by UXD-7 in `ux-direction-2026-12-03.md`, built from `ux-rework-build-brief.md`.* A test opens every paper with the longest content the data allows, at 1280 by 720 and at 960 by 540, and fails if any text or control is outside the picture or cannot be scrolled to.
 
 ## 15. Simulation, replay and tests
 

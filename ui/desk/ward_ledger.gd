@@ -1,70 +1,78 @@
-extends "res://ui/desk/desk_paper.gd"
+extends "res://ui/paper/paper.gd"
 ## Hester Lune's chalk ledger, taken down from the Magic Room's wall (R7;
 ## MAG-4, R7-4): what the wards cost each week, what the desk and she paid,
-## and whether they held. The clerk sets the desk's weekly share here, free.
+## and whether they held. The clerk rings the desk's weekly share here, free.
 
 signal share_set(copper: int)
 
-var _share: SpinBox
-var _error: Label
+const AmountRow := preload("res://ui/paper/amount_row.gd")
+
+var _share: AmountRow
 
 
 func _init() -> void:
-	super(460.0)
+	super("order")
 	name = "WardLedger"
 
 
 ## wards: the simulation's wards view.
 func open_for(wards: Dictionary, campaign_over: bool) -> void:
-	clear_sheet()
+	clear()
 	add_heading("The wards")
 	var weekly := int(wards["weekly"])
 	var state := "held" if str(wards["state"]) == "held" else "lapsed"
-	body.add_child(UiKit.wrapped("The wards cost %d copper a week in chalk and salt. The desk pays its share; %s pays the rest from her own purse while it lasts. They are %s." % [
-		weekly, StaffNames.short("warden"), state], UiKit.INK))
+	add_text("The wards cost %d copper a week in chalk and salt. The desk pays its share; %s pays the rest from her own purse while it lasts. They are %s." % [
+		weekly, StaffNames.short("warden"), state])
+	add_section("The desk pays, copper a week")
+	# The share is rung from a printed row: nothing, the whole, and steps between.
+	var amounts: Array = []
+	var step := maxi(1, int(ceil(weekly / 8.0)))
+	for amount: int in range(0, weekly, step):
+		amounts.append(amount)
+	amounts.append(weekly)
+	var now := int(wards["share"])
+	if not amounts.has(now):
+		amounts.append(now)
+		amounts.sort()
+	_share = AmountRow.new("ShareBox", amounts)
+	_share.set_value_no_signal(now)
+	_share.disabled = campaign_over
+	_share.value_changed.connect(func(value: float) -> void: share_set.emit(int(value)))
+	add_block(_share)
+	add_text("Free. From the next week's end.", "faint")
+	add_section("Weeks gone")
 	var rows := UiKit.vbox(1)
 	rows.name = "LedgerRows"
+	add_block(rows)
 	var ledger: Array = wards.get("ledger", [])
 	if ledger.is_empty():
-		rows.add_child(UiKit.label("Nothing paid yet: the first week's chalk is paid at its end.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
+		add_text("Nothing paid yet: the first week's chalk is paid at its end.", "faint")
 	for i: int in range(ledger.size() - 1, -1, -1):
 		var row: Dictionary = ledger[i]
-		var line := UiKit.label("Week %d: the desk %d c, %s %d c. %s" % [int(row["week"]), int(row["desk"]), StaffNames.called("warden"), int(row["warden"]),
-			"Held." if bool(row["held"]) else "Lapsed."], UiKit.INK if bool(row["held"]) else UiKit.INK_DANGER, UiKit.SMALL_SIZE)
+		var line := UiKit.wrapped("Week %d: the desk %d c, %s %d c. %s" % [int(row["week"]), int(row["desk"]), StaffNames.called("warden"), int(row["warden"]),
+			"Held." if bool(row["held"]) else "Lapsed."], UiKit.INK if bool(row["held"]) else UiKit.INK_DANGER, SMALL_PRINT)
 		line.name = "Week_%d" % int(row["week"])
-		rows.add_child(line)
-	body.add_child(rows)
-	var line := UiKit.hbox(8)
-	line.add_child(UiKit.label("The desk pays", UiKit.INK, UiKit.SMALL_SIZE))
-	_share = SpinBox.new()
-	_share.name = "ShareBox"
-	_share.min_value = 0
-	_share.max_value = weekly
-	_share.step = 1
-	_share.value = int(wards["share"])
-	_share.suffix = "c a week"
-	_share.custom_minimum_size = Vector2(140, 0)
-	_share.editable = not campaign_over
-	line.add_child(_share)
-	body.add_child(line)
-	_error = UiKit.wrapped("", UiKit.INK_DANGER, UiKit.SMALL_SIZE)
-	_error.visible = false
-	foot.add_child(_error)
-	var close_button := UiKit.button("Hang it back", "CloseLedger")
-	close_button.pressed.connect(close)
-	var set_button := UiKit.button("Set the share", "SetShare")
-	set_button.tooltip_text = "Free. From the next week's end."
-	set_button.disabled = campaign_over
-	set_button.pressed.connect(func() -> void: share_set.emit(int(_share.value)))
-	add_buttons([close_button, set_button])
+		add_block(line)
 	open()
 
 
-## Sets the share in the box, for tests.
+## Rings a share, as the clerk would. For tests.
 func set_share_value(copper: int) -> void:
-	_share.value = copper
+	_share.set_amounts([copper] if not _has(copper) else _amounts())
+	_share.set_value_no_signal(copper)
+	share_set.emit(copper)
+
+
+func _amounts() -> Array:
+	var out: Array = []
+	for i: int in range(_share.item_count):
+		out.append(_share.get_item_id(i))
+	return out
+
+
+func _has(copper: int) -> bool:
+	return _amounts().has(copper) or _amounts().has(float(copper))
 
 
 func show_error(text: String) -> void:
-	_error.text = text
-	_error.visible = not text.is_empty()
+	note(text)

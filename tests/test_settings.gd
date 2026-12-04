@@ -39,10 +39,14 @@ func test_settings_with_no_path_never_touch_the_disk() -> void:
 
 
 func test_a_saved_size_too_big_for_the_screen_is_ignored() -> void:
-	var screens: Array[Rect2i] = [Rect2i(0, 0, 1366, 728)]
+	var screens: Array[Rect2i] = [Rect2i(0, 0, 1440, 860)]
 	var frame := Vector2i(16, 48)
 	assert_false(WindowFit.saved_fits(Vector2i(1920, 1080), screens, frame), "saved on a bigger screen")
-	assert_true(WindowFit.saved_fits(Vector2i(1200, 675), screens, frame))
+	assert_true(WindowFit.saved_fits(Vector2i(1280, 720), screens, frame))
+	assert_true(WindowFit.saved_fits(Vector2i(1400, 800), screens, frame), "any size between that still fits")
+	# The window is never smaller than 1280 by 720 now (the stage is 1920 by 1080).
+	assert_eq(WindowFit.MIN_SIZE, Vector2i(1280, 720))
+	assert_false(WindowFit.saved_fits(Vector2i(1200, 675), screens, frame), "smaller than the window may be dragged")
 	assert_false(WindowFit.saved_fits(Vector2i(800, 450), screens, frame), "smaller than the window may be dragged")
-	var two: Array[Rect2i] = [Rect2i(0, 0, 1366, 728), Rect2i(1366, 0, 2560, 1400)]
+	var two: Array[Rect2i] = [Rect2i(0, 0, 1440, 860), Rect2i(1440, 0, 2560, 1400)]
 	assert_true(WindowFit.saved_fits(Vector2i(1920, 1080), two, frame), "it fits the second screen")

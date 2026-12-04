@@ -36,14 +36,14 @@ const SHUT := {"office": "Not to be disturbed"}
 const NOT_OPEN := "Not open yet"
 ## Signs lifted higher than their doors, so neighbours far down the hall do
 ## not cover each other.
-const SIGN_LIFT := {"training_yard": -36.0, "stairs": -40.0}
+const SIGN_LIFT := {"training_yard": -54.0, "stairs": -60.0}
 
 ## The doors that open, this phase: the two stores (L6-2).
 var open_rooms: Array[String] = ["armoury", "cellar"]
 ## Returns what a door's sign shows today: {"text"} or {}. See door_state().
 var state_of: Callable = door_state
 ## Where the walk to a door swells from, on screen: the door last chosen.
-var focus: Vector2 = Vector2(640, 360)
+var focus: Vector2 = Vector2(960, 540)
 var skip_moves: bool = false
 
 var _doors: Dictionary = {}
@@ -113,8 +113,8 @@ func _init() -> void:
 	_note = UiKit.label("", UiKit.TEXT, 16)
 	_note.name = "DoorNote"
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_note.position = Vector2(440, 640)
-	_note.size = Vector2(400, 28)
+	_note.position = Vector2(660, 960)
+	_note.size = Vector2(600, 42)
 	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_note)
 	_update_tips({})
@@ -151,7 +151,7 @@ func door_for(room: String) -> Button:
 ## The middle of a door on screen.
 func door_centre(room: String) -> Vector2:
 	var index := ROOMS.find(room)
-	return HallwayArt.door_rect(index).get_center() if index >= 0 else Vector2(640, 360)
+	return HallwayArt.door_rect(index).get_center() if index >= 0 else Vector2(960, 540)
 
 
 ## Why a door is shut, or "" if it is open.
@@ -167,7 +167,7 @@ func _place_sign(index: int) -> void:
 	var at := HallwayArt.sign_point(index)
 	var side := int(HallwayArt.DOORS[index]["side"])
 	var x := at.x - sign.size.x / 2.0 if side == 0 else (at.x if side < 0 else at.x - sign.size.x)
-	sign.position = Vector2(clampf(x, 18.0, 1262.0 - sign.size.x), maxf(18.0, at.y + float(SIGN_LIFT.get(ROOMS[index], 0.0))))
+	sign.position = Vector2(clampf(x, 27.0, 1893.0 - sign.size.x), maxf(27.0, at.y + float(SIGN_LIFT.get(ROOMS[index], 0.0))))
 
 
 func _update_tips(view: Dictionary) -> void:
@@ -182,7 +182,16 @@ func _update_tips(view: Dictionary) -> void:
 			lines.append(str(state["text"]))
 		if str(state.get("sign", "")) == "glow":
 			glowing.append(room)
-		(_doors[room] as Button).tooltip_text = "\n".join(PackedStringArray(lines))
+		# Hover only names the door (UX-F2): what it shows anyone walking past
+		# today is written on its sign, under its name (HAL-7).
+		var words := str(state.get("text", ""))
+		var sign: Label = _signs[room]
+		var sign_text := str(NAMES[room]) if words.is_empty() else "%s\n%s" % [NAMES[room], words]
+		if sign.text != sign_text:
+			sign.text = sign_text
+			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_place_sign(ROOMS.find(room))
+		(_doors[room] as Button).tooltip_text = UiKit.tip("\n".join(PackedStringArray(lines)))
 	if glowing != _glowing:
 		_glowing = glowing
 		_glow.queue_redraw()
@@ -243,7 +252,7 @@ func walk_people(people: Array, room: String, back: bool = true) -> void:
 		walker.show_tag = false
 		walker.disabled = true
 		walker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		walker.place_at(Vector2(560.0 + k * 50.0, 716.0), HallPerson.NEAR)
+		walker.place_at(Vector2(840.0 + k * 75.0, 1074.0), HallPerson.NEAR)
 		_walkers.add_child(walker)
 		var there := walker.walk_to(target, HallPerson.NEAR / z, k * 0.25)
 		if back:
@@ -252,7 +261,7 @@ func walk_people(people: Array, room: String, back: bool = true) -> void:
 			there.tween_callback(func() -> void:
 				(func() -> void:
 					if is_instance_valid(walker):
-						walker.walk_to(Vector2(560.0 + k * 50.0, 716.0), HallPerson.NEAR, 0.6).tween_callback(walker.queue_free)
+						walker.walk_to(Vector2(840.0 + k * 75.0, 1074.0), HallPerson.NEAR, 0.6).tween_callback(walker.queue_free)
 				).call_deferred())
 		else:
 			there.tween_callback(walker.fade_out)

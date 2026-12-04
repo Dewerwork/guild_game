@@ -22,10 +22,10 @@ const UiKit := preload("res://ui/ui_kit.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 
 ## Where the member of staff stands, and where others stand, by their feet.
-const STAFF_PLACE := Vector2(1060, 560)
-const PEOPLE_PLACES: Array[Vector2] = [Vector2(700, 600), Vector2(800, 610), Vector2(900, 600), Vector2(600, 610),
-	Vector2(1000, 615), Vector2(500, 600), Vector2(760, 560), Vector2(860, 565), Vector2(560, 560), Vector2(960, 568),
-	Vector2(460, 566), Vector2(1100, 580)]
+const STAFF_PLACE := Vector2(1590, 840)
+const PEOPLE_PLACES: Array[Vector2] = [Vector2(1050, 900), Vector2(1200, 915), Vector2(1350, 900), Vector2(900, 915),
+	Vector2(1500, 921), Vector2(750, 900), Vector2(1140, 840), Vector2(1290, 846), Vector2(840, 840), Vector2(1440, 852),
+	Vector2(690, 849), Vector2(1650, 870)]
 ## How each member of staff is drawn, with the hall's figures.
 
 var room_id: String = ""
@@ -81,9 +81,9 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 	_note.name = "RoomNote"
 	var note_box := UiKit.style(Color(0.11, 0.075, 0.05, 0.85), Color("1e140e"), 6)
 	_note.add_theme_stylebox_override("normal", note_box)
-	_note.position = Vector2(440, 590)
-	_note.size = Vector2(560, 0)
-	_note.custom_minimum_size = Vector2(560, 0)
+	_note.position = Vector2(660, 885)
+	_note.size = Vector2(840, 0)
+	_note.custom_minimum_size = Vector2(840, 0)
 	_note.visible = false
 	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_note)
@@ -94,7 +94,7 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 	plaque.content_margin_left = 12
 	plaque.content_margin_right = 12
 	_title.add_theme_stylebox_override("normal", plaque)
-	_title.position = Vector2(24, 18)
+	_title.position = Vector2(36, 27)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title)
 
@@ -111,6 +111,10 @@ func note_text() -> String:
 
 ## Walking in is looking in (ROM-2), if the simulation can.
 func entered() -> void:
+	# Turning back from a talk held here is not walking in again.
+	var manager := get_parent()
+	if manager != null and str(manager.get("came_from")) == "talk":
+		return
 	if looks and simulation != null and simulation.has_method("look_in"):
 		simulation.call("look_in", room_id)
 
@@ -141,8 +145,12 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		person.condition = str(row.get("condition", "Healthy"))
 		person.drawn = str(row.get("look", ""))
 		person.place_at(places[i], HallPerson.NEAR)
-		person.tooltip_text = person_tip(row)
+		person.tooltip_text = UiKit.tip(person_tip(row))
+		# Hover only names them (UX-F2): what the clerk saw of them on looking
+		# in is said where the clerk stands when they are clicked.
+		var seen := str(row.get("seen", ""))
 		person.pressed.connect(func() -> void:
+			say_note(seen)
 			person_clicked.emit("adventurer", id, person.get_global_rect().get_center()))
 		_people.add_child(person)
 		if not str(row.get("doing", "")).is_empty():
@@ -154,9 +162,9 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		figure.name = "Staff_%s" % helper_id
 		figure.setup(str(helper["of"]), str(helper["class"]), Figures.look_for(str(helper["of"])), str(helper["name"]).get_slice(" ", 0))
 		figure.drawn = str(helper.get("look", ""))
-		var at := staff_place() + Vector2(-110.0 * (i + 1), 20)
+		var at := staff_place() + Vector2(-165.0 * (i + 1), 30)
 		figure.place_at(at, HallPerson.NEAR)
-		figure.tooltip_text = "%s\n%s" % [helper["name"], helper.get("post", "")]
+		figure.tooltip_text = UiKit.tip("%s\n%s" % [helper["name"], helper.get("post", "")])
 		figure.pressed.connect(func() -> void:
 			person_clicked.emit("staff", helper_id, figure.get_global_rect().get_center()))
 		_people.add_child(figure)
@@ -213,6 +221,11 @@ static func person_tip(row: Dictionary) -> String:
 
 ## The top of a speaker's head, on screen, for a speech bubble: the person
 ## or member of staff here with this full name; or the room's middle.
+## The room's painted backdrop, for the talk view to stand someone against.
+func backdrop() -> Texture2D:
+	return _backdrop.texture
+
+
 func anchor_for(full_name: String) -> Vector2:
 	for node: Node in _people.get_children():
 		var person := node as HallPerson
@@ -220,7 +233,7 @@ func anchor_for(full_name: String) -> Vector2:
 			continue
 		if person.tooltip_text.get_slice("\n", 0) == full_name or person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
-	return global_position + Vector2(760, 330)
+	return global_position + Vector2(1140, 495)
 
 
 ## The figure of someone in the room, or null.
@@ -278,7 +291,7 @@ func show_fixtures(rows: Array) -> void:
 		if str(row["room"]) != sim_room or not fixture_spots().has(id):
 			continue
 		var spot := UiKit.button(str(row["name"]) if row["bought"] else "+ %s" % row["name"], "Fixture_%s" % id)
-		spot.add_theme_font_size_override("font_size", 12)
+		spot.add_theme_font_size_override("font_size", UiKit.fs(12))
 		spot.focus_mode = Control.FOCUS_NONE
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.95, 0.91, 0.8, 0.9) if row["bought"] else Color(0, 0, 0, 0.25)
@@ -289,10 +302,8 @@ func show_fixtures(rows: Array) -> void:
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			spot.add_theme_stylebox_override(state, box)
 		spot.add_theme_color_override("font_color", UiKit.INK if row["bought"] else UiKit.TEXT)
-		var tip := "%s. %d copper." % [row["does"], row["cost"]]
-		if not row["works"]:
-			tip += " Bought now, it does nothing until the rooms phase %s builds it." % row["phase"]
-		spot.tooltip_text = ("Bought. " if row["bought"] else "An empty spot. ") + tip
+		# Hover names it (UX-F2): what it does and its cost are on its order.
+		spot.tooltip_text = UiKit.tip(("Bought: %s" if row["bought"] else "Empty spot: %s") % row["name"])
 		spot.position = fixture_spots()[id]
 		spot.reset_size()
 		spot.pressed.connect(func() -> void: fixture_clicked.emit(id, spot.get_global_rect().get_center()))

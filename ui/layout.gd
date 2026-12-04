@@ -40,8 +40,8 @@ var furnishings: Dictionary = {}
 const LABEL_LENGTH := 24
 
 ## The cork's size, in pixels, and a slip's: what default places fit.
-const CORK_SIZE := Vector2(1100, 590)
-const SLIP_SIZE := Vector2(210, 128)
+const CORK_SIZE := Vector2(1650, 885)
+const SLIP_SIZE := Vector2(135, 180)
 const PIN_COLOURS := 5
 
 

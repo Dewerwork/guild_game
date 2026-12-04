@@ -1,15 +1,18 @@
 extends GutTest
-## Dispatch in person (L5; DSP-1 to DSP-7): the dispatch form lies on the
-## desk under the slip; people are called over to the counter from their
-## tags and sent back the same way; the form follows who stands there;
-## "Offer the job" brings a tick or a cross by each name, and the words in
-## bubbles; the seal takes only once everyone has a tick; someone Sister
-## Thole kept back is signed fit at the counter; and the party walks out.
+## Dispatch in person (L5; DSP-1 to DSP-7; UX brief 7.8): the dispatch form
+## waits on the desk lip; people are called over to the counter from their
+## tags in the hall, which turns the screen to them with the form beside
+## them, and sent back from their tags there; Esc steps back to the hall to
+## call others; the form follows who stands there; "Offer the job" brings a
+## tick or a cross by each name, and the words in bubbles; the seal takes
+## only once everyone has a tick; someone Sister Thole kept back is signed
+## fit at the counter; and the party walks out.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
+const Choices := preload("res://ui/paper/choices.gd")
 const C := preload("res://tests/test_conditions.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
@@ -68,15 +71,48 @@ func _tag(person: String, tag: String) -> void:
 	_press(tag, main.option_tags)
 
 
+func _key(keycode: Key) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.pressed = true
+	return key
+
+
+## Esc in the talk view steps back to the hall to call others: the form
+## waits on the desk lip (7.8).
+func _to_hall() -> void:
+	if main.view_manager.current() == "talk":
+		main._input(_key(KEY_ESCAPE))
+	assert_eq(main.view_manager.current(), "desk", "back in the hall")
+
+
+## The form waiting on the desk lip, clicked: face to face, with the form.
+func _to_form() -> void:
+	if main.view_manager.current() == "desk":
+		_press("WaitingForm", main.desk_view)
+	assert_eq(main.view_manager.current(), "talk", "the form is in the talk view")
+
+
+## Send back, from the tags of someone standing in the talk view.
+func _send_back(id: String) -> void:
+	_press("Person_%s" % id, main.talk_view)
+	_press("SendBack_%s" % id, main.option_tags)
+
+
 ## The slip's Dispatch tag, from the tray.
 func _lay_out_form() -> void:
 	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
 	_press("Dispatch_q1", main.option_tags)
 	await wait_process_frames(1)
+	# The slip was taken up to read: the next click anywhere else puts it down.
+	main.slip_reader.put_away()
 
 
+## Call over, from their tags in the hall: the screen turns to the counter.
 func _call(id: String) -> void:
+	_to_hall()
 	_tag("File_%s" % id, "CallOver_%s" % id)
+	assert_eq(main.view_manager.current(), "talk", "calling someone over turns to the counter")
 
 
 func _form_text() -> String:
@@ -88,12 +124,18 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	_start()
 	await _lay_out_form()
 	var form := main.dispatch_form
-	assert_true(form.visible, "the form lies on the desk")
+	assert_true(form.visible, "the form is out")
+	assert_eq(main.view_manager.current(), "desk", "still in the hall")
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "it waits on the desk lip as a small form")
+	_to_form()
+	assert_true(form.is_visible_in_tree(), "clicked, it lies on the desk in the talk view")
+	assert_eq(form.get_parent(), main.talk_view.papers as Node)
 	assert_true((_find("NobodyCalled", form) as Control).visible, "nobody at the counter yet")
 	assert_false(_enabled(_find("Offer", form)), "nobody to ask")
 	_call("a1")
 	_call("a3")
 	assert_eq(main.called_over(), ["a1", "a3"] as Array[String])
+	assert_eq(main.talk_view.people_ids(), ["a1", "a3"] as Array[String], "those called over stand in the talk view")
 	assert_eq(str(main.hall.talking()["kind"]), "called")
 	assert_true(main.hall.is_talker_here(), "both stand at the counter")
 	for id: String in ["a1", "a3"]:
@@ -101,13 +143,21 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 		var figure := main.hall.person_for(id) as Control
 		assert_almost_eq(float(figure.get("goal").x), HallScene.TALK_X, HallScene.TALK_ROOM, "%s at the talking spot" % id)
 	# Their tags now offer to send them back, and nobody else is offered that.
-	_press("File_a1")
+	_press("Person_a1", main.talk_view)
 	assert_not_null(_find("SendBack_a1", main.option_tags))
 	assert_null(_find("CallOver_a1", main.option_tags))
 	_press("SendBack_a1", main.option_tags)
 	assert_eq(main.called_over(), ["a3"] as Array[String])
 	assert_null(_find("Row_a1", form), "the form follows the counter")
 	assert_eq(float(main.hall.person_for("a1").get("goal_scale")), HallPerson.FAR, "a1 is back in the hall, at hall scale")
+	assert_eq(main.talk_view.people_ids(), ["a3"] as Array[String], "and gone from the talk view")
+	_to_hall()
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "Esc steps back to the hall: the form waits on the lip")
+	assert_true(form.visible, "still out")
+	_press("File_a1")
+	assert_not_null(_find("CallOver_a1", main.option_tags), "a1 can be called over again")
+	assert_null(_find("SendBack_a1", main.option_tags))
+	main.option_tags.close()
 
 
 func test_the_counter_takes_a_party_at_most() -> void:
@@ -115,6 +165,7 @@ func test_the_counter_takes_a_party_at_most() -> void:
 	await _lay_out_form()
 	for id: String in ["a1", "a2", "a3", "a4"]:
 		_call(id)
+	_to_hall()
 	_press("File_a5")
 	var over := _find("CallOver_a5", main.option_tags) as BaseButton
 	assert_not_null(over)
@@ -132,8 +183,8 @@ func test_an_offer_writes_a_tick_or_a_cross_and_the_words_come_in_bubbles() -> v
 	assert_eq(form.mark_of("a2"), "no")
 	assert_not_null((_find("Mark_a2", form) as TextureRect).texture, "a cross by the name")
 	assert_string_contains(_form_text(), "Won't go: “Not today, clerk.”")
-	assert_true(main.bubbles.texts().has("Not today, clerk."), "said aloud at the counter: %s" % str(main.bubbles.texts()))
-	assert_eq(main.bubbles.texts().size(), 2, "each says their answer")
+	assert_true(main.talk_view.bubbles.texts().has("Not today, clerk."), "said aloud at the counter: %s" % str(main.talk_view.bubbles.texts()))
+	assert_eq(main.talk_view.bubbles.texts().size(), 2, "each says their answer")
 	assert_false(_enabled(_find("Stamp", form)), "the seal waits until everyone has a tick")
 	var slots := sim.calendar.slots_left
 	main.press_stamp("seal", _find("Stamp", form))
@@ -142,7 +193,7 @@ func test_an_offer_writes_a_tick_or_a_cross_and_the_words_come_in_bubbles() -> v
 	# Asked again, the same words.
 	_press("Offer", form)
 	assert_eq(form.mark_of("a2"), "no")
-	assert_true(main.bubbles.texts().has("Not today, clerk."))
+	assert_true(main.talk_view.bubbles.texts().has("Not today, clerk."))
 	assert_eq(slots, sim.calendar.slots_left, "asking is free")
 
 
@@ -153,7 +204,7 @@ func test_a_changed_counter_clears_the_marks_and_all_yes_lets_the_seal_send_them
 	_call("a1")
 	_call("a2")
 	_press("Offer", form)
-	_tag("File_a2", "SendBack_a2")
+	_send_back("a2")
 	assert_eq(form.mark_of("a1"), "", "a change at the counter clears the marks")
 	_call("a3")
 	var slots := sim.calendar.slots_left
@@ -169,6 +220,8 @@ func test_a_changed_counter_clears_the_marks_and_all_yes_lets_the_seal_send_them
 	assert_true(main.hall.talking().is_empty(), "nobody left at the counter")
 	assert_null(main.hall.person_for("a1"), "they walk out by the front door")
 	assert_true(main.called_over().is_empty())
+	assert_eq(main.view_manager.current(), "desk", "and the screen is back at the hall")
+	assert_false(main.desk_view.waiting_form.visible, "with no form waiting")
 
 
 func test_kit_beside_a_name_goes_with_them_and_a_change_of_kit_clears_the_marks() -> void:
@@ -179,11 +232,10 @@ func test_kit_beside_a_name_goes_with_them_and_a_change_of_kit_clears_the_marks(
 	_press("Offer", form)
 	assert_eq(form.mark_of("a1"), "yes")
 	var shield := H.stored_uid(sim, "guild_shield")
-	var kit := _find("Kit_a1", form) as OptionButton
+	var kit := _find("Kit_a1", form) as Choices
 	assert_not_null(kit, "a kit list beside the name")
 	var index := DispatchForm.kit_index(kit, shield)
-	kit.select(index)
-	kit.item_selected.emit(index)
+	kit.choose(index)
 	assert_eq(form.mark_of("a1"), "", "the kit changed: ask again")
 	assert_false(_enabled(_find("Stamp", form)))
 	_press("Offer", form)
@@ -227,8 +279,11 @@ func test_putting_the_form_away_sends_everyone_back() -> void:
 	_start()
 	await _lay_out_form()
 	_call("a1")
-	_press("Cancel", main.dispatch_form)
+	# There is no Cancel button any more: the form is put down.
+	main.dispatch_form.put_away()
 	assert_false(main.dispatch_form.visible)
+	assert_eq(main.view_manager.current(), "desk", "back in the hall")
+	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
 	assert_true(main.hall.talking().is_empty())
 	assert_true(main.called_over().is_empty())
 	_press("File_a1")
@@ -245,6 +300,7 @@ func test_dispatch_from_the_board_comes_back_to_the_desk() -> void:
 	await wait_process_frames(2)
 	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.dispatch_form.visible)
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "the form waits on the desk lip")
 
 
 func test_the_fit_preview_shows_on_the_form_under_f3() -> void:

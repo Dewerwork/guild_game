@@ -1,4 +1,4 @@
-extends "res://ui/modal.gd"
+extends "res://ui/paper/paper.gd"
 ## One-off notices: the weekly, monthly and campaign summaries, a party
 ## coming back after being marked dead, an adventurer quitting or leaving
 ## the guild, a death in town, the visiting examiner's visit, seat list and
@@ -11,7 +11,9 @@ signal closed
 
 
 func _init() -> void:
-	super(720.0)
+	super("notice")
+	name = "Notice"
+	put_down.connect(func() -> void: closed.emit())
 
 
 func show_notice(notice: Dictionary) -> void:
@@ -56,16 +58,16 @@ func show_notice(notice: Dictionary) -> void:
 			add_heading("Room and board unpaid")
 			body.add_child(UiKit.wrapped("Your purse could not cover the week's room and board: %d copper short. %d copper is owed in all. Pay it at the strongbox in your room." % [
 				int(notice["short"]), int(notice["arrears"])], UiKit.INK))
+		"page":
+			# A plain page: something on the wall or under the desk read
+			# close (the calendar, the slate, the cash box, the pouch).
+			add_heading(str(notice["title"]))
+			for line: Variant in notice["lines"]:
+				body.add_child(UiKit.wrapped(str(line), UiKit.INK))
 		"chartered":
 			add_heading("Chartered: %s" % notice["name"])
 			body.add_child(UiKit.wrapped("%s passed the party exam and are chartered at %s as %s. Their name is on the board, and the dispatch form calls them over in one click." % [
 				", ".join(PackedStringArray(notice["members"])), notice["rank"], notice["name"]], UiKit.INK))
-	var next := UiKit.button("Close", "NoticeNext")
-	next.custom_minimum_size = Vector2(110, 0)
-	next.pressed.connect(func() -> void:
-		close()
-		closed.emit())
-	add_buttons([next])
 	open()
 
 
@@ -77,8 +79,8 @@ func _week(week: Dictionary) -> void:
 		UiKit.INK if met else UiKit.INK_WARN, UiKit.TITLE_SIZE))
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 40)
-	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("h_separation", 30)
+	grid.add_theme_constant_override("v_separation", 0)
 	for row: Array in [
 		["Failed", week["failed"]],
 		["Expired", week["expired"]],
@@ -106,25 +108,13 @@ func _month(month: Dictionary) -> void:
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [month["weeks_quota_met"], weeks.size()],
 		UiKit.INK, UiKit.TITLE_SIZE))
 
-	var headers := ["", "Done", "Failed", "Expired", "Walked", "Hurt", "Dead", "Compl.", "Rescued", "Left", "Earned", "Spent", "Sold", "Bought"]
+	var names := ["Done", "Failed", "Expired", "Walked out", "Hurt", "Dead", "Complaints", "Rescued", "Left", "Earned", "Spent",
+		"Sold", "Bought"]
 	var keys := ["completed", "failed", "expired", "walked_out", "injuries", "deaths", "complaints", "rescued", "departures",
 		"desk_earnings", "desk_spending", "sales", "purchases"]
-	var table := GridContainer.new()
-	table.columns = headers.size()
-	table.add_theme_constant_override("h_separation", 12)
-	table.add_theme_constant_override("v_separation", 4)
-	for header: String in headers:
-		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for week: Dictionary in weeks:
-		var label := "Week %d" % week["week_of_month"]
-		table.add_child(UiKit.label(label, UiKit.INK if week["quota_met"] else UiKit.INK_WARN))
-		for key: String in keys:
-			table.add_child(UiKit.label(str(week.get(key, 0))))
-	var totals: Dictionary = month["totals"]
-	table.add_child(UiKit.title("Total"))
-	for key: String in keys:
-		table.add_child(UiKit.title(str(totals.get(key, 0))))
-	body.add_child(table)
+		body.add_child(_figures("Week %d" % week["week_of_month"], names, keys, week, UiKit.INK if week["quota_met"] else UiKit.INK_WARN))
+	body.add_child(_figures("Total", names, keys, month["totals"], UiKit.INK))
 	body.add_child(UiKit.label("Weeks in amber missed the quota.", UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 
 	var accuracy: Dictionary = month["rating_accuracy"]
@@ -156,25 +146,31 @@ func _campaign(campaign: Dictionary) -> void:
 	add_heading("Campaign summary")
 	body.add_child(UiKit.label("Weeks the quota was met: %d of %d" % [campaign["weeks_quota_met"], campaign["weeks"]],
 		UiKit.INK, UiKit.TITLE_SIZE))
-	var headers := ["", "Completed", "Failed", "Expired", "Walked out", "Signed up", "Injuries", "Deaths", "Earned"]
+	var names := ["Completed", "Failed", "Expired", "Walked out", "Signed up", "Injuries", "Deaths", "Earned"]
 	var keys := ["completed", "failed", "expired", "walked_out", "signed", "injuries", "deaths", "desk_earnings"]
-	var table := GridContainer.new()
-	table.columns = headers.size()
-	table.add_theme_constant_override("h_separation", 18)
-	table.add_theme_constant_override("v_separation", 4)
-	for header: String in headers:
-		table.add_child(UiKit.label(header, UiKit.INK_FAINT, UiKit.SMALL_SIZE))
 	for month: Dictionary in campaign["months"]:
-		table.add_child(UiKit.label("Month %d" % month["month"]))
-		for key: String in keys:
-			table.add_child(UiKit.label(str(month["totals"][key])))
-	var totals: Dictionary = campaign["totals"]
-	table.add_child(UiKit.title("Total"))
-	for key: String in keys:
-		table.add_child(UiKit.title(str(totals[key])))
-	body.add_child(table)
+		body.add_child(_figures("Month %d" % month["month"], names, keys, month["totals"], UiKit.INK))
+	body.add_child(_figures("Total", names, keys, campaign["totals"], UiKit.INK))
 	body.add_child(UiKit.label("At the end the desk budget is %d copper and your purse holds %d copper." % [
 		campaign["desk_budget"], campaign["purse"]], UiKit.INK_FAINT))
+
+
+## A block of figures under a small heading: each figure's name in faint
+## print with the figure beside it, two to a row.
+func _figures(heading: String, names: Array, keys: Array, figures: Dictionary, ink: Color) -> Control:
+	var block := UiKit.vbox(0)
+	block.add_child(UiKit.title(heading, ink, 14))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 0)
+	for i: int in range(keys.size()):
+		var printed := UiKit.label(str(names[i]), UiKit.INK_FAINT, SMALL_PRINT)
+		printed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(printed)
+		grid.add_child(UiKit.label(str(figures.get(keys[i], 0)), UiKit.INK, SMALL_PRINT))
+	block.add_child(grid)
+	return block
 
 
 func _departure(notice: Dictionary) -> void:
@@ -228,7 +224,7 @@ func _rejoined(notice: Dictionary) -> void:
 
 func _back_from_dead(notice: Dictionary) -> void:
 	add_heading("Back from the dead")
-	var paper := MarginContainer.new()
+	var paper := UiKit.vbox(0)
 	var names := PackedStringArray(notice["names"])
 	var who := names[0] if names.size() == 1 else "%s and %s" % [
 		", ".join(names.slice(0, names.size() - 1)), names[names.size() - 1]]
@@ -283,7 +279,7 @@ func _seat_list(notice: Dictionary) -> void:
 		grid.add_child(UiKit.label("Day %d" % row["day"], UiKit.INK_FAINT))
 		var names: Array = row["names"]
 		var seated := UiKit.wrapped(", ".join(PackedStringArray(names)) if not names.is_empty() else "No one", UiKit.INK)
-		seated.custom_minimum_size = Vector2(560, 0)
+		seated.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(seated)
 	body.add_child(grid)
 	var waiting: Array = notice["waiting"]
@@ -294,7 +290,7 @@ func _seat_list(notice: Dictionary) -> void:
 
 func _exam_report(notice: Dictionary) -> void:
 	add_heading("The examiner's report")
-	body.add_child(InfirmaryDialog.report_panel(notice["report"]))
+	InfirmaryDialog.add_report(self, notice["report"])
 
 
 ## A test report laid on the desk the morning after (R4.4): signed by the
@@ -303,4 +299,4 @@ func _test_report(notice: Dictionary) -> void:
 	add_heading("A report from %s" % str((notice["report"] as Dictionary).get("by", "the proctor")))
 	body.add_child(UiKit.wrapped("Left on the desk overnight. It is in %s's file under Reports." % notice["name"],
 		UiKit.INK_FAINT, UiKit.SMALL_SIZE))
-	body.add_child(InfirmaryDialog.report_panel(notice["report"]))
+	InfirmaryDialog.add_report(self, notice["report"])

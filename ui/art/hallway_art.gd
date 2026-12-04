@@ -11,16 +11,16 @@ extends RefCounted
 const Pixel := preload("res://ui/art/pixel.gd")
 const P := preload("res://ui/art/palette.gd")
 
-const W := 426
-const H := 240
+const W := 640
+const H := 360
 ## The vanishing point, in art pixels.
-const VX := 213.0
-const VY := 100.0
+const VX := 320.0
+const VY := 150.0
 ## The near plane spans the whole picture: half its width, and how far the
 ## ceiling is above the eye and the floor below it there.
-const HALF := 213.0
-const UP := 100.0
-const DOWN := 140.0
+const HALF := 320.0
+const UP := 150.0
+const DOWN := 210.0
 ## The far wall, at this depth.
 const FAR_Z := 4.0
 ## A door's top, as a share of the floor-to-ceiling height.
@@ -88,9 +88,9 @@ static func door_rect(index: int) -> Rect2:
 static func sign_point(index: int) -> Vector2:
 	var door: Dictionary = DOORS[index]
 	if int(door["side"]) == 0:
-		return Vector2(VX, ceiling_y(FAR_Z) + 6) * Pixel.SCALE
+		return Vector2(VX, ceiling_y(FAR_Z) + 9) * Pixel.SCALE
 	var z: float = door["z"][0]
-	return Vector2(wall_x(int(door["side"]), z) - int(door["side"]) * 4.0 / z, door_top_y(z) - 10.0 / z) * Pixel.SCALE
+	return Vector2(wall_x(int(door["side"]), z) - int(door["side"]) * 6.0 / z, door_top_y(z) - 15.0 / z) * Pixel.SCALE
 
 
 ## How near a door is, 0 (far) to 1 (near): for its sign's size.
@@ -171,8 +171,8 @@ static func _paint_stairs(img: Image, x0: int, y0: int, x1: int, y1: int) -> voi
 		Pixel.hline(img, sx, sy, x1 - sx, P.WOOD_5)
 	# A shut door at the top of the stairs.
 	var dx := x0 + step_w
-	Pixel.rect(img, dx, y0 + 4, step_w * 2, y1 - y0 - steps * step_h - 6, DOOR_PAINT["stairs"])
-	Pixel.frame(img, dx, y0 + 4, step_w * 2, y1 - y0 - steps * step_h - 6, P.WOOD_0)
+	Pixel.rect(img, dx, y0 + 6, step_w * 2, y1 - y0 - steps * step_h - 9, DOOR_PAINT["stairs"])
+	Pixel.frame(img, dx, y0 + 6, step_w * 2, y1 - y0 - steps * step_h - 9, P.WOOD_0)
 	Pixel.vline(img, x1 - 2, y0, y1 - y0, P.WOOD_1)
 
 
@@ -210,13 +210,13 @@ static func _paint_door(img: Image, index: int) -> void:
 			Pixel.px(img, x, hy + 1, P.BRASS_1)
 	# The sign: a plank on two chains, out from the wall over the door.
 	var near := 1.0 / za
-	var sx := int(wall_x(side, za) - side * 4.0 * near)
-	var sy := int(door_top_y(za) - 10.0 * near)
-	var sw := maxi(4, int(22.0 * near))
-	var sh := maxi(3, int(9.0 * near))
+	var sx := int(wall_x(side, za) - side * 6.0 * near)
+	var sy := int(door_top_y(za) - 15.0 * near)
+	var sw := maxi(6, int(33.0 * near))
+	var sh := maxi(5, int(13.5 * near))
 	var left := sx - (sw if side > 0 else 0)
-	Pixel.vline(img, left + 1, sy - int(5 * near), int(5 * near), P.IRON_2)
-	Pixel.vline(img, left + sw - 2, sy - int(5 * near), int(5 * near), P.IRON_2)
+	Pixel.vline(img, left + 1, sy - int(7.5 * near), int(7.5 * near), P.IRON_2)
+	Pixel.vline(img, left + sw - 2, sy - int(7.5 * near), int(7.5 * near), P.IRON_2)
 	Pixel.rect(img, left, sy, sw, sh, paint.lightened(0.15))
 	Pixel.frame(img, left, sy, sw, sh, P.WOOD_0)
 
@@ -228,8 +228,8 @@ static func _paint_window(img: Image) -> void:
 	for x: int in range(int(wall_x(1, zb)), int(wall_x(1, za)) + 1):
 		var z := HALF / absf(float(x) + 0.5 - VX)
 		var t := clampf((z - za) / (zb - za), 0.0, 1.0)
-		var top := int(VY - 40.0 / z)
-		var bottom := int(VY + 10.0 / z)
+		var top := int(VY - 60.0 / z)
+		var bottom := int(VY + 15.0 / z)
 		for y: int in range(top, bottom):
 			var colour := P.SKY_1 if y < (top + bottom) / 2 else P.SKY_0
 			if t < 0.1 or t > 0.9 or y == top or y == bottom - 1 or absf(t - 0.5) < 0.05:
@@ -245,18 +245,18 @@ static func door_frame(room: String, frame: int) -> Texture2D:
 		var img := Pixel.blank(W, H)
 		var paint: Color = DOOR_PAINT.get(room, P.WOOD_3)
 		Pixel.rect(img, 0, 0, W, H, P.PLASTER_1)
-		var dx := 133
-		var dy := 20
-		var dw := 160
-		var dh := 220
-		Pixel.rect(img, dx - 8, dy - 8, dw + 16, dh + 8, P.WOOD_1)
+		var dx := 200
+		var dy := 30
+		var dw := 240
+		var dh := 330
+		Pixel.rect(img, dx - 12, dy - 12, dw + 24, dh + 12, P.WOOD_1)
 		Pixel.rect(img, dx, dy, dw, dh, Color(1.0, 0.86, 0.6) if frame == 2 else P.WOOD_0)
 		# The leaf swings in, narrowing as it turns.
-		var leaf := [dw, dw / 2, 10][clampi(frame, 0, 2)] as int
+		var leaf := [dw, dw / 2, 15][clampi(frame, 0, 2)] as int
 		Pixel.rect(img, dx, dy, leaf, dh, paint)
 		for p: int in range(1, 5):
-			Pixel.vline(img, dx + leaf * p / 5, dy, dh, paint.darkened(0.25))
+			Pixel.vline(img, dx + leaf * p / 8, dy, dh, paint.darkened(0.25))
 		if frame == 0:
-			Pixel.rect(img, dx + dw - 22, dy + dh / 2, 6, 6, P.BRASS_2)
+			Pixel.rect(img, dx + dw - 33, dy + dh / 2, 9, 9, P.BRASS_2)
 		_cache[key] = Pixel.texture(Pixel.scaled(img))
 	return _cache[key]
