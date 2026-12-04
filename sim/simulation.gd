@@ -472,7 +472,7 @@ func set_form(quest_id: String, field: String, value: Variant) -> Dictionary:
 				return _refuse("The fee is agreed, so the rank is settled.")
 			if data.rank_value(letter) != quest.player_rating:
 				(_context_for(key) as Interview).set_rating(data.rank_value(letter))
-				_settle_interview(quest)
+				DeskVisits.settle_interview(self, quest)
 		"party_size":
 			var count := int(value)
 			var min_size := tuning.get_int("party.min_size")
@@ -554,7 +554,7 @@ func reject_quest(quest_id: String) -> Dictionary:
 	if not intake.has(quest_id):
 		return _refuse("That client is not waiting at the desk.")
 	(conversations[intake_key(quest_id)] as Conversation).finish("turned_away")
-	_settle_interview(quests[quest_id])
+	DeskVisits.settle_interview(self, quests[quest_id])
 	return _done()
 
 
@@ -661,7 +661,7 @@ func turn_away_applicant(adventurer_id: String) -> Dictionary:
 	if not applicants.has(adventurer_id):
 		return _refuse("Nobody by that name is waiting to sign up.")
 	(conversations[sign_up_key(adventurer_id)] as Conversation).finish("turned_away")
-	_settle_sign_up(find_adventurer(adventurer_id))
+	DeskVisits.settle_sign_up(self, find_adventurer(adventurer_id))
 	return _done()
 
 
@@ -1488,17 +1488,17 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_learn_from_lines(key, before)
 	var extra := {}
 	if ctx is Interview:
-		_settle_interview((ctx as Interview).quest)
+		DeskVisits.settle_interview(self, (ctx as Interview).quest)
 	elif ctx is SignUp:
-		_settle_sign_up((ctx as SignUp).applicant)
+		DeskVisits.settle_sign_up(self, (ctx as SignUp).applicant)
 	elif ctx is WorkRequest:
-		var granted := _settle_request((ctx as WorkRequest).adventurer)
+		var granted := DeskVisits.settle_request(self, (ctx as WorkRequest).adventurer)
 		if granted.begins_with("exam:"):
 			extra["exam_run"] = int(granted.trim_prefix("exam:"))
 		elif not granted.is_empty():
 			extra["dispatch_quest"] = granted
 	elif ctx is Farewell:
-		_settle_request((ctx as Farewell).adventurer)
+		DeskVisits.settle_request(self, (ctx as Farewell).adventurer)
 	elif ctx is HallTalk:
 		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
@@ -2981,54 +2981,41 @@ func _heal_injuries() -> void:
 	_update_holds()
 
 
-func _receive_slips() -> void:
-	var count := rng.randi_range(tuning.get_int("intake.min_slips_per_day"), tuning.get_int("intake.max_slips_per_day"))
-	for i: int in range(count):
-		if quest_pool.is_empty():
-			return
-		var index := rng.randi_range(0, quest_pool.size() - 1)
-		var def_id := quest_pool[index]
-		quest_pool.remove_at(index)
-		var quest_id := Quest.instance_id(def_id, calendar.month())
-		var quest := Quest.from_def(data.quest_def(def_id), data, calendar.day, quest_id)
-		var key := intake_key(quest_id)
-		Interview.draw_client(quest, data, "%d|quest:%s" % [rng_seed, quest_id])
-		quests[quest_id] = quest
-		conversations[key] = Conversation.new(data.dialogs["quest_intake"], key, "%d|%s" % [rng_seed, key], quest.client_patience)
-		intake.append(quest_id)
-		_log("%s, %s, came in and is waiting at the desk." % [quest.client_name, quest.client_about])
+## The clock's steps at the desk, each in DeskVisits (sim/desk_visits.gd).
+func _tire_clients() -> void:
+	DeskVisits.tire_clients(self)
 
 
-## Everyone due today walks in to sign up and waits at the desk. Their
-## patience comes from their sheet or a generator of its own, never the
-## simulation's rolls.
-func _receive_applicants() -> void:
-	for adventurer: Adventurer in adventurers:
-		if adventurer.arrives_day != calendar.day or not adventurer.is_applying():
-			continue
-		var key := sign_up_key(adventurer.id)
-		adventurer.applicant_patience = SignUp.draw_patience(adventurer, data, "%d|applicant:%s" % [rng_seed, adventurer.id])
-		conversations[key] = Conversation.new(data.dialogs["sign_up"], key, "%d|%s" % [rng_seed, key], adventurer.applicant_patience)
-		applicants.append(adventurer.id)
-		_log("%s came in to sign up and is waiting at the desk." % adventurer.name)
-
-
-## Each night, everyone waiting to sign up grows a little less patient.
-## Anyone with none left goes away and does not come back.
 func _tire_applicants() -> void:
-	var loss := tuning.get_int("sign_up.overnight_patience_loss")
-	for adventurer_id: String in applicants.duplicate():
-		var conversation: Conversation = conversations[sign_up_key(adventurer_id)]
-		conversation.spend_patience(loss)
-		if conversation.patience > 0:
-			continue
-		var applicant := find_adventurer(adventurer_id)
-		conversation.finish("walked_out")
-		_write_event("turned_away", 2, {applicant.id: "walked_out"}, {"how": "tired_of_waiting"})
-		applicant.place = Adventurer.Place.LEFT
-		applicants.erase(adventurer_id)
-		_current_week().applicants_lost += 1
-		_log("%s got tired of waiting to sign up and left town." % applicant.name)
+	DeskVisits.tire_applicants(self)
+
+
+func _receive_slips() -> void:
+	DeskVisits.receive_slips(self)
+
+
+func _receive_applicants() -> void:
+	DeskVisits.receive_applicants(self)
+
+
+func _expire_quests() -> void:
+	DeskVisits.expire_quests(self)
+
+
+func _receive_farewells() -> void:
+	DeskVisits.receive_farewells(self)
+
+
+func _receive_requests() -> void:
+	DeskVisits.receive_requests(self)
+
+
+func _count_complaints() -> void:
+	DeskVisits.count_complaints(self)
+
+
+func _ignore_requests() -> void:
+	DeskVisits.ignore_requests(self)
 
 
 ## Each morning, spirits drift back toward where they settle now (where they
@@ -3044,54 +3031,6 @@ func _settle_spirits() -> void:
 			adventurer.morale = clampi(adventurer.morale + sinking, 0, 100)
 		else:
 			Reactions.drift(adventurer, step, Memory.resting_point(adventurer, calendar.day, tuning))
-
-
-func _expire_quests() -> void:
-	# A slip on the desk lapses just as one on the board does.
-	for quest_id: String in intake + board + desk_slips:
-		var quest: Quest = quests[quest_id]
-		if not quest.is_past_deadline(calendar.day):
-			continue
-		if intake.has(quest_id):
-			(conversations[intake_key(quest_id)] as Conversation).finish("expired")
-		intake.erase(quest_id)
-		board.erase(quest_id)
-		desk_slips.erase(quest_id)
-		quest.status = Quest.Status.EXPIRED
-		_current_week().expired += 1
-		_log("\"%s\" passed its deadline and expired." % quest.title)
-
-
-## Each night, everyone still waiting at the desk grows a little less patient.
-## Anyone with none left goes home and does not come back.
-func _tire_clients() -> void:
-	var loss := tuning.get_int("interview.overnight_patience_loss")
-	for quest_id: String in intake.duplicate():
-		var conversation: Conversation = conversations[intake_key(quest_id)]
-		conversation.spend_patience(loss)
-		if conversation.patience > 0:
-			continue
-		var quest: Quest = quests[quest_id]
-		conversation.finish("walked_out")
-		quest.status = Quest.Status.WALKED_OUT
-		intake.erase(quest_id)
-		_current_week().walked_out += 1
-		_log("%s got tired of waiting and went home. \"%s\" will not be posted." % [quest.client_name, quest.title])
-
-
-
-## At the end of each day, every party more than the allowed days overdue and
-## not marked missing draws a complaint.
-func _count_complaints() -> void:
-	var limit := tuning.get_int("overdue.complaint_after_days")
-	for party: Party in parties:
-		if not party.in_tracking_book() or party.marked_missing or party.searched:
-			continue
-		var overdue := party.days_overdue(calendar.day)
-		if overdue > limit:
-			_current_week().complaints += 1
-			_carried_log.append("Overnight, a family complained that the party sent to \"%s\" is %d days overdue." % [
-				_quest_title(party), overdue])
 
 
 ## The first morning of a new month: every quest not in play can come in again.
@@ -3118,162 +3057,6 @@ func _ensure_week() -> void:
 	while weeks.size() < calendar.week():
 		var number := weeks.size() + 1
 		weeks.append(WeekStats.new(number, calendar.month_of_week(number), (number - 1) % calendar.weeks_in_month() + 1))
-
-
-## Each morning a few adventurers in town may come to the desk asking for
-## work: the more ambitious, the likelier. Drawn with a generator of the
-## day's own, so it never moves the simulation's rolls.
-func _receive_requests() -> void:
-	var base := tuning.get_int("work_requests.chance_percent")
-	if base <= 0:
-		return
-	var picker := RandomNumberGenerator.new()
-	picker.seed = ("%d|requests:%d" % [rng_seed, calendar.day]).hash()
-	for adventurer: Adventurer in adventurers:
-		if requests.size() >= tuning.get_int("work_requests.max_per_day"):
-			return
-		if not adventurer.is_available() or requests.has(adventurer.id):
-			continue
-		if calendar.day - adventurer.last_request_day < tuning.get_int("work_requests.cooldown_days"):
-			continue
-		# Someone with a partner, a mentor or a close friend may ask to go out
-		# with them; someone with a grudge, a feud or distrust may ask not to.
-		var with_id := _would_ask_with(adventurer)
-		if not with_id.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("work_requests.with_percent"):
-			_open_request(adventurer, "with", with_id)
-			continue
-		var not_with_id := _would_ask_not_with(adventurer)
-		if not not_with_id.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("work_requests.not_with_percent"):
-			_open_request(adventurer, "not_with", not_with_id)
-			continue
-		var chance := base + floori(float(adventurer.temperament("ambition", tuning) - 50) / 2.0)
-		if picker.randi_range(1, 100) > chance:
-			continue
-		# The ambitious, with the coin for it, may ask to sit their next exam instead.
-		var exam := _exam_to_ask_for(adventurer)
-		if not exam.is_empty() and picker.randi_range(1, 100) <= tuning.get_int("exams.ask_percent"):
-			_open_request(adventurer, "work", "", exam)
-			continue
-		_open_request(adventurer)
-
-
-## Puts someone at the desk: asking for work (with the quest they would
-## like, or the exam they would sit), asking to go out with someone or not
-## to, or come to say goodbye.
-func _open_request(adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "") -> void:
-	adventurer.last_request_day = calendar.day
-	if not adventurer.in_bed:
-		# They come to the desk, so they spend the day in the hall.
-		adventurer.room_today = "hall"
-	adventurer.request_answer = ""
-	var key := request_key(adventurer.id)
-	request_kinds[adventurer.id] = kind
-	request_people[adventurer.id] = person_id
-	request_quests[adventurer.id] = _wanted_quest(adventurer) if kind == "work" and exam.is_empty() else ""
-	if exam.is_empty():
-		request_exams.erase(adventurer.id)
-	else:
-		request_exams[adventurer.id] = exam
-	var graph: DialogScript = data.dialogs["farewell" if kind == "farewell" else "work_request"]
-	var asking := Conversation.new(graph, key, "%d|%s#%d" % [rng_seed, key, calendar.day])
-	conversations[key] = asking
-	requests.append(adventurer.id)
-	asking.start(_context_for(key))
-	var other := find_adventurer(person_id)
-	match kind:
-		"with":
-			_log("%s came to the desk asking to go out with %s next time." % [adventurer.name, other.name if other != null else "someone"])
-		"not_with":
-			_log("%s came to the desk asking not to be sent out with %s." % [adventurer.name, other.name if other != null else "someone"])
-		"farewell":
-			_log("%s came to the desk to say goodbye." % adventurer.name)
-		_:
-			if exam.is_empty():
-				_log("%s came to the desk asking for work." % adventurer.name)
-			else:
-				_log("%s came to the desk asking to sit the %s exam." % [adventurer.name, exam])
-
-
-## Whom they would ask to go out with: their partner (a couple, or married
-## in together or never_split mode), their mentor, or a close friend; the
-## one they like best. "" when nobody.
-func _would_ask_with(adventurer: Adventurer) -> String:
-	var best := ""
-	var best_liking := -1000
-	for other: Adventurer in adventurers:
-		if other == adventurer or not other.on_roster or not other.alive:
-			continue
-		var pair := relations.pair_of(adventurer.id, other.id)
-		var romance := str(pair.get("romance", ""))
-		var kind := str(pair.get("kind", ""))
-		var fits := romance == "couple" or (romance == "married" and str(pair.get("mode", "")) != "one_retires") \
-			or (kind == "mentor" and str(pair.get("who", "")) == other.id) or kind == "close_friends"
-		if fits and _liking_for(adventurer, other.id) > best_liking:
-			best = other.id
-			best_liking = _liking_for(adventurer, other.id)
-	return best
-
-
-## Whom they would ask not to be sent out with: a grudge they hold, a feud,
-## or someone they distrust (shunned_by). "" when nobody.
-func _would_ask_not_with(adventurer: Adventurer) -> String:
-	var shunned := shunned_by(adventurer)
-	return shunned.id if shunned != null else ""
-
-
-## Someone about to leave comes to the desk the next morning instead, when
-## their trust in the clerk is farewell.trust_at or more or their liking
-## farewell.liking_at or more (REL-18). Returns whether they will.
-func offer_farewell(adventurer: Adventurer, reason: String, follows: String) -> bool:
-	if reason == "story" or not _farewell_due(adventurer):
-		return false
-	farewells_pending[adventurer.id] = {"reason": reason, "follows": follows}
-	return true
-
-
-func _farewell_due(adventurer: Adventurer) -> bool:
-	return adventurer.trust >= tuning.get_int("farewell.trust_at") or adventurer.liking >= tuning.get_int("farewell.liking_at")
-
-
-## Each morning, anyone who was to say goodbye comes to the desk, before
-## anyone asking for work. It costs no slot.
-func _receive_farewells() -> void:
-	var ids := farewells_pending.keys()
-	ids.sort()
-	for id: Variant in ids:
-		var adventurer := find_adventurer(str(id))
-		if adventurer == null or not adventurer.alive:
-			farewells_pending.erase(id)
-			continue
-		if adventurer.place != Adventurer.Place.IN_TOWN or requests.has(str(id)):
-			continue
-		farewell_reasons[str(id)] = farewells_pending[id]
-		farewells_pending.erase(id)
-		_open_request(adventurer, "farewell")
-
-
-## After a farewell: they stay (loyalty up to farewell.stay_loyalty, and a
-## promise if one was made) or go. Either way it writes farewell.
-func _settle_farewell(adventurer: Adventurer, answer: String) -> void:
-	var pending: Dictionary = farewell_reasons.get(adventurer.id, {})
-	farewell_reasons.erase(adventurer.id)
-	var reason := str(pending.get("reason", "loyalty"))
-	var follows := str(pending.get("follows", ""))
-	var stayed := answer.begins_with("stayed")
-	var choice := answer.get_slice(":", 1) if answer.contains(":") else answer
-	_write_event("farewell", 3, {adventurer.id: "leaving", EventLog.CLERK: "heard"},
-		{"reason": reason, "stayed": stayed, "answer": choice, "words": "They stayed." if stayed else "They went."})
-	if stayed:
-		adventurer.loyalty = maxi(adventurer.loyalty, tuning.get_int("farewell.stay_loyalty"))
-		if reason == "grief":
-			adventurer.grieving_bereaved = false
-		if choice == "promise":
-			make_promise(adventurer, Farewell.promise_kind(reason), "")
-		_log("%s came to say goodbye, and stayed." % adventurer.name)
-	elif reason == "retired":
-		_log("%s said goodbye to the roster." % adventurer.name)
-	else:
-		_leave_guild(adventurer, reason, "", follows)
 
 
 # --- Promises (TLK-10) ------------------------------------------------------
@@ -3438,127 +3221,6 @@ func _end_promises_about(adventurer_id: String) -> void:
 				adventurer.promises.erase(promise)
 
 
-## The exam someone ambitious would ask to sit now, or "": the rank on file
-## to have it certified, or the next rank once it is. Only exams in the guild,
-## and only if they can pay for it themselves.
-func _exam_to_ask_for(adventurer: Adventurer) -> String:
-	if tuning.get_int("exams.ask_percent") <= 0 \
-			or adventurer.temperament("ambition", tuning) < tuning.get_int("exams.ask_ambition_at"):
-		return ""
-	var rank := adventurer.rank_on_file + (1 if adventurer.is_examined() else 0)
-	if rank < 1 or rank > data.ranks.size():
-		return ""
-	var letter := data.rank_letter(rank)
-	if str(data.exam_for_rank(letter).get("venue", "")) == "away":
-		# Above D, they ask to be put forward while nominations are open.
-		if not _nominations_open() or letter == "S" or not _nomination_problem(adventurer, letter).is_empty():
-			return ""
-	elif not _exam_problem(adventurer, letter).is_empty():
-		return ""
-	return letter if adventurer.coin >= tuning.get_int("exams.cost.%s" % letter) else ""
-
-
-## The quest on the board they would ask for, or "". The ambitious want the
-## hardest job that uses their skills, even above their rank on file; the rest
-## want the easiest job within it.
-func _wanted_quest(adventurer: Adventurer) -> String:
-	var ambitious := adventurer.temperament("ambition", tuning) >= tuning.get_int("work_requests.ambitious_at")
-	var best := ""
-	var best_rating := 0
-	for quest_id: String in board:
-		var quest: Quest = quests[quest_id]
-		if ambitious:
-			var suits := false
-			for tag: String in quest.visible_tags:
-				if adventurer.skill(tag) >= 1:
-					suits = true
-			if suits and quest.player_rating > best_rating:
-				best = quest_id
-				best_rating = quest.player_rating
-		elif quest.player_rating <= adventurer.rank_on_file and (best.is_empty() or quest.player_rating < best_rating):
-			best = quest_id
-			best_rating = quest.player_rating
-	return best
-
-
-## After an answer to a request: they take it as their sheet says, and leave
-## the desk. Returns the quest id if the answer was yes, otherwise "".
-func _settle_request(adventurer: Adventurer) -> String:
-	var conversation: Conversation = conversations[request_key(adventurer.id)]
-	if not conversation.ended or not requests.has(adventurer.id):
-		return ""
-	requests.erase(adventurer.id)
-	var kind := str(request_kinds.get(adventurer.id, "work"))
-	var answer := adventurer.request_answer
-	adventurer.request_answer = ""
-	if kind == "farewell":
-		_settle_farewell(adventurer, answer)
-		return ""
-	var person := find_adventurer(str(request_people.get(adventurer.id, "")))
-	if WorkRequest.ANSWERS.has(answer):
-		_write_asked_for_work(adventurer, answer)
-	match answer:
-		"granted":
-			_react(adventurer, "request_granted")
-			var exam := str(request_exams.get(adventurer.id, ""))
-			if not exam.is_empty():
-				request_exams.erase(adventurer.id)
-				return _grant_exam(adventurer, exam)
-			var quest_id := str(request_quests.get(adventurer.id, ""))
-			_log("Told %s they could go on \"%s\"." % [adventurer.name, (quests[quest_id] as Quest).title])
-			return quest_id
-		"promised":
-			_react(adventurer, "request_granted")
-			if person != null:
-				make_promise(adventurer, "send_with" if kind == "with" else "keep_apart", person.id)
-		"promised_soon":
-			_react(adventurer, "refused_with_reason")
-			make_promise(adventurer, "work_soon", "")
-		"refused_with_reason", "refused_no_reason":
-			_react(adventurer, answer)
-			_log("Turned down %s's request%s." % [adventurer.name, ", with a reason" if answer == "refused_with_reason" else ""])
-	return ""
-
-
-## Books the exam someone asked to sit, at their own cost (EXM-7). Returns
-## "exam:<run id>", or "" if it can no longer be booked.
-func _grant_exam(adventurer: Adventurer, exam: String) -> String:
-	var cost := tuning.get_int("exams.cost.%s" % exam)
-	if str(data.exam_for_rank(exam).get("venue", "")) == "away":
-		if not _nominations_open() or not _nomination_problem(adventurer, exam).is_empty():
-			_log("%s could not be put forward for the %s exam after all." % [adventurer.name, exam])
-			return ""
-		_add_nomination(adventurer, exam, "self")
-		_log("Put %s forward for the %s exam, at their own cost." % [adventurer.name, exam])
-		return ""
-	if not _exam_problem(adventurer, exam).is_empty() or adventurer.coin < cost \
-			or bookings_left(str(data.exam_for_rank(exam).get("room", ""))) <= 0:
-		_log("%s could not sit the %s exam after all." % [adventurer.name, exam])
-		return ""
-	adventurer.coin -= cost
-	var run := _book_exam(adventurer, exam, "self", adventurer.id)
-	_log("Told %s they could sit the %s exam, at their own cost." % [adventurer.name, exam])
-	return "exam:%d" % run.id
-
-
-## At the end of the day, anyone still waiting for an answer takes the silence
-## as a refusal without a reason.
-func _ignore_requests() -> void:
-	for adventurer_id: String in requests.duplicate():
-		var adventurer := find_adventurer(adventurer_id)
-		(conversations[request_key(adventurer_id)] as Conversation).finish("ignored")
-		requests.erase(adventurer_id)
-		if str(request_kinds.get(adventurer_id, "work")) == "farewell":
-			# Nobody heard them out: they go as they meant to.
-			_settle_farewell(adventurer, "ignored")
-			continue
-		_write_asked_for_work(adventurer, "ignored")
-		_react(adventurer, "refused_no_reason")
-		var asked := "about the %s exam" % request_exams[adventurer_id] if request_exams.has(adventurer_id) else "about work"
-		request_exams.erase(adventurer_id)
-		_carried_log.append("%s waited all day for an answer %s, and went home without one." % [adventurer.name, asked])
-
-
 ## Why someone will not go on this quest, in their own words, or "" if they
 ## will. Low spirits, a dread they cannot face today, or a job far above the
 ## rank on file for someone not brave enough. Someone who never refuses always goes.
@@ -3713,7 +3375,7 @@ func _departures() -> void:
 
 ## Leaves now, or comes to say goodbye first when the bond allows (offer_farewell).
 func _depart(adventurer: Adventurer, reason: String, follows: String) -> void:
-	if not offer_farewell(adventurer, reason, follows):
+	if not DeskVisits.offer_farewell(self, adventurer, reason, follows):
 		_leave_guild(adventurer, reason, "", follows)
 
 
@@ -5101,15 +4763,6 @@ func _write_sent_out(party: Party, quest: Quest, members: Array[Adventurer]) -> 
 		party.member_ids.duplicate(), quest.id)
 
 
-## Someone asked for work and was answered: "granted", "refused_with_reason",
-## "refused_no_reason", or "ignored".
-func _write_asked_for_work(adventurer: Adventurer, answer: String) -> void:
-	var curt := answer == "refused_no_reason" or answer == "ignored"
-	_write_event("asked_for_work", 2 if curt else 1, {adventurer.id: "asked", EventLog.CLERK: "answered"},
-		{"answer": answer, "wanted": str(request_quests.get(adventurer.id, "")), "kind": str(request_kinds.get(adventurer.id, "work")),
-		"person": str(request_people.get(adventurer.id, ""))})
-
-
 ## They blame the clerk for a friend's bad injury or death when the debrief
 ## shows the quest was harder than the clerk posted it. They can see both on
 ## the slip after the debrief, so this uses only what they know.
@@ -5153,7 +4806,7 @@ func _context_for(key: String) -> Object:
 		var asking := find_adventurer(key.trim_prefix("request:"))
 		if asking == null:
 			return null
-		return _request_context(asking, conversation)
+		return DeskVisits.request_context(self, asking, conversation)
 	if key.begins_with("debrief:"):
 		var party := find_party(int(key.trim_prefix("debrief:")))
 		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
@@ -5268,48 +4921,8 @@ func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
 	return Story.new(data, teller, beat, conversation, find_adventurer(with_id) if not with_id.is_empty() else null)
 
 
-## The quest they asked for, while it is still on the board.
-func _request_context(asking: Adventurer, conversation: Conversation) -> Object:
-	var kind := str(request_kinds.get(asking.id, "work"))
-	if kind == "farewell":
-		var pending: Dictionary = farewell_reasons.get(asking.id, {})
-		var reason := str(pending.get("reason", "loyalty"))
-		var promise := Farewell.promise_kind(reason)
-		return Farewell.new(data, asking, conversation, tuning, reason, str(pending.get("follows", "")),
-			promise_clerk_words(asking, promise, "") if not promise.is_empty() else "")
-	var wanted: Quest = null
-	var quest_id := str(request_quests.get(asking.id, ""))
-	if board.has(quest_id):
-		wanted = quests[quest_id]
-	var person := find_adventurer(str(request_people.get(asking.id, "")))
-	var promise_kind := "send_with" if kind == "with" else ("keep_apart" if kind == "not_with" else "")
-	return WorkRequest.new(data, asking, conversation, wanted, kind, person,
-		promise_clerk_words(asking, promise_kind, person.id) if person != null else "", str(request_exams.get(asking.id, "")))
-
-
 func _sign_up_context(applicant: Adventurer, key: String) -> SignUp:
 	return SignUp.new(data, applicant, conversations[key])
-
-
-## After anything said at the desk: if the applicant has walked out or been
-## turned away, they leave for good.
-func _settle_sign_up(applicant: Adventurer) -> void:
-	var conversation: Conversation = conversations[sign_up_key(applicant.id)]
-	if not conversation.ended or not applicants.has(applicant.id):
-		return
-	match conversation.end_reason:
-		"walked_out":
-			_log("%s lost heart and walked out without signing." % applicant.name)
-			_write_event("turned_away", 2, {applicant.id: "walked_out"}, {"how": "walked_out"})
-		"turned_away":
-			_log("Turned away %s." % applicant.name)
-			_write_event("turned_away", 2, {applicant.id: "turned_away", EventLog.CLERK: "turned_them_away"},
-				{"how": "turned_away"})
-		_:
-			return
-	applicant.place = Adventurer.Place.LEFT
-	applicants.erase(applicant.id)
-	_current_week().applicants_lost += 1
 
 
 ## Something happened to an adventurer: their loyalty and morale move as
@@ -5327,24 +4940,6 @@ func _react(adventurer: Adventurer, event: String, options: Dictionary = {}) -> 
 		all["unasked_factor"] = _unasked_factor(adventurer)
 	all.merge(options, true)
 	Reactions.fire(adventurer, event, data.default_reactions, all)
-
-
-## After anything said at the desk: if the client has walked out or been
-## turned away, their quest leaves the desk for good.
-func _settle_interview(quest: Quest) -> void:
-	var conversation: Conversation = conversations[intake_key(quest.id)]
-	if not conversation.ended or not intake.has(quest.id):
-		return
-	match conversation.end_reason:
-		"walked_out":
-			quest.status = Quest.Status.WALKED_OUT
-			intake.erase(quest.id)
-			_current_week().walked_out += 1
-			_log("%s lost patience and walked out. \"%s\" will not be posted." % [quest.client_name, quest.title])
-		"turned_away":
-			quest.status = Quest.Status.REJECTED
-			intake.erase(quest.id)
-			_log("Turned away %s and their \"%s\"." % [quest.client_name, quest.title])
 
 
 func _mood(conversation: Conversation) -> String:

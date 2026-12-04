@@ -244,7 +244,7 @@ func test_promises_are_offered_from_what_the_clerk_knows() -> void:
 	assert_true(sim.promise_offers(a).any(func(o: Dictionary) -> bool: return o["kind"] == "keep_together" and o["arg"] == "b"))
 	# Turning down their request for work offers work soon.
 	assert_false(sim.promise_offers(c).any(func(o: Dictionary) -> bool: return o["kind"] == "work_soon"))
-	sim._open_request(c)
+	DeskVisits.open_request(sim, c)
 	sim.choose(Simulation.request_key("c"), "refuse_reason")
 	assert_true(sim.promise_offers(c).any(func(o: Dictionary) -> bool: return o["kind"] == "work_soon"))
 

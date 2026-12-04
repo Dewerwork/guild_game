@@ -1228,6 +1228,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    interviews and debriefs that are over
   interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
+  desk_visits.gd   Who comes to the desk each morning (clients, applicants, requests and
+                   farewells), who tires of waiting overnight, and settling each visit
   hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
   clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
