@@ -8,7 +8,7 @@ const H := preload("res://tests/helpers.gd")
 
 func test_an_adventurer_and_a_member_of_staff_are_both_people() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
-	var everyone := People.everyone(sim)
+	var everyone := People.guild(sim)
 	assert_eq(everyone.size(), sim.adventurers.size() + sim.staff.size())
 	assert_gt(everyone.size(), 10)
 	for person: Person in everyone:

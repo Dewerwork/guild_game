@@ -776,7 +776,7 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 	var quest_id := _post_first_client()
 	assert_ne(quest_id, "", "a quest is posted")
 	var bryn := main.sim.find_adventurer("a01")
-	main.sim._open_request(bryn)
+	DeskVisits.open_request(main.sim, bryn)
 	main.sim.request_quests["a01"] = quest_id
 	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
@@ -793,7 +793,7 @@ func test_answering_a_request_with_a_yes_opens_the_dispatch_form_with_them_on_it
 
 
 func test_a_curt_no_sends_them_back_to_their_seat() -> void:
-	main.sim._open_request(main.sim.find_adventurer("a02"))
+	DeskVisits.open_request(main.sim, main.sim.find_adventurer("a02"))
 	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	_tag("File_a02", "AnswerRequest_a02")

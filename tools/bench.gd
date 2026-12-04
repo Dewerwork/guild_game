@@ -127,8 +127,8 @@ static func measure(scale: bool, months: int, seed_value: int) -> Dictionary:
 
 static func _counts(sim: Simulation) -> Dictionary:
 	var memories := 0
-	for adventurer: Adventurer in sim.adventurers:
-		memories += adventurer.memories.size() + adventurer.pending_memories.size()
+	for person: Person in People.everyone(sim):
+		memories += person.memories.size() + person.pending_memories.size()
 	return {
 		"people": sim.adventurers.size(),
 		"days": sim.calendar.day,

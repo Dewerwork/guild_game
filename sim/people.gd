@@ -15,6 +15,16 @@ static func find(sim: Simulation, id: String) -> Person:
 	return sim.staff.get(id)
 
 
+## The person with this id, or null, never a member of staff: an
+## adventurer, or from the town's pull request 2 a townsperson. Gossip, the
+## memories events leave and the town reach these. Staff stay as they are
+## (town-build-brief, rule 3), so a look-up widened from adventurers to
+## people uses this, not find.
+static func find_not_staff(sim: Simulation, id: String) -> Person:
+	var person := find(sim, id)
+	return null if person is Staff else person
+
+
 ## Their name, or the id itself for nobody the game knows.
 static func name_of(sim: Simulation, id: String) -> String:
 	var person := find(sim, id)
@@ -42,9 +52,17 @@ static func rebuild_backstory(sim: Simulation) -> void:
 		sim.events.add_backstory(adventurer)
 
 
-## Everyone, adventurers first and then staff, each in their list's order.
-static func everyone(sim: Simulation) -> Array[Person]:
+## The guild: adventurers first and then staff, each in their list's order.
+static func guild(sim: Simulation) -> Array[Person]:
 	var out: Array[Person] = []
 	out.assign(sim.adventurers)
 	out.append_array(sim.staff.values())
 	return out
+
+
+## Everyone the game holds: the guild, then the town. Nobody lives in the
+## town yet (the town's pull request 2 brings them). A caller says which it
+## means: the review's average is the guild's, and the views worked out
+## again after a load are everyone's.
+static func everyone(sim: Simulation) -> Array[Person]:
+	return guild(sim)

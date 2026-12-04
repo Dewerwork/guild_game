@@ -46,7 +46,7 @@ func _set_month(sim: Simulation, quota_weeks: int, profit: String, view: int) ->
 ## Everyone's view of the clerk today: each adventurer's, and each member of
 ## staff's trust that far from where their sheet starts it.
 func _set_view(sim: Simulation, view: int) -> void:
-	for person: Person in People.everyone(sim):
+	for person: Person in People.guild(sim):
 		if person is Staff:
 			var start: Variant = (person as Staff).def.get("start", {})
 			person.trust = (int((start as Dictionary).get("trust", 50)) if start is Dictionary else 50) + view

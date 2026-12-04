@@ -41,7 +41,7 @@ func test_a_bad_pressing_on_sours_corvin_on_hal_and_a_broken_promise_costs_the_c
 	sim.choose("adventurer:corvin_ashby", "goodbye")
 	# Later he comes to the desk asking not to be sent out with him, and the clerk promises.
 	sim.end_day()
-	sim._open_request(corvin, "not_with", "hal_dray")
+	DeskVisits.open_request(sim, corvin, "not_with", "hal_dray")
 	var request: Dictionary = sim.view()["requests"][0]
 	assert_eq(request["kind"], "not_with")
 	assert_eq(request["about"], "Hal Dray")

@@ -53,8 +53,9 @@ paperwork on the desk below.
 | 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the review's words, the rank titles and the numbers in draft. The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
 | 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
+| 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
 
-1543 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1559 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -1228,6 +1229,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    interviews and debriefs that are over
   interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
+  desk_visits.gd   Who comes to the desk each morning (clients, applicants, requests and
+                   farewells), who tires of waiting overnight, and settling each visit
   hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
   clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
@@ -1263,7 +1266,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
   person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
                    memories, conditions and coin. Adventurer and Staff extend it
-  people.gd        Finding anyone by id, whichever list they are in
+  people.gd        Finding anyone by id, whichever list they are in, and who is meant:
+                   the guild (adventurers and staff), or everyone (the guild and the town)
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
   relations.gd     How each person feels about each other, what moves it, and what each

@@ -9,9 +9,11 @@ extends GutTest
 ## overrules moved out to make room for reputation, as making a condition
 ## known moved out to make room for honesty, as the summaries' figures
 ## moved out to make room for the career, as closing the day's debriefs
-## moved out to make room for letting finished talks go, and as the file's
-## yard log moved out.
-const LIMIT := 10674
+## moved out to make room for letting finished talks go, as the file's
+## yard log moved out, and as the desk's morning visits moved out to make
+## room for the town (405 lines out, 370 off the limit: the town's steps
+## and switches get thin functions here).
+const LIMIT := 10304
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:

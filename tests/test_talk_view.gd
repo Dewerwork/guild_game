@@ -1450,7 +1450,7 @@ func test_someone_asking_for_a_word_is_heard_on_the_question_sheet() -> void:
 		H.adventurer("a", "Fighter", "D", {"name": "Linna Kesh", "trust": 70}),
 		H.adventurer("b", "Cleric", "D", {"name": "Corvin Ashby"}),
 	]))
-	main.sim._open_request(main.sim.find_adventurer("a"), "with", "b")
+	DeskVisits.open_request(main.sim, main.sim.find_adventurer("a"), "with", "b")
 	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	main._on_answer_request("a")
@@ -1539,7 +1539,7 @@ func test_a_promise_is_made_from_the_sheet() -> void:
 		H.adventurer("a", "Fighter", "D", {"name": "Linna Kesh", "trust": 70}),
 		H.adventurer("b", "Cleric", "D", {"name": "Corvin Ashby"}),
 	]))
-	main.sim._open_request(main.sim.find_adventurer("a"), "with", "b")
+	DeskVisits.open_request(main.sim, main.sim.find_adventurer("a"), "with", "b")
 	main.sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	main._on_answer_request("a")

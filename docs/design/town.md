@@ -265,6 +265,7 @@ For that last part, the day's count of tells moves out of `HallLife` onto `Simul
 - A townsperson tells an adventurer what the town is saying, and the adventurer may tell the clerk under "What's the talk?", naming them: "My mother says the reeve won't use us again."
 - An adventurer tells a townsperson what happened on a job, and it spreads among townspeople in the places they meet.
 - Townspeople who are not out with adventurers also meet each other: at work by day, at the inn or temple of an evening, by the same step. This is what lets a client's opinion reach people who never hired the guild.
+- Staff hear and tell news at their posts, with the people spending the day there: the Infirmarian with those in beds, the Yardmaster with those in the yard, and so on (decided by David on 4 December). They still never go into town.
 
 **What changes for a townsperson in the telling step:**
 
@@ -569,7 +570,7 @@ All nine were settled on their defaults by David on 4 December.
 | 3 | Which clients live in town, which in the country, and which are passing? | Appendix B. |
 | 4 | Does the guild's standing become a fifth part of the review? | No (section 8.4). |
 | 5 | Can an adventurer court or marry a townsperson? | Yes, as an activity and a tie; no hall exchange. |
-| 6 | Do staff go into town? | No. They stay as they are. |
+| 6 | Do staff go into town? | No. They stay out of town. **Changed by David on 4 December:** they take part in gossip at their posts (section 4). |
 | 7 | Should going out by day take people from the hall at all, or should the town be evenings only? | A modest share by day (section 3.1). Evenings only is the safe fallback if the hall feels thin. |
 | 8 | Does a generated townsperson differ run to run, or is the town fixed by the campaign's seed alone? | By seed: the same seed gives the same town. |
 | 9 | The twelve places. | As listed in section 2, with the Barley Mow as the inn and Tallow Mill as the mill. |

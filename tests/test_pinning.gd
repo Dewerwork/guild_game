@@ -33,9 +33,9 @@ func test_nobody_asks_for_a_slip_on_the_desk() -> void:
 	var sim := _sim()
 	H.post(sim, "q1", "D")
 	var asker := sim.find_adventurer("a1")
-	assert_eq(sim._wanted_quest(asker), "", "nothing on the board to ask for")
+	assert_eq(DeskVisits.wanted_quest(sim, asker), "", "nothing on the board to ask for")
 	sim.pin_quest("q1")
-	assert_eq(sim._wanted_quest(asker), "q1", "pinned, they can ask for it")
+	assert_eq(DeskVisits.wanted_quest(sim, asker), "q1", "pinned, they can ask for it")
 
 
 func test_a_slip_on_the_desk_can_still_be_dispatched() -> void:

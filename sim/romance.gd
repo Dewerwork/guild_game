@@ -286,7 +286,7 @@ static func retire(sim: Simulation, retiree: Adventurer, spouse: Adventurer) -> 
 	sim._current_week().departures += 1
 	sim._end_promises_about(retiree.id)
 	sim._log("%s has retired from the roster, and keeps house with %s." % [retiree.name, spouse.name])
-	sim.offer_farewell(retiree, "retired", spouse.name)
+	DeskVisits.offer_farewell(sim, retiree, "retired", spouse.name)
 
 
 ## A death ends a romance; a party only marked dead may yet walk in, so the

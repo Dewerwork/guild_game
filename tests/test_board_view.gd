@@ -197,7 +197,7 @@ func test_someone_asking_for_a_quest_takes_its_slip_and_pins_it_back() -> void:
 	_pin(id, Vector2(300, 250))
 	var place := Vector2(main.layout.slip(id)["x"], main.layout.slip(id)["y"])
 	var asker := sim.find_adventurer("a1")
-	sim._open_request(asker)
+	DeskVisits.open_request(sim, asker)
 	sim.request_quests["a1"] = id
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()

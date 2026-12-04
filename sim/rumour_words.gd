@@ -21,7 +21,7 @@ const CLERK_NAME := "the desk"
 ## refers to: {"facts", "values", "refs"}. believed is the event as the
 ## speaker has it; valence how they feel about it; source_id whom they had it
 ## from ("" for someone who was there).
-static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, valence: int, source_id: String,
+static func info(sim: Simulation, speaker: Person, believed: Dictionary, valence: int, source_id: String,
 		first_hand: bool, role: String = "", urged: bool = false) -> Dictionary:
 	var facts_in: Dictionary = believed["facts"]
 	var subjects := EventLog.subjects_of(believed)
@@ -70,7 +70,7 @@ static func info(sim: Simulation, speaker: Adventurer, believed: Dictionary, val
 ## Picks a rumour line and fills it, for words nobody records as heard by the
 ## clerk (an exchange at a table). Returns {"text", "line_id"}, or {} when
 ## nothing fits. urged: the clerk asked them to drop it, and they say so.
-static func say(sim: Simulation, speaker: Adventurer, believed: Dictionary, valence: int, source_id: String,
+static func say(sim: Simulation, speaker: Person, believed: Dictionary, valence: int, source_id: String,
 		first_hand: bool, rng: RandomNumberGenerator, urged: bool = false) -> Dictionary:
 	if believed.has("invention"):
 		return {"text": invented(sim, believed, source_id, rng), "line_id": "invention." + str(believed["invention"])}
@@ -89,7 +89,7 @@ static func say(sim: Simulation, speaker: Adventurer, believed: Dictionary, vale
 static func _names(sim: Simulation, ids: Array[String]) -> String:
 	var found: Array[String] = []
 	for id: String in ids:
-		var person := sim.find_adventurer(id)
+		var person := People.find_not_staff(sim, id)
 		if person != null:
 			found.append(HallTalk.short_name(person.name))
 	if found.size() <= 1:
@@ -116,7 +116,7 @@ static func invention_values(sim: Simulation, event: Dictionary, source_id: Stri
 	var with := str(event.get("with", ""))
 	return {
 		"about": _names(sim, [str(event["about"])] as Array[String]),
-		"person": _names(sim, [with] as Array[String]) if sim.find_adventurer(with) != null else "",
+		"person": _names(sim, [with] as Array[String]) if People.find_not_staff(sim, with) != null else "",
 		"quest": sim.quest_title(str(event["quest"])),
 		"source": source_name(sim, source_id),
 	}

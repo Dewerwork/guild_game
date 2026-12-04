@@ -150,7 +150,7 @@ func test_a_couple_marries_and_the_hall_is_glad() -> void:
 	assert_eq(weddings.size(), 1)
 	assert_eq(weddings[0]["names"], ["Adventurer a", "Adventurer b"])
 	assert_eq(weddings[0]["mode"], "together")
-	assert_eq(sim._would_ask_with(sim.find_adventurer("a")), "b", "a together couple ask to go out together")
+	assert_eq(DeskVisits.would_ask_with(sim, sim.find_adventurer("a")), "b", "a together couple ask to go out together")
 	sim.talk("a")
 	sim.find_adventurer("a").trust = 60
 	var said: Array = (sim.ask("adventurer:a", "person:b", "warm")["conversation"]["transcript"] as Array).map(
