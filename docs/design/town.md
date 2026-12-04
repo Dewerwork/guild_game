@@ -100,13 +100,13 @@ Their first anchors are the people the quests already mention: the cooper and hi
 
 **Names and places to settle before records are written** (found by the survey and the review; section 16):
 
-- "Pell" in Maren's backstory, the adventurer Odo Pell, and "old Pell" in a quest.
+- "Pell" in Maren's backstory, the adventurer Odo Pell, and "old Pell" in a quest. **Renamed:** the quest's old man is old Mossop.
 - "Aldric" in Tamsin's and "Aldric Ferrow" in Hob's: one man. The cast documents agree: Tamsin's grandfather and Hob's old corporal, five years dead.
-- Jory Ferrow, Jory Brask on the staff, and Jory Penhale, a client (q025).
-- Two backstory facts list a person by id (`ivo_kesh`, `linna_kesh`) where the rest use names.
+- Jory Ferrow, Jory Brask on the staff, and Jory Penhale, a client (q025). **Renamed:** Tamsin's father is Rafe Ferrow.
+- Two backstory facts list a person by id (`ivo_kesh`, `linna_kesh`) where the rest use names. **Settled:** a fact names anyone the game holds by id, adventurer or written townsperson, and anyone else by name (build brief 7.5).
 - **The Gull and Anchor is in Saltmarch.** Corvin grew up on the Saltmarch waterfront passing the hat there, and writes to his mother, who still sings there. Thornwick's inn needs another name. Proposed: the Barley Mow, whose brewer already posts a quest (q006).
 - **Ferrow's Mill is at Lower Wend,** two days' walk south, not in Thornwick. Thornwick's mill is Tallow Mill, whose miller posts q011 and whose daughter posts q014.
-- **Brother Anselm** is Edda's blind old teacher in the temple almshouse, and also the curate of St Bride's who posts q009. Rename the curate.
+- **Brother Anselm** is Edda's blind old teacher in the temple almshouse, and also the curate of St Bride's who posts q009. Rename the curate. **Renamed:** Brother Cuthbert.
 - **Magister Quell** of the college posts q032, and Magister Ambrose Quell is the mage trader. Make them one man: a tradesperson who is also a client.
 - **Hester Pike** keeps the Pike orchard and posts q035; **Hesta Pike**, 19, is Dunmore's niece. **Decided:** one household. The orchard keeper is Brannoc's wife and Hesta's mother, and is renamed Elspeth Pike, since Hester Lune is on the staff and "Hester says" must mean one person.
 - Lesser echoes, to leave or rename: Brother Teague and Marshal Teague (q045); Master Corran Hale, Linna's old master, and Dunstan Hale (q006); Corvin's Ashbys and Walt Ashby (q018); Mags Dray and Mags Reedy (q020); Hob Garrity and Hob Fenner (q001).
@@ -622,7 +622,7 @@ From the facts on the sheets and the people listed in `docs/cast/`. For open que
 
 **Dead: eleven.** Agnes Oxley, Tobiah Marle, Corporal Hay, Oswin Quill, Bet Garrity, Aldric Ferrow, Lady Orrin, Rosa Kesh, Corin, Pell and Agnes Pryce. They stay names in facts.
 
-**Alive and elsewhere: thirteen, waiting for the region.** In Saltmarch: Lys Ashby, Mother Grell, Tilde Quill, Ansel and Hedda Voss, and Master Corran Hale. At Lower Wend: Jory, Maud, Pip and Wat Ferrow. In Cray's Fen: Tobin Pryce, and the Lady under the Fen. In the western forests: Caelith Vell. Corporal Hay's mother, unnamed, lives at Wendle, a walk out; Dunmore takes her what he can spare each month.
+**Alive and elsewhere: thirteen, waiting for the region.** In Saltmarch: Lys Ashby, Mother Grell, Tilde Quill, Ansel and Hedda Voss, and Master Corran Hale. At Lower Wend: Rafe, Maud, Pip and Wat Ferrow. In Cray's Fen: Tobin Pryce, and the Lady under the Fen. In the western forests: Caelith Vell. Corporal Hay's mother, unnamed, lives at Wendle, a walk out; Dunmore takes her what he can spare each month.
 
 ## Appendix B. The clients, by where they live
 
@@ -634,7 +634,7 @@ By each quest's `about` line and text. For open questions 3 and 10.
 |---|---|---|
 | q006 | Dunstan Hale, brewer at the Barley Mow | The inn (section 2) |
 | q007 | Tilly Brook, of Mill Lane | Her grandmother is a first anchor for a household |
-| q009 | The curate of St Bride's | Renamed from Brother Anselm (section 1.2) |
+| q009 | Brother Cuthbert, curate of St Bride's | Renamed from Brother Anselm (section 1.2) |
 | q011 | Amos Weir, miller at Tallow Mill | One household with q014 |
 | q014 | Ruth Callow, the miller's daughter | One household with q011 |
 | q012 | Cedric Vane, wine merchant | The cooper and his sons owe him |

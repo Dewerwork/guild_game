@@ -1,6 +1,8 @@
 # A townsperson
 
-Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's sweetheart, someone's mother, a client in the country. Everyone is tied to at least one person the game knows (TWN-2). The game makes each one a `Townsperson` when a campaign starts, and makes more around them (`TownMaker`). They are never on the screen.
+Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's sweetheart, someone's mother, a client in the country. Everyone is tied to at least one person the game knows (TWN-2). The game makes each one a `Townsperson` when a campaign starts, and makes more around them (`TownMaker`; see [household.md](household.md)). They are never on the screen.
+
+A backstory fact on an adventurer's sheet names a written townsperson by their id, such as `"people": ["mags_dray"]`, not by their name.
 
 **Where it goes:** `data/townsfolk/<id>.json`, one person per file.
 
@@ -32,6 +34,7 @@ Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's 
   },
   "roles": [],
   "reach": "town",
+  "household": "none",
   "about": "",
   "gender": "",
   "drawn_to": [],
@@ -59,6 +62,7 @@ Someone in town who is neither an adventurer nor staff: an innkeeper, a rival's 
 | `gender` | no | As on a character sheet; leave the field out if not given |
 | `drawn_to` | no | A list, as on a character sheet; leave the field out if not given |
 | `trader` | no | For a tradesperson, and only one: the id of their record in `traders.json`. No trader is two people |
+| `household` | no | The household the town maker makes around them: the `id` of one in `data/town/households.json`, or `"none"` for nobody. Leave it out for one the dice choose |
 | `draft` | no | `true` while the words wait for review |
 
 No two people who can be a rumour's source share a first name: adventurers, staff, and townspeople whose reach is `town`. A rumour names its source by first name alone, so "Mags says" must mean one Mags. A title such as Brother or Magister is not a first name.

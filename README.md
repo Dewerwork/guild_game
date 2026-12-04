@@ -54,6 +54,7 @@ paperwork on the desk below.
 | 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 | 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
+| 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
 
 1559 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -946,14 +947,16 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 8. The step from version 1 drops four copies of history that
+  is at version 9. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
   of conditions and memories; the step from 5 rebuilds what the hall knows
   by hearsay; the step from 6 adds nothing owed back and no marks against
-  the clerk; the step from 7 adds no reviews and no warnings.
-  `tests/fixtures/save_v1.save` to `save_v7.save` are real
+  the clerk; the step from 7 adds no reviews and no warnings; the step
+  from 8 changes nothing, and the town, which version 8 did not have, is
+  made on load as a new campaign on the save's seed would make it.
+  `tests/fixtures/save_v1.save` to `save_v8.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
   (`Golden.old_save_settings()`). Gossip changed no saved shape: a heard
@@ -1156,6 +1159,7 @@ script again. No code needs changing.
 | `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
 | `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
 | `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
+| `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1172,8 +1176,9 @@ The other data files hold content:
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them |
-| `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`), and later its districts, buildings and the country round it. Checked by `Places.validate`; nothing moves people between them yet |
-| `data/townsfolk/` | The town's people who are neither adventurers nor staff, one file each named by its id, each tied to someone the game knows. Checked by `Townsfolk.validate`; empty for now |
+| `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`). Checked by `Places.validate`; nothing moves people between them yet |
+| `data/townsfolk/` | The town's 28 written people who are neither adventurers nor staff, one file each named by its id: each tied to someone the game knows, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
+| `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md` |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
@@ -1218,8 +1223,10 @@ The other data files hold content:
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
 data/            JSON content and tuning numbers, including conditions.json and
                  treatments.json, quests/ (one quest per file), staff/ (one
-                 record per member of staff) and reports/ (report templates,
-                 by kind and by who writes them)
+                 record per member of staff), places/ and townsfolk/ (one place
+                 and one townsperson per file), town/ (the households and names
+                 the town is filled with) and reports/ (report templates, by kind
+                 and by who writes them)
 sim/             The simulation: plain GDScript, no nodes or UI, testable headless
   simulation.gd    The whole game state and every player action. The screen reads only view()
                    and conversation_view().
@@ -1268,6 +1275,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    memories, conditions and coin. Adventurer and Staff extend it
   people.gd        Finding anyone by id, whichever list they are in, and who is meant:
                    the guild (adventurers and staff), or everyone (the guild and the town)
+  townsperson.gd   Someone in town who is neither an adventurer nor staff: their work,
+                   home, ties and roles, from their record or, if made, from what they were made from
+  town_maker.gd    Filling Thornwick when a campaign starts: households around the written
+                   townspeople, someone for each adventurer with nobody in town, and the
+                   people the quests mention, on the campaign's own seed; and its checks
   memory.gd        Each person's memory of an event: how they feel about it, how it fades,
                    and where it makes their morale settle
   relations.gd     How each person feels about each other, what moves it, and what each
@@ -4335,7 +4347,7 @@ Each fact in a sheet's `facts` is something the game can ask about:
 | `kind` | `origin`, `family`, `trade`, `formative`, `loss`, `debt`, `habit` or `secret` |
 | `privacy` | `open` (told to anyone who asks), `guarded` (told only with enough trust), or `secret` (not told yet) |
 | `feeling` | Optional: how they feel about it now, −100 to 100. A `formative` fact or a `loss` with a feeling counts toward where their morale settles, and never fades |
-| `people`, `places` | Who and where it concerns |
+| `people`, `places` | Who and where it concerns. Someone the game holds is named by id: an adventurer, or a townsperson written in `data/townsfolk/` (`"mags_dray"`). Anyone else is named in words (`"Rosa Kesh"`). A told fact keeps those it names by id in what the clerk learns |
 | `brief` | What it is, in the clerk's words, in the third person: "turned a wolf from the fold one winter by talking to it" |
 | `tell` | How they say it: one or more versions |
 | `draft` | `true` while it waits for review |
