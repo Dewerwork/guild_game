@@ -158,8 +158,11 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed:
 		if click.button_index == MOUSE_BUTTON_LEFT:
-			press_at(click.position)
-			get_viewport().set_input_as_handled()
+			# Off every box the click is an ordinary one, so a book can be
+			# opened or a page turned with the stamp still in hand.
+			if box_at(click.position, held) != null:
+				press_at(click.position)
+				get_viewport().set_input_as_handled()
 		elif click.button_index == MOUSE_BUTTON_RIGHT:
 			put_back()
 			get_viewport().set_input_as_handled()
