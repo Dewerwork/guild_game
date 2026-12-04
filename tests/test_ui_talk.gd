@@ -272,8 +272,11 @@ func test_a_mark_over_a_table_plays_what_was_overheard_in_bubbles() -> void:
 	_press("Overheard_%d" % index, main.hall)
 	assert_false(main.bubbles.shown().is_empty(), "the exchange plays in bubbles")
 	var heard := main.bubbles.shown().back() as Control
-	assert_eq(heard.mouse_filter, Control.MOUSE_FILTER_STOP, "a line can be clicked to recall it")
+	assert_eq(heard.mouse_filter, Control.MOUSE_FILTER_STOP, "a line can be clicked")
 	heard.gui_input.emit(_click())
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "clicking a line opens the exchange in the talk view (7.9)")
+	main.talk_view.bubbles.recall_requested.emit(0)
 	assert_true(main.recall_note.is_visible_in_tree(), "the recall note is laid in the picture")
 	assert_true(sim.view()["overheard"][0]["read"])
 

@@ -32,6 +32,7 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
+const HallPerson := preload("res://ui/hall_person.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const InterviewDialog := preload("res://ui/interview_dialog.gd")
@@ -122,6 +123,7 @@ var tracking_book: TrackingBook
 var day_book: DayBook
 ## The tags beside a clicked person.
 var option_tags: OptionTags
+var _tag_holder: HallPerson
 var interview_dialog: InterviewDialog
 var sign_up_dialog: SignUpDialog
 var dispatch_form: DispatchForm
@@ -217,6 +219,11 @@ var _arrived: bool = false
 var _round: int = 0
 ## The overheard exchange playing over a table, by its key, or "".
 var _overheard_key: String = ""
+## That exchange as the simulation gave it, and where it was heard: [day, index].
+var _overheard_view: Dictionary = {}
+var _overheard_at: Array = []
+## True while an overheard exchange is open in the talk view (7.9).
+var _listening: bool = false
 ## Each file's shelf when last looked at, for showing a file arrive, close or
 ## come back (FIL-6, FIL-7). Empty until the first redraw.
 var _shelf_sections: Dictionary = {}
@@ -566,7 +573,11 @@ func _build() -> void:
 	# What is said in scenes, in bubbles over whoever says it.
 	bubbles = Bubbles.new()
 	bubbles.recall_requested.connect(func(line_index: int) -> void:
-		_on_recall(_overheard_key if not _overheard_key.is_empty() else str(_counter.get("key", "")), line_index))
+		# A bubble of overheard talk opens the exchange in the talk view (7.9).
+		if not _overheard_key.is_empty() and _counter.is_empty():
+			_open_overheard()
+		else:
+			_on_recall(str(_counter.get("key", "")), line_index))
 	desk_view.end_day_pressed.connect(_on_end_day)
 	desk_top_view.tray_pressed.connect(_on_tray)
 	desk_top_view.month_summary_pressed.connect(_on_month_summary)
@@ -577,6 +588,10 @@ func _build() -> void:
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
+	option_tags.visibility_changed.connect(func() -> void:
+		if not option_tags.visible and is_instance_valid(_tag_holder):
+			_tag_holder.tag_held = false
+			_tag_holder = null)
 	add_child(option_tags)
 
 	debug_overlay = DebugOverlay.new()
@@ -1567,6 +1582,10 @@ func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 		figure = room.person_for(id)
 	var around := figure.get_global_rect() if figure != null else Rect2(at - Vector2(20, 40), Vector2(40, 80))
 	option_tags.open_for(kind, id, options, around)
+	# Their name stays up while their tags are open (UX-A3).
+	if figure is HallPerson:
+		_tag_holder = figure
+		_tag_holder.tag_held = true
 
 
 ## The view the tags are offered from: the simulation's, and who is called
@@ -1885,14 +1904,77 @@ func _on_talk(adventurer_id: String) -> void:
 ## The clerk listens in on a table: the exchange plays in bubbles over the
 ## two of them, one line at a time (CTR-13).
 func _on_overhear(day: int, index: int) -> void:
+	# The mark of the exchange now in bubbles opens it in the talk view (7.9).
+	if not _overheard_key.is_empty() and _overheard_at == [day, index] and _counter.is_empty():
+		_open_overheard()
+		return
 	var table := -1
 	for row: Dictionary in sim.view().get("overheard", []):
 		if int(row["day"]) == day and int(row["index"]) == index:
 			table = int(row["table"])
 	var result := sim.overhear(day, index)
 	if result["ok"]:
+		_overheard_at = [day, index]
 		_play_overheard(result["conversation"], table)
 	refresh()
+
+
+## The overheard exchange now in bubbles, opened in the talk view (7.9):
+## those talking stand along the counter, what they said is in the column,
+## and a sheet with no topics holds the transcript. Esc goes back.
+func _open_overheard() -> void:
+	var view := _overheard_view
+	if view.is_empty():
+		return
+	_round += 1
+	_listening = true
+	bubbles.clear()
+	talk_view.bubbles.clear()
+	talk_view.set_place(null)
+	talk_view.back_to = "desk"
+	var people: Array = []
+	var seen: Dictionary = {}
+	var player := str(view.get("player", "clerk"))
+	for line: Dictionary in view.get("transcript", []):
+		var full_name := str(line.get("name", ""))
+		if full_name.is_empty() or seen.has(full_name) or str(line.get("speaker", "")) in [player, "narrator"]:
+			continue
+		seen[full_name] = true
+		var found := false
+		for row: Dictionary in sim.view()["hall"]:
+			if str(row["name"]) == full_name:
+				people.append(_person(str(row["id"]), full_name, str(row["class"]), str(row["condition"])))
+				found = true
+				break
+		if not found:
+			people.append(_person(str(line.get("speaker", full_name)), full_name, "", "Healthy"))
+	talk_view.show_people(people)
+	question_sheet.with_topics = false
+	question_sheet.open_for("Overheard", view)
+	_arrange_papers()
+	view_manager.go("talk", "face")
+	for line: Dictionary in view.get("transcript", []):
+		if str(line.get("speaker", "")) == "narrator":
+			talk_view.bubbles.say(line)
+			continue
+		var who := talk_view.id_named(str(line.get("name", "")))
+		if not who.is_empty():
+			talk_view.bring_forward(who)
+		talk_view.bubbles.say(line, false, talk_view.head_x(who), people.size() > 1)
+
+
+## The talk view left: the overheard exchange is put away.
+func _close_overheard() -> void:
+	if not _listening:
+		return
+	_listening = false
+	_overheard_key = ""
+	_overheard_view = {}
+	_overheard_at = []
+	question_sheet.with_topics = true
+	question_sheet.close()
+	recall_note.close()
+	talk_view.bubbles.clear()
 
 
 ## Watches supper at a table (R6): free. What they say comes in bubbles
@@ -1918,6 +2000,7 @@ func _play_overheard(view: Dictionary, table: int) -> void:
 	_round += 1
 	var round := _round
 	_overheard_key = str(view["key"])
+	_overheard_view = view
 	bubbles.clear()
 	var fallback := hall.table_top(table)
 	for line: Dictionary in view.get("transcript", []):
@@ -1931,6 +2014,8 @@ func _play_overheard(view: Dictionary, table: int) -> void:
 		if round == _round:
 			bubbles.clear()
 			_overheard_key = ""
+			_overheard_view = {}
+			_overheard_at = []
 
 
 ## The clerk tries to remember what lies behind something said: the note lies
@@ -2384,6 +2469,8 @@ func _on_moved(_from: String, to: String) -> void:
 			var keeper: Dictionary = (sim.view()["rooms"] as Dictionary).get(room_view.sim_room, {}).get("staff", {})
 			if bool(keeper.get("scene", false)):
 				talk_to_staff.call_deferred(str(keeper["id"]))
+	if _from == "talk":
+		_close_overheard()
 	# Scene bubbles belong to the scene they were said in.
 	if to == "talk" or _from != "talk":
 		bubbles.clear()
@@ -3163,6 +3250,7 @@ func _begin_counter(kind: String, id: String, key: String, title: String, member
 	if not _counter.is_empty() and str(_counter["key"]) != key:
 		_put_aside()
 	_put_away_calling()
+	_close_overheard()
 	_round += 1
 	_overheard_key = ""
 	var view := sim.conversation_view(key)

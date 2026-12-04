@@ -87,25 +87,56 @@ func test_the_exchange_plays_over_the_two_who_said_it() -> void:
 		assert_lte(int(per_speaker[who]), main.bubbles.KEEP, "%s keeps three at most" % who)
 
 
-func test_a_bubble_recalls_what_you_know() -> void:
+func test_a_bubble_opens_the_exchange_in_the_talk_view() -> void:
 	var sim := _table_talk()
 	var row: Dictionary = sim.view()["overheard"][0]
 	main._on_overhear(int(row["day"]), int(row["index"]))
+	var said: Array = (main._overheard_view["transcript"] as Array).map(func(line: Dictionary) -> String: return str(line["text"]))
 	var bubble := main.bubbles.shown().back() as Control
 	assert_eq(bubble.mouse_filter, Control.MOUSE_FILTER_STOP, "it can be clicked")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	bubble.gui_input.emit(click)
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "the screen turns to the table (7.9)")
+	assert_gt(main.talk_view.people_ids().size(), 1, "those talking stand along the counter")
+	var column: Array = main.talk_view.bubbles.shown().map(func(b: Control) -> String: return str(b.get_meta("text")))
+	assert_gt(column.size(), 0, "what they said is in the column")
+	for text: String in column:
+		assert_has(said, text)
+	assert_true(main.question_sheet.is_open(), "a sheet lies on the desk")
+	assert_eq(main.question_sheet.side(), 2, "showing the transcript")
+	assert_eq(main.question_sheet.lines_on_page().size(), 0, "with nothing to say")
+	assert_eq(main.question_sheet.line_texts().size(), said.size(), "every line is on it")
+	# A line in the column recalls what the clerk knows.
+	main.talk_view.bubbles.recall_requested.emit(0)
 	assert_true(main.recall_note.is_visible_in_tree(), "a note says what you know")
 	assert_string_contains((main.recall_note.find_children("*", "Label", true, false)[0] as Label).text, "You remember")
+	main.recall_note.close()
+	# Esc goes back to the hall, and the sheet is put away.
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	main._input(esc)
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "desk", "Esc goes back")
+	assert_false(main.question_sheet.is_open())
 
 
-func test_hearing_it_again_reads_the_same() -> void:
+func test_the_mark_plays_it_and_then_opens_it() -> void:
 	var sim := _table_talk()
 	var row: Dictionary = sim.view()["overheard"][0]
 	main._on_overhear(int(row["day"]), int(row["index"]))
 	var first := main.bubbles.texts()
+	assert_eq(main.view_manager.current(), "desk", "the first click plays it over the table")
+	main._on_overhear(int(row["day"]), int(row["index"]))
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "the mark of what is playing opens it")
+	assert_gte(main.question_sheet.line_texts().size(), first.size(), "the sheet holds every line")
+	assert_null(main.find_child("OverheardDialog", true, false), "there is no note any more")
+	main.view_manager.back()
+	await wait_process_frames(2)
+	# Heard again from the hall, it reads the same.
 	main._on_overhear(int(row["day"]), int(row["index"]))
 	assert_eq(main.bubbles.texts(), first)
-	assert_null(main.find_child("OverheardDialog", true, false), "there is no note any more")

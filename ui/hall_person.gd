@@ -31,6 +31,16 @@ var feet: Vector2 = Vector2.ZERO:
 		feet = value
 		_place()
 ## Whether the name tag shows. It only ever shows out in the hall.
+## The name shows only under the pointer (UX-A3), or while it is held up,
+## as it is for whoever's option tags are open.
+var tag_on_hover: bool = true:
+	set(value):
+		tag_on_hover = value
+		_update_tag()
+var tag_held: bool = false:
+	set(value):
+		tag_held = value
+		_update_tag()
 var show_tag: bool = true:
 	set(value):
 		show_tag = value
@@ -255,12 +265,12 @@ func _update_look() -> void:
 func _update_tag() -> void:
 	if _tag == null:
 		return
-	_tag.visible = show_tag and not _walking and art_scale <= FAR + 0.01 and not _tag.text.is_empty()
-	if not _tag.visible:
+	var can_show := show_tag and not _walking and art_scale <= FAR + 0.01 and not _tag.text.is_empty()
+	_tag.visible = can_show and (not tag_on_hover or _hovered or tag_held)
+	if not can_show:
 		if _word != null:
 			_word.visible = false
 		return
-	_tag.modulate.a = 1.0 if _hovered else 0.82
 	match condition:
 		"Hurt":
 			_tag.add_theme_color_override("font_color", UiKit.WARN)
@@ -275,4 +285,5 @@ func _update_tag() -> void:
 		_word.visible = has_word
 		_word.reset_size()
 		var word_size := _word.get_combined_minimum_size()
-		_word.position = Vector2(roundf((size.x - word_size.x) / 2.0), _tag.position.y - word_size.y - 2.0)
+		var over := _tag.position.y if _tag.visible else _tag.position.y + tag_size.y
+		_word.position = Vector2(roundf((size.x - word_size.x) / 2.0), over - word_size.y - 2.0)
