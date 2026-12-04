@@ -424,3 +424,78 @@ func test_a_faded_drifted_rumour_is_still_told_as_drifted() -> void:
 	assert_eq(as_believed["facts"]["condition"], "Badly hurt", "no pruning: the drifted version is kept, never the truth")
 	var said := RumourWords.say(sim, sim.find_adventurer("a3"), as_believed, int(memory["valence"]), "a2", false, _rng())
 	assert_string_contains(str(said["text"]), "badly hurt")
+
+
+# --- Anyone, not only adventurers (town-build-brief 6.2) -------------------------------
+
+
+## Someone who is neither an adventurer nor staff, as a townsperson will be:
+## a bare Person with feelings both ways toward everyone on the roster.
+func _stranger(sim: Simulation, id: String = "wenna") -> Person:
+	var person := Person.new()
+	person.id = id
+	person.name = "Wenna Hobb"
+	person.people = "human"
+	person.age = 40
+	for adventurer: Adventurer in sim.adventurers:
+		person.relations[adventurer.id] = {"liking": 20, "trust": 50, "respect": 50, "attraction": 0}
+		adventurer.relations[id] = {"liking": 20, "trust": 50, "respect": 50, "attraction": 0}
+	return person
+
+
+func _heard_memory(person: Person, event: Dictionary) -> Dictionary:
+	for memory: Dictionary in person.memories:
+		if int(memory["event"]) == int(event["id"]) and Gossip.is_heard(memory):
+			return memory
+	return {}
+
+
+func test_someone_who_is_not_an_adventurer_hears_news_and_passes_it_on() -> void:
+	var sim := _sim()
+	var event := _hurt(sim)
+	var wenna := _stranger(sim)
+	var a2 := sim.find_adventurer("a2")
+	var a3 := sim.find_adventurer("a3")
+	var morale := wenna.morale
+	var today := Gossip.new_day({})
+	Gossip.meet(sim, a2, wenna, _rng(), today)
+	assert_true(sim.beliefs.knows("wenna", int(event["id"])), "told by a2")
+	assert_eq(str(sim.beliefs.latest("wenna", int(event["id"]))["from"]), "a2")
+	assert_false(_heard_memory(wenna, event).is_empty(), "a heard memory, as anyone told forms")
+	assert_eq(wenna.morale - morale, sim.tuning.get_int("gossip.share_morale"), "the lift of sharing")
+	assert_eq(int(wenna.relations["a2"]["liking"]), 20 + sim.tuning.get_int("gossip.share_liking"))
+	Gossip.meet(sim, wenna, a3, _rng(), today)
+	assert_eq(str(sim.beliefs.latest("a3", int(event["id"]))["from"]), "wenna", "and they pass it on")
+	assert_eq(sim.beliefs.chain("a3", int(event["id"])), ["wenna", "a2"] as Array[String], "the chain runs through them")
+	assert_eq(int(today["tells"]["wenna"]), 1, "their tells count toward the day's share")
+
+
+func test_the_score_and_the_drift_take_someone_who_is_not_an_adventurer() -> void:
+	var sim := _sim({"gossip.exaggerate_percent": 100})
+	var event := _hurt(sim)
+	var wenna := _stranger(sim)
+	var a2 := sim.find_adventurer("a2")
+	var a3 := sim.find_adventurer("a3")
+	assert_gt(Gossip.score_of(sim, a2, _memory_of(a2, event), event, 50.0, wenna), 0, "as the listener")
+	sim.beliefs.tell("a2", "wenna", event, sim.calendar.day, {}, {})
+	var heard := Gossip.form_heard(sim, wenna, event)
+	assert_gt(Gossip.score_of(sim, wenna, heard, event, 50.0, a3), 0, "as the teller")
+	assert_eq(Gossip.tellable(sim, wenna, a3, 50.0).size(), 1, "what they could tell")
+	var changes := Gossip.drift(sim, wenna, heard, event, _rng())
+	assert_eq(int(changes["size"]), int(event["size"]) + 1, "a retelling of theirs may drift")
+	for fact: Variant in changes:
+		assert_true(str(fact) == "size" or EventLog.is_soft("hurt", str(fact)), "only soft facts")
+	var said := RumourWords.say(sim, wenna, Gossip.believed(sim, "wenna", event), int(heard["valence"]), "a2", false, _rng())
+	assert_false(str(said.get("text", "")).is_empty(), "and they can say it")
+
+
+func test_someone_who_is_not_an_adventurer_and_was_there_catches_the_clerk_out() -> void:
+	var sim := _sim()
+	var wenna := _stranger(sim)
+	var event := sim.events.find(sim._write_event("hurt", 3, {"a1": "hurt", "wenna": "saw"}, {"condition": "Hurt"},
+		["wenna"], "q1", false))
+	Gossip.clerk_believes(sim, "a3", event, {"condition": "Badly hurt"})
+	var caught_id := Gossip.told_by_clerk(sim, wenna, event, _rng())
+	assert_gt(caught_id, 0, "they were there and know better")
+	assert_eq(sim.events.find(caught_id)["people"], {"wenna": "caught_them", "a1": "about", EventLog.CLERK: "caught"})
+	assert_eq(sim.marks_against, 1)

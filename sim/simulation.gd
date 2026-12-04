@@ -3975,7 +3975,7 @@ func _people_in_part(event: Dictionary, part: String) -> Array[Adventurer]:
 	return out
 
 
-func _rule_fits(rule: Dictionary, from: Adventurer, to: Adventurer) -> bool:
+func _rule_fits(rule: Dictionary, from: Person, to: Person) -> bool:
 	var feelings: Dictionary = from.relations[to.id]
 	if rule.has("from_liking_at_least") and int(feelings["liking"]) < int(rule["from_liking_at_least"]):
 		return false
@@ -4718,11 +4718,11 @@ func _closeness(adventurer: Adventurer, event: Dictionary) -> Variant:
 
 
 ## How a feels about b: their chemistry, warmed by quests finished together.
-func feeling_toward(a: Adventurer, b: Adventurer) -> float:
+func feeling_toward(a: Person, b: Person) -> float:
 	return _feeling_toward(a, b)
 
 
-func _feeling_toward(a: Adventurer, b: Adventurer) -> float:
+func _feeling_toward(a: Person, b: Person) -> float:
 	return Chemistry.feeling(a, b, tuning)
 
 

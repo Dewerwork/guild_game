@@ -145,7 +145,7 @@ About 395 lines, 440 with blank lines. What stays in `Simulation`:
 
 ### 6.7 Tests
 
-- `tests/test_gossip.gd`: a pair with a made-up `Person` who is neither adventurer nor staff, as teller and as listener: the score, the drift, the hearing and the chain all work, and `check_caught` follows a chain through them.
+- `tests/test_gossip.gd`: a pair with a made-up `Person` who is neither adventurer nor staff, as teller and as listener: the score, the drift, the hearing and the chain all work, and they catch the clerk out. `check_caught` following a chain through them waits for pull request 2: until `People.find` can find them, an id it does not know ends the chain, as it does today (section 7.6).
 - `tests/test_people.gd`: `guild` and `everyone` return what they say; `find` finds no townsperson yet and does not find staff for the memory step.
 - Every commit: traces unchanged; `tests/test_simulation_size.gd` passes with the lowered limit.
 
@@ -221,6 +221,7 @@ The same seed gives the same town (design question 8).
 - `tests/test_townsfolk.gd`: every townsperson has a tie; tie kinds, reach, roles and traders are checked; no first name repeats among possible sources.
 - `tests/test_town_maker.gd`: the same seed gives the same town; a save and a load give the same town, generated people included; the town holds `town.size` people; every adventurer outside the cast has someone in town.
 - `tests/test_scramble.gd`: a townsperson's spirits, coin, `where` and views are scrambled and no view changes.
+- `tests/test_gossip.gd`: `check_caught` follows a chain through a townsperson (moved here from section 6.7, since only now can `People.find` find one).
 - Traces unchanged.
 
 **Done when:** everyone has a tie; a save and a load give the same town; nothing on screen moves.

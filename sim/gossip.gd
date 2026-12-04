@@ -1,6 +1,9 @@
 class_name Gossip
 extends RefCounted
-## News passing from person to person at the hall's tables (design 1).
+## News passing from person to person at the hall's tables (design 1), and
+## from the town's pull request 5 wherever people meet. Everything a pair
+## would reach takes a Person; what only an adventurer has is asked only of
+## one.
 ##
 ## A rumour is a belief about an event, held by someone who was not there: a
 ## row in Beliefs with how "gossip" and from whoever told them. Someone told
@@ -61,12 +64,12 @@ static func as_told(event: Dictionary, changes: Dictionary) -> Dictionary:
 ## several), or null if it is about nobody else. A heard memory is measured
 ## by the type's witness_subject (EventLog.subjects_of), since someone not in
 ## the event plays no part to measure from.
-static func closeness(sim: Simulation, person: Adventurer, event: Dictionary) -> Variant:
+static func closeness(sim: Simulation, person: Person, event: Dictionary) -> Variant:
 	if str(event["type"]) == "relation_changed":
 		return null
 	var best: Variant = null
 	for other_id: String in EventLog.subjects_of(event):
-		var other := sim.find_adventurer(other_id) if other_id != person.id else null
+		var other := People.find_not_staff(sim, other_id) if other_id != person.id else null
 		if other == null:
 			continue
 		var feeling := sim.feeling_toward(person, other)
@@ -77,7 +80,7 @@ static func closeness(sim: Simulation, person: Adventurer, event: Dictionary) ->
 
 ## Forms this person's heard memory of the event, from the type's heard_of
 ## appraisal over the event as they believe it. Returns the memory.
-static func form_heard(sim: Simulation, person: Adventurer, event: Dictionary) -> Dictionary:
+static func form_heard(sim: Simulation, person: Person, event: Dictionary) -> Dictionary:
 	var as_believed := believed(sim, person.id, event)
 	return Memory.form(person, as_believed, EventLog.HEARD_PART, sim.calendar.day, sim.data.appraisal, sim.tuning,
 		closeness(sim, person, as_believed))
@@ -98,11 +101,16 @@ static func new_day(together: Dictionary) -> Dictionary:
 	return {"tells": {}, "shared": {}, "together": together}
 
 
-## What passes between a and b at a table, each telling the other, a first.
-## Returns the rumour that would make the pair's exchange: the juiciest one
-## passed, of juice gossip.exchange_juice_at or more, as
-## {"event", "teller", "listener", "changes", "first_hand", "source", "valence", "juice"}; or {}.
+## What passes between a and b at a table in the hall (meet).
 static func at_table(sim: Simulation, a: Adventurer, b: Adventurer, rng: RandomNumberGenerator, today: Dictionary) -> Dictionary:
+	return meet(sim, a, b, rng, today)
+
+
+## What passes between a and b when they meet, each telling the other, a
+## first. Returns the rumour that would make the pair's exchange: the
+## juiciest one passed, of juice gossip.exchange_juice_at or more, as
+## {"event", "teller", "listener", "changes", "first_hand", "source", "valence", "juice"}; or {}.
+static func meet(sim: Simulation, a: Person, b: Person, rng: RandomNumberGenerator, today: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	for sides: Array in [[a, b], [b, a]]:
 		for told: Dictionary in _tell(sim, sides[0], sides[1], rng, today):
@@ -113,7 +121,7 @@ static func at_table(sim: Simulation, a: Adventurer, b: Adventurer, rng: RandomN
 
 
 ## The teller passes on what they would to the listener, and returns what passed.
-static func _tell(sim: Simulation, teller: Adventurer, listener: Adventurer, rng: RandomNumberGenerator,
+static func _tell(sim: Simulation, teller: Person, listener: Person, rng: RandomNumberGenerator,
 		today: Dictionary) -> Array[Dictionary]:
 	var passed: Array[Dictionary] = []
 	var tells: Dictionary = today["tells"]
@@ -152,7 +160,7 @@ static func _tell(sim: Simulation, teller: Adventurer, listener: Adventurer, rng
 ## told back to the clerk. News of something the clerk did is said to the
 ## clerk's face only by someone who trusts the clerk at least
 ## reputation.say_trust_at, or who is undisciplined.
-static func tellable(sim: Simulation, teller: Adventurer, listener: Adventurer, bond: float) -> Array[Dictionary]:
+static func tellable(sim: Simulation, teller: Person, listener: Person, bond: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var day := sim.calendar.day
 	var told_clerk := sim.knowledge.told_by(teller.id) if listener == null else {}
@@ -198,8 +206,8 @@ static func _clerk_heard_from(sim: Simulation, teller_id: String, event_id: int)
 ## the listener's home; lowered by the teller's discipline. Bad news is never
 ## said to the face of the one it is about, unless they are friends. Asked by
 ## the clerk to drop it, they are all the keener to say it, once.
-static func score_of(sim: Simulation, teller: Adventurer, memory: Dictionary, event: Dictionary, bond: float,
-		listener: Adventurer) -> int:
+static func score_of(sim: Simulation, teller: Person, memory: Dictionary, event: Dictionary, bond: float,
+		listener: Person) -> int:
 	var tuning := sim.tuning
 	var type := str(event["type"])
 	var own: Dictionary = sim.beliefs.latest(teller.id, int(event["id"])) if is_heard(memory) else {}
@@ -227,7 +235,7 @@ static func score_of(sim: Simulation, teller: Adventurer, memory: Dictionary, ev
 
 ## It is about someone both know, or about the listener's friend, rival,
 ## mentor, kin or partner.
-static func _close_to_home(sim: Simulation, teller: Adventurer, listener: Adventurer, subjects: Array[String]) -> bool:
+static func _close_to_home(sim: Simulation, teller: Person, listener: Person, subjects: Array[String]) -> bool:
 	for subject: String in subjects:
 		if subject == teller.id or subject == listener.id:
 			continue
@@ -255,7 +263,7 @@ static func _knows(sim: Simulation, id: String, other_id: String) -> bool:
 ## The changes the listener receives (design 1.5). Someone who was there
 ## tells it as it was, so passes none. A retelling passes the teller's own
 ## version, and may drift: each kind is rolled once. Only soft facts move.
-static func drift(sim: Simulation, teller: Adventurer, memory: Dictionary, event: Dictionary,
+static func drift(sim: Simulation, teller: Person, memory: Dictionary, event: Dictionary,
 		rng: RandomNumberGenerator) -> Dictionary:
 	if not is_heard(memory):
 		return {}
@@ -318,7 +326,7 @@ static func drift(sim: Simulation, teller: Adventurer, memory: Dictionary, event
 ## once a day; the heard memory; and how they feel about the people in it,
 ## by the rules written for onlookers only. Then whether they catch the
 ## clerk out (check_caught), and, if it is news of that, what it costs.
-static func hear(sim: Simulation, teller: Adventurer, listener: Adventurer, event: Dictionary, today: Dictionary,
+static func hear(sim: Simulation, teller: Person, listener: Person, event: Dictionary, today: Dictionary,
 		rng: RandomNumberGenerator = null) -> void:
 	var tuning := sim.tuning
 	var shared: Dictionary = today["shared"]
@@ -326,7 +334,7 @@ static func hear(sim: Simulation, teller: Adventurer, listener: Adventurer, even
 	if not shared.has(key):
 		shared[key] = true
 		for sides: Array in [[teller, listener], [listener, teller]]:
-			(sides[0] as Adventurer).shift({"morale": tuning.get_int("gossip.share_morale")})
+			(sides[0] as Person).shift({"morale": tuning.get_int("gossip.share_morale")})
 			sim.relations.change(sides[0], sides[1], {"liking": tuning.get_int("gossip.share_liking")}, tuning)
 	_take_in(sim, listener, event, today)
 	var row := sim.beliefs.latest(listener.id, int(event["id"]))
@@ -336,7 +344,7 @@ static func hear(sim: Simulation, teller: Adventurer, listener: Adventurer, even
 
 
 ## The heard memory, and how they feel about the people in it.
-static func _take_in(sim: Simulation, listener: Adventurer, event: Dictionary, today: Dictionary) -> void:
+static func _take_in(sim: Simulation, listener: Person, event: Dictionary, today: Dictionary) -> void:
 	var as_believed := believed(sim, listener.id, event)
 	var memory := Memory.form(listener, as_believed, EventLog.HEARD_PART, sim.calendar.day, sim.data.appraisal, sim.tuning,
 		closeness(sim, listener, as_believed))
@@ -347,8 +355,10 @@ static func _take_in(sim: Simulation, listener: Adventurer, event: Dictionary, t
 ## the onlooker, at gossip.feelings_percent, by the facts as they believe
 ## them. Rules for those who took part do not apply, nor rules for the whole
 ## hall, which moved everyone in town when it happened. What moved is kept on
-## their heard memory ("felt"), so disbelieving it undoes it (unfeel).
-static func feel(sim: Simulation, listener: Adventurer, event: Dictionary, today: Dictionary, memory: Dictionary) -> void:
+## their heard memory ("felt"), so disbelieving it undoes it (unfeel). What
+## a pair are to each other is worked out again only between adventurers
+## (Relations.update_kind).
+static func feel(sim: Simulation, listener: Person, event: Dictionary, today: Dictionary, memory: Dictionary) -> void:
 	var type := str(event["type"])
 	var facts: Dictionary = event["facts"]
 	var percent := sim.tuning.get_float("gossip.feelings_percent")
@@ -368,7 +378,7 @@ static func feel(sim: Simulation, listener: Adventurer, event: Dictionary, today
 			if rule.has(field):
 				deltas[field] = roundi(float(rule[field]) * percent / 100.0)
 		for id: Variant in event["people"]:
-			var to := sim.find_adventurer(str(id))
+			var to := People.find_not_staff(sim, str(id))
 			if str(event["people"][id]) != str(rule["to"]) or to == null or not to.alive or to == listener \
 					or not listener.relations.has(to.id) or not sim._rule_fits(rule, listener, to):
 				continue
@@ -382,25 +392,29 @@ static func feel(sim: Simulation, listener: Adventurer, event: Dictionary, today
 				sums[field] = int(sums.get(field, 0)) + int(applied[field])
 			felt[to.id] = sums
 			memory["felt"] = felt
+	if not listener is Adventurer:
+		return
 	for id: Variant in moved:
-		sim._update_kind(listener, moved[id], today.get("together"))
+		if moved[id] is Adventurer:
+			sim._update_kind(listener as Adventurer, moved[id] as Adventurer, today.get("together"))
 
 
 ## Takes back what news moved in how they feel about its people (feel), once
 ## they no longer believe it.
-static func unfeel(sim: Simulation, listener: Adventurer, memory: Dictionary) -> void:
+static func unfeel(sim: Simulation, listener: Person, memory: Dictionary) -> void:
 	var felt: Variant = memory.get("felt")
 	if not felt is Dictionary:
 		return
 	for id: Variant in felt:
-		var to := sim.find_adventurer(str(id))
+		var to := People.find_not_staff(sim, str(id))
 		if to == null or not listener.relations.has(to.id):
 			continue
 		var back := {}
 		for field: Variant in felt[id]:
 			back[field] = -int(felt[id][field])
 		sim.relations.change(listener, to, back, sim.tuning)
-		sim._update_kind(listener, to)
+		if listener is Adventurer and to is Adventurer:
+			sim._update_kind(listener as Adventurer, to as Adventurer)
 	memory.erase("felt")
 
 
@@ -415,7 +429,7 @@ static func exchange_values(sim: Simulation, exchange: Dictionary, rng: RandomNu
 	var rumour: Dictionary = exchange.get("rumour", {})
 	if rumour.is_empty():
 		return {}
-	var teller := sim.find_adventurer(str(rumour["teller"]))
+	var teller := People.find_not_staff(sim, str(rumour["teller"]))
 	var event := event_of(sim, int(rumour["event"]))
 	if teller == null or event.is_empty():
 		return {}
@@ -455,7 +469,7 @@ static func truth_of(event: Dictionary, changes: Dictionary) -> Dictionary:
 	return truth
 
 
-static func _liking(a: Adventurer, other_id: String) -> int:
+static func _liking(a: Person, other_id: String) -> int:
 	return int((a.relations.get(other_id, {}) as Dictionary).get("liking", 0))
 
 
@@ -477,7 +491,7 @@ static func clerk_changes(sim: Simulation, event: Dictionary) -> Dictionary:
 ## people in it. Someone who was there is told nothing new, and catches the
 ## clerk out if the clerk's version is not what happened. Returns the
 ## clerk_caught event's id if they caught the clerk out, or 0.
-static func told_by_clerk(sim: Simulation, listener: Adventurer, event: Dictionary, rng: RandomNumberGenerator) -> int:
+static func told_by_clerk(sim: Simulation, listener: Person, event: Dictionary, rng: RandomNumberGenerator) -> int:
 	var changes := clerk_changes(sim, event)
 	var chain: Array[String] = [EventLog.CLERK]
 	if not Beliefs.is_unreal(int(event["id"])) and (event["people"] as Dictionary).has(listener.id):
@@ -489,19 +503,19 @@ static func told_by_clerk(sim: Simulation, listener: Adventurer, event: Dictiona
 
 ## Whether news reaching the listener catches the clerk out (design 2.5):
 ## the chain of tellers (Beliefs.chain) leads back to the clerk within
-## gossip.trace_links, everyone before the clerk in it still on the roster
-## or staff; and the listener knows better (knows_better). Once per rumour
+## gossip.trace_links, everyone before the clerk in it still on the roster,
+## on the staff or in town; and the listener knows better (knows_better). Once per rumour
 ## and catcher. Writes clerk_caught, counts a mark against the clerk, and
 ## charges its costs to the catcher and to whom it was about. Returns the
 ## clerk_caught event's id, or 0.
-static func check_caught(sim: Simulation, listener: Adventurer, event: Dictionary, changes: Dictionary,
+static func check_caught(sim: Simulation, listener: Person, event: Dictionary, changes: Dictionary,
 		chain: Array[String], rng: RandomNumberGenerator) -> int:
 	var at := chain.find(EventLog.CLERK)
 	if at < 0 or at + 1 > sim.tuning.get_int("gossip.trace_links"):
 		return 0
 	for i: int in range(at):
-		var teller := sim.find_adventurer(chain[i])
-		if not sim.staff.has(chain[i]) and (teller == null or not teller.on_roster):
+		var teller := People.find(sim, chain[i])
+		if teller == null or (teller is Adventurer and not (teller as Adventurer).on_roster):
 			return 0
 	if not knows_better(sim, listener.id, event, changes):
 		return 0
@@ -511,14 +525,14 @@ static func check_caught(sim: Simulation, listener: Adventurer, event: Dictionar
 			return 0
 	var about := about_of(event)
 	var people := {listener.id: "caught_them", EventLog.CLERK: "caught"}
-	if not about.is_empty() and sim.find_adventurer(about) != null:
+	if not about.is_empty() and People.find_not_staff(sim, about) != null:
 		people[about] = "about"
 	var kind := kind_of(sim, event)
 	var caught_id := sim._write_event(CAUGHT, 3, people, {"kind": kind, "rumour": event_id, "about": about})
 	sim.marks_against += 1
 	var caught := sim.events.find(caught_id)
 	for id: Variant in people:
-		var person := sim.find_adventurer(str(id))
+		var person := People.find_not_staff(sim, str(id))
 		if person != null and person.alive:
 			caught_costs(sim, person, caught, rng)
 	return caught_id
@@ -568,7 +582,7 @@ static func kind_of(sim: Simulation, event: Dictionary) -> String:
 ## unkind, or morale up if it favoured them; for anyone else, trust, and if
 ## it was favourable, a chance of morale up. Trust and liking come back a
 ## point a week (Person.owed_back).
-static func caught_costs(sim: Simulation, person: Adventurer, caught: Dictionary, rng: RandomNumberGenerator) -> void:
+static func caught_costs(sim: Simulation, person: Person, caught: Dictionary, rng: RandomNumberGenerator) -> void:
 	var tuning := sim.tuning
 	var favourable := str((caught["facts"] as Dictionary).get("kind", "")) == "favourable"
 	var changes := {}
@@ -592,7 +606,7 @@ static func caught_costs(sim: Simulation, person: Adventurer, caught: Dictionary
 ## Once a week: a point of each fading loss comes back (gossip.caught.return_per_week).
 static func repay_week(sim: Simulation) -> void:
 	var step := sim.tuning.get_int("gossip.caught.return_per_week")
-	for person: Adventurer in sim.adventurers:
+	for person: Person in People.everyone(sim):
 		for spirit: Variant in person.owed_back.keys():
 			var back := mini(step, int(person.owed_back[spirit]))
 			person.shift({str(spirit): back})
