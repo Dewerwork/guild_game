@@ -1822,6 +1822,7 @@ func end_day() -> Dictionary:
 	offers.clear()
 	offer_answers.clear()
 	refusals_noted.clear()
+	FinishedTalks.forget(self)
 	day_log.clear()
 	day_log.append_array(_carried_log)
 	_carried_log.clear()
@@ -5259,14 +5260,9 @@ func _settle_bargain(key: String) -> void:
 		_log("Turned down what the party back from \"%s\" brought back." % _quest_title(party))
 
 
-## At the end of the day, any debrief still open is over.
+## At the end of the day, any debrief still open is over (FinishedTalks).
 func _close_debriefs() -> void:
-	for party: Party in parties:
-		var key := debrief_key(party.id)
-		var debrief_talk: Conversation = conversations.get(key)
-		if debrief_talk != null and debrief_talk.is_open():
-			debrief_talk.finish("day_over")
-			_settle_bargain(key)
+	FinishedTalks.close_debriefs(self)
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:

@@ -212,8 +212,13 @@ func test_filing_the_debrief_or_the_end_of_the_day_closes_it() -> void:
 	assert_false(sim.end_debrief(party_id)["ok"], "only once")
 	var later := H.quiet_sim({}, [_who("a1")])
 	var later_id := _debriefed(later, ["a1"])
+	later._close_debriefs()
+	assert_eq(later.conversation_view(Simulation.debrief_key(later_id))["end_reason"], "day_over",
+		"the night closes a debrief still open")
 	later.end_day()
-	assert_eq(later.conversation_view(Simulation.debrief_key(later_id))["end_reason"], "day_over")
+	assert_true(later.conversation_view(Simulation.debrief_key(later_id)).is_empty(),
+		"and the new day lets go of it (FinishedTalks)")
+	assert_false(later.end_debrief(later_id)["ok"], "it cannot be filed after")
 
 
 func test_how_each_did_is_judged_from_skill_rank_and_nerve() -> void:
