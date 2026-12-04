@@ -79,6 +79,10 @@ func put_back() -> void:
 ## Presses the held stamp at a point on screen. Returns "done" if a paper did
 ## something, "dry" if no slot is left, "not_ready" if the box was not ready,
 ## or "nothing" if nothing there takes it.
+## Why the last press on a box that was not ready did nothing, as the box says it.
+var missed_reason: String = ""
+
+
 func press_at(at: Vector2) -> String:
 	if held.is_empty():
 		return "nothing"
@@ -93,6 +97,7 @@ func press_box(stamp: String, box: StampBox) -> String:
 
 func _press(stamp: String, box: StampBox, at: Vector2) -> String:
 	var outcome := "nothing"
+	missed_reason = box.why if box != null and not box.can_press else ""
 	if box == null or not box.is_visible_in_tree() or not box.takes(stamp):
 		outcome = "nothing"
 	elif not box.can_press:
@@ -160,7 +165,12 @@ func _input(event: InputEvent) -> void:
 		if click.button_index == MOUSE_BUTTON_LEFT:
 			# Off every box the click is an ordinary one, so a book can be
 			# opened or a page turned with the stamp still in hand.
-			if box_at(click.position, held) != null:
+			var box := box_at(click.position, held)
+			# A box that stands for its whole paper, and is not ready, leaves
+			# the paper's own lines to be clicked: what it waits for is there.
+			if box != null and not box.can_press and box.area != null and not box.box_rect().has_point(click.position):
+				box = null
+			if box != null:
 				press_at(click.position)
 				get_viewport().set_input_as_handled()
 		elif click.button_index == MOUSE_BUTTON_RIGHT:

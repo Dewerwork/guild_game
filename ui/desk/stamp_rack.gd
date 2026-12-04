@@ -26,6 +26,8 @@ var _dry: bool = false
 
 func _init() -> void:
 	name = "StampRack"
+	# Reaching for a stamp is not a click away from the paper it is for.
+	add_to_group("paper_tools")
 	position = RECT.position
 	size = RECT.size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

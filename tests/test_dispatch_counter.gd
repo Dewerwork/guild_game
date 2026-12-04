@@ -1,9 +1,9 @@
 extends GutTest
 ## Dispatch in person (L5; DSP-1 to DSP-7; UX brief 7.8): the dispatch form
-## waits on the desk lip; people are called over to the counter from their
-## tags in the hall, which turns the screen to them with the form beside
-## them, and sent back from their tags there; Esc steps back to the hall to
-## call others; the form follows who stands there; "Offer the job" brings a
+## opens at the counter with the roster on a clipboard beside it; a tick by
+## a name calls them over. Esc steps back to the hall, where the form waits
+## on the desk lip and people can be called over from their tags too, and
+## sent back from their tags at the counter; the form follows who stands there; "Offer the job" brings a
 ## tick or a cross by each name, and the words in bubbles; the seal takes
 ## only once everyone has a tick; someone Sister Thole kept back is signed
 ## fit at the counter; and the party walks out.
@@ -125,8 +125,10 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	await _lay_out_form()
 	var form := main.dispatch_form
 	assert_true(form.visible, "the form is out")
-	assert_eq(main.view_manager.current(), "desk", "still in the hall")
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "it waits on the desk lip as a small form")
+	assert_eq(main.view_manager.current(), "talk", "the screen turns to the counter at once, with the form")
+	assert_true(main.roster.is_visible_in_tree(), "and the roster on the clipboard, to call people over from")
+	_to_hall()
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, it waits on the desk lip as a small form")
 	_to_form()
 	assert_true(form.is_visible_in_tree(), "clicked, it lies on the desk in the talk view")
 	assert_eq(form.get_parent(), main.talk_view.papers as Node)
@@ -298,9 +300,11 @@ func test_dispatch_from_the_board_comes_back_to_the_desk() -> void:
 	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
 	_press("Dispatch_q1", main.option_tags)
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "desk")
-	assert_true(main.dispatch_form.visible)
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "the form waits on the desk lip")
+	assert_eq(main.view_manager.current(), "talk", "from the board, straight to the counter")
+	assert_true(main.dispatch_form.is_visible_in_tree())
+	main.slip_reader.put_away()
+	_to_hall()
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, the form waits on the desk lip")
 
 
 func test_the_fit_preview_shows_on_the_form_under_f3() -> void:

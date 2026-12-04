@@ -198,7 +198,7 @@ func test_the_seal_does_each_papers_action() -> void:
 	assert_true(bool(main.sim.view()["tracking"][0]["searching"]), "a runner goes")
 
 
-func test_the_debrief_sheet_is_opened_by_the_seal() -> void:
+func test_debrief_opens_at_once_and_spends_a_slot() -> void:
 	var sim := H.quiet_sim({"distance_days": 1, "work_days": 1, "visible_tags": ["beasts"]}, [H.adventurer("a1", "Fighter", "D")])
 	main.use_simulation(sim)
 	var party_id := H.post_and_dispatch(sim, ["a1"], 40)
@@ -206,11 +206,8 @@ func test_the_debrief_sheet_is_opened_by_the_seal() -> void:
 	main.refresh()
 	var slots := sim.calendar.slots_left
 	(main.hall.waiting_card_for(party_id).find_child("Debrief_%d" % party_id, true, false) as BaseButton).pressed.emit()
-	assert_true(main.debrief_dialog.is_blank(), "a blank sheet")
-	assert_eq(sim.calendar.slots_left, slots, "free so far")
-	_pick("seal")
-	assert_eq(await _press_on(main.debrief_dialog.panel), "done")
-	assert_true(main.debrief_dialog.is_talking(), "the seal opens the debrief (L3-2)")
+	await wait_process_frames(2)
+	assert_true(main.debrief_dialog.is_talking(), "Debrief opens the debrief, with no sheet to seal first")
 	assert_eq(sim.calendar.slots_left, slots - 1, "and spends the slot")
 
 

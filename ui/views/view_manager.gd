@@ -68,6 +68,10 @@ func is_moving() -> bool:
 
 
 ## Moves to a view by the named move. Returns once it is there.
+## The view a move now under way is going to, or null.
+var _going_to: View = null
+
+
 func go(id: String, how: String = "cut") -> void:
 	if not _views.has(id) or _moving or id == _current:
 		return
@@ -77,6 +81,7 @@ func go(id: String, how: String = "cut") -> void:
 	if skip_moves or Input.is_key_pressed(KEY_SHIFT):
 		move = moves["cut"]
 	_moving = true
+	_going_to = new
 	_blocker.visible = true
 	if old != null:
 		old.left()
@@ -86,6 +91,7 @@ func go(id: String, how: String = "cut") -> void:
 	var from := _current
 	_current = id
 	_moving = false
+	_going_to = null
 	_blocker.visible = false
 	came_from = from
 	new.entered()
@@ -106,6 +112,10 @@ func show_view(view: Dictionary) -> void:
 	var shown: View = _views.get(_current)
 	if shown != null:
 		shown.show_view(view)
+	# A view being turned to is shown what has changed too: left with what it
+	# was given when the move began, it would be stale on arrival.
+	if _going_to != null and _going_to != shown:
+		_going_to.show_view(view)
 
 
 func _cut(old: View, new: View, _seconds: float) -> void:

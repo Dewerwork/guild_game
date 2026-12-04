@@ -134,7 +134,10 @@ func _input(event: InputEvent) -> void:
 
 
 ## The text as it lies on the ruled lines: wrapped to the width.
-func written_lines() -> PackedStringArray:
+## `wide` is the width to wrap to, for a blank not yet laid on its page.
+func written_lines(wide: float = -1.0) -> PackedStringArray:
+	if wide < 0.0:
+		wide = size.x
 	var font := UiKit.hand_font()
 	var font_size := UiKit.fs(16)
 	var out := PackedStringArray()
@@ -142,7 +145,7 @@ func written_lines() -> PackedStringArray:
 		var line := ""
 		for word: String in paragraph.split(" "):
 			var trial := word if line.is_empty() else line + " " + word
-			if not line.is_empty() and font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > size.x - 6.0:
+			if not line.is_empty() and font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > wide - 6.0:
 				out.append(line)
 				line = word
 			else:

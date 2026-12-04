@@ -7,7 +7,9 @@ extends "res://ui/views/room_view.gd"
 
 const RoomArt := preload("res://ui/art/room_art.gd")
 
-const BOARD := Rect2(450, 60, 690, 225)
+## Left of the Long March route's spot (x 1000, from the fixtures' records),
+## and of the slate of an exam played here.
+const BOARD := Rect2(262, 60, 690, 225)
 const BOARD_PAD := 6.0
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)

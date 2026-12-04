@@ -4,8 +4,12 @@ extends "res://ui/paper/paper.gd"
 ## Missing. An overdue party is marked missing by pressing the Missing stamp
 ## on its entry, and a missing party marked dead with the Deceased stamp; both
 ## are kept in the drawer under the desk (STP-6), and fetching one is the
-## confirmation. The marks stay on the entry. Anyone can be sent
-## after a party for news or to bring them home; what they find is written in.
+## confirmation. Each mark has its own place on the entry, side by side
+## inside the page: MISSING at the left, with the Deceased box (and then the
+## DECEASED mark) at the right, so neither covers the other. An entry stamped
+## Deceased stays in the book for the rest of that day, struck through, with
+## its boxes gone. Anyone can be sent after a party for news or to bring them
+## home; what they find is written in.
 ##
 ## Each party gets a ruled entry: who went and their status, then the quest,
 ## the day they left, and the day they are expected, then any news. Anyone
@@ -19,12 +23,21 @@ signal search_requested(party_id: int)
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const StampHolder := preload("res://ui/desk/stamp_holder.gd")
 
+## The room each of the two marks has on an entry, and the marks' size.
+const MARK_PLACE := Vector2(222, 54)
+const ENTRY_MARK := 22
+
 ## Party id -> its entry, for stamping.
 var _rows: Dictionary = {}
 var campaign_over: bool = false
 ## The marks pressed on a party's entry: party id -> Array of {stamp, x, y,
 ## tilt}. Main sets it from the layout record.
 var marks_for: Callable = func(_party_id: int) -> Array: return []
+## Entries closed with the Deceased stamp, kept on the page until the day
+## ends: each the party's row as it stood, with "closed_day". The simulation
+## no longer lists them, so the screen remembers them here.
+var _closed: Array[Dictionary] = []
+var _settling: int = 0
 
 
 func _init() -> void:
@@ -43,8 +56,23 @@ func show_view(view: Dictionary) -> void:
 	clear()
 	_rows.clear()
 	add_heading("Tracking book")
-	var parties: Array = view["tracking"]
+	var parties: Array = (view["tracking"] as Array).duplicate()
 	var away: Array = view["examiner"]["away"]
+	# Those stamped Deceased today stay, struck through, in their old order.
+	var today := int(view["day"])
+	_closed.assign(_closed.filter(func(row: Dictionary) -> bool: return int(row["closed_day"]) == today))
+	var listed := {}
+	for party: Dictionary in parties:
+		listed[int(party["id"])] = true
+	for row: Dictionary in _closed:
+		if not listed.has(int(row["id"])):
+			var struck := row.duplicate()
+			# Someone sent after them may still be out: the book says so.
+			for other: Dictionary in view["tracking"]:
+				if str(other.get("kind", "quest")) != "quest" and str(other.get("quest_id", "")) == str(row.get("quest_id", "?")):
+					struck["still_out"] = str(other["kind"])
+			parties.append(struck)
+	parties.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	if parties.is_empty() and away.is_empty():
 		body.add_child(UiKit.wrapped("No parties are away.", UiKit.INK_FAINT))
 	campaign_over = view["campaign_over"]
@@ -54,9 +82,23 @@ func show_view(view: Dictionary) -> void:
 		holder.add_child(_entry(party, holder))
 		_rows[int(party["id"])] = holder
 		body.add_child(holder)
-		holder.show_marks.call_deferred(marks_for.call(int(party["id"])))
 	for candidate: Dictionary in away:
 		body.add_child(_quarry_entry(candidate))
+	_settle()
+
+
+## Written again while it lies open, the page takes a frame or two to find
+## its lines: it is shown once they are found, not while they are jumbled.
+func _settle() -> void:
+	if not visible or not is_inside_tree() or quick:
+		return
+	_settling += 1
+	var mine := _settling
+	body.modulate.a = 0.0
+	for i: int in range(3):
+		await get_tree().process_frame
+	if mine == _settling:
+		body.modulate.a = 1.0
 
 
 ## A party's entry, for stamping, or null if it is not shown.
@@ -64,9 +106,76 @@ func row_for(party_id: int) -> Control:
 	return _rows.get(party_id)
 
 
+## Where a mark goes on a party's entry ("MISSING" or "DECEASED"): its own
+## place inside the page. Null if the entry is not shown.
+func mark_place(party_id: int, word: String) -> Control:
+	var row := row_for(party_id)
+	if row == null:
+		return null
+	return row.find_child("%sPlace_%d" % ["Missing" if word == "MISSING" else "Deceased", party_id], true, false) as Control
+
+
+## Keeps a party's entry on the page for the rest of the day, struck through:
+## `row` is its row in the view as it stood before the Deceased stamp.
+func keep_closed(row: Dictionary, day: int) -> void:
+	var kept := row.duplicate(true)
+	kept["closed_day"] = day
+	kept["status"] = "Deceased"
+	_closed.append(kept)
+
+
+## The entries closed today that are still on the page.
+func closed_entries() -> Array[Dictionary]:
+	return _closed.duplicate()
+
+
+## A mark's own place on an entry, holding the box it is pressed in or the
+## mark once pressed.
+func _mark_place(node_name: String) -> MarginContainer:
+	var place := MarginContainer.new()
+	place.name = node_name
+	place.custom_minimum_size = MARK_PLACE
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return place
+
+
+## A mark printed in its place, wholly inside it.
+func _print_mark(place: Control, word: String) -> void:
+	var spot := Control.new()
+	spot.name = "Mark_%s" % word
+	spot.custom_minimum_size = MARK_PLACE
+	spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spot.add_to_group(MARK_GROUP)
+	var mark := StampMark.new(word, ENTRY_MARK)
+	spot.add_child(mark)
+	place.add_child(spot)
+	var put := func() -> void:
+		if is_instance_valid(mark):
+			mark.place(Vector2((mark.get_child(0) as Control).get_combined_minimum_size().x / 2.0 + 6.0, MARK_PLACE.y / 2.0), -4.0)
+	put.call()
+	# Measured again once it is on the page: before that it has no theme to
+	# size its word by.
+	mark.ready.connect(func() -> void: put.call_deferred())
+
+
+## Strikes a label's words through, line by line.
+static func _strike(label: Label) -> void:
+	label.draw.connect(func() -> void:
+		var lines := label.get_line_count()
+		var tall := float(label.get_line_height())
+		var ink := Color(UiKit.INK, 0.8)
+		for line: int in range(lines):
+			var wide := label.size.x
+			if line == lines - 1 and label.get_total_character_count() > 0:
+				wide = minf(wide, label.get_character_bounds(label.get_total_character_count() - 1).end.x)
+			var y := (line + 0.56) * tall
+			label.draw_line(Vector2(0, y), Vector2(wide, y), ink, 2.0))
+
+
 func _entry(party: Dictionary, holder: Control) -> Control:
 	var party_id := int(party["id"])
 	var status := str(party["status"])
+	var closed := party.has("closed_day")
 	var entry := UiKit.vbox(3)
 	var lines := UiKit.vbox(1)
 	entry.add_child(lines)
@@ -81,7 +190,7 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 	var status_color := UiKit.INK_FAINT
 	if status == "Overdue":
 		status_color = UiKit.INK_WARN
-	elif status == "Missing":
+	elif status in ["Missing", "Deceased"]:
 		status_color = UiKit.INK_DANGER
 	var status_label := UiKit.label(status, status_color)
 	status_label.add_theme_font_override("font", UiKit.HEADING_FONT)
@@ -97,36 +206,72 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 			what = "News run after the party on “%s”" % party["quest_title"]
 		"rescue":
 			what = "Rescue for the party on “%s”" % party["quest_title"]
-	bottom.add_child(UiKit.wrapped("%s  ·  left day %d  ·  expected day %d" % [
-		what, party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, SMALL_PRINT))
-	# The drawer's stamps, pressed anywhere on the entry.
-	if status == "Overdue" and not party.get("can_mark_dead", false):
-		var missing := StampBox.new("Missing_%d" % party_id, ["missing"], "Missing")
-		missing.area = holder
-		if campaign_over:
-			missing.set_ready(false, "The campaign is over.")
-		missing.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_missing_requested.emit(party_id))
-		bottom.add_child(missing)
-	elif party.get("can_mark_dead", status == "Missing"):
-		var dead := StampBox.new("Dead_%d" % party_id, ["deceased"], "Deceased")
-		dead.area = holder
-		if campaign_over:
-			dead.set_ready(false, "The campaign is over.")
-		dead.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_dead_requested.emit(party_id))
-		bottom.add_child(dead)
+	var facts := UiKit.wrapped("%s  ·  left day %d  ·  expected day %d" % [
+		what, party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, SMALL_PRINT)
+	bottom.add_child(facts)
+	# The drawer's stamps, pressed anywhere on the entry. Each mark has its own
+	# place: Missing at the left, Deceased at the right, both inside the page.
+	var was_missing := status == "Missing" or (marks_for.call(party_id) as Array).any(
+		func(mark: Dictionary) -> bool: return str(mark.get("stamp", "")) == "MISSING")
+	var can_missing: bool = not closed and status == "Overdue" and not party.get("can_mark_dead", false)
+	var can_dead: bool = not closed and not can_missing and party.get("can_mark_dead", status == "Missing")
+	if can_missing or can_dead or was_missing or closed:
+		var places := UiKit.hbox(12)
+		places.name = "Marks_%d" % party_id
+		var missing_place := _mark_place("MissingPlace_%d" % party_id)
+		var deceased_place := _mark_place("DeceasedPlace_%d" % party_id)
+		places.add_child(missing_place)
+		places.add_child(deceased_place)
+		bottom.add_child(places)
+		if can_missing:
+			var missing := StampBox.new("Missing_%d" % party_id, ["missing"], "Missing")
+			missing.area = holder
+			if campaign_over:
+				missing.set_ready(false, "The campaign is over.")
+			missing.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_missing_requested.emit(party_id))
+			missing_place.add_child(missing)
+		elif was_missing:
+			_print_mark(missing_place, "MISSING")
+		if can_dead:
+			var dead := StampBox.new("Dead_%d" % party_id, ["deceased"], "Deceased")
+			dead.area = holder
+			if campaign_over:
+				dead.set_ready(false, "The campaign is over.")
+			dead.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: mark_dead_requested.emit(party_id))
+			deceased_place.add_child(dead)
+		elif closed:
+			_print_mark(deceased_place, "DECEASED")
 
 	var news := str(party.get("news", ""))
 	var searching: bool = party.get("searching", false)
 	var note := news
-	if searching:
+	if closed:
+		# Whoever was sent after them is not called back by the stamp.
+		match str(party.get("still_out", "")):
+			"rescue":
+				note = "A rescue is still out for them."
+			"news":
+				note = "A runner is still out for news of them."
+			_:
+				note = ""
+	elif searching:
 		note = "Someone has gone after them." if news.is_empty() else "%s Someone has gone after them." % news
 	if not note.is_empty():
-		lines.add_child(UiKit.wrapped(note, UiKit.INK_WARN, SMALL_PRINT))
+		var noted := UiKit.wrapped(note, UiKit.INK_WARN, SMALL_PRINT)
+		noted.name = "Note_%d" % party_id
+		lines.add_child(noted)
 	if str(party.get("kind", "quest")) == "quest":
 		# The quest's slip, clipped to the entry once it is dispatched (L4).
 		var clip := UiKit.wrapped("Slip clipped: %s" % party["quest_title"], UiKit.INK_FAINT, SMALL_PRINT)
 		clip.name = "Clip_%d" % party_id
 		lines.add_child(clip)
+		if closed:
+			_strike(clip)
+	if closed:
+		# Struck through: the entry is closed, and nothing more is pressed on it.
+		_strike(who)
+		_strike(facts)
+		return entry
 	if str(party.get("kind", "quest")) == "quest" and not searching and not campaign_over:
 		var after := UiKit.button("Send after them", "Search_%d" % party_id)
 		after.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

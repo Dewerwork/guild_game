@@ -37,14 +37,19 @@ func _init() -> void:
 ## Lays the paper: her order book, or with `only_id` the orders at that
 ## person's bedside. A report just written, such as an assessment, shows
 ## first; then each bed and everyone kept back, a block each.
-func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -> void:
+## `box` names the order the clerk came for at a bedside ("assess", "treat"
+## or "sign_fit"): the paper turns to the page that box is on.
+func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "", box: String = "") -> void:
 	clear()
 	bedside = only_id
 	var room: Dictionary = view["infirmary"]
 	add_heading("%s's order book" % StaffNames.short("infirmary_keeper") if only_id.is_empty() else "At the bedside")
-	var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK, SMALL_PRINT)
-	greeting.name = "Greeting"
-	add_block(greeting)
+	if only_id.is_empty():
+		# Her greeting is on her own order book. At a bedside the first page
+		# is the person's card.
+		var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK, SMALL_PRINT)
+		greeting.name = "Greeting"
+		add_block(greeting)
 	if not report.is_empty():
 		add_report(self, report)
 		# It is on the first page: a paper already open turns back to it.
@@ -58,6 +63,8 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "") -
 					add_block(_card(adventurer, view, group == "beds"))
 		_assess_block(view, room, only_id)
 		_finish(room)
+		if report.is_empty() and not box.is_empty():
+			_turn_to_box.call_deferred(box)
 		return
 	var bed_title := add_section("Beds: %d of %d taken" % [beds.size(), room["bed_count"]])
 	bed_title.name = "Beds"
@@ -83,6 +90,30 @@ func _finish(room: Dictionary) -> void:
 			costs.append("%s %s" % [str(treatment["name"]).to_lower(), treatment["cost"]])
 	add_text(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.", "faint")
 	open()
+
+
+## Turns to the page holding the box for the order the clerk came for.
+func _turn_to_box(box: String) -> void:
+	if not visible:
+		return
+	# A card too long for a page is unrolled over the next frames.
+	for i: int in range(3):
+		await get_tree().process_frame
+	if not visible:
+		return
+	body.lay_out()
+	var pattern: String = {"assess": "Assess", "treat": "Treat_*", "sign_fit": "SignFit_*"}.get(box, "")
+	if pattern.is_empty():
+		return
+	var found := body.find_children(pattern, "", true, false)
+	if found.is_empty():
+		return
+	# The block of the page the box lies in: the box itself, or what holds it.
+	var block := found[0] as Control
+	while block != null and block.get_parent() != body:
+		block = block.get_parent() as Control
+	if block != null and body.page_of(block) >= 0:
+		turn_to(body.page_of(block))
 
 
 func show_error(text: String) -> void:
@@ -113,14 +144,18 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 			if treatment.is_empty() or not treatment["enabled"] or (cond["treated"] as Array).has(treatment_id):
 				continue
 			# A treatment order, naming the treatment and who pays: sealed, it is done.
-			card.add_child(UiKit.wrapped("Treatment order: %s, %s. %s" % [treatment["name"], str(cond["name"]).to_lower(), treatment["cost"]],
+			# The order's words and its box are one piece: on a long card
+			# that runs over the page, the two are never parted.
+			var order := UiKit.vbox(0)
+			order.add_child(UiKit.wrapped("Treatment order: %s, %s. %s" % [treatment["name"], str(cond["name"]).to_lower(), treatment["cost"]],
 				UiKit.PRINT_FADED, SMALL_PRINT))
 			var treat := StampBox.new("Treat_%s_%d_%s" % [id, cond["uid"], treatment_id], ["seal"], "Guild seal")
 			if view["campaign_over"]:
 				treat.set_ready(false, "The campaign is over.")
 			var uid := int(cond["uid"])
 			treat.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: treat_requested.emit(id, uid, treatment_id))
-			card.add_child(treat)
+			order.add_child(treat)
+			card.add_child(order)
 		for entry: Dictionary in view["armoury"]:
 			if entry["in_store"] and (entry.get("restores", []) as Array).has(str(cond["id"])) and str(cond["fitted"]).is_empty():
 				var item_uid := int(entry["uid"])
@@ -147,12 +182,14 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 		free.free()
 	if adventurer["held"] and not adventurer["signed_fit"]:
 		# The fitness slip carries her note: sealed, they are fit over her advice.
-		card.add_child(UiKit.wrapped("Fitness slip. Against advice.", UiKit.PRINT_FADED, SMALL_PRINT))
+		var slip := UiKit.vbox(0)
+		slip.add_child(UiKit.wrapped("Fitness slip. Against advice.", UiKit.PRINT_FADED, SMALL_PRINT))
 		var sign := StampBox.new("SignFit_%s" % id, ["seal"], "Guild seal")
 		if view["campaign_over"]:
 			sign.set_ready(false, "The campaign is over.")
 		sign.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
-		card.add_child(sign)
+		slip.add_child(sign)
+		card.add_child(slip)
 	card.add_child(rule())
 	return card
 

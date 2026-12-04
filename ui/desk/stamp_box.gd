@@ -17,6 +17,7 @@ extends PanelContainer
 signal pressed_with(stamp: String, at: Vector2)
 
 const UiKit := preload("res://ui/ui_kit.gd")
+const StampMark := preload("res://ui/stamp_mark.gd")
 
 const GROUP := "stamp_boxes"
 const RANKS := ["F", "E", "D", "C", "B", "A", "S"]
@@ -81,6 +82,29 @@ func _init(node_name: String, takes: Array, words: String, _faint: bool = true) 
 	row.add_child(_why)
 
 
+## Leaves a mark in the box: what was stamped here stays to be seen.
+func show_mark(word: String) -> void:
+	var old := _box.get_node_or_null("StampMark")
+	if old != null:
+		_box.remove_child(old)
+		old.queue_free()
+	if word.is_empty():
+		return
+	var mark := StampMark.new(word, 30)
+	mark.set_meta("word", word)
+	_box.add_child(mark)
+	mark.place(BOX / 2.0, -8.0)
+	# Measured again once it is on the page: before that it has no theme to
+	# size its word by, and would sit off the box.
+	if not mark.is_inside_tree():
+		mark.ready.connect(func() -> void: mark.place.call_deferred(BOX / 2.0, -8.0))
+
+
+## The word stamped in the box, or "".
+func mark() -> String:
+	return str(_box.get_node("StampMark").get_meta("word")) if _box.has_node("StampMark") else ""
+
+
 ## Says whether a press will do anything now, and why not.
 func set_ready(on: bool, reason: String = "") -> void:
 	can_press = on
@@ -95,6 +119,11 @@ func takes(stamp: String) -> bool:
 
 
 ## Where a press counts for this box, on screen.
+## The box alone, without the paper that counts as a press on it.
+func box_rect() -> Rect2:
+	return _box.get_global_rect()
+
+
 func hit_rect() -> Rect2:
 	return area.get_global_rect() if area != null and is_instance_valid(area) else _box.get_global_rect()
 

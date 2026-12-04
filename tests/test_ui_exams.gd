@@ -199,6 +199,11 @@ func test_stepping_away_leaves_it_open_and_walking_back_in_goes_back_to_it() -> 
 	assert_string_contains(_calendar_words(), "Today: ", "and the calendar")
 	await main.view_manager.go(room)
 	await wait_process_frames(1)
+	if not main.counter().is_empty():
+		# Whoever keeps the room had something to say first: the exam is
+		# taken up again once that is put aside.
+		main.leave_counter()
+		await wait_process_frames(2)
 	assert_not_null(_exam(), "walking in goes back to it")
 	assert_eq(_exam().log_texts().size(), lines, "the rounds so far are still there")
 

@@ -47,6 +47,10 @@ var _order: Array[Button] = []
 ## A choice being made in steps (one with "picks"): {"choice", and as each is
 ## picked "about", "template" and "with"}. Kept on the sheet only.
 var _picking: Dictionary = {}
+## The conversation the front was last drawn for, to keep its page.
+var _shown_key: String = ""
+## While picking: the heading of the first step not yet answered, turned to.
+var _pick_next: Control = null
 
 
 func _init() -> void:
@@ -56,7 +60,7 @@ func _init() -> void:
 	_title = UiKit.wrapped("", UiKit.INK, PRINT_SIZE)
 	_title.name = "SheetTitle"
 	_title.add_theme_font_override("font", UiKit.bold_font())
-	_title.position = Vector2(side_margin() + 30.0, 24.0)
+	_title.position = Vector2(side_margin() + 24.0, 24.0)
 	_title.size = Vector2(sheet_size().x - 2.0 * side_margin() - ToneDial.SIZE.x - 30.0, 60.0)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title)
@@ -83,6 +87,22 @@ func _init() -> void:
 
 func top_margin() -> float:
 	return 108.0
+
+
+## The name has the whole width when there is no dial beside it. Beside the
+## dial it runs up to the dial's edge, and a long one ("Sister Margery
+## Thole") is printed a little smaller, so it takes two lines, not one word
+## a line.
+func _fit_title() -> void:
+	var wide := sheet_size().x - 2.0 * side_margin() - 30.0
+	if dial.visible:
+		wide = dial.position.x - _title.position.x - 2.0
+	_title.size.x = wide
+	var size := UiKit.fs(PRINT_SIZE)
+	var lines := UiKit.in_lines(_title.text, wide, size, UiKit.bold_font()).split("\n").size()
+	if lines > 2:
+		size = UiKit.SMALLEST_TEXT
+	_title.add_theme_font_size_override("font_size", size)
 
 
 ## Opens the sheet for a conversation: `title` names who is being talked with.
@@ -205,7 +225,22 @@ static func recall_text(entry: Dictionary) -> String:
 	return "Day %d, %s: %s" % [int(entry.get("day", 0)), how, words]
 
 
+## Esc while a choice is being made in steps: back to the topics. Returns
+## whether there was one.
+func step_back() -> bool:
+	if _picking.is_empty() or _side != 1:
+		return false
+	_picking = {}
+	_show()
+	return true
+
+
 func _show() -> void:
+	# The page stays where it was turned to while the same talk goes on:
+	# asking a question on page two does not turn back to page one.
+	var keep := body.shown if _side == 1 and key == _shown_key and body.name == "Choices" else 0
+	_shown_key = key
+	_pick_next = null
 	UiKit.clear(body)
 	UiKit.clear(foot)
 	_order.clear()
@@ -223,7 +258,14 @@ func _show() -> void:
 		dial.approach = approach
 		dial.disabled = not _enabled
 		_show_front()
+	_fit_title()
 	lay_out()
+	if _side == 1:
+		var to := keep
+		if _pick_next != null and is_instance_valid(_pick_next):
+			to = body.page_of(_pick_next)
+		body.shown = clampi(to, 0, maxi(0, page_count() - 1))
+		lay_out()
 
 
 # --- The front: what to say -------------------------------------------------------------
@@ -239,6 +281,18 @@ func _show_front() -> void:
 	var has_topics := choices.any(func(choice: Dictionary) -> bool: return _is_topic(choice))
 	var older: Array = []
 	var heading := ""
+	# What they have just brought up comes first, so it can be answered: a
+	# quest or a person named in their last line is asked about from the top.
+	var raised := _raised(choices)
+	if not raised.is_empty():
+		# One line in the clerk's hand, with no heading: it takes little room.
+		for choice: Dictionary in raised.slice(0, 1):
+			var follow := choice.duplicate()
+			follow["text"] = "Tell me about %s." % str(choice["text"])
+			var asked := _line(follow, true)
+			# The topic keeps its own line under its heading as well.
+			asked.name = "Raised_%s" % str(choice["id"]).replace(":", "_")
+			add_block(asked)
 	for choice: Dictionary in choices:
 		if has_topics and not _is_topic(choice):
 			continue
@@ -261,6 +315,28 @@ func _show_front() -> void:
 		for choice: Dictionary in choices:
 			if not _is_topic(choice):
 				foot.add_child(_line(choice, true))
+
+
+## The quest and people topics named in the last thing they said.
+func _raised(choices: Array) -> Array:
+	var player := str(_view.get("player", "clerk"))
+	var said := ""
+	for line: Dictionary in _view.get("transcript", []):
+		if not str(line.get("speaker", "")) in [player, "narrator"]:
+			said = str(line.get("text", ""))
+		else:
+			said = "" if str(line.get("speaker", "")) == player else said
+	var out: Array = []
+	if said.is_empty():
+		return out
+	for choice: Dictionary in choices:
+		var id := str(choice.get("id", ""))
+		if not _is_topic(choice) or not (id.begins_with("quest:") or id.begins_with("person:")):
+			continue
+		var named := str(choice.get("text", "")).replace("\"", "").strip_edges()
+		if named.length() >= 3 and said.contains(named):
+			out.append(choice)
+	return out
 
 
 static func _is_topic(choice: Dictionary) -> bool:
@@ -331,6 +407,10 @@ func _show_picks() -> void:
 	var about := str(_picking.get("about", ""))
 	var title := add_section("About whom?")
 	title.name = "PickHeading"
+	var missing := ""
+	if about.is_empty():
+		_pick_next = title
+		missing = "pick whom it is about"
 	_pick_list("PickAbout", picks.get("about", []), about, func(option: Dictionary) -> void:
 		_picking = {"choice": _picking["choice"], "about": str(option["id"])}
 		_show())
@@ -344,19 +424,25 @@ func _show_picks() -> void:
 					or (wants == "quest" and ((picks.get("quests", {}) as Dictionary).get(about, []) as Array).is_empty()):
 				continue
 			saying.append(option)
-		add_section("Saying what?")
+		var what := add_section("Saying what?")
+		if (_picking.get("template", {}) as Dictionary).is_empty():
+			_pick_next = what
+			missing = "pick what to say"
 		_pick_list("PickTemplate", saying, str(template.get("id", "")), func(option: Dictionary) -> void:
 			_picking["template"] = option
 			_picking.erase("with")
 			_show())
 	if not need.is_empty():
-		add_section("With whom?" if need == "person" else "On which job?")
+		var with := add_section("With whom?" if need == "person" else "On which job?")
+		if str(_picking.get("with", "")).is_empty():
+			_pick_next = with
+			missing = "pick with whom" if need == "person" else "pick which job"
 		var options: Array = _others(picks, about) if need == "person" else (picks.get("quests", {}) as Dictionary).get(about, [])
 		_pick_list("PickWith", options, str(_picking.get("with", "")), func(option: Dictionary) -> void:
 			_picking["with"] = str(option["id"])
 			_show())
 	var complete := not template.is_empty() and (need.is_empty() or not str(_picking.get("with", "")).is_empty())
-	var say_it := _line({"id": "say_it", "text": "Say it", "disabled": not complete}, true, func() -> void:
+	var say_it := _line({"id": "say_it", "text": "Say it" if complete else "Say it (%s)" % missing, "disabled": not complete}, true, func() -> void:
 		var choice_id := "invent:%s:%s:%s" % [template["id"], about, str(_picking.get("with", ""))]
 		_picking = {}
 		choice_pressed.emit(choice_id))
@@ -371,6 +457,7 @@ func _show_picks() -> void:
 
 func _pick_list(node_name: String, options: Array, picked: String, on_pick: Callable) -> void:
 	var list := Choices.new(node_name)
+	list.wrap_at = page_width()
 	for option: Dictionary in options:
 		list.add_item(str(option["text"]), str(option["id"]), "Choice_pick_%s" % str(option["id"]).replace(":", "_"))
 		list.set_item_metadata(list.item_count - 1, option)

@@ -4,6 +4,7 @@ extends GutTest
 ## every page, pages turn by corner and by key, and stamps stay on the page
 ## they were pressed on.
 
+const Picture := preload("res://ui/picture.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const Page := preload("res://ui/paper/page.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
@@ -211,8 +212,13 @@ func test_keys_turn_only_the_paper_under_the_pointer_and_not_while_writing() -> 
 	var key := InputEventKey.new()
 	key.keycode = KEY_RIGHT
 	key.pressed = true
+	# Another paper lies under the pointer: the keys are that one's.
+	var other := _paper()
+	other.add_text("One page.")
+	other.lay_at(get_viewport().get_mouse_position() - Vector2(40, 40))
+	other.open()
 	paper._input(key)
-	assert_eq(paper.page, 0, "the pointer is not over it")
+	assert_eq(paper.page, 0, "the pointer is over another paper")
 
 
 func test_the_page_is_kept_across_a_redraw() -> void:
@@ -316,7 +322,7 @@ func test_putting_a_paper_down_closes_it_and_says_so() -> void:
 	assert_signal_emit_count(paper, "put_down", 1, "a closed paper is not put down again")
 
 
-func test_dragging_a_paper_well_off_its_place_puts_it_down() -> void:
+func test_a_dragged_paper_stays_where_it_is_let_go_and_is_never_put_away() -> void:
 	var paper := _paper()
 	paper.lay_at(Vector2(300, 100))
 	watch_signals(paper)
@@ -333,14 +339,24 @@ func test_dragging_a_paper_well_off_its_place_puts_it_down() -> void:
 	release.button_index = MOUSE_BUTTON_LEFT
 	release.pressed = false
 	paper._gui_input(release)
-	assert_eq(paper.position, Vector2(300, 100), "a short drag: it goes back")
-	assert_true(paper.visible)
+	assert_eq(paper.position, Vector2(340, 100), "let go, it stays there")
+	assert_true(paper.moved_by_hand)
+	paper.lay_at(Vector2(300, 100))
+	assert_eq(paper.position, Vector2(340, 100), "and the desk being tidied does not move it back")
+	# Dragged far off, it stops with enough inside the picture to take hold of.
 	paper._gui_input(press)
-	motion.global_position = Vector2(400 + Paper.DRAG_OFF + 30.0, 200)
+	motion.global_position = Vector2(9000, 9000)
 	paper._gui_input(motion)
 	paper._gui_input(release)
-	assert_false(paper.visible, "a long drag puts it down")
-	assert_signal_emit_count(paper, "put_down", 1)
+	assert_true(paper.visible, "moving a paper never puts it away")
+	assert_signal_not_emitted(paper, "put_down")
+	assert_lte(paper.position.x, Picture.BASE.x - Paper.KEEP_IN)
+	assert_lte(paper.position.y, Picture.BASE.y - Paper.KEEP_IN)
+	# Put away and opened again, it lies where it is laid.
+	paper.close()
+	paper.lay_at(Vector2(300, 100))
+	paper.open()
+	assert_eq(paper.position, Vector2(300, 100))
 
 
 func test_every_kind_has_its_size_at_three_screen_pixels_to_one() -> void:

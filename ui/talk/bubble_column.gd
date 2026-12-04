@@ -6,8 +6,8 @@ extends Control
 ##
 ## Their lines lean left, with the tail at the bottom left pointing down at
 ## whoever said it; the clerk's lean right, with the tail pointing toward the
-## desk. One opaque style a side. Narration is a centred line in faint
-## italics, with no bubble. Clicking one of their bubbles asks to recall
+## desk. One opaque style a side. Narration is a centred line in italics on
+## a dark band across the column, with no bubble. Clicking one of their bubbles asks to recall
 ## what the clerk knows about it (REC-1).
 
 signal recall_requested(line_index: int)
@@ -80,12 +80,16 @@ func texts() -> Array[String]:
 
 
 func _narration(line: Dictionary) -> Control:
-	var said := _words(str(line["text"]), UiKit.italic_font(), SMALL_TEXT, Color("e8dcc0"), RIGHT - LEFT)
+	# A dark band across the column, so it reads over a room's wall as well
+	# as the hall's; still a line of print, not a bubble.
+	var band := UiKit.narration_band()
+	var inner := RIGHT - LEFT - band.content_margin_left - band.content_margin_right
+	var said := _words(str(line["text"]), UiKit.italic_font(), SMALL_TEXT, Color("f1e7cf"), inner)
 	said.name = "Narration"
 	said.set_meta("text", str(line["text"]))
 	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	said.add_theme_color_override("font_outline_color", UiKit.SPEECH_EDGE)
-	said.add_theme_constant_override("outline_size", 6)
+	said.add_theme_stylebox_override("normal", band)
+	said.size = Vector2(RIGHT - LEFT, said.size.y + band.content_margin_top + band.content_margin_bottom)
 	said.set_meta("wide", RIGHT - LEFT)
 	said.set_meta("tall", said.size.y)
 	return said
@@ -156,9 +160,10 @@ func _words(text: String, font: Font, font_size: int, ink: Color, wide: float) -
 	out.add_theme_font_override("font", font)
 	out.add_theme_font_size_override("font_size", font_size)
 	out.add_theme_color_override("font_color", ink)
+	out.add_theme_constant_override("line_spacing", UiKit.LINE_SPACING)
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tall := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, font_size).y
-	out.size = Vector2(wide, ceilf(tall))
+	# With the space between lines, so the last of many is clear of the foot.
+	out.size = Vector2(wide, UiKit.wrapped_height(text, font, font_size, wide))
 	return out
 
 

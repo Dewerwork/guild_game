@@ -135,9 +135,13 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 
 	var blade := _stock_uid("silvered_blade")
 	var shield := H.stored_uid(main.sim, "guild_shield")
-	_tick("Buy_%d" % blade, dialog)
-	_tick("Sell_%d" % shield, dialog)
-	assert_null(dialog.find_child("Sell_%d" % H.stored_uid(main.sim, "healing_draught"), true, false),
+	# Their wares and the guild's things to sell are loose sheets beside the bill.
+	assert_true(dialog.wares.is_visible_in_tree() and dialog.goods.is_visible_in_tree(), "the two lists lie out with the bill")
+	assert_null(dialog.find_child("Buy_%d" % blade, true, false), "the wares are not on the bill itself")
+	_tick("Buy_%d" % blade, dialog.wares)
+	_tick("Sell_%d" % shield, dialog.goods)
+	assert_string_contains(_texts(dialog), "Silvered blade", "what is ticked is written on the bill")
+	assert_null(dialog.goods.find_child("Sell_%d" % H.stored_uid(main.sim, "healing_draught"), true, false),
 		"they only offer for things in their trade")
 	var budget := main.sim.money.desk_budget
 	_press("SignBill", dialog)
@@ -146,10 +150,13 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 	assert_eq(H.stored_uid(main.sim, "guild_shield"), -1, "the shield is sold")
 	assert_lt(main.sim.money.desk_budget, budget)
 	assert_true(dialog.visible, "the bill stays open on what is left")
-	assert_null(dialog.find_child("Buy_%d" % blade, true, false), "and the blade is no longer for sale")
+	assert_null(dialog.wares.find_child("Buy_%d" % blade, true, false), "and the blade is no longer for sale")
+	assert_not_null(dialog.find_child("SignedToday", true, false), "the bill shows what was just signed")
+	assert_string_contains(_texts(dialog), "Bought Silvered blade")
 
 	_press("TradeSendAway", dialog)
 	assert_false(dialog.visible)
+	assert_false(dialog.wares.visible or dialog.goods.visible, "the lists go with the bill")
 	assert_eq(main.sim.view()["traders"].size(), 0, "they pack up")
 
 
@@ -160,7 +167,7 @@ func test_a_bill_the_desk_cannot_cover_cannot_be_signed() -> void:
 	main.refresh()
 	_tag("Trader_t1", "Trade_t1")
 	await wait_process_frames(2)
-	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog)
+	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog.wares)
 	assert_true(_find("SignBill", main.trade_dialog).disabled)
 	assert_string_contains(_texts(main.trade_dialog), "The desk would hold -", "the totals say why")
 
@@ -238,17 +245,19 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	main.refresh()
 	_press("Debrief_%d" % party_id)
 	await wait_process_frames(2)
-	_press("OpenDebrief", main.debrief_dialog)
-	await wait_process_frames(2)
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
 	assert_false(party.loot.is_empty(), "a clean success brings something back")
 	var slots := main.sim.calendar.slots_left
-	_press("BuyLoot", dialog)
+	# The loot is on its own loose sheet beside the debrief sheet.
+	var bill := dialog.loot_bill
+	assert_true(bill.is_visible_in_tree(), "the loot bill lies out with the debrief")
+	assert_null(dialog.find_child("BuyLoot", true, false), "Buy is not on the debrief sheet")
+	_press("BuyLoot", bill)
 	assert_true(party.loot_bought)
 	assert_eq(main.sim.calendar.slots_left, slots, "buying loot uses no time")
-	assert_true(_find("BuyLoot", dialog).disabled, "and only once")
-	assert_string_contains(_texts(dialog), "in the armoury")
+	assert_true(_find("BuyLoot", bill).disabled, "and only once")
+	assert_string_contains(_texts(bill), "in the armoury")
 
 
 # --- Spirits ------------------------------------------------------------------
@@ -288,8 +297,9 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	var dialog := main.search_order
 	assert_true(dialog.visible, "the search order is out (DSP-6)")
 	assert_false(main.tracking_book.visible, "the book is put away to call people over")
-	assert_eq(main.view_manager.current(), "desk", "back at the hall to call them")
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "the order waits on the desk lip")
+	assert_eq(main.view_manager.current(), "talk", "the order opens at the counter, to call them over")
+	await _to_hall()
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, the order waits on the desk lip")
 	assert_true(_find("SendNews", dialog).disabled, "nobody at the counter yet")
 	_tag("File_a2", "CallOver_a2")
 	await wait_process_frames(2)
@@ -324,8 +334,6 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 		if party["kind"] == "news":
 			_press("Debrief_%d" % party["id"])
 			await wait_process_frames(2)
-			_press("OpenDebrief", main.debrief_dialog)
-			await wait_process_frames(2)
 			report = _texts(main.debrief_dialog)
 	assert_false(report.is_empty(), "the runner comes back to report")
 	assert_false(report.contains("True rank"), "a news run has no rank or pay to file")
@@ -342,8 +350,6 @@ func _debrief_on_screen() -> int:
 	H.end_days(main.sim, 3)
 	main.refresh()
 	_press("Debrief_%d" % party_id)
-	await wait_process_frames(2)
-	_press("OpenDebrief", main.debrief_dialog)
 	await wait_process_frames(2)
 	return party_id
 
@@ -371,7 +377,8 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 	var party_id: int = await _debrief_on_screen()
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
-	var box := dialog.find_child("Pick_0", true, false) as BaseButton
+	var bill := dialog.loot_bill
+	var box := bill.find_child("Pick_0", true, false) as BaseButton
 	assert_true(box.toggle_mode and box.button_pressed, "each piece is a ticked box")
 	box.button_pressed = false
 	var rest: Array[int] = []
@@ -389,8 +396,8 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 	_press("Choice_accept_price", main.question_sheet)
 	assert_true(party.loot_bought)
 	assert_eq(main.sim.armoury.size(), stored + rest.size(), "only the pieces ticked")
-	assert_true(_find("BuyLoot", dialog).disabled)
-	assert_string_contains(_texts(dialog), "It is in the armoury")
+	assert_true(_find("BuyLoot", bill).disabled)
+	assert_string_contains(_texts(bill), "It is in the armoury")
 
 
 func test_haggling_over_a_bill_of_sale_on_screen() -> void:
@@ -399,13 +406,13 @@ func test_haggling_over_a_bill_of_sale_on_screen() -> void:
 	await wait_process_frames(2)
 	var dialog := main.trade_dialog
 	var blade := _stock_uid("silvered_blade")
-	_tick("Buy_%d" % blade, dialog)
+	_tick("Buy_%d" % blade, dialog.wares)
 	_press("Choice_talk_price", main.question_sheet)
 	_press("Choice_arg_halfway", main.question_sheet)
 	var trader := main.sim.find_trader("t1")
 	dialog.bargain_box.bar.strike_at(trader.bargain.middle_of("big"))
 	assert_gt(trader.bargain.terms, 0)
-	assert_true((dialog.find_child("Buy_%d" % blade, true, false) as BaseButton).disabled, "the bill holds still")
+	assert_true((dialog.wares.find_child("Buy_%d" % blade, true, false) as BaseButton).disabled, "the bill holds still")
 	_press("Choice_accept_price", main.question_sheet)
 	var terms := trader.bargain.terms
 	var budget := main.sim.money.desk_budget
