@@ -1,6 +1,6 @@
 # Build Brief: The Town
 
-3 December 2026. For a Claude Code session working in `Dewerwork/guild_game`.
+3 December 2026. **Approved by David on 4 December 2026,** with the design. For a Claude Code session working in `Dewerwork/guild_game`.
 
 This brief turns `town.md` (the design) into work. Read the design first: it holds the rules and the reasons. This brief says what to build, where, in what order, and how to know it is done. Section numbers such as (design 3.1) point into the design. Requirement IDs such as (TWN-5) point into `conversation-system-requirements.md`.
 

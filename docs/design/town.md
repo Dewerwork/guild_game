@@ -1,8 +1,8 @@
 # The Town: design
 
-3 December 2026.
+3 December 2026. **Approved by David on 4 December 2026,** with its build brief, `town-build-brief.md`.
 
-This document turns the requirements for the town and downtime (TWN-1 to TWN-11 in `conversation-system-requirements.md`) into rules that can be built, and finishes the one part of `gossip-lies-standing.md` that could not be built without a town: the guild's standing (its section 6). It is a design. No code is changed by it, and its build brief comes after it is approved.
+This document turns the requirements for the town and downtime (TWN-1 to TWN-11 in `conversation-system-requirements.md`) into rules that can be built, and finishes the one part of `gossip-lies-standing.md` that could not be built without a town: the guild's standing (its section 6). It is a design. No code is changed by it. Where the build brief settles a detail this design left open, the brief holds.
 
 **Decided by David for this design:**
 
