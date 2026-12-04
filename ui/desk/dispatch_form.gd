@@ -212,6 +212,27 @@ func show_answers(answers: Array) -> void:
 			"reason": str(answer.get("reason", ""))}
 	_build_rows()
 	_update()
+	_turn_to_answers.call_deferred()
+
+
+## After an offer the form turns to the page of the first who will not go,
+## so a refusal is seen; with none, to the page the first name is on.
+func _turn_to_answers() -> void:
+	if not visible or _row_blocks.is_empty() or not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not visible or _row_blocks.is_empty():
+		return
+	body.lay_out()
+	var show: Control = null
+	for id: String in _called:
+		if _answers.has(id) and not bool(_answers[id]["agrees"]):
+			show = find_child("Row_%s" % id, true, false) as Control
+			break
+	if show == null or not is_instance_valid(show):
+		show = _row_blocks[0] as Control
+	if is_instance_valid(show):
+		turn_to(body.page_of(show))
 
 
 func clear_answers() -> void:
@@ -433,7 +454,8 @@ func _update() -> void:
 	var ids := selected_ids()
 	var kit := selected_kit()
 	var greyed := ids.filter(func(id: String) -> bool: return not why_not(_rows.get(id, {})).is_empty())
-	var held := ids.filter(func(id: String) -> bool: return _held(_rows.get(id, {})))
+	# Someone barred is sent back whatever the Infirmary says: one line, and true.
+	var held := ids.filter(func(id: String) -> bool: return _held(_rows.get(id, {})) and not greyed.has(id))
 	var sized := ids.size() >= _party_min and ids.size() <= _party_max
 	var asked := not ids.is_empty() and ids.all(func(id: String) -> bool: return _answers.has(id))
 	var all_yes := asked and ids.all(func(id: String) -> bool: return bool(_answers[id]["agrees"]))

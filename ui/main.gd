@@ -146,6 +146,9 @@ var _bell: AudioStreamPlayer
 ## {"kind": "search", "party", "quest": "search:<id>", "called"} for a search
 ## order; or {} while neither is out.
 var _calling: Dictionary = {}
+## True while that form lies aside for a talk with someone else: it and its
+## ticks wait, and come back with those called over when the talk ends.
+var _calling_aside: bool = false
 ## Counts offers, so answers still being said stop when a new one is made.
 var _offer_round: int = 0
 var debrief_dialog: DebriefDialog
@@ -206,6 +209,11 @@ var _month_summary: Dictionary = {}
 ## The last week's and month's summaries, kept in the morning tray to read
 ## again (D8), newest last.
 var _kept_papers: Array[Dictionary] = []
+## Which of them is being read, from the tray.
+var _kept_at: int = 0
+## True while a book taken from the drawer under the desk lies open: put
+## down, the view goes back under the desk.
+var _book_from_shelf: bool = false
 ## Where to go back to when the exam dialog closes: {"kind": "file" or
 ## "sign_up", "id": the adventurer's id}, or {} for nowhere.
 var _exam_return: Dictionary = {}
@@ -213,6 +221,8 @@ var _exam_return: Dictionary = {}
 var _counter: Dictionary = {}
 ## How many of the counter conversation's lines have been said in bubbles.
 var _bubbled: int = 0
+## The mood words each talk with patience has shown so far, by its key.
+var _moods_seen: Dictionary = {}
 ## Whether whoever was called to the counter has got there, so their words
 ## can show.
 var _arrived: bool = false
@@ -590,7 +600,11 @@ func _build() -> void:
 			_open_overheard()
 		else:
 			_on_recall(str(_counter.get("key", "")), line_index))
-	desk_view.end_day_pressed.connect(_on_end_day)
+	desk_view.end_day_pressed.connect(func() -> void:
+		# The click that put a paper away does not also end the day.
+		if Paper.put_away_by_click:
+			return
+		_on_end_day())
 	desk_top_view.tray_pressed.connect(_on_tray)
 	desk_top_view.month_summary_pressed.connect(_on_month_summary)
 	desk_view.thing_clicked.connect(pick_up_thing)
@@ -718,9 +732,12 @@ func _build() -> void:
 
 	day_book = DayBook.new()
 	add_child(day_book)
+	for book: Paper in [tracking_book, day_book, armoury_dialog]:
+		book.put_down.connect(_on_book_put_down)
 
 	notice_dialog = NoticeDialog.new()
 	notice_dialog.closed.connect(_show_next_notice)
+	notice_dialog.kept_turned.connect(func(step: int) -> void: _show_kept(_kept_at + step))
 	add_child(notice_dialog)
 
 	# A slip taken up to read in full (UX-F1).
@@ -786,14 +803,12 @@ func _build() -> void:
 	said.set_border_width_all(3)
 	said.set_corner_radius_all(12)
 	message.add_theme_stylebox_override("panel", said)
-	message.mouse_filter = Control.MOUSE_FILTER_STOP
-	message.gui_input.connect(func(event: InputEvent) -> void:
-		var click := event as InputEventMouseButton
-		if click != null and click.pressed:
-			say(""))
+	# It never takes a click: what lies under it can still be pressed.
+	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_message_text = UiKit.wrapped("", UiKit.INK, 15)
 	_message_text.name = "MessageText"
 	_message_text.custom_minimum_size = Vector2(420, 0)
+	_message_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	message.add_child(_message_text)
 	message.visible = false
 	add_child(message)
@@ -849,6 +864,15 @@ func toggle_debug() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var let_go := event as InputEventMouseButton
+	if let_go != null and not let_go.pressed and Paper.put_away_by_click:
+		# After whatever was under the click has heard of it.
+		(func() -> void: Paper.put_away_by_click = false).call_deferred()
+	if let_go != null and let_go.pressed and let_go.button_index == MOUSE_BUTTON_LEFT and message.visible \
+			and message.get_global_rect().has_point(let_go.global_position):
+		# A click on the clerk's message puts it aside, and still goes to
+		# whatever lies under it.
+		say("")
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
 		toggle_debug()
@@ -925,13 +949,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		view_manager.back()
 	elif key != null and key.pressed and not key.echo and key.keycode >= KEY_1 and key.keycode <= KEY_8 \
-			and view_manager.current() == "desk" and not _any_dialog_open() and not option_tags.is_open() \
+			and view_manager.current() in ["desk", "hallway"] and not _any_dialog_open() and not option_tags.is_open() \
 			and not _typing() and _top_paper() == null:
-		# A number key goes straight to a room whose door has been opened (SCR-7).
+		# A number key goes straight to a room whose door has been opened (SCR-7),
+		# and in the hallway to any door that opens. A door that does not says why.
 		var room: String = HallwayView.ROOMS[key.keycode - KEY_1]
-		if _doors_opened.has(room):
-			get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
+		if not hallway_view.is_open(room) or not rooms.has(room):
+			say("%s: %s." % [HallwayView.NAMES[room], hallway_view.shut_reason(room).to_lower()])
+		elif view_manager.current() == "hallway":
+			enter_room(room)
+		elif _doors_opened.has(room):
 			go_to_room(room)
+		else:
+			say("%s: not opened yet. Go by the hallway (Left or Right) the first time." % HallwayView.NAMES[room])
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_TAB and not _any_dialog_open() \
 			and not _typing() and question_sheet.is_visible_in_tree():
 		# Tab turns the question sheet over, to the transcript and back (UXD-13).
@@ -1040,6 +1071,16 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 			slip = row
 	if slip.is_empty():
 		return
+	if not _calling.is_empty():
+		# One form at a time: the one that is out is kept, with its ticks.
+		if str(_calling.get("quest", "")) != quest_id:
+			say("Seal or put away the form that is out first.")
+			return
+		for id: Variant in call:
+			call_over(str(id))
+		if _counter.is_empty():
+			_enter_calling()
+		return
 	_put_aside()
 	if slip_reader.visible:
 		slip_reader.put_away()
@@ -1092,11 +1133,17 @@ func called_over() -> Array[String]:
 ## The dispatch form or search order put away: whoever was called over goes
 ## back to their place.
 func _on_calling_paper_shown(paper: Paper) -> void:
-	if paper.visible or _calling.is_empty():
+	if paper.visible or _calling.is_empty() or _calling_aside:
 		return
 	if (paper == search_order) != (str(_calling.get("kind", "")) == "search"):
 		return
+	_calling_put_away()
+
+
+## The form people were called over for is gone: they go back.
+func _calling_put_away() -> void:
 	_calling = {}
+	_calling_aside = false
 	_offer_round += 1
 	talk_view.bubbles.clear()
 	roster.close()
@@ -1113,6 +1160,11 @@ func _on_calling_paper_shown(paper: Paper) -> void:
 func _enter_calling() -> void:
 	if _calling.is_empty() or not _counter.is_empty():
 		return
+	if _calling_aside:
+		# The form that lay aside for a talk comes back, as it was.
+		_calling_aside = false
+		_calling_paper().visible = true
+		_arrange_papers()
 	_talk_view = "desk"
 	talk_view.set_place(null)
 	talk_view.back_to = "desk"
@@ -1123,9 +1175,34 @@ func _enter_calling() -> void:
 
 ## Puts away whichever paper people are being called over for.
 func _put_away_calling() -> void:
+	if _calling_aside:
+		# Lying aside it is out of sight: closing it tells nobody, so say so here.
+		_calling_paper().close()
+		_calling_put_away()
+		refresh()
+		return
 	for paper: Paper in [dispatch_form, search_order]:
 		if paper.visible:
 			paper.close()
+
+
+## The paper people are being called over for: the search order or the
+## dispatch form.
+func _calling_paper() -> Paper:
+	return search_order if str(_calling.get("kind", "")) == "search" else dispatch_form
+
+
+## Lays the form aside for a talk with someone else (it is not put away):
+## it waits, with its ticks and whoever was called over.
+func _set_calling_aside() -> void:
+	if _calling.is_empty() or _calling_aside:
+		return
+	_calling_aside = true
+	_offer_round += 1
+	_calling_paper().visible = false
+	roster.close()
+	talk_view.roster_board = false
+	say("The form waits, with those called over, until this talk is done.")
 
 
 ## Shows who is called over: walking to the counter, and on the form.
@@ -1140,13 +1217,17 @@ func _show_calling(view: Dictionary) -> void:
 	for id: Variant in called.duplicate():
 		if not in_hall.has(str(id)):
 			called.erase(id)
-	hall.set_talking("called", str(_calling["quest"]), called)
 	if _counter.is_empty():
+		hall.set_talking("called", str(_calling["quest"]), called)
 		var people: Array = []
 		for row: Dictionary in view["hall"]:
 			if called.has(str(row["id"])):
 				people.append(_person(str(row["id"]), str(row["name"]), str(row["class"]), str(row["condition"])))
 		talk_view.show_people(people)
+	# A form lying aside is not written on: out of sight its lines cannot be
+	# laid out. It is brought up to date when it comes back.
+	if _calling_aside:
+		return
 	if str(_calling["kind"]) == "search":
 		search_order.show_counter(called, view)
 	else:
@@ -1166,8 +1247,30 @@ func open_blank_debrief(party_id: int) -> void:
 		if int(party["id"]) == party_id:
 			_debrief_quest[party_id] = str(party.get("quest_id", ""))
 			_lay_paper(debrief_dialog)
+			if debrief_dialog.get_parent() != talk_view.papers:
+				debrief_dialog.lay_at(_beside_the_parties(debrief_dialog))
 			debrief_dialog.open_blank(party, _over())
 			return
+
+
+## Where a paper lies clear of the returned parties' cards in the hall: at
+## the side of the picture farther from them.
+func _beside_the_parties(paper: Paper) -> Vector2:
+	var sheet := paper.sheet_size()
+	var at := paper.default_place()
+	var cards := Rect2()
+	for party: Dictionary in sim.view()["waiting_debrief"]:
+		var card := hall.waiting_card_for(int(party["id"]))
+		if card != null and card.is_visible_in_tree():
+			cards = card.get_global_rect() if cards.size == Vector2.ZERO else cards.merge(card.get_global_rect())
+	if cards.size == Vector2.ZERO:
+		return at
+	var inverse := (paper.get_parent() as Control).get_global_transform().affine_inverse()
+	cards = Rect2(inverse * cards.position, cards.size * inverse.get_scale())
+	var left_room := cards.position.x
+	var right_room := Picture.BASE.x - cards.end.x
+	at.x = Picture.BASE.x - 24.0 - sheet.x if right_room >= left_room else 24.0
+	return at
 
 
 ## The seal pressed on the blank debrief sheet: the debrief opens, and the
@@ -1541,19 +1644,30 @@ func _on_mark_missing(party_id: int) -> void:
 		_report(result)
 		return
 	_keep_mark("tracking:%d" % party_id, target, "MISSING", at)
-	_stamp_then(target, "MISSING", func() -> void: _report(result), at)
+	# The mark lands in its own place on the entry, inside the page.
+	var place := tracking_book.mark_place(party_id, "MISSING")
+	_stamp_then(place if place != null else target, "MISSING", func() -> void: _report(result), at)
 
 
 ## The Deceased stamp, pressed on a missing party's entry.
 func _on_mark_dead(party_id: int) -> void:
 	var target := tracking_book.row_for(party_id)
 	var at := stamp_hand.take_press_point()
+	var was := {}
+	for row: Dictionary in sim.view()["tracking"]:
+		if int(row["id"]) == party_id:
+			was = row
 	var result := sim.mark_dead(party_id)
 	if not result["ok"]:
 		_report(result)
 		return
 	_keep_mark("tracking:%d" % party_id, target, "DECEASED", at)
-	_stamp_then(target, "DECEASED", func() -> void: _report(result), at)
+	# The simulation drops the party from the book at once: the entry stays on
+	# the page, struck through, until the day ends.
+	if not was.is_empty():
+		tracking_book.keep_closed(was, int(sim.view()["day"]))
+	var place := tracking_book.mark_place(party_id, "DECEASED")
+	_stamp_then(place if place != null else target, "DECEASED", func() -> void: _report(result), at)
 
 
 ## Signs a bill of sale with a tradesperson.
@@ -1845,6 +1959,10 @@ func _on_armoury() -> void:
 ## away and a search order lies on the desk. Whoever goes is called over to
 ## the counter, as for a dispatch; searchers are not asked.
 func _on_search_order(party_id: int) -> void:
+	if not _calling.is_empty() and str(_calling.get("quest", "")) != "search:%d" % party_id:
+		# One form at a time: the one that is out is kept, with its ticks.
+		say("Seal or put away the form that is out first.")
+		return
 	var view := sim.view()
 	for row: Dictionary in view["tracking"]:
 		if int(row["id"]) == party_id:
@@ -2277,7 +2395,11 @@ func _on_end_day() -> void:
 		_close_exam()
 	# A form left out is put away: yesterday's answers are not today's.
 	_put_away_calling()
+	var file_open := file_dialog.adventurer_id if file_dialog.visible else ""
+	if not file_open.is_empty():
+		_keep_notes(file_open, file_dialog.notes_text())
 	_report(sim.end_day())
+	_show_the_new_day(file_open)
 	save_campaign()
 	# The morning: people walk the hallway to the rooms they spend the day in (HAL-8).
 	var going := {}
@@ -2289,6 +2411,29 @@ func _on_end_day() -> void:
 			(going[room] as Array).append({"id": str(row["id"]), "class": str(row["class"]), "condition": str(row["condition"])})
 	for room: String in going:
 		hallway_view.walk_people(going[room], {"yard": "training_yard", "magic": "magic_room"}[room], false)
+
+
+## Papers left open over the end of the day are written again for the new
+## one: a posting or sign-up form's dates (what is ringed or stamped on it is
+## the simulation's, and stays), and a file.
+func _show_the_new_day(file_open: String) -> void:
+	if interview_dialog.visible and not interview_dialog.quest_id.is_empty():
+		var talk := sim.conversation_view(Simulation.intake_key(interview_dialog.quest_id))
+		if talk.has("form"):
+			interview_dialog.show_view(talk, sim.view())
+		else:
+			# The client did not wait the night: the form goes with them.
+			interview_dialog.close()
+	if sign_up_dialog.visible and not sign_up_dialog.adventurer_id.is_empty():
+		var talk := sim.conversation_view(Simulation.sign_up_key(sign_up_dialog.adventurer_id))
+		if talk.has("form"):
+			sign_up_dialog.show_view(talk, sim.view())
+		else:
+			sign_up_dialog.close()
+	if not _counter.is_empty():
+		_show_counter_talk()
+	if not file_open.is_empty() and file_dialog.visible and file_dialog.adventurer_id == file_open:
+		_on_open_file(file_open)
 
 
 ## Shows the campaign summary again, or the last month's for a one-month campaign.
@@ -2314,15 +2459,25 @@ func _report(result: Dictionary) -> void:
 ## Notices open by themselves, one after another (D8). The week's and the
 ## month's summaries are kept in the tray to read again.
 func _show_next_notice() -> void:
+	_drop_old_kept()
 	if notice_dialog.visible or _notices.is_empty():
 		refresh_tray()
 		return
-	var notice: Dictionary = _notices.pop_front()
-	if str(notice["type"]) == "staff_word":
-		# Not a paper: a word on the desk, and on their door (R8).
-		say("%s would like a word, in %s." % [notice["name"], Rooms.NAMES.get(str(notice["room"]), "their room")])
-		_show_next_notice()
+	# Not papers: words on the desk, and on their doors (R8). Several are said
+	# together, so each can be read; one whose scene was already heard is dropped.
+	var words := PackedStringArray()
+	while not _notices.is_empty() and str(_notices[0]["type"]) == "staff_word":
+		var word: Dictionary = _notices.pop_front()
+		var room_row: Dictionary = (sim.view()["rooms"] as Dictionary).get(str(word["room"]), {})
+		if not room_row.is_empty() and not bool((room_row.get("staff", {}) as Dictionary).get("scene", false)):
+			continue
+		words.append("%s would like a word, in %s." % [word["name"], Rooms.NAMES.get(str(word["room"]), "their room")])
+	if not words.is_empty():
+		say(" ".join(words))
+	if _notices.is_empty():
+		refresh_tray()
 		return
+	var notice: Dictionary = _notices.pop_front()
 	_pin_notice(notice)
 	if str(notice["type"]) == "week_summary":
 		# The week's summary clears the spike (L4).
@@ -2330,7 +2485,8 @@ func _show_next_notice() -> void:
 			layout.slips.erase(id)
 	if notice["type"] == "month_summary" or notice["type"] == "campaign_summary":
 		_month_summary = notice
-	if str(notice["type"]).ends_with("_summary"):
+	# The summaries and the examiner's seat list are kept in the tray.
+	if str(notice["type"]).ends_with("_summary") or str(notice["type"]) == "seat_list":
 		_kept_papers.assign(_kept_papers.filter(func(kept: Dictionary) -> bool: return kept["type"] != notice["type"]))
 		_kept_papers.append(notice)
 	notice_dialog.show_notice(notice)
@@ -2353,7 +2509,25 @@ func _on_tray() -> void:
 	elif _over():
 		_on_month_summary()
 	elif not _kept_papers.is_empty():
-		notice_dialog.show_notice(_kept_papers.back())
+		# The newest first; the foot of the paper turns to the older ones.
+		_show_kept(_kept_papers.size() - 1)
+
+
+## Opens one of the papers kept in the tray, oldest first.
+func _show_kept(index: int) -> void:
+	if _kept_papers.is_empty():
+		return
+	_kept_at = clampi(index, 0, _kept_papers.size() - 1)
+	notice_dialog.show_kept(_kept_papers[_kept_at], _kept_at, _kept_papers.size())
+
+
+## The examiner's seat list is kept only while it applies: until her visit
+## is over.
+func _drop_old_kept() -> void:
+	var examiner: Dictionary = sim.view()["examiner"]
+	var applies: bool = bool(examiner.get("announced", false)) and int(sim.view()["day"]) <= int(examiner.get("end_day", 0))
+	if not applies:
+		_kept_papers.assign(_kept_papers.filter(func(kept: Dictionary) -> bool: return str(kept["type"]) != "seat_list"))
 
 
 func _on_tracking_book() -> void:
@@ -2565,6 +2739,8 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
+	if message.visible:
+		_place_message()
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
 	stamp_rack.visible = to in ["desk", "desk_top", "talk"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
@@ -3189,6 +3365,7 @@ func go_to_desk_top() -> void:
 ## A book taken from the drawer under the desk: the view goes up to the
 ## desk top, and the book lies open there (UXD-3).
 func _open_book(which: String) -> void:
+	_book_from_shelf = view_manager.current() == "shelf"
 	if view_manager.current() != "desk_top":
 		await view_manager.go("desk_top", "tilt_up")
 	match which:
@@ -3198,6 +3375,19 @@ func _open_book(which: String) -> void:
 			day_book.open_book(sim.view())
 		"stock":
 			_on_armoury()
+
+
+## A book taken from the drawer under the desk is put down: the view goes
+## back under the desk, where the other books and the drawer's stamps are.
+## What changed on the shelf meanwhile is shown there then.
+func _on_book_put_down() -> void:
+	if not _book_from_shelf:
+		return
+	_book_from_shelf = false
+	if view_manager.current() != "desk_top" or _any_dialog_open() or view_manager.is_moving():
+		return
+	await go_to_shelf()
+	_show_shelf_changes()
 
 
 ## Notes each change to the desk budget and the purse, as the view shows
@@ -3289,14 +3479,23 @@ func say(text: String) -> void:
 	message.visible = not text.is_empty()
 	if text.is_empty():
 		return
-	message.reset_size()
-	var bubble_size := message.get_combined_minimum_size()
-	message.position = Vector2(Picture.BASE.x - 24.0 - bubble_size.x, StampRack.RECT.position.y - 24.0 - bubble_size.y)
+	_place_message()
 	var round := _message_round
 	if is_inside_tree():
 		await get_tree().create_timer(6.0).timeout
 		if round == _message_round:
 			message.visible = false
+
+
+## Lays the clerk's message above the stamp rack; under the desk, above the
+## drawer's stamps, which it must not cover.
+func _place_message() -> void:
+	message.reset_size()
+	var bubble_size := message.get_combined_minimum_size()
+	var above := StampRack.RECT.position.y
+	if view_manager.current() == "shelf":
+		above = ShelfView.STAMP_DRAWER_AT.y - 126.0
+	message.position = Vector2(Picture.BASE.x - 24.0 - bubble_size.x, above - 24.0 - bubble_size.y)
 
 
 ## File on a person: the view tilts down, their folder slides out, and the
@@ -3345,11 +3544,17 @@ func _note_shelf_changes() -> void:
 ## Shows what happened on the shelf, once, when the desk is clear: the view
 ## tilts down, the folders slide to their places, and it tilts back.
 func _show_shelf_changes() -> void:
-	if _shelf_changes.is_empty() or skip_moves or view_manager.is_moving() or view_manager.current() != "desk" \
+	# Never while a book or a notice is open: it would take the view away from it.
+	if _shelf_changes.is_empty() or skip_moves or view_manager.is_moving() \
+			or not view_manager.current() in ["desk", "shelf"] \
 			or _any_dialog_open() or effects.mouse_filter == Control.MOUSE_FILTER_STOP:
 		return
 	var changes := _shelf_changes.duplicate()
 	_shelf_changes.clear()
+	if view_manager.current() == "shelf":
+		# Already looking at the shelf: the folders slide where they are.
+		await shelf_view.play_changes(changes)
+		return
 	shelf_view.show_files(sim.files_view())
 	await view_manager.go("shelf", "tilt_down")
 	await shelf_view.play_changes(changes)
@@ -3380,7 +3585,8 @@ func _typing() -> bool:
 func _begin_counter(kind: String, id: String, key: String, title: String, members: Array = [], where: String = "desk") -> void:
 	if not _counter.is_empty() and str(_counter["key"]) != key:
 		_put_aside()
-	_put_away_calling()
+	# A form that is out waits while they are talked with.
+	_set_calling_aside()
 	_close_overheard()
 	option_tags.close()
 	# A sheet from a debrief already over does not lie in someone else's talk.
@@ -3488,6 +3694,25 @@ func _bubble_lines() -> void:
 				talk_view.bring_forward(who)
 			talk_view.bubbles.say(line, false, talk_view.head_x(who), several)
 	_bubbled = lines.size()
+	_show_restless(view)
+
+
+## A client or an applicant near the end of their patience glances at the
+## door, once: a line of narration in the column, with no mood word and no
+## meter (the talk shows neither). The view tells the mood only as a word, in
+## steps; the last step of three is the sign.
+func _show_restless(view: Dictionary) -> void:
+	var key := str(view.get("key", ""))
+	var mood := str(view.get("mood", ""))
+	if mood.is_empty() or not (key.begins_with("intake:") or key.begins_with("sign_up:")):
+		return
+	var seen: Array = _moods_seen.get(key, [])
+	if seen.has(mood):
+		return
+	seen.append(mood)
+	_moods_seen[key] = seen
+	if seen.size() == 3 and not bool(view.get("ended", false)):
+		talk_view.bubbles.say({"speaker": "narrator", "name": "", "text": "(They glance at the door.)", "index": -9})
 
 
 ## Where the clerk's own words rise from in a scene: the right edge of the
@@ -3530,15 +3755,26 @@ func _end_counter() -> void:
 	_arrange_papers()
 	if not is_inside_tree() or skip_moves:
 		talk_view.bubbles.clear()
-		_leave_talk(where)
+		_back_from_talk(where)
 		return
 	# Their last words stay long enough to read: longer for a longer line.
 	var said := talk_view.bubbles.texts()
 	await get_tree().create_timer(last_words_seconds(str(said.back()) if not said.is_empty() else "")).timeout
 	if round == _round:
 		talk_view.bubbles.clear()
-		if _counter.is_empty() and (_calling.is_empty() or view_manager.current() != "talk"):
-			_leave_talk(where)
+		if _counter.is_empty():
+			_back_from_talk(where)
+
+
+## After a talk: back to the form that waited and those called over for it,
+## if one is out and the talk was at the counter; or else back to where the
+## talk began.
+func _back_from_talk(where: String) -> void:
+	if not _calling.is_empty() and where == "desk" and not view_manager.is_moving():
+		_enter_calling()
+		refresh()
+	else:
+		_leave_talk(where)
 
 
 ## How long the last words of a talk stay before the screen turns away.
@@ -3554,7 +3790,7 @@ func _talk_on(key: String) -> void:
 
 ## Puts the dealing at the counter aside for now: they go back to wait, and
 ## the conversation stays open to take up again. Their paper is put away.
-func _put_aside() -> void:
+func _put_aside(leave: bool = true) -> void:
 	if _counter.is_empty():
 		return
 	var paper := _paper_for(str(_counter["kind"])) if str(_counter.get("where", "desk")) == "desk" else null
@@ -3571,7 +3807,8 @@ func _put_aside() -> void:
 	if file_dialog.visible and file_dialog.get_parent() == talk_view.papers:
 		file_dialog.close_file()
 	_arrange_papers()
-	_leave_talk(where)
+	if leave:
+		_leave_talk(where)
 
 
 ## The paper that lies on the desk while someone of this kind is at the counter.
@@ -3603,7 +3840,13 @@ func leave_counter() -> void:
 		if str(choice["id"]) == "goodbye":
 			_on_choose(key, "goodbye")
 			return
-	_put_aside()
+	# With a form waiting, putting them aside turns back to it.
+	var to_form := not _calling.is_empty() and str(_counter.get("where", "desk")) == "desk" \
+		and view_manager.current() == "talk"
+	_put_aside(not to_form)
+	if to_form:
+		_enter_calling()
+		refresh()
 
 
 ## The sheet the clerk is choosing from: the exam's in a room, or the question sheet.
@@ -3617,6 +3860,10 @@ func _on_talk_person_clicked(id: String, around: Rect2) -> void:
 	if kind == "party":
 		kind = "adventurer"
 	var options := OptionTags.options_for(kind, id, _tag_view())
+	if id == str(_counter.get("id", "")):
+		# What is already going on with them is not offered again.
+		options.assign(options.filter(func(option: Dictionary) -> bool:
+			return not str(option["id"]) in ["see_client", "see_applicant", "answer", "hear", "talk"]))
 	if not options.is_empty():
 		option_tags.open_for(kind, id, options, around)
 

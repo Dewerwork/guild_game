@@ -143,7 +143,7 @@ func _build_lip() -> void:
 	lip.size = LIP.size - Vector2(36, 30)
 	lip.pressed.connect(func() -> void: lip_pressed.emit())
 	add_child(lip)
-	end_day = _object("EndDay", SNUFFER_AT, Vector2i(14, 22), DeskArt.snuffer(), "The snuffer: end the day")
+	end_day = _object("EndDay", SNUFFER_AT, Vector2i(14, 22), DeskArt.snuffer(), "Snuffer: ends the day")
 	end_day.pressed.connect(func() -> void: end_day_pressed.emit())
 	candles = Control.new()
 	candles.name = "Candles"

@@ -52,6 +52,9 @@ const MARK_SIZE := 26
 
 ## Set by the game's tests and tools: papers appear at once.
 static var quick: bool = false
+## True from the click that put a paper away until that click is let go, so
+## whatever lay under the pointer does not also take it (the snuffer).
+static var put_away_by_click: bool = false
 
 var kind: String = "form"
 ## The page shown, from 0 (for a book, the pair of facing pages).
@@ -594,6 +597,7 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and outside_puts_down:
 		if not _over_any_paper(click.global_position):
+			put_away_by_click = true
 			put_away()
 		return
 	var key := event as InputEventKey

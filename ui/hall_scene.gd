@@ -984,6 +984,13 @@ func _bubble(party: Dictionary, can_stamp: bool) -> Control:
 	var party_id := int(party["id"])
 	debrief.pressed.connect(func() -> void: _clicked("party", str(party_id), debrief))
 	column.add_child(debrief)
+	# A click anywhere on the card does what its Debrief does.
+	bubble.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bubble.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not debrief.disabled:
+			bubble.accept_event()
+			_clicked("party", str(party_id), debrief))
 	return bubble
 
 
