@@ -25,10 +25,10 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
 	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
-	"memories_told": "clerk",
+	"memories_told": "clerk", "_hall_index_kept": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
+const SAVE_SKIP := {"_known_events": SaveState.DERIVED, "_hall_index_kept": SaveState.DERIVED}
 
 ## Read these through the questions below; add to them only through the
 ## add_ functions, one for each way the clerk can learn something.
@@ -37,6 +37,10 @@ var entries: Array[Dictionary] = []
 ## only by rumour (false), for every event an entry points at. Kept up as
 ## entries are added and built again after a load.
 var _known_events: Dictionary = {}
+## hall_index's last answer, with what it was worked out from: [entries, how
+## many there were, the last of them, since, the answer]. Entries are only
+## ever added, never changed, so while those hold the answer does too.
+var _hall_index_kept: Array = []
 
 
 ## The conditions on the clerk's file: holder id -> {condition uid: true}.
@@ -630,8 +634,16 @@ func company_of(person_id: String, since: int) -> Dictionary:
 
 ## For everyone at once, in one pass: {"company": id -> what company_of
 ## gives since that day, "seen": id -> what watched_of gives}. Someone named
-## twice in one entry is counted once, as asking alone counts them.
+## twice in one entry is counted once, as asking alone counts them. The
+## answer is kept, and given again until an entry is added or since moves:
+## read it, never change it.
 func hall_index(since: int) -> Dictionary:
+	# The view asks after every action, and most actions add nothing here.
+	var last: Variant = entries.back() if not entries.is_empty() else null
+	var kept := _hall_index_kept
+	if not kept.is_empty() and is_same(kept[0], entries) and kept[1] == entries.size() and is_same(kept[2], last) \
+			and kept[3] == since:
+		return kept[4]
 	var company := {}
 	var seen := {}
 	# Newest first, for the seen rows; the company counts do not mind the order.
@@ -661,7 +673,9 @@ func hall_index(since: int) -> Dictionary:
 				var rows: Array = seen.get(str(id), [])
 				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
 				seen[str(id)] = rows
-	return {"company": company, "seen": seen}
+	var out := {"company": company, "seen": seen}
+	_hall_index_kept = [entries, entries.size(), last, since, out]
+	return out
 
 
 ## The clerk's file wording for an event, from its type's record
