@@ -4,7 +4,7 @@
 
 This brief turns `town.md` (the design) into work. Read the design first: it holds the rules and the reasons. This brief says what to build, where, in what order, and how to know it is done. Section numbers such as (design 3.1) point into the design. Requirement IDs such as (TWN-5) point into `conversation-system-requirements.md`.
 
-It covers nine pull requests, numbered 0 to 8 as in the design's section 12. The design's questions 10 to 13 are decided; questions 1 to 9 take their defaults (section 19 here).
+It covers nine pull requests, numbered 0 to 8 as in the design's section 12. All thirteen of the design's questions are decided: 10 to 13 after the review, and 1 to 9 on their defaults, which David confirmed on 4 December (section 19 here).
 
 ---
 
@@ -78,7 +78,7 @@ The design records 189 MB after a year at scale, against a limit of 150. Nothing
 
 ### 5.3 The scale world
 
-`tools/scale_world.gd` says its 100 adventurers stand in "for the load the town's people will put on the systems everyone shares". From pull request 2 there is a real town. **Decision:** the scale world keeps its 100 adventurers and gains the real town and country clients on top. It is the harsher load, so a limit met there is met in play. If the town's benchmarks (pull requests 5 and 8) fail only because of the stand-ins, say so in the pull request and ask David whether the scale world should shrink to about 50 adventurers beside the town (section 19).
+`tools/scale_world.gd` says its 100 adventurers stand in "for the load the town's people will put on the systems everyone shares". From pull request 2 there is a real town. **Decision:** the scale world keeps its 100 adventurers and gains the real town and country clients on top. It is the harsher load, so a limit met there is met in play. David confirmed this on 4 December: it keeps the 100 even if the town's benchmarks (pull requests 5 and 8) are harder to meet. If one fails, make the code faster; do not shrink the world.
 
 **Done when:** the benchmark is within every limit, `architecture.md`'s budget table has the new figures and what was done, and the traces are unchanged.
 
@@ -257,7 +257,7 @@ The job comes home at the debrief: `TripEvents.write` (`sim/trip_events.gd`) wri
 
 ### 8.4 At the desk
 
-**The view starts here.** `sim/regard.gd` (`Regard`) is made in this pull request, as `Reputation` was: each townsperson's view of the guild, `guild_view`, totalled over the memories that count toward it (section 13.1). Event records gain a `regard` entry beside `reputation`, and in this pull request only `quest_returned` and `marked_dead` carry one, for the client. Pull request 8 adds the rest and the town's figure.
+**The view starts here.** `sim/repute.gd` (`Repute`) is made in this pull request, as `Reputation` was: each townsperson's view of the guild, `guild_view`, totalled over the memories that count toward it (section 13.1). Event records gain a `repute` entry beside `reputation`, and in this pull request only `quest_returned` and `marked_dead` carry one, for the client. Pull request 8 adds the rest and the town's figure.
 
 With `clients.enabled`, after `Interview.draw_client` has drawn as it does today, the client's view moves:
 
@@ -285,7 +285,7 @@ Switch: `town.downtime`. Changes the game. The code goes in `sim/downtime.gd` (`
 
 ### 9.1 Going out by day
 
-- In `_choose_rooms`, in the `daily` branch only (after `Rooms.choose`; never for someone in bed, at an exam or training), `Downtime.goes_out` rolls on `"%d|out:%s:%d"`: `town.out_percent` (15), up by `town.out_full_purse` (5) when their coin is at least `town.full_purse`, and by `town.out_low_morale` (5) below morale 40. If it comes up, `room_today = "out"`. `Rooms.choose` is not touched, so everyone who stays in has the room they would have had (design 3.1).
+- In `_choose_rooms`, in the `daily` branch only (after `Rooms.choose`; never for someone in bed, at an exam or training), `Downtime.goes_out` rolls on `"%d|out:%s:%d"`: `town.out_percent` (15), up by `town.out_full_purse` (5) when their coin is at least `town.full_purse`, and by `town.out_low_morale` (5) when their morale is in the low band (under `morale.low_at`, 30). If it comes up, `room_today = "out"`. `Rooms.choose` is not touched, so everyone who stays in has the room they would have had (design 3.1).
 - Someone just back from a job is never in that branch: `_choose_rooms` gives "" to anyone not `IN_TOWN`, and a party waiting for its debrief is `WAITING_DEBRIEF`. The rule that nobody goes out on the day they come back holds already.
 - `room_of` returns `"out"`. `Rooms.NAMES` gains `"out": "out in Thornwick"`; `out` is in neither `DAY_ROOMS` nor `LOOKABLE`.
 - **`talk()`** refuses someone whose `room_today` is `out`: "Hal has gone out for the day."
@@ -299,7 +299,7 @@ Switch: `town.downtime`. Changes the game. The code goes in `sim/downtime.gd` (`
 
 1. **Who.** Alive, on the roster, `IN_TOWN`, and `can_sit()` (not badly hurt, not resting), not in bed. `resting` stands for "resting on orders": there is no other such field.
 2. **The day first.** Someone still `out` (nobody brought them back) has their day's activity drawn and applied now, from those whose `when` includes `day`.
-3. **Stay in or go out:** `town.evening_out_percent` (60), moved by the same purse and morale terms, and by sociability. Staying in is the activity `resting`, at the guild.
+3. **Stay in or go out:** `town.evening_out_percent` (60), plus the same purse and morale terms, plus `(sociability - 50) * town.evening_sociable / 50` (10), less `town.evening_tired` (20) in fatigue band 2 or more and `town.evening_hurt` (20) when hurt. Staying in is the activity `resting`, at the guild.
 4. **What and where.** Out, they draw an activity whose `when` includes `evening` (section 9.3), then a place that offers it.
 5. **Effects** (section 9.4), then **outcomes** (section 9.5).
 6. `evening_at` (a place id, or "") is kept on them for the rest of the night step, for pull request 5. Kind `temporary`, not saved, cleared each morning.
@@ -314,12 +314,59 @@ Switch: `town.downtime`. Changes the game. The code goes in `sim/downtime.gd` (`
 | `at` | Place ids or place kinds that offer it. Places gain `offers` now, checked against it. |
 | `when` | `day`, `evening` or both |
 | `chosen` | false for brawling, which is only ever an outcome |
-| `needs` | From this list only: `coin` (at least the activity's cost), `kin_in_town` (a living tie of kind `kin` or `spouse` in town), `sweetheart` (a `sweetheart` tie, or a romance partner on the roster who is out the same evening), `loss` (a memory of a `died` or `marked_dead` within `town.mourning_days`, of someone they liked), `kit_to_mend` (a kit item with a `fix` not yet seen to), `well` (not hurt, fatigue band under 2) |
+| `needs` | From this list only: `coin` (at least the activity's cost), `kin_in_town` (a living tie of kind `kin` or `spouse` in town), `sweetheart` (a `sweetheart` tie, or a romance partner on the roster who is out the same evening), `loss` (a memory of a `died` or `marked_dead` within `town.mourning_days`, of someone they liked), `well` (not hurt, fatigue band under 2) |
 | `weights` | `base`, and terms by temperament trait, morale band, purse, health, ties and tastes, in the shape `rooms.weights` has |
 | `effects` | Section 9.4 |
 | `outcomes` | `[{"id", "event", "chance"}]`, section 9.5 |
+| `advice` | `{"for": bool, "against": bool, "hard": bool}` where the clerk may advise it (section 11.2); absent where not |
 
-The fifteen of TWN-6, with brawling not chosen. A friend's choice pulls: an adventurer whose friend (pair kind `friend` or better) has already chosen this evening adds `town.friend_pull` to that activity's weight.
+Each activity's weights, effects and outcomes live in its record, not in `data/tuning.json`, so one file holds an activity. Only the terms shared by every activity are tuning.
+
+**The fifteen, as drafted.** Decided by David on 4 December to take this recommendation. First, the choice. A lean of +15 on a trait adds `roundi((trait - 50) * 15 / 50)`, as `Rooms.day_weights` reads sociability. A lean on a state adds its number when the state holds: low morale is under `morale.low_at` (30), a thin purse is under `town.thin_purse` (10) copper, a full purse is `town.full_purse` (30) or more, a loss is the `loss` need, flawed kit is `kit_fit() < 0`, a debt is any entry in `debts`. Every weight is at least 1.
+
+| Activity | Where | When | Needs | Base | Leans |
+| --- | --- | --- | --- | --- | --- |
+| Resting | The guild | Evening | | Not drawn: it is staying in (section 9.2) | |
+| Training | The garrison | Both | `well` | 10 | Discipline +15, ambition +10, martial class +10, low morale -10 |
+| Drinking | The Barley Mow, the docks | Evening | `coin` 2 | 25 | Sociability +15, discipline -15, low morale +15 |
+| Gambling | The Barley Mow, the docks | Evening | `coin` 5 | 8 | Courage +10, discipline -15, full purse +10 |
+| Visiting family | Homes | Both | `kin_in_town` | 30 | Empathy +10, low morale +10, a loss +20 |
+| Courting | Homes, the Barley Mow, the market | Evening | `sweetheart` | 35 | Sociability +10 |
+| Side work | The market, the docks, Tanners' Row, Tallow Mill | Both | `well` | 8 | Ambition +10, thin purse +25, a debt +30 |
+| Praying | The temple | Both | | 6 | Cleric +20, low morale +15, a loss +25 |
+| Shopping | The market | Day | `coin` 5 | 10 | Full purse +15, sociability +5 |
+| Mending gear | Anvil Row | Both | `coin` 2 | 8 | Discipline +15, flawed kit +10 |
+| Hunting or fishing | The country nearby | Both | `well` | 8 | Ranger +20, sociability -10, courage +5 |
+| Studying | The Collegium's reading room | Both | | 6 | Caster class +20, ambition +10, discipline +10 |
+| Helping a tradesperson | Anvil Row, the market, Tallow Mill | Day | `well` | 6 | Empathy +10, thin purse +10 |
+| Brawling | | | | Not chosen: an outcome of drinking and gambling | |
+| Mourning | The temple, homes | Both | `loss` | 30 | Empathy +10 |
+
+For someone well, in funds and with nobody in town, the evening's weights come to about 80, so drinking is about one evening out in three. Kin in town or a sweetheart pulls hard, as the design wants (design 3.3).
+
+Then what each does. Effects are applied every time (section 9.4); an outcome's `chance` multiplies `town.outcome_percent` (section 9.5), so a brawl at 0.5 is 4 in 100 evenings of drinking. "Company" is `town.company_liking` toward whoever they spent it with. "Hard" is read by advice (section 11.2): advice to do a hard thing, or against an easy pleasure, is followed by the disciplined.
+
+| Activity | Every time | Outcomes (`chance`) | Advice |
+| --- | --- | --- | --- |
+| Resting | Morale +1; fatigue -`town.rest_fatigue`; a rest third | | For; easy |
+| Training | Fatigue +`town.work_fatigue`; a training third, or a yard day by day | `new_taste` 0.1 | For; hard |
+| Drinking | Coin -2; morale +1; company | `heard_in_town` 2, `town_brawl` 0.5, `new_taste` 0.1 | Against; hard |
+| Gambling | Coin -2; morale +1 | `dice_turn` 2, `town_brawl` 0.5 | Against; hard |
+| Visiting family | Morale +2; company | `family_visit` 1.5 | For; easy |
+| Courting | Coin -1; morale +2; company | `new_taste` 0.1 | |
+| Side work | Coin +4; fatigue +`town.work_fatigue` | `helped_out` 1 | For; hard |
+| Praying | Morale +1, or +2 with a loss | `new_taste` 0.1 | For; easy |
+| Shopping | Coin -4; morale +1 | `new_taste` 0.1 | |
+| Mending gear | Coin -2; kit tended (section 9.4) | | For; hard |
+| Hunting or fishing | Coin +2; morale +1; fatigue +`town.work_fatigue` | `good_catch` 2 | For; easy |
+| Studying | Fatigue +1; a study third, or a Magic Room day by day | `new_taste` 0.1 | For; hard |
+| Helping a tradesperson | Coin +2; fatigue +2; company, with the tradesperson | `helped_out` 2, `heard_in_town` 1 | |
+| Brawling | | The outcome `town_brawl` | |
+| Mourning | Morale +1; company | | |
+
+**Why these.** Morale drifts back a point a day (`morale.daily_drift`), so an evening's +1 is a lift for a day, and lasting change comes only through the memories outcomes leave: small beside a quest, as the design asks. Coin comes in today only from a share of a job (`simulation.gd` line 1260): about 20 to 30 copper, a reward of 80 to 120 less the guild's tenth split three or four ways, less what some send home. Worked through these weights, a month of days and evenings out spends about 10 copper more than it earns: a real use for coin, under half a job's share, and inside `town.effects_cap`. Outcomes are rare enough that each is news: someone who likes a drink starts a brawl about once in four months, and a new taste comes about once a year a person. Courting, shopping, helping a tradesperson and mourning cannot be advised: the clerk would be meddling, or the advice would do nothing for most.
+
+A friend's choice pulls: an adventurer whose friend (pair kind `friend` or better) has already chosen this evening adds `town.friend_pull` to that activity's weight.
 
 **Tastes.** Sheets have no likes or dislikes for free time. A sheet may carry `"downtime": {"likes": [...], "avoids": [...]}` (activity ids); the cast's are written as drafts. `Adventurer.downtime_tastes` (kind `now`, saved) starts from it, and a new taste (section 9.5) adds to it.
 
@@ -330,11 +377,11 @@ Small, as state, every time, with no event (design 3.4):
 | Effect | How, in the code there is |
 | --- | --- |
 | Morale | `Person.shift` |
-| Coin | `Person.coin`. Spent: drinking, gambling, shopping. Earned: side work, helping a tradesperson, hunting. Shopping buys nothing: adventurers own no shopping today; it spends coin and lifts morale. |
+| Coin | `Person.coin`. Spent: drinking, gambling, courting, shopping, mending. Earned: side work, helping a tradesperson, hunting. Shopping buys nothing: adventurers own no shopping today; it spends coin and lifts morale. Never below 0: an activity whose `coin` need is not met is not offered. |
 | Tiredness | `fatigue`: resting takes off `town.rest_fatigue` (5) beyond the day's own rest in `_heal_injuries`; training, side work and hunting add `town.work_fatigue` (3). |
 | Training | A day out training counts as a day in the training room, if their training room is the yard; a day out studying, if it is the Magic Room. An evening's training or study adds a third: `Adventurer.town_thirds["train"]`, and each third third adds one to `yard_days`. Saved. |
 | Healing | An evening's rest adds a third to `town_thirds["rest"]`; each third third calls `heal_one_day` once more on their worst condition. |
-| Gear | Nothing wears gear down today, and nothing mends it but the kit `fix` blocks (`eff_see_to_kit`, `hall_talk.gd` lines 914 to 926). Mending sees to one such item from their own coin, as the desk does when the clerk pays, without the clerk. With none, mending is not offered (`kit_to_mend`). |
+| Gear | Nothing wears gear down today. Mending readies it: `Adventurer.kit_tended_day` (kind `now`, saved) is set to the day, and `Simulation._fit_extras` adds `fit.per_tended_member` (1) for each member who tended their kit within `town.tended_days` (7) of the job's start, beside `_drilled_fit`, which works the same way with `map_drilled_day`. A drill is worth 2, so this is half a drill. It does not touch the kit `fix` blocks (`eff_see_to_kit`, `hall_talk.gd` lines 914 to 926): there are four, each gated by loyalty and written as lines to the clerk, and they stay the clerk's to offer. The fit preview is a debug view only, so the clerk is shown nothing the clerk does not know. |
 | Feelings | Plus `town.company_liking` (1) toward whoever they spent it with: through `Relations.change` for another adventurer, in `relations` for a townsperson they are tied to. |
 
 ### 9.5 Outcomes
@@ -343,10 +390,10 @@ Most evenings leave only their effects. An outcome rolls on the evening's genera
 
 | Type | From | Parts | Also |
 | --- | --- | --- | --- |
-| `town_brawl` | drinking, gambling | `started`, `hit`, `saw` | A light hurt from `data/conditions.json` for `hit`; liking down between them |
-| `dice_turn` | gambling | `gambler`, `against` | Coin; a loss beyond their purse is a debt (section 9.6) |
-| `family_visit` | visiting family | `visitor`, `visited` | Facts `went`: `fell_out` or `made_up`; liking moves |
-| `good_catch` | hunting or fishing | `caught` | Coin |
+| `town_brawl` | drinking, gambling | `started`, `hit`, `saw` | `started` is the one drinking; `hit` is another there, adventurer or townsperson. A light hurt from `data/conditions.json` for `hit`; feelings between them `town.brawl_liking` (-5), where kept |
+| `dice_turn` | gambling | `gambler`, `against` | Wins or loses `town.dice_stake` (10) copper, at even odds; fact `won`. A loss beyond their purse is a debt to whoever they played: a townsperson there, else the Barley Mow's brewer (section 9.6) |
+| `family_visit` | visiting family | `visitor`, `visited` | Fact `went`: `made_up` with a chance in 100 of the visitor's feeling toward them, else `fell_out`. Feelings both ways `town.family_feeling` (5) up or down; morale 2 up or down |
+| `good_catch` | hunting or fishing | `caught` | `town.catch_coin` (6) copper |
 | `heard_in_town` | drinking, helping a tradesperson | `heard`, `told` | Waits for pull request 5 (section 10.5) |
 | `new_taste` | any, rarely | `took_to` | Facts `taste`, `likes` or `avoids`; adds to `downtime_tastes` |
 | `helped_out` | side work, helping | `helped`, `was_helped` | A townsperson's view moves (pull request 8) |
@@ -363,7 +410,7 @@ Each new event type needs, for `LineBank`'s coverage probes (`line_bank.gd` line
 
 ### 9.8 Save and switch
 
-- New on `Adventurer`: `downtime_tastes`, `town_thirds`; on `Person`: `debts`. Bump `SaveFile.VERSION` with a step that gives each its empty value.
+- New on `Adventurer`: `downtime_tastes`, `town_thirds`, `kit_tended_day`; on `Person`: `debts`. Bump `SaveFile.VERSION` with a step that gives each its empty value.
 - Add `"town.downtime": true` to `Golden.SETTINGS`, and assert in `tests/test_golden_campaigns.gd` that the campaigns hold outcome events and that someone went out by day.
 
 ### 9.9 Tests (`tests/test_downtime.gd`)
@@ -373,6 +420,7 @@ Each new event type needs, for `LineBank`'s coverage probes (`line_bank.gd` line
 - Nobody in bed, badly hurt, resting or away goes out; staff never do.
 - Over the year at scale every activity is done; over a golden campaign, downtime's coin and morale per person per month stay under `town.effects_cap`, well below a quest's.
 - An untold outcome lights `has_word`, and is the opener.
+- Tended kit adds its fit to a job begun within `town.tended_days`, and nothing after.
 - Debts are paid from coin; one unpaid for a fortnight writes `debt_unpaid` once.
 - With downtime off, traces are unchanged.
 
@@ -428,18 +476,25 @@ Switch: `advice.enabled`. Changes the game only when the clerk uses it. Model it
 ### 11.1 The topic
 
 - `data/talk/topics.json` gains `advice`, heading "Free time", label "How you spend your time", cost 1, with ask lines by approach. `LineBank.TOPICS` gains `advice` and its answers, with coverage.
-- **The choices** are flat ids, as `patch:<id>` and `promise:<kind>:<arg>` are: `advice:<activity>:for` and `advice:<activity>:against`, from `HallTalk.topic_choices` (lines 91 to 130). Only activities whose record carries an `advice` block are offered (draft: about ten to recommend and five to warn against). The list is the same for everyone: what the clerk is offered depends only on what the clerk knows (house rule 2), and the clerk does not know who has a sweetheart.
+- **The choices** are flat ids, as `patch:<id>` and `promise:<kind>:<arg>` are: `advice:<activity>:for` and `advice:<activity>:against`, from `HallTalk.topic_choices` (lines 91 to 130). Only activities whose record carries `advice` are offered: eight to recommend (resting, training, studying, visiting family, praying, mending gear, side work, hunting or fishing) and two to warn against (drinking, gambling), ten choices in all (section 9.3). The list is the same for everyone: what the clerk is offered depends only on what the clerk knows (house rule 2), and the clerk does not know who has a sweetheart.
 - It goes through `ask`, as promises do: no new action. `tools/random_player.gd` picks topics uniformly from what is offered, so it exercises advice with no change.
 
 ### 11.2 Whether they take it
 
-`Adventurer.advice: Dictionary`, `{"activity", "against", "until", "made", "approach", "done"}`, kind `now`, saved. One at a time: new advice replaces old. For `advice.days` (7) the activity's weight in section 9.3 is multiplied (for) or divided (against) by a factor from the design's table 5: trust (nothing at `advice.trust_floor`, double at 100), discipline against how hard the activity is, half strength against a taste of theirs, half strength and `advice.pressed_liking` (-1) when pressed.
+`Adventurer.advice: Dictionary`, `{"activity", "against", "until", "made", "approach", "done"}`, kind `now`, saved. One at a time: new advice replaces old. For `advice.days` (7) the activity's weight in section 9.3 is multiplied (for) or divided (against) by a factor, the design's table 5 made exact:
+
+- **Trust** gives the factor: `1 + (trust - 40) / 60`, never under 1. Nothing at `advice.trust_floor` (40) or below; double at 100.
+- **Discipline** scales the part above 1: by `discipline / 50` for advice the record marks `hard`, by `(100 - discipline) / 50` for an easy one. So the disciplined take advice to train and to keep off the dice; the undisciplined take advice to go and see their family.
+- **Their tastes** halve the part above 1 when the advice is against something they like or for something they avoid.
+- **Pressing** halves it too, and costs `advice.pressed_liking` (-1).
+
+At trust 70 and middling discipline, advice makes the activity half as likely again, or a third less likely.
 
 Their answer in the chat says whether they mean to: a line by whether the factor is above 1.
 
 ### 11.3 How it turned out
 
-The first time they do the activity within the window (for), or do it anyway (against), `Downtime` judges it from what happened that day or evening: `went_well` (morale up, coin earned, a good outcome), `went_badly` (a brawl, a loss at dice, a hurt), or neither. It writes `took_advice` (`advised`, `advised_them`), facts `activity`, `against`, `went`, and moves trust by `advice.went_well_trust` (+2) or `advice.went_badly_trust` (-3); against, and it went badly, `advice.warned_trust` (+1). Neither, or never done: nothing, and the advice lapses quietly.
+The first time they do the activity within the window (for), or do it anyway (against), `Downtime` judges it by that day's or evening's outcome (section 9.5), not by its everyday effects: `went_well` when an outcome was good for them (a catch, a win at dice, a making-up, help given, a taste taken up), `went_badly` when it was bad (a brawl, a loss at dice, a falling-out), or neither. The design also counted morale up and coin earned as going well, but those come nearly every time, so advice would earn two points of trust a week for nothing (section 18). Advice to rest, train or study pays off in its effects and seldom moves trust either way. That is meant: trust moves on what they would tell someone about. It writes `took_advice` (`advised`, `advised_them`), facts `activity`, `against`, `went`, and moves trust by `advice.went_well_trust` (+2) or `advice.went_badly_trust` (-3); against, and it went badly, `advice.warned_trust` (+1). Neither, or never done: nothing, and the advice lapses quietly.
 
 `took_advice` has `clerk_parts: ["advised_them"]`, a `reputation` entry by `went`, and is tellable. Its appraisal starts at 45 or more for `advised` (section 9.5), so "You told me to get out more" comes up as an opener.
 
@@ -465,16 +520,26 @@ When an entry is added to `deaths_seen` (at the debrief, at `mark_dead`, and whe
 Requests are keyed by adventurer id and skip the dead (`_receive_farewells`; `_die_in_town` clears them), so the visit is its own kind:
 
 - A key, `kin_key(dead_id)` (`"kin:<id>"`), in `SCREEN_KEYS`; `_context_for` chooses a new `KinTalk` context (`sim/kin_talk.gd`) by the prefix.
-- A dialog, `data/dialog/kin.json`, registered in `GameData.DIALOG_FILES` and `dialog_spec`. Three answers, as a farewell has three: `plain`, `soften`, `pay`. `pay` gives `town.kin_payment` copper from the desk's money and needs it to hand.
+- A dialog, `data/dialog/kin.json`, registered in `GameData.DIALOG_FILES` and `dialog_spec`, in the shape of `farewell.json`: the visitor says who they are and why they came, then the clerk's three answers (section 12.3). `pay` is offered only when `Money.can_afford(town.kin_payment)`, through a `requires`, as `ask_stay` is.
 - The view gains a `kin` list beside `requests`, and the UI shows the visitor at the desk as it shows a request (`hall_scene.gd` line 237, `option_tags.gd`, `main.gd` line 1714).
 - Left unanswered all day, they go, and that is an answer too (`ignored`).
 
 ### 12.3 What it does
 
-The visit writes `kin_told` (`told`, `told_them`), facts `dead`, `answer`. That is how the visitor learns of the death: they are not added to `died`, so what the clerk says is what they first believe.
+Decided by David on 4 December to take this recommendation.
 
-- `soften` tells a version without the blame. `died` has one soft fact, `blame`. Where the truth had blame, the softened version is a lie by the rules built for lies: a `Beliefs` row with `how: "lie"` and the truth beside it. A survivor's account that reaches them in town contradicts it, and the clerk can be caught (`Gossip.check_caught`, `knows_better`). Where there was no blame, softening is only kindness.
-- `kin_told` carries `reputation` by `answer`, and in pull request 8 `regard` by `answer`.
+| Answer | The clerk | What the visitor comes to believe | Repute, own / others (pull request 8) | `reputation`, others |
+| --- | --- | --- | --- | --- |
+| `plain` | "I won't dress it up." Tells what the clerk knows, blame and all | The clerk's version, `how: "told"` | -2 / -1 | 0 |
+| `soften` | "It was quick. Nobody could have done more." | The clerk's version without `blame`; `how: "lie"` where the clerk knew of blame | -1 / 0 | 0 |
+| `pay` | As `plain`, and "The guild will see to the burying." Pays `town.kin_payment` (20) from `desk_budget` | As `plain` | +2 / +1 | +1 |
+| `ignored` | Nobody answers by the day's end, and they go | Nothing yet: they hear it in town | -3 / -1 | -1 |
+
+The visit writes `kin_visit` (`kin`, and `received`, a clerk part), facts `dead`, `answer`. Except when ignored, that is how the visitor learns of the death: they form a `heard_of` memory of `died` and a `Beliefs` row from the clerk, and are not added to `died`, so what the clerk says is what they first believe.
+
+- **Why these.** The rows follow design 8.2: a death costs the guild -2 / -1 with the kin, and telling it straight and paying turns that to +2 / +1. Softening is the tempting answer: it costs less now, and it spares the adventurer who pressed on from being named by the family all over town. Its price comes later. `died` has one soft fact, `blame`, the id of whoever pressed on (`trip_events.gd` line 26). Where the clerk knew of blame, the softened version is a lie by the rules built for lies, with the truth beside it. A survivor's account that reaches the visitor in town contradicts it, and `Gossip.check_caught` writes `clerk_caught`, which costs the clerk's reputation as any caught lie does and costs repute too (section 13.2). Where there was no blame, softening is only kindness, and can never be found out. If gossip has already moved the blame in what the clerk believes, telling it plainly passes that on: not a lie, but it can be contradicted by the same rules.
+- **Why 20 copper.** The desk starts with 200 and takes about 10 in fees on a job (10 in 100 of a reward of 80 to 120). So 20 is two jobs' fees: felt, never ruinous, and a death is rare enough that it is never a way to buy a good name.
+- **Ignoring them** is the worst answer: the family waited all day, and the guild would not see them.
 
 ### 12.4 The overdue complaint
 
@@ -483,7 +548,7 @@ The visit writes `kin_told` (`told`, `told_them`), facts `dead`, `answer`. That 
 ### 12.5 Tests (`tests/test_kin_visits.gd`)
 
 - A death with kin in town brings one to the desk the next morning, by each way the clerk learns of deaths; no tie, nobody.
-- Each answer writes `kin_told` and moves their view by its rule; `pay` spends the desk's money and is refused without it.
+- Each answer writes `kin_visit` and moves their view by its rule; `pay` spends the desk's money and is not offered without it.
 - A softened telling of a blamed death is a lie that a survivor's account, told in town, contradicts.
 - With visits off, traces are unchanged.
 
@@ -491,25 +556,26 @@ The visit writes `kin_told` (`told`, `told_them`), facts `dead`, `answer`. That 
 
 ## 13. Pull request 8: the guild's standing
 
-Switch: `regard.enabled`. Changes the game. In code it is the guild's **regard**, not "standing": a tradesperson's `standing` already means something else (`sim/market.gd`, 0 to 100).
+Switch: `repute.enabled`. Changes the game. In code it is the guild's **repute**, neither "standing" nor "regard": a tradesperson's `standing` already means something else (`sim/market.gd`, 0 to 100), and so does an adventurer's regard for a member of staff (`Adventurer.regard_for`, the sheets' `staff_regard`, `rooms.weights.regard`).
 
 ### 13.1 Each person's view
 
-`Regard`, begun in pull request 3, as `Reputation` is:
+`Repute`, begun in pull request 3, as `Reputation` is:
 
-- `Regard.on_formed`, called from `Memory.form` beside `Reputation.on_formed` (`memory.gd` line 145), for a townsperson only, appends `{"at", "amount"}` to `guild_memories` when the event's `regard` entry counts for their part.
-- `Regard.of` works out `guild_view` on the first read of a day, each event once by its strongest memory, scaled by fading, capped at `regard.cap` (50). `guild_view`, `guild_view_day` and `guild_memories` are derived and not saved; `Regard.rebuild` runs after a load from `People.after_load`.
-- `EventLog.RECORD_KEYS` gains `regard`, checked like `reputation` (`_reputation_problems`, lines 377 to 415) except that it needs no `clerk_parts`. A heard memory counts at `others`; the one it happened to at `own`; a client at `own`.
+- `Repute.on_formed`, called from `Memory.form` beside `Reputation.on_formed` (`memory.gd` line 145), for a townsperson only, appends `{"at", "amount"}` to `guild_memories` when the event's `repute` entry counts for their part.
+- `Repute.of` works out `guild_view` on the first read of a day, each event once by its strongest memory, scaled by fading, capped at `repute.cap` (50). `guild_view`, `guild_view_day` and `guild_memories` are derived and not saved; `Repute.rebuild` runs after a load from `People.after_load`.
+- `EventLog.RECORD_KEYS` gains `repute`, checked like `reputation` (`_reputation_problems`, lines 377 to 415) except that it needs no `clerk_parts`. A heard memory counts at `others`; the one it happened to at `own`; a client at `own`.
 
 ### 13.2 What counts
 
 The design's table 8.2, on these events:
 
-| Event | Part counted as own | `regard` |
+| Event | Part counted as own | `repute` |
 | --- | --- | --- |
 | `quest_returned` | `client` | By `tier`: triumph, clean success +4 / +1; costly success +1 / 0; retreat, bad failure, disaster -5 / -2 |
 | `marked_dead` | `client` | -5 / -2 |
-| `kin_told` | `told` | By `answer`: plain -2 / -1; soften -2 / -1; pay +2 / +1; ignored -3 / -1 |
+| `kin_visit` | `kin` | By `answer` (section 12.3): plain -2 / -1; soften -1 / 0; pay +2 / +1; ignored -3 / -1 |
+| `clerk_caught` | `caught_them` | -4 / -1, whatever its `kind`: the clerk was caught telling tales |
 | `debt_unpaid` | `creditor` | -3 / -1 |
 | `town_brawl` | `hit` | -2 / -1 |
 | `helped_out` | `was_helped` | +1 / 0 |
@@ -521,27 +587,27 @@ A tradesperson left waiting or sent away keeps moving their market `standing` as
 
 ### 13.3 The town's figure, and the refill
 
-- `Regard.town(sim)`: the average of `guild_view` over townspeople of reach `town`, town clients and tradespeople at `regard.client_weight` (2), everyone else at 1. Country clients are left out (design question 12).
-- **The refill.** `_refill_quest_pool` rolls each quest on `"%d|refill:%d:%s"` (month, quest id): it goes back in always while its client's view is `regard.refill_full_at` (-10) or more, down in a straight line to `regard.refill_least` (25) in 100 at -50. A passing quest always goes back. The daily draw is not touched.
-- **Slips.** Below `regard.slips_below` (-25), one slip fewer a day, never under one.
+- `Repute.town(sim)`: the average of `guild_view` over townspeople of reach `town`, town clients and tradespeople at `repute.client_weight` (2), everyone else at 1. Country clients are left out (design question 12).
+- **The refill.** `_refill_quest_pool` rolls each quest on `"%d|refill:%d:%s"` (month, quest id): it goes back in always while its client's view is `repute.refill_full_at` (-10) or more, down in a straight line to `repute.refill_least` (25) in 100 at -50. A passing quest always goes back. The daily draw is not touched.
+- **Slips.** Below `repute.slips_below` (-25), one slip fewer a day, never under one.
 
 ### 13.4 Tradespeople and the desk
 
-- At each month's end, each trader's `standing` moves `regard.trader_step` (5) toward `regard.trader_home` (35) plus the town's figure, within 0 to 100.
-- The clients' intake (section 8.4) now reads `Regard.of`.
+- At each month's end, each trader's `standing` moves `repute.trader_step` (5) toward `repute.trader_home` (35) plus the town's figure, within 0 to 100.
+- The clients' intake (section 8.4) now reads `Repute.of`.
 
 ### 13.5 What the player sees
 
-Never a number (design 8.5). `Summary.month_figures` gains the town's figure as a band, and `Summary.month_lines` a line in words from `data/reports/regard.json`, five bands, read as `Career.shown` reads `review.json`. `ui/notice_dialog.gd`'s month page shows it. `guild_view` and the town's figure join `Visibility.HIDDEN`.
+Never a number (design 8.5). `Summary.month_figures` gains the town's figure as a band, and `Summary.month_lines` a line in words from `data/reports/repute.json`, five bands, read as `Career.shown` reads `review.json`. `ui/notice_dialog.gd`'s month page shows it. `guild_view` and the town's figure join `Visibility.HIDDEN`.
 
-### 13.6 Tests (`tests/test_regard.gd`)
+### 13.6 Tests (`tests/test_repute.gd`)
 
 - The figure equals a total recomputed from memories, and survives a save and a load.
 - A client failed again and again sits out months; one never failed never does.
 - The figure falls with a run of failures and rises with a run of good work.
 - Country clients are not in the figure; they still sit out months by their own view.
 - Traders settle toward the figure by the step.
-- With regard off, traces are unchanged.
+- With repute off, traces are unchanged.
 
 **Benchmark here,** as after pull request 5.
 
@@ -552,7 +618,7 @@ Never a number (design 8.5). `Summary.month_figures` gains the town's figure as 
 - **The region:** places beyond the town, country clients meeting anyone, routes, the clerk's map.
 - **Pairs across the guild's door:** friendship, feuds, courting and marriage as `Relations.pairs` between an adventurer and a townsperson (section 18).
 - **Talking to townspeople.** The clerk never does (TWN-11).
-- **Gear that wears.** Mending uses what exists (section 9.4).
+- **Gear that wears.** Mending readies gear for the next job (section 9.4); nothing wears it down.
 - **Shopping that buys.** Adventurers own no shopping today.
 - **More work for a good name:** more quests than the pool holds (design 8.3).
 - **A `once` mark on passing quests** (design 7.1).
@@ -575,7 +641,7 @@ Pull requests 6 and 7 may swap.
 
 ## 16. Tuning
 
-Every key in the design's section 13, in `data/tuning.json` and `tests/fixtures/tuning_brief.json`, with the design's `standing.*` renamed `regard.*` (section 18), plus:
+Every key in the design's section 13, in `data/tuning.json` and `tests/fixtures/tuning_brief.json`, with the design's `standing.*` renamed `repute.*` (section 18), plus:
 
 | Key | Draft | Section |
 | --- | --- | --- |
@@ -585,19 +651,23 @@ Every key in the design's section 13, in `data/tuning.json` and `tests/fixtures/
 | `clients.patience_percent`, `clients.ceiling_percent` | 25, 25 | 8.4 |
 | `town.out_percent`, `town.out_full_purse`, `town.out_low_morale`, `town.full_purse` | 15, 5, 5, 30 | 9.1 |
 | `town.evening_out_percent` | 60 | 9.2 |
+| `town.evening_sociable`, `town.evening_tired`, `town.evening_hurt` | 10, 20, 20 | 9.2 |
+| `town.thin_purse` | 10 | 9.3 |
 | `town.friend_pull`, `town.mourning_days` | 20, 14 | 9.3 |
 | `town.rest_fatigue`, `town.work_fatigue`, `town.company_liking` | 5, 3, 1 | 9.4 |
+| `town.tended_days`, `fit.per_tended_member` | 7, 1 | 9.4 |
+| `town.brawl_liking`, `town.dice_stake`, `town.family_feeling`, `town.catch_coin` | -5, 10, 5, 6 | 9.5 |
 | `town.outcome_percent`, `town.effects_cap` | 8, 20 | 9.5, 9.9 |
 | `town.debt_morale`, `town.debt_days` | -1, 14 | 9.6 |
 | `advice.*` | the design's 5 and 13 | 11 |
 | `advice.pressed_liking`, `advice.warned_trust` | -1, 1 | 11.2, 11.3 |
 | `town.kin_payment` | 20 | 12.2 |
-| `regard.cap`, `regard.client_weight` | 50, 2 | 13.1, 13.3 |
-| `regard.refill_full_at`, `regard.refill_least` | -10, 25 | 13.3 |
-| `regard.slips_below` | -25 | 13.3 |
-| `regard.trader_step`, `regard.trader_home` | 5, 35 | 13.4 |
+| `repute.cap`, `repute.client_weight` | 50, 2 | 13.1, 13.3 |
+| `repute.refill_full_at`, `repute.refill_least` | -10, 25 | 13.3 |
+| `repute.slips_below` | -25 | 13.3 |
+| `repute.trader_step`, `repute.trader_home` | 5, 35 | 13.4 |
 
-**Switches,** each on in `data/tuning.json`, off in the tests' fixture, on in `Golden.SETTINGS`: `clients.enabled` (3), `town.downtime` (4), `town.gossip` (5), `advice.enabled` (6), `town.kin_visits` (7), `regard.enabled` (8). Pull requests 0 to 2 change nothing and need none.
+**Switches,** each on in `data/tuning.json`, off in the tests' fixture, on in `Golden.SETTINGS`: `clients.enabled` (3), `town.downtime` (4), `town.gossip` (5), `advice.enabled` (6), `town.kin_visits` (7), `repute.enabled` (8). Pull requests 0 to 2 change nothing and need none.
 
 ## 17. Writing the content
 
@@ -606,12 +676,12 @@ Counts are in the design's section 15. All of it may ship marked `draft`.
 | Pull request | Files | What |
 | --- | --- | --- |
 | 2 | `data/places/`, `data/townsfolk/`, `data/town/households.json`, `data/town/names.json`, `data/cast/*.json`, `data/quests/` | Twelve places; the town's 28 written people; five household templates; names; about twenty facts naming people by id; the renames of design 1.2 |
-| 3 | `data/townsfolk/`, `data/quests/`, `data/events/quest_returned.json`, `data/events/marked_dead.json`, `data/lines/generic.json` | 28 country clients; a client id on 41 quests; the `client` appraisals and `regard`; greetings in four bands |
-| 4 | `data/town/activities.json`, `data/events/` (seven types), `data/lines/generic.json`, `data/cast/*.json` | Fifteen activities; outcome events; openers and shared answers for each; the cast's downtime tastes |
+| 3 | `data/townsfolk/`, `data/quests/`, `data/events/quest_returned.json`, `data/events/marked_dead.json`, `data/lines/generic.json` | 28 country clients; a client id on 41 quests; the `client` appraisals and `repute`; greetings in four bands |
+| 4 | `data/town/activities.json`, `data/events/` (seven types), `data/lines/generic.json`, `data/cast/*.json` | Fifteen activities, with section 9.3's numbers; outcome events; openers and shared answers for each; the cast's downtime tastes |
 | 5 | `data/lines/generic.json` | Rumour lines with a tied source ("my mother says") |
 | 6 | `data/talk/topics.json`, `data/town/activities.json`, `data/events/took_advice.json`, `data/lines/generic.json` | The topic; advice blocks; taking it, brushing it off, and how it turned out |
-| 7 | `data/dialog/kin.json`, `data/events/kin_told.json`, `data/events/complained_overdue.json` | The visit, its three answers and the visitor's lines |
-| 8 | `data/events/*.json`, `data/reports/regard.json` | `regard` entries; the summary's five bands |
+| 7 | `data/dialog/kin.json`, `data/events/kin_visit.json`, `data/events/complained_overdue.json` | The visit, its three answers and the visitor's lines |
+| 8 | `data/events/*.json`, `data/reports/repute.json` | `repute` entries, `clerk_caught`'s among them; the summary's five bands |
 
 The coverage check in `LineBank.validate` must pass with generic lines alone.
 
@@ -619,27 +689,31 @@ The coverage check in `LineBank.validate` must pass with generic lines alone.
 
 Each is a default the builder may keep without asking. Change any by saying so in the pull request.
 
-1. **"Regard", not "standing", in code.** The design's `standing.*` keys and `standing` record entries are `regard.*` and `regard`: tradespeople already have a `standing`.
+1. **"Repute" in code, neither "standing" nor "regard".** The design's `standing.*` keys and `standing` record entries are `repute.*` and `repute`: tradespeople already have a `standing`, and adventurers already have a regard for staff.
 2. **The evening is the last night step,** not the first (the design is updated): the day's exams and debriefs settle first.
 3. **No pair records with townspeople,** narrowing the design's 1.4: a sweetheart tie is feelings only. `Relations.ensure`, `compatibility` and `kind_for` are typed to `Adventurer` and read rank and time together.
 4. **The adventurer's side of a tie is in their `relations`,** so gossip's checks see it, and it drifts home weekly with the rest.
 5. **A generated townsperson's made record is saved,** so a saved town does not change when the templates do.
 6. **The client learns at the debrief,** through `quest_returned`, or when the party is marked dead, through `marked_dead`.
-7. **The guild's view starts in pull request 3** (`Regard`), so the clients' intake is not built twice.
+7. **The guild's view starts in pull request 3** (`Repute`), so the clients' intake is not built twice.
 8. **Kin learn of a death from the clerk,** at the visit, not from the `died` event, so softening is a lie that can be found out.
-9. **Shopping buys nothing and mending uses the kit `fix` blocks,** since nothing else exists to buy or to wear.
+9. **Shopping buys nothing, and mending readies gear for the next job** (section 9.4). The kit `fix` blocks stay the clerk's to offer.
 10. **Training and rest in an evening count in thirds,** by counters, not by dice.
 11. **The scale world keeps its 100 adventurers and gains the town** (section 5.3).
+12. **Advice is judged by outcomes only,** not by morale or coin, which move nearly every time (section 11.3).
+13. **An activity's numbers live in its record,** not in tuning (section 9.3). The design's `town.effects.*` is not made.
+14. **Being caught in a lie costs the guild's repute** with whoever caught it (section 13.2), so a softened death that comes out costs more than the truth would have.
 
-## 19. Needs David
+## 19. Decided with David
 
-None blocks pull requests 0 to 2. Each has a default.
+On 4 December David settled every question this brief raised:
 
-1. **The design's questions 1 to 9**, which take their defaults: the people of appendix A, the renames, the clients of appendix B, standing not in the review, courting townspeople as an activity and a tie, staff not in town, a modest share out by day, the town by seed, the twelve places.
-2. **The scale world** (section 5.3), if a benchmark fails only because of its stand-ins.
-3. **The fifteen activities' numbers,** and which ones the clerk can advise for and against.
-4. **The kin visit's three answers,** and how much `pay` gives.
-5. **Draft content.** Every line this adds is marked `draft` and waits for review with the rest.
+1. **The design's questions 1 to 9 take their defaults:** the people of appendix A, the renames, the clients of appendix B, standing not in the review, courting townspeople as an activity and a tie, staff not in town, a modest share out by day, the town by seed, the twelve places.
+2. **The scale world keeps its 100 adventurers** (section 5.3).
+3. **The fifteen activities' numbers, and which ones the clerk can advise,** as this brief recommends (sections 9.3 and 11.1).
+4. **The kin visit's answers and the payment,** as this brief recommends (section 12.3).
+
+Still to do: every line this work adds is marked `draft` and waits for review with the rest.
 
 ## 20. Done when
 

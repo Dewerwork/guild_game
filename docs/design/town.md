@@ -17,6 +17,8 @@ This document turns the requirements for the town and downtime (TWN-1 to TWN-11 
 - **Country clients are not in the town's standing.** Their view moves their own work (section 8.1).
 - **The Pikes are one household:** Brannoc, his wife, who keeps the orchard and takes the name Elspeth, their daughter Hesta, and the son who saw the feathers.
 
+**Decided by David on 4 December:** questions 1 to 9 take their defaults (section 16). The build brief (`town-build-brief.md`) drafts the fifteen activities' numbers, which of them the clerk can advise, and the kin visit's answers and payment, and those drafts are taken as they stand. Three of them refine this design: mending readies gear for the next job (section 3.4), advice is judged by what happened, not by morale or coin (section 5), and the guild's standing is called "repute" in the code.
+
 Every number here is a first draft. They are gathered in section 13.
 
 **Revised the same day, after a review against the code and the content.** The review found that most clients live outside the town, that every client already comes back each month, that the monthly quest pool leaves a weighted daily draw little to do, that two of the twelve places belong to other towns, and that dropping a townsperson's faded memories would break the positions reputation keeps into the list. Each is dealt with where it falls. Sections 3.1, 7.1, 8.3 and 14 change the most. The four questions the review raised are settled (section 16). Appendices A and B are the two lists section 16 promised.
@@ -229,7 +231,7 @@ Small beside a quest's. Applied as state, with no event, every time.
 | Tiredness | Down for resting; up for training, side work, hunting | as a day in the yard, or less |
 | Skill progress | Training, studying | a third of a day in the yard |
 | Healing | Resting adds to it | one extra day's worth in three |
-| Gear | Mending fixes one worn piece | |
+| Gear | Mending readies gear: a little fit on a job begun within the week. Nothing wears gear down today, and the four kit fixes stay the clerk's to offer | half a drill |
 | Feelings | Toward whoever they spent it with | 1 |
 
 ### 3.5 What is worth remembering
@@ -289,8 +291,9 @@ A new topic in the chat: "How you spend your time" (`advice`). The clerk picks o
 
 **How it turned out.** The first time they do the advised thing in that week, how it went is remembered as an event, `took_advice`, with the clerk's part in it:
 
-- It went well (morale up, coin earned, a good outcome): trust +2.
-- It went badly (a brawl, a loss, a hurt): trust -3, and they say so next time: "You told me to get out more."
+- It went well (a good outcome: a catch, a win, a making-up, help given): trust +2.
+- It went badly (a brawl, a loss, a falling-out): trust -3, and they say so next time: "You told me to get out more."
+- Morale and coin move nearly every time, so they do not count, or advice would earn trust every week for nothing.
 - They never did it: nothing.
 
 Advice against something is judged the other way: if they did it anyway and it went badly, trust +1 ("you did warn me").
@@ -305,7 +308,7 @@ Family and townsfolk come to the desk for two things only.
 
 **For a death.** When an adventurer dies or is marked dead and has kin or a friend in town, one of them comes to the desk the next morning. This is a new kind of visit, beside requests and farewells.
 
-- The clerk has three answers, as a farewell has: tell them plainly, soften it, or pay something from the desk toward the family.
+- The clerk has three answers, as a farewell has: tell them plainly, soften it, or tell them plainly and pay 20 copper from the desk toward the burying. Leaving them waiting all day is a fourth, and the worst. The build brief, section 12.3, gives each one's effect.
 - What the clerk says, against what the kin already believe from gossip, moves their view of the guild and of the clerk. Telling them a softened version that a returning party later contradicts is a lie that can be found out, by the rules already built for lies.
 - When a party is overdue, the family's complaint (a counted line in the log today) comes from a named person, and is something they tell others.
 
@@ -555,7 +558,7 @@ Everything can ship as drafts. The writing is the larger part of this work.
 
 ## 16. Open questions for David
 
-None blocks pull requests 0 to 2. Each has a default.
+All nine were settled on their defaults by David on 4 December.
 
 | # | Question | Default |
 |---|---|---|
