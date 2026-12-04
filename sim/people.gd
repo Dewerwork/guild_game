@@ -42,9 +42,17 @@ static func rebuild_backstory(sim: Simulation) -> void:
 		sim.events.add_backstory(adventurer)
 
 
-## Everyone, adventurers first and then staff, each in their list's order.
-static func everyone(sim: Simulation) -> Array[Person]:
+## The guild: adventurers first and then staff, each in their list's order.
+static func guild(sim: Simulation) -> Array[Person]:
 	var out: Array[Person] = []
 	out.assign(sim.adventurers)
 	out.append_array(sim.staff.values())
 	return out
+
+
+## Everyone the game holds: the guild, then the town. Nobody lives in the
+## town yet (the town's pull request 2 brings them). A caller says which it
+## means: the review's average is the guild's, and the views worked out
+## again after a load are everyone's.
+static func everyone(sim: Simulation) -> Array[Person]:
+	return guild(sim)

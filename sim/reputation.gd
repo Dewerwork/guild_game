@@ -128,7 +128,7 @@ static func band(sim: Simulation, person: Person) -> String:
 static func average(sim: Simulation) -> float:
 	var total := 0
 	var count := 0
-	for person: Person in People.everyone(sim):
+	for person: Person in People.guild(sim):
 		if person is Adventurer and (not (person as Adventurer).on_roster or not person.alive):
 			continue
 		if person is Staff and (person as Staff).gone:

@@ -1,0 +1,28 @@
+extends GutTest
+## Who People means (town-build-brief 6.3): the guild is the adventurers and
+## the staff; everyone is the guild and the town, and nobody lives in the
+## town yet.
+
+const H := preload("res://tests/helpers.gd")
+
+
+func test_the_guild_is_the_adventurers_then_the_staff() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	var guild := People.guild(sim)
+	assert_eq(guild.size(), sim.adventurers.size() + sim.staff.size())
+	for i: int in range(sim.adventurers.size()):
+		assert_eq(guild[i], sim.adventurers[i], "adventurers first, in their order")
+	var staff := guild.slice(sim.adventurers.size())
+	assert_eq(staff, sim.staff.values(), "then the staff, in theirs")
+	assert_true(staff.all(func(person: Person) -> bool: return person is Staff))
+
+
+func test_everyone_is_the_guild_while_nobody_lives_in_town() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	assert_eq(People.everyone(sim), People.guild(sim))
+
+
+func test_find_finds_nobody_from_the_town_yet() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	for id: String in ["landlady", "reeve", "town:1"]:
+		assert_null(People.find(sim, id), "%s is nobody the game holds yet" % id)
