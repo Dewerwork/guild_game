@@ -1,23 +1,26 @@
 class_name People
 extends RefCounted
-## Finding anyone by id, whoever they are. Adventurers and staff are still
-## kept in their own lists on Simulation; this asks both, so a rule that
-## works on a Person need not know which list someone is in.
+## Finding anyone by id, whoever they are. Adventurers, staff and the town
+## are still kept in their own lists on Simulation; this asks each, so a rule
+## that works on a Person need not know which list someone is in.
 
 
-## The person with this id, or null: an adventurer, or a member of staff.
-## Like the lists themselves, it answers for the dead and for those who have
-## left; ask the person whether they are still here.
+## The person with this id, or null: an adventurer, a member of staff, or a
+## townsperson. Like the lists themselves, it answers for the dead and for
+## those who have left; ask the person whether they are still here.
 static func find(sim: Simulation, id: String) -> Person:
 	var adventurer := sim.find_adventurer(id)
 	if adventurer != null:
 		return adventurer
-	return sim.staff.get(id)
+	var member: Staff = sim.staff.get(id)
+	if member != null:
+		return member
+	return sim.town.get(id)
 
 
 ## The person with this id, or null, never a member of staff: an
-## adventurer, or from the town's pull request 2 a townsperson. Gossip, the
-## memories events leave and the town reach these. Staff stay as they are
+## adventurer or a townsperson. Gossip, the memories events leave and the
+## town reach these. Staff stay as they are
 ## (town-build-brief, rule 3), so a look-up widened from adventurers to
 ## people uses this, not find.
 static func find_not_staff(sim: Simulation, id: String) -> Person:
@@ -60,9 +63,10 @@ static func guild(sim: Simulation) -> Array[Person]:
 	return out
 
 
-## Everyone the game holds: the guild, then the town. Nobody lives in the
-## town yet (the town's pull request 2 brings them). A caller says which it
-## means: the review's average is the guild's, and the views worked out
-## again after a load are everyone's.
+## Everyone the game holds: the guild, then the town, in the town's order. A
+## caller says which it means: the review's average is the guild's, and the
+## views worked out again after a load are everyone's.
 static func everyone(sim: Simulation) -> Array[Person]:
-	return guild(sim)
+	var out := guild(sim)
+	out.append_array(sim.town.values())
+	return out

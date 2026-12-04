@@ -61,7 +61,7 @@ const FIELD_KINDS := {
 	"talk_traces": "meta", "line_log": "meta", "forced_rolls": "meta", "_adventurer_index": "derived",
 	"_party_index": "derived", "_run_index": "derived", "_trader_index": "derived", "cache_views": "meta",
 	"_view_revision": "derived", "_cached_view": "derived", "_cached_revision": "derived", "measuring": "meta",
-	"step_times": "meta", "staff": "holds", "beds": "now", "inquiry_record": "then", "hidden_at_debrief": "then",
+	"step_times": "meta", "staff": "holds", "town": "holds", "beds": "now", "inquiry_record": "then", "hidden_at_debrief": "then",
 	"deaths_in_town": "derived", "grieved_in_town": "then", "bed_nights": "then", "runs": "holds", "clerk_rank": "now",
 	"request_exams": "now", "visits": "now", "petitions": "now", "_next_run_id": "meta", "_next_nomination": "meta",
 	"_next_party_id": "meta", "_carried_log": "temporary", "_next_uid": "meta", "_last_trader_id": "meta",
@@ -115,6 +115,7 @@ const SAVE_OBJECTS := {
 	"conversations": "{Conversation}",
 	"traders": "[Trader]",
 	"staff": "{Staff}",
+	"town": "{Townsperson}",
 	"runs": "[TestRun]",
 }
 
@@ -307,6 +308,9 @@ var measuring: bool = false
 var step_times: Dictionary = {}
 ## Staff id -> Staff: the people who run the guild's rooms.
 var staff: Dictionary = {}
+## Townsperson id -> Townsperson: everyone in town and round it who is neither
+## an adventurer nor staff (TownMaker). Never on the screen.
+var town: Dictionary = {}
 ## The infirmary's beds: an adventurer id for each bed taken, in the order taken.
 var beds: Array[String] = []
 ## Decisions an inquiry may one day read: overrules, exams far above rank and
@@ -383,6 +387,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 	for record: Dictionary in data.staff_defs:
 		var member := Staff.from_def(record)
 		staff[member.id] = member
+	TownMaker.make(self)
 	clerk_rank = tuning.get_int("clerk.start_rank")
 	_run_morning()
 
@@ -397,8 +402,11 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 	SaveState.read(sim, saved, {
 		"Adventurer": sim._load_adventurer, "Quest": sim._load_quest, "Staff": sim._load_staff,
 		"Trader": sim._load_trader, "Conversation": sim._load_conversation,
+		"Townsperson": func(record: Dictionary, key: Variant) -> Object: return Townsperson.from_save(game_data, record, key),
 		"Calendar": func(_record: Dictionary, _key: Variant) -> Object: return Calendar.new(game_data.tuning),
 	})
+	if not saved.has("town"):
+		TownMaker.make(sim)  # saved before the town (SaveFile, version 8): the town a new campaign has
 	People.after_load(sim)
 	return sim
 

@@ -45,12 +45,19 @@ func test_what_is_not_a_save_or_is_damaged_is_refused_in_plain_words() -> void:
 
 
 func test_a_save_from_a_newer_game_is_refused() -> void:
-	var newer := _bytes.duplicate()
 	var start := SaveFile.MAGIC.length() + 4
-	var header := newer.slice(start, start + newer.decode_u32(SaveFile.MAGIC.length())).get_string_from_utf8()
-	var at := header.find("\"version\":%d" % SaveFile.VERSION)
-	assert_gt(at, 0)
-	newer[start + at + 10] = "9".unicode_at(0)
+	var length := _bytes.decode_u32(SaveFile.MAGIC.length())
+	var header := _bytes.slice(start, start + length).get_string_from_utf8()
+	var now := "\"version\":%d" % SaveFile.VERSION
+	assert_true(header.contains(now))
+	var later := header.replace(now, "\"version\":%d" % (SaveFile.VERSION + 1)).to_utf8_buffer()
+	var size := PackedByteArray()
+	size.resize(4)
+	size.encode_u32(0, later.size())
+	var newer := _bytes.slice(0, SaveFile.MAGIC.length())
+	newer.append_array(size)
+	newer.append_array(later)
+	newer.append_array(_bytes.slice(start + length))
 	assert_string_contains(str(SaveFile.unpack(newer, "abc")["error"]), "newer version of the game")
 
 
@@ -123,8 +130,8 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
-## tests/fixtures/save_v1.save to save_v7.save were written by the game as
-## it was at format versions 1 to 7: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v8.save were written by the game as
+## it was at format versions 1 to 8: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -153,7 +160,9 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 				assert_true(cond.has("holder") and not cond.has("known") and not cond.has("named"),
 					"version 4's known and named are the clerk's knowledge")
 		assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
+		assert_false(game.has("town"), "version 8 had no town")
 		var loaded := Simulation.from_save(H.content_data(Golden.old_save_settings()), game)
+		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
 		assert_eq(loaded.action_log.size(), 1012)
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):
