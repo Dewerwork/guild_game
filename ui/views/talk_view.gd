@@ -116,6 +116,14 @@ func _picture(texture: Texture2D, at: Vector2, area: Vector2) -> TextureRect:
 
 
 ## Where the talk is: the counter in the hall (null), or a room, by its backdrop.
+## The clipboard is out at the desk too while the roster is on it.
+var roster_board: bool = false:
+	set(value):
+		roster_board = value
+		if _clipboard != null:
+			_clipboard.visible = _room.visible or roster_board
+
+
 func set_place(room_backdrop: Texture2D) -> void:
 	var in_room := room_backdrop != null
 	_wall.visible = not in_room
@@ -123,7 +131,7 @@ func set_place(room_backdrop: Texture2D) -> void:
 	_desk.visible = not in_room
 	_room.visible = in_room
 	_room_right.visible = in_room
-	_clipboard.visible = in_room
+	_clipboard.visible = in_room or roster_board
 	if in_room:
 		var whole := room_backdrop.get_size()
 		var left := AtlasTexture.new()

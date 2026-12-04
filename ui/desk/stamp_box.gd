@@ -17,6 +17,7 @@ extends PanelContainer
 signal pressed_with(stamp: String, at: Vector2)
 
 const UiKit := preload("res://ui/ui_kit.gd")
+const StampMark := preload("res://ui/stamp_mark.gd")
 
 const GROUP := "stamp_boxes"
 const RANKS := ["F", "E", "D", "C", "B", "A", "S"]
@@ -79,6 +80,25 @@ func _init(node_name: String, takes: Array, words: String, _faint: bool = true) 
 	_why.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_why.visible = false
 	row.add_child(_why)
+
+
+## Leaves a mark in the box: what was stamped here stays to be seen.
+func show_mark(word: String) -> void:
+	var old := _box.get_node_or_null("StampMark")
+	if old != null:
+		_box.remove_child(old)
+		old.queue_free()
+	if word.is_empty():
+		return
+	var mark := StampMark.new(word, 30)
+	mark.set_meta("word", word)
+	_box.add_child(mark)
+	mark.place(BOX / 2.0, -8.0)
+
+
+## The word stamped in the box, or "".
+func mark() -> String:
+	return str(_box.get_node("StampMark").get_meta("word")) if _box.has_node("StampMark") else ""
 
 
 ## Says whether a press will do anything now, and why not.

@@ -183,6 +183,7 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	var locked: bool = form["rating_locked"]
 	var rated := str(form["rating"])
 	var rank := StampBox.new("FormRank", StampBox.rank_stamps(), "Rank" if rated.is_empty() else "Rank: %s" % rated)
+	rank.show_mark(rated)
 	rank.area = self
 	if locked:
 		rank.set_ready(false, "Settled with the fee")

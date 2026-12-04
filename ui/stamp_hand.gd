@@ -79,6 +79,10 @@ func put_back() -> void:
 ## Presses the held stamp at a point on screen. Returns "done" if a paper did
 ## something, "dry" if no slot is left, "not_ready" if the box was not ready,
 ## or "nothing" if nothing there takes it.
+## Why the last press on a box that was not ready did nothing, as the box says it.
+var missed_reason: String = ""
+
+
 func press_at(at: Vector2) -> String:
 	if held.is_empty():
 		return "nothing"
@@ -93,6 +97,7 @@ func press_box(stamp: String, box: StampBox) -> String:
 
 func _press(stamp: String, box: StampBox, at: Vector2) -> String:
 	var outcome := "nothing"
+	missed_reason = box.why if box != null and not box.can_press else ""
 	if box == null or not box.is_visible_in_tree() or not box.takes(stamp):
 		outcome = "nothing"
 	elif not box.can_press:

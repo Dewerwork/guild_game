@@ -173,7 +173,8 @@ func show_counter(called: Array, view: Dictionary) -> void:
 	var now: Array[String] = []
 	for id: Variant in called:
 		now.append(str(id))
-	if now != _called:
+	var changed := now != _called
+	if changed:
 		_answers.clear()
 	_called = now
 	_rows.clear()
@@ -185,6 +186,22 @@ func show_counter(called: Array, view: Dictionary) -> void:
 			_kit_of.erase(id)
 	_build_rows()
 	_update()
+	# The form turns to whoever was called last, where their row is overleaf.
+	if changed and not _row_blocks.is_empty():
+		_turn_to_rows.call_deferred()
+
+
+func _turn_to_rows() -> void:
+	if not visible or _row_blocks.is_empty():
+		return
+	await get_tree().process_frame
+	if not visible or _row_blocks.is_empty() or not is_instance_valid(_row_blocks[0]):
+		return
+	body.lay_out()
+	var first := body.page_of(_row_blocks[0] as Control)
+	var last := body.page_of(_row_blocks.back() as Control)
+	if page < first or page > last:
+		turn_to(clampi(page, first, last))
 
 
 ## The answers to an offer: a tick or a cross by each name.

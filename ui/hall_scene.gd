@@ -896,10 +896,17 @@ func _show_bubbles(waiting: Array, at_counter: Dictionary, can_stamp: bool) -> v
 		_waiting_cards[int(party["id"])] = bubble
 
 
+## When set, talk at the tables is heard without asking: the screen plays
+## each exchange in bubbles as the clerk looks on.
+var overheard_by_itself: bool = false
+
 ## A small speech bubble over each table the clerk could listen in on today.
 ## Clicking it reads the exchange. A bubble already read is fainter.
 func _show_overheard(audible: Array) -> void:
 	for row: Dictionary in audible:
+		# Talk not yet heard floats up by itself; the mark is for hearing it again.
+		if overheard_by_itself and not row["read"]:
+			continue
 		var table := int(row["table"])
 		if table < 0 or table >= TABLE_SPOTS.size():
 			continue
@@ -922,7 +929,7 @@ func _show_overheard(audible: Array) -> void:
 		mark.add_theme_font_size_override("font_size", UiKit.fs(13))
 		mark.add_theme_color_override("font_color", UiKit.INK)
 		mark.add_theme_color_override("font_hover_color", UiKit.INK)
-		mark.tooltip_text = "Listen in" if not row["read"] else "Read again"
+		mark.tooltip_text = "Listen in" if not row["read"] else "Hear it again"
 		mark.modulate.a = 0.55 if row["read"] else 1.0
 		mark.position = Vector2(centre.x - 21.0, centre.y - (Figures.HEIGHT + 1) * HallPerson.FAR - 30.0)
 		var day := int(row["day"])

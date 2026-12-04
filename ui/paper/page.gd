@@ -15,6 +15,7 @@ const FLOWS := "flows"
 const PIECE := "piece_of"
 ## A marker with this meta starts a new page.
 const NEW_PAGE := "new_page"
+const KEEP_WITH_NEXT := "keep_with_next"
 ## Where blocks of other pages wait.
 const AWAY := Vector2(-30000, 0)
 
@@ -131,6 +132,15 @@ func lay_out() -> void:
 		if y > 0.0 and y + height > page_size.y + 0.5:
 			page += 1
 			y = 0.0
+			# A heading left last on the page goes over with what it heads.
+			if not placed.is_empty():
+				var last: Array = placed.back()
+				var head := last[0] as Control
+				if head.has_meta(KEEP_WITH_NEXT) and int(last[1]) == page - 1 and float(last[2]) > 0.0 \
+						and float(last[3]) + gap + height <= page_size.y + 0.5:
+					last[1] = page
+					last[2] = 0.0
+					y = float(last[3]) + gap
 		if height > page_size.y + 0.5:
 			overflowed.append(str(block.name))
 			var squeeze := page_size.y / height

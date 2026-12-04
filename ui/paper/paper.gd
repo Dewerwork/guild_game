@@ -3,8 +3,8 @@ extends Control
 ## the game is one of these. Its page is a fixed size for its kind, and what
 ## does not fit on one page goes on the next: papers turn, they never
 ## scroll. Nothing dims the screen behind one, and none has a Close button:
-## a paper is put down by dragging it off its place, by a click outside it,
-## or by Esc.
+## a paper is put down by a click outside it or by Esc. It can be moved about
+## the desk by dragging it, and stays where it is let go.
 ##
 ## A paper holds:
 ## - blocks (add_block, add_text, add_heading), which fill its pages;
@@ -42,8 +42,8 @@ const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.
 const PRINT_SIZE := 13
 const SMALL_PRINT := 12
-## How far a paper is dragged before letting go puts it down.
-const DRAG_OFF := 150.0
+## How much of a moved paper stays inside the picture, to take hold of.
+const KEEP_IN := 120.0
 const SLIDE_SECONDS := 0.2
 const TURN_SECONDS := 0.15
 const MARK_GROUP := "stamp_marks"
@@ -84,6 +84,8 @@ var _count: Label
 var _place: Vector2 = Vector2(-1, -1)
 var _arranging: bool = false
 var _dragging: bool = false
+## True once the clerk has moved the paper, until it is put away.
+var moved_by_hand: bool = false
 var _drag_from: Vector2
 var _slide: Tween
 ## The stamp marks kept on each page: page -> Array of {stamp, x, y, tilt},
@@ -278,6 +280,8 @@ func start_page() -> void:
 func add_section(text: String) -> Label:
 	var out := UiKit.title(text, UiKit.INK, 14)
 	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# A heading is never left at the foot of a page with what it heads overleaf.
+	out.set_meta(Page.KEEP_WITH_NEXT, true)
 	body.add_child(out)
 	return out
 
@@ -487,6 +491,9 @@ func _draw_marks() -> void:
 
 ## Where the sheet's top left corner lies, in its parent's pixels.
 func lay_at(at: Vector2) -> void:
+	# A paper the clerk has moved stays where it was left, until it is put away.
+	if moved_by_hand and visible:
+		return
 	_place = at.round()
 	if _slide != null and _slide.is_valid():
 		_slide.kill()
@@ -535,6 +542,7 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	_dragging = false
+	moved_by_hand = false
 	clear()
 
 
@@ -555,10 +563,14 @@ func _gui_input(event: InputEvent) -> void:
 			move_to_front()
 		elif _dragging:
 			_dragging = false
-			if position.distance_to(_place) > DRAG_OFF:
-				put_away()
-			else:
-				position = _place
+			# Moved, it stays where it is let go, with enough of it inside the
+			# picture to take hold of again. Moving a paper never puts it away.
+			if position.distance_to(_place) > 1.0:
+				var sheet := sheet_size()
+				position = Vector2(clampf(position.x, KEEP_IN - sheet.x, Picture.BASE.x - KEEP_IN),
+					clampf(position.y, 0.0, Picture.BASE.y - KEEP_IN)).round()
+				_place = position
+				moved_by_hand = true
 		accept_event()
 		return
 	var motion := event as InputEventMouseMotion
