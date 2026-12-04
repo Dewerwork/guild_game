@@ -166,8 +166,8 @@ func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
 
 func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
 	for quest: Dictionary in data.quests:
-		var client: Dictionary = quest["client"]
-		assert_ne(str(client["name"]), "", "%s has a client" % quest["id"])
+		var client: Dictionary = quest["client"] if quest["client"] is Dictionary else Quest.client_block(data, str(quest["client"]))
+		assert_ne(str(client.get("name", "")), "", "%s has a client" % quest["id"])
 		for tag: Variant in quest.get("rumours", {}):
 			assert_has(quest["hidden_hazards"], tag, "%s's own rumour is about its hidden hazard" % quest["id"])
 	for tag: String in data.tags:

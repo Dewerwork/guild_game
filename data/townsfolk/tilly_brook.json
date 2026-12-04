@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "none",
+  "client": {
+    "about": "of Mill Lane, on her grandmother's behalf"
+  },
   "about": "Of Mill Lane. Looks after her grandmother, who will not go into the privy while the ghost is in it.",
   "gender": "woman",
   "draft": true

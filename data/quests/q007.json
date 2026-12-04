@@ -1,7 +1,7 @@
 {
   "id": "q007",
   "title": "The Ghost in the Privy",
-  "client": {"name": "Tilly Brook", "about": "of Mill Lane, on her grandmother's behalf"},
+  "client": "tilly_brook",
   "client_text": "My grandmother insists a ghost lives in the privy. It is probably the draught under the door, but she will not go in, and it is getting urgent.",
   "claimed_rank": "F",
   "true_rank": "F",

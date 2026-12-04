@@ -1,7 +1,7 @@
 {
   "id": "q045",
   "title": "The Thornwood Treaty",
-  "client": {"name": "Marshal Teague", "about": "of the border office"},
+  "client": "marshal_teague",
   "client_text": "Ride to the elves of Thornwood and renew the border treaty. They have shot at our last two envoys, but only near the boots.",
   "claimed_rank": "C",
   "true_rank": "D",

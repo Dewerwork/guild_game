@@ -1,0 +1,28 @@
+{
+  "id": "jory_penhale",
+  "name": "Jory Penhale",
+  "people": "Human",
+  "age": 49,
+  "work": "harbourmaster",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 40,
+    "ambition": 60,
+    "discipline": 50,
+    "empathy": 40,
+    "sociability": 60
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "harbourmaster at Gull Cove"
+  },
+  "about": "Harbourmaster at Gull Cove, who knows more about the smugglers than he says.",
+  "gender": "man",
+  "draft": true
+}

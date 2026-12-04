@@ -1,7 +1,7 @@
 {
   "id": "q022",
   "title": "The Graves at Pellow",
-  "client": {"name": "Deacon Hollis", "about": "of the parish of Pellow"},
+  "client": "deacon_hollis",
   "client_text": "The new graves at Pellow keep being dug up from the inside. The sexton has quit. There have been lights in the old tithe barn too, but nobody has gone to look.",
   "claimed_rank": "E",
   "true_rank": "E",

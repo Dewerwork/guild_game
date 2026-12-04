@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "trade",
+  "client": {
+    "about": "miller at Tallow Mill"
+  },
   "about": "The miller at Tallow Mill. Calls every job simple, and every price too high.",
   "gender": "man",
   "draft": true

@@ -1,7 +1,7 @@
 {
   "id": "q040",
   "title": "The Necromancer's Tower",
-  "client": {"name": "Captain Ysolde Barr", "about": "of the border watch"},
+  "client": "ysolde_barr",
   "client_text": "A necromancer has taken the old signal tower, and the dead from three villages have gone missing. Burn him out. The crows around that tower are bigger than they ought to be.",
   "claimed_rank": "C",
   "true_rank": "C",

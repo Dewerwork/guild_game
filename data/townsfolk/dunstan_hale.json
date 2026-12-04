@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "married",
+  "client": {
+    "about": "brewer at the Barley Mow"
+  },
   "about": "Brews and keeps the Barley Mow. Knows everyone, forgets nothing, and gives credit to nobody.",
   "gender": "man",
   "draft": true

@@ -1,0 +1,28 @@
+{
+  "id": "abbot_simeon",
+  "name": "Abbot Simeon",
+  "people": "Human",
+  "age": 70,
+  "work": "abbot",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 40,
+    "honesty": 65,
+    "ambition": 35,
+    "discipline": 65,
+    "empathy": 65,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of the ruined abbey"
+  },
+  "about": "Abbot of the ruined abbey's last few brothers, who hear the choir every night.",
+  "gender": "man",
+  "draft": true
+}

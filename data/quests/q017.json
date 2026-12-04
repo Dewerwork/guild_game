@@ -1,7 +1,7 @@
 {
   "id": "q017",
   "title": "The Collapsed Hill Shrine",
-  "client": {"name": "Father Colm", "about": "priest of the hill parishes"},
+  "client": "father_colm",
   "client_text": "The roof of the hill shrine came down after the storm. The offerings are still inside, and so is the old warding mechanism, which may still work.",
   "claimed_rank": "E",
   "true_rank": "E",

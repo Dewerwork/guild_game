@@ -1,7 +1,7 @@
 {
   "id": "q011",
   "title": "Beavers at the Mill Weir",
-  "client": {"name": "Amos Weir", "about": "miller at Tallow Mill"},
+  "client": "amos_weir",
   "client_text": "Beavers have dammed the weir and the mill wheel has stopped turning. Shift the dam and persuade the beavers to live somewhere else.",
   "claimed_rank": "F",
   "true_rank": "F",

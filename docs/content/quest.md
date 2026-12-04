@@ -10,10 +10,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 {
   "id": "q049",
   "title": "",
-  "client": {
-    "name": "",
-    "about": ""
-  },
+  "client": "",
   "client_text": "",
   "claimed_rank": "F",
   "true_rank": "F",
@@ -38,7 +35,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | --- | --- | --- |
 | `id` | yes | The file's name without `.json` |
 | `title` | yes | The words on the slip |
-| `client` | yes | `name` and `about`: who brings it, and a few words on them |
+| `client` | yes | Who brings it: the id of a townsperson with the role `client` (see [townsperson.md](townsperson.md)), whose record says how the desk knows them, such as `"hob_fenner"`. For a client passing through, who will never be seen again (an heir, a peddler), a block instead: `{"name": "Fenwick Tull", "about": "travelling peddler"}` |
 | `client_text` | yes | What the client says, in their own voice |
 | `claimed_rank` | yes | The rank the client says it is, F to S |
 | `true_rank` | yes | The rank it really is. Hidden until a debrief tells it |

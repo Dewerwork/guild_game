@@ -1,0 +1,28 @@
+{
+  "id": "tam_shearling",
+  "name": "Tam Shearling",
+  "people": "Human",
+  "age": 33,
+  "work": "shepherd",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 50,
+    "honesty": 60,
+    "ambition": 35,
+    "discipline": 50,
+    "empathy": 55,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "shepherd at Fallow Ford"
+  },
+  "about": "A shepherd at Fallow Ford, paying an ogre's toll a sheep at a time.",
+  "gender": "man",
+  "draft": true
+}

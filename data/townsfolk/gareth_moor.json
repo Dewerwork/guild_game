@@ -1,0 +1,28 @@
+{
+  "id": "gareth_moor",
+  "name": "Gareth Moor",
+  "people": "Human",
+  "age": 47,
+  "work": "farmer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 60,
+    "honesty": 60,
+    "ambition": 45,
+    "discipline": 55,
+    "empathy": 50,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "farmer at Highmoor"
+  },
+  "about": "Farms at Highmoor, where the raiders have burned two farms.",
+  "gender": "man",
+  "draft": true
+}

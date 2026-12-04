@@ -1,7 +1,7 @@
 {
   "id": "q039",
   "title": "The Hill Giant's Toll",
-  "client": {"name": "Mayor Dorrit", "about": "of Kell"},
+  "client": "mayor_dorrit",
   "client_text": "A hill giant has rolled a boulder across the Kell road and wants a cartload of beef to move it. The beef is running out, and the giant is not.",
   "claimed_rank": "C",
   "true_rank": "C",

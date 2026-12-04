@@ -1,0 +1,28 @@
+{
+  "id": "marta_clew",
+  "name": "Marta Clew",
+  "people": "Human",
+  "age": 39,
+  "work": "carter",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 60,
+    "honesty": 60,
+    "ambition": 55,
+    "discipline": 60,
+    "empathy": 45,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "carter from Hennet"
+  },
+  "about": "Carts goods out of Hennet and loses money every day the bridge is shut.",
+  "gender": "woman",
+  "draft": true
+}

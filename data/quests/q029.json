@@ -1,7 +1,7 @@
 {
   "id": "q029",
   "title": "The Wyvern Calf",
-  "client": {"name": "Eda Rook", "about": "landowner of the high pasture"},
+  "client": "eda_rook",
   "client_text": "A young wyvern has been taking sheep from the high pasture. It is small, the shepherd says, no bigger than a pony. He did not say where its mother is.",
   "claimed_rank": "D",
   "true_rank": "C",

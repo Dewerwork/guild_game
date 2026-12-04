@@ -1,0 +1,28 @@
+{
+  "id": "deacon_hollis",
+  "name": "Deacon Hollis",
+  "people": "Human",
+  "age": 53,
+  "work": "deacon",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 35,
+    "honesty": 65,
+    "ambition": 40,
+    "discipline": 60,
+    "empathy": 60,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of the parish of Pellow"
+  },
+  "about": "Deacon of the parish of Pellow, short a sexton.",
+  "gender": "man",
+  "draft": true
+}

@@ -1,7 +1,7 @@
 {
   "id": "q006",
   "title": "Rats in the Brewery",
-  "client": {"name": "Dunstan Hale", "about": "brewer at the Barley Mow"},
+  "client": "dunstan_hale",
   "client_text": "The rats in my cellar are getting fat on my barley. Big ones. The cat went down there on Tuesday and has not come back up.",
   "claimed_rank": "F",
   "true_rank": "E",

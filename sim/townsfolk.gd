@@ -10,11 +10,14 @@ extends RefCounted
 ##    "temperament": {"courage": 50, ...}, "roles": ["family"],
 ##    "reach": "town", "about": "..."}
 ##
-## Everyone is tied to at least one adventurer, member of staff, trader,
-## client (by the quest they posted) or other townsperson (TWN-2). lives_at
-## and works_at are places, or "". roles are what they are to the guild
-## (Townsperson.ROLES); reach is town, or country for a client who lives
-## outside Thornwick. A tradesperson names their trader record. gender and
+## Everyone in town is tied to at least one adventurer, member of staff,
+## trader or other townsperson (TWN-2); a client in the country needs no
+## tie. lives_at and works_at are places, or "". roles are what they are to
+## the guild (Townsperson.ROLES); reach is town, or country for a client who
+## lives outside Thornwick. A tradesperson names their trader record. A
+## client has a client block, how the desk knows them: {"about": "goatherd
+## from Upper Hennet"}, with "name" if the desk knows them by another name
+## and "greetings" of their own by band (Clients.BANDS). gender and
 ## drawn_to may be given as on a character sheet (PPL-7). The game makes
 ## each one a Townsperson (TownMaker).
 
@@ -22,9 +25,11 @@ extends RefCounted
 const FIELDS: Array[String] = ["id", "name", "people", "age", "work", "lives_at", "works_at", "ties", "temperament",
 	"roles", "reach", "about"]
 ## Fields a townsperson may have. household names the household the town
-## maker makes around them (TownMaker), or "none". draft marks words still to
-## be reviewed.
-const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "household", "draft"]
+## maker makes around them (TownMaker), or "none". client is how the desk
+## knows a client. draft marks words still to be reviewed.
+const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "household", "client", "draft"]
+## The fields a client block may have.
+const CLIENT_FIELDS: Array[String] = ["name", "about", "greetings"]
 ## The fields every tie has.
 const TIE_FIELDS: Array[String] = ["to", "kind", "words"]
 ## The kinds of tie there are, each with its starting liking
@@ -110,6 +115,33 @@ static func _role_problems(data: GameData, person: Dictionary, label: String, tr
 			traders[trader] = label
 	elif person.has("trader"):
 		problems.append("Townsperson %s names a trader, so has the role tradesperson." % label)
+	problems.append_array(_client_problems(person, label, (roles as Array).has("client")))
+	return problems
+
+
+## A client's block: how the desk knows them. Only a client has one, and
+## every client does.
+static func _client_problems(person: Dictionary, label: String, is_client: bool) -> Array[String]:
+	var problems: Array[String] = []
+	if not person.has("client"):
+		if is_client:
+			problems.append("Townsperson %s is a client, so needs a client block with an about: how the desk knows them." % label)
+		return problems
+	if not is_client:
+		problems.append("Townsperson %s has a client block, so has the role client." % label)
+	var block: Variant = person["client"]
+	if not block is Dictionary:
+		problems.append("Townsperson %s: client must be an object." % label)
+		return problems
+	for field: Variant in block:
+		if not CLIENT_FIELDS.has(str(field)):
+			problems.append("Townsperson %s's client block has an unknown field, %s." % [label, field])
+	if str((block as Dictionary).get("about", "")).is_empty():
+		problems.append("Townsperson %s's client block needs an about, such as \"goatherd from Upper Hennet\"." % label)
+	if block.has("name") and str(block["name"]).is_empty():
+		problems.append("Townsperson %s's client block has an empty name: leave it out to use theirs." % label)
+	if block.has("greetings"):
+		problems.append_array(Clients.greeting_problems(block["greetings"], "Townsperson %s's client greetings" % label))
 	return problems
 
 
@@ -154,8 +186,10 @@ static func first_name_problems(data: GameData) -> Array[String]:
 static func _tie_problems(data: GameData, person: Dictionary, label: String) -> Array[String]:
 	var problems: Array[String] = []
 	var ties: Variant = person.get("ties", [])
+	if ties is Array and (ties as Array).is_empty() and str(person.get("reach", "town")) == "country":
+		return problems
 	if not ties is Array or (ties as Array).is_empty():
-		problems.append("Townsperson %s needs at least one tie to an adventurer, a member of staff, a trader, a client or another townsperson (TWN-2)." % label)
+		problems.append("Townsperson %s needs at least one tie to an adventurer, a member of staff, a trader or another townsperson (TWN-2)." % label)
 		return problems
 	for tie: Variant in ties:
 		if not tie is Dictionary:
@@ -194,8 +228,8 @@ static func _temperament_problems(person: Dictionary, label: String) -> Array[St
 
 
 ## Whether an id names someone a townsperson can be tied to: an adventurer,
-## a member of staff, a trader, another townsperson, or a quest's client.
+## a member of staff, a trader, or another townsperson. A client is a
+## townsperson now, so a quest is no longer someone (town design 10).
 static func is_known_person(data: GameData, id: String) -> bool:
 	return not data.adventurer_def(id).is_empty() or not data.staff_def(id).is_empty() \
-		or not data.trader_def(id).is_empty() or not data.townsperson_def(id).is_empty() \
-		or not data.quest_def(id).is_empty()
+		or not data.trader_def(id).is_empty() or not data.townsperson_def(id).is_empty()

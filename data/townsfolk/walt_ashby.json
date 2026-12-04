@@ -1,0 +1,28 @@
+{
+  "id": "walt_ashby",
+  "name": "Walt Ashby",
+  "people": "Human",
+  "age": 45,
+  "work": "farmer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 55,
+    "ambition": 45,
+    "discipline": 55,
+    "empathy": 45,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "farmer by Ashen Wood"
+  },
+  "about": "Farms by Ashen Wood. A boar has had three of his fields.",
+  "gender": "man",
+  "draft": true
+}

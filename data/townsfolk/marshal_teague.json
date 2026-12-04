@@ -1,0 +1,28 @@
+{
+  "id": "marshal_teague",
+  "name": "Marshal Teague",
+  "people": "Human",
+  "age": 56,
+  "work": "marshal",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 55,
+    "ambition": 60,
+    "discipline": 70,
+    "empathy": 45,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of the border office"
+  },
+  "about": "Marshal of the border office, who keeps the treaties.",
+  "gender": "man",
+  "draft": true
+}

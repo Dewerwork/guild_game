@@ -1,0 +1,28 @@
+{
+  "id": "brother_aldous",
+  "name": "Brother Aldous",
+  "people": "Human",
+  "age": 51,
+  "work": "monk",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 65,
+    "ambition": 40,
+    "discipline": 70,
+    "empathy": 60,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of the lake priory"
+  },
+  "about": "A brother of the lake priory, sent to get the relics back.",
+  "gender": "man",
+  "draft": true
+}

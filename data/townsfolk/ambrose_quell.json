@@ -28,6 +28,10 @@
   "reach": "town",
   "trader": "t_mage",
   "household": "trade",
+  "client": {
+    "name": "Magister Quell",
+    "about": "of the college"
+  },
   "about": "Sells charms and scrolls at the desk, and posts the college's work. One man, who likes the guild better as a customer than as a contractor.",
   "gender": "man",
   "draft": true

@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "married",
+  "client": {
+    "about": "wine merchant"
+  },
   "about": "Sells wine from a shop on the market. The cooper owes him forty silver, and he means to have it.",
   "gender": "man",
   "draft": true
