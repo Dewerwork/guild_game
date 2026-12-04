@@ -105,7 +105,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 		add_block(UiKit.wrapped(truth, UiKit.INK_WARN, SMALL_PRINT))
 
 	add_section("At the counter")
-	_empty_note = UiKit.wrapped("Nobody yet. Click someone in the hall and choose Call over: up to %d." % _party_max,
+	_empty_note = UiKit.wrapped("Nobody yet. Tick a name on the roster to call them over: up to %d." % _party_max,
 		UiKit.INK_FAINT, SMALL_PRINT)
 	_empty_note.name = "NobodyCalled"
 	add_block(_empty_note)

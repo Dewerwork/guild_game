@@ -472,7 +472,7 @@ func _orders(adventurer: Dictionary, view: Dictionary) -> void:
 		var above := (view["ranks"] as Array).find(certified if not certified.is_empty() else str(adventurer["rank_on_file"])) + 1
 		for letter: String in ["C", "B", "A"]:
 			picker.add_item(letter)
-			if (view["ranks"] as Array).find(letter) == maxi(above, 2):
+			if (view["ranks"] as Array).find(letter) == maxi(above, (view["ranks"] as Array).find("C")):
 				picker.select(picker.item_count - 1)
 		block.add_child(picker)
 		# The nomination form: the guild seal in its box puts them forward.

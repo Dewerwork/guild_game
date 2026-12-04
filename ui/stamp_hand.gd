@@ -165,7 +165,12 @@ func _input(event: InputEvent) -> void:
 		if click.button_index == MOUSE_BUTTON_LEFT:
 			# Off every box the click is an ordinary one, so a book can be
 			# opened or a page turned with the stamp still in hand.
-			if box_at(click.position, held) != null:
+			var box := box_at(click.position, held)
+			# A box that stands for its whole paper, and is not ready, leaves
+			# the paper's own lines to be clicked: what it waits for is there.
+			if box != null and not box.can_press and box.area != null and not box.box_rect().has_point(click.position):
+				box = null
+			if box != null:
 				press_at(click.position)
 				get_viewport().set_input_as_handled()
 		elif click.button_index == MOUSE_BUTTON_RIGHT:

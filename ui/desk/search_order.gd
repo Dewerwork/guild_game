@@ -47,7 +47,7 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 	add_text("A news run is one runner, who goes to see how they are and comes straight back. A rescue goes in to bring them home: in time, it can save lives. Late, it finds the dead. Too weak, it may need rescuing itself.")
 
 	add_section("At the counter")
-	_empty_note = UiKit.wrapped("Nobody yet. Click someone in the hall and choose Call over.", UiKit.INK_FAINT, SMALL_PRINT)
+	_empty_note = UiKit.wrapped("Nobody yet. Tick a name on the roster to call them over.", UiKit.INK_FAINT, SMALL_PRINT)
 	_empty_note.name = "NobodyCalled"
 	add_block(_empty_note)
 	_counter_list = UiKit.vbox(4)

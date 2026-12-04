@@ -148,7 +148,9 @@ desk: the shelves of files, the drawer of books, the cash box, the coin
 pouch and the stamp drawer. The up arrow or Esc comes back up, a step at a
 time. A click on the board walks up to it, and Esc walks back. The left or
 right arrow turns to the hallway of doors; Esc or the down arrow turns
-back. Once you have opened a door, its number key (1 to 8) in the hall
+back. The left or right arrow also steps back out, as Esc does: from a
+room to the hallway, and from the hallway or the board to the hall. With
+a paper open, the arrows only turn its pages. Once you have been in a room, its number key (1 to 8) in the hall
 goes straight to that room. Holding Shift makes any move between views a
 cut. If someone new comes to the counter while you are looking elsewhere,
 a bell rings, and its mark shows until you are back at the hall.
@@ -158,11 +160,13 @@ of a fixed size. Nothing scrolls, and nothing dims the screen behind a
 paper. When there is more than fits on a page, the bottom right corner is
 turned up: click it to turn the page, and click the bottom left corner to
 turn back. With the pointer over the paper, the right arrow or Page Down
-turns on and the left arrow or Page Up turns back. "2 of 3" in small print
+turns on and the left arrow or Page Up turns back; with the pointer over
+no paper, the keys turn the paper lying on top. "2 of 3" in small print
 between the corners says where you are. A book lies open at two facing
 pages. A paper's foot, with its stamp boxes, fee lines, totals and the
 words you can click, is printed on every page, so the seal is in reach
-whatever page shows. To put a paper down, drag it off its place, or click
+whatever page shows. Drag a paper to move it: it stays where you let go,
+and moving it never puts it away. To put a paper down, click
 outside it (a paper that belongs to a dealing stays while you click
 elsewhere), or press Esc, which puts down the paper on top.
 
@@ -246,7 +250,7 @@ rack; it goes after a few seconds, or when clicked.
 
 | Area | What it shows | What you can do |
 | --- | --- | --- |
-| The hall | Every adventurer in town, at the tables or by the walls. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. A small "..." over a table means talk there the clerk could listen in on today. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. A name shows only while the pointer is over someone, or while their tags are open; their class, rank, condition and how tired they look are in their file | Click someone for their tags: **Talk** calls them over to the counter, and the screen turns to them; **File** opens their file (the view tilts down under the desk, pulls their folder, and tilts back); **Send to...**, for anyone free, lays the chit that sends them to a room. With a dispatch form or a search order waiting, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in small bubbles over the table. Click one of those bubbles, or the "..." again while they show, to open it in the talk view: those talking stand as busts, and the sheet shows only the transcript, where clicking a line recalls what you know about it. **Esc** goes back |
+| The hall | Every adventurer in town, at the tables or by the walls. Who sits with whom follows who likes whom, and changes as feelings do; someone with nobody they care to sit with stands by the walls. Talk at a table is heard by itself while you look at the hall: the words rise in bubbles over whoever says them, one table after another. Afterwards a small "..." over the table plays it again. Hurt ones wear a plaster and a bandaged arm; badly hurt ones a head bandage and a sling. A condition you know of can show its own way: a bandaged arm, a head bandage, a sling, a crutch, an eyepatch, or a pinned-up sleeve. A name shows only while the pointer is over someone, or while their tags are open; their class, rank, condition and how tired they look are in their file | Click someone for their tags: **Talk** calls them over to the counter, and the screen turns to them; **File** opens their file (the view tilts down under the desk, pulls their folder, and tilts back); **Send to...**, for anyone free, lays the chit that sends them to a room. With a dispatch form or a search order waiting, **Call over** brings them to the counter for it, and **Send back** returns them. Click a "..." to **listen in**: the exchange plays in small bubbles over the table. Click one of those bubbles, or the "..." again while they show, to open it in the talk view: those talking stand as busts, and the sheet shows only the transcript, where clicking a line recalls what you know about it. **Esc** goes back |
 | The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
 | The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
@@ -340,12 +344,13 @@ there next time. Words to click on a paper are free, in black ink.
    - Number keys 1 to 9 pick the lines on the question sheet, but never
      while you are writing in a file's notes or in a blank.
 3. Click a slip, on the board or in the slip tray, and choose **Dispatch**:
-   the view comes back to the hall, and the dispatch form, with what the
-   slip says copied at its head, waits as a small form on the desk lip.
-   Click people in the hall and choose **Call over**: they walk to the
-   counter, and the screen turns to those called over, with the form on the
-   desk beside them. Esc steps back to the hall to call others, and the form
-   waits on the lip; click it to take it up again. Up to four stand at the
+   the screen turns to the counter, with the dispatch form, what the slip
+   says copied at its head, on the desk, and the roster on a clipboard
+   beside it. Tick a name on the roster to call them over; cross the tick
+   out to send them back. Nobody has to be fetched from the hall, though
+   Esc still steps back to it (the form waits as a small form on the desk
+   lip; click it to take it up again, and **Call over** on someone's tags
+   there works too). Once the seal lands, the party leave at once. Up to four stand at the
    counter and are written on the form (**Send back** on their tag returns
    them). Under each name the armoury's kit is printed: ring one piece of
    gear or a consumable at most. Gear is lent and comes back with the party;
@@ -1362,7 +1367,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (a posted quest's slip, on the board, in the tray or in hand),
                    dispatch_form.gd (the dispatch form at the counter, with kit
                    beside each name and a tick or a cross for each answer),
-                   search_order.gd (the search order, at the counter), send_chit.gd
+                   search_order.gd (the search order, at the counter), roster.gd
+                   (the roster on a clipboard beside either, to tick people
+                   over from), send_chit.gd
                    (the chit that sends someone to a room), fixture_order.gd (a
                    room's fixture, for the seal), appraisal_order.gd (a thing in
                    the Magic Room's circle, for the seal), ward_ledger.gd
@@ -3929,7 +3936,9 @@ Who reads what this stores (rule 14):
 - B7. Narration is a line of faint italic print across the bubble column,
   not a bubble.
 - B8. The dispatch form waits on the lip of the desk while people are called
-  over. The talk view shows those at the counter with the form.
+  over. The talk view shows those at the counter with the form. (Changed
+  after play: see the play faults below. The form now opens at the counter
+  with a roster to tick.)
 - B9. Exams in rooms keep their scene. Their moves go on an exam sheet on
   the clipboard.
 - B10. Hover text names a thing and nothing more, 40 characters at most. A
@@ -3948,6 +3957,45 @@ The rework replaces what earlier entries in this section say about the
 1280 by 720 picture, scroll bars on papers, and the notepad: the picture is
 1920 by 1080, papers turn pages, and the question sheet took the notepad's
 place. Those entries are kept as the record of what was decided then.
+
+Changed after David played it:
+
+- A dispatch form or a search order opens at the counter at once, with a
+  roster on a clipboard where the question sheet would lie. A tick calls
+  someone over and crossing it out sends them back, so a party is put
+  together without stepping back to the hall for each one. The form still
+  waits on the desk lip when Esc steps back.
+- A paper that is dragged moves and stays. Dragging used to put it away,
+  which ended an interview by accident.
+- A rank stamp leaves its mark in the Rank box of the posting and sign-up
+  forms. A stamp pressed on a box that is not ready says why.
+- A dispatched party leaves as soon as the seal lands: a view being turned
+  to is shown what changed during the turn.
+- Talk in the hall is heard by itself (`overheard_by_itself`), one table
+  after another, while the hall is quiet. The mark over a table plays it
+  again. Listening is still free and still recorded.
+- An exam belongs to its room: walked out on, it is put down there, and
+  walking back in takes it up. A staff scene waiting in that room plays
+  first.
+- The left and right arrows step out of a room, the hallway and the board.
+- Esc in a party's debrief does not say goodbye and does not put it aside:
+  goodbye there gives up what was not asked or bought, and the simulation
+  has no way back into a debrief put aside. The clerk is told to say
+  goodbye on the sheet or to seal the sheet.
+- Esc while writing only ends the writing. Esc in a choice made in steps
+  (starting a rumour) goes back to the topics.
+- With a paper open at the desk or in a room, the arrow and number keys do
+  not walk away from it.
+- The last words of a talk stay longer the longer the line is, up to six
+  seconds.
+- The question sheet keeps the page it was turned to while the same talk
+  goes on, and turns to the next step of a choice made in steps.
+- Taking a stamp from the rack is not a click away from a paper, so it no
+  longer puts an order away. A seal box that stands for its whole paper
+  and is not ready leaves the paper's lines to be clicked.
+- Right click with things in hand puts the last one back anywhere, and a
+  second thing can be picked up in a store while a hand is free.
+- A form left out is put away when the day ends.
 
 Decided while building it, where the brief was silent:
 

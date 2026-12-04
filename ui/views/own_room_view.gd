@@ -97,6 +97,9 @@ func _init() -> void:
 		button.pressed.connect(func() -> void: spot_clicked.emit(spot))
 		add_child(button)
 		_spots[spot] = button
+	visibility_changed.connect(func() -> void:
+		if not visible and _ask != null:
+			_ask.visible = false)
 	_ask = PanelContainer.new()
 	_ask.name = "BedAsk"
 	_ask.add_theme_stylebox_override("panel", UiKit.paper_style(8))
@@ -249,3 +252,11 @@ func _draw_season() -> void:
 	# The glazing bars.
 	_glass.draw_rect(Rect2(size.x / 2.0 - 3, 0, 6, size.y), Color("3c2a1a"))
 	_glass.draw_rect(Rect2(0, size.y / 2.0 - 3, size.x, 6), Color("3c2a1a"))
+
+
+## Esc with the bed's question up answers "Not yet". Returns whether it was up.
+func dismiss_ask() -> bool:
+	if _ask == null or not _ask.visible:
+		return false
+	_ask.visible = false
+	return true

@@ -862,10 +862,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		(top_dialog() as Paper).put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not _any_dialog_open() \
-			and not option_tags.is_open():
+			and not option_tags.is_open() and not _typing():
 		get_viewport().set_input_as_handled()
 		if recall_note.visible:
 			recall_note.close()
+		elif own_room_view.is_visible_in_tree() and own_room_view.dismiss_ask():
+			pass
 		elif _top_paper() != null and _top_paper() != _paper_for(str(_counter.get("kind", ""))) \
 				and not _top_paper() in [dispatch_form, search_order, roster]:
 			# Esc puts away the paper on top.
@@ -881,6 +883,7 @@ func _input(event: InputEvent) -> void:
 			view_manager.back()
 		elif not _calling.is_empty():
 			_put_away_calling()
+			say("The form is put away, and those called over go back.")
 		else:
 			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
 			view_manager.back()
@@ -892,7 +895,7 @@ func _input(event: InputEvent) -> void:
 			press_stamp("seal", box)
 			get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
-			and not option_tags.is_open() and not _typing():
+			and not option_tags.is_open() and not _typing() and _top_paper() == null:
 		# The down arrow looks down at the desk top, and again under the
 		# desk; up comes back, a step at a time (UXD-3). From the hallway,
 		# down comes back to the desk.
@@ -909,12 +912,12 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			view_manager.back()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_LEFT, KEY_RIGHT] and not _any_dialog_open() \
-			and not option_tags.is_open() and not _typing() and view_manager.current() == "desk":
+			and not option_tags.is_open() and not _typing() and view_manager.current() == "desk" and _top_paper() == null:
 		# The left or right arrow turns to the hallway of doors (SCR-4).
 		get_viewport().set_input_as_handled()
 		go_to_hallway(key.keycode == KEY_RIGHT)
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_LEFT, KEY_RIGHT] and not _any_dialog_open() \
-			and not option_tags.is_open() and not _typing() \
+			and not option_tags.is_open() and not _typing() and _top_paper() == null \
 			and (rooms.has(view_manager.current()) or view_manager.current() in ["hallway", "board"]):
 		# In a room, the hallway or at the board, the left or right arrow
 		# steps back out, as Esc does: a room to the hallway, the hallway
@@ -923,7 +926,7 @@ func _input(event: InputEvent) -> void:
 		view_manager.back()
 	elif key != null and key.pressed and not key.echo and key.keycode >= KEY_1 and key.keycode <= KEY_8 \
 			and view_manager.current() == "desk" and not _any_dialog_open() and not option_tags.is_open() \
-			and not _typing():
+			and not _typing() and _top_paper() == null:
 		# A number key goes straight to a room whose door has been opened (SCR-7).
 		var room: String = HallwayView.ROOMS[key.keycode - KEY_1]
 		if _doors_opened.has(room):
@@ -1887,8 +1890,10 @@ func _on_file_debrief(party_id: int) -> void:
 	var talk := sim.conversation_view(Simulation.debrief_key(party_id))
 	if not talk.is_empty() and not talk["ended"]:
 		_report(sim.end_debrief(party_id))
-	# The party go to the tables, and the slip goes on the spike (L4).
-	_end_counter()
+	# The party go to the tables, and the slip goes on the spike (L4). A
+	# talk with someone else is not ended by filing an old sheet.
+	if _counter.is_empty() or str(_counter.get("key", "")) == Simulation.debrief_key(party_id):
+		_end_counter()
 	debrief_dialog.close()
 	var quest_id := str(_debrief_quest.get(party_id, ""))
 	if not quest_id.is_empty() and layout.slips.has(quest_id):
@@ -2270,6 +2275,8 @@ func _keep_notes(adventurer_id: String, notes: String) -> void:
 func _on_end_day() -> void:
 	if not _exam.is_empty():
 		_close_exam()
+	# A form left out is put away: yesterday's answers are not today's.
+	_put_away_calling()
 	_report(sim.end_day())
 	save_campaign()
 	# The morning: people walk the hallway to the rooms they spend the day in (HAL-8).
@@ -2564,7 +2571,14 @@ func _on_moved(_from: String, to: String) -> void:
 		bell_mark.visible = false
 	if to == "shelf":
 		shelf_view.show_view(sim.view())
+	if _from == "desk" and to != "talk" and not _overheard_key.is_empty() and not _listening:
+		# Talk at a table is left behind in the hall.
+		_round += 1
+		_overheard_key = ""
+		_overheard_view = {}
 	if rooms.has(to):
+		# A room walked into by any way is one whose number key now works.
+		_doors_opened[to] = true
 		_show_room(to, sim.view())
 		# A scene of their story waiting in the room is played on walking in (R8):
 		# not on turning back from a talk there, or a scene put aside would
@@ -2710,7 +2724,7 @@ func put_down_on_desk() -> void:
 ## A thing in a store was clicked: with nothing to put down, pick it up.
 func _on_store_thing_clicked(uid: int, room: String) -> void:
 	var item := hands.next_item()
-	if not item.is_empty() and str(item.get("kind", "")) == "thing" and int(item["uid"]) != uid:
+	if not item.is_empty() and str(item.get("kind", "")) == "thing" and int(item["uid"]) != uid and hands.is_full():
 		_say_where("That place is taken. Put it down in an empty slot.")
 		return
 	if hands.holding("item:%d" % uid):
@@ -3369,6 +3383,9 @@ func _begin_counter(kind: String, id: String, key: String, title: String, member
 	_put_away_calling()
 	_close_overheard()
 	option_tags.close()
+	# A sheet from a debrief already over does not lie in someone else's talk.
+	if kind != "party" and debrief_dialog.visible and debrief_dialog.get_parent() == talk_view.papers:
+		debrief_dialog.close()
 	_round += 1
 	_overheard_key = ""
 	var view := sim.conversation_view(key)
@@ -3577,6 +3594,11 @@ func leave_counter() -> void:
 	if _counter.is_empty():
 		return
 	var key := str(_counter["key"])
+	if str(_counter.get("kind", "")) == "party":
+		# A debrief is not left by a slip of the hand: goodbye there gives up
+		# what was not asked or bought, and one put aside cannot be taken up.
+		say("The debrief is not done. Say goodbye on the question sheet, or seal the sheet to file it.")
+		return
 	for choice: Dictionary in sim.conversation_view(key).get("choices", []):
 		if str(choice["id"]) == "goodbye":
 			_on_choose(key, "goodbye")
@@ -3757,7 +3779,7 @@ func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
 			else "The campaign is over.")
 	elif why == "not_ready" and not stamp_hand.missed_reason.is_empty():
 		# A box that is not ready says why where the clerk is looking.
-		say(stamp_hand.missed_reason + ".")
+		say(stamp_hand.missed_reason.trim_suffix(".") + ".")
 
 
 ## The box Enter seals on the fast path: on the dialog on top, or else the

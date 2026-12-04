@@ -119,6 +119,11 @@ func takes(stamp: String) -> bool:
 
 
 ## Where a press counts for this box, on screen.
+## The box alone, without the paper that counts as a press on it.
+func box_rect() -> Rect2:
+	return _box.get_global_rect()
+
+
 func hit_rect() -> Rect2:
 	return area.get_global_rect() if area != null and is_instance_valid(area) else _box.get_global_rect()
 
