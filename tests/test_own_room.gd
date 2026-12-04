@@ -83,7 +83,7 @@ func test_pay_the_rent_set_down_a_rug_and_go_to_bed() -> void:
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
 	main._on_trade(trader.id)
-	_press("BuyFurnishing_wolf_rug", main.trade_dialog)
+	_press("BuyFurnishing_wolf_rug", main.trade_dialog.wares)
 	assert_eq(sim.money.purse, 86, "14 copper from your purse")
 	var uid := int(sim.furnishings[0]["uid"])
 	main.trade_dialog.close()

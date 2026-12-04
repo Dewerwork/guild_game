@@ -662,6 +662,8 @@ func _build() -> void:
 	debrief_dialog.file_requested.connect(_on_file_debrief)
 	debrief_dialog.open_requested.connect(_on_debrief)
 	_add_talk_paper(debrief_dialog)
+	# Its loot bill lies beside it on the talk view's desk.
+	talk_view.papers.add_child(debrief_dialog.loot_bill)
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.file_update_requested.connect(_on_file_update)
@@ -686,6 +688,9 @@ func _build() -> void:
 	trade_dialog.strike_requested.connect(_on_haggle_strike)
 	trade_dialog.furnishing_requested.connect(_on_buy_furnishing)
 	_add_talk_paper(trade_dialog)
+	# Their wares and the guild's things to sell lie beside the bill.
+	for sheet: Paper in trade_dialog.side_sheets():
+		talk_view.papers.add_child(sheet)
 
 	armoury_dialog = ArmouryDialog.new()
 	add_child(armoury_dialog)
@@ -1540,8 +1545,10 @@ func open_bedside_tags(adventurer_id: String, at: Vector2) -> void:
 
 
 ## Lays the orders at someone's bedside, or her order book with no one.
-func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}) -> void:
-	infirmary_paper.open_for(sim.view(), report, adventurer_id)
+## `box` is the order the clerk came for ("assess", "treat", "sign_fit"):
+## the paper turns to the page with that box.
+func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}, box: String = "") -> void:
+	infirmary_paper.open_for(sim.view(), report, adventurer_id, box)
 
 
 ## Sits with someone in a bed, then talks with them there (R3-4): the
@@ -1801,7 +1808,7 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 		"come_to_desk":
 			come_to_desk(id)
 		"bed_assess", "bed_treat", "bed_sign_fit":
-			open_infirmary_paper(id)
+			open_infirmary_paper(id, {}, option_id.trim_prefix("bed_"))
 		"send_home":
 			_infirmary_free(sim.discharge(id))
 		"fit_limb":
@@ -2379,7 +2386,12 @@ func _on_file_update(adventurer_id: String, field: String, value: String) -> voi
 	var at := stamp_hand.take_press_point()
 	var result := sim.set_file(adventurer_id, field, value)
 	if result["ok"] and field == "rank":
-		# A rank stamp's mark stays on the file where it was pressed.
+		# A rank stamp's mark stays on the file where it was pressed. A file
+		# carries one rank mark: the new one takes the old one's place.
+		for key: String in layout.stamps.keys():
+			if key == "file:" + adventurer_id or key.begins_with("file:%s#" % adventurer_id):
+				layout.stamps[key] = (layout.stamps[key] as Array).filter(func(mark: Dictionary) -> bool:
+					return not StampBox.rank_stamps().has(str(mark.get("stamp", ""))))
 		_keep_mark("file:" + adventurer_id, file_dialog.pages, value, at)
 	refresh()
 	_on_open_file(adventurer_id)
@@ -3951,7 +3963,9 @@ func _open_papers() -> Array[Paper]:
 		holders.append(here)
 	for holder: Node in holders:
 		for child: Node in holder.get_children():
-			if child is Paper and (child as Paper).is_visible_in_tree() and not child in [question_sheet, recall_note, exam_sheet]:
+			# Nor is a loose sheet that goes with another paper (a loot bill).
+			if child is Paper and (child as Paper).is_visible_in_tree() and not child in [question_sheet, recall_note, exam_sheet] \
+					and not child.is_in_group("side_sheets"):
 				out.append(child)
 	return out
 
@@ -3980,6 +3994,10 @@ func _arrange_papers() -> void:
 	for child: Node in talk_view.papers.get_children():
 		var paper := child as Paper
 		if paper == null or not paper.visible or paper in [question_sheet, recall_note, roster]:
+			continue
+		# A sheet with a place of its own lies there, clear of the others.
+		if paper.has_meta("talk_place"):
+			paper.lay_at(paper.get_meta("talk_place"))
 			continue
 		paper.lay_at(TalkView.PAPER_AT if first else TalkView.SECOND_PAPER_AT)
 		first = false

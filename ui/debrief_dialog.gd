@@ -3,8 +3,10 @@ extends "res://ui/paper/paper.gd"
 ## talk: the party stand in the talk view's left half and give the gist, and
 ## the clerk asks from the question sheet; each answer comes in a bubble from
 ## whoever says it. The sheet fills in as they answer: what the
-## job really was, how each of them did, the pay, and what they brought back,
-## which the clerk can tick and haggle over on the haggle bar at its foot.
+## job really was, how each of them did, the pay, and what the clerk noted.
+## What they brought back is on a loose sheet of its own beside this one, the
+## loot bill (ui/desk/loot_bill.gd), with its ticks, Buy and the haggle bar;
+## it comes out and is put away with this sheet.
 ## Talking is free. File it when done; anything unsold goes elsewhere.
 ##
 ## It starts as a blank sheet: the party's names and the job. The guild seal
@@ -24,25 +26,37 @@ signal open_requested(party_id: int)
 
 const BargainBox := preload("res://ui/bargain_box.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const LootBill := preload("res://ui/desk/loot_bill.gd")
 
 const BAND_WORDS := {"carried": "carried the party", "held": "held their own", "struggled": "struggled", "froze": "froze"}
 
 ## How long a newly told fact glows. Tests may set 0.
 var flash_seconds: float = 0.6
 var party_id: int = 0
-var bargain_box: BargainBox
+## The loose sheet with what the party brought back. Whoever lays this sheet
+## on a desk lays that one there too.
+var loot_bill: LootBill
+## The haggle box, which is on the loot bill.
+var bargain_box: BargainBox:
+	get:
+		return loot_bill.bargain_box
 ## Whether a quest party's talk is going on, rather than a report.
 var _talking: bool = false
 
-var _loot_button: Button
-var _loot_note: Label
 var _last_sheet: Dictionary = {}
+## The newest line under "Noted", to turn to.
+var _new_note: Control
 
 
 func _init() -> void:
-	super("form", true)
+	# No letterhead: the sheet is cut short to leave the loot bill room under it.
+	super("debrief")
 	name = "DebriefSheetPaper"
 	outside_puts_down = false
+	loot_bill = LootBill.new()
+	loot_bill.picks_requested.connect(func(id: int, picks: Array) -> void: picks_requested.emit(id, picks))
+	loot_bill.buy_requested.connect(func(id: int) -> void: buy_loot_requested.emit(id))
+	loot_bill.strike_requested.connect(func(key: String, at: int) -> void: strike_requested.emit(key, at))
 
 
 ## Opens on a quest party's debrief, just stamped.
@@ -52,10 +66,6 @@ func open_debrief(talk: Dictionary, view: Dictionary) -> void:
 	party_id = int(sheet["party_id"])
 	_last_sheet = {}
 	_talking = true
-	# The haggle bar is in the foot, on every page, with File it.
-	bargain_box = BargainBox.new()
-	bargain_box.struck.connect(func(at: int) -> void: strike_requested.emit(Simulation.debrief_key(party_id), at))
-	foot.add_child(bargain_box)
 	var done := UiKit.button("File it", "CloseDebrief")
 	done.pressed.connect(func() -> void: file_requested.emit(party_id))
 	add_buttons([done])
@@ -72,15 +82,26 @@ func show_debrief(talk: Dictionary, view: Dictionary) -> void:
 	var heading := add_heading("Debrief")
 	heading.get_parent().name = "DebriefSheet"
 	add_block(UiKit.wrapped("%s: %s" % [sheet["quest_title"], sheet["outcome"]], UiKit.INK, PRINT_SIZE))
-	_show_sheet(sheet, int(view.get("desk_budget", 0)), bool(talk["ended"]))
-	var haggle: Dictionary = sheet.get("bargain", {})
-	var price_text := ""
-	if not haggle.is_empty():
-		price_text = "Their price: %d copper" % int(haggle["price"])
-		if int(haggle["price"]) != int(haggle["opening"]):
-			price_text += " (they asked %d)" % int(haggle["opening"])
-	bargain_box.show_bargain(haggle if str(sheet["loot_state"]) == "haggling" else {}, price_text)
+	_new_note = null
+	_show_sheet(sheet)
+	# What they brought back is on the loot bill, beside this sheet.
+	loot_bill.show_loot(sheet, int(view.get("desk_budget", 0)), bool(talk["ended"]))
 	_last_sheet = sheet.duplicate(true)
+	if _new_note != null:
+		_turn_to_note.call_deferred()
+
+
+## Turns to the page where the newest thing noted has landed.
+func _turn_to_note() -> void:
+	if not visible or _new_note == null or not is_instance_valid(_new_note):
+		return
+	await get_tree().process_frame
+	if not visible or _new_note == null or not is_instance_valid(_new_note) or _new_note.get_parent() != body:
+		return
+	body.lay_out()
+	var on := body.page_of(_new_note)
+	if on >= 0 and on != page:
+		turn_to(on)
 
 
 func show_error(text: String) -> void:
@@ -89,12 +110,7 @@ func show_error(text: String) -> void:
 
 ## After the loot is bought, or if buying it was refused.
 func show_loot_result(ok: bool, text: String) -> void:
-	if _loot_button == null or not is_instance_valid(_loot_button):
-		return
-	if ok:
-		_loot_button.text = "Bought"
-		_loot_button.disabled = true
-	_loot_note.text = text
+	loot_bill.show_result(ok, text)
 
 
 ## The blank debrief sheet for a party back at the counter: who they are and
@@ -102,9 +118,7 @@ func show_loot_result(ok: bool, text: String) -> void:
 func open_blank(party: Dictionary, campaign_over: bool) -> void:
 	clear()
 	_talking = false
-	bargain_box = null
-	_loot_button = null
-	_loot_note = null
+	loot_bill.close()
 	party_id = int(party["id"])
 	add_heading("Debrief")
 	var heading := "Back from \"%s\"" % party["quest_title"]
@@ -131,9 +145,7 @@ func is_blank() -> bool:
 func open_report(report: Dictionary, members: Array = [], _budget: int = 0) -> void:
 	clear()
 	_talking = false
-	bargain_box = null
-	_loot_button = null
-	_loot_note = null
+	loot_bill.close()
 	add_heading("Debrief")
 	add_block(UiKit.wrapped("%s: %s" % [report["quest_title"], report["outcome"]], UiKit.INK, PRINT_SIZE))
 	if not members.is_empty():
@@ -157,9 +169,9 @@ func open_report(report: Dictionary, members: Array = [], _budget: int = 0) -> v
 func close() -> void:
 	super()
 	_talking = false
-	bargain_box = null
-	_loot_button = null
-	_loot_note = null
+	_new_note = null
+	if loot_bill != null and loot_bill.visible:
+		loot_bill.close()
 
 
 ## True while a quest party's talk is on screen.
@@ -170,7 +182,7 @@ func is_talking() -> bool:
 # --- The sheet -----------------------------------------------------------------
 
 
-func _show_sheet(sheet: Dictionary, budget: int, ended: bool) -> void:
+func _show_sheet(sheet: Dictionary) -> void:
 	add_section("The job")
 	var slip := "The slip said %s-rank" % sheet["claimed_rank"]
 	if not str(sheet["rating"]).is_empty():
@@ -191,7 +203,13 @@ func _show_sheet(sheet: Dictionary, budget: int, ended: bool) -> void:
 			hazard = ", ".join(PackedStringArray(hazards))
 	_fact("Hidden hazard", hazard, "hidden_hazards")
 
-	add_section("The party")
+	# The party is one piece under its heading: a name is not left alone
+	# on the next page.
+	var party := UiKit.vbox(9)
+	party.name = "Party"
+	var party_title := UiKit.title("The party", UiKit.INK, 14)
+	party.add_child(party_title)
+	add_block(party)
 	for member: Dictionary in sheet["members"]:
 		var said := str(member["said"])
 		var text := "%s, %s" % [member["name"], str(member["condition"]).to_lower()]
@@ -199,7 +217,7 @@ func _show_sheet(sheet: Dictionary, budget: int, ended: bool) -> void:
 			text += ", %s, they say" % BAND_WORDS.get(said, said)
 		var color := UiKit.INK_DANGER if member["condition"] == "Dead" else UiKit.INK
 		var row := UiKit.wrapped(text, color, SMALL_PRINT)
-		add_block(row)
+		party.add_child(row)
 		if not _last_sheet.is_empty() and not said.is_empty() and _said_before(member) != said:
 			_flash(row)
 
@@ -229,8 +247,7 @@ func _show_sheet(sheet: Dictionary, budget: int, ended: bool) -> void:
 			add_block(line)
 			if not _last_sheet.is_empty() and i >= old_notes.size():
 				_flash(line)
-
-	_show_loot(sheet, budget, ended)
+				_new_note = line
 
 
 ## A fact about the job: "ask them" until it has been told.
@@ -242,63 +259,6 @@ func _fact(label: String, value: String, key: String) -> void:
 	add_block(row)
 	if known and not _last_sheet.is_empty() and not _last_sheet.has(key):
 		_flash(row)
-
-
-func _show_loot(sheet: Dictionary, budget: int, ended: bool) -> void:
-	_loot_button = null
-	_loot_note = null
-	var loot: Array = sheet["loot"]
-	if loot.is_empty():
-		return
-	add_section("Brought back")
-	var state := str(sheet["loot_state"])
-	var can_pick: bool = sheet["can_pick"] and not ended
-	for row: Dictionary in loot:
-		var index := int(row["index"])
-		var text := "%s, %s" % [row["name"], row["category"]]
-		if not str(row["said"]).is_empty():
-			text += ", they say it's %s" % row["said"]
-		var box := UiKit.tick(text, "Pick_%d" % index)
-		box.button_pressed = bool(row["picked"])
-		box.disabled = not can_pick
-		box.toggled.connect(func(_on: bool) -> void: picks_requested.emit(party_id, _picked()))
-		add_block(box)
-	var price := int(sheet["asking"])
-	var haggle: Dictionary = sheet.get("bargain", {})
-	if not haggle.is_empty():
-		price = int(haggle["price"])
-	var words := ""
-	match state:
-		"offered":
-			words = "They ask %d copper for what is ticked." % price
-		"haggling":
-			words = "Their price for what is ticked: %d copper." % price
-		"bought":
-			words = "Bought for %d copper. It is in the armoury." % price
-		"declined":
-			words = "You turned it down. They will sell it elsewhere."
-		_:
-			words = "They have taken it elsewhere."
-	var row := UiKit.vbox(0)
-	_loot_note = UiKit.wrapped(words, UiKit.INK, SMALL_PRINT)
-	row.add_child(_loot_note)
-	var on_offer: bool = (state == "offered" or state == "haggling") and not ended
-	_loot_button = UiKit.button("Bought" if state == "bought" else "Buy it (%d c)" % price, "BuyLoot")
-	_loot_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_loot_button.disabled = not on_offer or budget < price or _picked().is_empty()
-	_loot_button.pressed.connect(func() -> void: buy_loot_requested.emit(party_id))
-	row.add_child(_loot_button)
-	add_block(row)
-	add_text("Buying is free: it uses no time. Paid from the desk budget. Anything not bought goes elsewhere once you file it.", "faint")
-
-
-func _picked() -> Array:
-	var out: Array = []
-	for box: Node in body.find_children("Pick_*", "BaseButton", true, false):
-		if (box as BaseButton).button_pressed and not box.is_queued_for_deletion():
-			out.append(int(str(box.name).trim_prefix("Pick_")))
-	out.sort()
-	return out
 
 
 func _said_before(member: Dictionary) -> String:

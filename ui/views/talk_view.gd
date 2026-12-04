@@ -33,6 +33,13 @@ const PAPER_AT := Vector2(976, 40)
 const SHEET_AT := Vector2(1514, 40)
 ## A second paper lies a little down and right of the first, whose edge shows.
 const SECOND_PAPER_AT := Vector2(992, 76)
+## Loose sheets that go with the dealing's paper lie clear of it and of the
+## question sheet: the loot bill under the debrief sheet; the trader's wares
+## under the bill of sale, and the guild's things to sell under the question
+## sheet.
+const LOOT_BILL_AT := Vector2(976, 577)
+const WARES_AT := Vector2(976, 603)
+const GOODS_AT := Vector2(1514, 680)
 const CLIPBOARD := Rect2(1490, 16, 438, 690)
 const SWAP_SECONDS := 0.2
 ## Where busts stand along the counter, by how near the middle.
