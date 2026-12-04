@@ -244,11 +244,15 @@ func test_the_debrief_offers_loot_and_buys_it_for_free() -> void:
 	var party := main.sim.find_party(party_id)
 	assert_false(party.loot.is_empty(), "a clean success brings something back")
 	var slots := main.sim.calendar.slots_left
-	_press("BuyLoot", dialog)
+	# The loot is on its own loose sheet beside the debrief sheet.
+	var bill := dialog.loot_bill
+	assert_true(bill.is_visible_in_tree(), "the loot bill lies out with the debrief")
+	assert_null(dialog.find_child("BuyLoot", true, false), "Buy is not on the debrief sheet")
+	_press("BuyLoot", bill)
 	assert_true(party.loot_bought)
 	assert_eq(main.sim.calendar.slots_left, slots, "buying loot uses no time")
-	assert_true(_find("BuyLoot", dialog).disabled, "and only once")
-	assert_string_contains(_texts(dialog), "in the armoury")
+	assert_true(_find("BuyLoot", bill).disabled, "and only once")
+	assert_string_contains(_texts(bill), "in the armoury")
 
 
 # --- Spirits ------------------------------------------------------------------
@@ -372,7 +376,8 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 	var party_id: int = await _debrief_on_screen()
 	var dialog := main.debrief_dialog
 	var party := main.sim.find_party(party_id)
-	var box := dialog.find_child("Pick_0", true, false) as BaseButton
+	var bill := dialog.loot_bill
+	var box := bill.find_child("Pick_0", true, false) as BaseButton
 	assert_true(box.toggle_mode and box.button_pressed, "each piece is a ticked box")
 	box.button_pressed = false
 	var rest: Array[int] = []
@@ -390,8 +395,8 @@ func test_haggling_for_part_of_the_haul_on_screen() -> void:
 	_press("Choice_accept_price", main.question_sheet)
 	assert_true(party.loot_bought)
 	assert_eq(main.sim.armoury.size(), stored + rest.size(), "only the pieces ticked")
-	assert_true(_find("BuyLoot", dialog).disabled)
-	assert_string_contains(_texts(dialog), "It is in the armoury")
+	assert_true(_find("BuyLoot", bill).disabled)
+	assert_string_contains(_texts(bill), "It is in the armoury")
 
 
 func test_haggling_over_a_bill_of_sale_on_screen() -> void:

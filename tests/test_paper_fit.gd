@@ -529,6 +529,13 @@ func test_a_debrief_at_its_longest() -> void:
 	await _check_paper(main.debrief_dialog, "the debrief")
 	await _check_paper(main.question_sheet, "the question sheet at the debrief")
 	assert_true(_overlap(main.debrief_dialog, main.question_sheet) <= 3.0, "the debrief lies beside the question sheet")
+	# The loot is on a loose sheet of its own, clear of both.
+	var bill := main.debrief_dialog.loot_bill
+	await _check_paper(bill, "the loot bill")
+	assert_true(_overlap(bill, main.debrief_dialog) <= 3.0, "the loot bill lies clear of the debrief sheet")
+	assert_true(_overlap(bill, main.question_sheet) <= 3.0, "the loot bill lies clear of the question sheet")
+	assert_null(main.debrief_dialog.find_child("Pick_0", true, false), "no loot on the debrief sheet")
+	assert_not_null(bill.find_child("Pick_0", true, false), "the loot is on the bill")
 
 
 func test_a_bill_of_sale_at_its_longest() -> void:

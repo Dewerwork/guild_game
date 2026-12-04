@@ -55,5 +55,6 @@ func show_bargain(haggle: Dictionary, price_text: String) -> void:
 			how = "Agreed."
 		"declined":
 			how = "Let go."
-	_status.text = "%s %s." % [how, rounds.capitalize()] if phase == "argue" or phase == "strike" else how
+	# A sentence, not a title: "3 rounds left.", not "3 Rounds Left."
+	_status.text = "%s %s." % [how, rounds] if phase == "argue" or phase == "strike" else how
 	bar.show_haggle(haggle)

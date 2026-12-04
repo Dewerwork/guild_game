@@ -645,6 +645,8 @@ func _build() -> void:
 	debrief_dialog.file_requested.connect(_on_file_debrief)
 	debrief_dialog.open_requested.connect(_on_debrief)
 	_add_talk_paper(debrief_dialog)
+	# Its loot bill lies beside it on the talk view's desk.
+	talk_view.papers.add_child(debrief_dialog.loot_bill)
 
 	file_dialog = AdventurerFile.new()
 	file_dialog.file_update_requested.connect(_on_file_update)
@@ -3693,7 +3695,9 @@ func _open_papers() -> Array[Paper]:
 		holders.append(here)
 	for holder: Node in holders:
 		for child: Node in holder.get_children():
-			if child is Paper and (child as Paper).is_visible_in_tree() and not child in [question_sheet, recall_note, exam_sheet]:
+			# Nor is a loose sheet that goes with another paper (a loot bill).
+			if child is Paper and (child as Paper).is_visible_in_tree() and not child in [question_sheet, recall_note, exam_sheet] \
+					and not child.is_in_group("side_sheets"):
 				out.append(child)
 	return out
 
@@ -3722,6 +3726,10 @@ func _arrange_papers() -> void:
 	for child: Node in talk_view.papers.get_children():
 		var paper := child as Paper
 		if paper == null or not paper.visible or paper in [question_sheet, recall_note, roster]:
+			continue
+		# A sheet with a place of its own lies there, clear of the others.
+		if paper.has_meta("talk_place"):
+			paper.lay_at(paper.get_meta("talk_place"))
 			continue
 		paper.lay_at(TalkView.PAPER_AT if first else TalkView.SECOND_PAPER_AT)
 		first = false

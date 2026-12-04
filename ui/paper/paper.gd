@@ -36,7 +36,18 @@ const SIZES := {
 	"ledger": Vector2i(180, 250),
 	"notice": Vector2i(160, 220),
 	"sheet": Vector2i(130, 210),
+	# Loose sheets that lie together on the talk view's desk, each sized to
+	# its place there: the debrief sheet with the loot bill under it; the
+	# bill of sale with the trader's wares under it, and the guild's own
+	# things to sell under the question sheet.
+	"debrief": Vector2i(180, 175),
+	"tally": Vector2i(166, 162),
+	"bill": Vector2i(166, 169),
+	"wares": Vector2i(166, 169),
+	"stub": Vector2i(130, 102),
 }
+## The kinds with narrow margins: the small sheets.
+const SMALL_KINDS := ["slip", "order", "sheet", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.
@@ -209,13 +220,13 @@ func sheet_size() -> Vector2:
 
 
 func side_margin() -> float:
-	return 24.0 if kind in ["slip", "order", "sheet"] else 36.0
+	return 24.0 if kind in SMALL_KINDS else 36.0
 
 
 func top_margin() -> float:
 	if letterhead:
 		return 96.0
-	return 24.0 if kind in ["slip", "order", "sheet"] else 36.0
+	return 24.0 if kind in SMALL_KINDS else 36.0
 
 
 func bottom_margin() -> float:
@@ -259,7 +270,7 @@ func add_heading(text: String) -> Label:
 	block.name = "Heading"
 	var heading := UiKit.heading(text)
 	heading.name = "HeadingText"
-	heading.add_theme_font_size_override("font_size", UiKit.fs(18 if kind in ["slip", "order", "sheet"] else 21))
+	heading.add_theme_font_size_override("font_size", UiKit.fs(18 if kind in SMALL_KINDS else 21))
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	block.add_child(heading)
 	block.add_child(rule())
