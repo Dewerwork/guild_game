@@ -802,6 +802,14 @@ func _build() -> void:
 	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(effects)
+	# A paper opened in a room takes the place of the room's note.
+	for node: Node in get_tree().get_nodes_in_group(Paper.GROUP):
+		var paper := node as Control
+		if paper != null and is_ancestor_of(paper):
+			paper.visibility_changed.connect(func() -> void:
+				var room: RoomView = rooms.get(view_manager.current())
+				if paper.visible and room != null:
+					room.say_note(""))
 
 
 ## Redraws the view on screen and any book open on the desk from the
@@ -1258,11 +1266,15 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 	while view_manager.is_moving():
 		await view_manager.moved
 	_exam_return = back
-	_exam = {"run_id": run_id, "room": room}
+	# Who stands in front of the slate is kept: once the run is over the
+	# simulation no longer lists it, and they must not be drawn twice.
+	_exam = {"run_id": run_id, "room": room, "people": _run_people(run)}
 	_said_in_exam = 0
 	if view_manager.current() != room:
 		await view_manager.go(room, "door")
 	_talk_view = room
+	# Everyone else in the room steps aside, clear of the slate.
+	_show_room(room, sim.view())
 	(rooms[room] as RoomView).show_exam(run)
 	# The moves are on a sheet on the clipboard, at the room's right (7.10).
 	if exam_sheet.get_parent() != rooms[room]:
@@ -2565,6 +2577,10 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
+	# A room's note was about what was done there: it does not wait for the
+	# clerk to come back.
+	if rooms.has(_from) and _from != to:
+		(rooms[_from] as RoomView).say_note("")
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
 	stamp_rack.visible = to in ["desk", "desk_top", "talk"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
@@ -2624,7 +2640,8 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 			# Whoever sits an exam here stands in front of the slate instead.
 			var people: Array = (row.get("people", []) as Array).filter(func(person: Dictionary) -> bool:
 				return _exam.is_empty() or not _exam_people().has(str(person["id"])))
-			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people, row.get("helpers", []))
+			var exam_here := not _exam.is_empty() and str(_exam.get("room", "")) == room_id
+			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people, row.get("helpers", []), exam_here)
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
 		(room as YardView).show_log(view["training"])
@@ -2646,7 +2663,11 @@ func _exam_candidate() -> String:
 
 ## Everyone the open exam, test or drill puts in front of the slate.
 func _exam_people() -> Array:
-	var run := _open_run(int(_exam.get("run_id", 0)))
+	return _exam.get("people", [])
+
+
+## Everyone a run puts in front of the slate.
+func _run_people(run: Dictionary) -> Array:
 	if run.is_empty():
 		return []
 	if run.has("members"):

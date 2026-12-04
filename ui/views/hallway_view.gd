@@ -37,6 +37,10 @@ const NOT_OPEN := "Not open yet"
 ## Signs lifted higher than their doors, so neighbours far down the hall do
 ## not cover each other.
 const SIGN_LIFT := {"training_yard": -54.0, "stairs": -60.0}
+## A sign's second line (what the door shows today) wraps at about a near
+## door's width, and no sign comes nearer another than the gap.
+const SIGN_WRAP := 190.0
+const SIGN_GAP := 4.0
 
 ## The doors that open, this phase: the two stores (L6-2).
 var open_rooms: Array[String] = ["armoury", "cellar"]
@@ -109,7 +113,7 @@ func _init() -> void:
 		sign.add_theme_stylebox_override("normal", plank)
 		add_child(sign)
 		_signs[room] = sign
-		_place_sign(i)
+	_place_signs()
 	_note = UiKit.label("", UiKit.TEXT, 16)
 	_note.name = "DoorNote"
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -161,17 +165,55 @@ func shut_reason(room: String) -> String:
 	return str(SHUT.get(room, NOT_OPEN))
 
 
-func _place_sign(index: int) -> void:
-	var sign: Label = _signs[ROOMS[index]]
-	sign.reset_size()
-	var at := HallwayArt.sign_point(index)
-	var side := int(HallwayArt.DOORS[index]["side"])
-	var x := at.x - sign.size.x / 2.0 if side == 0 else (at.x if side < 0 else at.x - sign.size.x)
-	sign.position = Vector2(clampf(x, 27.0, 1893.0 - sign.size.x), maxf(27.0, at.y + float(SIGN_LIFT.get(ROOMS[index], 0.0))))
+## Hangs every sign over its door. The nearest doors' signs hang where
+## they belong; one further down the hall that would lie over a sign already
+## hung is lifted clear above it, so every sign can be read whole with every
+## door's second line showing.
+func _place_signs() -> void:
+	var order: Array = range(ROOMS.size())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var za := _depth(a)
+		var zb := _depth(b)
+		return za < zb if not is_equal_approx(za, zb) else a < b)
+	var hung: Array[Rect2] = []
+	for index: int in order:
+		var sign: Label = _signs[ROOMS[index]]
+		sign.reset_size()
+		var at := HallwayArt.sign_point(index)
+		var side := int(HallwayArt.DOORS[index]["side"])
+		var x := at.x - sign.size.x / 2.0 if side == 0 else (at.x if side < 0 else at.x - sign.size.x)
+		var rect := Rect2(Vector2(clampf(x, 27.0, 1893.0 - sign.size.x),
+			maxf(27.0, at.y + float(SIGN_LIFT.get(ROOMS[index], 0.0)))), sign.size)
+		var moved := true
+		while moved:
+			moved = false
+			for other: Rect2 in hung:
+				var above := other.position.y - SIGN_GAP - rect.size.y
+				if rect.grow(SIGN_GAP - 1.0).intersects(other) and above >= 27.0 and above < rect.position.y:
+					rect.position.y = above
+					moved = true
+		sign.position = rect.position
+		hung.append(rect)
+
+
+## How far down the hall a door is: the stairs at its end are furthest.
+func _depth(index: int) -> float:
+	var door: Dictionary = HallwayArt.DOORS[index]
+	return HallwayArt.FAR_Z + 1.0 if int(door["side"]) == 0 else float(door["z"][0])
+
+
+## Where each sign hangs, by room, for tests.
+func sign_rects() -> Dictionary:
+	var out := {}
+	for room: String in ROOMS:
+		var sign: Label = _signs[room]
+		out[room] = Rect2(sign.position, sign.size)
+	return out
 
 
 func _update_tips(view: Dictionary) -> void:
 	var glowing: Array[String] = []
+	var changed := false
 	for room: String in ROOMS:
 		var lines: Array[String] = [str(NAMES[room])]
 		var shut := shut_reason(room)
@@ -186,12 +228,17 @@ func _update_tips(view: Dictionary) -> void:
 		# today is written on its sign, under its name (HAL-7).
 		var words := str(state.get("text", ""))
 		var sign: Label = _signs[room]
-		var sign_text := str(NAMES[room]) if words.is_empty() else "%s\n%s" % [NAMES[room], words]
+		var size := sign.get_theme_font_size("font_size")
+		var name_wide := UiKit.BODY_FONT.get_string_size(str(NAMES[room]), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var sign_text := str(NAMES[room]) if words.is_empty() else "%s\n%s" % [NAMES[room],
+			UiKit.in_lines(words, maxf(SIGN_WRAP, name_wide), size)]
 		if sign.text != sign_text:
 			sign.text = sign_text
 			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			_place_sign(ROOMS.find(room))
+			changed = true
 		(_doors[room] as Button).tooltip_text = UiKit.tip("\n".join(PackedStringArray(lines)))
+	if changed:
+		_place_signs()
 	if glowing != _glowing:
 		_glowing = glowing
 		_glow.queue_redraw()
@@ -220,6 +267,12 @@ func _draw_glow() -> void:
 			b = Vector2(HallwayArt.wall_x(int(door["side"]), zb), HallwayArt.floor_y(zb)) * Pixel.SCALE
 		_glow.draw_line(a, b, Color(0.72, 0.5, 1.0, 0.3), 12.0)
 		_glow.draw_line(a + Vector2(0, -2), b + Vector2(0, -2), Color(0.85, 0.7, 1.0, 0.9), 3.0)
+
+
+## Why a shut door is shut was said to whoever tried it: it is not still
+## standing there when the clerk comes back.
+func left() -> void:
+	_note.text = ""
 
 
 func _on_door(room: String) -> void:

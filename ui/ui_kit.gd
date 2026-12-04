@@ -555,3 +555,22 @@ static func speech(text: String) -> String:
 		else:
 			out += character
 	return "“%s”" % out
+
+
+## The text with a line break wherever the next word would pass `wide`, at
+## this size on the stage (already through fs()). For a label that must know
+## its own size at once: one that wraps itself cannot say its height before
+## it has its width.
+static func in_lines(text: String, wide: float, stage_size: int, font: Font = BODY_FONT) -> String:
+	var lines := PackedStringArray()
+	for paragraph: String in text.split("\n"):
+		var line := ""
+		for word: String in paragraph.split(" "):
+			var longer := word if line.is_empty() else "%s %s" % [line, word]
+			if not line.is_empty() and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, stage_size).x > wide:
+				lines.append(line)
+				line = word
+			else:
+				line = longer
+		lines.append(line)
+	return "\n".join(lines)

@@ -26,7 +26,15 @@ const STAFF_PLACE := Vector2(1590, 840)
 const PEOPLE_PLACES: Array[Vector2] = [Vector2(1050, 900), Vector2(1200, 915), Vector2(1350, 900), Vector2(900, 915),
 	Vector2(1500, 921), Vector2(750, 900), Vector2(1140, 840), Vector2(1290, 846), Vector2(840, 840), Vector2(1440, 852),
 	Vector2(690, 849), Vector2(1650, 870)]
-## How each member of staff is drawn, with the hall's figures.
+## Where the others stand while an exam is played here: at the room's left,
+## clear of the slate, of whoever sits the exam and of the sheet of moves.
+const ASIDE_PLACES: Array[Vector2] = [Vector2(100, 900), Vector2(230, 900), Vector2(360, 900), Vector2(165, 810),
+	Vector2(295, 810), Vector2(100, 720), Vector2(230, 720), Vector2(360, 720)]
+## The room's note: its bottom left corner, and how wide it may grow. It is
+## as wide as its words, under everyone's feet and left of them.
+const NOTE_FOOT := Vector2(36, 1056)
+const NOTE_WIDE := 540.0
+const NOTE_PAD := 8.0
 
 var room_id: String = ""
 ## The room's name in the simulation's rooms view ("yard" for the Training
@@ -46,6 +54,8 @@ var _people: Control
 var _overlay: Control
 var _fixtures: Control
 var _note: Label
+## What the note says, as it was given (the label holds it broken in lines).
+var _said: String = ""
 
 
 func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> void:
@@ -77,13 +87,10 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_overlay)
-	_note = UiKit.wrapped("", UiKit.TEXT, 14)
+	_note = UiKit.label("", UiKit.TEXT, 14)
 	_note.name = "RoomNote"
-	var note_box := UiKit.style(Color(0.11, 0.075, 0.05, 0.85), Color("1e140e"), 6)
+	var note_box := UiKit.style(Color(0.11, 0.075, 0.05, 0.9), Color("1e140e"), int(NOTE_PAD))
 	_note.add_theme_stylebox_override("normal", note_box)
-	_note.position = Vector2(660, 885)
-	_note.size = Vector2(840, 0)
-	_note.custom_minimum_size = Vector2(840, 0)
 	_note.visible = false
 	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_note)
@@ -101,12 +108,23 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 
 ## A word where the clerk stands: why something was refused. Empty hides it.
 func say_note(text: String) -> void:
-	_note.text = text
+	_said = text
+	# Broken into lines here, so the box is as wide and as tall as its words
+	# (a label that wraps itself cannot say its height before it has its
+	# width), and grown upward from its foot.
+	_note.text = UiKit.in_lines(text, NOTE_WIDE - 2.0 * NOTE_PAD - 2.0, UiKit.fs(14))
 	_note.visible = not text.is_empty()
+	_note.reset_size()
+	_note.position = Vector2(NOTE_FOOT.x, NOTE_FOOT.y - _note.size.y)
+
+
+## Where the note lies, for tests.
+func note_rect() -> Rect2:
+	return Rect2(_note.position, _note.size)
 
 
 func note_text() -> String:
-	return _note.text if _note.visible else ""
+	return _said if _note.visible else ""
 
 
 ## Walking in is looking in (ROM-2), if the simulation can.
@@ -122,9 +140,12 @@ func entered() -> void:
 ## Shows the room's member of staff, {"id", "name", "figure"} or {}, and
 ## whoever else is there: hall rows from the simulation's view. Helpers are
 ## the retired taken on as staff (R8; RM-8), drawn as they looked, beside the
-## member of staff; clicking one is clicking staff.
-func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
-	UiKit.clear(_people)
+## member of staff; clicking one is clicking staff. With `aside`, everyone
+## stands at the room's left, out of the way of an exam played here.
+func show_people(staff: Dictionary, people: Array, helpers: Array = [], aside: bool = false) -> void:
+	for child: Node in _people.get_children():
+		_people.remove_child(child)
+		child.queue_free()
 	if not staff.is_empty():
 		var keeper := HallPerson.new()
 		keeper.name = "Staff_%s" % str(staff["id"])
@@ -133,9 +154,10 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		keeper.tooltip_text = str(staff.get("name", ""))
 		keeper.place_at(staff_place(), HallPerson.NEAR)
 		keeper.pressed.connect(func() -> void:
+			say_note("")
 			person_clicked.emit("staff", str(staff["id"]), keeper.get_global_rect().get_center()))
 		_people.add_child(keeper)
-	var places := people_places()
+	var places: Array[Vector2] = ASIDE_PLACES if aside else people_places()
 	for i: int in range(mini(people.size(), places.size())):
 		var row: Dictionary = people[i]
 		var id := str(row["id"])
@@ -163,12 +185,33 @@ func show_people(staff: Dictionary, people: Array, helpers: Array = []) -> void:
 		figure.setup(str(helper["of"]), str(helper["class"]), Figures.look_for(str(helper["of"])), str(helper["name"]).get_slice(" ", 0))
 		figure.drawn = str(helper.get("look", ""))
 		var at := staff_place() + Vector2(-165.0 * (i + 1), 30)
+		if aside:
+			at = ASIDE_PLACES[(ASIDE_PLACES.size() - 1 - i) % ASIDE_PLACES.size()]
 		figure.place_at(at, HallPerson.NEAR)
 		figure.tooltip_text = UiKit.tip("%s\n%s" % [helper["name"], helper.get("post", "")])
 		figure.pressed.connect(func() -> void:
+			say_note("")
 			person_clicked.emit("staff", helper_id, figure.get_global_rect().get_center()))
 		_people.add_child(figure)
 		_add_word(helper_id, str(helper.get("post", "")), at)
+	_order_people()
+
+
+## Whoever stands nearer is drawn over whoever stands behind, and every word
+## under someone's feet over all of them, so no figure cuts a word.
+func _order_people() -> void:
+	var figures: Array = []
+	var words: Array = []
+	for node: Node in _people.get_children():
+		if node is HallPerson:
+			figures.append(node)
+		else:
+			words.append(node)
+	figures.sort_custom(func(a: HallPerson, b: HallPerson) -> bool: return a.goal.y < b.goal.y)
+	var at := 0
+	for node: Node in figures + words:
+		_people.move_child(node, at)
+		at += 1
 
 
 ## A word under someone's feet: what they are doing, or their post.
