@@ -54,7 +54,7 @@ paperwork on the desk below.
 | 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150: loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 
-1472 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1476 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
