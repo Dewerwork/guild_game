@@ -51,6 +51,7 @@ paperwork on the desk below.
 | 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
 | 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the numbers in draft. Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
 | 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the review's words, the rank titles and the numbers in draft. The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
+| 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 
 1327 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -902,30 +903,29 @@ godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 -
 
 ### Take screenshots
 
-`tools/screenshot.gd` plays a few random days, waits for everyone to reach
-their places, and saves a picture of the screen. With `--dialogs` it also
-saves the two books, someone's tags, the shelf of files, talk overheard at a
-table, an interview (and its form lifted over the hall), a talk at the
-counter with the notepad's two pages, the dispatch form, an adventurer file
-beside a talk, a debrief (a few
-questions in, and haggling over the haul), and the armoury; if anyone is
-waiting to sign up, the sign-up form and the new recruit's file (`--days=0`
-catches Tamsin on day 1); and, when that day has them, a bill of sale (with a
-haggle under way), a request at the counter, and a search order; and the
-infirmary with a bed taken and her report, that person's file, and the
-dispatch form asking to sign them fit. Then the exams: The Mark at the
-sign-up desk (with `--days=0`), a file with its exam controls, an exam Hugh
-runs, mid-way and finished, the file after, the examiner's visit announced,
-a file with **Nominate**, the seat list, the tracking book with someone at
-the quarry, F3's exams, and her report. It needs
-a display, so not `--headless`:
+`tools/screenshot.gd` plays a few random days through the screen, waits
+for everyone to reach their places, and saves pictures of what the player
+sees. Each picture is saved twice, at 1920 by 1080 and at 1920 by 1200, as
+`<name>_1080.png` and `<name>_1200.png`, so both window shapes can be
+checked side by side.
+
+Without `--dialogs` it saves the views: the hall, the desk top, under the
+desk, the board, the hallway, a chat in the talk view and the back of its
+question sheet, a talk in a room with the clipboard, and an exam in a room
+when that day allows one. With `--dialogs` it also saves every kind of
+paper (the first and second page of any that runs over), and each kind of
+dealing in the talk view. It needs a display, so not `--headless`:
 
 ```bash
-godot -s tools/screenshot.gd --path . -- --seed=42 --days=4 --out=shots --dialogs
+godot -s tools/screenshot.gd --path . -- --seed=42 --days=3 --out=shots --dialogs
 ```
 
-On Linux without a screen, put `xvfb-run -s "-screen 0 1280x720x24"` in
-front. `--wait=SECONDS` changes how long it lets people walk first (default 4).
+On Linux without a screen, put `xvfb-run -a -s "-screen 0 1920x1200x24"`
+in front. The flags: `--seed=N` (default 42); `--days=N` random days to
+play first (default 3; 0 catches the first morning); `--out=DIR` (default
+`user://shots`); `--wait=SECONDS` to let people walk to their places first
+(default 3); `--dialogs`; and `--only=a,b` to save only the pictures so
+named.
 
 ## 6. Change tuning values
 
@@ -1176,14 +1176,21 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    which the simulation never reads
   stamp_hand.gd    The stamp in the clerk's hand: picked up, pressed, put back
   window_fit.gd    The window's size on start: the largest that fits the screen
+  picture.gd       The picture: 1920 by 1080, three screen pixels to the art pixel,
+                   and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
                    and through it),
-                   view.gd (the base for a view), desk_view.gd (the base screen: the
-                   hall above, the desk top below, with the things on it),
-                   shelf_view.gd (the shelf of files under the desk), board_view.gd
+                   view.gd (the base for a view), desk_view.gd (the base view: the
+                   hall, and below it the lip of the desk with the candles, the
+                   stamp rack and a waiting dispatch form), desk_top_view.gd (the
+                   desk top, looked down on, with what is in use on it),
+                   shelf_view.gd (under the desk: the files, the cash box, the
+                   coin pouch and the drawer of books), talk_view.gd (the talk
+                   view: whoever is spoken to on the left, the desk or a room's
+                   clipboard and its papers on the right), board_view.gd
                    (the quest board close up: the cork, the pins, notices, basket),
                    hallway_view.gd (the hallway of doors, their signs and who walks
                    it), room_view.gd (the base for a room seen from its door: staff,
@@ -1199,9 +1206,20 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    the wards' chalk and Hester's ledger), and exam_scene.gd (an
                    exam, test, drill or reading played in its room: the
                    candidate, the proctor, and the slate)
+  paper/           paper.gd (every paper in the game: a fixed page size for its
+                   kind, a head, a foot printed on every page, corners that turn,
+                   no scrolling), page.gd (flows blocks onto pages), choices.gd
+                   (a printed list, one ringed), tick_box.gd (a box ticked in
+                   ink), blank.gd (a line written on from the keys), notes_page.gd
+                   (lined paper typed on), and amount_row.gd (a sum raised and
+                   lowered by its printed steps)
+  talk/            bubble_column.gd (what is said, in bubbles rising over whoever
+                   said it: theirs to the left, the clerk's to the right),
+                   question_sheet.gd (the clerk's side: topics under headings on
+                   the front, the transcript on the back) and tone_dial.gd (the
+                   dial that sets the approach)
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
-                   click), desk_paper.gd (a paper lying on the desk, which lifts
-                   over the hall), notepad.gd (the clerk's side of a conversation),
+                   click),
                    tracking_book.gd and day_book.gd (the two books, opened as papers),
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
@@ -1216,20 +1234,17 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (Hester's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
-  bubbles.gd       Speech bubbles at the counter and over the tables
+  bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
+                   column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
   hall_scene.gd    The hall seen from the desk: people, the counter and its talking
                    spot, the returned parties' bubbles, clients, and the word under
                    each name at the counter
   hall_person.gd   One person in the hall: breathing, blinking, walking, clickable
-  small_board.gd   The quest board on the partition, drawn small from the layout record
+  small_board.gd   The quest board on the hall's left wall, drawn small from the
+                   layout record: slips as flecks of colour, too small to read
   hands.gd         The clerk's two hands, which carry slips and things from view to
                    view, or the crate in both
-  modal.gd         Base for dialogs that open over the screen: a fixed head, a
-                   middle that scrolls, a fixed foot, or columns that scroll each
-  paper_scroll.gd  A scrolling area on paper: the bar, its keys, marks for more
-  conversation_view.gd  A conversation's lines and numbered choices (keys 1 to 9), in
-                   two pages on the notepad
   interview_dialog.gd   The posting form, lying on the desk while a client is seen
   sign_up_dialog.gd     The sign-up form, lying on the desk while an applicant is seen
   haggle_bar.gd, bargain_box.gd
@@ -1261,16 +1276,28 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     item_art.gd      A small picture of every item, worn, sound or fine, and of
                      every furnishing
     ui_art.gd        Frames, icons, pins, tick boxes and the bubble's tail
-  fonts/           Vollkorn (text) and IM Fell English SC (headings), with their
-                   SIL Open Font License files
+    paper_art.gd     Paper for each kind: grain, an uneven edge, a shadow, the
+                     guild's letterhead, a folder's tab, a book's spine
+    talk_art.gd      The talk view's wall and counter, and the clipboard in rooms
+    portraits.gd     A talk portrait for anyone: a drawn one from art/portraits/
+                     when it exists, or a stand-in built from the sprite
+  fonts/           Vollkorn (text), IM Fell English SC (headings) and Caveat (the
+                   clerk's handwriting), with their SIL Open Font License files
+art/portraits/   Drawn talk portraits, 128 by 160, named by character id, each
+                 with an optional .json for where the face is; its README says how
 tests/           GUT tests for everything in sim/, a test that every variable
                  is in its class's snapshot or listed with the reason it need not
                  be (test_snapshot_complete.gd), a test that plays a month
                  through the screen's tags and buttons, tests for the hall and its
                  art, the desk, the views, the tags, the window, the counter, the
-                 notepad, speech bubbles, the shelf, stamping, pinning and the board,
-                 and the layout record, the fit
-                 test (every paper at its fullest, inside the picture), and
+                 talk view, speech bubbles, the shelf, stamping, pinning and the
+                 board, and the layout record, the paper and its fields
+                 (test_paper.gd, test_fields.gd), portraits, the picture at both
+                 window shapes (test_picture.gd), the fit test (test_paper_fit.gd:
+                 every paper at its fullest, nothing off its page or cut short),
+                 the test that a week played through the screen never shows a
+                 text box, scroll bar, drop-down or check box
+                 (test_no_widgets.gd), and
                  tests/fixtures/ (the brief's tuning, and a small conversation
                  graph for the engine's tests)
 docs/cast/       The cast's character sheets, as design documents
@@ -1281,7 +1308,9 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  loose ends in detail), layout-requirements.md, layout-build-plan.md
                  (the layout's seven stages) and layout-stage-1-build-brief.md,
                  rooms-build-plan.md (the eight stages of rooms and testing), and
-                 the conversation system's requirements and stage 1 build brief;
+                 the conversation system's requirements and stage 1 build brief,
+                 ux-rework-build-brief.md (the UX rework: the hall view, paper
+                 with pages, and the talk view);
                  and architecture.md (proposed: how the simulation should be
                  structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
@@ -1292,7 +1321,7 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  size) and scale_world.gd (a world of about 100 people for a year)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
-project.godot    Godot project settings (1280x720 window, nearest-neighbour textures)
+project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 ```
 
@@ -3747,6 +3776,83 @@ Who reads what this stores (rule 14):
   Badly hurt, one of which an injured adventurer says when asked how they are.
 - Each quest has a `client` with a `name` and an `about`, and may have
   `rumours`, its client's own words about a hidden hazard.
+
+**The UX rework** (`docs/design/ux-rework-build-brief.md`, section 14; each is a default David can change)
+
+- B1. The calendar and the tally slate hang on the hall's back wall as
+  pictures, and are read close by clicking them.
+- B2. The candles and the stamp rack stay on the lip of the desk in the base
+  view, the only things there besides a waiting dispatch form.
+- B3. A paper's foot is printed on every page, so stamp boxes, fees and
+  totals are in reach without turning back.
+- B4. The question sheet and the dealing's paper lie side by side on the
+  right half of the talk view, the sheet at the far right.
+- B5. At most the question sheet and two papers are out at once in the talk
+  view. A file lies on top of the dealing's paper with its edge showing.
+- B6. With several people, whoever spoke last is centred and the others are
+  busts to either side. They swap when another speaks.
+- B7. Narration is a line of faint italic print across the bubble column,
+  not a bubble.
+- B8. The dispatch form waits on the lip of the desk while people are called
+  over. The talk view shows those at the counter with the form.
+- B9. Exams in rooms keep their scene. Their moves go on an exam sheet on
+  the clipboard.
+- B10. Hover text names a thing and nothing more, 40 characters at most. A
+  test reads every tooltip in the code and fails on a longer one.
+- B11. Right click on the dial turns it back. Right click with things in
+  hand puts the last one back.
+- B12. Typing into a blank or the notes is built without text widgets, from
+  key events, so the no-widget test can hold.
+- B13. Stand-in portraits use the sprite's top 40 rows at a whole-number
+  scale until a drawn portrait exists.
+- B14. A 16:10 window gives its extra height to the hall in the base view,
+  to the bubble column and the desk in the talk view, and to more desk on
+  the desk top.
+
+The rework replaces what earlier entries in this section say about the
+1280 by 720 picture, scroll bars on papers, and the notepad: the picture is
+1920 by 1080, papers turn pages, and the question sheet took the notepad's
+place. Those entries are kept as the record of what was decided then.
+
+Decided while building it, where the brief was silent:
+
+- A block taller than a page (a long list in one column) is unrolled, and
+  its rows flow onto the following pages one by one.
+- A printed list of choices longer than twelve is split into parts that
+  share one ring, so it can run over a page. On the dispatch form a long
+  kit list is printed under its row, and the row says "Kit: see over".
+- The yard's log has no scroll: a click on its board shows the next
+  boardful. An exam's round log keeps its newest lines in view.
+- Each topic on the question sheet is printed with its label. The dial sets
+  the approach it is asked with; the wording of a topic does not change
+  with the dial, because the simulation's view gives one label a topic.
+- The table's mark plays overheard talk in small bubbles over the table.
+  Clicking one of those bubbles, or the mark again while they show, opens
+  the exchange in the talk view. There a bubble is clicked to recall.
+- Names show over people in the hall only under the pointer, and over
+  whoever's option tags are open. Whoever waits at the counter keeps the
+  slip with their name and what they came for.
+- Esc puts down the paper on top first (a notice, a book, a slip being
+  read, the cash box), then ends the talk, then steps back toward the hall.
+- When a caller walks out during an interview or a sign-up, their form is
+  put away with them.
+- Clicking someone in a room says what is seen of them in a note in the
+  room, and a door's sign in the hallway carries a second line for what the
+  door shows (a lamp lit, a bed taken), since hover text may no longer.
+- Entering a room where a staff member's scene waits starts it at once, but
+  not when turning back from a talk there, so a scene put aside stays put
+  aside until the room is next walked into.
+- The search order is a half sheet, as the other orders are.
+- `tests/test_fit.gd` is kept: it tests how well a party fits a quest, not
+  the screen. `tests/test_ui_fit.gd` and `tests/test_paper_scroll.gd` are
+  replaced by `tests/test_paper_fit.gd` and `tests/test_paper.gd`, and
+  `tests/test_notepad.gd` by `tests/test_talk_view.gd`.
+- The screen turns to a talk with a move of its own, "face": a push in
+  toward the counter, where the board's push in swells about the board.
+  "turn_away" is the same reversed.
+- Not yet built from the brief: tabs on the edge of a room's clipboard (an
+  order a room talk needs lies beside the sheet, as at the desk); and
+  people in the hall are drawn from their sprites, not from the portraits.
 
 ## Writing conversations
 
