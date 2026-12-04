@@ -22,6 +22,9 @@ extends RefCounted
 ## The player never sees any of this (REL-4).
 
 const FIELDS: Array[String] = ["liking", "trust", "respect", "attraction"]
+## What the weekly drift reads for someone nobody moved or sat with. Never
+## written to.
+const NO_FEELINGS := {}
 ## Kinds, strongest first: a pair is the strongest kind whose test holds.
 const KINDS: Array[String] = ["kin", "like_kin", "feud", "grudge", "mentor", "rivals", "close_friends", "friends", "none"]
 ## The relations lines in tuning.json that kind_for reads.
@@ -426,19 +429,28 @@ func drift_week(adventurers: Array[Adventurer], tuning: Tuning) -> void:
 	# ("a|b"), as id -> {other: true}, so no key is written out per feeling.
 	var moved := _by_first(touched, ">", false)
 	var sat := _by_first(sat_together, "|", true)
+	# Each feeling drifts on its own, so the order they are visited in does
+	# not matter, and one already home is left as it is.
 	for adventurer: Adventurer in adventurers:
-		var others := adventurer.relations.keys()
-		others.sort()
-		var moved_toward: Dictionary = moved.get(adventurer.id, {})
-		var sat_with: Dictionary = sat.get(adventurer.id, {})
-		for other_id: Variant in others:
+		var moved_toward: Dictionary = moved.get(adventurer.id, NO_FEELINGS)
+		var sat_with: Dictionary = sat.get(adventurer.id, NO_FEELINGS)
+		for other_id: Variant in adventurer.relations:
 			var feelings: Dictionary = adventurer.relations[other_id]
 			if not moved_toward.has(str(other_id)):
-				feelings["liking"] = _toward(int(feelings["liking"]), int(adventurer.liking_start.get(other_id, 0)), step)
-				feelings["trust"] = _toward(int(feelings["trust"]), trust_home, step)
-				feelings["respect"] = _toward(int(feelings["respect"]), respect_home, step)
+				var liking := int(feelings["liking"])
+				var liking_home := int(adventurer.liking_start.get(other_id, 0))
+				if liking != liking_home:
+					feelings["liking"] = _toward(liking, liking_home, step)
+				var trust := int(feelings["trust"])
+				if trust != trust_home:
+					feelings["trust"] = _toward(trust, trust_home, step)
+				var respect := int(feelings["respect"])
+				if respect != respect_home:
+					feelings["respect"] = _toward(respect, respect_home, step)
 			if not sat_with.has(str(other_id)):
-				feelings["attraction"] = maxi(0, int(feelings["attraction"]) - fade)
+				var attraction := int(feelings["attraction"])
+				if attraction != 0:
+					feelings["attraction"] = maxi(0, attraction - fade)
 	touched.clear()
 	sat_together.clear()
 

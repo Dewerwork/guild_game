@@ -25,7 +25,7 @@ const UNDER := {"backstory": "yourself", "condition": "keeping", "relationship":
 ## The choices for this person's lies the clerk can contradict, added to out.
 static func choices(talk: HallTalk, out: Array[Dictionary], topics: Dictionary) -> void:
 	var sim := talk.sim
-	for found: Dictionary in sim.knowledge.contradictions_for(talk.adventurer.id, sim):
+	for found: Dictionary in sim.knowledge.contradictions_for(talk.adventurer.id, sim.beliefs, sim.events, sim.find_adventurer):
 		var lie := sim.beliefs.unreal_event(int(found["event"]))
 		var heading := str((topics.get(UNDER.get(kind_of(lie), "talk"), {}) as Dictionary).get("heading", ""))
 		for topic: String in TOPICS:

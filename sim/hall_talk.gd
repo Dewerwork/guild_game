@@ -151,7 +151,8 @@ func _gossip_choices(out: Array[Dictionary], topics: Dictionary, shown: int) -> 
 		var version := ClerkKnowledge.version_held(adventurer.id, held[i], sim.beliefs)
 		var gist := RumourWords.gist(sim, Gossip.as_told(event, version))
 		out.append(_topic("deny", topics, "deny:%d" % held[i], gist, i >= shown))
-		if sim.knowledge.record_against(event, version, sim) or Quash.from_caught_out(sim, adventurer.id, held[i]):
+		if sim.knowledge.record_against(event, version, sim.events, sim.find_adventurer) \
+				or Quash.from_caught_out(sim, adventurer.id, held[i]):
 			out.append(_topic("correct", topics, "correct:%d" % held[i], gist, i >= shown))
 		if not sim.beliefs.ever_marked(adventurer.id, held[i], "dropped"):
 			out.append(_topic("drop", topics, "drop:%d" % held[i], gist, i >= shown))
@@ -332,13 +333,13 @@ static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dicti
 	var at_least := tuning.get_float("memory.volunteer_at")
 	var best_strength := 0.0
 	for memory: Dictionary in who.memories:
-		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0) or Gossip.is_heard(memory):
-			continue
 		# Fading only lowers a memory, so it is never stronger than its floor
 		# or its strength when learned: one that could not win is passed by
-		# without working out how far it has faded.
+		# first, without asking anything else of it.
 		var most := maxf(float(memory["floor"]), float(memory["strength"]))
 		if most < at_least or (not best.is_empty() and most <= best_strength):
+			continue
+		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0) or Gossip.is_heard(memory):
 			continue
 		var strength := Memory.effective(memory, day)
 		if strength >= at_least and (best.is_empty() or strength > best_strength):

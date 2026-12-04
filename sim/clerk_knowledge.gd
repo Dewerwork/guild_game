@@ -25,10 +25,10 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
 	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
-	"memories_told": "clerk",
+	"memories_told": "clerk", "_hall_index_kept": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_known_events": SaveState.DERIVED}
+const SAVE_SKIP := {"_known_events": SaveState.DERIVED, "_hall_index_kept": SaveState.DERIVED}
 
 ## Read these through the questions below; add to them only through the
 ## add_ functions, one for each way the clerk can learn something.
@@ -37,6 +37,10 @@ var entries: Array[Dictionary] = []
 ## only by rumour (false), for every event an entry points at. Kept up as
 ## entries are added and built again after a load.
 var _known_events: Dictionary = {}
+## hall_index's last answer, with what it was worked out from: [entries, how
+## many there were, the last of them, since, the answer]. Entries are only
+## ever added, never changed, so while those hold the answer does too.
+var _hall_index_kept: Array = []
 
 
 ## The conditions on the clerk's file: holder id -> {condition uid: true}.
@@ -446,18 +450,19 @@ static func own_account(person_id: String, event_id: int, beliefs: Beliefs) -> b
 ## or the file (record_against), says otherwise, oldest first. Each
 ## {"event": the lie, "source": whom the other account is from, or "",
 ## "file": whether the file says otherwise}. Read from the clerk's own rows
-## and file only; a lie the clerk no longer believes is left out.
-func contradictions_for(person_id: String, sim: Simulation) -> Array[Dictionary]:
+## and file only; a lie the clerk no longer believes is left out. find looks
+## an adventurer up by id (Simulation.find_adventurer).
+func contradictions_for(person_id: String, beliefs: Beliefs, journal: EventLog, find: Callable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var seen := {}
-	for row: Dictionary in sim.beliefs.of(EventLog.CLERK):
-		var lie := sim.beliefs.unreal_event(int(row["event"]))
+	for row: Dictionary in beliefs.of(EventLog.CLERK):
+		var lie := beliefs.unreal_event(int(row["event"]))
 		if row["from"] != person_id or str(lie.get("lie_by", "")) != person_id or row.has("disbelieved") \
 				or seen.has(int(lie["id"])):
 			continue
 		seen[int(lie["id"])] = true
-		var source := other_account(lie, sim.beliefs, sim.events)
-		var by_file := record_against(lie, {}, sim)
+		var source := other_account(lie, beliefs, journal)
+		var by_file := record_against(lie, {}, journal, find)
 		if not source.is_empty() or by_file:
 			out.append({"event": int(lie["id"]), "source": source, "file": by_file})
 	return out
@@ -525,14 +530,15 @@ static func version_held(person_id: String, event_id: int, beliefs: Beliefs) -> 
 ## file: one that denies it, or a fact it speaks to that the file has
 ## otherwise. For anything else that never happened: an exam on file, a
 ## filing that has them still on the roster, a file that has the one hurt
-## sound, or a debrief sheet for the job, none of which shows it.
-func record_against(event: Dictionary, changes: Dictionary, sim: Simulation) -> bool:
+## sound, or a debrief sheet for the job, none of which shows it. find
+## looks an adventurer up by id (Simulation.find_adventurer).
+func record_against(event: Dictionary, changes: Dictionary, journal: EventLog, find: Callable) -> bool:
 	var event_id := int(event["id"])
 	if event.has("lie_by"):
 		var true_id := int(event.get("stands_for", 0))
 		if true_id == 0 or not knows_on_file(true_id):
 			return false
-		var on_file: Dictionary = sim.events.find(true_id).get("facts", {})
+		var on_file: Dictionary = journal.find(true_id).get("facts", {})
 		return str(event["type"]) == Honesty.DENIAL or (event["said"] as Array).any(func(fact: Variant) -> bool:
 			return on_file.has(fact) and str(on_file[fact]) != str((event["facts"] as Dictionary)[fact]))
 	if not Beliefs.is_unreal(event_id):
@@ -541,9 +547,9 @@ func record_against(event: Dictionary, changes: Dictionary, sim: Simulation) -> 
 	for id: Variant in people:
 		match [str(event["type"]), str(people[id])]:
 			["sat_exam", "sat"]:
-				return not _on_file_as(event, sim.events)
+				return not _on_file_as(event, journal)
 			["left_guild", "left"]:
-				var person := sim.find_adventurer(str(id))
+				var person: Adventurer = find.call(str(id))
 				return person != null and person.on_roster
 			["hurt", "hurt"]:
 				return (conditions_on_file.get(str(id), {}) as Dictionary).is_empty()
@@ -554,8 +560,8 @@ func record_against(event: Dictionary, changes: Dictionary, sim: Simulation) -> 
 		if entry["how"] != "report":
 			continue
 		for known_id: Variant in entry["events"]:
-			if str(sim.events.find(int(known_id)).get("quest", "")) == quest:
-				return not _on_file_as(event, sim.events)
+			if str(journal.find(int(known_id)).get("quest", "")) == quest:
+				return not _on_file_as(event, journal)
 	return false
 
 
@@ -628,8 +634,16 @@ func company_of(person_id: String, since: int) -> Dictionary:
 
 ## For everyone at once, in one pass: {"company": id -> what company_of
 ## gives since that day, "seen": id -> what watched_of gives}. Someone named
-## twice in one entry is counted once, as asking alone counts them.
+## twice in one entry is counted once, as asking alone counts them. The
+## answer is kept, and given again until an entry is added or since moves:
+## read it, never change it.
 func hall_index(since: int) -> Dictionary:
+	# The view asks after every action, and most actions add nothing here.
+	var last: Variant = entries.back() if not entries.is_empty() else null
+	var kept := _hall_index_kept
+	if not kept.is_empty() and is_same(kept[0], entries) and kept[1] == entries.size() and is_same(kept[2], last) \
+			and kept[3] == since:
+		return kept[4]
 	var company := {}
 	var seen := {}
 	# Newest first, for the seen rows; the company counts do not mind the order.
@@ -659,7 +673,9 @@ func hall_index(since: int) -> Dictionary:
 				var rows: Array = seen.get(str(id), [])
 				rows.append({"day": int(entry["day"]), "room": str(entry["from"]), "words": str(entry["words"])})
 				seen[str(id)] = rows
-	return {"company": company, "seen": seen}
+	var out := {"company": company, "seen": seen}
+	_hall_index_kept = [entries, entries.size(), last, since, out]
+	return out
 
 
 ## The clerk's file wording for an event, from its type's record

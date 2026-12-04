@@ -21,6 +21,20 @@ static func yard_lines(sim: Simulation, adventurer_id: String = "") -> Array[Dic
 	return out
 
 
+## Someone's yard log for their file, newest first: {"week", "day", "line",
+## "room"} for each week they trained, as yard_lines gives them reversed.
+static func yard_log(sim: Simulation, adventurer_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var weeks := sim.events.with(adventurer_id, "trained_week")
+	for i: int in range(weeks.size() - 1, -1, -1):
+		var event := weeks[i]
+		if str((event["people"] as Dictionary).get(adventurer_id, "")) != "trained":
+			continue
+		out.append({"week": sim.calendar.week_on(int(event["day"])), "day": int(event["day"]),
+			"line": str(event["facts"].get("words", "")), "room": str(event["facts"].get("room", "yard"))})
+	return out
+
+
 ## The event of a quest's party coming home, the latest if it went out more
 ## than once, or {}.
 static func return_of(sim: Simulation, quest_id: String) -> Dictionary:
