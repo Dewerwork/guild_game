@@ -100,6 +100,11 @@ var interactions: Dictionary = {}
 var lines_exchanges: Dictionary = {}
 ## What the clerk can promise, from data/talk/promises.json. See Promises.
 var talk_promises: Dictionary = {}
+## How the town is filled out around its written people, from
+## data/town/households.json, and the names the people made take, from
+## data/town/names.json. See TownMaker.
+var town_households: Dictionary = {}
+var town_names: Dictionary = {}
 ## What the clerk can make up about someone, from data/talk/inventions.json,
 ## in the file's order. See Inventions.
 var inventions: Array[Dictionary] = []
@@ -268,7 +273,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data.relations_rules = EventLog.relation_rules()
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
-			["talk_promises", "talk/promises.json"]]:
+			["talk_promises", "talk/promises.json"], ["town_households", "town/households.json"],
+			["town_names", "town/names.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
@@ -875,6 +881,7 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Townsfolk.validate(self))
+	problems.append_array(TownMaker.validate(self))
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
 	problems.append_array(Career.validate(self))

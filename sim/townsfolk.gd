@@ -21,8 +21,10 @@ extends RefCounted
 ## The fields every townsperson has.
 const FIELDS: Array[String] = ["id", "name", "people", "age", "work", "lives_at", "works_at", "ties", "temperament",
 	"roles", "reach", "about"]
-## Fields a townsperson may have. draft marks words still to be reviewed.
-const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "draft"]
+## Fields a townsperson may have. household names the household the town
+## maker makes around them (TownMaker), or "none". draft marks words still to
+## be reviewed.
+const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "household", "draft"]
 ## The fields every tie has.
 const TIE_FIELDS: Array[String] = ["to", "kind", "words"]
 ## The kinds of tie there are, each with its starting liking

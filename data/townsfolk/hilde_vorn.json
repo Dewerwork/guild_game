@@ -26,6 +26,7 @@
   ],
   "reach": "town",
   "trader": "t_butcher",
+  "household": "trade",
   "about": "Buys what parties drag home and sells it on by the pound. Nothing about a carcass surprises her.",
   "gender": "woman",
   "draft": true

@@ -7,6 +7,10 @@ extends GutTest
 
 const Golden := preload("res://tools/golden.gd")
 const H := preload("res://tests/helpers.gd")
+## Words a client may have said in the fixtures that the content has changed
+## since: the words now -> the words then. The town renamed old Pell (q010),
+## since Odo Pell is on the roster.
+const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -81,10 +85,14 @@ func test_nothing_is_missing_from_a_save_on_the_content_it_was_made_with() -> vo
 
 func test_content_that_has_gone_is_named() -> void:
 	var game := _sim.snapshot()
-	var bare := H.custom_data([H.quest("q1")], [], {}, {"staff": [], "traders": {"traders": []}, "items": {"items": []}})
+	var bare := H.custom_data([H.quest("q1")], [], {}, {"staff": [], "traders": {"traders": []}, "items": {"items": []},
+		"townsfolk": []})
 	var missing := SaveFile.missing(game, bare)
 	var first := str((game["adventurers"] as Array)[0]["id"])
 	assert_has(missing, "the adventurer %s" % first)
+	assert_has(missing, "the townsperson mags_dray")
+	assert_false(missing.any(func(what: String) -> bool: return what.begins_with("the townsperson made_")),
+		"a made townsperson is in the save")
 	assert_true(missing.any(func(what: String) -> bool: return what.begins_with("the quest q")), str(missing.slice(0, 5)))
 	assert_has(missing, "the member of staff hugh_tallis")
 	assert_true(missing.any(func(what: String) -> bool: return what.begins_with("the item ")))
@@ -135,10 +143,20 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
+##
+## A rumour a client told before the save is kept in the words they said
+## then. Where the content has changed those words since the fixtures were
+## written (SAID_BEFORE: the words now, and then), the campaign played
+## straight through is compared with the old words put back.
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, H.content_data(Golden.old_save_settings()))
 	var actions: Array = straight.action_log
+	var expected := Golden.digests(straight)
+	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
+	for now: String in SAID_BEFORE:
+		quests = quests.replace(now, str(SAID_BEFORE[now]))
+	expected["quests"] = quests.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)
@@ -167,5 +185,5 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):
 			loaded.apply_action(actions[i])
-		assert_eq(Golden.changed_parts(Golden.digests(straight), Golden.digests(loaded)), [] as Array[String],
+		assert_eq(Golden.changed_parts(expected, Golden.digests(loaded)), [] as Array[String],
 			"the version %d save, played on, ends as the campaign does" % version)

@@ -30,6 +30,7 @@
     "family"
   ],
   "reach": "town",
+  "household": "none",
   "about": "The blind old archivist who set Edda to the temple archive. Lives in the almshouse and still corrects her pronunciation.",
   "gender": "man",
   "draft": true

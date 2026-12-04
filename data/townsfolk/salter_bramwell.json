@@ -25,6 +25,7 @@
     "client"
   ],
   "reach": "town",
+  "household": "married",
   "about": "Brings salt up the old salt road. Counts his losses in stone sheep.",
   "gender": "man",
   "draft": true

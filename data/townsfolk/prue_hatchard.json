@@ -25,6 +25,7 @@
     "landlord"
   ],
   "reach": "town",
+  "household": "neighbours",
   "about": "Lets the clerk a room with board, and takes the week's money every Sunday without fail.",
   "gender": "woman",
   "draft": true
