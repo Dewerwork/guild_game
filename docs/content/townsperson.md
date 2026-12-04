@@ -65,7 +65,7 @@ A backstory fact on an adventurer's sheet names a written townsperson by their i
 | `gender` | no | As on a character sheet; leave the field out if not given |
 | `drawn_to` | no | A list, as on a character sheet; leave the field out if not given |
 | `trader` | no | For a tradesperson, and only one: the id of their record in `traders.json`. No trader is two people |
-| `client` | for a client | How the desk knows a client: `about`, a few words such as "goatherd from Upper Hennet"; `name`, only if the desk knows them by another name than theirs ("Magister Quell"); and `greetings`, their own words at the desk by how they regard the guild, `{"warm": [...], "friendly": [...], "cool": [...], "wary": [...]}`, which win over the shared ones. Every client has one, and nobody else |
+| `client` | for a client | How the desk knows a client: `about`, a few words such as "goatherd from Upper Hennet"; `name`, only if the desk knows them by another name than theirs ("Magister Quell"); and `greetings`, their own words at the desk by how they regard the guild, `{"warm": [...], "friendly": [...], "cool": [...], "wary": [...]}`, which win over the shared ones in `client_greetings` in `data/lines/generic.json`. A client greets the clerk only once they have a history with the guild: how their last jobs went. Every client has one, and nobody else |
 | `household` | no | The household the town maker makes around them: the `id` of one in `data/town/households.json`, or `"none"` for nobody. Leave it out for one the dice choose |
 | `draft` | no | `true` while the words wait for review |
 

@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 9
+const VERSION := 10
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8, 9: _from_9}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -219,6 +219,15 @@ static func _from_7(saved: Dictionary) -> Dictionary:
 ## on the load, the town a new campaign on its seed has (Simulation.from_save,
 ## TownMaker), and its ties' feelings with it.
 static func _from_8(saved: Dictionary) -> Dictionary:
+	return saved
+
+
+## Version 9 had no clients as people: nobody at the desk greeted the clerk
+## by how their last job went.
+static func _from_9(saved: Dictionary) -> Dictionary:
+	var quests: Dictionary = (saved["game"] as Dictionary).get("quests", {})
+	for key: Variant in quests:
+		(quests[key] as Dictionary)["client_greeting"] = ""
 	return saved
 
 

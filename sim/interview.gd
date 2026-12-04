@@ -23,7 +23,7 @@ const SPEC := {
 	"private": ["party_hint", "difficulty", "has_rumour", "haggle_result"],
 	"effects": ["open_form", "open_fee", "haggle", "accept_fee"],
 	"lookups": [
-		"client_name", "client_about", "client_text", "title", "distance_text", "work_text", "deadline_text",
+		"client_name", "client_about", "client_text", "greeting", "title", "distance_text", "work_text", "deadline_text",
 		"claimed", "claimed_a", "rating", "rating_a", "offer", "agreed", "ask", "ask_small", "ask_big", "rumour",
 	],
 	"public_lookups": ["client_name", "offer", "agreed", "ask_small", "ask_big"],
@@ -287,6 +287,11 @@ func lookup_client_about() -> String:
 
 func lookup_client_text() -> String:
 	return quest.client_text
+
+
+## How the client greets the clerk, with a space after it, or "".
+func lookup_greeting() -> String:
+	return quest.client_greeting + " " if not quest.client_greeting.is_empty() else ""
 
 
 func lookup_title() -> String:

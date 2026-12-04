@@ -5,6 +5,32 @@
     "refused_no_reason": "the desk said no",
     "ignored": "nobody answered"
   },
+  "client_greetings": {
+    "warm": [
+      "Good to see you again. Your people did right by me last time.",
+      "Back again, and glad to be. I'd not take this anywhere else.",
+      "You did me proud last time, so I came straight here.",
+      "I told everyone at home how well you did for me. Here I am again."
+    ],
+    "friendly": [
+      "Hello again. Last time went well enough.",
+      "Back again. I've no complaints about last time.",
+      "Good morning. You'll know me from before.",
+      "Me again. I hope you can do as well as last time."
+    ],
+    "cool": [
+      "Me again. Let's hope this goes better.",
+      "I'll be honest, I nearly went elsewhere.",
+      "Good morning. I've not forgotten last time.",
+      "Back again, for want of anyone else."
+    ],
+    "wary": [
+      "I'll say it plainly: last time, your people let me down.",
+      "I'm only here because there's nobody else.",
+      "After last time, I want this done properly.",
+      "I lost a good deal on your last job. I hope you know that."
+    ]
+  },
   "lines": [
     {
       "id": "generic.greeting.1",

@@ -43,6 +43,7 @@ const SETTINGS := {
 	# the cast lie (Honesty).
 	"temperament.honest_at": 50,
 	"career.enabled": true,
+	"clients.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -82,15 +83,16 @@ static func settings_for(scale: bool) -> Dictionary:
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v7.save) were written with: these, before gossip, honesty and the
-## career. They are real saves from older versions, so they cannot be
-## written again.
+## save_v9.save) were written with: these, before gossip, honesty, the
+## career and the clients. They are real saves from older versions, so they
+## cannot be written again.
 static func old_save_settings() -> Dictionary:
 	var settings := SETTINGS.duplicate()
 	settings["gossip.enabled"] = false
 	settings.erase("honesty.enabled")
 	settings.erase("temperament.honest_at")
 	settings.erase("career.enabled")
+	settings.erase("clients.enabled")
 	return settings
 
 

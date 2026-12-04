@@ -61,6 +61,7 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 	for member_id: String in survivors:
 		people[member_id] = "member"
 	people[EventLog.CLERK] = "debriefed"
+	Clients.join(sim, people, quest.id)
 	var tier_id := str(party.tier.get("id", ""))
 	var size_path := "memory.quest_size_by_tier." + tier_id
 	var facts := returned.duplicate(true)

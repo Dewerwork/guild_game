@@ -77,6 +77,10 @@ var haggle_result: String = ""
 ## The most rank steps above the client's estimate already argued over.
 var argued_steps: int = 0
 
+## How the client greeted the clerk, by their view of the guild when they
+## came in (Clients.at_intake), or "" for a client with no history with it.
+var client_greeting: String = ""
+
 # --- Hidden: the client's purse, temper and beliefs ------------------------------
 ## The most they will pay, as a percent of their opening at the rated rank.
 var ceiling_percent: int = 100
@@ -168,7 +172,7 @@ const FIELD_KINDS := {
 	"agreed_reward": "now", "notes": "clerk", "fee_open": "temporary", "offer_percent": "temporary",
 	"last_ask": "temporary", "haggle_result": "temporary", "argued_steps": "temporary", "ceiling_percent": "now",
 	"client_patience": "temporary", "belief_rumour": "now", "belief_rumour_tag": "now", "belief_difficulty": "now",
-	"belief_party": "now",
+	"belief_party": "now", "client_greeting": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

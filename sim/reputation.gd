@@ -52,9 +52,10 @@ static func on_formed(person: Person, memory: Dictionary, event: Dictionary, tun
 
 
 ## Whether this part is the one it happened to, rather than someone who saw
-## it, was in the hall for it, or was told of it.
+## it, was in the hall for it, or was told of it. A client learns how their
+## job went; it did not happen to them.
 static func owns(part: String) -> bool:
-	return not EventLog.SEEN_PARTS.has(part)
+	return not EventLog.SEEN_PARTS.has(part) and part != Clients.PART
 
 
 ## Whether learning of this event has already moved them (a memory of it

@@ -20,6 +20,7 @@ static func receive_slips(sim: Simulation) -> void:
 		var quest := Quest.from_def(sim.data.quest_def(def_id), sim.data, sim.calendar.day, quest_id)
 		var key := Simulation.intake_key(quest_id)
 		Interview.draw_client(quest, sim.data, "%d|quest:%s" % [sim.rng_seed, quest_id])
+		Clients.at_intake(sim, quest)
 		sim.quests[quest_id] = quest
 		sim.conversations[key] = Conversation.new(sim.data.dialogs["quest_intake"], key, "%d|%s" % [sim.rng_seed, key], quest.client_patience)
 		sim.intake.append(quest_id)

@@ -9,8 +9,10 @@ const Golden := preload("res://tools/golden.gd")
 const H := preload("res://tests/helpers.gd")
 ## Words a client may have said in the fixtures that the content has changed
 ## since: the words now -> the words then. The town renamed old Pell (q010),
-## since Odo Pell is on the roster.
+## since Odo Pell is on the roster, in version 9, so fixtures from before it
+## (up to SAID_BEFORE_UNTIL) said the old words.
 const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
+const SAID_BEFORE_UNTIL := 8
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -138,8 +140,8 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
-## tests/fixtures/save_v1.save to save_v8.save were written by the game as
-## it was at format versions 1 to 8: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v9.save were written by the game as
+## it was at format versions 1 to 9: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -152,12 +154,14 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, H.content_data(Golden.old_save_settings()))
 	var actions: Array = straight.action_log
-	var expected := Golden.digests(straight)
+	var expected_now := Golden.digests(straight)
+	var expected_before := expected_now.duplicate()
 	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
 	for now: String in SAID_BEFORE:
 		quests = quests.replace(now, str(SAID_BEFORE[now]))
-	expected["quests"] = quests.sha256_text()
+	expected_before["quests"] = quests.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
+		var expected := expected_before if version <= SAID_BEFORE_UNTIL else expected_now
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)
 		var back := SaveFile.unpack(bytes, "v%d-fixture" % version)
@@ -178,7 +182,9 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 				assert_true(cond.has("holder") and not cond.has("known") and not cond.has("named"),
 					"version 4's known and named are the clerk's knowledge")
 		assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
-		assert_false(game.has("town"), "version 8 had no town")
+		assert_eq(game.has("town"), version >= 9, "version 8 had no town")
+		for quest: Variant in (game["quests"] as Dictionary).values():
+			assert_eq((quest as Dictionary)["client_greeting"], "", "version 9 had no greetings")
 		var loaded := Simulation.from_save(H.content_data(Golden.old_save_settings()), game)
 		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
 		assert_eq(loaded.action_log.size(), 1012)

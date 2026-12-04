@@ -125,7 +125,8 @@ static func half_life(size: int, valence: float, holds_on: int, tuning: Tuning, 
 
 
 ## Forms this person's memory of the event on the given day and keeps it,
-## and notes it toward their view of the clerk (Reputation.on_formed).
+## and notes it toward their view of the clerk (Reputation.on_formed) and,
+## for a townsperson, of the guild (Repute.on_formed).
 ## Returns the memory.
 static func form(person: Person, event: Dictionary, part: String, day: int, rules: Dictionary,
 		tuning: Tuning, closeness: Variant = null) -> Dictionary:
@@ -143,6 +144,7 @@ static func form(person: Person, event: Dictionary, part: String, day: int, rule
 	}
 	person.memories.append(memory)
 	Reputation.on_formed(person, memory, event, tuning)
+	Repute.on_formed(person, memory, event)
 	return memory
 
 

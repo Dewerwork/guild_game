@@ -1783,6 +1783,7 @@ func mark_dead(party_id: int) -> Dictionary:
 	for member_id: String in party.member_ids:
 		people[member_id] = "marked_dead"
 	people[EventLog.CLERK] = "marked_them"
+	Clients.join(self, people, party.quest_id)
 	var hall := _in_hall(people)
 	for adventurer_id: String in hall:
 		people[adventurer_id] = "in_hall"

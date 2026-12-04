@@ -12,7 +12,7 @@
           "Come in. What's the trouble?",
           "Good morning. Take a seat. What brings you in?"
         ]},
-        {"speaker": "client", "text": "{client_text}"},
+        {"speaker": "client", "text": "{greeting}{client_text}"},
         {"speaker": "client", "one_of": [
           {"when": [{"has_deadline": false}], "text": [
             "It's {distance_text} from here, and {work_text} once you're there. No great rush. I'd call it {claimed_a} {claimed}-rank job, if that's how you reckon these things.",
