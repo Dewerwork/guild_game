@@ -26,7 +26,7 @@ var _rescue: StampBox
 
 
 func _init() -> void:
-	super("form", true)
+	super("order", true)
 	name = "SearchOrder"
 	outside_puts_down = false
 

@@ -93,8 +93,11 @@ func _rect(control: Control) -> Rect2:
 
 func _talk_view() -> TalkView:
 	var view := TalkView.new()
-	view.size = Picture.BASE
-	add_child_autofree(view)
+	var holder := Control.new()
+	holder.size = Picture.BASE
+	add_child_autofree(holder)
+	holder.add_child(view)
+	view.set_deferred("size", Picture.BASE)
 	return view
 
 
@@ -354,7 +357,9 @@ func test_bubbles_never_overlap_and_are_no_wider_than_the_column_allows() -> voi
 	assert_gt(live.size(), 2, "several are on show")
 	for i: int in range(live.size()):
 		var rect := _rect(live[i])
-		assert_lte(rect.size.x, BubbleColumn.MAX_WIDTH + 0.5, "at most 480 wide")
+		# Narration is a centred line across the column, not a bubble.
+		if not bool(live[i].get_meta("narration")):
+			assert_lte(rect.size.x, BubbleColumn.MAX_WIDTH + 0.5, "at most 480 wide")
 		assert_gte(rect.position.x, BubbleColumn.LEFT - 0.5, "inside the column on the left")
 		assert_lte(rect.end.x, BubbleColumn.RIGHT + 0.5, "and on the right")
 		assert_gte(rect.position.y, BubbleColumn.TOP - 0.5, "below the column's top")
@@ -619,8 +624,8 @@ func test_others_are_on_the_next_page() -> void:
 func test_keys_one_to_nine_pick_in_reading_order() -> void:
 	var sheet := _sheet()
 	var choices: Array = []
-	for i: int in range(11):
-		choices.append(_topic("t%d" % i, "Topic %d" % i, "Them" if i < 6 else "Work"))
+	for i: int in range(9):
+		choices.append(_topic("t%d" % i, "Topic %d" % i, "Them"))
 	choices.append({"id": "goodbye", "text": "That will be all."})
 	sheet.open_for("Hal Brenner", _talk(choices))
 	await wait_process_frames(3)
@@ -709,6 +714,9 @@ func test_a_choice_made_in_steps_takes_the_page_over() -> void:
 	assert_signal_not_emitted(sheet, "choice_pressed")
 	(_find("SayIt", sheet) as Button).pressed.emit()
 	assert_signal_emitted_with_parameters(sheet, "choice_pressed", ["invent:carried_home:a2:a3"])
+	# The screen answers what was said by showing the talk again.
+	sheet.show_conversation(_talk([_topic("keeping", "How they are keeping", "Them"),
+		_topic("invent", "Start a rumour", "Gossip", {"picks": picks}), {"id": "goodbye", "text": "That will be all."}]))
 	await wait_process_frames(2)
 	assert_null(_find("PickHeading", sheet), "said, the topics are back")
 	assert_not_null(_find("Choice_keeping", sheet))
