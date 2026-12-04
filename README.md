@@ -55,7 +55,7 @@ paperwork on the desk below.
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 | 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
 
-1543 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1559 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
