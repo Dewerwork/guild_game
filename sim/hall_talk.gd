@@ -151,7 +151,8 @@ func _gossip_choices(out: Array[Dictionary], topics: Dictionary, shown: int) -> 
 		var version := ClerkKnowledge.version_held(adventurer.id, held[i], sim.beliefs)
 		var gist := RumourWords.gist(sim, Gossip.as_told(event, version))
 		out.append(_topic("deny", topics, "deny:%d" % held[i], gist, i >= shown))
-		if sim.knowledge.record_against(event, version, sim) or Quash.from_caught_out(sim, adventurer.id, held[i]):
+		if sim.knowledge.record_against(event, version, sim.events, sim.find_adventurer) \
+				or Quash.from_caught_out(sim, adventurer.id, held[i]):
 			out.append(_topic("correct", topics, "correct:%d" % held[i], gist, i >= shown))
 		if not sim.beliefs.ever_marked(adventurer.id, held[i], "dropped"):
 			out.append(_topic("drop", topics, "drop:%d" % held[i], gist, i >= shown))
