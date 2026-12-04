@@ -60,7 +60,7 @@ func _init() -> void:
 	_title = UiKit.wrapped("", UiKit.INK, PRINT_SIZE)
 	_title.name = "SheetTitle"
 	_title.add_theme_font_override("font", UiKit.bold_font())
-	_title.position = Vector2(side_margin() + 30.0, 24.0)
+	_title.position = Vector2(side_margin() + 24.0, 24.0)
 	_title.size = Vector2(sheet_size().x - 2.0 * side_margin() - ToneDial.SIZE.x - 30.0, 60.0)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title)
@@ -87,6 +87,22 @@ func _init() -> void:
 
 func top_margin() -> float:
 	return 108.0
+
+
+## The name has the whole width when there is no dial beside it. Beside the
+## dial it runs up to the dial's edge, and a long one ("Sister Margery
+## Thole") is printed a little smaller, so it takes two lines, not one word
+## a line.
+func _fit_title() -> void:
+	var wide := sheet_size().x - 2.0 * side_margin() - 30.0
+	if dial.visible:
+		wide = dial.position.x - _title.position.x - 2.0
+	_title.size.x = wide
+	var size := UiKit.fs(PRINT_SIZE)
+	var lines := UiKit.in_lines(_title.text, wide, size, UiKit.bold_font()).split("\n").size()
+	if lines > 2:
+		size = UiKit.SMALLEST_TEXT
+	_title.add_theme_font_size_override("font_size", size)
 
 
 ## Opens the sheet for a conversation: `title` names who is being talked with.
@@ -242,8 +258,7 @@ func _show() -> void:
 		dial.approach = approach
 		dial.disabled = not _enabled
 		_show_front()
-	# The name has the whole width when there is no dial beside it.
-	_title.size.x = sheet_size().x - 2.0 * side_margin() - 30.0 - (ToneDial.SIZE.x if dial.visible else 0.0)
+	_fit_title()
 	lay_out()
 	if _side == 1:
 		var to := keep

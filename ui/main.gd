@@ -594,6 +594,9 @@ func _build() -> void:
 
 	# What is said in scenes, in bubbles over whoever says it.
 	bubbles = Bubbles.new()
+	# What is said in the hall keeps off the returned parties' cards.
+	bubbles.keep_clear = func() -> Array:
+		return hall.card_rects() if view_manager.current() == "desk" else []
 	bubbles.recall_requested.connect(func(line_index: int) -> void:
 		# A bubble of overheard talk opens the exchange in the talk view (7.9).
 		if not _overheard_key.is_empty() and _counter.is_empty():
@@ -1361,11 +1364,15 @@ func _open_exam(run_id: int, back: Dictionary) -> void:
 	while view_manager.is_moving():
 		await view_manager.moved
 	_exam_return = back
-	_exam = {"run_id": run_id, "room": room}
+	# Who stands in front of the slate is kept: once the run is over the
+	# simulation no longer lists it, and they must not be drawn twice.
+	_exam = {"run_id": run_id, "room": room, "people": _run_people(run)}
 	_said_in_exam = 0
 	if view_manager.current() != room:
 		await view_manager.go(room, "door")
 	_talk_view = room
+	# Everyone else in the room steps aside, clear of the slate.
+	_show_room(room, sim.view())
 	(rooms[room] as RoomView).show_exam(run)
 	# The moves are on a sheet on the clipboard, at the room's right (7.10).
 	if exam_sheet.get_parent() != rooms[room]:
@@ -2800,7 +2807,8 @@ func _show_room(room_id: String, view: Dictionary) -> void:
 			# Whoever sits an exam here stands in front of the slate instead.
 			var people: Array = (row.get("people", []) as Array).filter(func(person: Dictionary) -> bool:
 				return _exam.is_empty() or not _exam_people().has(str(person["id"])))
-			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people, row.get("helpers", []))
+			var exam_here := not _exam.is_empty() and str(_exam.get("room", "")) == room_id
+			room.show_people(row.get("staff", {}) if _exam.is_empty() else {}, people, row.get("helpers", []), exam_here)
 	room.show_fixtures(view["fixtures"])
 	if room is YardView:
 		(room as YardView).show_log(view["training"])
@@ -2822,7 +2830,11 @@ func _exam_candidate() -> String:
 
 ## Everyone the open exam, test or drill puts in front of the slate.
 func _exam_people() -> Array:
-	var run := _open_run(int(_exam.get("run_id", 0)))
+	return _exam.get("people", [])
+
+
+## Everyone a run puts in front of the slate.
+func _run_people(run: Dictionary) -> Array:
 	if run.is_empty():
 		return []
 	if run.has("members"):
@@ -3217,6 +3229,8 @@ func _on_own_spot(spot: String) -> void:
 	if item.is_empty() or str(item.get("kind", "")) != "thing":
 		if there >= 0:
 			pick_up_thing(there)
+		else:
+			own_room_view.say_note(OwnRoomView.spot_words(spot))
 		return
 	var uid := int(item["uid"])
 	var row := _ledger_row(uid)
@@ -3913,6 +3927,10 @@ func _paper_holder() -> Control:
 func _lay_paper(paper: Paper, here: Control = null) -> void:
 	if here == null:
 		here = _paper_holder()
+	# A paper laid in a room takes the place of the room's note.
+	var note_room: RoomView = rooms.get(view_manager.current())
+	if note_room != null:
+		note_room.say_note("")
 	if paper.get_parent() != here:
 		if paper.get_parent() != null:
 			paper.get_parent().remove_child(paper)

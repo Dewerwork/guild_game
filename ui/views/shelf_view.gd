@@ -402,20 +402,47 @@ func _spine(entry: Dictionary, section: String) -> Spine:
 	spine.tooltip_text = str(entry["name"]).left(40)
 	spine.pressed.connect(func() -> void: folder_pulled.emit(id))
 	# The name on the tab; the class and rank on the cover below it.
-	var name_label := UiKit.label(_tab_name(str(entry["name"])), UiKit.INK, 11)
+	# Each is one line that fits: printed smaller if it must be, and a name
+	# too long even so is cut with a mark, never wrapped or run off the tab.
+	var tab_name := _tab_name(str(entry["name"]))
+	if _fit_size(tab_name, TAB_WIDE) < 0 and tab_name.contains(" "):
+		tab_name = tab_name.get_slice(" ", 1)
+	var name_label := UiKit.label(tab_name, UiKit.INK, 11)
 	name_label.name = "FolderName"
+	name_label.add_theme_font_size_override("font_size", absi(_fit_size(tab_name, TAB_WIDE)))
 	name_label.position = Vector2(9, 0)
+	name_label.size = Vector2(TAB_WIDE, 30)
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spine.add_child(name_label)
-	var rank := UiKit.wrapped("%s\n%s" % [entry["class_on_file"], entry["rank_on_file"] if not str(entry["rank_on_file"]).is_empty() else "unrated"],
+	var cover_wide := FOLDER_SIZE.x * S - 16.0
+	var class_line := str(entry["class_on_file"])
+	var rank := UiKit.label("%s\n%s" % [class_line, entry["rank_on_file"] if not str(entry["rank_on_file"]).is_empty() else "unrated"],
 		UiKit.STAMP_RED if entry["examined"] else UiKit.INK_FAINT, 11)
 	rank.name = "FolderRank"
+	rank.add_theme_font_size_override("font_size", absi(_fit_size(class_line, cover_wide)))
 	rank.position = Vector2(8, 40)
-	rank.custom_minimum_size.x = FOLDER_SIZE.x * S - 16
-	rank.size.x = FOLDER_SIZE.x * S - 16
+	rank.size = Vector2(cover_wide, 60)
+	rank.clip_text = true
 	rank.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spine.add_child(rank)
 	return spine
+
+
+## How wide the words on a folder's tab may run.
+const TAB_WIDE := 68.0
+## The sizes a folder's words are printed at, largest first.
+const TAB_SIZES: Array[int] = [18, 17, 16, 15]
+
+
+## The largest size at which a line fits a width; if none does, the smallest,
+## as a negative number.
+static func _fit_size(text: String, wide: float) -> int:
+	for size: int in TAB_SIZES:
+		if UiKit.BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= wide:
+			return size
+	return -TAB_SIZES[-1]
 
 
 ## The name as it fits on a folder's tab: the first name, or a title and

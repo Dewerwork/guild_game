@@ -109,7 +109,8 @@ func test_a_word_waits_on_their_door() -> void:
 	assert_eq(main.hallway_view.door_for("training_yard").tooltip_text, "Training Yard")
 	var sign := main.hallway_view.find_child("Sign_training_yard", true, false) as Label
 	assert_not_null(sign, "the yard's sign")
-	assert_string_contains(sign.text, "Jory Brask would like a word")
+	# The sign's second line wraps at about a door's width.
+	assert_string_contains(sign.text.replace("\n", " "), "Jory Brask would like a word")
 
 
 func test_a_successor_stands_in_their_room_as_they_looked() -> void:

@@ -403,7 +403,33 @@ func _make_person(adventurer: Dictionary) -> HallPerson:
 	person.condition = str(adventurer["condition"])
 	person.drawn = str(adventurer.get("look", ""))
 	person.pressed.connect(func() -> void: _clicked("adventurer", id, person))
+	person.yields_to = _someone_behind
 	return person
+
+
+## Whether someone further off than `front` is in sight under a point on
+## screen: a click there is theirs, as `front` can be clicked anywhere else
+## on their body and they nowhere else.
+func _someone_behind(front: HallPerson, point: Vector2) -> bool:
+	for group: Dictionary in [_people, _clients, _applicants, _traders]:
+		for other: HallPerson in group.values():
+			if other == front or not is_instance_valid(other) or not other.visible or other.disabled:
+				continue
+			if other.art_scale < front.art_scale - 0.5 and other.drawn_at_screen(point, true):
+				return true
+	return false
+
+
+## The figure a click at a point on screen goes to, or null: for tests.
+func figure_at(point: Vector2) -> HallPerson:
+	var found: HallPerson = null
+	for group: Dictionary in [_people, _clients, _applicants, _traders]:
+		for person: HallPerson in group.values():
+			if is_instance_valid(person) and person.visible and not person.disabled \
+					and person._has_point(person.get_global_transform().affine_inverse() * point):
+				if found == null or person.art_scale < found.art_scale:
+					found = person
+	return found
 
 
 func _clicked(kind: String, id: String, figure: Control) -> void:
@@ -932,6 +958,17 @@ func _show_overheard(audible: Array) -> void:
 		mark.tooltip_text = "Listen in" if not row["read"] else "Hear it again"
 		mark.modulate.a = 0.55 if row["read"] else 1.0
 		mark.position = Vector2(centre.x - 21.0, centre.y - (Figures.HEIGHT + 1) * HallPerson.FAR - 30.0)
+		# Not on a returned party's card: beside it, or else above it.
+		mark.reset_size()
+		for card: Rect2 in card_areas():
+			if card.grow(3.0).intersects(Rect2(mark.position, mark.size)):
+				var right := card.end.x + 6.0
+				var left := card.position.x - 6.0 - mark.size.x
+				var beside := right if absf(right - mark.position.x) <= absf(left - mark.position.x) else left
+				if absf(beside - mark.position.x) <= 120.0:
+					mark.position.x = beside
+				else:
+					mark.position.y = card.position.y - mark.size.y - 6.0
 		var day := int(row["day"])
 		var index := int(row["index"])
 		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
@@ -956,10 +993,58 @@ func _show_suppers(groups: Array, enabled: bool) -> void:
 		tag.add_theme_font_size_override("font_size", UiKit.fs(11))
 		tag.tooltip_text = "Watch them eat together"
 		tag.modulate.a = 0.85
-		tag.position = Vector2(centre.x - 60.0, centre.y + 4.0 * S)
+		tag.reset_size()
+		tag.position = _supper_spot(centre, tag.size)
 		var ids := members.duplicate()
 		tag.pressed.connect(func() -> void: supper_requested.emit(ids))
 		_bubbles.add_child(tag)
+
+
+## Where a table's "Watch supper" tag goes: under the table's middle if
+## nobody at the counter stands in front of it there; else along the table to
+## either side, or over the heads of those sitting, wherever it lies on
+## nobody at the counter and on no returned party's card.
+func _supper_spot(centre: Vector2, tag_size: Vector2) -> Vector2:
+	var busy: Array[Rect2] = card_areas()
+	for group: Dictionary in [_people, _clients, _applicants, _traders]:
+		for person: HallPerson in group.values():
+			if is_instance_valid(person) and is_equal_approx(person.goal_scale, HallPerson.NEAR):
+				# About their drawn body, which is narrower than their box.
+				var tall := Figures.HEIGHT * HallPerson.NEAR
+				busy.append(Rect2(person.goal.x - 66.0, person.goal.y - tall, 132.0, tall))
+	var under := Vector2(centre.x - tag_size.x / 2.0, centre.y + 4.0 * S)
+	var over_heads := centre.y - (Figures.HEIGHT + 1) * HallPerson.FAR - 30.0
+	var spots: Array[Vector2] = [under, under + Vector2(-120, 0), under + Vector2(120, 0),
+		Vector2(centre.x + 30.0, over_heads), Vector2(centre.x - 30.0 - tag_size.x, over_heads)]
+	for spot: Vector2 in spots:
+		var area := Rect2(spot, tag_size)
+		if not busy.any(func(other: Rect2) -> bool: return other.intersects(area)):
+			return spot
+	return under
+
+
+## Where the returned parties' cards lie, in the hall's own pixels: from the
+## card itself once it has been laid out, and before that from where it was
+## put and about how tall it stands.
+func card_areas() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for card: Control in _waiting_cards.values():
+		if not is_instance_valid(card):
+			continue
+		var holder := card.get_parent() as Control
+		if holder == null:
+			continue
+		var tall := maxf(card.size.y, 150.0)
+		out.append(Rect2(holder.position.x, holder.position.y + holder.size.y - tall, holder.size.x, tall))
+	return out
+
+
+## The same, on screen: what is said in the hall keeps off them.
+func card_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for area: Rect2 in card_areas():
+		out.append(Rect2(global_position + area.position, area.size))
+	return out
 
 
 func _bubble(party: Dictionary, can_stamp: bool) -> Control:
@@ -1044,6 +1129,7 @@ func _show_applicants(applicants: Array, at_counter: Dictionary, first: bool, ca
 		var arriving := person == null
 		if arriving:
 			person = HallPerson.new()
+			person.yields_to = _someone_behind
 			person.name = "Applicant_%s" % id
 			person.setup(applicant_key(id), str(applicant["looks_like"]), Figures.look_for(id), short_name(str(applicant["name"])))
 			person.pressed.connect(func() -> void: _clicked("applicant", id, person))
@@ -1081,6 +1167,7 @@ func _show_traders(traders: Array, at_counter: Dictionary, first: bool, campaign
 		var arriving := person == null
 		if arriving:
 			person = HallPerson.new()
+			person.yields_to = _someone_behind
 			person.name = "Trader_%s" % id
 			person.setup(trader_key(id), Figures.townsfolk_for(id), Figures.look_for(id), "")
 			person.show_tag = false
@@ -1106,6 +1193,7 @@ func applicant_for(adventurer_id: String) -> Control:
 
 func _make_client(quest_id: String) -> HallPerson:
 	var person := HallPerson.new()
+	person.yields_to = _someone_behind
 	person.name = "Client_%s" % quest_id
 	person.setup(client_key(quest_id), Figures.townsfolk_for(quest_id), Figures.look_for(quest_id), "")
 	person.show_tag = false
