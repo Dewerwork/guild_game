@@ -574,3 +574,29 @@ static func in_lines(text: String, wide: float, stage_size: int, font: Font = BO
 				line = longer
 		lines.append(line)
 	return "\n".join(lines)
+
+
+## The space a label leaves between its lines, set on every label whose
+## height is worked out from the font before it is shown.
+const LINE_SPACING := 3
+
+
+## How tall words stand when wrapped to a width in a label: the font's own
+## measure, and the space the label leaves between lines, which the font's
+## measure leaves out (so the last of many lines would pass the foot).
+static func wrapped_height(text: String, font: Font, stage_size: int, wide: float) -> float:
+	var tall := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, stage_size).y
+	var lines := maxi(1, roundi(tall / maxf(1.0, font.get_height(stage_size))))
+	return ceilf(tall) + float((lines - 1) * LINE_SPACING)
+
+
+## A dark band behind a line of narration, so it reads over any backdrop
+## and is plainly not a speech bubble: no border, no corners, no tail.
+static func narration_band() -> StyleBoxFlat:
+	var band := StyleBoxFlat.new()
+	band.bg_color = Color(0.09, 0.06, 0.04, 0.8)
+	band.content_margin_left = 12
+	band.content_margin_right = 12
+	band.content_margin_top = 5
+	band.content_margin_bottom = 5
+	return band

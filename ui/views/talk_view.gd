@@ -49,6 +49,9 @@ var _room: TextureRect
 var _desk: TextureRect
 var _room_right: TextureRect
 var _clipboard: TextureRect
+## The edge between the wall and the desk: only at the counter. A room is
+## one picture across both halves, with no seam down it.
+var _edge: ColorRect
 var _counter: TextureRect
 var _figures: Control
 ## Who is there, in the order they stand: [{"id", "name", "figure", "look", "condition"}].
@@ -92,6 +95,7 @@ func _init() -> void:
 	edge.size = Vector2(6, 1080 + rows * S)
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(edge)
+	_edge = edge
 	bubbles = BubbleColumn.new()
 	bubbles.foot = PORTRAIT_TOP - 12.0
 	add_child(bubbles)
@@ -131,6 +135,7 @@ func set_place(room_backdrop: Texture2D) -> void:
 	_desk.visible = not in_room
 	_room.visible = in_room
 	_room_right.visible = in_room
+	_edge.visible = not in_room
 	_clipboard.visible = in_room or roster_board
 	if in_room:
 		var whole := room_backdrop.get_size()
@@ -230,9 +235,35 @@ func _make(person: Dictionary) -> Control:
 	return figure
 
 
+## Where each of `count` busts stands along the counter: in turn left and
+## right of whoever is in front, the first on each side nearest the middle.
+## One a side stands at full size; more share the side, each smaller, so
+## none covers another or is cut by the picture's edge.
+static func bust_areas(count: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	out.resize(count)
+	for side: int in range(2):
+		var mine: Array[int] = []
+		for i: int in range(side, count, 2):
+			mine.append(i)
+		if mine.is_empty():
+			continue
+		# The room this side of the person in front, whose picture is wider
+		# than they are drawn.
+		var from := 6.0 if side == 0 else PERSON_X + PORTRAIT.x / 2.0 - 18.0
+		var to := PERSON_X - PORTRAIT.x / 2.0 + 18.0 if side == 0 else HALF - 6.0
+		var wide := minf(BUST, (to - from) / mine.size())
+		for k: int in range(mine.size()):
+			var x: float = BUST_XS[side] if mine.size() == 1 else \
+				(to - wide * (k + 0.5) if side == 0 else from + wide * (k + 0.5))
+			out[mine[k]] = Rect2(roundf(x - wide / 2.0), COUNTER_TOP - wide + 12.0, wide, wide)
+	return out
+
+
 ## Puts everyone in their place: the front one centred at full size, the
 ## rest as busts to either side, in the order they stand.
 func _stand(slide: bool) -> void:
+	var busts := bust_areas(maxi(0, _people.size() - 1))
 	var side := 0
 	for person: Dictionary in _people:
 		var id := str(person["id"])
@@ -245,10 +276,9 @@ func _stand(slide: bool) -> void:
 			_figures.move_child(figure, -1)
 		else:
 			figure.texture_normal = figure.get_meta("bust")
-			var x: float = BUST_XS[mini(side, BUST_XS.size() - 1)]
+			area = busts[mini(side, busts.size() - 1)]
 			side += 1
-			area = Rect2(x - BUST / 2.0, COUNTER_TOP - BUST + 12.0, BUST, BUST)
-			figure.set_meta("x", x)
+			figure.set_meta("x", area.get_center().x)
 		if slide and not skip_moves and is_inside_tree() and figure.size != Vector2.ZERO:
 			var move := figure.create_tween().set_parallel(true)
 			move.tween_property(figure, "position", area.position, SWAP_SECONDS)

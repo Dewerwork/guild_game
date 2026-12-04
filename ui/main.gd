@@ -584,6 +584,9 @@ func _build() -> void:
 
 	# What is said in scenes, in bubbles over whoever says it.
 	bubbles = Bubbles.new()
+	# What is said in the hall keeps off the returned parties' cards.
+	bubbles.keep_clear = func() -> Array:
+		return hall.card_rects() if view_manager.current() == "desk" else []
 	bubbles.recall_requested.connect(func(line_index: int) -> void:
 		# A bubble of overheard talk opens the exchange in the talk view (7.9).
 		if not _overheard_key.is_empty() and _counter.is_empty():
@@ -802,14 +805,6 @@ func _build() -> void:
 	effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(effects)
-	# A paper opened in a room takes the place of the room's note.
-	for node: Node in get_tree().get_nodes_in_group(Paper.GROUP):
-		var paper := node as Control
-		if paper != null and is_ancestor_of(paper):
-			paper.visibility_changed.connect(func() -> void:
-				var room: RoomView = rooms.get(view_manager.current())
-				if paper.visible and room != null:
-					room.say_note(""))
 
 
 ## Redraws the view on screen and any book open on the desk from the
@@ -2577,10 +2572,6 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
-	# A room's note was about what was done there: it does not wait for the
-	# clerk to come back.
-	if rooms.has(_from) and _from != to:
-		(rooms[_from] as RoomView).say_note("")
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
 	stamp_rack.visible = to in ["desk", "desk_top", "talk"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
@@ -3062,6 +3053,8 @@ func _on_own_spot(spot: String) -> void:
 	if item.is_empty() or str(item.get("kind", "")) != "thing":
 		if there >= 0:
 			pick_up_thing(there)
+		else:
+			own_room_view.say_note(OwnRoomView.spot_words(spot))
 		return
 	var uid := int(item["uid"])
 	var row := _ledger_row(uid)
@@ -3687,6 +3680,10 @@ func _paper_holder() -> Control:
 func _lay_paper(paper: Paper, here: Control = null) -> void:
 	if here == null:
 		here = _paper_holder()
+	# A paper laid in a room takes the place of the room's note.
+	var note_room: RoomView = rooms.get(view_manager.current())
+	if note_room != null:
+		note_room.say_note("")
 	if paper.get_parent() != here:
 		if paper.get_parent() != null:
 			paper.get_parent().remove_child(paper)

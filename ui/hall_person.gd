@@ -68,6 +68,13 @@ var _blink_left: float = 0.0
 var _walking: bool = false
 var _tween: Tween
 var _hovered: bool = false
+## Asked whether someone further off is drawn under a point of this figure
+## (the figure, the point on screen): if so the click is theirs. Set by the
+## hall, where a figure up close at the counter stands in front of the seats.
+var yields_to: Callable
+## How much of a figure counts as in sight when someone stands in front of
+## them: the head and chest, as the rest is behind a table.
+const IN_SIGHT := 0.6
 
 
 func _init() -> void:
@@ -125,6 +132,41 @@ func _init() -> void:
 	mouse_exited.connect(func() -> void:
 		_hovered = false
 		_update_look())
+
+
+## The pointer is on this figure only where its body is drawn, not anywhere
+## in the box about it; and not where someone further off, whom this figure
+## stands in front of, is drawn too.
+func _has_point(point: Vector2) -> bool:
+	if not drawn_at(point):
+		return false
+	if yields_to.is_valid() and yields_to.call(self, get_global_transform() * point):
+		return false
+	return true
+
+
+## Whether the figure's body is drawn at a point of its own box, give or
+## take one art pixel (so the gap between the legs is theirs too). With
+## `upper`, only the head and chest count.
+func drawn_at(point: Vector2, upper: bool = false) -> bool:
+	if art_scale <= 0.0 or not Rect2(Vector2.ZERO, size).has_point(point):
+		return false
+	if upper and point.y > size.y * IN_SIGHT:
+		return false
+	var art := Figures.image(figure, look, _art())
+	var at := Vector2i(floori(point.x / art_scale), floori(point.y / art_scale))
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var x := at.x + dx
+			var y := at.y + dy
+			if x >= 0 and y >= 0 and x < art.get_width() and y < art.get_height() and art.get_pixel(x, y).a > 0.1:
+				return true
+	return false
+
+
+## Whether the figure is drawn at a point on screen.
+func drawn_at_screen(point: Vector2, upper: bool = false) -> bool:
+	return drawn_at(get_global_transform().affine_inverse() * point, upper)
 
 
 func setup(id: String, figure_name: String, look_number: int, tag_text: String) -> void:

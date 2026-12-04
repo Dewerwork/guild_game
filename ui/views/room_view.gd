@@ -89,6 +89,7 @@ func _init(id: String = "", backdrop: Texture2D = null, title: String = "") -> v
 	add_child(_overlay)
 	_note = UiKit.label("", UiKit.TEXT, 14)
 	_note.name = "RoomNote"
+	_note.add_theme_font_override("font", UiKit.BODY_FONT)
 	var note_box := UiKit.style(Color(0.11, 0.075, 0.05, 0.9), Color("1e140e"), int(NOTE_PAD))
 	_note.add_theme_stylebox_override("normal", note_box)
 	_note.visible = false
@@ -125,6 +126,12 @@ func note_rect() -> Rect2:
 
 func note_text() -> String:
 	return _said if _note.visible else ""
+
+
+## A room's note was about what was done there: it does not wait for the
+## clerk to come back.
+func left() -> void:
+	say_note("")
 
 
 ## Walking in is looking in (ROM-2), if the simulation can.

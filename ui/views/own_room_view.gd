@@ -32,6 +32,10 @@ const SPOTS := {"wall": Vector2(444, 354), "sill": Vector2(780, 447), "corner": 
 const SPOT_SIZE := 96.0
 ## Spots larger than the rest: the middle of the floor takes a rug.
 const SPOT_SIZES := {"floor_mid": 168.0}
+## Where each spot is, in words, for its hover text and for what is said
+## when an empty one is clicked empty handed.
+const SPOT_WORDS := {"wall": "on the wall", "sill": "on the window sill", "corner": "in the corner",
+	"floor_left": "on the floor", "floor_mid": "in the middle of the floor", "foot": "at the foot of the bed"}
 const SEASONS: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
 
 ## The season in the window now.
@@ -171,6 +175,12 @@ func free_spot() -> String:
 	return ""
 
 
+## What an empty spot is for, said when it is clicked empty handed.
+static func spot_words(spot: String) -> String:
+	return "An empty spot %s, for a furnishing of your own. Carry one up here and click the spot." \
+		% SPOT_WORDS.get(spot, "in your room")
+
+
 ## The furnishing's uid at a spot, or -1.
 func uid_at(spot: String) -> int:
 	return int((placed.get(spot, {}) as Dictionary).get("uid", -1))
@@ -192,7 +202,8 @@ func _show_spots() -> void:
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			button.add_theme_stylebox_override(state, box)
 		button.icon = ItemArt.picture(str(row["id"])) if not row.is_empty() else null
-		button.tooltip_text = UiKit.tip(str(row["name"])) if not row.is_empty() else "A spot for a furnishing"
+		button.tooltip_text = UiKit.tip(str(row["name"])) if not row.is_empty() \
+			else ("Empty spot %s" % SPOT_WORDS.get(spot, "for a furnishing")).left(40)
 
 
 func _flat_button(node_name: String, rect: Rect2, tip: String) -> Button:
