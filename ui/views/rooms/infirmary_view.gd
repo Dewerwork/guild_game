@@ -59,7 +59,12 @@ func show_beds(infirmary: Dictionary, room_row: Dictionary) -> void:
 		bed.icon = Figures.bust(str(row["class"]), Figures.look_for(id), drawn if not drawn.is_empty() else str(row["condition"]))
 		bed.text = str(row["name"]).get_slice(" ", 0)
 		bed.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		bed.add_theme_color_override("font_color", UiKit.INK)
+		# Pale, with a dark edge: the name lies on the blue blanket.
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			bed.add_theme_color_override(state, Color("f6eedb"))
+		bed.add_theme_color_override("font_outline_color", UiKit.SPEECH_EDGE)
+		bed.add_theme_constant_override("outline_size", 6)
+		bed.add_theme_font_override("font", UiKit.bold_font())
 		bed.add_theme_font_size_override("font_size", UiKit.fs(13))
 		for state: String in ["normal", "pressed", "focus"]:
 			bed.add_theme_stylebox_override(state, StyleBoxEmpty.new())

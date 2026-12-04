@@ -335,7 +335,10 @@ func test_a_refusal_with_nobody_to_say_it_is_the_clerks_bubble_and_is_put_aside(
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	main.message.gui_input.emit(click)
+	click.global_position = main.message.get_global_rect().get_center()
+	click.position = click.global_position
+	assert_eq(main.message.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it never takes the click from what lies under it")
+	main._input(click)
 	assert_false(main.message.visible, "a click puts it aside")
 	main._report({"ok": true})
 	assert_false(main.message.visible)
@@ -587,7 +590,8 @@ func test_the_stock_ledger_opens_the_armoury_list() -> void:
 	assert_eq(_heading(main.armoury_dialog), "Stock ledger")
 	await _press_key(KEY_ESCAPE)
 	assert_false(main.armoury_dialog.visible, "Esc puts it away")
-	assert_eq(main.view_manager.current(), "desk_top")
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "shelf", "and the view goes back under the desk, where it was taken from")
 
 
 func test_the_day_book_opens_on_todays_lines() -> void:

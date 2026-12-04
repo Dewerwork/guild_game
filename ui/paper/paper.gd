@@ -3,8 +3,8 @@ extends Control
 ## the game is one of these. Its page is a fixed size for its kind, and what
 ## does not fit on one page goes on the next: papers turn, they never
 ## scroll. Nothing dims the screen behind one, and none has a Close button:
-## a paper is put down by dragging it off its place, by a click outside it,
-## or by Esc.
+## a paper is put down by a click outside it or by Esc. It can be moved about
+## the desk by dragging it, and stays where it is let go.
 ##
 ## A paper holds:
 ## - blocks (add_block, add_text, add_heading), which fill its pages;
@@ -36,14 +36,25 @@ const SIZES := {
 	"ledger": Vector2i(180, 250),
 	"notice": Vector2i(160, 220),
 	"sheet": Vector2i(130, 210),
+	# Loose sheets that lie together on the talk view's desk, each sized to
+	# its place there: the debrief sheet with the loot bill under it; the
+	# bill of sale with the trader's wares under it, and the guild's own
+	# things to sell under the question sheet.
+	"debrief": Vector2i(180, 175),
+	"tally": Vector2i(166, 162),
+	"bill": Vector2i(166, 185),
+	"wares": Vector2i(166, 153),
+	"stub": Vector2i(130, 102),
 }
+## The kinds with narrow margins: the small sheets.
+const SMALL_KINDS := ["slip", "order", "sheet", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.
 const PRINT_SIZE := 13
 const SMALL_PRINT := 12
-## How far a paper is dragged before letting go puts it down.
-const DRAG_OFF := 150.0
+## How much of a moved paper stays inside the picture, to take hold of.
+const KEEP_IN := 120.0
 const SLIDE_SECONDS := 0.2
 const TURN_SECONDS := 0.15
 const MARK_GROUP := "stamp_marks"
@@ -52,6 +63,9 @@ const MARK_SIZE := 26
 
 ## Set by the game's tests and tools: papers appear at once.
 static var quick: bool = false
+## True from the click that put a paper away until that click is let go, so
+## whatever lay under the pointer does not also take it (the snuffer).
+static var put_away_by_click: bool = false
 
 var kind: String = "form"
 ## The page shown, from 0 (for a book, the pair of facing pages).
@@ -84,6 +98,8 @@ var _count: Label
 var _place: Vector2 = Vector2(-1, -1)
 var _arranging: bool = false
 var _dragging: bool = false
+## True once the clerk has moved the paper, until it is put away.
+var moved_by_hand: bool = false
 var _drag_from: Vector2
 var _slide: Tween
 ## The stamp marks kept on each page: page -> Array of {stamp, x, y, tilt},
@@ -207,13 +223,13 @@ func sheet_size() -> Vector2:
 
 
 func side_margin() -> float:
-	return 24.0 if kind in ["slip", "order", "sheet"] else 36.0
+	return 24.0 if kind in SMALL_KINDS else 36.0
 
 
 func top_margin() -> float:
 	if letterhead:
 		return 96.0
-	return 24.0 if kind in ["slip", "order", "sheet"] else 36.0
+	return 24.0 if kind in SMALL_KINDS else 36.0
 
 
 func bottom_margin() -> float:
@@ -257,7 +273,7 @@ func add_heading(text: String) -> Label:
 	block.name = "Heading"
 	var heading := UiKit.heading(text)
 	heading.name = "HeadingText"
-	heading.add_theme_font_size_override("font_size", UiKit.fs(18 if kind in ["slip", "order", "sheet"] else 21))
+	heading.add_theme_font_size_override("font_size", UiKit.fs(18 if kind in SMALL_KINDS else 21))
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	block.add_child(heading)
 	block.add_child(rule())
@@ -278,6 +294,8 @@ func start_page() -> void:
 func add_section(text: String) -> Label:
 	var out := UiKit.title(text, UiKit.INK, 14)
 	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# A heading is never left at the foot of a page with what it heads overleaf.
+	out.set_meta(Page.KEEP_WITH_NEXT, true)
 	body.add_child(out)
 	return out
 
@@ -432,9 +450,18 @@ func _arrange() -> void:
 		bottom = foot.position.y - 9.0
 	if _note.visible:
 		_note.size = Vector2(wide, 0)
-		var note_height := _note.get_combined_minimum_size().y
+		# Measured from the words: a wrapped label asked for its height in the
+		# frame its width is set still answers for the width it had before.
+		var note_font := _note.get_theme_font("font")
+		var note_height := ceilf(note_font.get_multiline_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, wide,
+			_note.get_theme_font_size("font_size"), -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y) + 2.0
+		# The label is held to that many lines, so it cannot keep itself
+		# taller than its words on the strength of a width it once had.
+		var line_height := maxf(1.0, note_font.get_height(_note.get_theme_font_size("font_size")))
+		_note.max_lines_visible = maxi(1, int(round((note_height - 2.0) / line_height)))
 		_note.position = Vector2(side_margin(), bottom - note_height)
 		_note.size = Vector2(wide, note_height)
+		_note.position.y = bottom - _note.size.y
 		bottom = _note.position.y - 6.0
 	body.position = Vector2(side_margin(), top_margin())
 	body.page_size = Vector2(page_width(), maxf(60.0, bottom - top_margin()))
@@ -487,6 +514,9 @@ func _draw_marks() -> void:
 
 ## Where the sheet's top left corner lies, in its parent's pixels.
 func lay_at(at: Vector2) -> void:
+	# A paper the clerk has moved stays where it was left, until it is put away.
+	if moved_by_hand and visible:
+		return
 	_place = at.round()
 	if _slide != null and _slide.is_valid():
 		_slide.kill()
@@ -535,6 +565,7 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	_dragging = false
+	moved_by_hand = false
 	clear()
 
 
@@ -555,10 +586,14 @@ func _gui_input(event: InputEvent) -> void:
 			move_to_front()
 		elif _dragging:
 			_dragging = false
-			if position.distance_to(_place) > DRAG_OFF:
-				put_away()
-			else:
-				position = _place
+			# Moved, it stays where it is let go, with enough of it inside the
+			# picture to take hold of again. Moving a paper never puts it away.
+			if position.distance_to(_place) > 1.0:
+				var sheet := sheet_size()
+				position = Vector2(clampf(position.x, KEEP_IN - sheet.x, Picture.BASE.x - KEEP_IN),
+					clampf(position.y, 0.0, Picture.BASE.y - KEEP_IN)).round()
+				_place = position
+				moved_by_hand = true
 		accept_event()
 		return
 	var motion := event as InputEventMouseMotion
@@ -573,18 +608,33 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and outside_puts_down:
 		if not _over_any_paper(click.global_position):
+			put_away_by_click = true
 			put_away()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or page_count() < 2:
 		return
-	if not get_global_rect().has_point(get_global_mouse_position()):
+	# The paper under the pointer turns; with the pointer over no paper, the
+	# one with pages lying on top does.
+	var pointer := get_global_mouse_position()
+	if not get_global_rect().has_point(pointer) and (_over_any_paper(pointer) or not _is_top_with_pages()):
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and focused.has_method("is_writing") and focused.call("is_writing"):
 		return
 	if turn_by_key(key.keycode):
 		get_viewport().set_input_as_handled()
+
+
+## Whether this is the uppermost paper on screen that has pages to turn.
+func _is_top_with_pages() -> bool:
+	var top: Control = null
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var paper := node as Control
+		var pages := paper.get("body") as Page if paper != null else null
+		if pages != null and paper.is_visible_in_tree() and pages.page_count() > 1:
+			top = paper
+	return top == self
 
 
 ## Right and Page Down turn on, Left and Page Up turn back. Returns whether

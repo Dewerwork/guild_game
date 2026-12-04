@@ -79,7 +79,8 @@ func _follow(at: Vector2) -> void:
 		_slots[1].position = at + FROM_POINTER
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Seen before the views' own controls, which would swallow the click.
+func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and not is_empty_handed():
 		put_back_pressed.emit()

@@ -21,6 +21,8 @@ var disabled: bool = false:
 	set(value):
 		disabled = value
 		_show()
+## Above 0, an option wider than this is wrapped onto more lines.
+var wrap_at: float = 0.0
 var item_count: int:
 	get:
 		return _items.size()
@@ -66,6 +68,17 @@ func add_item(text: String, id: Variant = null, node_name: String = "") -> void:
 	ring.stretch_mode = TextureRect.STRETCH_SCALE
 	ring.visible = false
 	button.add_child(ring)
+	if wrap_at > 0.0:
+		var font: Font = UiKit.BODY_FONT
+		var points := UiKit.fs(13)
+		var room := wrap_at - 18.0
+		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > room:
+			# Measured from the words: a wrapped button asked for its height
+			# before it has a width answers for one long line.
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.custom_minimum_size = Vector2(wrap_at,
+				font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, room, points).y + 6.0)
 	button.pressed.connect(func() -> void: choose(index))
 	add_child(button)
 	_items.append({"text": text, "id": id if id != null else text, "disabled": false, "meta": null, "button": button, "ring": ring})

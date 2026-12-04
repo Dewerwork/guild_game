@@ -172,10 +172,13 @@ func _flash(control: Control) -> void:
 
 
 func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
-	if not form["open"] or talk["ended"]:
+	if not form["open"]:
 		note(_error)
 		return
-	var can_edit: bool = not view["campaign_over"]
+	# Once the talk has ended the boxes stay printed, though nothing more is
+	# pressed in them: the POSTED mark lands on a foot that is still there.
+	var over: bool = talk["ended"]
+	var can_edit: bool = not view["campaign_over"] and not over
 	var row := UiKit.hbox(18)
 	row.name = "Boxes"
 	# The rank: a box where a rank stamp goes, though a press anywhere on the
@@ -183,6 +186,7 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	var locked: bool = form["rating_locked"]
 	var rated := str(form["rating"])
 	var rank := StampBox.new("FormRank", StampBox.rank_stamps(), "Rank" if rated.is_empty() else "Rank: %s" % rated)
+	rank.show_mark(rated)
 	rank.area = self
 	if locked:
 		rank.set_ready(false, "Settled with the fee")
@@ -205,6 +209,8 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	post.area = self
 	if view["campaign_over"]:
 		post.set_ready(false, "The campaign is over.")
+	elif over:
+		post.set_ready(false, "Posted" if _stamping else "The talk is over.")
 	elif not missing.is_empty():
 		post.set_ready(false, "Needs %s" % _list(missing))
 	elif _stamping:
@@ -215,7 +221,7 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	row.add_child(post)
 	set_foot(row)
 	var hint := _error
-	if hint.is_empty() and missing.is_empty() and int(view["slots_left"]) <= 0:
+	if hint.is_empty() and missing.is_empty() and not over and int(view["slots_left"]) <= 0:
 		hint = "No time slots left today to post it."
 	note(hint)
 

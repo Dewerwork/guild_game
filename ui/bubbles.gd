@@ -39,6 +39,11 @@ const PICTURE := Vector2(1920, 1080)
 const CLERK_AT := Vector2(1896, 978)
 const TAG_GROUP := "name_tags"
 
+## Asked for what a speaker's bubbles must not lie on, as rectangles on
+## screen (the hall's returned-party cards, which have a button): a column
+## that would lie on one starts above it instead. Set by Main.
+var keep_clear: Callable
+
 ## How long a bubble takes to leave. Tests may set 0.
 var fade_seconds: float = 0.25
 
@@ -134,11 +139,15 @@ func _bubble(line: Dictionary, mine: bool, narration: bool, widest: float) -> Co
 	var index := int(line.get("index", -1))
 	var text := str(line.get("text", ""))
 	if narration:
-		var told := _words(text, UiKit.italic_font(), SMALL_TEXT, Color("e8dcc0"), widest)
+		# On a dark band as wide as its words, so it reads over any backdrop.
+		var band := UiKit.narration_band()
+		var font := UiKit.italic_font()
+		var inner := minf(widest, ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_TEXT).x) + 2.0)
+		var told := _words(text, font, SMALL_TEXT, Color("f1e7cf"), inner)
 		told.name = "Bubble_%d" % index
 		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		told.add_theme_color_override("font_outline_color", UiKit.SPEECH_EDGE)
-		told.add_theme_constant_override("outline_size", 6)
+		told.add_theme_stylebox_override("normal", band)
+		told.size += Vector2(band.content_margin_left + band.content_margin_right, band.content_margin_top + band.content_margin_bottom)
 		return told
 	var bubble := Panel.new()
 	bubble.name = "Bubble_%d" % index
@@ -189,7 +198,7 @@ func _fit(bubble: Control, inner: float) -> void:
 		var font: Font = words.get_theme_font("font")
 		var font_size := words.get_theme_font_size("font_size")
 		words.position = Vector2(PAD_X, y)
-		words.size = Vector2(inner, ceilf(font.get_multiline_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, inner, font_size).y))
+		words.size = Vector2(inner, UiKit.wrapped_height(words.text, font, font_size, inner))
 		y += words.size.y
 	bubble.size = Vector2(inner + 2.0 * PAD_X, y + PAD_Y)
 
@@ -201,8 +210,9 @@ func _words(text: String, font: Font, font_size: int, ink: Color, wide: float) -
 	out.add_theme_font_override("font", font)
 	out.add_theme_font_size_override("font_size", font_size)
 	out.add_theme_color_override("font_color", ink)
+	out.add_theme_constant_override("line_spacing", UiKit.LINE_SPACING)
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	out.size = Vector2(wide, ceilf(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, font_size).y))
+	out.size = Vector2(wide, UiKit.wrapped_height(text, font, font_size, wide))
 	return out
 
 
@@ -225,6 +235,21 @@ func _column(speaker: String) -> Dictionary:
 		x = clampf(x, EDGE, PICTURE.x - EDGE - area.x)
 		out[entry] = Rect2(Vector2(x, y).round(), area)
 		y -= GAP + (0.0 if bool(entry["narration"]) else TAIL)
+	# Lifted, the whole column together, above anything it must not lie on.
+	if not bool(mine_here[0]["mine"]) and keep_clear.is_valid():
+		var areas: Array = keep_clear.call()
+		for round: int in range(areas.size()):
+			var lift := 0.0
+			for rect: Rect2 in out.values():
+				for area: Rect2 in areas:
+					var kept := Rect2(area.position - (global_position if is_inside_tree() else Vector2.ZERO), area.size)
+					if kept.grow(GAP).intersects(rect):
+						lift = maxf(lift, rect.end.y - (kept.position.y - GAP - TAIL))
+			if lift <= 0.0:
+				break
+			for key: Dictionary in out:
+				var rect: Rect2 = out[key]
+				out[key] = Rect2(rect.position - Vector2(0, roundf(lift)), rect.size)
 	# Kept inside the picture, top and bottom, the whole column together.
 	var top := INF
 	var bottom := -INF

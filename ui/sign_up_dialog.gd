@@ -169,6 +169,7 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	# anywhere on the form counts.
 	var rated := str(form["rating"])
 	var rank := StampBox.new("FormRank", StampBox.rank_stamps(), "Rank" if rated.is_empty() else "Rank: %s" % rated)
+	rank.show_mark(rated)
 	rank.area = self
 	if not can_edit:
 		rank.set_ready(false)

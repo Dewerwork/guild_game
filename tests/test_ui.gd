@@ -551,7 +551,7 @@ func test_a_client_who_walks_out_leaves_only_close() -> void:
 	# No Close to press: the form goes with the client, and the screen turns
 	# back to the hall by itself.
 	assert_false(main.interview_dialog.visible, "the form is put away")
-	await wait_seconds(Main.LAST_WORDS + 0.6)
+	await wait_seconds(Main.last_words_seconds("A client walks out.") + 0.6)
 	assert_eq(_where(), "desk", "back on the hall")
 	assert_null(main.hall.client_for("q1"), "gone from the counter")
 	main.skip_moves = true

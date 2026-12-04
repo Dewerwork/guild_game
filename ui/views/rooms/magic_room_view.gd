@@ -96,6 +96,17 @@ func staff_place() -> Vector2:
 	return Vector2(960, 750)
 
 
+## Around the circle, to either side of Hester and her lectern: nobody
+## stands on her, or in the circle where things are laid.
+const AROUND_THE_CIRCLE: Array[Vector2] = [Vector2(1190, 890), Vector2(730, 890), Vector2(1340, 890), Vector2(580, 890),
+	Vector2(1490, 890), Vector2(430, 890), Vector2(1265, 820), Vector2(655, 820), Vector2(1415, 820), Vector2(505, 820),
+	Vector2(1115, 820), Vector2(805, 820)]
+
+
+func people_places() -> Array[Vector2]:
+	return AROUND_THE_CIRCLE
+
+
 ## Draws the wards from the simulation's wards view (R7-3), and chalks the
 ## latest week on the ledger. Hidden while the Magic Room's magic is off.
 func show_wards(wards: Dictionary) -> void:

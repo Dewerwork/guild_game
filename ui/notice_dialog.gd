@@ -8,6 +8,8 @@ extends "res://ui/paper/paper.gd"
 const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
 
 signal closed
+## Earlier or Later at the foot of a kept paper: -1 or 1.
+signal kept_turned(step: int)
 
 
 func _init() -> void:
@@ -71,17 +73,37 @@ func show_notice(notice: Dictionary) -> void:
 	open()
 
 
+## Shows one of the papers kept in the morning tray, `index` of `count`
+## (oldest first). With more than one kept, two lines at the foot turn to
+## the earlier and the later paper.
+func show_kept(notice: Dictionary, index: int, count: int) -> void:
+	show_notice(notice)
+	if count < 2:
+		return
+	var which := UiKit.label("Kept paper %d of %d" % [index + 1, count], UiKit.INK_FAINT, SMALL_PRINT)
+	which.name = "KeptCount"
+	which.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var earlier := UiKit.button("Earlier paper", "KeptEarlier")
+	earlier.disabled = index <= 0
+	earlier.pressed.connect(func() -> void: kept_turned.emit(-1))
+	var later := UiKit.button("Later paper", "KeptLater")
+	later.disabled = index >= count - 1
+	later.pressed.connect(func() -> void: kept_turned.emit(1))
+	# One line at the foot, so the page keeps its room.
+	var row := add_buttons([earlier, later])
+	row.add_child(which)
+	row.move_child(which, 0)
+
+
 func _week(week: Dictionary) -> void:
 	add_heading("Month %d, week %d summary" % [week["month"], week["week_of_month"]])
 	var met: bool = week["quota_met"]
 	body.add_child(UiKit.label("Quests completed: %d of %d. %s" % [
 		week["completed"], week["quota"], "Quota met." if met else "Quota missed."],
 		UiKit.INK if met else UiKit.INK_WARN, UiKit.TITLE_SIZE))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 30)
-	grid.add_theme_constant_override("v_separation", 0)
-	for row: Array in [
+	# In two blocks, so the second can go over the page when the paper has a
+	# foot (a kept paper read again from the tray).
+	var rows: Array = [
 		["Failed", week["failed"]],
 		["Expired", week["expired"]],
 		["Walked out", week["walked_out"]],
@@ -96,10 +118,18 @@ func _week(week: Dictionary) -> void:
 		["Desk spending", "%d copper" % week["desk_spending"]],
 		["Sold to traders", "%d copper" % week.get("sales", 0)],
 		["Bought for the armoury", "%d copper" % week.get("purchases", 0)],
-	]:
-		grid.add_child(UiKit.label(str(row[0]), UiKit.INK_FAINT))
-		grid.add_child(UiKit.label(str(row[1])))
-	body.add_child(grid)
+	]
+	for part: Array in [rows.slice(0, 7), rows.slice(7)]:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 30)
+		grid.add_theme_constant_override("v_separation", 0)
+		for row: Array in part:
+			var printed := UiKit.label(str(row[0]), UiKit.INK_FAINT)
+			printed.custom_minimum_size = Vector2(210, 0)
+			grid.add_child(printed)
+			grid.add_child(UiKit.label(str(row[1])))
+		body.add_child(grid)
 
 
 func _month(month: Dictionary) -> void:

@@ -529,6 +529,13 @@ func test_a_debrief_at_its_longest() -> void:
 	await _check_paper(main.debrief_dialog, "the debrief")
 	await _check_paper(main.question_sheet, "the question sheet at the debrief")
 	assert_true(_overlap(main.debrief_dialog, main.question_sheet) <= 3.0, "the debrief lies beside the question sheet")
+	# The loot is on a loose sheet of its own, clear of both.
+	var bill := main.debrief_dialog.loot_bill
+	await _check_paper(bill, "the loot bill")
+	assert_true(_overlap(bill, main.debrief_dialog) <= 3.0, "the loot bill lies clear of the debrief sheet")
+	assert_true(_overlap(bill, main.question_sheet) <= 3.0, "the loot bill lies clear of the question sheet")
+	assert_null(main.debrief_dialog.find_child("Pick_0", true, false), "no loot on the debrief sheet")
+	assert_not_null(bill.find_child("Pick_0", true, false), "the loot is on the bill")
 
 
 func test_a_bill_of_sale_at_its_longest() -> void:
@@ -541,6 +548,20 @@ func test_a_bill_of_sale_at_its_longest() -> void:
 	main._on_trade("t1")
 	main.trade_dialog.open_for(trader, view, H.padded_talk(main.sim.conversation_view(Simulation.trade_key("t1")), 60, 0))
 	await _check_paper(main.trade_dialog, "the bill of sale")
+	# Their wares and the guild's things are loose sheets, each clear of the rest.
+	var sheets: Array[Paper] = [main.trade_dialog, main.trade_dialog.wares, main.trade_dialog.goods, main.question_sheet]
+	await _check_paper(main.trade_dialog.wares, "the trader's wares")
+	await _check_paper(main.trade_dialog.goods, "the guild's things to sell")
+	for i: int in range(sheets.size()):
+		for j: int in range(i + 1, sheets.size()):
+			assert_true(_overlap(sheets[i], sheets[j]) <= 3.0, "%s lies clear of %s" % [sheets[i].name, sheets[j].name])
+	# Every thing ticked on both lists, the bill still fits its pages.
+	for list: Paper in [main.trade_dialog.wares, main.trade_dialog.goods]:
+		for box: Node in list.find_children("*", "BaseButton", true, false):
+			if str(box.name).begins_with("Buy_") or str(box.name).begins_with("Sell_"):
+				(box as BaseButton).set_pressed_no_signal(true)
+	main.trade_dialog.show_talk({})
+	await _check_paper(main.trade_dialog, "the bill of sale with everything ticked")
 	await _check_paper(main.question_sheet, "the question sheet at the bill")
 
 
