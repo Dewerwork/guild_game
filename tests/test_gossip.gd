@@ -337,13 +337,36 @@ func test_sharing_lifts_a_pair_once_a_day() -> void:
 
 
 func _hall_day(overrides: Dictionary) -> Dictionary:
+	var sim := _hall_sim(overrides)
+	sim.calendar.day += 1
+	return HallLife.run(sim)
+
+
+## a1 and a2, fond and sociable, sit together; a1 saw a3 die.
+func _hall_sim(overrides: Dictionary = {}) -> Simulation:
 	var sim := _sim(overrides, [H.adventurer("a1", "Fighter", "D", {"temperament": {"sociability": 80}, "chemistry": {"a2": 8}}),
 		H.adventurer("a2", "Cleric", "D", {"temperament": {"sociability": 80}, "chemistry": {"a1": 8}}),
 		H.adventurer("a3", "Rogue", "D")])
 	sim.events.find(sim._write_event("died", 5, {"a3": "died", "a1": "saw"}, {}, ["a1"], "q1"))
 	sim.find_adventurer("a3").alive = false
-	sim.calendar.day += 1
-	return HallLife.run(sim)
+	return sim
+
+
+## The day's tells are counted on the simulation from the morning
+## (town-build-brief 6.5), and the hall uses that count: someone who has
+## told their share today tells nothing more there.
+func test_the_days_share_of_tells_is_kept_on_the_simulation() -> void:
+	var sim := _hall_sim()
+	var died := int(sim.events.of_type("died")[0]["id"])
+	sim.end_day()
+	assert_true(sim.beliefs.knows("a2", died), "a1 told a2 in the hall")
+	assert_eq(int(sim.telling["tells"].get("a1", 0)), 1, "and the simulation counted it")
+	var spent_sim := _hall_sim()
+	spent_sim.calendar.day += 1
+	var spent := Gossip.new_day(spent_sim._time_together())
+	spent["tells"]["a1"] = spent_sim.tuning.get_int("gossip.tells_per_day")
+	HallLife.run(spent_sim, true, spent)
+	assert_false(spent_sim.beliefs.knows("a2", died), "a1 had told their share today already")
 
 
 func test_with_gossip_off_the_hall_is_what_it_was() -> void:

@@ -93,10 +93,10 @@ static func is_heard(memory: Dictionary) -> bool:
 # --- The telling step -------------------------------------------------------------
 
 
-## A fresh record of the day's telling, kept by HallLife.run and passed to
-## each pair: "tells": id -> rumours passed on today; "shared": pair key ->
-## true once a pair has had the lift of sharing; "together" for
-## Simulation._update_kind.
+## A fresh record of the day's telling, made each morning before the hall
+## (Simulation.telling) and passed to each pair: "tells": id -> rumours
+## passed on today; "shared": pair key -> true once a pair has had the lift
+## of sharing; "together" for Simulation._update_kind.
 static func new_day(together: Dictionary) -> Dictionary:
 	return {"tells": {}, "shared": {}, "together": together}
 

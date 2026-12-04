@@ -41,8 +41,10 @@ const LOSSES: Array[String] = ["died", "marked_dead"]
 ## on a generator of its own. The pair then makes its draws as ever; a
 ## rumour of gossip.exchange_juice_at or more takes the drawn exchange's
 ## place unless one of them made an approach. So with gossip off the hall is
-## exactly what it was.
-static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
+## exactly what it was. telling is the day's count of tells
+## (Simulation.telling), so a limit set here holds for the rest of the day;
+## left out, as tests do, it is a fresh one.
+static func run(sim: Simulation, exchanges_today: bool = true, telling: Dictionary = {}) -> Dictionary:
 	var tuning := sim.tuning
 	var day := sim.calendar.day
 	var rng := RandomNumberGenerator.new()
@@ -59,15 +61,16 @@ static func run(sim: Simulation, exchanges_today: bool = true) -> Dictionary:
 	var seating := seat(sim, people, avoid)
 	var tables: Array = seating["tables"]
 	var exchanges: Array[Dictionary] = []
+	if telling.is_empty():
+		telling = Gossip.new_day(sim._time_together())
 	# Nothing in the hall changes quests or sparring, so this holds all day.
-	var together := sim._time_together()
+	var together: Dictionary = telling["together"]
 	# Who is courting, a couple or married, kept up to date below: in the
 	# hall only an approach starts a romance, between two who had none.
 	var partners := sim.relations.romance_partners()
 	var gossip := bool(tuning.value("gossip.enabled"))
 	var gossip_rng := RandomNumberGenerator.new()
 	gossip_rng.seed = ("%d|gossip:%d" % [sim.rng_seed, day]).hash()
-	var telling := Gossip.new_day(together)
 	for t: int in range(tables.size()):
 		var ids: Array = tables[t]
 		for i: int in range(ids.size()):

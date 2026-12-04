@@ -53,7 +53,7 @@ const FIELD_KINDS := {
 	"campaign_over": "now", "conversations": "holds", "action_log": "meta", "armoury": "now", "traders": "holds",
 	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
 	"knowledge": "holds", "beliefs": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
-	"hall_exchanges": "temporary", "exchange_bank": "content", "overheard": "clerk",
+	"hall_exchanges": "temporary", "telling": "temporary", "exchange_bank": "content", "overheard": "clerk",
 	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
 	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
@@ -97,6 +97,7 @@ const SAVE_SKIP := {
 	"_cached_revision": "a cache of view(), not the game's state",
 	"measuring": "measurement only, for tools/bench.gd",
 	"step_times": "measurement only, for tools/bench.gd",
+	"telling": "made each morning before the hall, and read nowhere after it",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -230,6 +231,11 @@ var relations := Relations.new()
 var hall_tables: Array = []
 var hall_standing: Array = []
 var hall_exchanges: Array[Dictionary] = []
+## The day's telling (Gossip.new_day): how many rumours each person has told
+## today, which pairs have had the lift of sharing, and time together. Made
+## each morning before the hall, so the day's share of tells holds for all
+## the day's telling. Not saved: nothing reads it once the hall is decided.
+var telling: Dictionary = {}
 ## What two people say when overheard. See ExchangeBank.
 var exchange_bank: ExchangeBank
 ## Exchanges the clerk has read, by overheard_key(): {"day", "index", "a", "b",
@@ -4468,7 +4474,8 @@ func _room_words(room: String) -> String:
 ## Each morning, the day in the hall is decided (HallLife): who sits with
 ## whom, and what passes between them. The clerk sees the seating.
 func _hall_life() -> void:
-	var today := HallLife.run(self, calendar.day > 1)
+	telling = Gossip.new_day(_time_together())
+	var today := HallLife.run(self, calendar.day > 1, telling)
 	hall_tables = today["tables"]
 	hall_standing = today["standing"]
 	hall_exchanges = today["exchanges"]
@@ -4673,21 +4680,23 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		if not EventLog.file_of(type).has("wording"):
 			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
 		knowledge.add_event(calendar.day, event, ClerkKnowledge.describe(event, data.lines_generic, _name_map(), _quest_titles(), data))
+	# Anyone but staff remembers it (town-build-brief, rule 3); only an
+	# adventurer is ever away, and remembers it when back.
 	for person_id: String in EventLog.rememberers(event):
-		var adventurer := find_adventurer(person_id)
-		if adventurer == null or not adventurer.alive:
+		var person := People.find_not_staff(self, person_id)
+		if person == null or not person.alive:
 			continue
-		if adventurer.place == Adventurer.Place.AWAY:
-			adventurer.pending_memories.append({"event": event_id, "part": EventLog.part_of(event, person_id)})
+		if person is Adventurer and (person as Adventurer).place == Adventurer.Place.AWAY:
+			person.pending_memories.append({"event": event_id, "part": EventLog.part_of(event, person_id)})
 		else:
-			_form_memory(adventurer, event)
+			_form_memory(person, event)
 	_relate_from_event(event)
 	return event_id
 
 
-func _form_memory(adventurer: Adventurer, event: Dictionary) -> void:
-	Memory.form(adventurer, event, EventLog.part_of(event, adventurer.id), calendar.day, data.appraisal, tuning,
-		_closeness(adventurer, event))
+func _form_memory(person: Person, event: Dictionary) -> void:
+	Memory.form(person, event, EventLog.part_of(event, person.id), calendar.day, data.appraisal, tuning,
+		_closeness(person, event))
 
 
 ## Back in town: they form the memories of what happened while they were away.
@@ -4701,17 +4710,17 @@ func _form_pending(adventurer: Adventurer) -> void:
 
 ## How much they like whoever the event is about (the most, if several), or
 ## null if it is about nobody else.
-func _closeness(adventurer: Adventurer, event: Dictionary) -> Variant:
+func _closeness(person: Person, event: Dictionary) -> Variant:
 	# A change between two people is felt for what it is, not scaled by how
 	# much they like the other: a grudge would otherwise barely register.
 	if str(event["type"]) == "relation_changed":
 		return null
 	var best: Variant = null
-	for other_id: String in EventLog.subjects_for(event, adventurer.id):
-		var other := find_adventurer(other_id)
+	for other_id: String in EventLog.subjects_for(event, person.id):
+		var other := People.find_not_staff(self, other_id)
 		if other == null:
 			continue
-		var feeling := _feeling_toward(adventurer, other)
+		var feeling := _feeling_toward(person, other)
 		if best == null or feeling > float(best):
 			best = feeling
 	return best

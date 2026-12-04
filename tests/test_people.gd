@@ -26,3 +26,21 @@ func test_find_finds_nobody_from_the_town_yet() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
 	for id: String in ["landlady", "reeve", "town:1"]:
 		assert_null(People.find(sim, id), "%s is nobody the game holds yet" % id)
+
+
+## The memory step finds whoever an event names, but never staff, who stay
+## as they are (town-build-brief, rule 3).
+func test_an_event_leaves_no_memory_with_staff() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	var member: Staff = sim.staff.values()[0]
+	var witness: Adventurer = null
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.on_roster and adventurer.is_in_town() and adventurer.alive:
+			witness = adventurer
+			break
+	var before := witness.memories.size()
+	var hurt := sim._write_event("hurt", 3, {member.id: "hurt", witness.id: "saw"}, {"condition": "Hurt"}, [witness.id])
+	assert_eq(witness.memories.size(), before + 1, "the adventurer who saw it remembers it")
+	assert_false(member.memories.any(func(memory: Dictionary) -> bool: return int(memory["event"]) == hurt),
+		"the member of staff does not")
+	assert_true(member.pending_memories.is_empty())
