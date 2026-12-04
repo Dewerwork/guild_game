@@ -24,6 +24,7 @@ var _arg: String = ""
 var _lists: Dictionary = {}
 var _tests: Dictionary = {}
 var _detail: Label
+var _detail_room: Control
 var _focus_pick: Choices
 var _partner_pick: Choices
 var _drill_pick: Choices
@@ -35,7 +36,7 @@ var _over: bool = false
 
 
 func _init() -> void:
-	super("order")
+	super("form")
 	name = "SendChit"
 
 
@@ -69,10 +70,46 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 	day.chosen.connect(func(room: Variant) -> void: _choose("room", str(room)))
 	add_block(day)
 	_lists["room"] = day
+	_drill_pick = null
+	_drill_with.clear()
+	if not drills.is_empty():
+		add_section("Or a drill, with others")
+		_drill_pick = Choices.new("DrillPick")
+		for drill: Dictionary in drills:
+			_drill_pick.add_item("%s, %d c" % [drill["name"], int(drill["cost"])], str(drill["id"]))
+			_drill_pick.set_item_metadata(_drill_pick.item_count - 1, drill)
+		_drill_pick.chosen.connect(func(id: Variant) -> void: _choose("drill", str(id)))
+		add_block(_drill_pick)
+		_lists["drill"] = _drill_pick
+		var flow := HFlowContainer.new()
+		flow.name = "DrillWith"
+		for partner: Dictionary in partners:
+			if str(partner["id"]) == adventurer_id or not bool(partner.get("available", true)):
+				continue
+			var box := TickBox.new(str(partner["name"]).get_slice(" ", 0), "DrillWith_%s" % partner["id"])
+			box.keep_on_one_line()
+			box.toggled.connect(func(_on: bool) -> void:
+				if _purpose == "drill":
+					_choose("drill", _arg.get_slice("|", 0)))
+			flow.add_child(box)
+			_drill_with[str(partner["id"])] = box
+		add_block(flow)
+	if not readings.is_empty():
+		add_section("Or a reading, with %s" % StaffNames.short("warden"))
+		var list := Choices.new("Readings")
+		for reading: Dictionary in readings:
+			var id := str(reading["id"])
+			list.add_item("%s, %d c" % [str(reading["name"]).trim_prefix("The "), int(reading["cost"])], id, "Reading_%s" % id)
+			_readings[id] = reading
+		list.chosen.connect(func(id: Variant) -> void: _choose("reading", str(id)))
+		add_block(list)
+		_lists["reading"] = list
 	_focus_pick = null
 	_partner_pick = null
 	_train_room_pick = null
 	if not training.is_empty():
+		# Each long part of the chit keeps to its own page, under its heading.
+		start_page()
 		var with_magic := train_rooms.has("magic")
 		add_section("Or training" if with_magic else "Or training, with %s" % StaffNames.short("yard_master"))
 		if with_magic:
@@ -102,40 +139,8 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			if _purpose == "train":
 				_choose("train", _arg.get_slice("|", 0)))
 		add_block(_partner_pick)
-	_drill_pick = null
-	_drill_with.clear()
-	if not drills.is_empty():
-		add_section("Or a drill, with others")
-		_drill_pick = Choices.new("DrillPick")
-		for drill: Dictionary in drills:
-			_drill_pick.add_item("%s, %d c" % [drill["name"], int(drill["cost"])], str(drill["id"]))
-			_drill_pick.set_item_metadata(_drill_pick.item_count - 1, drill)
-		_drill_pick.chosen.connect(func(id: Variant) -> void: _choose("drill", str(id)))
-		add_block(_drill_pick)
-		_lists["drill"] = _drill_pick
-		var flow := HFlowContainer.new()
-		flow.name = "DrillWith"
-		for partner: Dictionary in partners:
-			if str(partner["id"]) == adventurer_id or not bool(partner.get("available", true)):
-				continue
-			var box := TickBox.new(str(partner["name"]).get_slice(" ", 0), "DrillWith_%s" % partner["id"])
-			box.toggled.connect(func(_on: bool) -> void:
-				if _purpose == "drill":
-					_choose("drill", _arg.get_slice("|", 0)))
-			flow.add_child(box)
-			_drill_with[str(partner["id"])] = box
-		add_block(flow)
-	if not readings.is_empty():
-		add_section("Or a reading, with %s" % StaffNames.short("warden"))
-		var list := Choices.new("Readings")
-		for reading: Dictionary in readings:
-			var id := str(reading["id"])
-			list.add_item("%s, %d c" % [str(reading["name"]).trim_prefix("The "), int(reading["cost"])], id, "Reading_%s" % id)
-			_readings[id] = reading
-		list.chosen.connect(func(id: Variant) -> void: _choose("reading", str(id)))
-		add_block(list)
-		_lists["reading"] = list
 	if not tests.is_empty():
+		start_page()
 		add_section("Or a test")
 		var by_attribute := {}
 		for test: Dictionary in tests:
@@ -152,15 +157,28 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			list.chosen.connect(func(id: Variant) -> void: _choose("test", str(id)))
 			add_block(field(attribute, list))
 			_lists["test:%s" % attribute] = list
-	_detail = UiKit.wrapped("For the day, training, or a test. They may refuse.", UiKit.INK, SMALL_PRINT)
-	_detail.name = "ChitDetail"
-	foot.add_child(_detail)
+	# The seal box, and beside it what the chit as ringed would do: the foot
+	# keeps its height whatever is ringed, so the lists stay on their pages.
+	var row := UiKit.hbox(9)
+	row.name = "SealRow"
 	_seal = StampBox.new("SendSeal", ["seal"], "Guild seal")
 	_seal.area = self
+	_seal.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_seal.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 		send_requested.emit(adventurer_id, _room, _purpose, _arg))
-	foot.add_child(_seal)
+	row.add_child(_seal)
+	_detail_room = Control.new()
+	_detail_room.name = "DetailRoom"
+	_detail_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_detail = UiKit.wrapped("For the day, training, or a test. They may refuse.", UiKit.INK, SMALL_PRINT)
+	_detail.name = "ChitDetail"
+	_detail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_detail_room.add_child(_detail)
+	row.add_child(_detail_room)
+	foot.add_child(row)
 	_seal.set_ready(false, "The campaign is over." if campaign_over else "Ring the room or the test first")
+	_fit_detail()
 	open()
 
 
@@ -245,6 +263,7 @@ func _choose(purpose: String, what: String) -> void:
 			int(drill["cost"]), " Tick who drills with them." if with_ids.is_empty() else ""]
 		if not _over:
 			_seal.set_ready(not with_ids.is_empty(), "Tick who drills with them")
+		_fit_detail()
 		return
 	if purpose == "reading":
 		var reading: Dictionary = _readings[what]
@@ -277,7 +296,18 @@ func _choose(purpose: String, what: String) -> void:
 			test["name"], test["text"], test["time"], int(test["cost"]), str(test["proctor"]).capitalize(), test["room_words"]]
 	if not _over:
 		_seal.set_ready(true)
+	_fit_detail()
 	lay_out()
+
+
+## Gives the words beside the seal the height they need, measured from the
+## words: never less than the seal box, so the foot seldom changes height.
+func _fit_detail() -> void:
+	var wide := maxf(120.0, page_width() - 9.0 - _seal.get_combined_minimum_size().x)
+	var font := _detail.get_theme_font("font")
+	var tall := font.get_multiline_string_size(_detail.text, HORIZONTAL_ALIGNMENT_LEFT, wide,
+		_detail.get_theme_font_size("font_size"), -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y
+	_detail_room.custom_minimum_size = Vector2(0, maxf(72.0, ceilf(tall) + 2.0))
 
 
 func show_error(text: String) -> void:

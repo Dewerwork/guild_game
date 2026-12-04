@@ -26,7 +26,7 @@ var _rescue: StampBox
 
 
 func _init() -> void:
-	super("order", true)
+	super("form", true)
 	name = "SearchOrder"
 	outside_puts_down = false
 
@@ -64,9 +64,12 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 	_rescue = StampBox.new("SendRescue", ["seal"], "Seal: a rescue")
 	_rescue.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
 		search_requested.emit(party_id, "rescue", selected_ids()))
-	var buttons := add_buttons([])
-	buttons.add_child(_news)
-	buttons.add_child(_rescue)
+	# One under the other, each the width of the page, so neither is cut.
+	var boxes := UiKit.vbox(6)
+	boxes.name = "Buttons"
+	boxes.add_child(_news)
+	boxes.add_child(_rescue)
+	foot.add_child(boxes)
 	_build_rows()
 	_update()
 	open()
@@ -74,6 +77,7 @@ func open_for(row: Dictionary, view: Dictionary) -> void:
 
 ## Shows whoever stands at the counter now, from their hall rows.
 func show_counter(called: Array, view: Dictionary) -> void:
+	var before := _called.duplicate()
 	_called.clear()
 	for id: Variant in called:
 		_called.append(str(id))
@@ -83,6 +87,31 @@ func show_counter(called: Array, view: Dictionary) -> void:
 			_rows[str(row["id"])] = row
 	_build_rows()
 	_update()
+	# The order turns to whoever was called last, where their row is overleaf.
+	if before != _called and not _called.is_empty():
+		_turn_to_rows.call_deferred()
+
+
+func _turn_to_rows() -> void:
+	if not visible or _counter_list == null:
+		return
+	await get_tree().process_frame
+	if not visible or _counter_list == null or not is_instance_valid(_counter_list):
+		return
+	body.lay_out()
+	# A long list is unrolled onto the pages: its rows are then blocks themselves.
+	var rows: Array[Control] = []
+	for id: String in _called:
+		var row := find_child("Row_%s" % id, true, false) as Control
+		if row != null and not row.is_queued_for_deletion():
+			rows.append(row)
+	var first := body.page_of(_counter_list)
+	var last := first
+	if not rows.is_empty() and rows[0].get_parent() == body:
+		first = body.page_of(rows[0])
+		last = body.page_of(rows.back())
+	if first >= 0 and (page < first or page > last):
+		turn_to(clampi(page, first, last))
 
 
 func selected_ids() -> Array[String]:

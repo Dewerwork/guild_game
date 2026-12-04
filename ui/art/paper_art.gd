@@ -75,14 +75,15 @@ static func _page(img: Image, x: int, y: int, w: int, h: int, rough: bool, rng: 
 		Pixel.blend_px(img, x + rng.randi_range(0, w - 1), y + rng.randi_range(0, h - 1), Color(fleck, 0.5 if rough else 0.32))
 	Pixel.hline(img, x, y + h - 1, w, shade)
 	Pixel.vline(img, x + w - 1, y, h, shade)
-	# The uneven edge: a pixel nibbled here and there.
+	# The uneven edge: a pixel nibbled here and there, along the top and the
+	# left. Not along the bottom or the right: the sheet's shadow lies under
+	# those edges, and showed through each nibble as a dark speck, which read
+	# as the tops of a line of print cut off at the foot of the page.
 	var clear := Color(0, 0, 0, 0)
 	for i: int in range((w + h) / (3 if rough else 7)):
 		match rng.randi_range(0, 3):
-			0: Pixel.px(img, x + rng.randi_range(1, w - 2), y, clear)
-			1: Pixel.px(img, x + rng.randi_range(1, w - 2), y + h - 1, clear)
-			2: Pixel.px(img, x, y + rng.randi_range(1, h - 2), clear)
-			3: Pixel.px(img, x + w - 1, y + rng.randi_range(1, h - 2), clear)
+			0, 1: Pixel.px(img, x + rng.randi_range(1, w - 2), y, clear)
+			_: Pixel.px(img, x, y + rng.randi_range(1, h - 2), clear)
 
 
 ## A folder under a file's pages, with a tab at the top.

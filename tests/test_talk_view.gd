@@ -1435,7 +1435,7 @@ func test_a_search_order_is_those_called_over_and_the_order() -> void:
 	main.call_over("a2")
 	await wait_process_frames(2)
 	_assert_paper_in_talk(main.search_order, "a search")
-	assert_eq(main.search_order.kind, "order", "a half sheet")
+	assert_eq(main.search_order.kind, "form", "a full sheet, so both seal boxes fit")
 	assert_false(main.question_sheet.is_open())
 	assert_eq(main.talk_view.people_ids(), ["a2"] as Array[String])
 	assert_false(main.dispatch_form.visible, "only one paper calls people over at a time")

@@ -268,12 +268,15 @@ func _notes_pages(adventurer: Dictionary) -> void:
 	_show_more_notes()
 
 
-## A notes page after the first shows only while the notes reach it.
+## A notes page after the first is there only while the notes run on to it:
+## until then it and its page break are out of the file altogether.
 func _show_more_notes() -> void:
-	var written := _notes.written_lines().size()
+	# The lines are counted at the page's width: asked before the page is
+	# laid out, a page of no width yet would count every word as a line.
+	var written := _notes.written_lines(page_width()).size()
 	for more: Blank in _more_notes:
 		more.text = _notes.text
-		var on := written >= more.first_line
+		var on := written > more.first_line
 		if more.visible != on:
 			more.visible = on
 			# Its page-break marker goes with it.

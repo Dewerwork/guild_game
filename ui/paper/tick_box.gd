@@ -39,6 +39,14 @@ func _init(words: String = "", node_name: String = "") -> void:
 	_place_words()
 
 
+## Keeps the words on one line: the box asks for the room they need. For a
+## box in a row of boxes, which would otherwise be given too little.
+func keep_on_one_line() -> void:
+	var font := _words.get_theme_font("font")
+	var wide := font.get_string_size(_words.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _words.get_theme_font_size("font_size")).x
+	custom_minimum_size = Vector2(BOX + 9.0 + ceilf(wide) + 6.0, BOX + 6.0)
+
+
 func _place_words() -> void:
 	_words.position = Vector2(BOX + 9.0, 0)
 	_words.size = Vector2(maxf(30.0, size.x - BOX - 9.0), 0)
