@@ -288,8 +288,9 @@ func test_a_runner_sent_for_news_is_stamped_from_the_tracking_book() -> void:
 	var dialog := main.search_order
 	assert_true(dialog.visible, "the search order is out (DSP-6)")
 	assert_false(main.tracking_book.visible, "the book is put away to call people over")
-	assert_eq(main.view_manager.current(), "desk", "back at the hall to call them")
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "the order waits on the desk lip")
+	assert_eq(main.view_manager.current(), "talk", "the order opens at the counter, to call them over")
+	await _to_hall()
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, the order waits on the desk lip")
 	assert_true(_find("SendNews", dialog).disabled, "nobody at the counter yet")
 	_tag("File_a2", "CallOver_a2")
 	await wait_process_frames(2)

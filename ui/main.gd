@@ -867,7 +867,7 @@ func _input(event: InputEvent) -> void:
 		if recall_note.visible:
 			recall_note.close()
 		elif _top_paper() != null and _top_paper() != _paper_for(str(_counter.get("kind", ""))) \
-				and not _top_paper() in [dispatch_form, search_order]:
+				and not _top_paper() in [dispatch_form, search_order, roster]:
 			# Esc puts away the paper on top.
 			_close_paper(_top_paper())
 		elif not _counter.is_empty() and view_manager.current() == "talk":
