@@ -16,6 +16,7 @@ When the nine are done:
 - Every client but those passing through is a person who remembers how their last job went, greets the clerk by it, and in town tells others.
 - Adventurers sometimes go out for the day, and every evening most of them go out or stay in. What they do has small, real effects, and now and then something worth telling, which they bring to the desk.
 - News crosses the guild's door both ways. "My mother says the reeve won't use us again."
+- Staff hear and pass on news with the people who spend the day at their posts.
 - The clerk can advise someone how to spend their time, and is remembered for how it went.
 - When someone dies, their kin or a friend comes to the desk.
 - The town holds a view of the guild. A client who has been let down takes their work elsewhere, and the month's summary says, in words, how the town speaks of the guild.
@@ -32,7 +33,7 @@ The fifteen rules in `gossip-lies-standing-build-brief.md`, section 3, all hold:
 
 1. **"Out", never "town", in code for a day spent out.** `is_in_town()` and `Place.IN_TOWN` already mean here rather than away (design 0.2, item 9). The room is `out`; the hall row says "out".
 2. **No memory is ever removed.** `clerk_memories`, and from pull request 8 `guild_memories`, point into `memories` by position (design 14).
-3. **Staff stay as they are** (design question 6). They form no memories, go nowhere, and are never in the day's or evening's steps. Where this work widens a look-up from adventurers to people, it must not widen it to staff by accident.
+3. **Staff stay out of town** (design question 6). They go nowhere and are never in the evening's step. **From pull request 5 they take part in gossip at their posts** (David, 4 December; section 10.6): behind its switch, they form memories and meet the people who spend the day with them. Until then they form no memories, and a look-up widened from adventurers to people leaves them out (`People.find_not_staff`), never by accident.
 4. **A townsperson is never on the screen.** They appear only as a name in a line. Every new hidden field on `Townsperson` joins `Visibility.HIDDEN`, and `tests/test_scramble.gd` gains a townsperson.
 5. **A country client never enters the day's or the evening's steps,** and is never in the town's standing (design questions 10 and 12).
 6. **No two people who can be a rumour's source share a first name** (design 1.2). `GameData.validate()` checks written records; the generator checks its own.
@@ -458,13 +459,23 @@ When a rumour's source is tied to the one saying it, `{source}` is filled with t
 
 `heard_in_town` (section 9.5) now fires: the outcome is one tell from a townsperson at the same place to them, past the score but within the day's limit.
 
-### 10.6 Tests (`tests/test_town_gossip.gd`)
+### 10.6 Staff at their posts
+
+Decided by David on 4 December: staff take part in gossip, at their posts only. They still never go into town. Switch: `gossip.staff` (needs `gossip.enabled`), separate from `town.gossip` so either can be measured or turned off alone.
+
+- **Who meets whom.** Each morning, after the hall and once everyone's room for the day is chosen, each member of staff keeping a room (`Simulation._keeper_of`) meets everyone spending the day in it: the Infirmarian those in beds, the Yardmaster those in the yard, the Warden those in the Magic Room, the Examiner (or the visiting examiner) those in the Testing Room. Pair by pair in id order, `Gossip.meet` runs both ways with `Simulation.telling`, so the day's two tells each hold across the hall, the posts and the evening. No exchange is drawn. Someone who has left the staff (`gone`) meets nobody.
+- **Memories.** With the switch on, staff form memories like anyone: `_write_event`'s memory step, and each look-up pull request 1 made with `People.find_not_staff` (closeness, feelings, names in a rumour, whom it is about, the costs of being caught), use `People.find`. With it off, nothing changes.
+- **Feelings and bond.** Staff carry `relations` empty today. As for a townsperson (section 10.3): the bond is the stranger's value unless they have feelings, and feelings move only toward people they already have them for.
+- **What the clerk sees.** Nothing new on screen. A member of staff never talks gossip with the clerk in this work; what they hear reaches the clerk only through the adventurers they tell.
+
+### 10.7 Tests (`tests/test_town_gossip.gd`)
 
 - A job's outcome reaches a townsperson who was not the client, with a chain through the town.
 - A rumour told to the clerk names a townsperson as its source, by tie words where there is a tie.
 - Nobody tells more than `gossip.tells_per_day` across the hall and the evening.
 - A country client never tells or hears.
 - Every belief still agrees with its event on every hard fact, over a replayed golden campaign.
+- Staff: news passes from a patient in a bed to the Infirmarian and from her to the next patient; with `gossip.staff` off, staff form no memories and the hall is as it was; a member of staff who has left meets nobody; the day's limit holds across the hall, the posts and the evening.
 
 **Benchmark here,** on the scale world with the town (section 5.3), against the limits.
 
@@ -668,7 +679,7 @@ Every key in the design's section 13, in `data/tuning.json` and `tests/fixtures/
 | `repute.slips_below` | -25 | 13.3 |
 | `repute.trader_step`, `repute.trader_home` | 5, 35 | 13.4 |
 
-**Switches,** each on in `data/tuning.json`, off in the tests' fixture, on in `Golden.SETTINGS`: `clients.enabled` (3), `town.downtime` (4), `town.gossip` (5), `advice.enabled` (6), `town.kin_visits` (7), `repute.enabled` (8). Pull requests 0 to 2 change nothing and need none.
+**Switches,** each on in `data/tuning.json`, off in the tests' fixture, on in `Golden.SETTINGS`: `clients.enabled` (3), `town.downtime` (4), `town.gossip` and `gossip.staff` (5), `advice.enabled` (6), `town.kin_visits` (7), `repute.enabled` (8). Pull requests 0 to 2 change nothing and need none.
 
 ## 17. Writing the content
 
@@ -713,6 +724,8 @@ On 4 December David settled every question this brief raised:
 2. **The scale world keeps its 100 adventurers** (section 5.3).
 3. **The fifteen activities' numbers, and which ones the clerk can advise,** as this brief recommends (sections 9.3 and 11.1).
 4. **The kin visit's answers and the payment,** as this brief recommends (section 12.3).
+5. **Staff take part in gossip, at their posts,** built with pull request 5 under its own switch (section 10.6). They still never go into town.
+6. **The day's count of tells is not saved.** A game loaded in the middle of a day starts the count again, and that is fine.
 
 Still to do: every line this work adds is marked `draft` and waits for review with the rest.
 
