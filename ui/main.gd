@@ -81,6 +81,8 @@ var stamp_seconds: float = 0.7
 const ANSWER_GAP := 0.7
 ## How long their last words stay before the screen turns away (CTR-9).
 const LAST_WORDS := 1.2
+## What is said about the fee in an interview: held back until a rank is stamped.
+const FEE_CHOICES := ["talk_fee", "haggle_small", "haggle_big", "accept_fee"]
 ## Whether to read and write the player's settings file (window size and the
 ## like). Tests and tools set false, so they never touch it.
 var use_settings: bool = true
@@ -1760,7 +1762,7 @@ func _stamp_then(target: Control, word: String, then: Callable, pressed_at: Vect
 ## party's bubble holds its one Debrief tag, so pressing it debriefs (D5).
 func _on_person_clicked(kind: String, id: String, at: Vector2) -> void:
 	if kind == "party":
-		open_blank_debrief(int(id))
+		_on_debrief(int(id))
 		return
 	var options := OptionTags.options_for(kind, id, _tag_view())
 	if options.is_empty():
@@ -1826,7 +1828,7 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 		"answer", "hear":
 			_on_answer_request(id)
 		"debrief":
-			open_blank_debrief(int(id))
+			_on_debrief(int(id))
 		"see_client":
 			_on_see_client(id)
 		"turn_away_client":
@@ -2104,7 +2106,7 @@ func _on_talk(adventurer_id: String) -> void:
 
 ## The clerk listens in on a table: the exchange plays in bubbles over the
 ## two of them, one line at a time (CTR-13).
-func _on_overhear(day: int, index: int) -> void:
+func _on_overhear(day: int, index: int, by_itself: bool = false) -> void:
 	# The mark of the exchange now in bubbles opens it in the talk view (7.9).
 	if not _overheard_key.is_empty() and _overheard_at == [day, index] and _counter.is_empty():
 		_open_overheard()
@@ -2115,8 +2117,26 @@ func _on_overhear(day: int, index: int) -> void:
 			table = int(row["table"])
 	var result := sim.overhear(day, index)
 	if result["ok"]:
-		_overheard_at = [day, index]
-		_play_overheard(result["conversation"], table)
+		var heard: Dictionary = result["conversation"]
+		# Words do not rise from an empty seat: if either of them has left
+		# the table since, the talk is not played over it. Its mark still
+		# opens it, with both of them at the counter.
+		var gone := false
+		for line: Dictionary in heard.get("transcript", []):
+			var who := str(line.get("name", ""))
+			if not who.is_empty() and str(line.get("speaker", "")) != "narrator" \
+					and hall.head_of_named(who, Vector2.INF) == Vector2.INF:
+				gone = true
+		if not gone:
+			_overheard_at = [day, index]
+			_play_overheard(heard, table)
+		elif not by_itself:
+			_round += 1
+			bubbles.clear()
+			_overheard_at = [day, index]
+			_overheard_key = str(heard["key"])
+			_overheard_view = heard
+			_open_overheard()
 	refresh()
 
 
@@ -2186,15 +2206,29 @@ func _on_supper(member_ids: Array) -> void:
 		say(str(result["error"]))
 		return
 	_round += 1
+	var round := _round
 	bubbles.clear()
 	bubbles.visible = true
+	refresh()
+	# One line at a time, each left up long enough to read, as talk
+	# overheard at a table is; then what was seen, in a note.
+	_supper_playing = true
 	var i := 0
 	for line: Dictionary in result["lines"]:
+		if round != _round:
+			break
 		line["index"] = i
 		bubbles.say(line, hall.head_of_named(str(line["name"]), Vector2(HallScene.TALK_X, 120)), false, true)
 		i += 1
+		if not skip_moves and is_inside_tree():
+			await get_tree().create_timer(read_seconds(str(line.get("text", "")))).timeout
 	say(" ".join(PackedStringArray(result["report"]["lines"])))
-	refresh()
+	if not skip_moves and is_inside_tree() and round == _round:
+		await get_tree().create_timer(3.0).timeout
+		if round == _round:
+			bubbles.clear()
+	_supper_playing = false
+	_hear_the_hall()
 
 
 ## Talk at the tables floats up by itself while the clerk looks on at the
@@ -2210,14 +2244,23 @@ func _hear_the_hall() -> void:
 		return
 	for row: Dictionary in sim.view().get("overheard", []):
 		if not bool(row["read"]):
-			_on_overhear(int(row["day"]), int(row["index"]))
+			_on_overhear(int(row["day"]), int(row["index"]), true)
 			return
+
+
+## Supper being watched: nothing else is heard over it.
+var _supper_playing: bool = false
+
+
+## How long a line said in the hall stays before the next: time to read it.
+static func read_seconds(text: String) -> float:
+	return clampf(1.0 + 0.055 * text.length(), 1.8, 6.0)
 
 
 ## Whether the clerk is looking at the hall with nothing else to listen to.
 func _hall_is_quiet() -> bool:
 	return view_manager.current() == "desk" and not view_manager.is_moving() and _counter.is_empty() \
-		and _calling.is_empty() and _exam.is_empty() and not _listening and _overheard_key.is_empty() \
+		and _calling.is_empty() and _exam.is_empty() and not _listening and _overheard_key.is_empty() and not _supper_playing \
 		and bubbles.shown().is_empty() and not _any_dialog_open() and not _over()
 
 
@@ -2242,7 +2285,7 @@ func _play_overheard(view: Dictionary, table: int) -> void:
 			at = aside[who]
 		bubbles.say(line, at, false, true)
 		if not skip_moves and is_inside_tree():
-			await get_tree().create_timer(1.6).timeout
+			await get_tree().create_timer(read_seconds(str(line.get("text", "")))).timeout
 	if not skip_moves and is_inside_tree():
 		await get_tree().create_timer(3.0).timeout
 		if round == _round:
@@ -2295,6 +2338,10 @@ func _on_choose(key: String, choice_id: String) -> void:
 	if choice_id.begins_with("tell:"):
 		_on_tell(key, choice_id.trim_prefix("tell:"))
 		return
+	if key.begins_with("intake:") and choice_id in FEE_CHOICES \
+			and str((sim.conversation_view(key).get("form", {}) as Dictionary).get("rating", "")).is_empty():
+		say("Stamp a rank on the form first: once the fee is settled the rank cannot be changed.")
+		return
 	var result := {}
 	if _is_topic(key, choice_id):
 		result = sim.ask(key, choice_id, question_sheet.approach)
@@ -2334,6 +2381,16 @@ func _on_choose(key: String, choice_id: String) -> void:
 ## the notepad offers to tell them straight, soften it, or keep it on file.
 func _with_tellings(view: Dictionary) -> Dictionary:
 	var key := str(view.get("key", ""))
+	if key.begins_with("intake:") and not bool(view.get("ended", false)) \
+			and str((view.get("form", {}) as Dictionary).get("rating", "")).is_empty():
+		# The fee settles the rank for good, so it is not talked of until a
+		# rank is on the form: settled first, the quest could never be posted.
+		var held := view.duplicate(true)
+		for choice: Dictionary in held.get("choices", []):
+			if str(choice["id"]) in FEE_CHOICES:
+				choice["disabled"] = true
+				choice["text"] = "%s (stamp a rank on the form first)" % str(choice["text"])
+		return held
 	if not key.begins_with("adventurer:") or bool(view.get("ended", false)):
 		return view
 	var file := sim.file_view(key.trim_prefix("adventurer:"))
@@ -3167,9 +3224,16 @@ func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg:
 					run["proctor"], run["exam"]])
 			return
 		var room_view: RoomView = rooms.get(view_manager.current())
-		var anchor := room_view.anchor_for(who) if room_view != null else hall.anchor_for(who)
+		var anchor := room_view.anchor_for(who) if room_view != null else hall.head_of(hall.person_for(adventurer_id))
 		bubbles.visible = true
-		bubbles.say({"speaker": adventurer_id, "name": who, "text": words, "index": 0}, anchor))
+		bubbles.say({"speaker": adventurer_id, "name": who, "text": words, "index": 0}, anchor)
+		# Said in passing: it goes once there has been time to read it.
+		_round += 1
+		var round := _round
+		if is_inside_tree() and not skip_moves:
+			await get_tree().create_timer(read_seconds(words) + 1.0).timeout
+			if round == _round:
+				bubbles.clear())
 
 
 ## The seal on the chit for a drill or the party exam (R6): ordered for them

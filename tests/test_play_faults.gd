@@ -350,3 +350,60 @@ func test_a_room_walked_into_has_its_number_key() -> void:
 	await main.view_manager.go("hallway")
 	await main.view_manager.go("cellar")
 	assert_true(main._doors_opened.has("cellar"))
+
+
+# --- From the second round of play ----------------------------------------------
+
+
+func test_the_fee_waits_for_a_rank_on_the_form() -> void:
+	main.use_simulation(H.single_quest_sim({}, [H.adventurer("a1", "Cleric", "D")]))
+	main._on_see_client("q1")
+	await wait_process_frames(2)
+	var key := Simulation.intake_key("q1")
+	var fee := main.question_sheet.find_child("Choice_talk_fee", true, false) as Button
+	assert_not_null(fee)
+	assert_true(fee.disabled, "the fee cannot be opened before a rank: it would lock the rank for good")
+	assert_string_contains(fee.text, "stamp a rank")
+	main._on_choose(key, "talk_fee")
+	assert_false(bool(main.sim.conversation_view(key)["form"]["fee_open"]), "nor by its key")
+	main._on_form_rating("q1", str(main.sim.conversation_view(key)["form"]["claimed_rank"]))
+	await wait_process_frames(2)
+	fee = main.question_sheet.find_child("Choice_talk_fee", true, false) as Button
+	assert_false(fee.disabled, "with a rank stamped the fee can be talked of")
+
+
+func test_what_they_just_named_can_be_asked_about_from_the_top() -> void:
+	_five()
+	main._on_talk("a1")
+	await wait_process_frames(2)
+	var sheet := main.question_sheet
+	var view: Dictionary = sheet._view.duplicate(true)
+	view["transcript"] = [{"speaker": "adventurer", "name": "Someone", "text": "\"The Drowned Bell\". We got through it.", "index": 0}]
+	(view["choices"] as Array).append({"id": "quest:q9", "text": "\"The Drowned Bell\"", "heading": "Quests", "topic": true, "more": false})
+	sheet.show_conversation(view)
+	var raised := sheet.find_child("Raised_quest_q9", true, false) as Button
+	assert_not_null(raised, "the quest they opened with is a line at the top")
+	assert_string_contains(raised.text, "Tell me about")
+	assert_eq(sheet.lines_on_page()[0], raised, "the first line on the sheet")
+	assert_not_null(sheet.find_child("Choice_quest_q9", true, false), "and it keeps its place under Quests")
+
+
+func test_debrief_goes_straight_in() -> void:
+	main.use_simulation(H.quiet_sim({"distance_days": 1, "work_days": 1}, [H.adventurer("a1", "Fighter", "D")]))
+	var party_id := H.post_and_dispatch(main.sim, ["a1"], 10)
+	for i: int in range(6):
+		if not (main.sim.view()["waiting_debrief"] as Array).is_empty():
+			break
+		main.sim.end_day()
+	main.refresh()
+	assert_false((main.sim.view()["waiting_debrief"] as Array).is_empty(), "the party is back")
+	main._on_person_clicked("party", str(party_id), Vector2.ZERO)
+	await wait_process_frames(3)
+	assert_true(main.debrief_dialog.visible, "the debrief is open")
+	assert_false(main.debrief_dialog.is_blank(), "with no blank sheet to seal first")
+
+
+func test_a_line_stays_long_enough_to_read() -> void:
+	assert_gte(Main.read_seconds("Aye."), 1.8)
+	assert_gt(Main.read_seconds("I'd tell you short, but there is more to it than that and you know it."), 4.0)
+	assert_lte(Main.read_seconds(H.long_text(400)), 6.0)

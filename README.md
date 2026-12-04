@@ -329,6 +329,8 @@ there next time. Words to click on a paper are free, in black ink.
      their estimate and they will pay more, but they argue; rate it below and
      the price drops.
    - Say "Let's talk about the fee." They name a figure. Push for more, or agree.
+     The fee line waits until a rank is stamped: settling the fee fixes the
+     rank, so the rank comes first.
    - Every question and every push tries their patience. Face to face it
      shows only in what they say; once you have seen them, a mood word
      (Patient, Restless, Losing patience) stands over them while they wait
@@ -383,8 +385,8 @@ there next time. Words to click on a paper are free, in black ink.
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble and the blank debrief sheet is laid in front of you; press the
-   guild seal on it to open the debrief. They step up to the counter and the
+   bubble, or anywhere on its card: the debrief opens at once, and a time
+   slot is spent. They step up to the counter and the
    screen turns to them: whoever speaks stands in the middle, and the others
    are busts beside them. Each answer comes in a bubble from whoever gives
    it, with their name on it.
@@ -685,7 +687,8 @@ there next time. Words to click on a paper are free, in black ink.
      can start a grudge. A Wrong Map in the last four weeks helps a party on a
      long job. Drills can hurt, never kill.
    - **Watch supper** is a tag on any hall table where two or more sit:
-     free, and what they say comes in bubbles over the table.
+     free, and what they say comes in bubbles over the table, a line at a
+     time, each left up long enough to read.
    - The **party exam** (on the chit, 50 copper) is the Carry, the Wrong Map
      and the Long Watch over two days, judged by Jory and Hugh. A pass
      charters the party: it takes a name, goes on the board with its rank,
@@ -1940,7 +1943,8 @@ keeps them:
 - The layout record is kept in memory, with `to_dict()` and `from_dict()`,
   since the game has no save file (L3-1).
 - The seal opens a debrief, on the blank sheet, because that is when the
-  slot is spent (L3-2).
+  slot is spent (L3-2). (Changed after play: Debrief now opens the debrief
+  at once and spends the slot, with no blank sheet to seal.)
 - The rooms' papers lie in their dialogs and the file until R3 (L3-3): the
   assessment order, the treatment orders and the fitness slip in the
   Infirmary; the exam order, the nomination and the petition in the file;
@@ -4054,6 +4058,25 @@ Decided by David after the audit, and built:
   other. The Magic Room has its own places around the circle. Narration in
   a talk is on a dark band. Paper edges are no longer nibbled at the
   bottom and right, where the shadow showed through as specks.
+
+From David's second round of play:
+
+- Someone who refuses to be sent to a room says so in a bubble over their
+  own head, and the bubble goes once there has been time to read it.
+- Lines said in the hall (supper, talk at a table) stay for a time that
+  grows with their length, 1.8 to 6 seconds, before the next.
+- Talk at a table is not played over an empty seat. If either of the two
+  has left the table since, it is not played by itself; its mark opens it
+  in the talk view, with both of them at the counter.
+- In an interview the fee cannot be opened until a rank is on the form.
+  The simulation fixes the rank once a fee is agreed and the seal needs a
+  rank, so a fee settled first left a quest that could never be posted.
+  A quest already in that state in a saved game can only be turned away.
+- Debrief opens the debrief at once. The blank sheet and its seal are gone
+  from the way in; the time slot is spent on the click.
+- When someone names a quest or a person in what they have just said, the
+  question sheet's first line, in the clerk's hand, asks about it ("Tell
+  me about ..."). The topic keeps its own line under its heading too.
 
 Decided while building it, where the brief was silent:
 

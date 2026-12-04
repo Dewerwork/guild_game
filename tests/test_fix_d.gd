@@ -606,6 +606,4 @@ func test_a_click_on_a_partys_card_lays_the_blank_sheet_beside_it() -> void:
 	click.pressed = true
 	card.gui_input.emit(click)
 	await wait_process_frames(3)
-	assert_true(main.debrief_dialog.is_blank(), "a click on the card's body lays the blank sheet out")
-	assert_false(main.debrief_dialog.get_global_rect().intersects(card.get_global_rect()),
-		"clear of the card: %s, %s" % [main.debrief_dialog.get_global_rect(), card.get_global_rect()])
+	assert_true(main.debrief_dialog.visible and not main.debrief_dialog.is_blank(), "a click on the card's body opens the debrief, as its button does")

@@ -242,9 +242,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			if waiting.is_empty() or main.sim.calendar.slots_left <= 0:
 				break
 			_press("Debrief_%d" % waiting[0]["id"], main.desk_view)
-			# The blank sheet lies on the desk; the guild seal opens it (L3-2).
-			assert_true(main.debrief_dialog.is_blank(), "the blank debrief sheet lies on the desk")
-			_press("OpenDebrief", main.debrief_dialog)
+			# Debrief goes straight in: no blank sheet to seal first.
 			assert_true(main.debrief_dialog.is_visible_in_tree(), "the debrief opens")
 			# File it: the one thing a paper still has to press to be done with.
 			_press("CloseDebrief", main.debrief_dialog)
@@ -510,6 +508,8 @@ func test_the_form_fills_in_as_the_client_talks() -> void:
 	var title := str(main.sim.quests[quest_id].title)
 	assert_has(form_text, title, "the title is on the form")
 	assert_eq((dialog.find_child("Fee", true, false) as Label).text, "not yet discussed", "the fee line waits")
+	assert_false(_enabled(_find("Choice_talk_fee", main.question_sheet)), "the fee waits for a rank: settled first, the rank could never be stamped")
+	_press("FormRank_%s" % main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["claimed_rank"], dialog)
 	_press("Choice_talk_fee", main.question_sheet)
 	var offer := int(main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["offer"])
 	assert_eq((dialog.find_child("Fee", true, false) as Label).text, "they offer %d copper" % offer)
@@ -521,12 +521,13 @@ func test_the_form_fills_in_as_the_client_talks() -> void:
 	_press("Client_%s" % quest_id)
 	assert_eq(_find("SeeClient_%s" % quest_id, main.option_tags).text, "Carry on", "the desk remembers the conversation")
 	_press("SeeClient_%s" % quest_id, main.option_tags)
-	assert_eq(main.question_sheet.line_texts().size(), 5, "it picks up where it left off")
+	assert_eq(main.question_sheet.line_texts().size(), 7, "it picks up where it left off, the rank and what they said to it included")
 
 
 func test_a_number_key_says_a_line_at_the_desk() -> void:
 	var quest_id := str(main.sim.view()["desk"][0]["id"])
 	_tag("Client_%s" % quest_id, "SeeClient_%s" % quest_id)
+	_press("FormRank_%s" % main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["claimed_rank"], main.interview_dialog)
 	var index := _key_place("Choice_talk_fee")
 	assert_between(index, 0, 8, "talking about the fee is in reach of a number key")
 	get_viewport().push_input(_key((KEY_1 + index) as Key))
