@@ -7,7 +7,8 @@ extends RefCounted
 ## as behaviour, with where and why. A field in neither is the clerk's own
 ## record, plain to anyone in the hall, or the desk's bookkeeping.
 ##
-## It covers people, quests, parties, the staff, tradespeople and haggles.
+## It covers people, quests, parties, the staff, the town, tradespeople and
+## haggles.
 ## What kind of thing every variable is, hidden or not, is in each class's
 ## FIELD_KINDS (FieldKinds).
 
@@ -59,6 +60,17 @@ const HIDDEN := {
 		"morale": "percent",
 		"trust": "percent",
 		"liking": "percent",
+	},
+	## Everything: a townsperson is never on the screen (town-build-brief, rule
+	## 4). They appear only as a name in a line.
+	"Townsperson": {
+		"loyalty": "percent",
+		"morale": "percent",
+		"trust": "percent",
+		"liking": "percent",
+		"coin": "amount",
+		"where": "word",
+		"clerk_view": "amount",
 	},
 	## While a haggle is on.
 	"Bargain": {

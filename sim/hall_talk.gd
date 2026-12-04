@@ -445,9 +445,11 @@ func _tell_fact(fact: Dictionary) -> Dictionary:
 		"line": str(fact["id"]), "variant": variant, "source": "fact"})
 	if not adventurer.told_facts.has(str(fact["id"])):
 		adventurer.told_facts.append(str(fact["id"]))
+	# Whom it names that the game holds, adventurer or townsperson, for the
+	# clerk's knowledge; anyone named in words is not kept.
 	var people: Array = []
 	for person: Variant in fact.get("people", []):
-		if sim.find_adventurer(str(person)) != null:
+		if People.find(sim, str(person)) != null:
 			people.append(str(person))
 	sim.trace_line(conversation.key, {"query": {"kind": "fact", "speaker": adventurer.id}, "candidates": [],
 		"winner": fact["id"], "note": "a backstory fact, told in their words"}, {})

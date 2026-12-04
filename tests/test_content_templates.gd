@@ -51,7 +51,20 @@ func test_a_blank_quest_and_place_filled_in_pass_the_checks() -> void:
 	quest.merge({"title": "A test", "client": {"name": "A client", "about": "from the mill"}, "client_text": "Help."}, true)
 	var place := _template("place")
 	place.merge({"id": "docks", "name": "The docks", "about": "By the river."}, true)
-	var town := {"id": "town", "name": "Town", "kind": "town", "in": "", "home": true, "about": "The town."}
+	var town := {"id": "town", "name": "Town", "kind": "town", "in": "", "home": true, "meets": 3, "about": "The town."}
 	var data := preload("res://tests/helpers.gd").custom_data([quest], [], {}, {"places": [town, place]})
 	assert_eq(Quest.validate(data), [] as Array[String])
 	assert_eq(Places.validate(data), [] as Array[String])
+
+
+func test_a_blank_household_filled_in_passes_the_checks() -> void:
+	var household := _template("household")
+	assert_eq(household.keys(), ["id", "anchor_age", "members"], "household.md's blank is a household")
+	var member: Dictionary = household["members"][0]
+	member.merge({"as": "spouse", "work": ["keeps house"]}, true)
+	var data := preload("res://tests/helpers.gd").content_data()
+	data.town_households = data.town_households.duplicate(true)
+	var households: Array = data.town_households["households"]
+	household["id"] = households[0]["id"]
+	households[0] = household
+	assert_eq(TownMaker.validate(data), [] as Array[String])

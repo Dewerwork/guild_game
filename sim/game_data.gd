@@ -100,6 +100,11 @@ var interactions: Dictionary = {}
 var lines_exchanges: Dictionary = {}
 ## What the clerk can promise, from data/talk/promises.json. See Promises.
 var talk_promises: Dictionary = {}
+## How the town is filled out around its written people, from
+## data/town/households.json, and the names the people made take, from
+## data/town/names.json. See TownMaker.
+var town_households: Dictionary = {}
+var town_names: Dictionary = {}
 ## What the clerk can make up about someone, from data/talk/inventions.json,
 ## in the file's order. See Inventions.
 var inventions: Array[Dictionary] = []
@@ -268,7 +273,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data.relations_rules = EventLog.relation_rules()
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
-			["talk_promises", "talk/promises.json"]]:
+			["talk_promises", "talk/promises.json"], ["town_households", "town/households.json"],
+			["town_names", "town/names.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
@@ -585,8 +591,25 @@ static func _validate_reaction_entry(where: String, entry: Variant) -> Array[Str
 	return problems
 
 
-## A sheet's backstory facts. Fact ids are unique across the whole game.
-func _validate_facts(label: String, facts: Variant, seen: Dictionary) -> Array[String]:
+## Whom a backstory fact can name by id, and the written townspeople by
+## name: {"ids": {id: true}, "names": {name: id}}. Anyone else a fact names
+## is named in words.
+func _people_facts_name() -> Dictionary:
+	var known := {}
+	var townsfolk_names := {}
+	for adventurer: Dictionary in adventurers:
+		known[str(adventurer.get("id", ""))] = true
+	for record: Dictionary in townsfolk:
+		known[str(record.get("id", ""))] = true
+		townsfolk_names[str(record.get("name", ""))] = str(record.get("id", ""))
+	return {"ids": known, "names": townsfolk_names}
+
+
+## A sheet's backstory facts. Fact ids are unique across the whole game. A
+## fact names someone the game holds by id (an adventurer or a written
+## townsperson), and anyone else by name; an entry shaped like an id must
+## be one (people is what _people_facts_name gives).
+func _validate_facts(label: String, facts: Variant, seen: Dictionary, people: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
 	if not facts is Array:
 		return ["Adventurer %s has facts that are not a list." % label]
@@ -614,6 +637,22 @@ func _validate_facts(label: String, facts: Variant, seen: Dictionary) -> Array[S
 		for key: String in ["people", "places"]:
 			if fact.has(key) and not fact[key] is Array:
 				problems.append("%s has %s that are not a list." % [where, key])
+		if fact.get("people") is Array:
+			problems.append_array(_fact_people_problems(where, fact["people"], people))
+	return problems
+
+
+func _fact_people_problems(where: String, named: Array, people: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var id_shape := RegEx.create_from_string("^[a-z0-9_]+$")
+	for entry: Variant in named:
+		var said := str(entry)
+		if said.strip_edges().is_empty():
+			problems.append("%s names someone with no name." % where)
+		elif (people["names"] as Dictionary).has(said):
+			problems.append("%s names %s, who lives in town: name them by their id, %s." % [where, said, people["names"][said]])
+		elif id_shape.search(said) != null and not (people["ids"] as Dictionary).has(said):
+			problems.append("%s names %s, who is no adventurer or written townsperson." % [where, said])
 	return problems
 
 
@@ -875,6 +914,7 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Townsfolk.validate(self))
+	problems.append_array(TownMaker.validate(self))
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
 	problems.append_array(Career.validate(self))
@@ -945,6 +985,7 @@ func _validate_adventurers() -> Array[String]:
 	var names: Dictionary = {}
 	var fact_ids: Dictionary = {}
 	var by_id: Dictionary = {}
+	var people := _people_facts_name()
 	for adventurer: Dictionary in adventurers:
 		var label := str(adventurer.get("id", "?"))
 		if ids.has(label):
@@ -991,7 +1032,7 @@ func _validate_adventurers() -> Array[String]:
 				elif str(event).contains(":") and not ids.has(str(event).get_slice(":", 1)):
 					problems.append("Adventurer %s reacts to %s, who is not in the game." % [label, event])
 				problems.append_array(_validate_reaction_entry("Adventurer %s's reaction to %s" % [label, event], reactions[event]))
-		problems.append_array(_validate_facts(label, adventurer.get("facts", []), fact_ids))
+		problems.append_array(_validate_facts(label, adventurer.get("facts", []), fact_ids, people))
 		problems.append_array(Memory.validate_sheet(label, adventurer.get("appraisal")))
 		for field: String in ["trust", "liking"]:
 			if adventurer.has(field) and (int(adventurer[field]) < 0 or int(adventurer[field]) > 100):

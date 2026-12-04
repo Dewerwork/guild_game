@@ -1,0 +1,32 @@
+{
+  "id": "ruth_callow",
+  "name": "Ruth Callow",
+  "people": "Human",
+  "age": 30,
+  "work": "keeps the mill's books",
+  "lives_at": "homes",
+  "works_at": "tallow_mill",
+  "ties": [
+    {
+      "to": "amos_weir",
+      "kind": "kin",
+      "words": "her father"
+    }
+  ],
+  "temperament": {
+    "courage": 55,
+    "honesty": 70,
+    "ambition": 50,
+    "discipline": 70,
+    "empathy": 55,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "about": "The miller's daughter, married and living up Mill Lane. Keeps the mill's books and does not believe it was rats.",
+  "gender": "woman",
+  "draft": true
+}

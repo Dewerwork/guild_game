@@ -7,7 +7,7 @@ const H := preload("res://tests/helpers.gd")
 
 
 func _place(id: String, fields: Dictionary = {}) -> Dictionary:
-	var out := {"id": id, "name": id.capitalize(), "kind": "district", "in": "", "home": false, "about": "A place."}
+	var out := {"id": id, "name": id.capitalize(), "kind": "district", "in": "", "home": false, "meets": 3, "about": "A place."}
 	out.merge(fields, true)
 	return out
 
@@ -21,6 +21,13 @@ func test_the_real_places_are_valid_and_thornwick_is_home() -> void:
 	assert_eq(Places.validate(data), [] as Array[String])
 	assert_eq(str(data.home_place().get("id", "")), "thornwick")
 	assert_eq(str(data.place_def("thornwick")["name"]), "Thornwick")
+	var in_town := 0
+	for place: Dictionary in data.places:
+		if str(place["in"]) == "thornwick":
+			in_town += 1
+		assert_true(Places.lies_in(data, str(place["id"]), "thornwick"), "%s is in Thornwick" % place["id"])
+	assert_eq(in_town, 12, "the twelve places of the town design")
+	assert_false(Places.lies_in(data, "nowhere", "thornwick"))
 
 
 func test_a_good_town_with_a_district_passes() -> void:
@@ -41,6 +48,8 @@ func test_each_mistake_has_its_own_message() -> void:
 	assert_has(_problems([town, _place("lost", {"in": "nowhere"})]), "Place lost is in nowhere, which is not a place.")
 	assert_has(_problems([town, _place("a", {"in": "b"}), _place("b", {"in": "a"})]), "Place a lies inside itself, by way of b.")
 	assert_has(_problems([town, _place("maybe", {"home": "yes"})]), "Place maybe: home must be true or false.")
+	for meets: Variant in [1, 7, 2.5, "four"]:
+		assert_has(_problems([town, _place("table", {"meets": meets})]), "Place table: meets is a table size, a whole number from 2 to 6.")
 
 
 func test_exactly_one_place_is_home() -> void:

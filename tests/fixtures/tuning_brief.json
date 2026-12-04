@@ -866,5 +866,9 @@
   },
   "reputation": {
     "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60
+  },
+  "town": {
+    "size": 50, "temperament_spread": 15,
+    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4}
   }
 }

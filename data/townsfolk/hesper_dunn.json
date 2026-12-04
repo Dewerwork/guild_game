@@ -1,0 +1,33 @@
+{
+  "id": "hesper_dunn",
+  "name": "Mistress Hesper Dunn",
+  "people": "Human",
+  "age": 57,
+  "work": "apothecary",
+  "lives_at": "market_square",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "margery_thole",
+      "kind": "workmate",
+      "words": "who buys the infirmary's simples from her and argues the price"
+    }
+  ],
+  "temperament": {
+    "courage": 40,
+    "honesty": 65,
+    "ambition": 50,
+    "discipline": 75,
+    "empathy": 60,
+    "sociability": 45
+  },
+  "roles": [
+    "tradesperson"
+  ],
+  "reach": "town",
+  "trader": "t_apothecary",
+  "household": "trade",
+  "about": "Keeps the apothecary's shop on the market. Measures twice, and charges for both.",
+  "gender": "woman",
+  "draft": true
+}

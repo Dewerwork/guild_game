@@ -1,0 +1,9 @@
+{
+  "id": "temple",
+  "name": "The temple and its almshouse",
+  "kind": "building",
+  "in": "thornwick",
+  "home": false,
+  "meets": 2,
+  "about": "The temple, its chapel of St Bride's with the bell tower, and the almshouse behind it, where Brother Anselm lives."
+}

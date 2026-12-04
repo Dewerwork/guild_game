@@ -340,6 +340,35 @@ func _people_in(sim: Simulation, key: String) -> Array:
 	return out
 
 
+## A backstory fact names a townsperson by id, and the line that tells it
+## keeps them in its refs for the clerk's knowledge, as it keeps an
+## adventurer; someone named in words is not kept (town-build-brief 7.5).
+func test_a_told_fact_keeps_the_townsperson_it_names() -> void:
+	var sim := _sim([H.adventurer("a1", "Fighter", "D", {"facts": [
+		{"id": "a1.aunt", "kind": "family", "privacy": "open", "people": ["tilly", "a2", "Old Mother Hubb"],
+			"brief": "has an aunt in town", "tell": ["My aunt Tilly keeps the bakery."]},
+	]}), H.adventurer("a2", "Cleric", "D", {"facts": [
+		{"id": "a2.baker", "kind": "habit", "privacy": "open", "people": ["tilly"],
+			"brief": "buys bread from Tilly", "tell": ["Tilly gives me yesterday's loaves."]},
+	]})])
+	var tilly := Townsperson.new()
+	tilly.id = "tilly"
+	tilly.name = "Tilly Marsh"
+	sim.town[tilly.id] = tilly
+	sim.talk("a1")
+	assert_eq(_last_text(sim.ask("adventurer:a1", "yourself", "warm")["conversation"]), "My aunt Tilly keeps the bakery.")
+	assert_eq(_people_in(sim, "adventurer:a1"), ["tilly", "a2"])
+	var heard := sim.knowledge.entries.filter(func(entry: Dictionary) -> bool: return (entry["facts"] as Array).has("a1.aunt"))
+	assert_eq(heard.size(), 1)
+	assert_eq(heard[0]["about"], ["tilly", "a2"], "the clerk holds whom it was about")
+	sim.talk("a2")
+	var told: Dictionary = sim.ask("adventurer:a2", "yourself", "warm")["conversation"]
+	assert_eq(_last_text(told), "Tilly gives me yesterday's loaves.")
+	var recalled: Array = sim.recall("adventurer:a2", (told["transcript"] as Array).size() - 1)["entries"]
+	assert_true(recalled.any(func(entry: Dictionary) -> bool: return entry["words"] == "My aunt Tilly keeps the bakery."),
+		"recall links the two facts through Tilly: %s" % str(recalled))
+
+
 func test_work_answers_name_who_they_would_go_with_and_who_not() -> void:
 	var sim := _sim([
 		H.adventurer("a1", "Fighter", "D", {"chemistry": {"a2": 6, "a3": -5}, "trust": 40, "temperament": {"sociability": 20}}),

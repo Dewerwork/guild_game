@@ -1,0 +1,32 @@
+{
+  "id": "brannoc_pike",
+  "name": "Brannoc Pike",
+  "people": "Dwarf",
+  "age": 61,
+  "work": "smith",
+  "lives_at": "anvil_row",
+  "works_at": "anvil_row",
+  "ties": [
+    {
+      "to": "dunmore_pike",
+      "kind": "kin",
+      "words": "his younger brother"
+    }
+  ],
+  "temperament": {
+    "courage": 60,
+    "honesty": 65,
+    "ambition": 60,
+    "discipline": 80,
+    "empathy": 30,
+    "sociability": 35
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "none",
+  "about": "Dunmore's elder brother, who kept the family forge on Anvil Row and thinks guild work is beneath a Pike.",
+  "gender": "man",
+  "draft": true
+}

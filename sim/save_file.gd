@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 8
+const VERSION := 9
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -215,6 +215,13 @@ static func _from_7(saved: Dictionary) -> Dictionary:
 	return saved
 
 
+## Version 8 had no town. Nothing is added here: a save with no town gains,
+## on the load, the town a new campaign on its seed has (Simulation.from_save,
+## TownMaker), and its ties' feelings with it.
+static func _from_8(saved: Dictionary) -> Dictionary:
+	return saved
+
+
 ## Runs a save through each step from one version to another.
 static func upgrade(saved: Dictionary, from: int, to: int, with_steps: Dictionary) -> Dictionary:
 	var out := saved
@@ -247,6 +254,10 @@ static func missing(game: Dictionary, data: GameData) -> Array[String]:
 	for key: Variant in staff:
 		if not (staff[key] as Dictionary).has("record") and data.staff_def(str(key)).is_empty():
 			out.append("the member of staff %s" % key)
+	var town: Dictionary = game.get("town", {})
+	for key: Variant in town:
+		if ((town[key] as Dictionary).get("made", {}) as Dictionary).is_empty() and data.townsperson_def(str(key)).is_empty():
+			out.append("the townsperson %s" % key)
 	for record: Dictionary in game.get("traders", []):
 		if data.trader_def(str(record.get("id", ""))).is_empty():
 			out.append("the tradesperson %s" % record.get("id", ""))

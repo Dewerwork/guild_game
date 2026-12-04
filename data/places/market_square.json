@@ -1,0 +1,9 @@
+{
+  "id": "market_square",
+  "name": "The market",
+  "kind": "district",
+  "in": "thornwick",
+  "home": false,
+  "meets": 4,
+  "about": "Stalls, shops and the Exchange round the market cross. Most of the tradespeople who visit the desk keep their shops here."
+}

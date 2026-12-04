@@ -57,7 +57,7 @@ A carter told her what the guild paid for clearing a single cellar. She took the
 
 ### Family and home
 
-- **Jory Ferrow**, her father, 48. A miller with a ruined back and a great deal of pride.
+- **Rafe Ferrow**, her father, 48. A miller with a ruined back and a great deal of pride.
 - **Maud Ferrow**, her mother, 45. She keeps the accounts and writes every fortnight.
 - **Pip and Wat**, her brothers, 11 and 8. They think she is hunting dragons.
 - **Aldric Ferrow**, her grandfather, five years dead. He is the reason she can picture the road at all.

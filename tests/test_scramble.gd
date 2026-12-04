@@ -48,6 +48,8 @@ func _holders(sim: Simulation, cls: String) -> Array:
 			return sim.parties.filter(func(party: Party) -> bool: return party.state == Party.State.AWAY)
 		"Staff":
 			return sim.staff.values()
+		"Townsperson":
+			return sim.town.values()
 		"Trader":
 			return sim.traders
 		"Bargain":
@@ -210,7 +212,7 @@ func test_changing_any_hidden_truth_changes_nothing_on_the_screen() -> void:
 func test_a_field_is_hidden_or_shown_never_both_and_each_exists() -> void:
 	var sim := Simulation.new(Golden.data(), 1)
 	var samples := {"Adventurer": sim.adventurers[0], "Quest": Quest.new(), "Party": Party.new(),
-		"Staff": sim.staff.values()[0], "Trader": sim.traders[0], "Bargain": Bargain.new()}
+		"Staff": sim.staff.values()[0], "Townsperson": Townsperson.new(), "Trader": sim.traders[0], "Bargain": Bargain.new()}
 	for table: Dictionary in [Visibility.HIDDEN, Visibility.SHOWN]:
 		for cls: String in table:
 			assert_true(samples.has(cls), "%s is a class the test knows" % cls)

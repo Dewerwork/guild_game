@@ -9,6 +9,7 @@ record and a field list for each kind.
 | A quest | [quest.md](quest.md) | `data/quests/` |
 | A place | [place.md](place.md) | `data/places/` |
 | A townsperson | [townsperson.md](townsperson.md) | `data/townsfolk/` |
+| A household the town is filled with | [household.md](household.md) | `data/town/households.json` |
 | An adventurer | [adventurer.md](adventurer.md) | `data/cast/` |
 | A member of staff | [staff.md](staff.md) | `data/staff/` |
 | An event type | [event.md](event.md) | `data/events/` |

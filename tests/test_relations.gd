@@ -56,7 +56,9 @@ func test_feelings_start_from_the_sheets_and_the_ranks_on_file() -> void:
 	assert_eq(int(bram.relations["tamsin_ferrow"]["respect"]), 50 + (tamsin.rank_on_file - bram.rank_on_file) * 5)
 	assert_eq(int(bram.relations["tamsin_ferrow"]["attraction"]), 0)
 	assert_eq(int(bram.liking_start["tamsin_ferrow"]), 60)
-	assert_eq(bram.relations.size(), 17, "everyone else on the roster")
+	var on_roster := bram.relations.keys().filter(func(id: String) -> bool: return sim.find_adventurer(id) != null)
+	assert_eq(on_roster.size(), 17, "everyone else on the roster")
+	assert_eq(bram.relations.size() - on_roster.size(), 1, "and the one person in town he is tied to")
 
 
 func test_strangers_start_where_their_sociability_puts_them() -> void:

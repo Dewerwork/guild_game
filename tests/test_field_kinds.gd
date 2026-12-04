@@ -14,7 +14,8 @@ func _cases() -> Dictionary:
 	var sim := Simulation.new(H.content_data(), 1234)
 	return {
 		"Simulation": sim, "Calendar": sim.calendar, "Money": sim.money, "Adventurer": sim.adventurers[0],
-		"Staff": sim.staff.values()[0], "Trader": sim.traders[0], "Quest": Quest.new(), "Party": Party.new(),
+		"Staff": sim.staff.values()[0], "Townsperson": Townsperson.new(), "Trader": sim.traders[0], "Quest": Quest.new(),
+		"Party": Party.new(),
 		"TestRun": TestRun.new(), "Bargain": Bargain.new(), "WeekStats": WeekStats.new(1),
 		"Conversation": Conversation.new(DialogScript.from_file(DIALOG_FIXTURE), "test", "test"),
 		"Relations": sim.relations, "EventLog": sim.events, "ClerkKnowledge": sim.knowledge,

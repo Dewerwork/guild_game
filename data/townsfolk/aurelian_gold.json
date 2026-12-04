@@ -1,0 +1,32 @@
+{
+  "id": "aurelian_gold",
+  "name": "Aurelian Gold",
+  "people": "Human",
+  "age": 58,
+  "work": "banker of the Exchange",
+  "lives_at": "homes",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "constable_ferris",
+      "kind": "friend",
+      "words": "whose watch walks past the Exchange at night"
+    }
+  ],
+  "temperament": {
+    "courage": 35,
+    "honesty": 55,
+    "ambition": 80,
+    "discipline": 75,
+    "empathy": 25,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "about": "Banker of the Exchange. Half the merchants in town owe him something, and he remembers which half.",
+  "gender": "man",
+  "draft": true
+}

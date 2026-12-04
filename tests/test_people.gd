@@ -1,7 +1,6 @@
 extends GutTest
-## Who People means (town-build-brief 6.3): the guild is the adventurers and
-## the staff; everyone is the guild and the town, and nobody lives in the
-## town yet.
+## Who People means (town-build-brief 6.3, 7.2): the guild is the adventurers
+## and the staff; everyone is the guild and then the town.
 
 const H := preload("res://tests/helpers.gd")
 
@@ -17,15 +16,23 @@ func test_the_guild_is_the_adventurers_then_the_staff() -> void:
 	assert_true(staff.all(func(person: Person) -> bool: return person is Staff))
 
 
-func test_everyone_is_the_guild_while_nobody_lives_in_town() -> void:
+func test_everyone_is_the_guild_then_the_town() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
-	assert_eq(People.everyone(sim), People.guild(sim))
+	var everyone := People.everyone(sim)
+	var guild := People.guild(sim)
+	assert_gt(sim.town.size(), 0, "people live in town")
+	assert_eq(everyone.slice(0, guild.size()), guild, "the guild first")
+	assert_eq(everyone.slice(guild.size()), sim.town.values(), "then the town, in its order")
 
 
-func test_find_finds_nobody_from_the_town_yet() -> void:
+func test_find_finds_townspeople_and_nobody_else() -> void:
 	var sim := Simulation.new(H.content_data(), 1)
 	for id: String in ["landlady", "reeve", "town:1"]:
-		assert_null(People.find(sim, id), "%s is nobody the game holds yet" % id)
+		assert_null(People.find(sim, id), "%s is nobody the game holds" % id)
+	for person: Townsperson in sim.town.values():
+		assert_eq(People.find(sim, person.id), person)
+		assert_eq(People.find_not_staff(sim, person.id), person, "a townsperson is not staff")
+		assert_eq(People.name_of(sim, person.id), person.name)
 
 
 ## The memory step finds whoever an event names, but never staff, who stay
