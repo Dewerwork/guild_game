@@ -170,6 +170,16 @@ func _unroll_tall() -> void:
 		if not is_equal_approx(column.size.x, page_size.x):
 			column.size = Vector2(page_size.x, column.size.y)
 		if column.get_combined_minimum_size().y <= page_size.y + 0.5:
+			column.remove_meta("tall_since")
+			continue
+		# Wrapped print inside a column takes a frame to find its height:
+		# only a column still too tall on a later frame is unrolled.
+		var frame := Engine.get_process_frames()
+		if not column.has_meta("tall_since"):
+			column.set_meta("tall_since", frame)
+			queue_lay_out.call_deferred()
+			continue
+		if int(column.get_meta("tall_since")) == frame:
 			continue
 		var at := column.get_index() + 1
 		for part: Node in column.get_children():
