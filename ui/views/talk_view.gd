@@ -38,7 +38,7 @@ const SECOND_PAPER_AT := Vector2(992, 76)
 ## under the bill of sale, and the guild's things to sell under the question
 ## sheet.
 const LOOT_BILL_AT := Vector2(976, 577)
-const WARES_AT := Vector2(976, 555)
+const WARES_AT := Vector2(976, 603)
 const GOODS_AT := Vector2(1514, 680)
 const CLIPBOARD := Rect2(1490, 16, 438, 690)
 const SWAP_SECONDS := 0.2

@@ -671,6 +671,9 @@ func _build() -> void:
 	trade_dialog.strike_requested.connect(_on_haggle_strike)
 	trade_dialog.furnishing_requested.connect(_on_buy_furnishing)
 	_add_talk_paper(trade_dialog)
+	# Their wares and the guild's things to sell lie beside the bill.
+	for sheet: Paper in trade_dialog.side_sheets():
+		talk_view.papers.add_child(sheet)
 
 	armoury_dialog = ArmouryDialog.new()
 	add_child(armoury_dialog)

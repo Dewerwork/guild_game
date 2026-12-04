@@ -42,8 +42,8 @@ const SIZES := {
 	# things to sell under the question sheet.
 	"debrief": Vector2i(180, 175),
 	"tally": Vector2i(166, 162),
-	"bill": Vector2i(166, 169),
-	"wares": Vector2i(166, 169),
+	"bill": Vector2i(166, 185),
+	"wares": Vector2i(166, 153),
 	"stub": Vector2i(130, 102),
 }
 ## The kinds with narrow margins: the small sheets.

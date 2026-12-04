@@ -135,9 +135,13 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 
 	var blade := _stock_uid("silvered_blade")
 	var shield := H.stored_uid(main.sim, "guild_shield")
-	_tick("Buy_%d" % blade, dialog)
-	_tick("Sell_%d" % shield, dialog)
-	assert_null(dialog.find_child("Sell_%d" % H.stored_uid(main.sim, "healing_draught"), true, false),
+	# Their wares and the guild's things to sell are loose sheets beside the bill.
+	assert_true(dialog.wares.is_visible_in_tree() and dialog.goods.is_visible_in_tree(), "the two lists lie out with the bill")
+	assert_null(dialog.find_child("Buy_%d" % blade, true, false), "the wares are not on the bill itself")
+	_tick("Buy_%d" % blade, dialog.wares)
+	_tick("Sell_%d" % shield, dialog.goods)
+	assert_string_contains(_texts(dialog), "Silvered blade", "what is ticked is written on the bill")
+	assert_null(dialog.goods.find_child("Sell_%d" % H.stored_uid(main.sim, "healing_draught"), true, false),
 		"they only offer for things in their trade")
 	var budget := main.sim.money.desk_budget
 	_press("SignBill", dialog)
@@ -146,10 +150,13 @@ func test_a_tradesperson_at_the_counter_opens_a_bill_of_sale_that_signs_with_a_s
 	assert_eq(H.stored_uid(main.sim, "guild_shield"), -1, "the shield is sold")
 	assert_lt(main.sim.money.desk_budget, budget)
 	assert_true(dialog.visible, "the bill stays open on what is left")
-	assert_null(dialog.find_child("Buy_%d" % blade, true, false), "and the blade is no longer for sale")
+	assert_null(dialog.wares.find_child("Buy_%d" % blade, true, false), "and the blade is no longer for sale")
+	assert_not_null(dialog.find_child("SignedToday", true, false), "the bill shows what was just signed")
+	assert_string_contains(_texts(dialog), "Bought Silvered blade")
 
 	_press("TradeSendAway", dialog)
 	assert_false(dialog.visible)
+	assert_false(dialog.wares.visible or dialog.goods.visible, "the lists go with the bill")
 	assert_eq(main.sim.view()["traders"].size(), 0, "they pack up")
 
 
@@ -160,7 +167,7 @@ func test_a_bill_the_desk_cannot_cover_cannot_be_signed() -> void:
 	main.refresh()
 	_tag("Trader_t1", "Trade_t1")
 	await wait_process_frames(2)
-	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog)
+	_tick("Buy_%d" % _stock_uid("silvered_blade"), main.trade_dialog.wares)
 	assert_true(_find("SignBill", main.trade_dialog).disabled)
 	assert_string_contains(_texts(main.trade_dialog), "The desk would hold -", "the totals say why")
 
@@ -405,13 +412,13 @@ func test_haggling_over_a_bill_of_sale_on_screen() -> void:
 	await wait_process_frames(2)
 	var dialog := main.trade_dialog
 	var blade := _stock_uid("silvered_blade")
-	_tick("Buy_%d" % blade, dialog)
+	_tick("Buy_%d" % blade, dialog.wares)
 	_press("Choice_talk_price", main.question_sheet)
 	_press("Choice_arg_halfway", main.question_sheet)
 	var trader := main.sim.find_trader("t1")
 	dialog.bargain_box.bar.strike_at(trader.bargain.middle_of("big"))
 	assert_gt(trader.bargain.terms, 0)
-	assert_true((dialog.find_child("Buy_%d" % blade, true, false) as BaseButton).disabled, "the bill holds still")
+	assert_true((dialog.wares.find_child("Buy_%d" % blade, true, false) as BaseButton).disabled, "the bill holds still")
 	_press("Choice_accept_price", main.question_sheet)
 	var terms := trader.bargain.terms
 	var budget := main.sim.money.desk_budget
