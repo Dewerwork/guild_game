@@ -144,8 +144,21 @@ end, by the counter, until the last candle of day 7.
   what to do now ("Call the client up"), how to do it with the controls
   written out ("Press Esc until you are at the hall. Click the client
   waiting at the counter, then click See client in the list."), which step
-  of the lesson you are on, and how many of today's lessons are done.
-  **Let it go** on the note skips a lesson you do not want.
+  of the lesson you are on, and how many of today's lessons are done. A
+  line beginning **Now:** says what the chalk mark on screen is asking for
+  at this moment ("Now: press Esc. The chalk arrow shows the way."), so
+  the note and the mark always agree. When a step is finished it is ticked
+  off above the next one for a few seconds.
+- **Show me, and skipping.** **Show me** on the note says the step again
+  and flashes the mark. It never moves the lesson on; only doing the thing
+  does. The small **Skip this lesson** asks "Skip it?" first, and only
+  **Yes, skip** leaves the lesson undone.
+- **Between lessons.** When no lesson is on, the note still says what the
+  desk needs: a party home to be heard, a client or an applicant waiting,
+  or that today's work is done and the snuffer ends the day. The same
+  chalk marks lead there, from any room.
+- **You can always get back.** Esc steps toward the hall from anywhere.
+  After a goodbye the screen turns back to where the talk began by itself.
 - **What she points at.** The next thing to click has a ring of chalk
   round it that breathes: the person, the tag in their list, the line to
   ask, the box to ring on the form, the stamp on the rack, then the box
@@ -4357,9 +4370,9 @@ have it as written. David can change any of them.
   at the counter, and never takes the marks off them.
 - O36. Her note is always on screen (`ui/onboarding/task_slip.gd`): the
   task, how to do it with the click or the key named, the step, the count
-  of today's lessons, and **Let it go**. In a talk it lies along the foot
-  of the counter so it covers no speech. This is the pop-up the brief
-  ruled out; it takes no click and locks nothing.
+  of today's lessons, **Show me** and the skip (O47). In a talk it lies
+  along the foot of the counter so it covers no speech. This is the pop-up
+  the brief ruled out; it locks nothing.
 - O37. Her line stays up until the next one. Asides still fade.
 - O38. A lesson of more than one click is `steps`, each with its own task,
   how, marks and finish. `points_at` is a list in order of choice and only
@@ -4394,6 +4407,50 @@ have it as written. David can change any of them.
 - O44. The scripted clerk (`tools/tutorial_clerk.gd`) takes her scheduled
   jobs before the guard's filler, so a job that arrives on day 5 still
   goes out within the week now that some lessons end at the posting.
+- O45. A talk can always be left. A player was locked in the close-up in
+  the Training Yard: a talk begun while the screen already faced someone
+  recorded the close-up itself as the place to turn back to, and the view
+  manager refuses to go where it already is, so neither the turn back nor
+  Esc did anything. Now a talk begun from the close-up goes back to what
+  the close-up was of; the turn back, asked for mid-move, is made when the
+  move is done (`ViewManager.go(..., wait)`); a move that never finishes
+  is finished for it after a second; `back()` falls to the desk when a
+  view names itself; and a close-up with nobody in it, no form out and
+  nothing overheard is left by itself after a second (`Main._process`).
+  `tests/test_ui_talk_leaves.gd` runs with the moves on, which no test
+  did before.
+- O46. The note is never empty-handed. With no lesson on offer,
+  `Lessons.standing` reads the first of `start.json`'s `standing` records
+  whose `when` holds: a party to hear, a client, an applicant, or the end
+  of the day. It is worked out fresh for the view and kept nowhere, so
+  saves and the game with the tutorial off are untouched. The marks lead
+  there from any view, as for a lesson. The planned `waits_for` line on a
+  lesson was not needed: the end-of-day record adds its `later` line by
+  itself when a lesson of today's is waiting on the candles.
+- O47. "Let it go" on the note was read as "Let's go", and one click of
+  it dropped the lesson undone. The note's button is now **Show me**,
+  which says the step again and flashes the mark and changes nothing.
+  Skipping is a small link that asks "Skip it?" and needs **Yes, skip**.
+  An essential lesson can still be skipped, with a plainer warning in the
+  question: forbidding it would leave no way past a lesson whose moment
+  has gone, which is the lock this change is there to end.
+- O48. The note says what the mark says. Its **Now:** line is written
+  from the mark on screen (the key on an arrow, a tag in a list, a ring),
+  so a step whose words lag the ring no longer misleads. A new mark lands
+  big and settles, and a finished step is ticked off on the note for four
+  seconds ("Done:" or "Skipped:").
+- O49. The note steps aside. Grown by the new lines it lay over the quest
+  board, ring and all. It now moves to another corner whenever it would
+  cover a mark (`TaskSlip.avoid`).
+- O50. A new target key, `anyone`: someone in the hall, for choice one
+  not waiting on an answer. The follow test now also checks, at every
+  turn of the week, that the note says what to do and something is
+  marked. Eight optional lessons still cannot be finished from the marks
+  alone and are listed in the test's `KNOWN_HOLES`: `d3_offer_t7`,
+  `d3_quarrel`, `d4_train`, `d4_mark`, `d4_appraise`, `d4_armoury`,
+  `d4_talk`, `d6_correct`. That is three more than before, because the
+  note now leads the follower to more of the desk's work between lessons
+  and it meets lessons it used to miss. No essential lesson is among them.
 
 ## Writing conversations
 

@@ -13,7 +13,9 @@
     "kind": "asked_talk"
   },
   "points_at": [
-    "a_table"
+    "ask:talk",
+    "tag:talk",
+    "anyone"
   ],
   "say": {
     "default": "Ask someone what the talk is. They'll be saying mine are lost. The book still has them on the road, and you can say so."

@@ -21,6 +21,7 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const StaffNames := preload("res://ui/staff_names.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
+const OptionTags := preload("res://ui/option_tags.gd")
 
 const S := 3.0
 ## key: [the view it is in, the mark it takes].
@@ -63,6 +64,7 @@ const TABLE := {
 	"slip_tray": ["desk_top", "tick"],
 	"bare_cork": ["board", "tick"],
 	"applicant": ["desk", "tick"],
+	"anyone": ["desk", "tick"],
 	"person:*": ["desk", "tick"],
 	"party:*": ["desk", "tick"],
 	"slip:*": ["desk_top", "tick"],
@@ -258,6 +260,22 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"applicant":
 			for applicant: Dictionary in main.sim.view()["applicants"]:
 				return main.talk_view.figure_of(str(applicant["id"])) if now == "talk" else hall.figure_for("applicant", str(applicant["id"]))
+		"anyone":
+			# Whoever is in the hall, the first of them.
+			if now == "desk":
+				var view: Dictionary = main.sim.view()
+				var other: Control = null
+				for row: Dictionary in view["hall"]:
+					var person: Control = hall.person_for(str(row["id"]))
+					if person == null or not person.is_visible_in_tree():
+						continue
+					# Not, for choice, someone waiting on an answer: their
+					# tags offer no Talk.
+					if OptionTags._asking(str(row["id"]), view).is_empty():
+						return person
+					other = person
+				return other
+			return null
 		"a_table":
 			return Rect2(hall.table_top(0) - Vector2(60, 30), Vector2(120, 60)) if now == "desk" else null
 		"the_door":
@@ -281,7 +299,9 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"slip":
 			match now:
 				"desk":
-					return main.desk_view.board.small_slip(id)
+					# Pinned, but not shown on the small board: the board itself.
+					var small: Control = main.desk_view.board.small_slip(id)
+					return small if small != null or main.board_view.slip_on_cork(id) == null else main.desk_view.board
 				"desk_top":
 					return main.desk_top_view.find_child("DeskSlip_%s" % id, true, false)
 				"board":

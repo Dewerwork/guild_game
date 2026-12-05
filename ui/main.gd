@@ -958,13 +958,13 @@ func _input(event: InputEvent) -> void:
 			leave_counter()
 		elif view_manager.current() != "desk":
 			# Esc steps back toward the desk (SCR-5). From a dispatch, the form waits.
-			view_manager.back()
+			_step_back()
 		elif not _calling.is_empty():
 			_put_away_calling()
 			say("The form is put away, and those called over go back.")
 		else:
 			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
-			view_manager.back()
+			_step_back()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER] and stamps_key \
 			and not _typing() and not option_tags.is_open():
 		# The fast path: Enter seals the open paper, in its box.
@@ -3795,7 +3795,11 @@ func _typing() -> bool:
 ## at once against the room, and nobody walks anywhere (CTR-12).
 func _begin_counter(kind: String, id: String, key: String, title: String, members: Array = [], where: String = "desk") -> void:
 	if not _counter.is_empty() and str(_counter["key"]) != key:
-		_put_aside()
+		# The screen stays facing the counter for whoever is next.
+		_put_aside(false)
+	# A talk begun from the close-up goes back to where the close-up was of.
+	if where == "talk" or (where != "desk" and view_manager.view_of(where) == null):
+		where = _talk_view if _talk_view != "talk" and view_manager.view_of(_talk_view) != null else "desk"
 	# A form that is out waits while they are talked with.
 	_set_calling_aside()
 	_close_overheard()
@@ -3850,7 +3854,40 @@ func _face_them() -> void:
 ## Turns back from the talk view to where it was entered from.
 func _leave_talk(where: String) -> void:
 	if view_manager.current() == "talk":
-		view_manager.go(where if view_manager.view_of(where) != null else "desk", "turn_away")
+		var to := where if where != "talk" and view_manager.view_of(where) != null else "desk"
+		# Asked in the middle of a turn, it is done as soon as the turn is over.
+		view_manager.go(to, "turn_away", true)
+
+
+## Esc and the arrows step back toward the desk (SCR-5). From the close-up
+## with nobody in it the way back is always open, whatever it was a
+## close-up of.
+func _step_back() -> void:
+	if view_manager.current() == "talk" and _counter.is_empty():
+		_leave_talk(talk_view.back_to)
+	else:
+		view_manager.back()
+
+
+## A close-up of nobody, with no form out and nothing overheard, is left: the
+## screen turns back by itself, so the clerk is never kept looking at an
+## empty counter.
+const EMPTY_TALK_SECONDS := 1.0
+var _empty_talk: float = 0.0
+## The round of the last talk to end, while its last words are still up.
+var _ending_round: int = -1
+
+
+func _process(delta: float) -> void:
+	if view_manager == null or view_manager.current() != "talk" or view_manager.is_moving() or not _counter.is_empty() \
+			or not _calling.is_empty() or _listening or _ending_round == _round:
+		_empty_talk = 0.0
+		return
+	_empty_talk += delta
+	if _empty_talk >= EMPTY_TALK_SECONDS:
+		_empty_talk = 0.0
+		talk_view.bubbles.clear()
+		_back_from_talk(talk_view.back_to)
 
 
 ## Who stands in the talk view for a dealing: [{"id", "name", "figure", "look", "condition"}].
@@ -3970,7 +4007,10 @@ func _end_counter() -> void:
 		return
 	# Their last words stay long enough to read: longer for a longer line.
 	var said := talk_view.bubbles.texts()
+	_ending_round = round
 	await get_tree().create_timer(last_words_seconds(str(said.back()) if not said.is_empty() else "")).timeout
+	if _ending_round == round:
+		_ending_round = -1
 	if round == _round:
 		talk_view.bubbles.clear()
 		if _counter.is_empty():

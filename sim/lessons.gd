@@ -411,6 +411,57 @@ static func task(ob: Onboarding) -> Dictionary:
 		"can_let_go": str((record.get("done_when", {}) as Dictionary).get("kind", "")) != "mode_chosen"}
 
 
+## What the note says when no lesson is on offer, so the clerk is never
+## left with nothing to go on: the first of start.json's "standing" records
+## whose `when` holds and that can still be done today. {"id", "text",
+## "how", "points_at"}; {} when a lesson is on offer or nothing is written.
+## It is read fresh each time and kept nowhere.
+static func standing(ob: Onboarding) -> Dictionary:
+	if not ob.active or ob.mode == "none" or not offered(ob).is_empty():
+		return {}
+	var sim := ob.sim
+	for row: Variant in ob.start().get("standing", []):
+		var record: Dictionary = row
+		if not holds(ob, record.get("when", {"kind": "always"})):
+			continue
+		var keys: Array = []
+		for key: Variant in record.get("points_at", []):
+			# The first client waiting, whoever they are.
+			keys.append(str(key).replace("@client@", str(sim.intake[0]) if not sim.intake.is_empty() else ""))
+		if _out_of_ink(ob, keys):
+			continue
+		var how := str(record.get("how", ""))
+		if record.has("later") and _more_later(ob):
+			how = "%s %s" % [how, record["later"]]
+		return {"id": str(record.get("id", "")), "text": _filled(ob, record, str(record.get("task", ""))),
+			"how": _filled(ob, record, how), "points_at": _targets(ob, {"points_at": keys})}
+	return {}
+
+
+## Whether a lesson of today's is still waiting on the candles burning.
+static func _more_later(ob: Onboarding) -> bool:
+	if ob.sim.calendar.slots_left <= 0:
+		return false
+	for record: Dictionary in records(ob.sim.data):
+		if state_of(ob, str(record["id"])) == WAITING and _is_due(record, ob.sim.calendar.day) \
+				and str((record.get("trigger", {}) as Dictionary).get("kind", "")) in ["slots_spent", "last_candle"]:
+			return true
+	return false
+
+
+## The lesson settled last, and how: {"lesson", "state"}, for the note to
+## tick it off as done or skipped. {} when none has been.
+static func last_settled(ob: Onboarding) -> Dictionary:
+	var out := {}
+	var latest := -1
+	for record: Dictionary in records(ob.sim.data):
+		var entry: Dictionary = ob.lesson_state.get(str(record["id"]), {})
+		if str(entry.get("state", "")) in [DONE, SKIPPED] and int(entry.get("at", -1)) >= latest:
+			latest = int(entry.get("at", -1))
+			out = {"lesson": str(record["id"]), "state": str(entry["state"])}
+	return out
+
+
 ## The step ends in a stamp and the day's candles are burnt down: the pad is
 ## dry, so it cannot be done today. The note says so and the snuffer is marked.
 static func _out_of_ink(ob: Onboarding, keys: Variant) -> bool:

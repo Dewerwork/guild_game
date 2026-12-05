@@ -37,5 +37,85 @@
       "Press Esc, or click anywhere off this page, to put it down."
     ]
   },
-  "out_of_ink": "The candles are burnt down and the ink pad is dry, so nothing more can be stamped today. Press Esc until you are at the hall and click the snuffer to the left of the candles. This will keep."
+  "out_of_ink": "The candles are burnt down and the ink pad is dry, so nothing more can be stamped today. Press Esc until you are at the hall and click the snuffer to the left of the candles. This will keep.",
+  "standing": [
+    {
+      "id": "home",
+      "when": {
+        "kind": "debriefs_waiting",
+        "arg": 1
+      },
+      "task": "A party is home. Hear them",
+      "how": "Click the bubble over the party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough.",
+      "points_at": [
+        "debrief_sheet",
+        "tag:debrief",
+        "waiting_party"
+      ],
+      "draft": true
+    },
+    {
+      "id": "client",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "client_waiting"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Someone is waiting with work",
+      "how": "Click the client waiting at the counter and choose See client. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:@client@"
+      ],
+      "draft": true
+    },
+    {
+      "id": "applicant",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "applicant_waiting"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Someone wants to join",
+      "how": "Click the applicant waiting at the counter and choose See applicant. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
+      "points_at": [
+        "tag:see_applicant",
+        "sign_up_form",
+        "applicant"
+      ],
+      "draft": true
+    },
+    {
+      "id": "end",
+      "when": {
+        "kind": "always"
+      },
+      "task": "That is today's work",
+      "how": "Click the snuffer to the left of the candles to end the day.",
+      "later": "I will have more to say as the candles burn, if you would rather work on.",
+      "points_at": [
+        "snuffer"
+      ],
+      "draft": true
+    }
+  ]
 }

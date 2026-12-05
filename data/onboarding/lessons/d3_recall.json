@@ -14,7 +14,11 @@
   "done_when": {
     "kind": "recalled"
   },
-  "points_at": [],
+  "points_at": [
+    "node:Bubble_*",
+    "tag:talk",
+    "anyone"
+  ],
   "say": {
     "default": "Anything said to you, you can hold up against what you knew before. Try it on something from your first day."
   },
@@ -38,5 +42,5 @@
   },
   "draft": true,
   "task": "Hold a thing said against what you know",
-  "how": "In a talk, click one of their speech bubbles."
+  "how": "Click someone in the hall and choose Talk. Ask them something. Then click one of their speech bubbles."
 }

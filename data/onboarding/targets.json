@@ -46,6 +46,7 @@
     "press:*",
     "put_down",
     "bare_cork",
-    "waiting_party"
+    "waiting_party",
+    "anyone"
   ]
 }

@@ -13,7 +13,7 @@ extends RefCounted
 ##
 ## With nothing marked and nothing to answer, a lesson is on the note but the
 ## screen does not show how: the hand-holding has a hole. It clicks the
-## note's "Let it go" and goes on, and the lesson ends skipped, which the
+## note's "Skip this lesson", says yes when asked, and goes on, and the lesson ends skipped, which the
 ## test reports. When the note asks for nothing, it does what the note then
 ## says: goes back to the hall (Esc) and clicks the snuffer to end the day.
 
@@ -96,7 +96,7 @@ func _sheet() -> String:
 ## Going round in a ring on one lesson: what is marked does not get it done.
 ## It lets the lesson go, as the note offers, and the test hears of it.
 func _give_up() -> bool:
-	var let_go := main.guide.slip.find_child("SlipLetGo", true, false) as Button
+	var let_go := main.guide.slip.find_child("SlipSkip", true, false) as Button
 	if main.guide.step_key().is_empty() or let_go == null or not let_go.is_visible_in_tree():
 		return false
 	holes.append("%s: %s (the marks went nowhere)" % [main.guide.step_key(), main.guide.slip.words()[0]])
@@ -111,6 +111,11 @@ func _give_up() -> bool:
 
 ## Does the one thing the screen shows. Returns what it did, or "".
 func turn_once() -> String:
+	# The note asked "Skip it?": the skip it began is meant.
+	var yes := main.guide.slip.find_child("SlipSkipYes", true, false) as Button
+	if yes != null and yes.is_visible_in_tree():
+		_click(yes.get_global_rect().get_center())
+		return "said yes, skip it"
 	if main.notice_dialog.visible:
 		_press(KEY_ESCAPE)
 		return "put the notice down (Esc)"
@@ -139,7 +144,7 @@ func turn_once() -> String:
 			if not line.disabled and line.is_visible_in_tree():
 				_click(line.get_global_rect().get_center())
 				return "answered: %s" % line.text
-	var let_go := main.guide.slip.find_child("SlipLetGo", true, false) as Button
+	var let_go := main.guide.slip.find_child("SlipSkip", true, false) as Button
 	if not main.guide.step_key().is_empty():
 		if let_go != null and let_go.is_visible_in_tree():
 			holes.append("%s: %s" % [main.guide.step_key(), main.guide.slip.words()[0]])
