@@ -45,6 +45,7 @@
     "node:*",
     "press:*",
     "put_down",
-    "bare_cork"
+    "bare_cork",
+    "waiting_party"
   ]
 }

@@ -51,6 +51,7 @@ const TABLE := {
 	"magic_door": ["hallway", "tick"],
 	"infirmary_door": ["hallway", "tick"],
 	"infirmary_keeper": ["infirmary", "tick"],
+	"waiting_party": ["desk", "tick"],
 	"send_chit": ["any", "tag"],
 	"search_order": ["any", "tag"],
 	"counter_kit": ["desk", "tick"],
@@ -116,6 +117,8 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		return {}
 	var found: Variant = _thing(main, key.get_slice(":", 0), id, now)
 	var rect := _rect_of(found)
+	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "client", "applicant", "trader", "guide"]:
+		rect = _clear_of_cards(main, rect)
 	if rect.has_area():
 		return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": ""}
 	var way := _way(main, _home(main, key, str(row[0])), now)
@@ -123,6 +126,29 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		way["key"] = key
 		return way
 	return {}
+
+
+## The part of someone in the hall that a returned party's card does not
+## cover, so the ring goes round what can be seen and clicked: the biggest
+## strip of them to one side of, above or below the cards over them.
+static func _clear_of_cards(main: Control, rect: Rect2) -> Rect2:
+	var best := rect
+	for card: Variant in main.hall.waiting_cards():
+		var over := (card as Control).get_global_rect().grow(4.0)
+		if not (card as Control).is_visible_in_tree() or not over.intersects(best):
+			continue
+		var strips: Array[Rect2] = [
+			Rect2(best.position, Vector2(over.position.x - best.position.x, best.size.y)),
+			Rect2(Vector2(over.end.x, best.position.y), Vector2(best.end.x - over.end.x, best.size.y)),
+			Rect2(best.position, Vector2(best.size.x, over.position.y - best.position.y)),
+			Rect2(Vector2(best.position.x, over.end.y), Vector2(best.size.x, best.end.y - over.end.y))]
+		var widest := Rect2()
+		for strip: Rect2 in strips:
+			if strip.size.x > 6.0 and strip.size.y > 6.0 and strip.get_area() > widest.get_area():
+				widest = strip
+		if widest.has_area():
+			best = widest
+	return best
 
 
 static func _rect_of(found: Variant) -> Rect2:
@@ -245,6 +271,11 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return hall.person_for(id) if now == "desk" else null
 		"party":
 			return hall.waiting_card_for(int(id)) if now == "desk" else null
+		"waiting_party":
+			# Whichever returned party has not been heard yet.
+			for party: Dictionary in main.sim.view().get("waiting_debrief", []):
+				if now == "desk" and hall.waiting_card_for(int(party["id"])) != null:
+					return hall.waiting_card_for(int(party["id"]))
 		"client":
 			return main.talk_view.figure_of(id) if now == "talk" else hall.client_for(id) if now == "desk" else null
 		"slip":

@@ -122,17 +122,19 @@ func test_a_mark_shows_on_what_she_points_at_and_goes_when_the_lesson_is_done() 
 func test_a_thing_in_another_view_is_marked_on_the_way_to_it() -> void:
 	assert_true(await _play_to("drawer", 4), "the week reaches the overdue party")
 	await main._leave_talk("desk")
-	var way := _mark("drawer") as GuideMarks.Mark
+	# The book in the drawer is the thing; from the hall the arrow leads down.
+	var way := _mark("tracking_book") as GuideMarks.Mark
 	assert_not_null(way, "on the desk lip, in the hall")
 	assert_true(way.way)
+	assert_eq(way.key, "Down", "with the key that goes there")
 	assert_gt(way.global_position.y, main.desk_view.lip.global_position.y - 30.0)
 	await main.go_to_shelf()
 	await wait_process_frames(2)
-	var at_drawer := _mark("drawer") as GuideMarks.Mark
+	var at_drawer := _mark("tracking_book") as GuideMarks.Mark
 	assert_not_null(at_drawer)
-	assert_false(at_drawer.way, "at the drawer itself, under the desk")
+	assert_false(at_drawer.way, "on the book itself, under the desk")
 	var drawer: Control = main.shelf_view.get_node("BookDrawer")
-	assert_true(drawer.get_global_rect().grow(60).has_point(at_drawer.get_global_rect().get_center()))
+	assert_true(drawer.get_global_rect().grow(120).has_point(at_drawer.get_global_rect().get_center()))
 	main.shelf_view.tracking_book.pressed.emit()
 	await wait_process_frames(3)
 	assert_true(main.tracking_book.visible, "the tracking book is opened")

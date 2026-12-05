@@ -103,5 +103,20 @@
       },
       "say": "That's it heard. File it."
     }
-  ]
+  ],
+  "scripted": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "buy_loot",
+        "party": "party_a"
+      },
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_a"
+      }
+    ]
+  }
 }

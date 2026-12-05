@@ -1,0 +1,50 @@
+{
+  "id": "d3_home",
+  "day": 3,
+  "order": 0,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "debriefs_waiting",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "not",
+    "arg": {
+      "kind": "debriefs_waiting",
+      "arg": 1
+    }
+  },
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "waiting_party"
+  ],
+  "say": {
+    "default": "Your first ones are home. Hear them before anything else. Nobody goes out again until they've been heard."
+  },
+  "nudge": {
+    "default": "They're still standing there. Debrief them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Coming home",
+    "text": "Hear them the morning they're back.\nUntil you have, they can't go out again, and what they saw is still only in their heads.",
+    "steps": [
+      "Click the bubble over a party at the counter and choose Debrief.",
+      "Click the lines on the sheet. Click That's all to finish.",
+      "Do the same for each party waiting."
+    ]
+  },
+  "draft": true,
+  "task": "Hear everyone who came home",
+  "how": "Click the bubble over a party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough. Do the same for each party waiting."
+}

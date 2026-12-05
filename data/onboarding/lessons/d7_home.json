@@ -1,0 +1,41 @@
+{
+  "id": "d7_home",
+  "day": 7,
+  "order": 0,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "debriefs_waiting",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "not",
+    "arg": {
+      "kind": "debriefs_waiting",
+      "arg": 1
+    }
+  },
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "waiting_party"
+  ],
+  "say": {
+    "default": "Hear whoever's home. Last time I'll say it."
+  },
+  "nudge": {
+    "default": "They're still standing there. Debrief them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true,
+  "task": "Hear everyone who came home",
+  "how": "Click the bubble over a party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough. Do the same for each party waiting."
+}

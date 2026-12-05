@@ -12,7 +12,7 @@ const Clerk := preload("res://tools/tutorial_clerk.gd")
 ## Lessons the follower cannot finish from the marks alone yet. None is
 ## essential. Each is a hole in the hand-holding still to be closed; a
 ## lesson that joins this list without being written here fails the test.
-const KNOWN_HOLES: Array[String] = ["d3_overheard", "d4_train", "d4_mark", "d4_appraise", "d4_armoury", "d4_talk"]
+const KNOWN_HOLES: Array[String] = ["d3_overheard", "d4_mark", "d4_appraise", "d4_armoury", "d4_talk"]
 
 var main: Main
 var stage: SubViewport
@@ -68,13 +68,14 @@ func test_the_first_day_can_be_followed_from_the_letter_to_the_bell() -> void:
 	_assert_all_done(1, follower)
 
 
-func test_the_week_can_be_followed_to_the_end_of_day_five() -> void:
+func test_the_whole_week_can_be_followed_to_her_leaving() -> void:
 	var follower := Follower.new(main)
-	var done := await follower.play(func() -> bool: return int(main.sim.view()["day"]) >= 6, 1500)
+	var done := await follower.play(func() -> bool: return int(main.sim.view()["day"]) >= 8, 2000)
 	if not done:
 		gut.p("\n".join(PackedStringArray(follower.log.slice(-40))))
-	assert_true(done, "five days are played to their ends. %s" % follower.stuck)
-	for day: int in range(1, 6):
+	assert_true(done, "seven days are played to their ends. %s" % follower.stuck)
+	assert_eq(str(main.sim.onboarding_view()["guide"]["at"]), "gone", "she has gone")
+	for day: int in range(1, 8):
 		_assert_all_done(day, follower)
 	# Nothing essential was let go, and nothing new has joined the holes.
 	for hole: String in follower.holes:
@@ -83,4 +84,5 @@ func test_the_week_can_be_followed_to_the_end_of_day_five() -> void:
 		for record: Dictionary in Lessons.records(main.sim.data):
 			if str(record["id"]) == lesson_id:
 				assert_false(bool(record.get("essential", false)), "an essential lesson was let go: %s" % hole)
-	assert_eq(_ob().dead_this_week() if _ob().has_method("dead_this_week") else 0, 0, "nobody dies in her week")
+	for row: Dictionary in main.sim.view()["hall"]:
+		assert_false(bool(row.get("dead", false)), "nobody dies in her week")

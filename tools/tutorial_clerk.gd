@@ -55,7 +55,7 @@ func play_until_bell(sim: Simulation) -> void:
 			if _ends_day(lesson.get("done_when", {})):
 				_do_early(sim)
 				return
-			follow(sim, lesson.get("done_when", {}))
+			follow(sim, lesson.get("scripted", lesson.get("done_when", {})))
 		if _marks(sim) == before:
 			_do_early(sim)
 		if _marks(sim) == before:
@@ -85,7 +85,7 @@ func _do_early(sim: Simulation) -> void:
 		if Lessons._is_due(record, sim.calendar.day) and Lessons._after_settled(ob, record) \
 				and Lessons.holds(ob, record.get("trigger", {})):
 			tried[str(record["id"])] = true
-			follow(sim, record.get("done_when", {}))
+			follow(sim, record.get("scripted", record.get("done_when", {})))
 
 
 func _ends_day(condition: Variant) -> bool:
@@ -150,6 +150,18 @@ func follow(sim: Simulation, condition: Variant) -> bool:
 			for party: Party in sim.parties:
 				if party.quest_id == str(arg) and party.state == Party.State.WAITING_DEBRIEF:
 					_debrief(sim, party.id, 1)
+		"debrief_over":
+			for party: Party in sim.parties:
+				if (ob.party_of(str(arg)) == party or party.quest_id == str(arg)) and not party.is_search():
+					if party.state == Party.State.WAITING_DEBRIEF:
+						_debrief(sim, party.id, 1)
+					if party.state == Party.State.DEBRIEFED:
+						sim.end_debrief(party.id)
+		"not":
+			# Nobody left waiting: each party home is heard.
+			if arg is Dictionary and str((arg as Dictionary).get("kind", "")) == "debriefs_waiting":
+				for party: Dictionary in sim.view()["waiting_debrief"]:
+					_debrief(sim, int(party["id"]), 1)
 		"action":
 			_act(sim, condition)
 	return sim.action_log.size() + ob.seen.size() > before
@@ -509,7 +521,12 @@ func work(sim: Simulation) -> bool:
 		sim.pin_quest(quest_id)
 	if _send_any(sim) and sim.calendar.slots_left < before:
 		return true
-	for quest_id: String in sim.intake.duplicate():
+	# Her own jobs before the filler the guard brings in.
+	var waiting: Array = sim.intake.duplicate()
+	var ob: Onboarding = sim.onboarding
+	waiting.sort_custom(func(a: String, b: String) -> bool:
+		return not bool(ob.block_of(a).get("fallback", false)) and bool(ob.block_of(b).get("fallback", false)))
+	for quest_id: String in waiting:
 		_take_job(sim, quest_id, true)
 		if sim.calendar.slots_left < before:
 			return true

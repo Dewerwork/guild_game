@@ -28,7 +28,8 @@
   },
   "points_at": [
     "press:seal:SendSeal",
-    "node:Room_yard",
+    "node:Focus_*",
+    "node:TurnOn",
     "tag:send_to",
     "person:rested_at_home"
   ],
@@ -55,5 +56,5 @@
   },
   "draft": true,
   "task": "Send someone to train",
-  "how": "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
+  "how": "Click someone idle and choose Send to. On the chit, under training, click what they should work at to ring it. Then pick up the guild seal and click its box."
 }
