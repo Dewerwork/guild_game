@@ -11,11 +11,20 @@
     "arg": 1
   },
   "done_when": {
-    "kind": "not",
-    "arg": {
-      "kind": "debriefs_waiting",
-      "arg": 1
-    }
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "not",
+        "arg": {
+          "kind": "debriefs_waiting",
+          "arg": 1
+        }
+      },
+      {
+        "kind": "action",
+        "arg": "debrief"
+      }
+    ]
   },
   "points_at": [
     "debrief_sheet",

@@ -28,6 +28,8 @@ var log: Array[String] = []
 var stuck: String = ""
 ## The lessons it had to let go because nothing was marked.
 var holes: Array[String] = []
+## Called, and waited for, before each turn: the screenshots look here.
+var before_turn: Callable = Callable()
 ## Prints each turn as it is taken.
 var loud: bool = false
 ## How many turns running the screen has looked the same.
@@ -53,6 +55,8 @@ func play(done: Callable, most: int = 400) -> bool:
 		await _frames(3)
 		if done.call():
 			return true
+		if before_turn.is_valid():
+			await before_turn.call()
 		var did := turn_once()
 		log.append("[%s] %s" % [main.guide.step_key(), did if not did.is_empty() else "nothing to do"])
 		if loud:
