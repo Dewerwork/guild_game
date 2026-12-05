@@ -15,6 +15,10 @@ const MAX_STEPS := 120
 var mode: String = "full"
 ## Every lesson this clerk tried to do, by its id, for the tests to read.
 var tried: Dictionary = {}
+## Asked before each step with the simulation: true stops the clerk where
+## they stand, the day unended (tools/screenshot.gd stops at a lesson so).
+var stop_when: Callable
+var stopped: bool = false
 
 
 func _init(wanted_mode: String = "full") -> void:
@@ -23,14 +27,15 @@ func _init(wanted_mode: String = "full") -> void:
 
 ## Plays the days of the tutorial week that are left.
 func play_week(sim: Simulation) -> void:
-	while sim.onboarding != null and sim.onboarding.active and not sim.campaign_over:
+	while sim.onboarding != null and sim.onboarding.active and not sim.campaign_over and not stopped:
 		play_day(sim)
 
 
 ## One day: the lessons first, then the work, then the bell.
 func play_day(sim: Simulation) -> void:
 	play_until_bell(sim)
-	sim.end_day()
+	if not stopped:
+		sim.end_day()
 
 
 ## Everything in a day but ending it.
@@ -39,6 +44,9 @@ func play_until_bell(sim: Simulation) -> void:
 	for step: int in range(MAX_STEPS):
 		if ob == null or not ob.active:
 			break
+		if stop_when.is_valid() and stop_when.call(sim):
+			stopped = true
+			return
 		var lesson := Lessons.offered(ob)
 		var before := _marks(sim)
 		if not lesson.is_empty():

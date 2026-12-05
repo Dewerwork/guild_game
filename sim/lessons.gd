@@ -258,6 +258,8 @@ static func update(ob: Onboarding) -> void:
 		_say(ob, open, "nudge")
 	elif str(entry["state"]) == NUDGED and waited >= int(open.get("drop_after", DROP_AFTER)):
 		_finish(ob, open, SKIPPED)
+		# The next lesson takes its place at once.
+		update(ob)
 
 
 ## The stamps the open lessons suggest: for each lesson on offer, or ready

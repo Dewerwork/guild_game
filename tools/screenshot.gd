@@ -21,11 +21,19 @@ extends SceneTree
 ## 3; 0 catches the first morning); --out=DIR (default user://shots);
 ## --wait=SECONDS to let people walk to their places first (default 3);
 ## --dialogs; --only=a,b to save only the pictures so named.
+##
+## With --tutorial it plays the outgoing clerk's last week instead, with the
+## clerk who does as she says (tools/tutorial_clerk.gd), and saves that
+## week's pictures: day 1's first talk with her tag on the question sheet,
+## the early end at the snuffer, day 4's overdue party marked on the way to
+## the drawer and at it, the Infirmary on day 5, her at the door on day 7,
+## and her crib book open.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 const Paper := preload("res://ui/paper/paper.gd")
+const TutorialClerk := preload("res://tools/tutorial_clerk.gd")
 
 const SIZES := {"1080": Vector2i(1920, 1080), "1200": Vector2i(1920, 1200)}
 
@@ -44,6 +52,7 @@ func _run() -> void:
 	var day_count := 3
 	var dialogs := false
 	var wait_seconds := 3.0
+	var tutorial := false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--seed="):
 			game_seed = int(arg.trim_prefix("--seed="))
@@ -53,6 +62,8 @@ func _run() -> void:
 			_out = arg.trim_prefix("--out=")
 		elif arg == "--dialogs":
 			dialogs = true
+		elif arg == "--tutorial":
+			tutorial = true
 		elif arg.begins_with("--wait="):
 			wait_seconds = float(arg.trim_prefix("--wait="))
 		elif arg.begins_with("--only="):
@@ -63,7 +74,13 @@ func _run() -> void:
 	main.stamp_seconds = 0.0
 	main.use_settings = false
 	main.skip_moves = true
+	main.start_tutorial = tutorial
 	root.add_child(main)
+	if tutorial:
+		await _tutorial_week()
+		print("Saved %d pictures to %s" % [_saved, ProjectSettings.globalize_path(_out)])
+		quit()
+		return
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
 		player.play_day(main.sim)
@@ -324,3 +341,56 @@ func _rooms_in_use() -> void:
 		else:
 			print("  (no exam could be ordered today)")
 		await _leave()
+
+
+# --- The tutorial week ---------------------------------------------------------------
+
+
+## Plays on, as the guide says, until she points at `target` (on or after
+## `day`), or is at the door for "the_door". False if the week ended first.
+func _play_to(clerk: TutorialClerk, target: String, day: int = 1) -> bool:
+	clerk.stopped = false
+	clerk.stop_when = func(sim: Simulation) -> bool:
+		var view := sim.onboarding_view()
+		return int(view["day"]) >= day and (view["points_at"] as Array).has(target)
+	clerk.play_week(main.sim)
+	main.refresh()
+	await _settle(6)
+	return clerk.stopped
+
+
+func _tutorial_week() -> void:
+	var clerk := TutorialClerk.new("full")
+	var ob: Onboarding = main.sim.onboarding
+	await _settle(6)
+	await _shot("tutorial_first_morning")
+	if await _play_to(clerk, "question_sheet"):
+		var veteran := ob.role("veteran_at_home")
+		if veteran != null:
+			main._on_talk(veteran.id)
+			await _settle(6)
+		await _shot("tutorial_day1_first_talk")
+		await _leave()
+	if await _play_to(clerk, "snuffer"):
+		await _shot("tutorial_day1_early_end")
+	if await _play_to(clerk, "drawer", 4):
+		await _shot("tutorial_day4_overdue")
+		await _go("shelf")
+		await _shot("tutorial_day4_drawer")
+		await _leave()
+	if await _play_to(clerk, "infirmary_door", 5):
+		await _go("hallway")
+		await _shot("tutorial_day5_hallway")
+		main._show_room("infirmary", main.sim.view())
+		await _go("infirmary")
+		await _shot("tutorial_day5_infirmary")
+		await _leave()
+	if await _play_to(clerk, "the_door", 7):
+		await _shot("tutorial_day7_door")
+	await _go("shelf")
+	await _shot("tutorial_crib_book_in_drawer")
+	await main._open_book("crib")
+	await _settle(6)
+	main.guide.crib_book.turn_to(1)
+	await _settle(6)
+	await _shot("tutorial_crib_book")

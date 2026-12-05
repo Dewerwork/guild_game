@@ -48,6 +48,10 @@ func _init() -> void:
 static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match person_kind:
+		"guide":
+			# The outgoing clerk, through the tutorial week: a word, and her book.
+			out.append(_option("guide_talk", "Hear her out" if _guide_waits(view) else "Talk", "GuideTalk"))
+			out.append(_option("crib_book", "Crib book", "GuideCribBook"))
 		"adventurer":
 			# With a dispatch form out on the desk, anyone can be called over to
 			# the counter for the job, and sent back again (DSP-5).
@@ -168,6 +172,12 @@ static func limb_for(row: Dictionary, view: Dictionary) -> Dictionary:
 ## Whether the clerk is in a room with staff, not at the desk.
 static func _in_a_room(view: Dictionary) -> bool:
 	return str(view.get("where", "desk")) in ["infirmary", "testing_room", "training_yard", "magic_room", "cellar"]
+
+
+## Whether the outgoing clerk has something of her own to say. The screen
+## puts onboarding_view()["guide"] in the view it offers tags from.
+static func _guide_waits(view: Dictionary) -> bool:
+	return bool((view.get("guide", {}) as Dictionary).get("has_word", false))
 
 
 static func _option(id: String, label: String, node: String, stamps: bool = false) -> Dictionary:

@@ -28,6 +28,8 @@ signal day_book_pressed
 signal armoury_pressed
 signal cash_box_pressed
 signal purse_pressed
+## The outgoing clerk's crib book, beside the others (the tutorial week).
+signal crib_book_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
@@ -103,6 +105,10 @@ var day_book: DeskObject
 var armoury: DeskObject
 var desk_budget: DeskObject
 var purse: DeskObject
+## The crib book, or null in a campaign that began without the tutorial.
+var crib_book: DeskObject
+## The crib book is smaller than the ledgers.
+const CRIB_BOOK := Vector2i(26, 36)
 
 
 func _init() -> void:
@@ -240,6 +246,27 @@ func _build_drawer() -> void:
 	purse.tooltip_text = "The coin pouch"
 	purse.pressed.connect(func() -> void: purse_pressed.emit())
 	add_child(purse)
+
+
+## Puts the outgoing clerk's crib book in the drawer, or takes it out: a
+## small worn book with a ribbon, standing after the ledgers.
+func show_crib_book(on: bool) -> void:
+	if on == (crib_book != null):
+		return
+	var box: Control = get_node("BookDrawer")
+	var wider := CRIB_BOOK.x * S + 24.0
+	if not on:
+		crib_book.queue_free()
+		crib_book = null
+		box.size.x -= wider
+		return
+	box.size.x += wider
+	crib_book = DeskObject.new("CribBook", BOOKS_AT + Vector2(3 * (BOOK.x * S + 30) + 6, (BOOK.y - CRIB_BOOK.y) * S),
+		Vector2(CRIB_BOOK) * S)
+	crib_book.set_picture(DeskArt.book(CRIB_BOOK.x, CRIB_BOOK.y, "worn", true))
+	crib_book.tooltip_text = UiKit.tip("The crib book")
+	crib_book.pressed.connect(func() -> void: crib_book_pressed.emit())
+	add_child(crib_book)
 
 
 func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObject:

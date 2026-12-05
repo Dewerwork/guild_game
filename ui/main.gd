@@ -68,6 +68,7 @@ const Layout := preload("res://ui/layout.gd")
 const StampRack := preload("res://ui/desk/stamp_rack.gd")
 const StampHand := preload("res://ui/stamp_hand.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const Guide := preload("res://ui/onboarding/guide.gd")
 
 ## Set before the node enters the tree to fix the seed (tests do this).
 ## Otherwise it comes from --seed=N, or is picked at random.
@@ -75,6 +76,13 @@ var start_seed: int = -1
 ## Set before the node enters the tree to play with other data (tests do
 ## this, for a one-month campaign). Otherwise the game's own files are loaded.
 var start_data: GameData = null
+## Whether a new campaign begins with the outgoing clerk's last week (the
+## tutorial). null leaves it to the game/tutorial setting, which is on unless
+## the player turned it off; with settings unused (tests, tools) it is off
+## unless set here.
+var start_tutorial: Variant = null
+## The tutorial week on screen: her lines, her marks, her crib book.
+var guide: Guide
 ## How long a stamp mark shows before the screen moves on. Tests set 0.
 var stamp_seconds: float = 0.7
 ## Seconds between one answer to an offer and the next, said at the counter.
@@ -289,7 +297,7 @@ func _ready() -> void:
 	for problem: String in data.validate():
 		push_error(problem)
 	_build()
-	use_simulation(Simulation.new(data, _pick_seed()))
+	use_simulation(Simulation.new(data, _pick_seed(), true, _wants_tutorial()))
 	_offer_saved_campaign()
 
 
@@ -484,6 +492,17 @@ func _close_start_card() -> void:
 	_found_save = {}
 	start_card.visible = false
 	start_card.queue_free()
+
+
+## Whether a new campaign begins with the tutorial week: as start_tutorial or
+## the command line says, or else the game/tutorial setting (on by default).
+func _wants_tutorial() -> bool:
+	if start_tutorial != null:
+		return bool(start_tutorial)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg in ["--tutorial", "--no-tutorial"]:
+			return arg == "--tutorial"
+	return use_settings and bool(settings.get_value("game/tutorial", true))
 
 
 func _pick_seed() -> int:
@@ -772,6 +791,7 @@ func _build() -> void:
 	recall_note.lay_at(TalkView.PAPER_AT + Vector2(120, 150))
 	talk_view.papers.add_child(recall_note)
 	add_child(bubbles)
+	guide = Guide.new(self)
 	# Over the views, under every paper.
 	move_child(bubbles, view_manager.get_index() + 1)
 
@@ -791,6 +811,10 @@ func _build() -> void:
 	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
 	add_child(stamp_hand)
 	view_manager.moved.connect(_on_moved)
+	# Her bubbles and marks lie over everything but the tags and the hands.
+	add_child(guide)
+	add_child(guide.crib_book)
+	shelf_view.crib_book_pressed.connect(func() -> void: _open_book("crib"))
 	bell_mark = UiKit.label("The bell: someone is at the counter", UiKit.TEXT, 14)
 	bell_mark.name = "BellMark"
 	var bell_box := UiKit.style(Color(0.55, 0.12, 0.08, 0.9), Color("1e140e"), 6)
@@ -862,6 +886,7 @@ func refresh() -> void:
 		var talk := sim.conversation_view(str(_counter["key"]))
 		if not talk.is_empty():
 			question_sheet.show_conversation(_with_tellings(talk))
+	guide.refresh()
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
@@ -1788,6 +1813,7 @@ func _tag_view() -> Dictionary:
 		view["calling"] = {"quest": _calling["quest"], "called": called_over()}
 	# Where the clerk is: a room offers Come to the desk on people there.
 	view["where"] = _talk_view if view_manager.current() == "talk" else view_manager.current()
+	view["guide"] = guide.view().get("guide", {})
 	return view
 
 
@@ -1796,6 +1822,10 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 	match option_id:
 		"staff_talk":
 			talk_to_staff(id)
+		"guide_talk":
+			talk_to_guide(id)
+		"crib_book":
+			_open_book("crib")
 		"call_over":
 			call_over(id)
 		"send_back":
@@ -2302,6 +2332,7 @@ func _on_recall(key: String, line_index: int) -> void:
 	if key.is_empty():
 		return
 	var result := sim.recall(key, line_index)
+	guide.noticed("recall")
 	if result["ok"]:
 		_show_recall(result["entries"])
 
@@ -2608,6 +2639,7 @@ func _drop_old_kept() -> void:
 
 func _on_tracking_book() -> void:
 	tracking_book.open_book(sim.view())
+	guide.noticed("tracking_book")
 
 
 # --- The board and the slips (L4) ----------------------------------------------------
@@ -2802,6 +2834,11 @@ func go_to_room(room: String) -> void:
 	await view_manager.go(room, "door")
 
 
+## The views a lesson of the tutorial week may wait for the clerk to look at,
+## and what the game is told was seen.
+const GUIDE_NOTICES := {"desk_top": "desk_top", "hallway": "hallway", "stairs": "own_room"}
+
+
 func _on_moved(_from: String, to: String) -> void:
 	# An exam belongs to its room: walked out on, it is put down there (and
 	# taken up again on walking back in), not carried about as the talk in hand.
@@ -2815,6 +2852,9 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
+	guide.moved()
+	if to in GUIDE_NOTICES:
+		guide.noticed(str(GUIDE_NOTICES[to]))
 	if message.visible:
 		_place_message()
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
@@ -3170,6 +3210,18 @@ func talk_to_staff(staff_id: String) -> void:
 	refresh()
 
 
+## Talks to the outgoing clerk across the desk's end (the tutorial week): the
+## talk view, with her topics and "The job" on the sheet. Anything of her own
+## she has to say is heard first.
+func talk_to_guide(staff_id: String) -> void:
+	var result := sim.talk_staff(staff_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	_begin_counter("staff", staff_id, Simulation.staff_key(staff_id), str(guide.view()["guide"]["name"]), [], "desk")
+	refresh()
+
+
 ## Calls someone in a room up to the counter (CTR-11): the clerk goes back to
 ## the desk, and they walk up the hallway to talk there.
 func come_to_desk(adventurer_id: String) -> void:
@@ -3465,6 +3517,8 @@ func _open_book(which: String) -> void:
 			day_book.open_book(sim.view())
 		"stock":
 			_on_armoury()
+		"crib":
+			guide.open_crib_book()
 
 
 ## A book taken from the drawer under the desk is put down: the view goes
@@ -3521,6 +3575,7 @@ func open_cash_box() -> void:
 	for line: Variant in _money_lines(_cash_lines, "Nothing in or out yet."):
 		cash_ledger.add_text(str(line), "hand" if not _cash_lines.is_empty() else "faint")
 	cash_ledger.open()
+	guide.noticed("cash_box")
 
 
 ## The coin pouch, opened (UXD-4): the clerk's own purse, and the commission
@@ -3558,6 +3613,7 @@ func open_tally() -> void:
 	var view := sim.view()
 	notice_dialog.show_notice({"type": "page", "title": "The tally slate", "lines": [
 		"Quests completed this week: %d" % int(view["completed_this_week"]), "The week's quota: %d" % int(view["quota"])]})
+	guide.noticed("slate")
 
 
 ## Says something with nobody to say it to, in the clerk's bubble at the
@@ -4113,7 +4169,7 @@ func _marks_by_page(paper: String) -> Dictionary:
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
 	return top
@@ -4156,7 +4212,7 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible:
 			return true
 	return false
