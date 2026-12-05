@@ -1,0 +1,51 @@
+{
+  "id": "d3_overstate",
+  "day": 3,
+  "order": 3,
+  "after": [],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t08"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "asked_about_job",
+        "arg": "overstater"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t08"
+      }
+    ]
+  },
+  "points_at": [
+    "person:overstater",
+    "slip:ob_t08"
+  ],
+  "say": {
+    "default": "Before you send anyone on the strongbox, ask {name} about the last job. Everyone's a swordsman at the counter."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "overstater",
+  "stamps": 1,
+  "crib_page": {
+    "title": "What they claim",
+    "text": "The rank on file is what they said, till someone's examined it.\nAsk about the last job and hear how they tell it.\nThe gap is where people get killed."
+  },
+  "draft": true
+}

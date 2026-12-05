@@ -1,0 +1,34 @@
+{
+  "id": "d7_review",
+  "day": 7,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "They'll read your week tonight, same as every week after. It's only a count. Don't dress for it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The review",
+    "text": "Each week is read: jobs done, hurts, coin.\nEach month they say what they make of you.\nGood months raise you. Bad ones are remembered."
+  },
+  "draft": true
+}

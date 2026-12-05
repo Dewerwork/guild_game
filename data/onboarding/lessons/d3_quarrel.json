@@ -1,0 +1,40 @@
+{
+  "id": "d3_quarrel",
+  "day": 3,
+  "order": 9,
+  "after": [],
+  "thread": "talk",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "quarrel_open"
+  },
+  "done_when": {
+    "kind": "quarrel_settled"
+  },
+  "points_at": [
+    "person:quarrel_a",
+    "person:quarrel_b"
+  ],
+  "say": {
+    "default": "Hear that? Talk to each of them, apart. Mind what each leaves out. Then ask one to make it up."
+  },
+  "nudge": {
+    "default": "They'll not mend it themselves. Ask {name} to patch it up. It costs no candle."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "until_day": 5,
+  "about": "quarrel_a",
+  "crib_page": {
+    "title": "Quarrels",
+    "text": "Two who've fallen out won't go on a job together.\nTalk to each, apart. Then ask one to patch it up.\nIt's free, and it doesn't always take."
+  },
+  "draft": true
+}

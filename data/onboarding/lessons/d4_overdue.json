@@ -1,0 +1,40 @@
+{
+  "id": "d4_overdue",
+  "day": 4,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "overdue",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "tracking_book",
+    "ever": false
+  },
+  "points_at": [
+    "drawer"
+  ],
+  "say": {
+    "default": "Mine are late. Nobody is dead until you mark them so. I marked one, once, a day early. He walked in at supper. Look in the book."
+  },
+  "nudge": {
+    "default": "The tracking book. See how late, and decide what you'll do."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "crib_page": {
+    "title": "Overdue",
+    "text": "Late is late. It isn't dead.\nSend a runner for news, or a search party to bring them in.\nMark nobody dead till you know. You can't unmark it in their mother's ears."
+  },
+  "draft": true
+}

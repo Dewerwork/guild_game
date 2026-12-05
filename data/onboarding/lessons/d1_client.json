@@ -1,0 +1,43 @@
+{
+  "id": "d1_client",
+  "day": 1,
+  "order": 11,
+  "after": [
+    "d1_first_match"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t02"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "post_quest",
+    "quest": "ob_t02"
+  },
+  "points_at": [
+    "client:ob_t02",
+    "posting_form"
+  ],
+  "say": {
+    "default": "A client. Hear them out, fill the form, rate it, then seal it."
+  },
+  "nudge": {
+    "default": "She'll not wait for ever. Call her up."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Clients and slips",
+    "text": "They tell you what they think the job is.\nAsk how many hands, who has tried, what else.\nYou rate it. Not them."
+  },
+  "draft": true
+}

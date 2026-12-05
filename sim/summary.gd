@@ -13,7 +13,10 @@ const TOTAL_KEYS: Array[String] = [
 ## One week's figures, by its number from 1.
 static func week_figures(sim: Simulation, week_number: int) -> Dictionary:
 	var week_stats := sim.weeks[clampi(week_number, 1, sim.weeks.size()) - 1]
-	return week_stats.to_dict(Career.quota(sim, week_stats.month))
+	var figures := week_stats.to_dict(Career.quota(sim, week_stats.month))
+	if sim.onboarding != null:
+		sim.onboarding.covered(figures)
+	return figures
 
 
 ## One month's figures: its weeks, their totals, how well the quests
@@ -31,6 +34,8 @@ static func month_figures(sim: Simulation, month_number: int = 0) -> Dictionary:
 		if week_stats.month != month_number:
 			continue
 		var summary := week_stats.to_dict(quota)
+		if sim.onboarding != null:
+			sim.onboarding.covered(summary)
 		week_dicts.append(summary)
 		if summary["quota_met"]:
 			weeks_met += 1

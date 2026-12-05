@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q05",
+  "title": "Rent Owed on Tanners' Row",
+  "client": {
+    "name": "Prue Hatchard",
+    "about": "landlady"
+  },
+  "client_text": "I've a lodger on Tanners' Row three weeks behind who goes out by the window when I knock. I want a word had with him. A civil word.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "negotiation"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

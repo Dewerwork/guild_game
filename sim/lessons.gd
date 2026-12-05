@@ -1,0 +1,710 @@
+class_name Lessons
+extends RefCounted
+## The tutorial week's lessons (docs/design/onboarding-build-brief.md, 6.9).
+## Each is a record in data/onboarding/lessons/: the guide, or a room's
+## keeper, says a line, marks what they mean, and waits for the clerk to do
+## it, early or late or not at all. Nothing is ever locked.
+##
+## A lesson is "waiting" until its trigger holds and the lessons it comes
+## after are settled; then it is "offered" (its line is said), perhaps
+## "nudged" once, and at last "done" or "skipped". One is offered at a time.
+## A lesson that is done or skipped writes its page into the crib book.
+##
+## All of it is rules over what the clerk has done and can see: this file
+## names no person, quest or lesson. The state lives on Onboarding
+## (lesson_state), so it is saved with it; everything here is a function.
+
+const WAITING := "waiting"
+const OFFERED := "offered"
+const NUDGED := "nudged"
+const DONE := "done"
+const SKIPPED := "skipped"
+const STATES: Array[String] = [WAITING, OFFERED, NUDGED, DONE, SKIPPED]
+
+## Every kind of condition a trigger or a done_when may use, and what each
+## is true of.
+const CONDITIONS := {
+	"always": "always",
+	"day_start": "from the first slot of the lesson's day",
+	"day_ended": "the day is ending",
+	"mode_chosen": "the clerk has answered the guide's first question",
+	"action": "the clerk has taken the action (arg) today, or ever; may name a quest, a party role, a person's role, or text its arguments hold",
+	"seen": "the clerk has looked at the thing (arg) on the screen",
+	"talked": "the clerk has asked something of, or answered, the person in the role (arg)",
+	"asked_twice": "the clerk asked the person in the role (arg) two things on one day",
+	"asked_about_job": "the clerk asked the person in the role (arg) about work or a job",
+	"ducked_out": "someone the clerk talked to today has no patience left",
+	"noted": "the clerk wrote in a file today",
+	"client_detail": "the clerk asked the quest's (arg) client the question that turns up its hidden detail",
+	"refused_request": "the clerk turned a request at the desk down",
+	"request_open": "someone is waiting at the desk with a request; with arg, the person in that role",
+	"client_waiting": "the quest's (arg) client is at the counter; with no arg, anyone's",
+	"applicant_waiting": "someone is waiting to sign up",
+	"on_board": "the quest's (arg) slip is on the board",
+	"posted": "the quest (arg) has been posted",
+	"party_returned": "the party in the role, or on the quest, (arg) is waiting for its debrief",
+	"party_debriefed": "the party in the role, or on the quest, (arg) has been debriefed",
+	"debriefs_waiting": "at least so many (arg) parties are waiting for a debrief",
+	"overdue": "the party in the role (arg) is overdue",
+	"no_work_left": "no stamped work is on offer and candles remain",
+	"last_candle": "the day's last candle is spent",
+	"slots_spent": "at least so many (arg) candles are spent today",
+	"looked_in": "the clerk looked into the room (arg)",
+	"overheard": "the clerk listened in on an exchange",
+	"asked_talk": "the clerk asked someone what the talk is",
+	"rumour_about": "someone holds a rumour about the party in the role (arg)",
+	"corrected": "the clerk corrected a rumour from the file",
+	"recalled": "the clerk used recall",
+	"quarrel_open": "the staged quarrel has broken out",
+	"quarrel_settled": "the staged quarrel has been mediated",
+	"request_answered": "the clerk has answered the request of the person in the role (arg), either way",
+	"quota_short": "the week's quota is not yet met",
+	"guide_gone": "the guide has left",
+	"trader_in": "a tradesperson is at the desk",
+	"at_home": "the person in the role (arg) is in town",
+	"hurt_known": "the person in the role (arg) has a condition on file",
+	"all_of": "every condition in the list (arg) holds",
+	"any_of": "any condition in the list (arg) holds",
+	"not": "the condition (arg) does not hold",
+}
+## Every role a lesson, a fallback or a target may name, and the rule that
+## picks who it is (Onboarding.role). Never an id.
+const ROLES := {
+	"veteran_at_home": "the oldest of the starting roster at home on day 1",
+	"day1_applicant": "the first applicant waiting on day 1",
+	"eager_asker": "whoever asked at the desk for the slip above their rank",
+	"overstater": "whoever at home has the highest rank on file that nobody has examined",
+	"hurt_of_party_b": "whoever came home hurt with the second of the guide's parties",
+	"quarrel_a": "one side of the staged quarrel",
+	"quarrel_b": "the other side of the staged quarrel",
+	"rested_at_home": "someone free at home",
+	"ambitious_at_home": "someone free at home who would ask to sit an exam",
+	"tired_at_home": "someone free at home with nothing wrong with them yet",
+	"party_a": "the first of the parties the guide sent before day 1",
+	"party_b": "the second of the parties the guide sent before day 1",
+}
+## Roles that name a party, not a person.
+const PARTY_ROLES: Array[String] = ["party_a", "party_b"]
+## The systems a lesson may wait for (requires_system) that are built. A
+## lesson that names any other never loads.
+const BUILT_SYSTEMS: Array[String] = []
+## How long a lesson waits before its nudge, and after it, in candles, when
+## its record does not say.
+const NUDGE_AFTER := 2
+const DROP_AFTER := 3
+## The lines a lesson may carry, each by background.
+const LINES: Array[String] = ["say", "nudge", "early", "done"]
+
+
+# --- The records --------------------------------------------------------------------
+
+
+## The lessons that load: every record whose system, if it names one, is built.
+static func records(data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for record: Variant in data.onboarding.get("lessons", []):
+		var needs := str((record as Dictionary).get("requires_system", ""))
+		if needs.is_empty() or BUILT_SYSTEMS.has(needs):
+			out.append(record)
+	return out
+
+
+static func state_of(ob: Onboarding, lesson_id: String) -> String:
+	return str((ob.lesson_state.get(lesson_id, {}) as Dictionary).get("state", ""))
+
+
+static func is_settled(ob: Onboarding, lesson_id: String) -> bool:
+	var state := state_of(ob, lesson_id)
+	return state == DONE or state == SKIPPED or state.is_empty()
+
+
+## The lesson being offered now, or {}.
+static func offered(ob: Onboarding) -> Dictionary:
+	for record: Dictionary in records(ob.sim.data):
+		var state := state_of(ob, str(record["id"]))
+		if state == OFFERED or state == NUDGED:
+			return record
+	return {}
+
+
+## Candles spent since the week began: the lessons' clock.
+static func tick(ob: Onboarding) -> int:
+	var calendar := ob.sim.calendar
+	return (calendar.day - 1) * calendar.slots_per_day + calendar.slots_per_day - calendar.slots_left
+
+
+# --- The week ------------------------------------------------------------------------
+
+
+static func begin(ob: Onboarding) -> void:
+	for record: Dictionary in records(ob.sim.data):
+		ob.lesson_state[str(record["id"])] = {"state": WAITING, "at": -1}
+
+
+## Each morning: lessons whose last day has gone by are put away.
+static func new_day(ob: Onboarding) -> void:
+	var today := ob.sim.calendar.day
+	for record: Dictionary in records(ob.sim.data):
+		if not is_settled(ob, str(record["id"])) and _last_day(record) > 0 and _last_day(record) < today:
+			_finish(ob, record, SKIPPED)
+
+
+## As a day ends: lessons that end with the day are settled.
+static func at_days_end(ob: Onboarding) -> void:
+	ob.day_ending = true
+	update(ob)
+	ob.day_ending = false
+
+
+## When the tutorial ends: whatever is left is put away.
+static func close(ob: Onboarding) -> void:
+	for record: Dictionary in records(ob.sim.data):
+		if not is_settled(ob, str(record["id"])):
+			_finish(ob, record, SKIPPED)
+	ob.pointing.clear()
+
+
+## Reads the clerk's answer to the guide's first question, once it is given,
+## from the flag the answer set on the guide: "mode_full", "mode_essentials"
+## or "mode_none". In "essentials" every lesson not marked essential is
+## skipped at once; in "none", every lesson.
+static func read_mode(ob: Onboarding) -> void:
+	if not ob.mode.is_empty():
+		return
+	var member := ob.guide()
+	if member == null:
+		return
+	for mode: String in Onboarding.MODES:
+		if member.flags.has("mode_%s" % mode):
+			ob.mode = mode
+	if ob.mode.is_empty() or ob.mode == "full":
+		return
+	for record: Dictionary in records(ob.sim.data):
+		var lesson_id := str(record["id"])
+		if is_settled(ob, lesson_id):
+			continue
+		if ob.mode == "none" or not bool(record.get("essential", false)):
+			_finish(ob, record, SKIPPED)
+
+
+## After the morning and after every action: lessons are offered, done,
+## nudged and dropped.
+static func update(ob: Onboarding) -> void:
+	if not ob.active:
+		return
+	read_mode(ob)
+	var today := ob.sim.calendar.day
+	var now := tick(ob)
+	var all := records(ob.sim.data)
+	for turn: int in range(4):
+		# 1. Offer the next lesson, if none is on offer.
+		var newly := false
+		var on_offer := offered(ob)
+		var on_offer_urgent := bool(on_offer.get("urgent", false))
+		if on_offer.is_empty() or not on_offer_urgent:
+			for record: Dictionary in all:
+				var lesson_id := str(record["id"])
+				if state_of(ob, lesson_id) != WAITING or not _is_due(record, today) or not _after_settled(ob, record):
+					continue
+				# While a lesson is on offer only an urgent one may take its place.
+				if not on_offer.is_empty() and not bool(record.get("urgent", false)):
+					continue
+				if not holds(ob, record.get("trigger", {"kind": "always"})):
+					continue
+				if not on_offer.is_empty():
+					# The lesson it takes over from waits its turn again.
+					ob.lesson_state[str(on_offer["id"])] = {"state": WAITING, "at": -1, "said": true}
+				var said_before := bool((ob.lesson_state[lesson_id] as Dictionary).get("said", false))
+				ob.lesson_state[lesson_id] = {"state": OFFERED, "at": now}
+				if not said_before:
+					_say(ob, record, "say")
+				ob.pointing = _targets(ob, record)
+				newly = true
+				break
+		# 2. Mark done whatever is done, offered yet or not.
+		var finished := false
+		for record: Dictionary in all:
+			var lesson_id := str(record["id"])
+			var state := state_of(ob, lesson_id)
+			if state == DONE or state == SKIPPED or not _has_begun(record, today):
+				continue
+			if state == WAITING and not _after_settled(ob, record):
+				continue
+			# A lesson that is only something said is done by being said.
+			if state == WAITING and str((record.get("done_when", {}) as Dictionary).get("kind", "")) == "always":
+				continue
+			if not holds(ob, record.get("done_when", {})):
+				continue
+			var was_offered := state != WAITING
+			_finish(ob, record, DONE)
+			if was_offered:
+				_say(ob, record, "done")
+				finished = true
+			elif ob.early_said != now and not _line(record, "early").is_empty():
+				# Done before it was asked for: a word for it, one a slot at most.
+				ob.early_said = now
+				_say(ob, record, "early")
+		if not newly and not finished:
+			break
+	# 3. Nudge the lesson on offer once; later, let it go.
+	var open := offered(ob)
+	if open.is_empty():
+		return
+	var open_id := str(open["id"])
+	var entry: Dictionary = ob.lesson_state[open_id]
+	var waited := now - int(entry["at"])
+	if str(entry["state"]) == OFFERED and waited >= int(open.get("nudge_after", NUDGE_AFTER)):
+		ob.lesson_state[open_id] = {"state": NUDGED, "at": now}
+		_say(ob, open, "nudge")
+	elif str(entry["state"]) == NUDGED and waited >= int(open.get("drop_after", DROP_AFTER)):
+		_finish(ob, open, SKIPPED)
+		# The next lesson takes its place at once.
+		update(ob)
+
+
+## The stamps the open lessons suggest: for each lesson on offer, or ready
+## to be, the candles its record says it asks for.
+static func open_stamps(ob: Onboarding) -> int:
+	var today := ob.sim.calendar.day
+	var count := 0
+	for record: Dictionary in records(ob.sim.data):
+		var stamps := int(record.get("stamps", 0))
+		if stamps <= 0:
+			continue
+		var state := state_of(ob, str(record["id"]))
+		if state == OFFERED or state == NUDGED:
+			count += stamps
+		elif state == WAITING and _is_due(record, today) and _after_settled(ob, record) \
+				and holds(ob, record.get("trigger", {"kind": "always"})):
+			count += stamps
+	return count
+
+
+static func _finish(ob: Onboarding, record: Dictionary, state: String) -> void:
+	var lesson_id := str(record["id"])
+	var was := state_of(ob, lesson_id)
+	ob.lesson_state[lesson_id] = {"state": state, "at": tick(ob)}
+	if was == OFFERED or was == NUDGED:
+		ob.pointing.clear()
+	var page: Variant = record.get("crib_page", {})
+	if page is Dictionary and not str((page as Dictionary).get("title", "")).is_empty():
+		for written: Dictionary in ob.crib:
+			if written["lesson"] == lesson_id:
+				return
+		ob.crib.append({"lesson": lesson_id, "title": str(page["title"]), "text": str(page.get("text", ""))})
+
+
+## The first day a lesson may be offered or done (0: any day), and the last.
+static func _first_day(record: Dictionary) -> int:
+	return int(record.get("day", 0))
+
+
+static func _last_day(record: Dictionary) -> int:
+	return int(record.get("until_day", record.get("day", 0)))
+
+
+static func _has_begun(record: Dictionary, today: int) -> bool:
+	return _first_day(record) <= today
+
+
+static func _is_due(record: Dictionary, today: int) -> bool:
+	return _first_day(record) <= today and (_last_day(record) == 0 or today <= _last_day(record))
+
+
+static func _after_settled(ob: Onboarding, record: Dictionary) -> bool:
+	for lesson_id: Variant in record.get("after", []):
+		if not is_settled(ob, str(lesson_id)):
+			return false
+	return true
+
+
+# --- Lines and marks ----------------------------------------------------------------
+
+
+## A lesson's line of one kind, in the default voice (backgrounds are not
+## built; when they are, their variants are picked here), or "".
+static func _line(record: Dictionary, kind: String) -> String:
+	var lines: Variant = record.get(kind, {})
+	if lines is String:
+		return lines
+	return str((lines as Dictionary).get("default", "")) if lines is Dictionary else ""
+
+
+## Queues a lesson's line for the screen, said by whoever holds the post the
+## lesson names; a keeper who has gone leaves it to the guide. Nothing is
+## said in a mode that skipped the lesson, or once the guide has left.
+static func _say(ob: Onboarding, record: Dictionary, kind: String) -> void:
+	var text := _line(record, kind)
+	if text.is_empty():
+		return
+	var speaker := StaffPosts.holder(ob.sim.staff, str(record.get("guide", Onboarding.GUIDE_POST)))
+	if speaker == null:
+		speaker = ob.guide()
+	if speaker == null or speaker.gone:
+		return
+	ob.say_queue.append({"who": speaker.id, "name": speaker.name, "short_name": speaker.short_name,
+		"room": speaker.room, "is_guide": speaker.id == ob.guide_id, "text": _filled(ob, record, text),
+		"lesson": str(record["id"]), "kind": kind, "in_talk": bool(record.get("in_talk", false))})
+
+
+## Fills {name} (the short name of the person in the lesson's "about" role),
+## {quest} (the title of its "quest") and {suits} (someone at home whose
+## rank on file suits that quest).
+static func _filled(ob: Onboarding, record: Dictionary, text: String) -> String:
+	var about := ob.role(str(record.get("about", "")))
+	var quest: Quest = ob.sim.quests.get(str(record.get("quest", "")))
+	var suits := ""
+	if quest != null and text.contains("{suits}"):
+		for adventurer: Adventurer in ob.sim.adventurers:
+			if adventurer.is_offered(ob.sim.knowledge) and adventurer.rank_on_file >= quest.player_rating - 1:
+				suits = HallTalk.short_name(adventurer.name)
+				break
+	return text.format({"name": HallTalk.short_name(about.name) if about != null else "them",
+		"quest": quest.title if quest != null else "the job", "suits": suits if not suits.is_empty() else "whoever's free"})
+
+
+## What a lesson marks, with its roles turned into the people and parties
+## they name today: "person:<role>" to "person:<id>", "party:<role>" to
+## "party:<party id>". A mark on nobody is left out.
+static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for key: Variant in record.get("points_at", []):
+		var kind := str(key).get_slice(":", 0)
+		var arg := str(key).get_slice(":", 1) if str(key).contains(":") else ""
+		match kind:
+			"person":
+				var who := ob.role(arg)
+				if who != null:
+					out.append("person:%s" % who.id)
+			"party":
+				var party := ob.party_of(arg)
+				if party != null:
+					out.append("party:%d" % party.id)
+			_:
+				out.append(str(key))
+	return out
+
+
+# --- Conditions ----------------------------------------------------------------------
+
+
+## Whether a condition holds: {"kind", "arg", ...}. {} never holds.
+static func holds(ob: Onboarding, condition: Variant) -> bool:
+	if not condition is Dictionary or (condition as Dictionary).is_empty():
+		return false
+	var sim := ob.sim
+	var kind := str(condition.get("kind", ""))
+	var arg: Variant = condition.get("arg", "")
+	var ever := bool(condition.get("ever", false))
+	match kind:
+		"always", "day_start":
+			return true
+		"day_ended":
+			return ob.day_ending
+		"mode_chosen":
+			return not ob.mode.is_empty()
+		"action":
+			return _acted(ob, condition)
+		"seen":
+			return ob.has_seen(str(arg), bool(condition.get("ever", true)))
+		"talked":
+			return _asked_of(ob, str(arg), true, "").size() >= 1
+		"asked_twice":
+			return _asked_of(ob, str(arg), false, "").size() >= 2
+		"asked_about_job":
+			return _asked_of(ob, str(arg), false, "work").size() + _asked_of(ob, str(arg), false, "quest").size() >= 1
+		"ducked_out":
+			for act: Dictionary in ob.acts:
+				if act["action"] == "ask" and int(act["day"]) == sim.calendar.day:
+					var person := sim.find_adventurer(str(act["args"][0]).get_slice(":", 1))
+					if person != null and sim.patience_left(person) <= 0:
+						return true
+			return false
+		"noted":
+			return ob.count_acts("set_notes", ever) + ob.count_acts("set_file", ever) > 0
+		"client_detail":
+			var detail: Dictionary = ob.block_of(str(arg)).get("detail", {})
+			return ob.count_acts("choose", true, Simulation.intake_key(str(arg))) > 0 \
+				and _chose(ob, Simulation.intake_key(str(arg)), str(detail.get("topic", "")))
+		"refused_request":
+			for act: Dictionary in ob.acts:
+				if act["action"] == "choose" and str(act["args"][0]).begins_with("request:") and str(act["args"][1]).begins_with("refuse"):
+					var who := ob.role(str(arg))
+					if str(arg).is_empty() or (who != null and str(act["args"][0]) == Simulation.request_key(who.id)):
+						return true
+			return false
+		"request_answered":
+			var asked := ob.role(str(arg))
+			return asked != null and ob.count_acts("choose", true, Simulation.request_key(asked.id)) > 0
+		"request_open":
+			if str(arg).is_empty():
+				return not sim.requests.is_empty()
+			var asker := ob.role(str(arg))
+			return asker != null and sim.requests.has(asker.id)
+		"client_waiting":
+			return sim.intake.has(str(arg)) if not str(arg).is_empty() else not sim.intake.is_empty()
+		"applicant_waiting":
+			return not sim.applicants.is_empty()
+		"on_board":
+			return sim.board.has(str(arg))
+		"posted":
+			var quest: Quest = sim.quests.get(str(arg))
+			return quest != null and quest.status != Quest.Status.IN_TRAY
+		"party_returned":
+			return _party_in(ob, str(arg), Party.State.WAITING_DEBRIEF)
+		"party_debriefed":
+			return _party_in(ob, str(arg), Party.State.DEBRIEFED)
+		"debriefs_waiting":
+			var waiting := 0
+			for party: Party in sim.parties:
+				if party.state == Party.State.WAITING_DEBRIEF:
+					waiting += 1
+			return waiting >= int(arg)
+		"overdue":
+			var late := ob.party_of(str(arg))
+			return late != null and late.is_overdue(sim.calendar.day)
+		"no_work_left":
+			return sim.calendar.slots_left > 0 and ob.open_work() == 0
+		"last_candle":
+			return sim.calendar.slots_left == 0
+		"slots_spent":
+			return sim.calendar.slots_per_day - sim.calendar.slots_left >= int(arg)
+		"looked_in":
+			return ob.count_acts("look_in", true, str(arg)) > 0
+		"overheard":
+			return ob.count_acts("overhear", true) > 0
+		"asked_talk":
+			return _asked_topic(ob, "talk")
+		"corrected":
+			return _asked_topic(ob, "correct")
+		"recalled":
+			return ob.has_seen("recall")
+		"rumour_about":
+			return _rumour_about(ob, str(arg))
+		"quarrel_open":
+			return not ob.quarrel.is_empty()
+		"quarrel_settled":
+			return ob.quarrel_settled()
+		"quota_short":
+			var week := sim._current_week()
+			return week.completed < Career.quota(sim, week.month)
+		"guide_gone":
+			return ob.guide_at == "gone"
+		"trader_in":
+			for trader: Market.Trader in sim.traders:
+				if trader.visiting:
+					return true
+			return false
+		"at_home":
+			var home := ob.role(str(arg))
+			return home != null and home.is_in_town()
+		"hurt_known":
+			var hurt := ob.role(str(arg))
+			return hurt != null and not hurt.known_conditions(sim.knowledge).is_empty()
+		"all_of":
+			for part: Variant in arg:
+				if not holds(ob, part):
+					return false
+			return true
+		"any_of":
+			for part: Variant in arg:
+				if holds(ob, part):
+					return true
+			return false
+		"not":
+			return not holds(ob, arg)
+	return false
+
+
+## {"kind": "action", "arg": the action, "ever", "quest", "party": a party
+## role, "debrief": a party role (its debrief's conversation), "who": a
+## person's role, "holds": text one of its arguments is, "count": how many
+## times}.
+static func _acted(ob: Onboarding, condition: Dictionary) -> bool:
+	var holding: Variant = null
+	if condition.has("quest"):
+		holding = str(condition["quest"])
+	elif condition.has("party"):
+		var party := ob.party_of(str(condition["party"]))
+		if party == null:
+			return false
+		holding = party.id
+	elif condition.has("who"):
+		var who := ob.role(str(condition["who"]))
+		if who == null:
+			return false
+		holding = who.id
+	elif condition.has("debrief"):
+		var debriefed := ob.party_of(str(condition["debrief"]))
+		if debriefed == null:
+			return false
+		holding = Simulation.debrief_key(debriefed.id)
+	elif condition.has("holds"):
+		holding = str(condition["holds"])
+	# Something that names a quest, a party or a person is asked of the whole week.
+	var ever := bool(condition.get("ever", holding != null))
+	return ob.count_acts(str(condition.get("arg", "")), ever, holding) >= int(condition.get("count", 1))
+
+
+## The clerk's questions to the person in a role today (the topics asked in
+## the hall, and with answers true, what was said at the desk too). With a
+## topic, only questions on it.
+static func _asked_of(ob: Onboarding, role_name: String, answers: bool, topic: String) -> Array[String]:
+	var out: Array[String] = []
+	var who := ob.role(role_name)
+	if who == null:
+		return out
+	for act: Dictionary in ob.acts:
+		var args: Array = act["args"]
+		if act["action"] == "ask" and str(args[0]) == Simulation.chat_key(who.id):
+			if int(act["day"]) != ob.sim.calendar.day and not answers:
+				continue
+			if topic.is_empty() or str(args[1]).get_slice(":", 0) == topic:
+				out.append(str(args[1]))
+		elif answers and act["action"] == "choose" and str(args[0]).get_slice(":", 1) == who.id:
+			out.append(str(args[1]))
+	return out
+
+
+static func _asked_topic(ob: Onboarding, topic: String) -> bool:
+	for act: Dictionary in ob.acts:
+		if act["action"] == "ask" and str(act["args"][1]).get_slice(":", 0) == topic:
+			return true
+	return false
+
+
+static func _chose(ob: Onboarding, key: String, choice: String) -> bool:
+	for act: Dictionary in ob.acts:
+		if act["action"] == "choose" and str(act["args"][0]) == key and str(act["args"][1]) == choice:
+			return true
+	return false
+
+
+## Whether the party in a role, or one on a quest, is in a state.
+static func _party_in(ob: Onboarding, which: String, state: Party.State) -> bool:
+	if PARTY_ROLES.has(which):
+		var party := ob.party_of(which)
+		return party != null and party.state == state
+	for party: Party in ob.sim.parties:
+		if party.quest_id == which and not party.is_search() and party.state == state:
+			return true
+	return false
+
+
+## Someone holds a rumour of an event about the party in a role: news had by
+## gossip of something on its quest.
+static func _rumour_about(ob: Onboarding, role_name: String) -> bool:
+	var party := ob.party_of(role_name)
+	if party == null:
+		return false
+	for row: Dictionary in ob.sim.beliefs.rows:
+		if str(row["how"]) != "gossip":
+			continue
+		var event := Gossip.event_of(ob.sim, int(row["event"]))
+		if not event.is_empty() and str(event.get("quest", "")) == party.quest_id:
+			return true
+	return false
+
+
+# --- Checks ------------------------------------------------------------------------------
+
+
+## Every problem with data/onboarding/lessons/, in plain words.
+static func validate(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var doc := data.onboarding
+	var lessons: Array = doc.get("lessons", [])
+	var ids := {}
+	for record: Variant in lessons:
+		ids[str((record as Dictionary).get("id", ""))] = true
+	var targets: Array = doc.get("targets", [])
+	for record: Variant in lessons:
+		var label := "Lesson %s" % (record as Dictionary).get("id", "?")
+		if str(record.get("id", "")).is_empty():
+			problems.append("A lesson has no id.")
+		for key: String in ["trigger", "done_when"]:
+			if not record.get(key) is Dictionary or (record[key] as Dictionary).is_empty():
+				problems.append("%s has no %s." % [label, key])
+			else:
+				problems.append_array(_condition_problems(label, record[key], data))
+		for lesson_id: Variant in record.get("after", []):
+			if not ids.has(str(lesson_id)):
+				problems.append("%s comes after a lesson that does not exist: %s." % [label, lesson_id])
+		for key: Variant in record.get("points_at", []):
+			var kind := str(key).get_slice(":", 0)
+			var listed := targets.has(str(key)) or (str(key).contains(":") and targets.has("%s:*" % kind))
+			if not listed:
+				problems.append("%s points at %s, which is not in onboarding/targets.json." % [label, key])
+			elif kind == "person" and not ROLES.has(str(key).get_slice(":", 1)) or kind == "party" and not PARTY_ROLES.has(str(key).get_slice(":", 1)):
+				problems.append("%s points at an unknown role: %s." % [label, key])
+			elif (kind == "slip" or kind == "client") and data.quest_def(str(key).get_slice(":", 1)).is_empty():
+				problems.append("%s points at an unknown quest: %s." % [label, key])
+		var post := str(record.get("guide", Onboarding.GUIDE_POST))
+		if post != Onboarding.GUIDE_POST and not StaffPosts.POSTS.has(post):
+			problems.append("%s is given by an unknown post: %s." % [label, record.get("guide", "")])
+		if _line(record, "say").is_empty() and _line(record, "done").is_empty():
+			problems.append("%s has no line to say (say.default, or done.default for a lesson that waits in silence)." % label)
+		for kind: String in LINES:
+			var lines: Variant = record.get(kind, {})
+			if lines is Dictionary and not (lines as Dictionary).is_empty() and not (lines as Dictionary).has("default"):
+				problems.append("%s's %s line has no default." % [label, kind])
+		if record.has("about") and not ROLES.has(str(record["about"])):
+			problems.append("%s is about an unknown role: %s." % [label, record["about"]])
+		if record.has("quest") and data.quest_def(str(record["quest"])).is_empty():
+			problems.append("%s names an unknown quest: %s." % [label, record["quest"]])
+		var page: Variant = record.get("crib_page", {})
+		if page is Dictionary and not (page as Dictionary).is_empty() \
+				and (str(page.get("title", "")).is_empty() or str(page.get("text", "")).is_empty()):
+			problems.append("%s's crib page needs a title and a text." % label)
+	for pair: Array in doc.get("files", {}).get("lessons", []):
+		if pair[0] != pair[1]:
+			problems.append("data/onboarding/lessons/%s.json holds the id %s: name the file by its id." % [pair[0], pair[1]])
+	return problems
+
+
+static func _condition_problems(label: String, condition: Variant, data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	if not condition is Dictionary:
+		return ["%s has a condition that is not an object." % label]
+	var kind := str(condition.get("kind", ""))
+	if not CONDITIONS.has(kind):
+		return ["%s uses an unknown condition: %s." % [label, kind]]
+	var arg: Variant = condition.get("arg", "")
+	match kind:
+		"all_of", "any_of":
+			if not arg is Array:
+				problems.append("%s: %s needs a list of conditions." % [label, kind])
+			else:
+				for part: Variant in arg:
+					problems.append_array(_condition_problems(label, part, data))
+		"not":
+			problems.append_array(_condition_problems(label, arg, data))
+		"talked", "asked_twice", "asked_about_job", "at_home", "hurt_known":
+			if not ROLES.has(str(arg)) or PARTY_ROLES.has(str(arg)):
+				problems.append("%s: %s names an unknown role: %s." % [label, kind, arg])
+		"request_open", "refused_request":
+			if not str(arg).is_empty() and not ROLES.has(str(arg)):
+				problems.append("%s: %s names an unknown role: %s." % [label, kind, arg])
+		"overdue", "rumour_about":
+			if not PARTY_ROLES.has(str(arg)):
+				problems.append("%s: %s names an unknown party: %s." % [label, kind, arg])
+		"party_returned", "party_debriefed":
+			if not PARTY_ROLES.has(str(arg)) and data.quest_def(str(arg)).is_empty():
+				problems.append("%s: %s names an unknown party or quest: %s." % [label, kind, arg])
+		"client_detail", "on_board", "posted":
+			if data.quest_def(str(arg)).is_empty():
+				problems.append("%s: %s names an unknown quest: %s." % [label, kind, arg])
+		"client_waiting":
+			if not str(arg).is_empty() and data.quest_def(str(arg)).is_empty():
+				problems.append("%s: %s names an unknown quest: %s." % [label, kind, arg])
+		"action":
+			if not Simulation.ACTIONS.has(str(arg)):
+				problems.append("%s waits for an action the game does not have: %s." % [label, arg])
+			if condition.has("quest") and data.quest_def(str(condition["quest"])).is_empty():
+				problems.append("%s: action names an unknown quest: %s." % [label, condition["quest"]])
+			for key: String in ["party", "debrief"]:
+				if condition.has(key) and not PARTY_ROLES.has(str(condition[key])):
+					problems.append("%s: action names an unknown party: %s." % [label, condition[key]])
+			if condition.has("who") and (not ROLES.has(str(condition["who"])) or PARTY_ROLES.has(str(condition["who"]))):
+				problems.append("%s: action names an unknown role: %s." % [label, condition["who"]])
+	return problems

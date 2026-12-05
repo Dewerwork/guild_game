@@ -1,0 +1,42 @@
+{
+  "id": "d4_train",
+  "day": 4,
+  "order": 5,
+  "after": [
+    "d4_look_in"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "looked_in",
+    "arg": "yard"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "send_to_room",
+    "ever": true
+  },
+  "points_at": [
+    "send_chit"
+  ],
+  "say": {
+    "default": "Sending someone in costs a candle. Looking doesn't. Pick one who's idle and write the chit."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Training",
+    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall."
+  },
+  "draft": true
+}

@@ -870,5 +870,16 @@
   "town": {
     "size": 50, "temperament_spread": 15,
     "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4}
+  },
+  "onboarding": {
+    "days": 7,
+    "starting_purse": 10,
+    "guard_from_day": 2,
+    "guard_to_day": 7,
+    "min_open_work": 0,
+    "hall_lean_percent": 70,
+    "hall_lean_from_day": 5,
+    "curated_worst_tier": "retreat", "curated_safe_fit": 50, "curated_safe_tier": "clean_success",
+    "see_off_loyalty": 50
   }
 }

@@ -25,6 +25,30 @@
               "text": "@ask_not_with"
             },
             {
+              "when": [
+                {
+                  "kind": "train"
+                }
+              ],
+              "text": [
+                "I'd like a day's training, if you'll write the chit. I've gone slack and I know it.",
+                "Send me to train today. I'll not be asked twice.",
+                "I want the practice. A chit from the desk and I'm gone till supper."
+              ]
+            },
+            {
+              "when": [
+                {
+                  "kind": "unwell"
+                }
+              ],
+              "text": [
+                "I've not been right since the last job. I'd sooner the Infirmary had a look than guess at it.",
+                "Something's off with me. I'll not go out on it till someone's looked.",
+                "I'm not myself. Would you have me looked at?"
+              ]
+            },
+            {
               "text": "@ask_work"
             }
           ]
@@ -195,6 +219,36 @@
           "requires": [
             {
               "kind_names_someone": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_train",
+          "text": "Not today. I need you where the board can find you.",
+          "requires": [
+            {
+              "kind": "train"
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_unwell",
+          "text": "You look well enough to me. Sleep on it, and tell me if it's no better.",
+          "requires": [
+            {
+              "kind": "unwell"
             }
           ],
           "effects": [

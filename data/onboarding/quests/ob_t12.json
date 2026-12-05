@@ -1,0 +1,28 @@
+{
+  "id": "ob_t12",
+  "title": "The Miller's Lost Ledger",
+  "client": {
+    "name": "Amos Weir",
+    "about": "miller"
+  },
+  "client_text": "My ledger has walked out of the mill office. It's a simple job. Somebody in this town has it and somebody knows who.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "negotiation"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 5,
+    "arrives": "client"
+  }
+}

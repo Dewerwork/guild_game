@@ -1,0 +1,33 @@
+{
+  "id": "d2_alone",
+  "day": 2,
+  "order": 7,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t04"
+  },
+  "done_when": {
+    "kind": "posted",
+    "arg": "ob_t04"
+  },
+  "points_at": [],
+  "say": {
+    "default": ""
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": "You didn't need me for that one."
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "draft": true
+}

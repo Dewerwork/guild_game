@@ -1,0 +1,6 @@
+{
+  "id": "fb_applicant",
+  "kind": "counter",
+  "brings": "applicant",
+  "from": "next_cast"
+}

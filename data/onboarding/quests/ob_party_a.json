@@ -1,0 +1,28 @@
+{
+  "id": "ob_party_a",
+  "title": "Strays on the Hennet Road",
+  "client": {
+    "name": "Elspeth Pike",
+    "about": "keeps the Pike orchard"
+  },
+  "client_text": "Two of the orchard dogs slipped their chain and went up the Hennet road after a hare. I'd sooner have them back before the carters do them a harm.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "wilderness"
+  ],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "work_days": 1,
+  "reward": 120,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives": "before",
+    "tier": "clean_success"
+  }
+}

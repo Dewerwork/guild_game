@@ -1,0 +1,55 @@
+{
+  "id": "d2_haggle",
+  "day": 2,
+  "order": 4,
+  "after": [
+    "d2_ask_more"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_a"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "buy_loot",
+        "party": "party_a"
+      },
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_a"
+      },
+      {
+        "kind": "day_ended"
+      }
+    ]
+  },
+  "points_at": [
+    "haggle_scale"
+  ],
+  "say": {
+    "default": "If they've brought anything home, the guild has first refusal. Offer fair. They remember."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Buying what they bring",
+    "text": "What a party carries home, you may buy for the guild.\nTick what you want, name a price, and mind their face.\nIt's all one candle with the debrief."
+  },
+  "draft": true
+}

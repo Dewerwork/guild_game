@@ -73,6 +73,9 @@ const HALLWAY_SECONDS := 1.6
 const COUNTER_FEET_Y := T + 299.0
 const COUNTER_LEFT := 150.0
 const COUNTER_RIGHT := 1770.0
+## Where the outgoing clerk stands through the tutorial week: the desk end of
+## the counter, by her feet.
+const GUIDE_SPOT := Vector2(1830, COUNTER_FEET_Y * S)
 const BUBBLE_WIDTH := 345.0
 ## The talking spot, in the middle of the counter, and the room kept clear
 ## around it; the waiting places are either side.
@@ -128,6 +131,10 @@ var _last_view: Dictionary = {}
 var _full_names: Dictionary = {}
 ## Walks to and from the talking spot become a step when set (moves skipped).
 var skip_moves: bool = false
+## The outgoing clerk's figure through the tutorial week, and where she is:
+## "desk", "door" or "gone".
+var _guide: HallPerson = null
+var _guide_at: String = "gone"
 ## People who go by the quest board on their next walk: to take a slip down,
 ## or to pin one back (BRD-12).
 var _via_board: Dictionary = {}
@@ -449,7 +456,62 @@ func figure_for(kind: String, id: String) -> Control:
 			return _traders.get(id)
 		"party":
 			return _waiting_cards.get(int(id))
+		"guide":
+			return guide_figure()
 	return null
+
+
+# --- The outgoing clerk (the tutorial week) ---------------------------------------
+
+
+## Shows the outgoing clerk from onboarding_view()["guide"]: at the desk end
+## of the counter, by the door on her last evening, or not at all ({} or
+## "gone"). She is clicked as anyone is: person_clicked says "guide".
+func show_guide(guide: Dictionary) -> void:
+	var at := str(guide.get("at", "gone"))
+	var id := str(guide.get("id", ""))
+	if id.is_empty() or at == "gone":
+		if guide_figure() != null:
+			_guide.disabled = true
+			if _guide_at == "door" and not skip_moves:
+				_guide.fade_out()
+			else:
+				_guide.queue_free()
+		_guide = null
+		_guide_at = "gone"
+		return
+	if guide_figure() == null:
+		_guide = HallPerson.new()
+		_guide.name = "Guide"
+		_guide.setup(id, str(guide.get("figure", "")), Figures.look_for(id), str(guide.get("short_name", "")))
+		_guide.tooltip_text = UiKit.tip(str(guide.get("name", "")))
+		var figure := _guide
+		_guide.pressed.connect(func() -> void: _clicked("guide", id, figure))
+		_front.add_child(_guide)
+		if at == "door":
+			_guide.place_at(DOOR * S, HallPerson.FAR)
+		else:
+			_guide.place_at(GUIDE_SPOT, HallPerson.NEAR)
+	elif at != _guide_at:
+		if at == "door" and not skip_moves:
+			_guide.walk_to(DOOR * S, HallPerson.FAR)
+		elif at == "door":
+			_guide.place_at(DOOR * S, HallPerson.FAR)
+		else:
+			_guide.place_at(GUIDE_SPOT, HallPerson.NEAR)
+	_guide.set_word(bool(guide.get("has_word", false)))
+	_guide_at = at
+
+
+## The outgoing clerk's figure, or null when she is not in the hall.
+func guide_figure() -> HallPerson:
+	return _guide if _guide != null and is_instance_valid(_guide) and not _guide.is_queued_for_deletion() else null
+
+
+## Turns the outgoing clerk to face a point on screen.
+func guide_faces(point: Vector2) -> void:
+	if guide_figure() != null:
+		_guide.faces_left = point.x < _guide.get_global_rect().get_center().x
 
 
 ## Why someone asking at the counter is there, as the front-desk card said:
@@ -664,6 +726,9 @@ func talking() -> Dictionary:
 func is_talker_here() -> bool:
 	if _talking.is_empty():
 		return false
+	# Staff talked to in the hall stand at the counter already.
+	if str(_talking.get("kind", "")) == "staff":
+		return true
 	for key: String in _talk_places():
 		var person := _figure_by_key(key)
 		if person == null or person.is_walking() or absf(person.goal.x - TALK_X) > TALK_ROOM \

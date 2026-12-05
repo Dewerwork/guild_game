@@ -1,0 +1,45 @@
+{
+  "id": "d1_end_early",
+  "day": 1,
+  "order": 16,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "no_work_left"
+      },
+      {
+        "kind": "last_candle"
+      }
+    ]
+  },
+  "done_when": {
+    "kind": "day_ended"
+  },
+  "points_at": [
+    "snuffer"
+  ],
+  "say": {
+    "default": "Nothing left worth a candle. Pinch them out and go up. A candle you don't need is no loss, but they don't keep till tomorrow."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "crib_page": {
+    "title": "Ending the day",
+    "text": "When there's nothing worth a stamp, stop.\nThe snuffer's by the candles.\nUnburnt candles don't keep. Don't burn them for the sake of it."
+  },
+  "draft": true
+}

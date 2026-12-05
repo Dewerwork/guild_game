@@ -1,0 +1,28 @@
+{
+  "id": "guide_leaving",
+  "about": "The old clerk is leaving the desk at the week's end, and the hall knows it. Written by the tutorial week (Onboarding).",
+  "tellable": true,
+  "juice": 2,
+  "gist": "the old clerk is leaving at the week's end",
+  "parts": [
+    "in_hall"
+  ],
+  "witness_subject": "in_hall",
+  "cannot_open": [
+    "in_hall"
+  ],
+  "file": {
+    "subject": "in_hall",
+    "wording": "{title} is leaving the desk at the week's end."
+  },
+  "appraisal": {
+    "in_hall": {
+      "valence": -10,
+      "strength": 30
+    },
+    "heard_of": {
+      "valence": -5,
+      "strength": 20
+    }
+  }
+}

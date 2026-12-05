@@ -1,0 +1,28 @@
+{
+  "id": "ob_t15",
+  "title": "Gulls on the Fish Stall",
+  "client": {
+    "name": "Mags Dray",
+    "about": "fishwife"
+  },
+  "client_text": "The gulls have got clever. They work in threes now and one of them's the size of a goose. I've a stall to keep. Send me someone who can throw.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "flying"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 6,
+    "arrives": "client"
+  }
+}

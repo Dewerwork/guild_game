@@ -1,0 +1,31 @@
+{
+  "id": "d6_evening",
+  "day": 6,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "last_candle"
+  },
+  "done_when": {
+    "kind": "day_ended"
+  },
+  "points_at": [],
+  "say": {
+    "default": "That was a day's work, and none of it mine. Pinch them out."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "draft": true
+}

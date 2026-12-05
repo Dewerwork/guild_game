@@ -1,0 +1,36 @@
+{
+  "id": "d4_look_in",
+  "day": 4,
+  "order": 4,
+  "after": [
+    "d4_hallway"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "yard_master",
+  "trigger": {
+    "kind": "seen",
+    "arg": "hallway"
+  },
+  "done_when": {
+    "kind": "looked_in",
+    "arg": "yard"
+  },
+  "points_at": [
+    "yard_door"
+  ],
+  "say": {
+    "default": "Look all you like, Clerk. Looking's free. It's sending that costs you."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true
+}

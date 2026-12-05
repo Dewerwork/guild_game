@@ -1,0 +1,6 @@
+{
+  "id": "fb_archive_mice",
+  "kind": "counter",
+  "brings": "client",
+  "quest": "ob_fb_q06"
+}

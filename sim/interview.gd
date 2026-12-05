@@ -19,12 +19,13 @@ extends RefCounted
 ## hidden ceiling_percent.
 
 const SPEC := {
-	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim"],
+	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded"],
 	"private": ["party_hint", "difficulty", "has_rumour", "haggle_result"],
 	"effects": ["open_form", "open_fee", "haggle", "accept_fee"],
 	"lookups": [
 		"client_name", "client_about", "client_text", "title", "distance_text", "work_text", "deadline_text",
 		"claimed", "claimed_a", "rating", "rating_a", "offer", "agreed", "ask", "ask_small", "ask_big", "rumour",
+		"guarded_line",
 	],
 	"public_lookups": ["client_name", "offer", "agreed", "ask_small", "ask_big"],
 	"speakers": ["clerk", "client", "narrator"],
@@ -250,6 +251,12 @@ func pred_has_rumour(arg: Variant) -> bool:
 	return (not quest.belief_rumour.is_empty()) == bool(arg)
 
 
+## {"guarded": bool}: whether this client holds something back that only a
+## kind word turns up (a curated quest's detail whose approach is "warm").
+func pred_guarded(arg: Variant) -> bool:
+	return (not lookup_guarded_line().is_empty()) == bool(arg)
+
+
 func pred_haggle_result(arg: Variant) -> bool:
 	return quest.haggle_result == str(arg)
 
@@ -345,6 +352,15 @@ func lookup_ask_small() -> int:
 
 func lookup_ask_big() -> int:
 	return price(quest.offer_percent + tuning.get_int("haggle.big_step_percent"))
+
+
+## What they say only to a kind word, from the quest's record, or "".
+func lookup_guarded_line() -> String:
+	var block: Variant = data.quest_def(quest.def_id).get("onboarding", {})
+	var detail: Variant = (block as Dictionary).get("detail", {}) if block is Dictionary else {}
+	if not detail is Dictionary or str((detail as Dictionary).get("approach", "")) != "warm":
+		return ""
+	return str(detail.get("line", ""))
 
 
 func lookup_rumour() -> String:

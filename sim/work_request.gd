@@ -28,14 +28,14 @@ const SPEC := {
 ## What the clerk may answer, as written on Adventurer.request_answer.
 const ANSWERS: Array[String] = ["granted", "refused_with_reason", "refused_no_reason", "promised", "promised_soon"]
 ## What they came for.
-const KINDS: Array[String] = ["work", "with", "not_with"]
+const KINDS: Array[String] = ["work", "with", "not_with", "train", "unwell"]
 
 var data: GameData
 var adventurer: Adventurer
 var conversation: Conversation
 ## The quest they asked for, or null. Gone from the board means they no longer ask.
 var quest: Quest
-## "work", "with" or "not_with".
+## "work", "with", "not_with", "train" or "unwell".
 var kind: String = "work"
 ## Whom a with or not_with request names, or null.
 var person: Adventurer

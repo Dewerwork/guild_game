@@ -1,0 +1,44 @@
+{
+  "id": "d5_assess",
+  "day": 5,
+  "order": 3,
+  "after": [
+    "d5_why"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "infirmary_keeper",
+  "trigger": {
+    "kind": "at_home",
+    "arg": "hurt_of_party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "assess",
+    "who": "hurt_of_party_b"
+  },
+  "points_at": [
+    "infirmary_door",
+    "person:hurt_of_party_b"
+  ],
+  "say": {
+    "default": "Send {name} in to me, Clerk. I'll look, and I'll tell you what I find."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "hurt_of_party_b",
+  "stamps": 1,
+  "crib_page": {
+    "title": "The Infirmary",
+    "text": "Sister Thole looks at anyone you send her. A candle and a small fee.\nShe finds what they'd sooner hide.\nSend them before the job, not after."
+  },
+  "draft": true
+}

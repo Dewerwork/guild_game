@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q03",
+  "title": "Wasps in the Forge Thatch",
+  "client": {
+    "name": "Hesta Pike",
+    "about": "helps at the forge"
+  },
+  "client_text": "There's wasps in the forge thatch and Uncle says leave them, and he's been stung twice saying it. Could someone see to it while he's at his dinner?",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

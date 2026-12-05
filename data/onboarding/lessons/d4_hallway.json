@@ -1,0 +1,37 @@
+{
+  "id": "d4_hallway",
+  "day": 4,
+  "order": 3,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "hallway"
+  },
+  "points_at": [
+    "hallway_arrows"
+  ],
+  "say": {
+    "default": "You'll want to see what they do when they're not at your counter. Go through."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The rooms",
+    "text": "Yard, Magic Room, Testing Room, Infirmary, Cellar.\nLooking in is free, and you learn who's working at what.\nEach has a keeper. Keep on the right side of them."
+  },
+  "draft": true
+}

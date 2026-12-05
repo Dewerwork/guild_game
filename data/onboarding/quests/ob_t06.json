@@ -1,0 +1,28 @@
+{
+  "id": "ob_t06",
+  "title": "Hides from the Tannery Rats",
+  "client": {
+    "name": "Hilde Vorn",
+    "about": "monster butcher"
+  },
+  "client_text": "The big rats under the tannery have coats worth the skinning this time of year. Bring me what you kill, whole if you can. I pay by the pound and I weigh it myself.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 2,
+    "arrives": "tradesperson"
+  }
+}

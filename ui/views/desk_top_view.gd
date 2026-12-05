@@ -32,6 +32,7 @@ const Picture := preload("res://ui/picture.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
 const DeskObject := preload("res://ui/desk/desk_object.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
+const Figures := preload("res://ui/art/figures.gd")
 
 const S := Pixel.SCALE
 const TRAY_SIZE := Vector2i(92, 60)
@@ -56,6 +57,9 @@ var crate: DeskObject
 var tray_papers: int = 0
 
 var _desk_things: Control
+## The outgoing clerk at the desk's far edge, through the tutorial week.
+var guide_at_edge: TextureRect = null
+const GUIDE_AT := Vector2(1764, 0)
 var _tray_slips: Control
 var _spike_fan: Control
 var _spiked: Array = []
@@ -190,6 +194,25 @@ func show_desk_slips(rows: Array) -> void:
 		slip.add_child(mark)
 		slip.pressed.connect(func() -> void: slip_clicked.emit(id, slip.get_global_rect()))
 		_tray_slips.add_child(slip)
+
+
+## Shows the outgoing clerk standing at the desk's edge, from
+## onboarding_view()["guide"], while she is at the desk; otherwise nobody.
+func show_guide(guide: Dictionary) -> void:
+	var here := str(guide.get("at", "gone")) == "desk" and not str(guide.get("id", "")).is_empty()
+	if not here:
+		if guide_at_edge != null:
+			guide_at_edge.queue_free()
+			guide_at_edge = null
+		return
+	if guide_at_edge == null:
+		guide_at_edge = TextureRect.new()
+		guide_at_edge.name = "GuideAtEdge"
+		guide_at_edge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		guide_at_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		guide_at_edge.position = GUIDE_AT
+		add_child(guide_at_edge)
+	guide_at_edge.texture = Figures.bust(str(guide.get("figure", "")), Figures.look_for(str(guide["id"])), "Healthy", 5)
 
 
 ## The slips on the spike: this week's filed debriefs. Clicking the spike

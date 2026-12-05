@@ -1,0 +1,44 @@
+{
+  "id": "d1_first_match",
+  "day": 1,
+  "order": 10,
+  "after": [
+    "d1_candles"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t01"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t01"
+  },
+  "points_at": [
+    "the_board",
+    "slip:ob_t01"
+  ],
+  "say": {
+    "default": "That one's been on the board since yesterday. {suits} would suit it, I'd say. Your choice, mind."
+  },
+  "nudge": {
+    "default": "Take the slip down, put a name on the form, and seal it."
+  },
+  "early": {
+    "default": "Sent it without me. Well enough."
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "quest": "ob_t01",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Matching",
+    "text": "The slip says what it wants. The file says who can.\nSend the one who fits, not the one who asks loudest.\nOne rank under is a risk. Two is a funeral."
+  },
+  "draft": true
+}

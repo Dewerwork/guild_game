@@ -1,0 +1,36 @@
+{
+  "id": "d1_mode",
+  "day": 1,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "mode_chosen"
+  },
+  "points_at": [
+    "guide"
+  ],
+  "say": {
+    "default": "You'll be the new one. Come here a minute. I've a question before anything else."
+  },
+  "nudge": {
+    "default": "Come and talk to me first. I'll not bite."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "This book",
+    "text": "Wenna Coll kept this desk five and twenty years.\nWhat she knew that fits on a page is in here.\nRead it when you're stuck. Nobody's watching."
+  },
+  "draft": true
+}

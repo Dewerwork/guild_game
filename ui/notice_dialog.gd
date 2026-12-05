@@ -53,6 +53,15 @@ func show_notice(notice: Dictionary) -> void:
 		"successor":
 			add_heading("%s joins the staff" % notice["name"])
 			body.add_child(UiKit.wrapped("%s, in %s, from today." % [notice["post"], Rooms.NAMES.get(str(notice["room"]), "their room")], UiKit.INK))
+		"guide_left":
+			# The outgoing clerk's last evening (the tutorial week's end).
+			add_heading("%s has gone" % notice["name"])
+			if not str(notice.get("line", "")).is_empty():
+				body.add_child(UiKit.wrapped(UiKit.speech("\"%s\"" % notice["line"]), UiKit.INK))
+			var saw_off: Array = notice.get("seen_off", [])
+			if not saw_off.is_empty():
+				body.add_child(UiKit.wrapped("%s saw her to the door." % ", ".join(PackedStringArray(saw_off)), UiKit.INK))
+			body.add_child(UiKit.wrapped("Her crib book is in the drawer under the desk. The desk is yours.", UiKit.INK))
 		"staff_left":
 			add_heading("%s has left the staff" % notice["name"])
 			body.add_child(UiKit.wrapped("Their room is without them from today.", UiKit.INK))

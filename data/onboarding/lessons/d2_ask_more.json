@@ -1,0 +1,44 @@
+{
+  "id": "d2_ask_more",
+  "day": 2,
+  "order": 3,
+  "after": [
+    "d2_debrief"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_a"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "choose",
+    "debrief": "party_a",
+    "count": 2
+  },
+  "points_at": [
+    "debrief_sheet"
+  ],
+  "say": {
+    "default": "One more question. There's always something they'd not thought to say."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "crib_page": {
+    "title": "Asking at the debrief",
+    "text": "Ask how hard it was. Ask how many it wanted.\nAsk each of them, not just the one who talks.\nEvery answer is filed. Every one you skip is lost."
+  },
+  "draft": true
+}

@@ -55,8 +55,9 @@ paperwork on the desk below.
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 | 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
+| 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 59 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds, done when the clerk does the thing (early or late), nudged once and then dropped; nothing is ever locked. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 
-1578 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1661 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -123,6 +124,41 @@ godot --path . -- --seed=42
 ```
 
 ### How to play
+
+**Wenna's last week.** A new campaign begins on the first of Wenna Coll's
+last seven days. She kept this desk for twenty-five years and stands at its
+end, by the counter, until the last candle of day 7.
+
+- **What she asks.** First, whether you have worked a desk before. "Never.
+  Show me all of it." gives every lesson; "A little. Only what matters."
+  gives the essentials (days 1, 2 and 5); "I know the work." gives none, and she keeps to herself
+  unless you talk to her. Click her and choose **Hear her out** to answer.
+  After that she says one thing at a time, in a bubble above her head: talk
+  to someone, ask again, post this slip, look in the drawer. A click on the
+  bubble puts it aside. While you are talking to someone else she waits,
+  except for a short prompt set as narration.
+- **What she points at.** A small chalk tick beside a thing in the hall, or
+  a wax tag tied to a paper or a book. A thing in another view is ticked on
+  the way to it: on the desk lip for what lies on or under the desk, at the
+  hall's right edge for the hallway. The mark goes when you have done the
+  thing.
+- **Nothing is locked.** Every part of the desk works from the first
+  morning. Do a thing before she asks and she says so and moves on. Ignore
+  her and she asks once more, then lets it go. The week keeps you busy all
+  the same: on days 2 to 7 there is always something to stamp while a
+  candle is left, and on day 1 she sends you to bed early.
+- **Her week.** Two of her parties are already out. One comes home on day
+  2. The other is late, and how that ends is the week's lesson. Nobody dies
+  in her week.
+- **The crib book.** A small worn book in the drawer under the desk, beside
+  the ledgers. Each lesson, done or let go, leaves a page in her hand. It
+  stays when she has gone. Click her and choose **Crib book**, or open it
+  from the drawer. Talking to her also offers **The job**: any page, in her
+  own words.
+- **To start without her.** Set `tutorial=false` under `[game]` in
+  `user://settings.cfg` (the setting `game/tutorial`, on by default), or
+  start with `godot --path . -- --no-tutorial`. It affects new campaigns
+  only. `-- --tutorial` forces it on.
 
 You sit behind the front desk and look out at the guild hall. The hall
 takes four fifths of the screen: people stand and sit in it, the quest
@@ -1058,6 +1094,17 @@ listened in on, and patching up. The same seeds always print the same report.
 godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 --months=3
 ```
 
+With `--tutorial` the campaign begins with Wenna's last week, played by the
+same careless clerk, and the report adds two lines: the candles used on each
+day of that week, and how the week ended (the answer she was given, the
+dead, which is always none, the hurt, the pages in the crib book, and
+whether she has gone). `tools/tutorial_clerk.gd` is the other clerk, who
+does as she says: the week's tests and the screenshots play with it.
+
+```bash
+godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=6 --tutorial
+```
+
 ### Take screenshots
 
 `tools/screenshot.gd` plays a few random days through the screen, waits
@@ -1083,6 +1130,13 @@ play first (default 3; 0 catches the first morning); `--out=DIR` (default
 `user://shots`); `--wait=SECONDS` to let people walk to their places first
 (default 3); `--dialogs`; and `--only=a,b` to save only the pictures so
 named.
+
+With `--tutorial` it plays Wenna's last week instead, with the clerk who
+does as she says, and saves that week's pictures: the first morning, day
+1's first talk with her tag on the question sheet, the early end at the
+snuffer, day 4's overdue party ticked on the desk lip and at the drawer,
+the hallway and the Infirmary on day 5, her at the door on day 7, and the
+crib book in the drawer and open.
 
 ## 6. Change tuning values
 
@@ -1160,6 +1214,7 @@ script again. No code needs changing.
 | `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
 | `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`) |
+| `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1207,6 +1262,12 @@ The other data files hold content:
 | `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to; one marked `story` comes only with a story (Thole's quiet room, R8) |
 | `data/furnishings.json` | The furnishings for the clerk's room (L7): each piece's name, price in copper, size (a large one takes both hands), the tradesperson who sells it, and its description |
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
+| `data/staff/wenna_coll.json` | Wenna Coll, the outgoing clerk: a member of staff who holds the post `outgoing_clerk`, with her voice, her first question as a scene, and her farewell. She is in a campaign only when it begins with the tutorial |
+| `data/onboarding/start.json` | The tutorial week's start state: the two parties already out and what each is on, the day the staged quarrel breaks, and the rest of what `Onboarding.lay_out` reads |
+| `data/onboarding/quests/` | The week's 25 curated quests, one per file: the scheduled town jobs (each with the day it arrives and how) and the fallbacks' walk-in jobs |
+| `data/onboarding/lessons/` | The 59 lessons, one per file (`docs/content/lesson.md`) |
+| `data/onboarding/fallbacks/` | The eleven fallbacks the candle guard draws on (`docs/content/fallback.md`) |
+| `data/onboarding/quarrel.json`, `targets.json` | The staged quarrel's sides and lines; and every key a lesson may point at |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
@@ -1238,6 +1299,12 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   desk_visits.gd   Who comes to the desk each morning (clients, applicants, requests and
                    farewells), who tires of waiting overnight, and settling each visit
+  onboarding.gd    Wenna's last week: the start state, the schedule of curated jobs, the
+                   candle guard and its fallbacks, the staged quarrel, the rails (nobody
+                   dies, fair matches come home clean), her leaving, and onboarding_view()
+  lessons.gd       The week's lessons: the conditions and roles a record may use, which
+                   lesson is offered, done early, nudged or dropped, the modes, and the
+                   crib pages; all functions, the state is saved with Onboarding
   hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
   clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
@@ -1350,6 +1417,11 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   picture.gd       The picture: 1920 by 1080, three screen pixels to the art pixel,
                    and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
+                   and game/tutorial: whether a new campaign begins with Wenna's last week
+  onboarding/      The tutorial week on screen: guide.gd (her lines as bubbles, one at a
+                   time), guide_marks.gd (the chalk tick and the wax tag),
+                   guide_targets.gd (the table from a target key to the thing on
+                   screen) and crib_book.gd (her book, a ledger in her hand)
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
@@ -1490,6 +1562,7 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  the conversation system's requirements and stage 1 build brief,
                  ux-rework-build-brief.md (the UX rework: the hall view, paper
                  with pages, and the talk view);
+                 onboarding-build-brief.md (Wenna's last week, the tutorial);
                  and architecture.md (proposed: how the simulation should be
                  structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
@@ -1498,6 +1571,8 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  record_golden.gd (the golden master's campaigns, and the script
                  that records them), bench.gd (measures speed, memory and save
                  size) and scale_world.gd (a world of about 100 people for a year)
+                 and tutorial_clerk.gd (a clerk who does as Wenna says, for the
+                 week's tests and screenshot.gd --tutorial)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
@@ -4141,6 +4216,103 @@ Decided while building it, where the brief was silent:
 - Not yet built from the brief: tabs on the edge of a room's clipboard (an
   order a room talk needs lies beside the sheet, as at the desk); and
   people in the hall are drawn from their sprites, not from the portraits.
+
+### Onboarding: Wenna's last week
+
+`docs/design/onboarding-build-brief.md` takes fourteen decisions of its own
+(its section 15, B1 to B14). They are built as written, and listed here as
+O1 to O14 so they are not mistaken for the UX rework's B1 to B14 above.
+
+- O1. Wenna's caseload is the starting six. Her two parties take two each;
+  the written cast arrive as they do now.
+- O2. Lessons pick people by rule, never by id: the first talk is with the
+  longest-serving of the six at home, the first-timer is day 1's applicant.
+- O3. No same-day jobs. Every curated job is a town job home the next
+  morning (one takes two days).
+- O4. Buying a party's loot is part of its debrief's candle. Only a
+  tradesperson's bill is a candle of its own.
+- O5. The second party is expected on day 3, overdue on day 4 and home on
+  day 5.
+- O6. Two new request kinds, `train` and `unwell`, so that a request in the
+  hall ends in a stamp.
+- O7. The threat's first sign is a line in the second party's debrief until
+  threats are built.
+- O8. Day 1 ends with candles left, at her word.
+- O9. In the mode "I know the work" she stays at the desk all week, says
+  nothing unless asked, and still leaves on day 7.
+- O10. A fallback applicant is the next written adventurer due after day 7,
+  brought forward.
+- O11. One lesson is offered at a time; done-early lines at most one a
+  candle.
+- O12. The tutorial is on by default for new campaigns, with a setting to
+  start without it.
+- O13. Room keepers give their rooms' lessons in their own voices.
+- O14. Her lines show mid-conversation as narration only where the lesson
+  asks for it; otherwise they wait for the talk to end.
+
+Decided during the build, where the brief was silent or the code would not
+have it as written. David can change any of them.
+
+- O15. The week's state is saved beside the simulation's, not as one of its
+  own fields: `Simulation.onboarding` is typed loosely and written by
+  `save_extra`, so a campaign without the tutorial saves exactly the keys it
+  always did and the golden master's hashes do not move. Every call from
+  `Simulation` goes through a static helper on `Onboarding` that does nothing
+  when there is no tutorial.
+- O16. Looking at something on screen (the desk top, the tracking book, the
+  cash box, your room, the hallway, the slate, recall) is told to the game
+  with `noticed()`. It is a screen call, not an action: it uses no candle and
+  no roll and is not in the action log. So a tutorial week is restored from
+  its save, not replayed from the action log alone. The week's own record of
+  what was looked at is in the save.
+- O17. `outgoing_clerk` is a post only the tutorial knows
+  (`Onboarding.GUIDE_POST`); it is not in `StaffPosts.POSTS`, so nothing else
+  in the game can ask for its holder.
+- O18. Her first question is a scene on her staff sheet, as every member of
+  staff's scenes are. There is no `data/dialog/onboarding.json`.
+- O19. Her leaving has event types of its own, `guide_leaving` and
+  `guide_left`, and a third, `party_overdue`, for the party that is late.
+  `tests/test_event_types.gd` counts 57 types where it counted 54.
+- O20. Who sees her off is whoever in town has loyalty of 50 or more
+  (tuning `onboarding.see_off_loyalty`).
+- O21. On a curated job a party whose fit is 50 or better never comes home
+  worse than a clean success, and no curated job comes home worse than a
+  retreat. A party on one does not press on after a retreat, and nobody is
+  hurt worse than lightly. The roll is still made, so the rolls after it are
+  the ones they would have been.
+- O22. The runner sent after the late party comes home with it, on day 5.
+- O23. The member of the late party who comes home hurt never refuses the
+  Infirmary in that week, so the lesson there can always be done.
+- O24. If her last week's quota is missed she covers it: the week's summary
+  counts it as met and says she did (`covered_week`), so a first week spent
+  learning cannot count against the clerk.
+- O25. The lines people say for the two new requests are in the dialog
+  graph with the other requests', in draft.
+- O26. The lesson about your room moved from day 1 to day 2, so day 1 can
+  end early without losing it.
+- O27. The week's test checks what the guard promises (stamped work on
+  offer at every candle of days 2 to 7, every candle spent by a clerk who
+  does as she says, day 1 ending with candles left) and not the exact count
+  of stamps the brief's table gives for each day, which the schedule and the
+  fallbacks meet in more than one way.
+- O28. The tradesperson's morning visit moved from `Simulation` to
+  `DeskVisits`, to keep `simulation.gd` under its line limit with the
+  week's hooks in it.
+- O29. The flag for a random campaign with the tutorial is on
+  `tools/play_month.gd`, the script that plays one, since
+  `tools/random_player.gd` takes no flags.
+- O30. There is no settings paper yet, so `game/tutorial` is set in
+  `user://settings.cfg` or on the command line. Tests and tools, which never
+  read the player's settings, play without her unless they ask.
+- O31. Her marks are drawn by code as stand-ins, as she is (the Elder
+  figure): a chalk tick and a red wax tag. She turns to face what she points
+  at. With no arrows on screen to tick, the way to another view is marked
+  where the clerk would go: the desk lip, the foot of the desk top, the
+  hall's right edge.
+- O32. Lines are written by background (`say.default`), and only `default`
+  is read: the clerk has no background yet.
+- O33. `docs/design/onboarding-tutorial-week.md`, the design this brief
+  settles, was not to hand when this was built and is not in `docs/design/`.
 
 ## Writing conversations
 

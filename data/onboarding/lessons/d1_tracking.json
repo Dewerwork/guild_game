@@ -1,0 +1,40 @@
+{
+  "id": "d1_tracking",
+  "day": 1,
+  "order": 15,
+  "after": [
+    "d1_first_match"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "dispatch"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "tracking_book"
+  },
+  "points_at": [
+    "drawer"
+  ],
+  "say": {
+    "default": "Two of mine are still out. They're yours now. The book's in the drawer."
+  },
+  "nudge": {
+    "default": "Open the drawer. The tracking book. See who's on the road."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The tracking book",
+    "text": "Everyone you've sent is in it, and the day they're due.\nLook at it every morning.\nLate is not dead."
+  },
+  "draft": true
+}

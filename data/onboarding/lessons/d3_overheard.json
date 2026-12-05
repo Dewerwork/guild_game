@@ -1,0 +1,37 @@
+{
+  "id": "d3_overheard",
+  "day": 3,
+  "order": 7,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "overheard"
+  },
+  "points_at": [
+    "a_table"
+  ],
+  "say": {
+    "default": "Listen at the tables when you pass. What you hear goes in the file. Not all of it's true."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "until_day": 4,
+  "crib_page": {
+    "title": "Listening",
+    "text": "They talk at the tables. Some of it you can hear.\nWhat you overhear is filed as overheard.\nIt tells you who's said it. Not whether it's so."
+  },
+  "draft": true
+}

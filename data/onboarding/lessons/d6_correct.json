@@ -1,0 +1,35 @@
+{
+  "id": "d6_correct",
+  "day": 6,
+  "order": 3,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "rumour_about",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "corrected"
+  },
+  "points_at": [],
+  "say": {
+    "default": "They've the story of mine wrong already. Correct it from the file and they'll trust you. Make one up and get caught, and they won't. I've known clerks who did."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Rumours",
+    "text": "A story that's wrong can be put right from the file.\nA clerk who's right is believed the next time.\nA clerk caught making one up is never quite believed again."
+  },
+  "draft": true
+}

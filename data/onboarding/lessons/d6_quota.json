@@ -1,0 +1,39 @@
+{
+  "id": "d6_quota",
+  "day": 6,
+  "order": 2,
+  "after": [
+    "d6_watch"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "slate"
+  },
+  "points_at": [
+    "slate"
+  ],
+  "say": {
+    "default": "Your week gets read tomorrow. The slate has the count."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The quota",
+    "text": "So many jobs done a week, by your rank. The slate keeps count.\nMiss it often and it's read out at the month's end.\nA job done counts. A job sent doesn't."
+  },
+  "draft": true
+}

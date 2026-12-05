@@ -1,0 +1,42 @@
+{
+  "id": "d1_follow_up",
+  "day": 1,
+  "order": 4,
+  "after": [
+    "d1_first_talk"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "talked",
+    "arg": "veteran_at_home"
+  },
+  "done_when": {
+    "kind": "asked_twice",
+    "arg": "veteran_at_home"
+  },
+  "points_at": [
+    "question_sheet"
+  ],
+  "say": {
+    "default": "That's what everyone gets told. Ask again."
+  },
+  "nudge": {
+    "default": "Ask {name} one thing more. The second answer's the true one."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "veteran_at_home",
+  "in_talk": true,
+  "crib_page": {
+    "title": "Asking again",
+    "text": "The first answer is the one they give everybody.\nAsk a second thing. Then listen.\nWatch what they leave out."
+  },
+  "draft": true
+}

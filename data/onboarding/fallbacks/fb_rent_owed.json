@@ -1,0 +1,6 @@
+{
+  "id": "fb_rent_owed",
+  "kind": "counter",
+  "brings": "client",
+  "quest": "ob_fb_q05"
+}
