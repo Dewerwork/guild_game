@@ -45,5 +45,7 @@
   "requires_system": "",
   "about": "eager_asker",
   "stamps": 1,
-  "draft": true
+  "draft": true,
+  "task": "Offer {name} a smaller job",
+  "how": "Click the slip on the board and choose Dispatch. Click the square beside {name} on the roster, then press the guild seal in its box."
 }

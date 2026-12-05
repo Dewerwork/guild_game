@@ -1,9 +1,9 @@
 {
   "id": "d1_file",
   "day": 1,
-  "order": 7,
+  "order": 8,
   "after": [
-    "d1_dial"
+    "d1_sign"
   ],
   "thread": "talk",
   "essential": true,
@@ -18,7 +18,7 @@
     "file_shelf"
   ],
   "say": {
-    "default": "Now write down what you were told. The file is all you'll have when they're three days out."
+    "default": "Now write down what {name} told you. The file is all you'll have when they're three days out."
   },
   "nudge": {
     "default": "The shelf behind you. Open a file and put a line in it."
@@ -32,7 +32,51 @@
   "requires_system": "",
   "crib_page": {
     "title": "The files",
-    "text": "One file each, on the shelf behind you.\nWrite what they said and what you think.\nYou'll not remember. The file will."
+    "text": "One file each, on the shelf behind you.\nWrite what they said and what you think.\nYou'll not remember. The file will.",
+    "steps": [
+      "Click the person in front of you and choose File.",
+      "Click the bottom right corner of the file to turn to its notes page. Click a ruled line, type what you were told, and press Esc."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Open {name}'s file",
+      "how": "Press Esc until you are at the hall. Click {name}, who has just signed, then click File in the list.",
+      "points_at": [
+        "tag:file",
+        "person:day1_applicant"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "file",
+        "fresh": true
+      }
+    },
+    {
+      "task": "Write a line in it",
+      "how": "Click the folded corner at the bottom right of the file until you reach Your notes. Click the ruled lines and type what you were told.",
+      "points_at": [
+        "node:Notes",
+        "node:TurnOn"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "wrote",
+        "fresh": true
+      },
+      "say": "Turn to the notes. Click a line and write."
+    },
+    {
+      "task": "Put the file away",
+      "how": "Press Esc to stop writing, and Esc again to put the file away. What you wrote is kept.",
+      "points_at": [
+        "put_down"
+      ],
+      "done_when": {
+        "kind": "noted"
+      }
+    }
+  ],
+  "about": "day1_applicant"
 }

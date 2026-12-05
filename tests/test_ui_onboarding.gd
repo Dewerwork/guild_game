@@ -15,17 +15,20 @@ const GuideTargets := preload("res://ui/onboarding/guide_targets.gd")
 const GuideMarks := preload("res://ui/onboarding/guide_marks.gd")
 const Bubbles := preload("res://ui/bubbles.gd")
 const Clerk := preload("res://tools/tutorial_clerk.gd")
+const TaskSlip := preload("res://ui/onboarding/task_slip.gd")
+const Guide := preload("res://ui/onboarding/guide.gd")
 
 var main: Main
 
 
-func _start(tutorial: bool) -> void:
+func _start(tutorial: bool, opens: bool = false) -> void:
 	main = MainScene.instantiate() as Main
 	main.start_seed = 1234
 	main.stamp_seconds = 0.0
 	main.use_settings = false
 	main.skip_moves = true
 	main.start_tutorial = tutorial
+	main.guide_opens = opens
 	add_child_autofree(main)
 	await wait_process_frames(2)
 
@@ -106,10 +109,10 @@ func test_a_mark_shows_on_what_she_points_at_and_goes_when_the_lesson_is_done() 
 	main._on_talk(veteran.id)
 	await wait_process_frames(2)
 	assert_eq(main.view_manager.current(), "talk")
-	var tag := _mark("question_sheet") as GuideMarks.Mark
-	assert_not_null(tag, "a tag on the sheet")
-	assert_eq(tag.mark, "tag")
-	assert_true(main.question_sheet.get_global_rect().grow(48).has_point(tag.get_global_rect().get_center()), "beside the sheet")
+	var ring := _mark("question_sheet") as GuideMarks.Mark
+	assert_not_null(ring, "a ring on the sheet")
+	var line: Button = main.question_sheet.lines_on_page()[0]
+	assert_true(line.get_global_rect().grow(30).has_point(ring.get_global_rect().get_center()), "round the first line to ask")
 	var clerk := Clerk.new("full")
 	clerk.follow(main.sim, {"kind": "asked_twice", "arg": "veteran_at_home"})
 	main.refresh()
@@ -151,20 +154,17 @@ func test_a_door_is_marked_in_the_hallway() -> void:
 func test_marking_changes_nothing_else_on_screen() -> void:
 	assert_true(await _play_to("snuffer"))
 	assert_not_null(_mark("snuffer"))
-	# Her layer holds her bubbles and her marks, and takes no click.
+	# Her layer holds her bubbles, her marks and her note. Only the note
+	# takes a click (its Let it go); a mark never does.
 	assert_eq(main.guide.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	for child: Node in main.guide.get_children():
-		assert_true(child is Bubbles or child is GuideMarks, "%s is bubbles or marks" % child.name)
-		assert_eq((child as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+		assert_true(child is Bubbles or child is GuideMarks or child is TaskSlip, "%s is bubbles, marks or the note" % child.name)
 	for mark: Control in main.guide.marks.get_children():
 		assert_true(mark is GuideMarks.Mark)
 		assert_eq(mark.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-		assert_lt(mark.size.x, 60.0, "a mark is small")
-	# No arrow, outline, dimmer or pop-up anywhere.
+		assert_gt(mark.size.x, 70.0, "a mark is big enough to see")
+	# No dimmer, no pop-up window, nothing modal.
 	for node: Node in main.find_children("*", "", true, false):
-		var lowered := str(node.name).to_lower()
-		for word: String in ["arrow", "outline", "dim", "popup", "tutorial", "highlight"]:
-			assert_false(lowered.contains(word), "%s is no %s" % [node.name, word])
 		assert_false(node is Popup or node is AcceptDialog, "%s is no pop-up" % node.name)
 	assert_eq(main.desk_view.modulate, Color.WHITE, "nothing dims")
 	assert_eq(main.desk_view.end_day.modulate, Color.WHITE)
@@ -298,3 +298,134 @@ func test_the_setting_starts_new_campaigns_with_her_unless_turned_off() -> void:
 	fresh.start_tutorial = null
 	assert_false(fresh._wants_tutorial(), "tests and tools play without her unless they ask")
 	fresh.free()
+
+
+# --- The week teaches (README decisions O34 to O40) -------------------------------------
+
+
+func test_a_new_campaign_opens_on_the_letter_and_then_on_her() -> void:
+	main.queue_free()
+	await _start(true, true)
+	await wait_seconds(0.3)
+	assert_true(main.notice_dialog.visible, "the letter of appointment lies open")
+	var printed: Array = main.notice_dialog.find_children("*", "Label", true, false).map(func(node: Node) -> String: return str((node as Label).text))
+	assert_true(printed.any(func(text: String) -> bool: return text.contains("appointed")), "it says who the clerk is")
+	assert_eq(main.guide.slip.words()[0], "Read the letter")
+	main.notice_dialog.put_away()
+	await wait_seconds(0.3)
+	assert_eq(main.view_manager.current(), "talk", "put down, the talk with her opens by itself")
+	assert_eq(main.talk_view.people_ids(), [_guide_id()] as Array[String])
+	assert_eq(main.guide.slip.words()[0], "Answer Wenna")
+	var mark := _mark("question_sheet") as GuideMarks.Mark
+	assert_not_null(mark, "her answers are marked")
+
+
+func test_her_note_is_on_screen_in_every_view_with_the_task_and_the_how() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	var slip: TaskSlip = main.guide.slip
+	assert_true(slip.visible)
+	var task: Dictionary = main.sim.onboarding_view()["task"]
+	assert_eq(slip.words(), [str(task["text"]), str(task["how"])] as Array[String])
+	assert_string_contains(slip.words()[1], "Down arrow", "the how names the key")
+	for view: String in ["desk_top", "shelf", "desk", "hallway", "board"]:
+		if view == "desk":
+			await main.view_manager.go("desk")
+		elif view == "desk_top":
+			await main.go_to_desk_top()
+		elif view == "shelf":
+			await main.go_to_shelf()
+		elif view == "hallway":
+			await main.go_to_hallway()
+		else:
+			await main.view_manager.go("desk")
+			await main.go_to_board()
+		await wait_process_frames(2)
+		assert_true(slip.is_visible_in_tree(), "the note is there in %s" % view)
+		assert_false(slip.words()[0].is_empty(), "and says what to do in %s" % view)
+
+
+func test_a_view_elsewhere_is_shown_by_an_arrow_with_its_key() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	var arrow := _mark("desk_lip") as GuideMarks.Mark
+	assert_not_null(arrow, "the first lesson is to look down")
+	assert_true(arrow.way)
+	assert_eq(arrow.key, "Down", "and the arrow says which key")
+
+
+func test_her_line_stays_up_and_comes_back() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	await wait_process_frames(2)
+	main.skip_moves = false
+	var said := main.guide.says.get_children().size()
+	assert_gt(said, 0, "she has said the lesson's line")
+	main.guide._held_left = 0.01
+	await wait_seconds(0.3)
+	assert_eq(main.guide.says.get_children().size(), said, "it does not fade while the lesson is open")
+	main.skip_moves = true
+	await main.go_to_hallway()
+	await main.view_manager.go("desk")
+	await wait_process_frames(3)
+	assert_gt(main.guide.says.get_children().size(), 0, "and it is said again when the clerk is back")
+
+
+func test_a_clerk_who_sits_still_is_told_how() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	main.sim.take_guide_lines()
+	main.guide._waiting.clear()
+	var how := str(main.sim.onboarding_view()["task"]["how"])
+	main.guide._idle = Guide.STUCK_FIRST - 0.01
+	await wait_seconds(0.3)
+	var told: Array = []
+	for bubble: Node in main.guide.says.find_children("*", "Label", true, false):
+		told.append(str((bubble as Label).text))
+	assert_true(told.any(func(text: String) -> bool: return text.contains(how.left(20))), "her line is the how: %s" % [told])
+
+
+func test_each_morning_opens_with_her() -> void:
+	main.queue_free()
+	await _start(true, true)
+	var clerk := Clerk.new("full")
+	clerk.follow(main.sim, {"kind": "mode_chosen"})
+	main._letter_read = true
+	main._guide_heard = main.guide.word_waiting()
+	clerk.stop_when = func(sim: Simulation) -> bool: return int(sim.view()["day"]) >= 2
+	# The scripted clerk hears her itself, so stop it at the bell and ring it by hand.
+	clerk.play_until_bell(main.sim)
+	main.sim.end_day()
+	main.refresh()
+	assert_eq(str(main.sim.onboarding_view()["guide"]["word"]), "second_morning", "a scene of hers is laid for the day")
+	await wait_seconds(0.4)
+	if main.notice_dialog.visible:
+		main.notice_dialog.put_away()
+		await wait_seconds(0.4)
+	assert_eq(main.view_manager.current(), "talk", "and it opens by itself")
+	assert_eq(main.talk_view.people_ids(), [_guide_id()] as Array[String])
+
+
+func test_the_bell_waits_once_over_what_is_undone() -> void:
+	main.queue_free()
+	await _start(true, true)
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main._letter_read = true
+	main._guide_heard = "first_morning"
+	main.refresh()
+	assert_gt(int(main.sim.onboarding_view()["undone_today"]), 0)
+	main._on_end_day()
+	assert_eq(int(main.sim.view()["day"]), 1, "she asks first")
+	main._on_end_day()
+	assert_eq(int(main.sim.view()["day"]), 2, "and then lets it happen")
+
+
+func test_the_crib_book_says_how() -> void:
+	assert_true(await _play_to("drawer", 4))
+	await main._leave_talk("desk")
+	await main._open_book("crib")
+	await wait_process_frames(3)
+	var steps := main.guide.crib_book.find_children("CribStep_*", "Label", true, false)
+	assert_gt(steps.size(), 0, "pages carry their steps")
+	assert_true(str((steps[0] as Label).text).begins_with("1. "))
+	main.guide.crib_book.put_away()

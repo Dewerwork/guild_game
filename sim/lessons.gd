@@ -94,6 +94,8 @@ const NUDGE_AFTER := 2
 const DROP_AFTER := 3
 ## The lines a lesson may carry, each by background.
 const LINES: Array[String] = ["say", "nudge", "early", "done"]
+## A "how" tells the controls: it must name what the hand does.
+const HOW_WORDS: Array[String] = ["click", "press", "pick", "drag", "tick", "choose", "type", "turn"]
 
 
 # --- The records --------------------------------------------------------------------
@@ -218,7 +220,7 @@ static func update(ob: Onboarding) -> void:
 				ob.lesson_state[lesson_id] = {"state": OFFERED, "at": now}
 				if not said_before:
 					_say(ob, record, "say")
-				ob.pointing = _targets(ob, record)
+					_begin_step(ob)
 				newly = true
 				break
 		# 2. Mark done whatever is done, offered yet or not.
@@ -249,14 +251,19 @@ static func update(ob: Onboarding) -> void:
 	# 3. Nudge the lesson on offer once; later, let it go.
 	var open := offered(ob)
 	if open.is_empty():
+		ob.pointing.clear()
 		return
+	_advance_steps(ob, open)
+	ob.pointing = _targets(ob, {"points_at": _asking(ob, open).get("points_at", open.get("points_at", []))})
 	var open_id := str(open["id"])
 	var entry: Dictionary = ob.lesson_state[open_id]
 	var waited := now - int(entry["at"])
 	if str(entry["state"]) == OFFERED and waited >= int(open.get("nudge_after", NUDGE_AFTER)):
 		ob.lesson_state[open_id] = {"state": NUDGED, "at": now}
 		_say(ob, open, "nudge")
-	elif str(entry["state"]) == NUDGED and waited >= int(open.get("drop_after", DROP_AFTER)):
+	elif str(entry["state"]) == NUDGED and waited >= int(open.get("drop_after", DROP_AFTER)) and ob.mode == "essentials":
+		# Only someone who said they know a desk is left to it. Asked to be
+		# shown everything, the lesson waits until done, let go, or the day ends.
 		_finish(ob, open, SKIPPED)
 		# The next lesson takes its place at once.
 		update(ob)
@@ -291,7 +298,10 @@ static func _finish(ob: Onboarding, record: Dictionary, state: String) -> void:
 		for written: Dictionary in ob.crib:
 			if written["lesson"] == lesson_id:
 				return
-		ob.crib.append({"lesson": lesson_id, "title": str(page["title"]), "text": str(page.get("text", ""))})
+		var how: Array[String] = []
+		for line: Variant in page.get("steps", []):
+			how.append(_filled(ob, record, str(line)))
+		ob.crib.append({"lesson": lesson_id, "title": str(page["title"]), "text": str(page.get("text", "")), "steps": how})
 
 
 ## The first day a lesson may be offered or done (0: any day), and the last.
@@ -318,6 +328,119 @@ static func _after_settled(ob: Onboarding, record: Dictionary) -> bool:
 	return true
 
 
+# --- Steps and the task ---------------------------------------------------------------
+
+
+## A lesson may be several things done in order: its "steps", each {"task",
+## "how", "points_at", "done_when", "say"}. The step now asked for is the
+## first not yet done. A lesson with no steps is one step: itself.
+static func steps_of(record: Dictionary) -> Array:
+	return record.get("steps", [])
+
+
+static func step_index(ob: Onboarding, record: Dictionary) -> int:
+	return mini(int(ob.step_at.get(str(record["id"]), 0)), steps_of(record).size())
+
+
+## What the lesson asks for now: its current step, or the lesson itself once
+## its steps are done (or it has none).
+static func _asking(ob: Onboarding, record: Dictionary) -> Dictionary:
+	var steps := steps_of(record)
+	var at := step_index(ob, record)
+	return steps[at] if at < steps.size() else record
+
+
+## A new step is asked for from here: what is "fresh" comes after this.
+static func _begin_step(ob: Onboarding) -> void:
+	ob.step_from = {"acts": ob.acts.size(), "seen": ob.seen.size()}
+	ob.stuck_for = ""
+	ob.stuck_count = 0
+
+
+## Ticks off the steps of the lesson on offer that are done, in order, and
+## says the next step's line if it has one.
+static func _advance_steps(ob: Onboarding, record: Dictionary) -> void:
+	var steps := steps_of(record)
+	var at := step_index(ob, record)
+	var moved := false
+	# The last step stays until the lesson itself is done.
+	while at < steps.size() - 1 and holds(ob, (steps[at] as Dictionary).get("done_when", {})):
+		at += 1
+		ob.step_at[str(record["id"])] = at
+		_begin_step(ob)
+		moved = true
+	if moved and at < steps.size():
+		_say(ob, record, "step", str((steps[at] as Dictionary).get("say", "")))
+
+
+## What the clerk is asked to do now, for the note on the desk: {"lesson",
+## "text" (what), "how" (the controls), "step", "of", "done_today",
+## "total_today", "essential"}; {} when nothing is asked.
+static func task(ob: Onboarding) -> Dictionary:
+	var record := offered(ob)
+	if record.is_empty():
+		return {}
+	var asking := _asking(ob, record)
+	var today := ob.sim.calendar.day
+	var done := 0
+	var total := 0
+	for other: Dictionary in records(ob.sim.data):
+		if _first_day(other) != today or str(other.get("task", "")).is_empty() and steps_of(other).is_empty():
+			continue
+		var state := state_of(ob, str(other["id"]))
+		if state != SKIPPED:
+			total += 1
+		if state == DONE:
+			done += 1
+	var steps := steps_of(record)
+	return {"lesson": str(record["id"]),
+		"text": _filled(ob, record, str(asking.get("task", record.get("task", "")))),
+		"how": _filled(ob, record, str(asking.get("how", record.get("how", "")))),
+		"step": mini(step_index(ob, record) + 1, maxi(1, steps.size())), "of": maxi(1, steps.size()),
+		"done_today": done, "total_today": total, "essential": bool(record.get("essential", false)),
+		"can_let_go": str((record.get("done_when", {}) as Dictionary).get("kind", "")) != "mode_chosen"}
+
+
+## Today's essential lessons not yet settled: the guide asks before the
+## candles are pinched out over them.
+static func undone_essentials(ob: Onboarding) -> int:
+	var count := 0
+	for record: Dictionary in records(ob.sim.data):
+		if _first_day(record) == ob.sim.calendar.day and bool(record.get("essential", false)) \
+				and not is_settled(ob, str(record["id"])) \
+				and str((record.get("done_when", {}) as Dictionary).get("kind", "")) != "day_ended":
+			count += 1
+	return count
+
+
+## The clerk has sat on one step a while (the screen says so, by its own
+## clock): the guide says how it is done, and at every other telling her
+## nudge, so the same words are not said twice running.
+static func stuck(ob: Onboarding) -> void:
+	var record := offered(ob)
+	if record.is_empty():
+		return
+	var key := "%s:%d" % [record["id"], step_index(ob, record)]
+	if ob.stuck_for != key:
+		ob.stuck_for = key
+		ob.stuck_count = 0
+	ob.stuck_count += 1
+	var asking := _asking(ob, record)
+	var how := str(asking.get("how", record.get("how", "")))
+	var nudge := _line(record, "nudge")
+	_say(ob, record, "how", nudge if ob.stuck_count % 2 == 0 and not nudge.is_empty() else how)
+
+
+## The clerk lets the lesson on offer go: it is skipped, its page is
+## written, and the next takes its place.
+static func let_go(ob: Onboarding) -> void:
+	var record := offered(ob)
+	if record.is_empty() or str((record.get("done_when", {}) as Dictionary).get("kind", "")) == "mode_chosen":
+		return
+	_finish(ob, record, SKIPPED)
+	update(ob)
+
+
 # --- Lines and marks ----------------------------------------------------------------
 
 
@@ -333,8 +456,8 @@ static func _line(record: Dictionary, kind: String) -> String:
 ## Queues a lesson's line for the screen, said by whoever holds the post the
 ## lesson names; a keeper who has gone leaves it to the guide. Nothing is
 ## said in a mode that skipped the lesson, or once the guide has left.
-static func _say(ob: Onboarding, record: Dictionary, kind: String) -> void:
-	var text := _line(record, kind)
+static func _say(ob: Onboarding, record: Dictionary, kind: String, words: String = "") -> void:
+	var text := words if not words.is_empty() else _line(record, kind)
 	if text.is_empty():
 		return
 	var speaker := StaffPosts.holder(ob.sim.staff, str(record.get("guide", Onboarding.GUIDE_POST)))
@@ -368,7 +491,8 @@ static func _filled(ob: Onboarding, record: Dictionary, text: String) -> String:
 ## "party:<party id>". A mark on nobody is left out.
 static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for key: Variant in record.get("points_at", []):
+	var keys: Variant = record.get("points_at", [])
+	for key: Variant in (keys if keys is Array else [keys]):
 		var kind := str(key).get_slice(":", 0)
 		var arg := str(key).get_slice(":", 1) if str(key).contains(":") else ""
 		match kind:
@@ -406,7 +530,8 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 		"action":
 			return _acted(ob, condition)
 		"seen":
-			return ob.has_seen(str(arg), bool(condition.get("ever", true)))
+			return ob.has_seen(str(arg), bool(condition.get("ever", true)),
+				int(ob.step_from.get("seen", 0)) if bool(condition.get("fresh", false)) else 0)
 		"talked":
 			return _asked_of(ob, str(arg), true, "").size() >= 1
 		"asked_twice":
@@ -543,7 +668,8 @@ static func _acted(ob: Onboarding, condition: Dictionary) -> bool:
 		holding = str(condition["holds"])
 	# Something that names a quest, a party or a person is asked of the whole week.
 	var ever := bool(condition.get("ever", holding != null))
-	return ob.count_acts(str(condition.get("arg", "")), ever, holding) >= int(condition.get("count", 1))
+	var from := int(ob.step_from.get("acts", 0)) if bool(condition.get("fresh", false)) else 0
+	return ob.count_acts(str(condition.get("arg", "")), ever or from > 0, holding, from) >= int(condition.get("count", 1))
 
 
 ## The clerk's questions to the person in a role today (the topics asked in
@@ -652,6 +778,26 @@ static func validate(data: GameData) -> Array[String]:
 			problems.append("%s is about an unknown role: %s." % [label, record["about"]])
 		if record.has("quest") and data.quest_def(str(record["quest"])).is_empty():
 			problems.append("%s names an unknown quest: %s." % [label, record["quest"]])
+		# Whatever the clerk has to do is said twice over: what, and how.
+		var does: bool = str((record.get("done_when", {}) as Dictionary).get("kind", "")) not in ["always", "day_ended", "guide_gone"] \
+			and not _line(record, "say").is_empty()
+		var parts: Array = steps_of(record) if not steps_of(record).is_empty() else ([record] if does else [])
+		for i: int in range(parts.size()):
+			var part: Dictionary = parts[i]
+			var part_label := "%s, step %d" % [label, i + 1] if part != record else label
+			if str(part.get("task", "")).is_empty():
+				problems.append("%s has no task: what the clerk is to do, in plain words." % part_label)
+			var how := str(part.get("how", "")).to_lower()
+			if not HOW_WORDS.any(func(word: String) -> bool: return how.contains(word)):
+				problems.append("%s has no how: the click or the key that does it." % part_label)
+			if part != record:
+				if not part.get("done_when") is Dictionary or (part["done_when"] as Dictionary).is_empty():
+					problems.append("%s has no done_when." % part_label)
+				else:
+					problems.append_array(_condition_problems(part_label, part["done_when"], data))
+				for key: Variant in part.get("points_at", []):
+					if not targets.has(str(key)) and not (str(key).contains(":") and targets.has("%s:*" % str(key).get_slice(":", 0))):
+						problems.append("%s points at %s, which is not in onboarding/targets.json." % [part_label, key])
 		var page: Variant = record.get("crib_page", {})
 		if page is Dictionary and not (page as Dictionary).is_empty() \
 				and (str(page.get("title", "")).is_empty() or str(page.get("text", "")).is_empty()):

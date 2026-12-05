@@ -34,7 +34,12 @@
   "about": "day1_applicant",
   "crib_page": {
     "title": "Exams",
-    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't."
+    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't.",
+    "steps": [
+      "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Order an exam for {name}",
+  "how": "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
 }

@@ -37,7 +37,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Runners and search parties",
-    "text": "A runner brings back news. A search party brings back people.\nEither costs a candle and whoever you send.\nSooner is better. The road doesn't wait."
+    "text": "A runner brings back news. A search party brings back people.\nEither costs a candle and whoever you send.\nSooner is better. The road doesn't wait.",
+    "steps": [
+      "In the tracking book, click Send after them beside the late party. Click the square beside one name, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Send a runner",
+  "how": "In the tracking book, click Send after them beside the late party. Click the square beside one name, then press the guild seal in its box."
 }

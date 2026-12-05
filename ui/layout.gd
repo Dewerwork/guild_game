@@ -130,6 +130,12 @@ func send_to_back(id: String) -> void:
 	slip(id)["order"] = bottom - 1
 
 
+## Brings a slip to the top of the pile on the cork.
+func bring_to_front(id: String) -> void:
+	if int(slip(id)["order"]) < top_order():
+		slip(id)["order"] = top_order() + 1
+
+
 ## Steps a slip's pin to the next colour.
 func next_pin(id: String) -> void:
 	var entry := slip(id)

@@ -1,7 +1,7 @@
 {
   "id": "d1_t3",
   "day": 1,
-  "order": 14,
+  "order": 15,
   "after": [
     "d1_dispatch_t2"
   ],
@@ -18,6 +18,8 @@
     "quest": "ob_t03"
   },
   "points_at": [
+    "tag:dispatch_slip",
+    "dispatch_form",
     "slip:ob_t03"
   ],
   "say": {
@@ -34,5 +36,7 @@
   },
   "requires_system": "",
   "stamps": 1,
-  "draft": true
+  "draft": true,
+  "task": "Send someone on the last slip",
+  "how": "Click the slip on the board, then click Dispatch. Click the square beside a name on the roster. Click Offer the job. When they agree, pick up the guild seal and click the Guild seal box."
 }

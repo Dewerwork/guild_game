@@ -1,7 +1,7 @@
 {
   "id": "d1_sign",
   "day": 1,
-  "order": 8,
+  "order": 7,
   "after": [
     "d1_dial"
   ],
@@ -34,7 +34,24 @@
   "stamps": 1,
   "crib_page": {
     "title": "Signing on",
-    "text": "Hear what they claim. Write what you believe.\nThe rank you put down is only your guess till it's examined.\nA stamp on the form and they're ours."
+    "text": "Hear what they claim. Write what you believe.\nThe rank you put down is only your guess till it's examined.\nA stamp on the form and they're ours.",
+    "steps": [
+      "Put the file down with Esc. Click a rank stamp on the rack at the bottom right (F is the lowest) to pick it up, then click the Rank box on the sign-up form.",
+      "Press the rank stamp in the Rank box. Then pick up the guild seal from the rack and click the Guild seal box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Sign them on",
+      "how": "On the sign-up form, click their class to ring it. Click a rank stamp on the rack at the bottom right to pick it up (F is the lowest), then click the Rank box on the form. Then pick up the guild seal from the rack and click the Guild seal box.",
+      "points_at": [
+        "sign_up_form"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "sign_up"
+      }
+    }
+  ]
 }

@@ -268,6 +268,16 @@ var _taken_by: Dictionary = {}
 var _debrief_quest: Dictionary = {}
 ## Moves skipped (SCR-7): walks to the counter are a step, and overheard
 ## talk shows at once. From the views/skip_moves setting; tests set it.
+## Whether the outgoing clerk's letter and her scenes open by themselves
+## through the tutorial week (hear_guide). Tests that play the week by hand
+## turn it off.
+var guide_opens: bool = true
+## The scene of hers the screen last opened by itself, the day she last
+## asked about ending it, and whether her letter lies open or has been read.
+var _guide_heard: String = ""
+var _end_asked_day: int = 0
+var _letter_open: bool = false
+var _letter_read: bool = false
 var skip_moves: bool = false:
 	set(value):
 		skip_moves = value
@@ -341,6 +351,10 @@ func use_simulation(new_sim: Simulation) -> void:
 	layout.slips.clear()
 	if hands != null:
 		hands.keep_only([])
+	_guide_heard = ""
+	_end_asked_day = 0
+	_letter_open = false
+	_letter_read = false
 	refresh()
 
 
@@ -766,6 +780,11 @@ func _build() -> void:
 
 	notice_dialog = NoticeDialog.new()
 	notice_dialog.closed.connect(_show_next_notice)
+	notice_dialog.closed.connect(func() -> void:
+		if _letter_open:
+			_letter_open = false
+			_letter_read = true
+			hear_guide())
 	notice_dialog.kept_turned.connect(func(step: int) -> void: _show_kept(_kept_at + step))
 	add_child(notice_dialog)
 
@@ -2498,6 +2517,8 @@ func _keep_notes(adventurer_id: String, notes: String) -> void:
 
 
 func _on_end_day() -> void:
+	if _guide_holds_the_bell():
+		return
 	if not _exam.is_empty():
 		_close_exam()
 	# A form left out is put away: yesterday's answers are not today's.
@@ -3213,6 +3234,50 @@ func talk_to_staff(staff_id: String) -> void:
 ## Talks to the outgoing clerk across the desk's end (the tutorial week): the
 ## talk view, with her topics and "The job" on the sheet. Anything of her own
 ## she has to say is heard first.
+## The tutorial week opens itself. On the first morning the letter of
+## appointment is laid open; when it is put down, and after that whenever a
+## scene of the guide's is waiting and the clerk is at the desk with nothing
+## else in hand, the talk with her opens, once for each scene. The guide's
+## own clock calls this; so does the bell, with `now`, before a day ends
+## over something she has not yet said.
+func hear_guide(now: bool = false) -> bool:
+	if not guide_opens or not guide.is_on() or _letter_open or sim == null:
+		return false
+	var word := guide.word_waiting()
+	if word.is_empty() or (word == _guide_heard and not now):
+		return false
+	if (start_card != null and is_instance_valid(start_card) and start_card.visible) or notice_dialog.visible \
+			or not _notices.is_empty() or view_manager.is_moving() or view_manager.current() != "desk" \
+			or not _counter.is_empty() or _top_paper() != null or _any_dialog_open() or option_tags.is_open():
+		return false
+	var week := guide.view()
+	var letter: Dictionary = week.get("letter", {})
+	if str(week.get("mode", "")).is_empty() and not _letter_read and not letter.is_empty():
+		_letter_open = true
+		notice_dialog.show_notice({"type": "appointment", "title": str(letter.get("title", "")), "lines": letter.get("lines", [])})
+		return true
+	_guide_heard = word
+	talk_to_guide(str((week["guide"] as Dictionary)["id"]))
+	return true
+
+
+## Before the bell, through the tutorial week: a scene of hers not yet heard
+## is heard first; and once a day, with today's essentials undone, she asks
+## whether the clerk means it. True when the day is not to end yet.
+func _guide_holds_the_bell() -> bool:
+	var week := guide.view()
+	if not guide_opens or not bool(week.get("active", false)):
+		return false
+	if not guide.word_waiting().is_empty() and guide.word_waiting() != _guide_heard and hear_guide(true):
+		return true
+	var today := int(week.get("day", 0))
+	if int(week.get("undone_today", 0)) > 0 and _end_asked_day != today and not str(week.get("end_check", "")).is_empty():
+		_end_asked_day = today
+		guide.say_aside(str(week["end_check"]))
+		return true
+	return false
+
+
 func talk_to_guide(staff_id: String) -> void:
 	var result := sim.talk_staff(staff_id)
 	if not result["ok"]:

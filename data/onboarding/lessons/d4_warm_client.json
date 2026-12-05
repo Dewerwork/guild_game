@@ -43,7 +43,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Kindness at the counter",
-    "text": "Some clients won't say the true thing across a counter.\nGive them room and they may.\nWhat they hold back is usually the dangerous part."
+    "text": "Some clients won't say the true thing across a counter.\nGive them room and they may.\nWhat they hold back is usually the dangerous part.",
+    "steps": [
+      "Click the brass dial at the top of the sheet to Warm, then click the question again."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Ask her kindly",
+  "how": "Click the brass dial at the top of the sheet to Warm, then click the question again."
 }

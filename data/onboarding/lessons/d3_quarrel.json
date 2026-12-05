@@ -34,7 +34,12 @@
   "about": "quarrel_a",
   "crib_page": {
     "title": "Quarrels",
-    "text": "Two who've fallen out won't go on a job together.\nTalk to each, apart. Then ask one to patch it up.\nIt's free, and it doesn't always take."
+    "text": "Two who've fallen out won't go on a job together.\nTalk to each, apart. Then ask one to patch it up.\nIt's free, and it doesn't always take.",
+    "steps": [
+      "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Mend the quarrel",
+  "how": "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
 }

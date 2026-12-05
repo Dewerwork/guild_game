@@ -30,10 +30,19 @@
     "a_table",
     "the_door",
     "crib_book",
+    "stamp_rack",
+    "slip_tray",
     "applicant",
     "person:*",
     "party:*",
     "slip:*",
-    "client:*"
+    "client:*",
+    "hall",
+    "tag:*",
+    "ask:*",
+    "node:*",
+    "press:*",
+    "put_down",
+    "bare_cork"
   ]
 }

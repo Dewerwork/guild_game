@@ -45,7 +45,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "What they claim",
-    "text": "The rank on file is what they said, till someone's examined it.\nAsk about the last job and hear how they tell it.\nThe gap is where people get killed."
+    "text": "The rank on file is what they said, till someone's examined it.\nAsk about the last job and hear how they tell it.\nThe gap is where people get killed.",
+    "steps": [
+      "Click {name} in the hall and choose Talk. Click a line under the heading Work."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Ask {name} about their last job",
+  "how": "Click {name} in the hall and choose Talk. Click a line under the heading Work."
 }

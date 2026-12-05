@@ -38,7 +38,74 @@
   "stamps": 1,
   "crib_page": {
     "title": "The Infirmary",
-    "text": "Sister Thole looks at anyone you send her. A candle and a small fee.\nShe finds what they'd sooner hide.\nSend them before the job, not after."
+    "text": "Sister Thole looks at anyone you send her. A candle and a small fee.\nShe finds what they'd sooner hide.\nSend them before the job, not after.",
+    "steps": [
+      "Click {name} in the hall and choose Send to. Click the Infirmary on the chit to ring it, then press the guild seal in its box.",
+      "Press the Right arrow for the hallway, then click the Infirmary door.",
+      "Click {name}'s bed and choose Assess. Then press the guild seal in its box on the paper."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Send {name} to the Infirmary",
+      "how": "Click {name} in the hall and choose Send to. Click the Infirmary on the chit to ring it, then press the guild seal in its box.",
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "send_to_room",
+            "who": "hurt_of_party_b",
+            "ever": true
+          },
+          {
+            "kind": "action",
+            "arg": "assess",
+            "who": "hurt_of_party_b",
+            "ever": true
+          }
+        ]
+      },
+      "points_at": [
+        "person:hurt_of_party_b"
+      ]
+    },
+    {
+      "task": "Go to the Infirmary",
+      "how": "Press the Right arrow for the hallway, then click the Infirmary door.",
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "seen",
+            "arg": "view:infirmary",
+            "fresh": true
+          },
+          {
+            "kind": "action",
+            "arg": "assess",
+            "who": "hurt_of_party_b",
+            "ever": true
+          }
+        ]
+      },
+      "points_at": [
+        "infirmary_door"
+      ]
+    },
+    {
+      "task": "Have {name} looked at",
+      "how": "Click {name}'s bed and choose Assess. Then press the guild seal in its box on the paper.",
+      "done_when": {
+        "kind": "action",
+        "arg": "assess",
+        "who": "hurt_of_party_b",
+        "ever": true
+      },
+      "points_at": [
+        "person:hurt_of_party_b"
+      ]
+    }
+  ]
 }

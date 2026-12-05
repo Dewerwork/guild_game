@@ -34,7 +34,52 @@
   "about": "veteran_at_home",
   "crib_page": {
     "title": "Faces before forms",
-    "text": "Talk to them before you stamp anything.\nTalking burns no candle.\nWhat they tell you is worth more than what the form says."
+    "text": "Talk to them before you stamp anything.\nTalking burns no candle.\nWhat they tell you is worth more than what the form says.",
+    "steps": [
+      "Click on {name}. A short list of what you can do opens beside them.",
+      "Click Talk in the list. {name} walks to the counter and the screen turns to them.",
+      "Click any line printed on the sheet at the right, or press a number key, 1 for the first line."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Find {name} and click them",
+      "how": "Click on {name}. If they are not in the hall, follow the chalk arrows to the room they are in. A short list of what you can do opens beside them.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "tags:adventurer",
+        "fresh": true
+      },
+      "points_at": [
+        "person:veteran_at_home"
+      ]
+    },
+    {
+      "task": "Choose Talk",
+      "how": "Click Talk in the list beside them. The screen turns to the two of you.",
+      "done_when": {
+        "kind": "action",
+        "arg": "talk",
+        "who": "veteran_at_home"
+      },
+      "points_at": [
+        "tag:talk",
+        "person:veteran_at_home"
+      ],
+      "say": "People are clicked, and the list says what you can do with them. Talk."
+    },
+    {
+      "task": "Ask {name} something",
+      "how": "Click any line printed on the sheet at the right, or press a number key, 1 for the first line.",
+      "done_when": {
+        "kind": "talked",
+        "arg": "veteran_at_home"
+      },
+      "points_at": [
+        "question_sheet"
+      ],
+      "say": "That sheet is everything you can say. Click a line."
+    }
+  ]
 }

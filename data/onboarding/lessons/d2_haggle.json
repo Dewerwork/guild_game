@@ -49,7 +49,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "Buying what they bring",
-    "text": "What a party carries home, you may buy for the guild.\nTick what you want, name a price, and mind their face.\nIt's all one candle with the debrief."
+    "text": "What a party carries home, you may buy for the guild.\nTick what you want, name a price, and mind their face.\nIt's all one candle with the debrief.",
+    "steps": [
+      "On the bill beside the debrief sheet, click the square by a thing to buy it and click Buy. Then click File it at the foot of the sheet."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Buy what they brought, or file the debrief",
+  "how": "On the bill beside the debrief sheet, click the square by a thing to buy it and click Buy. Then click File it at the foot of the sheet."
 }

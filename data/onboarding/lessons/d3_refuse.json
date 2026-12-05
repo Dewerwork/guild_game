@@ -17,7 +17,10 @@
         "kind": "refused_request",
         "arg": "eager_asker"
       },
-      {"kind": "request_answered", "arg": "eager_asker"}
+      {
+        "kind": "request_answered",
+        "arg": "eager_asker"
+      }
     ]
   },
   "points_at": [
@@ -39,7 +42,12 @@
   "about": "eager_asker",
   "crib_page": {
     "title": "Saying no",
-    "text": "They'll ask for more than they can do. Say no.\nGive the reason and they'll take it.\nNo answer at all is the one they don't forgive."
+    "text": "They'll ask for more than they can do. Say no.\nGive the reason and they'll take it.\nNo answer at all is the one they don't forgive.",
+    "steps": [
+      "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Answer {name}",
+  "how": "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
 }

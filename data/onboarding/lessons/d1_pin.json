@@ -1,7 +1,7 @@
 {
   "id": "d1_pin",
   "day": 1,
-  "order": 12,
+  "order": 13,
   "after": [
     "d1_client"
   ],
@@ -45,7 +45,66 @@
   "requires_system": "",
   "crib_page": {
     "title": "The board",
-    "text": "A slip on the board is work on offer.\nA slip on your desk is nobody's.\nPinning is free. Take one down if you think better of it."
+    "text": "A slip on the board is work on offer.\nA slip on your desk is nobody's.\nPinning is free. Take one down if you think better of it.",
+    "steps": [
+      "Press Esc until you are at the hall, then press the Down arrow.",
+      "Click the small slip in the slip tray at the left and choose Take in hand.",
+      "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "Click anywhere on the cork."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Look down at the desk top",
+      "how": "Press Esc until you are at the hall, then press the Down arrow.",
+      "points_at": [
+        "slip:ob_t02"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "desk_top",
+        "fresh": true
+      }
+    },
+    {
+      "task": "Take the slip in hand",
+      "how": "Click the small slip in the slip tray, then click Take in hand in the list.",
+      "points_at": [
+        "tag:pick_up",
+        "slip:ob_t02"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "slip_in_hand",
+        "fresh": true
+      },
+      "say": "That's your slip, in the tray. Take it."
+    },
+    {
+      "task": "Walk to the board",
+      "how": "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "points_at": [
+        "the_board"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:board",
+        "fresh": true
+      },
+      "say": "Up, and over to the board."
+    },
+    {
+      "task": "Pin it",
+      "how": "Click a bare patch of cork, where the chalk ring is. The slip is pinned there.",
+      "points_at": [
+        "bare_cork"
+      ],
+      "done_when": {
+        "kind": "on_board",
+        "arg": "ob_t02"
+      },
+      "say": "Anywhere you like."
+    }
+  ]
 }

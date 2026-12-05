@@ -43,7 +43,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "How many hands",
-    "text": "The client says one. The client always says one.\nAsk how many hands. Write what you believe.\nToo few sent is how people get hurt."
+    "text": "The client says one. The client always says one.\nAsk how many hands. Write what you believe.\nToo few sent is how people get hurt.",
+    "steps": [
+      "Click the client at the counter and choose See client. Then click the question asking whether there is anything else."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Ask the client what else he knows",
+  "how": "Click the client at the counter and choose See client. Then click the question asking whether there is anything else."
 }

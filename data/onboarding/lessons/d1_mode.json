@@ -30,7 +30,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "This book",
-    "text": "Wenna Coll kept this desk five and twenty years.\nWhat she knew that fits on a page is in here.\nRead it when you're stuck. Nobody's watching."
+    "text": "Wenna Coll kept this desk five and twenty years.\nWhat she knew that fits on a page is in here.\nRead it when you're stuck. Nobody's watching.",
+    "steps": [
+      "Click one of the three answers at the foot of the sheet on the right, or press 1, 2 or 3."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Answer Wenna",
+  "how": "Click one of the three answers at the foot of the sheet on the right, or press 1, 2 or 3."
 }

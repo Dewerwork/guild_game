@@ -12,8 +12,21 @@
     "kind": "always"
   },
   "done_when": {
-    "kind": "seen",
-    "arg": "desk_top"
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "seen",
+        "arg": "desk_top"
+      },
+      {
+        "kind": "seen",
+        "arg": "hallway"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:desk"
+      }
+    ]
   },
   "points_at": [
     "desk_lip"
@@ -33,7 +46,64 @@
   "requires_system": "",
   "crib_page": {
     "title": "The desk",
-    "text": "Look down for paper. Look up for people.\nStamps and wax on the right, the tray on the left.\nIf you can't find a thing, it's under the desk."
+    "text": "Look down for paper. Look up for people.\nStamps and wax on the right, the tray on the left.\nIf you can't find a thing, it's under the desk.",
+    "steps": [
+      "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "Press the Up arrow key, or Esc.",
+      "Press the Right arrow key. The Left arrow goes the other way round.",
+      "Press Esc."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Look down at your desk",
+      "how": "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "desk_top"
+      },
+      "points_at": [
+        "desk_lip"
+      ]
+    },
+    {
+      "task": "Look back up at the hall",
+      "how": "Press the Up arrow key, or Esc.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:desk",
+        "fresh": true
+      },
+      "points_at": [
+        "hall"
+      ],
+      "say": "And up again. Up arrow, or Esc. Esc always takes you a step back."
+    },
+    {
+      "task": "Turn to the hallway",
+      "how": "Press the Right arrow key. The Left arrow goes the other way round.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "hallway"
+      },
+      "points_at": [
+        "hallway_arrows"
+      ],
+      "say": "Now the doors. Right arrow."
+    },
+    {
+      "task": "Come back to the desk",
+      "how": "Press Esc.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:desk",
+        "fresh": true
+      },
+      "points_at": [
+        "hall"
+      ],
+      "say": "That's the rooms. You'll go in later. Esc brings you back."
+    }
+  ]
 }

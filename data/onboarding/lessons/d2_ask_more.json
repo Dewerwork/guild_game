@@ -38,7 +38,12 @@
   "in_talk": true,
   "crib_page": {
     "title": "Asking at the debrief",
-    "text": "Ask how hard it was. Ask how many it wanted.\nAsk each of them, not just the one who talks.\nEvery answer is filed. Every one you skip is lost."
+    "text": "Ask how hard it was. Ask how many it wanted.\nAsk each of them, not just the one who talks.\nEvery answer is filed. Every one you skip is lost.",
+    "steps": [
+      "Click another line on the sheet at the right."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Ask them one more thing",
+  "how": "Click another line on the sheet at the right."
 }

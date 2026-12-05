@@ -44,6 +44,7 @@ func play_until_bell(sim: Simulation) -> void:
 	for step: int in range(MAX_STEPS):
 		if ob == null or not ob.active:
 			break
+		hear_guide(sim)
 		if stop_when.is_valid() and stop_when.call(sim):
 			stopped = true
 			return
@@ -211,6 +212,23 @@ func _act(sim: Simulation, condition: Dictionary) -> void:
 		"treat":
 			if who != null:
 				_treat(sim, who.id)
+
+
+## A scene of the guide's that is waiting (the morning's, or the story's) is
+## heard, and answered with its first choice.
+func hear_guide(sim: Simulation) -> void:
+	var ob: Onboarding = sim.onboarding
+	var member: Staff = ob.guide()
+	if member == null or member.gone or member.scene.is_empty() or ob.mode.is_empty():
+		return
+	if not sim.talk_staff(member.id)["ok"]:
+		return
+	var key := Simulation.staff_key(member.id)
+	var scene := _choices(sim, key).filter(func(id: String) -> bool: return id.begins_with("scene_"))
+	if not scene.is_empty():
+		sim.choose(key, str(scene[0]))
+	if _open(sim, key) and _choices(sim, key).has("goodbye"):
+		sim.choose(key, "goodbye")
 
 
 ## The guide's first question, answered with this clerk's mode: the choices

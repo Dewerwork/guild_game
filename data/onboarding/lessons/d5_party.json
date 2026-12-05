@@ -29,5 +29,7 @@
   },
   "requires_system": "",
   "stamps": 1,
-  "draft": true
+  "draft": true,
+  "task": "Debrief your own party",
+  "how": "Click Debrief in their bubble, then click each line on the sheet."
 }

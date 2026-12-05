@@ -37,7 +37,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Treatment",
-    "text": "Rest is slow and cheap. Care is quicker and costs.\nShe says when they're fit. You can overrule her.\nIf you do and it goes badly, it's your name on it."
+    "text": "Rest is slow and cheap. Care is quicker and costs.\nShe says when they're fit. You can overrule her.\nIf you do and it goes badly, it's your name on it.",
+    "steps": [
+      "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Order rest or care",
+  "how": "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
 }

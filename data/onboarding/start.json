@@ -25,5 +25,16 @@
   "trader_day": 3,
   "leaving_event": "guide_leaving",
   "left_event": "guide_left",
-  "overdue_event": "party_overdue"
+  "overdue_event": "party_overdue",
+  "end_check": "You've a thing or two undone that I meant you to learn today. Pinch them out again if you're sure.",
+  "letter": {
+    "title": "Thornwick Adventurers' Guild",
+    "lines": [
+      "To the new clerk.",
+      "You are appointed to the front desk of this guild from today. The desk takes the town's work in, finds the right people for it, sends them out and hears what happened when they come home. Who lives and who is paid turns on what you stamp.",
+      "Wenna Coll has kept the desk for twenty-five years. She leaves at the end of this week. Until then she stands at the end of the counter and will show you the work, a piece at a time. Two of her parties are still on the road. From tonight they are yours.",
+      "A note in her hand is pinned at the edge of your desk. It says what to do next, and how. Put this letter down and she will speak to you.",
+      "Press Esc, or click anywhere off this page, to put it down."
+    ]
+  }
 }

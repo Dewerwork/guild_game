@@ -39,7 +39,12 @@
   "urgent": true,
   "crib_page": {
     "title": "Ending the day",
-    "text": "When there's nothing worth a stamp, stop.\nThe snuffer's by the candles.\nUnburnt candles don't keep. Don't burn them for the sake of it."
+    "text": "When there's nothing worth a stamp, stop.\nThe snuffer's by the candles.\nUnburnt candles don't keep. Don't burn them for the sake of it.",
+    "steps": [
+      "Press Esc until you are at the hall, then click the snuffer at the left of the candles."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "End the day",
+  "how": "Press Esc until you are at the hall, then click the snuffer at the left of the candles."
 }

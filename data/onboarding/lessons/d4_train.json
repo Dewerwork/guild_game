@@ -36,7 +36,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Training",
-    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall."
+    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall.",
+    "steps": [
+      "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Send someone to train",
+  "how": "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
 }

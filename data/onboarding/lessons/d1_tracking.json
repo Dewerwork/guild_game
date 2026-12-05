@@ -1,7 +1,7 @@
 {
   "id": "d1_tracking",
   "day": 1,
-  "order": 15,
+  "order": 11,
   "after": [
     "d1_first_match"
   ],
@@ -34,7 +34,37 @@
   "requires_system": "",
   "crib_page": {
     "title": "The tracking book",
-    "text": "Everyone you've sent is in it, and the day they're due.\nLook at it every morning.\nLate is not dead."
+    "text": "Everyone you've sent is in it, and the day they're due.\nLook at it every morning.\nLate is not dead.",
+    "steps": [
+      "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "Click the red book in the drawer at the bottom left."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Look under the desk",
+      "how": "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:shelf",
+        "fresh": true
+      },
+      "points_at": [
+        "drawer"
+      ]
+    },
+    {
+      "task": "Open the tracking book",
+      "how": "Click the red book in the drawer at the bottom left.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "tracking_book"
+      },
+      "points_at": [
+        "tracking_book"
+      ],
+      "say": "The red one."
+    }
+  ]
 }

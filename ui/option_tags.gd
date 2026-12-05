@@ -236,6 +236,14 @@ func is_open() -> bool:
 	return visible
 
 
+## The tag for an option, while the tags are open; null if it is not offered.
+func tag_for(option_id: String) -> Button:
+	for i: int in range(_options.size()):
+		if str(_options[i]["id"]) == option_id and i < _column.get_child_count():
+			return _column.get_child(i) as Button
+	return null
+
+
 ## Picks an option by its place, as its number key does.
 func pick(index: int) -> void:
 	if index < 0 or index >= _options.size() or not bool(_options[index]["enabled"]):

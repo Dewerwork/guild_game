@@ -33,7 +33,37 @@
   "requires_system": "",
   "crib_page": {
     "title": "Coin",
-    "text": "The box is the desk's budget. Fees in, costs out.\nThe pouch is yours. Commission goes in it, a little on every job done.\nNever lend one to the other."
+    "text": "The box is the desk's budget. Fees in, costs out.\nThe pouch is yours. Commission goes in it, a little on every job done.\nNever lend one to the other.",
+    "steps": [
+      "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "Click the cash box to the right of the books."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Look under the desk",
+      "how": "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:shelf",
+        "fresh": true
+      },
+      "points_at": [
+        "drawer"
+      ]
+    },
+    {
+      "task": "Open the cash box",
+      "how": "Click the cash box to the right of the books.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "cash_box"
+      },
+      "points_at": [
+        "cash_box"
+      ],
+      "say": "The box, beside the books."
+    }
+  ]
 }
