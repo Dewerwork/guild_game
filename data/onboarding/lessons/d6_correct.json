@@ -14,7 +14,10 @@
     "kind": "corrected"
   },
   "points_at": [
-    "tag:talk"
+    "node:Choice_correct_*",
+    "ask:talk",
+    "tag:talk",
+    "anyone"
   ],
   "say": {
     "default": "They've the story of mine wrong already. Correct it from the file and they'll trust you. Make one up and get caught, and they won't. I've known clerks who did."

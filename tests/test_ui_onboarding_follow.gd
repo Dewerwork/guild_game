@@ -12,7 +12,11 @@ const Clerk := preload("res://tools/tutorial_clerk.gd")
 ## Lessons the follower cannot finish from the marks alone yet. None is
 ## essential. Each is a hole in the hand-holding still to be closed; a
 ## lesson that joins this list without being written here fails the test.
-const KNOWN_HOLES: Array[String] = ["d3_overheard", "d4_mark", "d4_appraise", "d4_armoury", "d4_talk"]
+## (With the note now pointing at the desk's own work between lessons, the
+## follower meets more of the optional lessons than it did, and these are
+## the ones whose marks do not yet carry it through.)
+const KNOWN_HOLES: Array[String] = ["d3_offer_t7", "d3_quarrel", "d4_train", "d4_mark", "d4_appraise", "d4_armoury", "d4_talk",
+	"d6_correct"]
 
 var main: Main
 var stage: SubViewport
@@ -70,11 +74,25 @@ func test_the_first_day_can_be_followed_from_the_letter_to_the_bell() -> void:
 
 func test_the_whole_week_can_be_followed_to_her_leaving() -> void:
 	var follower := Follower.new(main)
+	# At every turn of the week the note says what to do, and something on
+	# screen is marked: the clerk is never left with nothing to go on.
+	var lost: Array[String] = []
+	follower.before_turn = func() -> void:
+		var week: Dictionary = main.sim.onboarding_view()
+		if not bool(week["active"]) or str(week["guide"]["at"]) == "gone" or main.notice_dialog.visible or main._typing():
+			return
+		main.guide.tick()
+		var words: Array = main.guide.slip.words()
+		if words[0].is_empty() or words[0].contains("Nothing more from me"):
+			lost.append("day %d, the note said nothing (%s)" % [int(week["day"]), main.view_manager.current()])
+		elif main.guide.marks.shown().is_empty() and main.guide.step_key().is_empty():
+			lost.append("day %d, \"%s\" with nothing marked (%s)" % [int(week["day"]), words[0], main.view_manager.current()])
 	var done := await follower.play(func() -> bool: return int(main.sim.view()["day"]) >= 8, 2000)
 	if not done:
 		gut.p("\n".join(PackedStringArray(follower.log.slice(-40))))
 	assert_true(done, "seven days are played to their ends. %s" % follower.stuck)
 	assert_eq(str(main.sim.onboarding_view()["guide"]["at"]), "gone", "she has gone")
+	assert_eq(lost, [] as Array[String], "between lessons the note and a mark still show the way")
 	for day: int in range(1, 8):
 		_assert_all_done(day, follower)
 	# Nothing essential was let go, and nothing new has joined the holes.

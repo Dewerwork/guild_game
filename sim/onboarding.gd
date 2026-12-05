@@ -1225,6 +1225,8 @@ func view() -> Dictionary:
 		"points_at": pointing.duplicate(),
 		"crib": pages,
 		"task": Lessons.task(self) if active else {},
+		"standing": Lessons.standing(self) if active else {},
+		"settled": Lessons.last_settled(self) if active else {},
 		"undone_today": Lessons.undone_essentials(self) if active else 0,
 		"end_check": str(start().get("end_check", "")),
 		"letter": start().get("letter", {}),

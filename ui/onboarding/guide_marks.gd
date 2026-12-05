@@ -125,9 +125,14 @@ func show_marks(wanted: Array) -> void:
 			add_child(mark)
 			_marks[key] = mark
 			if not quick and is_inside_tree():
+				# A new mark lands big and settles, so a change of place is seen.
 				mark.modulate.a = 0.0
-				mark.create_tween().tween_property(mark, "modulate:a", 1.0, FADE_SECONDS)
+				mark.scale = Vector2(1.6, 1.6)
+				var land := mark.create_tween().set_parallel(true)
+				land.tween_property(mark, "modulate:a", 1.0, FADE_SECONDS)
+				land.tween_property(mark, "scale", Vector2.ONE, FADE_SECONDS).set_trans(Tween.TRANS_SINE)
 				var breath := mark.create_tween().set_loops()
+				breath.tween_interval(FADE_SECONDS)
 				breath.tween_property(mark, "scale", Vector2(BREATH, BREATH), BREATH_SECONDS).set_trans(Tween.TRANS_SINE)
 				breath.tween_property(mark, "scale", Vector2.ONE, BREATH_SECONDS).set_trans(Tween.TRANS_SINE)
 		var way := bool(row["way"])
@@ -152,6 +157,21 @@ func show_marks(wanted: Array) -> void:
 			_marks.erase(key)
 			if is_instance_valid(gone):
 				gone.queue_free()
+
+
+## Flashes every mark, big to small, so the eye is drawn to it.
+func flash() -> void:
+	if quick or not is_inside_tree():
+		return
+	for mark: Mark in _marks.values():
+		if not is_instance_valid(mark):
+			continue
+		var pop := mark.create_tween()
+		for _i: int in range(2):
+			pop.tween_property(mark, "modulate", Color(1.0, 0.85, 0.3), 0.01)
+			pop.tween_property(mark, "scale", Vector2(1.7, 1.7), 0.12).set_trans(Tween.TRANS_SINE)
+			pop.tween_property(mark, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_SINE)
+		pop.tween_property(mark, "modulate", Color.WHITE, 0.2)
 
 
 ## Takes every mark away.

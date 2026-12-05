@@ -88,6 +88,11 @@ Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `clie
 | `node:<Name>` | Any control on screen by its node name (`*` matches anything), unless it is greyed or already ticked: `node:CloseDebrief`, `node:Room_yard`, `node:Roster_*`. |
 | `put_down` | The Esc arrow, while a paper, a book or a text field is open. |
 | `bare_cork` | An empty place on the board to pin a slip. |
+| `anyone` | Someone in the hall, for choice one who is not waiting on an answer. |
+
+## Between lessons
+
+When no lesson is on offer the note reads the `standing` list in `data/onboarding/start.json`, top to bottom, and shows the first record whose `when` holds. A record has an `id`, a `when` (any condition below), a `task`, a `how`, and `points_at` (the same keys as a lesson, plus `@client@` for the first client waiting). A record whose marks end in a stamp is passed over once the candles are burnt down. The last record should always hold: it ends the day. Its optional `later` line is added while a lesson of today's is still waiting on the candles. These lines are draft.
 
 ## Conditions
 

@@ -82,6 +82,7 @@ func _init(owner_screen: Control) -> void:
 	crib_book = CribBook.new()
 	slip = TaskSlip.new()
 	slip.let_go_pressed.connect(func() -> void: noticed("let_go"))
+	slip.show_pressed.connect(show_me)
 	add_child(slip)
 
 
@@ -103,6 +104,7 @@ func refresh() -> void:
 	main.desk_top_view.show_guide(guide)
 	main.shelf_view.show_crib_book(is_on())
 	marks.quick = main.skip_moves
+	slip.quick = main.skip_moves
 	_show_slip()
 	if not is_on():
 		_waiting.clear()
@@ -151,6 +153,24 @@ func _show_slip() -> void:
 func step_key() -> String:
 	var task: Dictionary = _view.get("task", {})
 	return "" if task.is_empty() else "%s/%d" % [task["lesson"], int(task["step"])]
+
+
+## "Show me" on the note: how the step is done is said again and the mark
+## on screen flashes. Nothing in the week changes.
+func show_me() -> void:
+	if not is_on():
+		return
+	_idle = 0.0
+	if not step_key().is_empty():
+		noticed("stuck")
+	place_marks()
+	marks.flash()
+
+
+## What the note says when no lesson is on offer: what the desk needs, or
+## that the day can end. {} while a lesson is on offer.
+func standing() -> Dictionary:
+	return _view.get("standing", {}) if (_view.get("task", {}) as Dictionary).is_empty() else {}
 
 
 ## Says the open lesson's line again: she was clicked, or the clerk is back.
@@ -355,6 +375,26 @@ func _input(event: InputEvent) -> void:
 # --- Her marks ---------------------------------------------------------------------
 
 
+## What the mark now on screen asks for, for the note: the key to press for
+## an arrow, or what to click.
+func _now_line(wanted: Array) -> String:
+	if wanted.is_empty():
+		return ""
+	var row: Dictionary = wanted[0]
+	var key := str(row["key"])
+	if bool(row["way"]):
+		var press := str(row.get("press", ""))
+		return "Now: click where the chalk arrow points." if press.is_empty() \
+			else "Now: press %s. The chalk arrow shows the way." % press
+	if key.begins_with("tag:"):
+		return "Now: click the ringed choice in the list."
+	if str(row["mark"]) == "tag":
+		return "Now: click the one with the red wax tag."
+	if main.stamp_hand.is_holding():
+		return "Now: click the ringed box to press the stamp."
+	return "Now: click what is ringed in chalk."
+
+
 ## Marks the next thing to click: the first of what she is pointing at that
 ## can be found in the view on screen (a step lists them in the order they
 ## are clicked), or the arrow that leads to it. While someone's tags are
@@ -365,6 +405,8 @@ func place_marks() -> void:
 	if bool(_view.get("active", false)) and not main.view_manager.is_moving() and not main.notice_dialog.visible:
 		var now: String = main.view_manager.current()
 		var keys: Array = (_view.get("points_at", []) as Array).duplicate()
+		if not standing().is_empty():
+			keys = (standing().get("points_at", []) as Array).duplicate()
 		var counter: Dictionary = main._counter
 		var with_her: bool = now == "talk" and str(counter.get("kind", "")) == "staff" \
 			and str(counter.get("id", "")) == str((_view.get("guide", {}) as Dictionary).get("id", ""))
@@ -393,6 +435,12 @@ func place_marks() -> void:
 			# She has said her piece and the work is elsewhere: the way out.
 			wanted.append(GuideTargets.leave(main))
 	marks.show_marks(wanted)
+	slip.show_now(_now_line(wanted))
+	_show_slip()
+	var covered: Array[Rect2] = []
+	for mark: Control in marks.shown().values():
+		covered.append(mark.get_global_rect())
+	slip.avoid(covered)
 	for row: Dictionary in wanted:
 		if str(row["key"]) != "guide":
 			main.hall.guide_faces((row["rect"] as Rect2).get_center())

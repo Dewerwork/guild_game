@@ -157,7 +157,7 @@ func test_marking_changes_nothing_else_on_screen() -> void:
 	assert_true(await _play_to("snuffer"))
 	assert_not_null(_mark("snuffer"))
 	# Her layer holds her bubbles, her marks and her note. Only the note
-	# takes a click (its Let it go); a mark never does.
+	# takes a click (Show me, and the skip); a mark never does.
 	assert_eq(main.guide.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	for child: Node in main.guide.get_children():
 		assert_true(child is Bubbles or child is GuideMarks or child is TaskSlip, "%s is bubbles, marks or the note" % child.name)
@@ -345,6 +345,107 @@ func test_her_note_is_on_screen_in_every_view_with_the_task_and_the_how() -> voi
 		await wait_process_frames(2)
 		assert_true(slip.is_visible_in_tree(), "the note is there in %s" % view)
 		assert_false(slip.words()[0].is_empty(), "and says what to do in %s" % view)
+
+
+# --- The note's buttons, and the note with no lesson on (README O45 to O50) --------------
+
+
+func _slip_button(node_name: String) -> Button:
+	return main.guide.slip.find_child(node_name, true, false) as Button
+
+
+func _lesson_states() -> Dictionary:
+	return ((main.sim.onboarding as Onboarding).lesson_state as Dictionary).duplicate(true)
+
+
+func test_show_me_says_it_again_and_changes_nothing() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	var show := _slip_button("SlipShow")
+	assert_true(show != null and show.is_visible_in_tree(), "the note offers Show me")
+	var before := _lesson_states()
+	var task: Dictionary = main.sim.onboarding_view()["task"]
+	show.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(_lesson_states(), before, "no lesson is done, skipped or offered by it")
+	assert_eq(main.sim.onboarding_view()["task"], task, "and the step is the same step")
+	assert_gt(main.guide.marks.shown().size(), 0, "the mark is still up")
+
+
+func test_skipping_a_lesson_takes_two_clicks() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	var lesson := str(main.sim.onboarding_view()["task"]["lesson"])
+	var skip := _slip_button("SlipSkip")
+	assert_true(skip.is_visible_in_tree(), "the skip is there, small")
+	assert_false(_slip_button("SlipSkipYes").is_visible_in_tree(), "and nothing is asked yet")
+	skip.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(str(main.sim.onboarding_view()["task"]["lesson"]), lesson, "one click skips nothing")
+	assert_true(_slip_button("SlipSkipYes").is_visible_in_tree(), "it asks first")
+	assert_false(_slip_button("SlipShow").is_visible_in_tree(), "with nothing else to press by mistake")
+	_slip_button("SlipSkipNo").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(str(main.sim.onboarding_view()["task"]["lesson"]), lesson, "No keeps the lesson")
+	assert_true(skip.is_visible_in_tree(), "and the note is as it was")
+	skip.pressed.emit()
+	_slip_button("SlipSkipYes").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(Lessons.state_of(main.sim.onboarding as Onboarding, lesson), Lessons.SKIPPED, "Yes skips it")
+
+
+func test_no_button_on_the_note_is_called_let_it_go() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	for node: Node in main.guide.slip.find_children("*", "Button", true, false):
+		assert_false((node as Button).text.to_lower().contains("go"), "%s could be read as going on" % (node as Button).text)
+
+
+func test_with_no_lesson_on_the_note_still_says_what_to_do() -> void:
+	var ob := main.sim.onboarding as Onboarding
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	# Every lesson of the week put by: nothing is on offer.
+	for record: Dictionary in Lessons.records(main.sim.data):
+		if not Lessons.is_settled(ob, str(record["id"])):
+			Lessons._finish(ob, record, Lessons.SKIPPED)
+	Lessons.update(ob)
+	main.refresh()
+	await wait_process_frames(2)
+	var view: Dictionary = main.sim.onboarding_view()
+	assert_true((view["task"] as Dictionary).is_empty(), "no lesson is on offer")
+	assert_false((view["standing"] as Dictionary).is_empty(), "the note has standing guidance")
+	var words: Array = main.guide.slip.words()
+	assert_eq(words[0], str(view["standing"]["text"]))
+	assert_false(words[0].contains("Nothing more from me"), "it is never left empty-handed")
+	main.guide.place_marks()
+	assert_gt(main.guide.marks.shown().size(), 0, "and something is marked")
+	# From a room the way back is shown, with its key.
+	main._doors_opened["training_yard"] = true
+	await main.go_to_room("training_yard")
+	await wait_process_frames(2)
+	main.guide.place_marks()
+	var marks: Dictionary = main.guide.marks.shown()
+	assert_eq(marks.size(), 1, "one mark in the yard")
+	var way := marks.values()[0] as GuideMarks.Mark
+	assert_true(way.way and way.key == "Esc", "an arrow that says Esc")
+	main.guide.refresh()
+	var now_line := main.guide.slip.find_child("SlipNow", true, false) as Label
+	assert_string_contains(now_line.text, "Esc", "and the note says the same")
+
+
+func test_the_note_steps_aside_from_what_is_marked() -> void:
+	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
+	main.refresh()
+	var slip: TaskSlip = main.guide.slip
+	await wait_process_frames(2)
+	var home := slip.position
+	var over: Array[Rect2] = [Rect2(slip.global_position + Vector2(40, 40), Vector2(80, 80))]
+	slip.avoid(over)
+	assert_ne(slip.position, home, "it moves off a mark it would cover")
+	assert_false(slip.get_global_rect().intersects(over[0]), "and no longer covers it")
+	var none: Array[Rect2] = []
+	slip.avoid(none)
+	assert_eq(slip.position, home, "and goes home when the mark has gone")
 
 
 func test_a_view_elsewhere_is_shown_by_an_arrow_with_its_key() -> void:
