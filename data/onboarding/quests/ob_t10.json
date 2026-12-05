@@ -1,0 +1,28 @@
+{
+  "id": "ob_t10",
+  "title": "Bees in the Weaving Shed",
+  "client": {
+    "name": "Agnes Loom",
+    "about": "master weaver"
+  },
+  "client_text": "A swarm has taken the rafters of my second shed and my girls will not go in. Forty years on Tanners' Row and I never lost a day to bees. Shift them.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 3,
+    "arrives": "client"
+  }
+}

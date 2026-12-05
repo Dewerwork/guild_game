@@ -1,0 +1,39 @@
+{
+  "id": "d1_look_down",
+  "day": 1,
+  "order": 2,
+  "after": [
+    "d1_mode"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "desk_top"
+  },
+  "points_at": [
+    "desk_lip"
+  ],
+  "say": {
+    "default": "That's your desk now. Look down at it, then look up again. You'll do that all day."
+  },
+  "nudge": {
+    "default": "Down at the desk, then up at the hall. Go on."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The desk",
+    "text": "Look down for paper. Look up for people.\nStamps and wax on the right, the tray on the left.\nIf you can't find a thing, it's under the desk."
+  },
+  "draft": true
+}

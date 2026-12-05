@@ -1,0 +1,34 @@
+{
+  "id": "ob_t02",
+  "title": "Something in the Wash-house",
+  "client": {
+    "name": "Tilly Brook",
+    "about": "laundress, of Mill Lane"
+  },
+  "client_text": "There's a cold thing in the wash-house that sighs when the copper's lit. The sheets come out grey. I can't take in washing like that.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "undead"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 1,
+    "arrives": "client",
+    "detail": {
+      "topic": "ask_else",
+      "reveals": "tag",
+      "value": "negotiation",
+      "line": "My gran talks to it, evenings. She'll not thank anyone for chasing it off, so whoever comes had best mind how they go with her."
+    }
+  }
+}

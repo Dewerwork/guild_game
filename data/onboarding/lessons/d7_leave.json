@@ -1,0 +1,38 @@
+{
+  "id": "d7_leave",
+  "day": 7,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "last_candle"
+  },
+  "done_when": {
+    "kind": "guide_gone"
+  },
+  "points_at": [
+    "the_door",
+    "crib_book"
+  ],
+  "say": {
+    "default": "That's my last candle. The book's in your drawer. Everything I know that fits on a page. Mind them for me."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "crib_page": {
+    "title": "After me",
+    "text": "I've gone, and I'll not be back to ask.\nYou know more than I did my first week.\nTalk to them first. The rest is only paper."
+  },
+  "draft": true
+}

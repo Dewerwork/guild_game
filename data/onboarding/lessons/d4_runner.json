@@ -1,0 +1,43 @@
+{
+  "id": "d4_runner",
+  "day": 4,
+  "order": 2,
+  "after": [
+    "d4_overdue"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "overdue",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "send_search",
+    "ever": true
+  },
+  "points_at": [
+    "search_order",
+    "tracking_book"
+  ],
+  "say": {
+    "default": "Send a runner after them. One pair of legs, fast. It costs a candle and it's worth it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Runners and search parties",
+    "text": "A runner brings back news. A search party brings back people.\nEither costs a candle and whoever you send.\nSooner is better. The road doesn't wait."
+  },
+  "draft": true
+}

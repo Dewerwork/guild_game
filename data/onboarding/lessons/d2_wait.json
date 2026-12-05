@@ -1,0 +1,31 @@
+{
+  "id": "d2_wait",
+  "day": 2,
+  "order": 6,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "debriefs_waiting",
+    "arg": 2
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "You don't have to do them all now. They'll wait."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true
+}

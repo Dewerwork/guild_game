@@ -1,0 +1,38 @@
+{
+  "id": "d1_dispatch_t2",
+  "day": 1,
+  "order": 13,
+  "after": [
+    "d1_pin"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t02"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t02"
+  },
+  "points_at": [
+    "slip:ob_t02"
+  ],
+  "say": {
+    "default": "Now send someone on it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "draft": true
+}

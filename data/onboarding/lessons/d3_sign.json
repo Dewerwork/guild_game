@@ -1,0 +1,32 @@
+{
+  "id": "d3_sign",
+  "day": 3,
+  "order": 6,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "applicant_waiting"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "sign_up"
+  },
+  "points_at": [],
+  "say": {
+    "default": "Another for the book. You know how."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "draft": true
+}

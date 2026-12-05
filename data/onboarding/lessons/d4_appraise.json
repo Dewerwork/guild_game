@@ -1,0 +1,38 @@
+{
+  "id": "d4_appraise",
+  "day": 4,
+  "order": 7,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "warden",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "appraise",
+    "ever": true
+  },
+  "points_at": [
+    "magic_door"
+  ],
+  "say": {
+    "default": "Bring me whatever you can't put a name to, Clerk. I will tell you what it is. A candle, and my fee."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Appraisal",
+    "text": "Some of what comes home has no name on it.\nCarry it to the Magic Room and have it appraised.\nDon't sell what you can't name."
+  },
+  "draft": true
+}

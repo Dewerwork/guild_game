@@ -1,0 +1,30 @@
+{
+  "id": "d6_watch",
+  "day": 6,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "I've cleared my shelf. It's your desk today. I'll only watch."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true
+}

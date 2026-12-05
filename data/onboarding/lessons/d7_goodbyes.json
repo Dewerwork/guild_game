@@ -1,0 +1,31 @@
+{
+  "id": "d7_goodbyes",
+  "day": 7,
+  "order": 2,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 2
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "I'll say my goodbyes between your stamps. Don't mind me."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true
+}

@@ -3912,6 +3912,124 @@
       "draft": true
     },
     {
+      "id": "generic.rumour.party_overdue.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} should have been back from \"{quest}\" by now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.party_overdue.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} should have been back from \"{quest}\" by now. Nobody says it, but everybody's counting the days."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.party_overdue.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We were late back from \"{quest}\". It happens. I'd sooner it hadn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.guide_leaving.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk is leaving at the week's end."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.guide_leaving.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's going at the week's end. Five and twenty years on that desk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.guide_left.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk has gone for good."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.guide_left.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's gone. Walked out at the last candle, and never looked round."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.left_guild.heard",
       "kind": "rumour",
       "when": [

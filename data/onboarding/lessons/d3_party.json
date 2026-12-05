@@ -1,0 +1,41 @@
+{
+  "id": "d3_party",
+  "day": 3,
+  "order": 4,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t09"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t09"
+  },
+  "points_at": [
+    "client:ob_t09",
+    "dispatch_form"
+  ],
+  "say": {
+    "default": "That one wants three. Everyone on the form has to agree to go, and to go together."
+  },
+  "nudge": {
+    "default": "Three names on one form. If one says no, ask why before you swap them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 2,
+  "crib_page": {
+    "title": "Parties",
+    "text": "A party goes if every one of them agrees.\nThey'll refuse a job they dread, or company they can't abide.\nAsk why. The reason belongs in the file."
+  },
+  "draft": true
+}

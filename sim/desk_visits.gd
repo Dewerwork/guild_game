@@ -33,11 +33,16 @@ static func receive_applicants(sim: Simulation) -> void:
 	for adventurer: Adventurer in sim.adventurers:
 		if adventurer.arrives_day != sim.calendar.day or not adventurer.is_applying():
 			continue
-		var key := Simulation.sign_up_key(adventurer.id)
-		adventurer.applicant_patience = SignUp.draw_patience(adventurer, sim.data, "%d|applicant:%s" % [sim.rng_seed, adventurer.id])
-		sim.conversations[key] = Conversation.new(sim.data.dialogs["sign_up"], key, "%d|%s" % [sim.rng_seed, key], adventurer.applicant_patience)
-		sim.applicants.append(adventurer.id)
-		sim._log("%s came in to sign up and is waiting at the desk." % adventurer.name)
+		receive_applicant(sim, adventurer)
+
+
+## One applicant walks in and waits at the desk.
+static func receive_applicant(sim: Simulation, adventurer: Adventurer) -> void:
+	var key := Simulation.sign_up_key(adventurer.id)
+	adventurer.applicant_patience = SignUp.draw_patience(adventurer, sim.data, "%d|applicant:%s" % [sim.rng_seed, adventurer.id])
+	sim.conversations[key] = Conversation.new(sim.data.dialogs["sign_up"], key, "%d|%s" % [sim.rng_seed, key], adventurer.applicant_patience)
+	sim.applicants.append(adventurer.id)
+	sim._log("%s came in to sign up and is waiting at the desk." % adventurer.name)
 
 
 ## Each night, everyone waiting to sign up grows a little less patient.
@@ -144,8 +149,11 @@ static func receive_requests(sim: Simulation) -> void:
 
 ## Puts someone at the desk: asking for work (with the quest they would
 ## like, or the exam they would sit), asking to go out with someone or not
-## to, or come to say goodbye.
-static func open_request(sim: Simulation, adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "") -> void:
+## to, asking to train or saying they are unwell (settled by a stamp, see
+## granted_by_stamp), or come to say goodbye. quest_id names the quest a
+## request for work asks for, in place of the one they would choose.
+static func open_request(sim: Simulation, adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "",
+		quest_id: String = "") -> void:
 	adventurer.last_request_day = sim.calendar.day
 	if not adventurer.in_bed:
 		# They come to the desk, so they spend the day in the hall.
@@ -155,6 +163,8 @@ static func open_request(sim: Simulation, adventurer: Adventurer, kind: String =
 	sim.request_kinds[adventurer.id] = kind
 	sim.request_people[adventurer.id] = person_id
 	sim.request_quests[adventurer.id] = wanted_quest(sim, adventurer) if kind == "work" and exam.is_empty() else ""
+	if kind == "work" and exam.is_empty() and not quest_id.is_empty():
+		sim.request_quests[adventurer.id] = quest_id
 	if exam.is_empty():
 		sim.request_exams.erase(adventurer.id)
 	else:
@@ -172,6 +182,10 @@ static func open_request(sim: Simulation, adventurer: Adventurer, kind: String =
 			sim._log("%s came to the desk asking not to be sent out with %s." % [adventurer.name, other.name if other != null else "someone"])
 		"farewell":
 			sim._log("%s came to the desk to say goodbye." % adventurer.name)
+		"train":
+			sim._log("%s came to the desk asking to train." % adventurer.name)
+		"unwell":
+			sim._log("%s came to the desk, not feeling right." % adventurer.name)
 		_:
 			if exam.is_empty():
 				sim._log("%s came to the desk asking for work." % adventurer.name)
@@ -343,6 +357,24 @@ static func settle_request(sim: Simulation, adventurer: Adventurer) -> String:
 	return ""
 
 
+## A request that ends in a stamp, not a word: asking to train is granted by
+## sending them to a room, and saying they are unwell by having them
+## assessed. Called when that stamp goes through; if they were waiting at
+## the desk for it, the request is granted and they leave the desk. Returns
+## whether they had asked.
+static func granted_by_stamp(sim: Simulation, adventurer: Adventurer, kind: String) -> bool:
+	if not sim.requests.has(adventurer.id) or str(sim.request_kinds.get(adventurer.id, "work")) != kind:
+		return false
+	var asking: Conversation = sim.conversations.get(Simulation.request_key(adventurer.id))
+	if asking != null and not asking.ended:
+		asking.finish("granted")
+	sim.requests.erase(adventurer.id)
+	adventurer.request_answer = ""
+	write_asked_for_work(sim, adventurer, "granted")
+	sim._react(adventurer, "request_granted")
+	return true
+
+
 ## Books the exam someone asked to sit, at their own cost (EXM-7). Returns
 ## "exam:<run id>", or "" if it can no longer be booked.
 static func grant_exam(sim: Simulation, adventurer: Adventurer, exam: String) -> String:
@@ -447,3 +479,51 @@ static func settle_interview(sim: Simulation, quest: Quest) -> void:
 			quest.status = Quest.Status.REJECTED
 			sim.intake.erase(quest.id)
 			sim._log("Turned away %s and their \"%s\"." % [quest.client_name, quest.title])
+
+
+# --- Tradespeople ---------------------------------------------------------------
+
+
+## On some mornings a tradesperson comes in (trade.visit_chance_percent), never
+## the same one twice running, drawn on a generator of the day's own.
+static func trader_visit(sim: Simulation) -> void:
+	if sim.traders.is_empty():
+		return
+	var draw := RandomNumberGenerator.new()
+	draw.seed = ("%d|trader:%d" % [sim.rng_seed, sim.calendar.day]).hash()
+	if draw.randi_range(1, 100) > sim.tuning.get_int("trade.visit_chance_percent"):
+		return
+	var candidates: Array[Market.Trader] = []
+	for trader: Market.Trader in sim.traders:
+		if trader.id != sim._last_trader_id or sim.traders.size() == 1:
+			candidates.append(trader)
+	open_trader_visit(sim, candidates[draw.randi_range(0, candidates.size() - 1)], draw)
+
+
+## A tradesperson comes in with a few of their goods, drawn on the generator
+## given, and waits at the desk.
+static func open_trader_visit(sim: Simulation, trader: Market.Trader, draw: RandomNumberGenerator) -> void:
+	var def := sim.data.trader_def(trader.id)
+	sim._last_trader_id = trader.id
+	trader.visiting = true
+	trader.visit_day = sim.calendar.day
+	trader.bills = 0
+	trader.stock.clear()
+	for entry: Dictionary in def["sells"]:
+		if trader.standing < int(entry.get("min_standing", 0)):
+			continue
+		for i: int in range(draw.randi_range(1, sim.tuning.get_int("trade.stock_most_of_each"))):
+			trader.stock.append({"uid": sim._new_uid(), "item": str(entry["item"])})
+	sim._stock_furnishings(trader)
+	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, sim.tuning), [])
+	trader.greeting = sim._pick_line(draw, greetings)
+	trader.bill_buys.clear()
+	trader.bill_sells.clear()
+	trader.bargain = null
+	trader.haggled = false
+	trader.walk_noted = false
+	var key := Simulation.trade_key(trader.id)
+	var terms_talk := Conversation.new(sim.data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [sim.rng_seed, trader.id, sim.calendar.day])
+	sim.conversations[key] = terms_talk
+	terms_talk.start(sim._trade_context(trader, terms_talk))
+	sim._log("%s, the %s, came in to trade." % [trader.name, trader.trade])

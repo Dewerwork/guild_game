@@ -1,0 +1,37 @@
+{
+  "id": "d1_candles",
+  "day": 1,
+  "order": 9,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [
+    "candles"
+  ],
+  "say": {
+    "default": "Every stamp burns a candle. Talking doesn't."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Candles",
+    "text": "Eight a day. Every stamp burns one.\nTalk, looking in on a room, pinning a slip: all free.\nWhen they're out, the day's done."
+  },
+  "draft": true
+}

@@ -35,6 +35,8 @@
           "effects": [{"spend_patience": "question"}], "next": "tried"},
         {"id": "ask_else", "text": "Is there anything else I ought to know?", "once": true,
           "effects": [{"spend_patience": "question"}], "next": "anything_else"},
+        {"id": "ask_kindly", "text": "Take your time. Is there something you'd sooner not say across a counter?", "once": true,
+          "requires": [{"guarded": true}], "effects": [{"spend_patience": "question"}], "next": "kindly"},
         {"id": "talk_fee", "text": "Let's talk about the fee.", "once": true,
           "requires": [{"fee_open": false}], "effects": [{"open_fee": true}], "next": "fee_offer"},
         {"id": "haggle_small", "text": "Could you go a little higher? Say {ask_small} copper.",
@@ -97,6 +99,9 @@
           "Nothing comes to mind."
         ]}
       ]}]
+    },
+    "kindly": {
+      "say": [{"speaker": "client", "note": true, "text": "{guarded_line}"}]
     },
     "fee_offer": {
       "say": [{"speaker": "client", "one_of": [

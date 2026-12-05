@@ -1,0 +1,40 @@
+{
+  "id": "d1_first_talk",
+  "day": 1,
+  "order": 3,
+  "after": [
+    "d1_look_down"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "talked",
+    "arg": "veteran_at_home"
+  },
+  "points_at": [
+    "person:veteran_at_home"
+  ],
+  "say": {
+    "default": "Before any paper. Go and say good morning to {name}."
+  },
+  "nudge": {
+    "default": "{name} is sat right there. A good morning costs nothing."
+  },
+  "early": {
+    "default": "You've spoken to {name} already? Good. That's the job, more than the stamps are."
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "veteran_at_home",
+  "crib_page": {
+    "title": "Faces before forms",
+    "text": "Talk to them before you stamp anything.\nTalking burns no candle.\nWhat they tell you is worth more than what the form says."
+  },
+  "draft": true
+}

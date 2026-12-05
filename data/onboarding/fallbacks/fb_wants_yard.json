@@ -1,0 +1,7 @@
+{
+  "id": "fb_wants_yard",
+  "kind": "hall",
+  "brings": "request",
+  "request": "train",
+  "who": "rested_at_home"
+}

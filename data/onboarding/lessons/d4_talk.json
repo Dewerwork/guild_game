@@ -1,0 +1,36 @@
+{
+  "id": "d4_talk",
+  "day": 4,
+  "order": 10,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "asked_talk"
+  },
+  "points_at": [
+    "a_table"
+  ],
+  "say": {
+    "default": "Ask someone what the talk is. They'll be saying mine are lost. The book still has them on the road, and you can say so."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The talk",
+    "text": "Ask anyone what the talk is and they'll tell you one thing.\nNews travels table to table and changes as it goes.\nWhat the desk passes on, the hall believes. Mostly."
+  },
+  "draft": true
+}

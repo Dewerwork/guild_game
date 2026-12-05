@@ -1,0 +1,36 @@
+{
+  "id": "party_overdue",
+  "about": "A party the desk sent is a day late. Written the first morning it is, by the tutorial week (Onboarding).",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} are late back from \"{quest}\"",
+  "parts": [
+    "overdue",
+    "in_hall"
+  ],
+  "witness_subject": "overdue",
+  "cannot_open": [
+    "overdue",
+    "in_hall"
+  ],
+  "file": {
+    "subject": "overdue",
+    "wording": "{people} did not come home from \"{quest}\" when they were due."
+  },
+  "appraisal": {
+    "overdue": {
+      "valence": -5,
+      "strength": 20
+    },
+    "in_hall": {
+      "valence": -15,
+      "strength": 35,
+      "half_life_percent": 50
+    },
+    "heard_of": {
+      "valence": -15,
+      "strength": 30,
+      "half_life_percent": 50
+    }
+  }
+}

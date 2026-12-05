@@ -1,0 +1,40 @@
+{
+  "id": "d1_sign",
+  "day": 1,
+  "order": 8,
+  "after": [
+    "d1_dial"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "applicant_waiting"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "sign_up"
+  },
+  "points_at": [
+    "sign_up_form"
+  ],
+  "say": {
+    "default": "If you'd have them, sign them. That's your first candle."
+  },
+  "nudge": {
+    "default": "Sign them or send them off. Don't leave them at the counter all day."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Signing on",
+    "text": "Hear what they claim. Write what you believe.\nThe rank you put down is only your guess till it's examined.\nA stamp on the form and they're ours."
+  },
+  "draft": true
+}

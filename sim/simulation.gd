@@ -68,7 +68,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"good_reviews": "now", "warnings": "now", "reviews": "then",
+	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -98,6 +98,7 @@ const SAVE_SKIP := {
 	"measuring": "measurement only, for tools/bench.gd",
 	"step_times": "measurement only, for tools/bench.gd",
 	"telling": "made each morning before the hall, and read nowhere after it",
+	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -123,7 +124,7 @@ const SAVE_OBJECTS := {
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
-	"take_notices", "recall"]
+	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key"]
@@ -197,6 +198,8 @@ var day_log: Array[String] = []
 ## summaries, and back-from-the-dead notices. Read them with take_notices().
 var notices: Array[Dictionary] = []
 var campaign_over: bool = false
+## The tutorial week (Onboarding), or null in a campaign without one.
+var onboarding: Variant = null
 ## Conversation key -> Conversation: "intake:<quest id>" for each client at the
 ## front desk, "sign_up:<id>" for each applicant, "request:<id>" for each
 ## adventurer asking for work, "story:<id>" for a story beat waiting for an
@@ -355,7 +358,7 @@ var _last_trader_id: String = ""
 ## A new campaign on this content and seed. With begin false nothing is
 ## started: no roster, no stock, no first morning. That is for from_save(),
 ## which fills everything in from a save.
-func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
+func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: bool = false) -> void:
 	data = game_data
 	tuning = game_data.tuning
 	rng_seed = new_seed
@@ -389,6 +392,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 		staff[member.id] = member
 	TownMaker.make(self)
 	clerk_rank = tuning.get_int("clerk.start_rank")
+	onboarding = Onboarding.laid_out(self) if tutorial else null
 	_run_morning()
 
 
@@ -1818,6 +1822,7 @@ func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
+	Onboarding.tell(onboarding, &"before_night")
 	_run_steps(NIGHT_STEPS)
 	if calendar.is_week_end():
 		_run_steps(WEEK_END_STEPS)
@@ -1864,6 +1869,20 @@ func take_notices() -> Array[Dictionary]:
 	var out := notices.duplicate(true)
 	notices.clear()
 	return out
+
+
+## The tutorial week for the screen: something the clerk looked at that is no
+## action (the desk top, a book), its view, and the guide's lines not yet shown.
+func noticed(what: String) -> void:
+	Onboarding.tell(onboarding, &"noticed", [what])
+
+
+func onboarding_view() -> Dictionary:
+	return Onboarding.seen_by_screen(onboarding)
+
+
+func take_guide_lines() -> Array[Dictionary]:
+	return Onboarding.lines_for_screen(onboarding)
 
 
 # --- Lookups ---------------------------------------------------------------
@@ -2787,6 +2806,15 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
+## The tutorial week is saved only in a campaign that has one.
+func save_extra() -> Dictionary:
+	return Onboarding.saved(onboarding)
+
+
+func load_extra(saved: Dictionary) -> void:
+	onboarding = Onboarding.loaded(self, saved)
+
+
 func _run_snapshots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for run: TestRun in runs:
@@ -2805,7 +2833,9 @@ func _staff_snapshots() -> Array[Dictionary]:
 
 
 func _run_morning() -> void:
+	Onboarding.tell(onboarding, &"before_morning")
 	_run_steps(MORNING_STEPS)
+	Onboarding.tell(onboarding, &"after_morning")
 
 
 ## Runs a part of the day's steps in order. While measuring (tools/bench.gd)
@@ -2858,41 +2888,8 @@ func _queue_week_summary() -> void:
 ## Each morning one tradesperson may come in, never the same one two days
 ## running. They bring a few of their goods and wait at the desk all day.
 func _trader_visit() -> void:
-	if traders.is_empty():
-		return
-	var draw := RandomNumberGenerator.new()
-	draw.seed = ("%d|trader:%d" % [rng_seed, calendar.day]).hash()
-	if draw.randi_range(1, 100) > tuning.get_int("trade.visit_chance_percent"):
-		return
-	var candidates: Array[Market.Trader] = []
-	for trader: Market.Trader in traders:
-		if trader.id != _last_trader_id or traders.size() == 1:
-			candidates.append(trader)
-	var trader: Market.Trader = candidates[draw.randi_range(0, candidates.size() - 1)]
-	var def := data.trader_def(trader.id)
-	_last_trader_id = trader.id
-	trader.visiting = true
-	trader.visit_day = calendar.day
-	trader.bills = 0
-	trader.stock.clear()
-	for entry: Dictionary in def["sells"]:
-		if trader.standing < int(entry.get("min_standing", 0)):
-			continue
-		for i: int in range(draw.randi_range(1, tuning.get_int("trade.stock_most_of_each"))):
-			trader.stock.append({"uid": _new_uid(), "item": str(entry["item"])})
-	_stock_furnishings(trader)
-	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, tuning), [])
-	trader.greeting = _pick_line(draw, greetings)
-	trader.bill_buys.clear()
-	trader.bill_sells.clear()
-	trader.bargain = null
-	trader.haggled = false
-	trader.walk_noted = false
-	var key := trade_key(trader.id)
-	var terms_talk := Conversation.new(data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [rng_seed, trader.id, calendar.day])
-	conversations[key] = terms_talk
-	terms_talk.start(_trade_context(trader, terms_talk))
-	_log("%s, the %s, came in to trade." % [trader.name, trader.trade])
+	DeskVisits.trader_visit(self)
+
 
 ## At the end of the day, tradespeople pack up. One left waiting all day
 ## without a bill thinks less of the guild.
@@ -3005,6 +3002,8 @@ func _tire_applicants() -> void:
 
 
 func _receive_slips() -> void:
+	if Onboarding.took_slips(onboarding):
+		return
 	DeskVisits.receive_slips(self)
 
 
@@ -4346,6 +4345,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	_write_event("sent_to_room", 1, {adventurer.id: "sent", EventLog.CLERK: "sent_them"},
 		{"room": where, "purpose": purpose, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
 	_log("Sent %s to %s for the day." % [adventurer.name, Rooms.NAMES[where]])
+	DeskVisits.granted_by_stamp(self, adventurer, "train")
 	return _done({"room": where})
 
 
@@ -5003,13 +5003,16 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 	party.roll = _next_roll()
 	party.margin = Outcome.margin(int(party.fit["fit"]), party.roll)
 	party.tier = Outcome.tier_for_margin(party.margin, tuning)
-	_maybe_press_on(party, members)
+	party.tier = Onboarding.tier_of(onboarding, quest, party.tier, int(party.fit["fit"]))
+	if not Onboarding.gentle(onboarding, quest):
+		_maybe_press_on(party, members)
 	var cap := float(party.talents["work_multiplier_cap"])
 	if cap >= 0.0 and float(party.tier["work_multiplier"]) > cap:
 		party.tier = party.tier.duplicate()
 		party.tier["work_multiplier"] = cap
 	party.work_days = Outcome.work_days(quest.work_days, party.tier, tuning)
 	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng, _harm_weights(members))
+	Onboarding.tell(onboarding, &"soften", [party.fates, quest])
 	_apply_harm_talents(party, quest)
 	party.soaked = Loot.apply_soak(party.fates, party.member_ids, Loot.soak(kit, data))
 	var knees_days := _apply_trip_penalties(party, members, quest)
@@ -5071,6 +5074,7 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 		search.tier = tier.duplicate()
 		search.work_days = tuning.get_int("search.rescue_work_days")
 		search.fates = Outcome.roll_harm(search.member_ids, tier, rng)
+		Onboarding.tell(onboarding, &"soften", [search.fates])
 		for adventurer: Adventurer in members:
 			var fate: String = search.fates[adventurer.id]
 			if fate == Outcome.FATE_DEAD:
@@ -5081,6 +5085,7 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 
 	search.return_day = calendar.day + Outcome.days_away(quest.distance_days, search.work_days, anyone_injured, search.tier, tuning)
 	search.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, search.work_days)
+	Onboarding.tell(onboarding, &"search_home", [target, search])
 
 	if kind == Party.KIND_RESCUE:
 		var dead: Array = finding["dead_ids"]
@@ -5429,6 +5434,7 @@ func _done_refused(message: String, extra: Dictionary) -> Dictionary:
 
 func _done(extra: Dictionary = {}) -> Dictionary:
 	_view_revision += 1
+	Onboarding.tell(onboarding, &"after_action")
 	var out := {"ok": true}
 	out.merge(extra)
 	return out
@@ -5554,6 +5560,8 @@ func _worsen_conditions() -> void:
 			picker.seed = ("%d|worsen:%s:%d:%d" % [rng_seed, adventurer.id, int(cond["uid"]), calendar.day]).hash()
 			if int(cond["severity"]) >= 4 \
 					and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_untreated_death_percent"):
+				if Onboarding.spares(onboarding):
+					continue
 				_die_in_town(adventurer, cond)
 				break
 			var becomes := str(untreated["becomes"])
@@ -5737,9 +5745,10 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 		return _refuse("The desk budget cannot cover an assessment.")
 	if not _stamp("assess"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
+	if not Onboarding.willing(onboarding, adventurer) and not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be assessed")
-	_react(adventurer, "sent_to_infirmary_unasked")
+	if not DeskVisits.granted_by_stamp(self, adventurer, "unwell"):
+		_react(adventurer, "sent_to_infirmary_unasked")
 	money.spend(cost)
 	_current_week().spending += cost
 	var report := _assess(adventurer, nurse, look_for, true)
@@ -5783,7 +5792,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("treat"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
+	if not Onboarding.willing(onboarding, adventurer) and not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be treated")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	if payer != "desk" and adventurer.coin < cost:
@@ -6649,6 +6658,7 @@ func _play_round(run: TestRun, extra: bool) -> void:
 ## Harm from a lost round: conditions everyone saw, so known at once, drawn on
 ## the run's own generator. Paid for by whoever paid for the exam (D29).
 func _exam_harm(run: TestRun, adventurer: Adventurer, harm: int, part_def: Dictionary) -> void:
+	harm = mini(harm, 2) if Onboarding.spares(onboarding) else harm
 	run.worst_harm = maxi(run.worst_harm, harm)
 	if harm >= 3:
 		return
@@ -8280,6 +8290,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	_log("Sent %s to %s to train at %s%s, with %s, for %s." % [adventurer.name, Rooms.NAMES[where], _focus_words(focus),
 		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", _name("warden") if where == "magic" else _name("yard_master"),
 		_week_words(tuning.get_int("training.focus_weeks"))])
+	DeskVisits.granted_by_stamp(self, adventurer, "train")
 	return _done(out)
 
 
@@ -9737,7 +9748,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	if float(picker.randi_range(1, 100)) > chance:
 		return {}
 	_tell(_post("warden"), "magic_room_accident")
-	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
+	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent") and not Onboarding.spares(onboarding):
 		var cause := {"name": "An accident in the Magic Room", "place": "body", "hidden": false, "aware": true}
 		_die_in_town(adventurer, cause)
 		return {"died": true}

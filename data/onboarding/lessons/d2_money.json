@@ -1,0 +1,39 @@
+{
+  "id": "d2_money",
+  "day": 2,
+  "order": 5,
+  "after": [
+    "d2_haggle"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "cash_box"
+  },
+  "points_at": [
+    "cash_box"
+  ],
+  "say": {
+    "default": "Under the desk. The box is the guild's, the pouch is yours. Don't confuse the two."
+  },
+  "nudge": {
+    "default": "Look under the desk. You should know what you've to spend."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Coin",
+    "text": "The box is the desk's budget. Fees in, costs out.\nThe pouch is yours. Commission goes in it, a little on every job done.\nNever lend one to the other."
+  },
+  "draft": true
+}

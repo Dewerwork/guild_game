@@ -1,0 +1,38 @@
+{
+  "id": "d1_file",
+  "day": 1,
+  "order": 7,
+  "after": [
+    "d1_dial"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "noted"
+  },
+  "points_at": [
+    "file_shelf"
+  ],
+  "say": {
+    "default": "Now write down what you were told. The file is all you'll have when they're three days out."
+  },
+  "nudge": {
+    "default": "The shelf behind you. Open a file and put a line in it."
+  },
+  "early": {
+    "default": "Writing it down already. I didn't, my first year. I paid for that."
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The files",
+    "text": "One file each, on the shelf behind you.\nWrite what they said and what you think.\nYou'll not remember. The file will."
+  },
+  "draft": true
+}

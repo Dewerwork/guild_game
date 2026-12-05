@@ -1,0 +1,33 @@
+{
+  "id": "d7_goodbyes_again",
+  "day": 7,
+  "order": 3,
+  "after": [
+    "d7_goodbyes"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 5
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "Five and twenty years, and it's the board I'll miss. Don't tell them I said so."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "draft": true
+}

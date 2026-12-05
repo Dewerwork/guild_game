@@ -1,0 +1,29 @@
+{
+  "id": "ob_t07",
+  "title": "A Toll-taker on Tanners' Row",
+  "client": {
+    "name": "Gil Kesh",
+    "about": "tanner"
+  },
+  "client_text": "Some great lump has set himself at the end of Tanners' Row and wants a penny off every barrow. He's all front. Have someone tell him so.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "heavy_combat",
+    "negotiation"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 3,
+    "arrives": "pinned"
+  }
+}

@@ -56,15 +56,17 @@ func speaker_name(role: String) -> String:
 ## conditions hold, not asked before.
 func asks() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if sim.onboarding != null:
+		sim.onboarding.add_job_asks(member, out, MAX_ASKS)
 	for entry: Variant in (member.def.get("talk", {}) as Dictionary).get("asks", []):
 		var ask: Dictionary = entry
 		if member.flags.has("asked:%s" % ask["id"]):
 			continue
 		if not StaffStory.holds(sim, member, ask.get("when", {})):
 			continue
-		out.append(ask)
 		if out.size() >= MAX_ASKS:
 			break
+		out.append(ask)
 	return out
 
 

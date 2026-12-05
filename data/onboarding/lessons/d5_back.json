@@ -1,0 +1,37 @@
+{
+  "id": "d5_back",
+  "day": 5,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "party_returned",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_b"
+  },
+  "points_at": [
+    "party:party_b"
+  ],
+  "say": {
+    "default": "They're home. Go on. Ask them everything."
+  },
+  "nudge": {
+    "default": "Don't make them wait on you. Not today."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "stamps": 1,
+  "draft": true
+}

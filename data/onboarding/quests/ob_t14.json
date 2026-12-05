@@ -1,0 +1,28 @@
+{
+  "id": "ob_t14",
+  "title": "Something in the Tannery Pits",
+  "client": {
+    "name": "Gil Kesh",
+    "about": "tanner"
+  },
+  "client_text": "There's a thing got into the third pit, long as a man and quick. It's had a dog. I want two on it, and I want it out before the hides spoil.",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 210,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 6,
+    "arrives": "client"
+  }
+}

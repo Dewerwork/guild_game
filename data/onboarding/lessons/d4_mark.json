@@ -1,0 +1,40 @@
+{
+  "id": "d4_mark",
+  "day": 4,
+  "order": 6,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "examiner",
+  "trigger": {
+    "kind": "at_home",
+    "arg": "day1_applicant"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "order_exam",
+    "ever": true
+  },
+  "points_at": [
+    "file_shelf"
+  ],
+  "say": {
+    "default": "{name}'s rank is only what was said at the counter, Clerk. Order The Mark and I shall observe it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "day1_applicant",
+  "crib_page": {
+    "title": "Exams",
+    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't."
+  },
+  "draft": true
+}

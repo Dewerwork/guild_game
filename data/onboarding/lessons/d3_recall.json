@@ -1,0 +1,37 @@
+{
+  "id": "d3_recall",
+  "day": 3,
+  "order": 8,
+  "after": [
+    "d3_overheard"
+  ],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "overheard"
+  },
+  "done_when": {
+    "kind": "recalled"
+  },
+  "points_at": [],
+  "say": {
+    "default": "Anything said to you, you can hold up against what you knew before. Try it on something from your first day."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "until_day": 4,
+  "crib_page": {
+    "title": "Recall",
+    "text": "Any line said to you can be held against the file.\nYou'll see what you knew, and who from.\nTwo stories that don't agree are worth a question."
+  },
+  "draft": true
+}

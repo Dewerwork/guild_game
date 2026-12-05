@@ -1,0 +1,51 @@
+{
+  "id": "d1_pin",
+  "day": 1,
+  "order": 12,
+  "after": [
+    "d1_client"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "posted",
+    "arg": "ob_t02"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "on_board",
+        "arg": "ob_t02"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t02"
+      }
+    ]
+  },
+  "points_at": [
+    "slip:ob_t02",
+    "the_board"
+  ],
+  "say": {
+    "default": "A sealed slip does nothing on your desk. Pin it up."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The board",
+    "text": "A slip on the board is work on offer.\nA slip on your desk is nobody's.\nPinning is free. Take one down if you think better of it."
+  },
+  "draft": true
+}

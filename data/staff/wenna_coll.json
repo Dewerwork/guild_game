@@ -1,0 +1,127 @@
+{
+  "id": "wenna_coll",
+  "name": "Wenna Coll",
+  "short_name": "Wenna",
+  "called": "Wenna",
+  "figure": "Elder",
+  "signs_as": "W. Coll",
+  "people": "Human",
+  "age": 58,
+  "post": "Outgoing clerk",
+  "room": "hall",
+  "posts": [
+    "outgoing_clerk"
+  ],
+  "onboarding": true,
+  "leaves_after_day": 7,
+  "draft": true,
+  "start": {
+    "loyalty": 80,
+    "morale": 55,
+    "trust": 55,
+    "liking": 50
+  },
+  "summary": "The clerk before you. Twenty-five years on this desk, and one week left of it.",
+  "description": "Warm to those who earn it, dry with everyone else. Knows every one of the old roster well and the new faces not at all.",
+  "voice": {
+    "greeting": [
+      "Well? The desk won't mind itself."
+    ],
+    "report": [
+      "It's a desk. People come to it. You decide. That's the whole of it."
+    ],
+    "goodbye": [
+      "Go on, then. They're waiting."
+    ],
+    "farewell": [
+      "That's me. Talk to them first. The rest is only paper."
+    ]
+  },
+  "opening_beat": "first_morning",
+  "arc": [
+    {
+      "id": "first_morning",
+      "title": "The first morning",
+      "waits_for": "onboarding",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The woman at the end of the counter has a shawl, a ledger, and the look of someone counting days."
+        },
+        {
+          "speaker": "self",
+          "text": "Wenna Coll. This was my desk and by the week's end it'll be yours. Have you worked a desk before?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Never. Show me all of it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Then you've nothing to unlearn. I'll show you the lot, a piece at a time."
+            }
+          ],
+          "effects": {
+            "flag": "mode_full"
+          }
+        },
+        {
+          "text": "A little. Only what matters.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll not waste your candles. The bones of it, and you'll find the rest."
+            }
+          ],
+          "effects": {
+            "flag": "mode_essentials"
+          }
+        },
+        {
+          "text": "I know the work.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Do you. Then here's my book, and I'll keep out of your road. I'm about till the week's out, if you want me."
+            }
+          ],
+          "effects": {
+            "flag": "mode_none"
+          }
+        }
+      ],
+      "text": "Wenna asks whether you have worked a desk before. Your answer sets how much she teaches.",
+      "draft": true
+    }
+  ],
+  "talk": {
+    "room": [
+      "The hall's as it always is. Half of them want work and the other half want to be asked."
+    ],
+    "asks": [
+      {
+        "id": "ask_years",
+        "text": "Twenty-five years. Why stop now?",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Because I can still walk out on my own legs. Not every clerk does."
+          }
+        ],
+        "draft": true
+      },
+      {
+        "id": "ask_roster",
+        "text": "Tell me about the ones you signed.",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "They're in the files. I'd sooner you met them than read me. But they're good, the six. Mind them."
+          }
+        ],
+        "draft": true
+      }
+    ]
+  }
+}

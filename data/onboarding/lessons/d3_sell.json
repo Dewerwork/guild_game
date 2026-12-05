@@ -1,0 +1,38 @@
+{
+  "id": "d3_sell",
+  "day": 3,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "trader_in"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "trade"
+  },
+  "points_at": [
+    "trader"
+  ],
+  "say": {
+    "default": "She'll buy what yesterday's job brought back, if you've kept it. Put it on her bill."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Trade",
+    "text": "Tradespeople come to the counter and wait the day.\nOne bill each. Buying and selling both go on it.\nSend them off with nothing too often and they'll think less of us."
+  },
+  "draft": true
+}

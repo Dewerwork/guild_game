@@ -14,6 +14,9 @@ const QUESTS_DIR := "res://data/quests"
 const PLACES_DIR := "res://data/places"
 ## One townsperson per file (see Townsfolk).
 const TOWNSFOLK_DIR := "res://data/townsfolk"
+## The tutorial week (Onboarding): its start record, curated quests, lessons,
+## fallbacks and quarrel, each in its own file or folder.
+const ONBOARDING_DIR := "res://data/onboarding"
 ## Report templates, one file per kind of report, each keyed by who writes it.
 const REPORTS_DIR := "res://data/reports"
 ## Each conversation graph the game runs, by name, and the file it lives in.
@@ -154,6 +157,11 @@ var charter_names: Array[String] = []
 var places: Array[Dictionary] = []
 ## Every townsperson, from data/townsfolk/, in file-name order. See Townsfolk.
 var townsfolk: Array[Dictionary] = []
+## The tutorial week's content, from data/onboarding/ (see Onboarding.read):
+## {"start", "quests": {id: record}, "quest_order", "lessons", "fallbacks",
+## "quarrel", "targets", "staff": [records], "files"}. Its quests never join
+## the quest pool, and its staff are on the staff only while it runs.
+var onboarding: Dictionary = {}
 ## For each one-record-per-file folder read from disk ("quests", "cast",
 ## "staff", "places", "townsfolk"): [file name, the id inside] for each file,
 ## so validate() can check every file is named by its id.
@@ -301,6 +309,15 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			(folder[2] as Array).append(record)
 		if not extras.has(folder[0]):
 			data.record_files[folder[0]] = files
+	data.onboarding = extras["onboarding"] if extras.has("onboarding") else Onboarding.read(ONBOARDING_DIR)
+	# Staff who are here only for the tutorial week are kept apart, so a
+	# campaign without it has the staff it always had.
+	var guides: Array = []
+	for record: Dictionary in data.staff_defs.duplicate():
+		if bool(record.get("onboarding", false)):
+			data.staff_defs.erase(record)
+			guides.append(record)
+	data.onboarding["staff"] = guides
 	data.reports = extras.get("reports", read_reports(REPORTS_DIR))
 	var exams_doc: Variant = extras.get("exams", read_json(DATA_DIR.path_join("exams.json")))
 	if exams_doc is Dictionary:
@@ -702,6 +719,7 @@ func warnings() -> Array[String]:
 			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
+	out.append_array(Onboarding.drafts(self))
 	return out
 
 
@@ -752,7 +770,9 @@ func class_covers(cls: String, tag: String) -> bool:
 
 
 func quest_def(id: String) -> Dictionary:
-	return _quests_by_id.get(id, {})
+	if _quests_by_id.has(id):
+		return _quests_by_id[id]
+	return (onboarding.get("quests", {}) as Dictionary).get(id, {})
 
 
 func adventurer_def(id: String) -> Dictionary:
@@ -818,7 +838,13 @@ func drill_def(id: String) -> Dictionary:
 
 
 func staff_def(id: String) -> Dictionary:
-	return _def_in(_staff_by_id, staff_defs, id)
+	var found := _def_in(_staff_by_id, staff_defs, id)
+	if not found.is_empty():
+		return found
+	for record: Variant in onboarding.get("staff", []):
+		if str((record as Dictionary).get("id", "")) == id:
+			return record
+	return {}
 
 
 ## The templates a member of staff writes a kind of report with, or {}.
@@ -921,6 +947,7 @@ func validate() -> Array[String]:
 	problems.append_array(AttributeTests.validate(self))
 	problems.append_array(_validate_drills())
 	problems.append_array(_validate_desks())
+	problems.append_array(Onboarding.validate(self))
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)

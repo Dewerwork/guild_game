@@ -1,0 +1,35 @@
+{
+  "id": "d2_trade_job",
+  "day": 2,
+  "order": 9,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t06"
+  },
+  "done_when": {
+    "kind": "posted",
+    "arg": "ob_t06"
+  },
+  "points_at": [
+    "client:ob_t06"
+  ],
+  "say": {
+    "default": "That's a tradeswoman, and she wants goods fetched. What comes back, she'll likely buy off you after."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "draft": true
+}

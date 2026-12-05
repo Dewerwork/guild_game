@@ -1,0 +1,29 @@
+{
+  "party_a": {
+    "pick": "two_least_experienced",
+    "quest": "ob_party_a",
+    "expected_return_day": 2,
+    "return_day": 2,
+    "tier": "clean_success"
+  },
+  "party_b": {
+    "pick": "two_of_the_rest_most_experienced",
+    "quest": "ob_party_b",
+    "expected_return_day": 3,
+    "return_day": 5,
+    "tier": "costly_success",
+    "hurt_condition": "hurt",
+    "first_sign": "One thing more. There were tracks up by the cairn that no beast makes, a deal of them, and every one going north."
+  },
+  "pinned": [
+    "ob_t01",
+    "ob_t03"
+  ],
+  "slip_w": "q026",
+  "guide": "wenna_coll",
+  "asker_day": 3,
+  "trader_day": 3,
+  "leaving_event": "guide_leaving",
+  "left_event": "guide_left",
+  "overdue_event": "party_overdue"
+}

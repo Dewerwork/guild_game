@@ -1,0 +1,49 @@
+{
+  "id": "d3_offer_t7",
+  "day": 3,
+  "order": 2,
+  "after": [
+    "d3_refuse"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t07"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "offer",
+        "quest": "ob_t07"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t07"
+      }
+    ]
+  },
+  "points_at": [
+    "slip:ob_t07"
+  ],
+  "say": {
+    "default": "There's one up there nearer {name}'s size. Offer it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "eager_asker",
+  "stamps": 1,
+  "draft": true
+}

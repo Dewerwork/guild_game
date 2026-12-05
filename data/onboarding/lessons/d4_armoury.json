@@ -1,0 +1,38 @@
+{
+  "id": "d4_armoury",
+  "day": 4,
+  "order": 8,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "move_item",
+    "ever": true
+  },
+  "points_at": [
+    "counter_kit"
+  ],
+  "say": {
+    "default": "Kit left on the counter walks. Put it away in the Armoury."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Kit",
+    "text": "What the guild owns lies where you put it.\nArms in the Armoury, loot in the Cellar.\nLend kit on the dispatch form. Count it back in."
+  },
+  "draft": true
+}
