@@ -13,6 +13,8 @@ record and a field list for each kind.
 | An adventurer | [adventurer.md](adventurer.md) | `data/cast/` |
 | A member of staff | [staff.md](staff.md) | `data/staff/` |
 | An event type | [event.md](event.md) | `data/events/` |
+| A lesson of the tutorial week | [lesson.md](lesson.md) | `data/onboarding/lessons/` |
+| A fallback of the tutorial week | [fallback.md](fallback.md) | `data/onboarding/fallbacks/` |
 | A threat | [threat.md](threat.md) | not loaded yet |
 
 ## The rules

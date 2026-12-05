@@ -238,6 +238,7 @@ Switch: `clients.enabled`. Changes the game.
 - The 28 country clients of the design's appendix B become townspeople of reach `country`, with the role `client`, a home place (or ""), and no ties needed: TWN-2 is about the town. `Townsfolk` validation lets a `country` client have no tie.
 - Every quest but the seven passing names its client by id: `"client": "hob_fenner"`. A passing quest keeps the block it has. `Quest` validation (`quest.gd` lines 222 to 225) accepts either: an id that is a townsperson with the role `client`, or the old block.
 - `Townsfolk.is_known_person` stops accepting a quest id (design 10).
+- The tutorial week's curated quests (`data/onboarding/quests/`, onboarding build brief 7.4) carry the old client block, and name townsfolk already in `data/townsfolk/` where one fits. This pull request turns each of those into the townsperson's id, with no new writing; a curated client who is not yet a townsperson keeps the block.
 
 ### 8.2 The quest reads the same
 
