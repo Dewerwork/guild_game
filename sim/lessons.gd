@@ -54,6 +54,7 @@ const CONDITIONS := {
 	"overheard": "the clerk listened in on an exchange",
 	"asked_talk": "the clerk asked someone what the talk is",
 	"rumour_about": "someone holds a rumour about the party in the role (arg)",
+	"rumour_wrong": "someone in town has the story of the party in the role (arg) wrong, and the file shows it",
 	"corrected": "the clerk corrected a rumour from the file",
 	"recalled": "the clerk used recall",
 	"quarrel_open": "the staged quarrel has broken out",
@@ -579,6 +580,12 @@ static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
 				var who := ob.role(arg)
 				if who != null:
 					out.append("%s:%s" % [kind, who.id])
+			"holder":
+				# Someone in town who has the rumour about that party's quest,
+				# to be talked to: the screen marks them as chat:<id>.
+				var holder := _holder(ob, arg)
+				if not holder.is_empty():
+					out.append("chat:%s" % holder)
 			"party":
 				# A role of the guide's, or whoever is home from a quest.
 				var party := ob.party_of(arg)
@@ -698,6 +705,8 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return ob.has_seen("recall")
 		"rumour_about":
 			return _rumour_about(ob, str(arg))
+		"rumour_wrong":
+			return _rumour_wrong(ob, str(arg))
 		"quarrel_open":
 			return not ob.quarrel.is_empty()
 		"quarrel_settled":
@@ -813,6 +822,62 @@ static func _party_in(ob: Onboarding, which: String, state: Party.State) -> bool
 
 ## Someone holds a rumour of an event about the party in a role: news had by
 ## gossip of something on its quest.
+## Who in town to ask about the rumour of the party in a role: first someone
+## the clerk already knows holds it (the correction is on their sheet), then
+## someone who would tell it first, asked what the talk is. Only someone
+## whose story the file shows wrong; with `wrong_only` false, also someone who
+## has it right. "" for nobody.
+static func _holder(ob: Onboarding, role_name: String, wrong_only: bool = true) -> String:
+	var party := ob.party_of(role_name)
+	if party == null:
+		return ""
+	var sim := ob.sim
+	var about := func(person_id: String, event_id: int) -> bool:
+		var event := Gossip.event_of(sim, event_id)
+		if event.is_empty() or str(event.get("quest", "")) != party.quest_id:
+			return false
+		var changes: Dictionary = sim.beliefs.latest(person_id, event_id).get("changes", {})
+		return not wrong_only or sim.knowledge.record_against(event, changes, sim.events, sim.find_adventurer)
+	for person: Adventurer in sim.adventurers:
+		if person.is_in_town() and sim.knowledge.rumours_held_by(person.id, sim.beliefs, sim.events).any(
+				func(event_id: int) -> bool: return about.call(person.id, event_id)):
+			return person.id
+	# Asked what the talk is again and again, they tell what they have in
+	# turn: whoever would come to it soonest.
+	var best := ""
+	var soonest := 1 << 30
+	for person: Adventurer in sim.adventurers:
+		if not person.is_in_town() or Reputation.band(sim, person) == "cold":
+			continue
+		var ranked := Gossip.tellable(sim, person, null, float(person.trust + person.liking) / 2.0)
+		for i: int in range(mini(ranked.size(), soonest)):
+			if about.call(person.id, int(ranked[i]["memory"]["event"])):
+				best = person.id
+				soonest = i
+				break
+	return best
+
+
+## Whether someone in town has the story of the party in a role wrong in a
+## way the file shows, whether or not the clerk has heard it yet.
+static func _rumour_wrong(ob: Onboarding, role_name: String) -> bool:
+	var party := ob.party_of(role_name)
+	if party == null:
+		return false
+	var sim := ob.sim
+	for row: Dictionary in sim.beliefs.rows:
+		var knower := sim.find_adventurer(str(row["knower"]))
+		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip":
+			continue
+		var event := Gossip.event_of(sim, int(row["event"]))
+		if event.is_empty() or str(event.get("quest", "")) != party.quest_id or sim.beliefs.is_quashed(knower.id, int(event["id"])):
+			continue
+		var latest: Dictionary = sim.beliefs.latest(knower.id, int(event["id"]))
+		if sim.knowledge.record_against(event, latest.get("changes", {}), sim.events, sim.find_adventurer):
+			return true
+	return false
+
+
 static func _rumour_about(ob: Onboarding, role_name: String) -> bool:
 	var party := ob.party_of(role_name)
 	if party == null:
@@ -925,7 +990,7 @@ static func _condition_problems(label: String, condition: Variant, data: GameDat
 		"request_open", "refused_request":
 			if not str(arg).is_empty() and not ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown role: %s." % [label, kind, arg])
-		"overdue", "rumour_about":
+		"overdue", "rumour_about", "rumour_wrong":
 			if not PARTY_ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown party: %s." % [label, kind, arg])
 		"party_returned", "party_debriefed", "debrief_over":

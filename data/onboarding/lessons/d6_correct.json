@@ -7,7 +7,7 @@
   "essential": false,
   "guide": "outgoing_clerk",
   "trigger": {
-    "kind": "rumour_about",
+    "kind": "rumour_wrong",
     "arg": "party_b"
   },
   "done_when": {
@@ -17,7 +17,7 @@
     "node:Choice_correct_*",
     "ask:talk",
     "tag:talk",
-    "anyone"
+    "holder:party_b"
   ],
   "say": {
     "default": "They've the story of mine wrong already. Correct it from the file and they'll trust you. Make one up and get caught, and they won't. I've known clerks who did."
@@ -36,10 +36,10 @@
     "title": "Rumours",
     "text": "A story that's wrong can be put right from the file.\nA clerk who's right is believed the next time.\nA clerk caught making one up is never quite believed again.",
     "steps": [
-      "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
+      "Click the one I have marked in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
     ]
   },
   "draft": true,
   "task": "Set the rumour right",
-  "how": "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
+  "how": "Click the one I have marked in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
 }

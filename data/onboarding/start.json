@@ -24,6 +24,10 @@
   "asker_day": 3,
   "trader_day": 3,
   "leaving_event": "guide_leaving",
+  "wrong_story": {
+    "from_day": 6,
+    "about": "party_b"
+  },
   "left_event": "guide_left",
   "overdue_event": "party_overdue",
   "end_check": "You've a thing or two undone that I meant you to learn today. Pinch them out again if you're sure.",

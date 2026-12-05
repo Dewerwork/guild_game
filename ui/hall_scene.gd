@@ -444,6 +444,23 @@ func _clicked(kind: String, id: String, figure: Control) -> void:
 
 
 ## What was clicked for this person, for placing their tags beside it.
+## The figures drawn over this one, where they overlap it: a click there
+## lands on them, not on it.
+func figures_over(figure: Control) -> Array[Control]:
+	var out: Array[Control] = []
+	if figure == null:
+		return out
+	var all: Array = _people.values() + _clients.values() + _traders.values() + _applicants.values() + [guide_figure()]
+	for other: Variant in all:
+		if not is_instance_valid(other) or other == figure:
+			continue
+		var control := other as Control
+		if control.is_visible_in_tree() and control.is_greater_than(figure) \
+				and control.get_global_rect().intersects(figure.get_global_rect()):
+			out.append(control)
+	return out
+
+
 func figure_for(kind: String, id: String) -> Control:
 	match kind:
 		"adventurer":

@@ -10,15 +10,28 @@
     "kind": "day_start"
   },
   "done_when": {
-    "kind": "action",
-    "arg": "move_item",
-    "ever": true
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "move_item",
+        "holds": "armoury",
+        "ever": true
+      },
+      {
+        "kind": "action",
+        "arg": "move_item",
+        "holds": "cellar",
+        "ever": true
+      }
+    ]
   },
   "points_at": [
-    "counter_kit"
+    "store_place",
+    "loose_thing"
   ],
   "say": {
-    "default": "Kit left on the counter walks. Put it away in the Armoury."
+    "default": "Things left lying about walk. Put them away: arms in the Armoury, loot in the Cellar."
   },
   "nudge": {
     "default": ""
@@ -34,10 +47,10 @@
     "title": "Kit",
     "text": "What the guild owns lies where you put it.\nArms in the Armoury, loot in the Cellar.\nLend kit on the dispatch form. Count it back in.",
     "steps": [
-      "Click the kit at the counter's left end to pick it up. Go to the Armoury by the hallway and click an empty place."
+      "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
     ]
   },
   "draft": true,
-  "task": "Put the kit away",
-  "how": "Click the kit at the counter's left end to pick it up. Go to the Armoury by the hallway and click an empty place."
+  "task": "Put something away",
+  "how": "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
 }

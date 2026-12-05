@@ -575,3 +575,52 @@ func test_the_crib_book_says_how() -> void:
 	assert_gt(steps.size(), 0, "pages carry their steps")
 	assert_true(str((steps[0] as Label).text).begins_with("1. "))
 	main.guide.crib_book.put_away()
+
+
+## Plays on with the clerk to the morning of a day.
+func _play_to_day(day: int) -> void:
+	var clerk := Clerk.new("full")
+	clerk.stop_when = func(sim: Simulation) -> bool: return int(sim.view()["day"]) >= day
+	clerk.play_week(main.sim)
+	main.refresh()
+	await wait_process_frames(2)
+
+
+func test_a_seal_box_on_a_page_not_shown_is_reached_by_the_page_corner() -> void:
+	await _play_to_day(4)
+	var who := (main.sim.onboarding as Onboarding).role("day1_applicant")
+	main._on_open_file(who.id)
+	await wait_process_frames(3)
+	var found := GuideTargets.find(main, "press:seal:OrderExam", "desk")
+	var corner := main.file_dialog.find_child("TurnOn", true, false) as Control
+	assert_not_null(corner, "the file has pages to turn")
+	assert_eq(found.get("rect"), corner.get_global_rect(), "the exam order is pages on: its corner is ringed")
+
+
+func test_a_thing_lying_loose_is_marked_then_led_to_where_it_goes() -> void:
+	await _play_to_day(4)
+	var loose: Array = (main.sim.view()["armoury"] as Array).filter(func(row: Dictionary) -> bool:
+		return bool(row["in_store"]) and str(row["room"]) == "desk")
+	assert_false(loose.is_empty(), "something lies on the desk top on day 4")
+	assert_eq(str(GuideTargets.find(main, "loose_thing", "desk").get("press", "")), "Down", "from the hall the way is Down")
+	assert_true(GuideTargets.find(main, "store_place", "desk").is_empty(), "with nothing in hand there is nowhere to put it")
+	await main.go_to_desk_top()
+	await wait_process_frames(2)
+	var uid := int(loose[0]["uid"])
+	var thing := main.desk_top_view.find_child("DeskThing_%d" % uid, true, false) as Control
+	assert_eq(GuideTargets.find(main, "loose_thing", "desk_top").get("rect"), thing.get_global_rect(), "the thing itself is ringed")
+	main.pick_up_thing(uid)
+	await wait_process_frames(2)
+	assert_false(GuideTargets.find(main, "appraise_circle", "desk_top").is_empty(), "in hand, a way leads to the circle")
+	await main.view_manager.go("desk", "tilt_up")
+	await wait_process_frames(2)
+	await main.go_to_hallway()
+	await wait_process_frames(2)
+	var store := "cellar" if str(loose[0]["kind"]) == "loot" else "armoury"
+	var door: Control = main.hallway_view.door_for(store)
+	assert_eq(GuideTargets.find(main, "store_place", "hallway").get("rect"), door.get_global_rect(),
+		"in the hallway the door it goes through is ringed: loot to the Cellar, the rest to the Armoury")
+	await main.enter_room(store)
+	await wait_process_frames(2)
+	var place := GuideTargets.find(main, "store_place", store)
+	assert_true((place.get("rect", Rect2()) as Rect2).has_area() and not bool(place.get("way", true)), "in the store an empty place is ringed")

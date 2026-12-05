@@ -123,7 +123,7 @@ func follow(sim: Simulation, condition: Variant) -> bool:
 		"asked_talk":
 			_ask_anyone(sim, "talk")
 		"corrected":
-			_ask_anyone(sim, "correct")
+			_correct_anyone(sim)
 		"noted":
 			var hall: Array = sim.view()["hall"]
 			if not hall.is_empty():
@@ -296,6 +296,20 @@ func _ask(sim: Simulation, key: String, topic: String) -> bool:
 		if sim.ask(key, id, str(approaches[0]["id"]))["ok"]:
 			return true
 	return false
+
+
+## Sets a rumour right with whoever has one wrong: asks them what the talk
+## is until the file's correction is on offer, then makes it.
+func _correct_anyone(sim: Simulation) -> void:
+	for row: Dictionary in sim.view()["hall"]:
+		var key := Simulation.chat_key(str(row["id"]))
+		if not sim.talk(str(row["id"]))["ok"]:
+			continue
+		for _i: int in range(4):
+			if _ask(sim, key, "correct"):
+				return
+			if not _ask(sim, key, "talk"):
+				break
 
 
 ## Asks anyone at home a question on a topic.

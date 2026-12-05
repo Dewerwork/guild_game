@@ -57,7 +57,7 @@ paperwork on the desk below.
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
 | 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 
-1688 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1693 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -4471,6 +4471,31 @@ have it as written. David can change any of them.
   cannot be asked twice in a day. Five lessons stay in `KNOWN_HOLES`:
   `d3_offer_t7` (stalls when another adventurer has taken that slip to
   the counter), `d4_mark`, `d4_appraise`, `d4_armoury`, `d6_correct`.
+- O55. The exam lesson goes through the file. The exam is ordered from
+  the Orders page of an adventurer's file, not the send chit, so the
+  lesson marks the person, then File, then the seal box. A mark on a
+  paper's page not shown (`press:` with a named box, `node:`) now rings
+  the corner that turns toward it.
+- O56. The appraisal and put-away lessons carry a real thing. The kit on
+  the counter they pointed at was a guessed place on the screen with
+  nothing there. New keys mark a thing lying on the desk top
+  (`loose_thing`), then, with it in hand, the circle in the Magic Room
+  (`appraise_circle`) or an empty place in the right store
+  (`store_place`: loot to the Cellar, the rest to the Armoury), with the
+  way to each. Putting away now needs a move into a store: laying a thing
+  in the circle no longer finishes it unseen.
+- O57. The rumour lesson always has a rumour to correct. On most seeds
+  nobody had the second party's story wrong, so there was nothing to set
+  right and the lesson could only be skipped, by the scripted clerk too.
+  From day 6 the week gives one person who heard it a version with one
+  soft fact changed (`wrong_story` in start.json), the lesson waits for
+  a wrong version (`rumour_wrong`), and the guide marks that person
+  (`holder:party_b`) instead of anyone. Only `d3_offer_t7` is left in
+  `KNOWN_HOLES`.
+- O58. The ring goes round the part of a person that can be clicked. A
+  trader at the counter stood in front of the person marked, and the
+  click landed on the trader. The ring now keeps clear of anyone drawn
+  in front of the person, as it already did of the parties' cards.
 
 ## Writing conversations
 

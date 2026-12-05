@@ -15,7 +15,7 @@ const Clerk := preload("res://tools/tutorial_clerk.gd")
 ## (With the note now pointing at the desk's own work between lessons, the
 ## follower meets more of the optional lessons than it did, and these are
 ## the ones whose marks do not yet carry it through.)
-const KNOWN_HOLES: Array[String] = ["d3_offer_t7", "d4_mark", "d4_appraise", "d4_armoury", "d6_correct"]
+const KNOWN_HOLES: Array[String] = ["d3_offer_t7"]
 
 var main: Main
 var stage: SubViewport

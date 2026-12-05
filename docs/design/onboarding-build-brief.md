@@ -171,6 +171,11 @@ Runs on days `onboarding.guard_from_day` (2) to `onboarding.guard_to_day` (7), a
 - On day 3 or later, the first slot when two such people are in the hall at the same table or near it, the onboarding asks `HallTalk` for an exchange between them with `interaction` "argument" and the record's cause, overheard by the clerk. From then on it is an ordinary falling-out: `fallings_out_of` finds it, the hall shows it, and the clerk can talk to each of them and `mediate` as built, free.
 - If the week ends with it unsettled, it runs on as any falling-out does.
 
+### 6.6a The wrong story
+
+- `data/onboarding/start.json` gives `wrong_story`: a day (`from_day`) and a party role (`about`). From that day, if nobody in town has the story of that party wrong in a way the file shows, the onboarding takes one person who heard it as gossip and gives them a version with one soft fact changed: another reason, a step up a scale, or bigger. Gossip carries it on as any rumour.
+- It is done once: not while someone already has it wrong, and not after the clerk has corrected one. Without it the rumour lesson (`d6_correct`) had nothing to correct on most seeds.
+
 ### 6.7 Two new request kinds (D6)
 
 - **`train`:** "I'd like a week in the yard" (or the Magic Room for a caster). Opens with `open_request(kind = "train")`. Settled by the clerk granting it with a sealed `send_to_room` (one candle), or turning it down (free, remembered as a refusal is).
@@ -367,7 +372,7 @@ One record each. Lines in quotes are the design's; write the rest in her voice. 
 | `d4_mark` | day 1 sign-up at home / `action` order_exam | the file | Hugh explains unexamined ratings (guide: `examiner`) |
 | `d4_appraise` | an unappraised item from Party A / `action` appraise | the item | Carry it to the Magic Room; the warden appraises (guide: `warden`) |
 | `d4_train` | after / `action` send_to_room | send chit | Sending costs a candle; looking does not |
-| `d4_armoury` | kit on the counter / kit put away | the kit | |
+| `d4_armoury` | day start / a thing moved into the Armoury or the Cellar | a thing lying on the desk top | Arms to the Armoury, loot to the Cellar |
 | `d4_warm_client` | T11's client / `client_detail` T11 | tone dial | The dial matters with clients too |
 | `d4_talk` | after / `asked_talk` | anyone at a table | "What's the talk?" People are saying Party B is lost. Passing on that the book still has them on the road lifts spirits |
 
@@ -387,7 +392,7 @@ One record each. Lines in quotes are the design's; write the rest in her voice. 
 | --- | --- | --- | --- |
 | `d6_watch` | `day_start` / at once | | She clears her things and only watches. No `points_at` for the rest of the day except on asking her |
 | `d6_quota` | after / slate read | the slate | "Your week gets read tomorrow." |
-| `d6_correct` | `rumour_about` Party B / `corrected`, or the day ends | | "Correct it from the file and they'll trust you. Make one up and get caught, and they won't." Mentions clerks who made rumours up, without showing how |
+| `d6_correct` | `rumour_wrong` Party B (see 6.6a) / `corrected`, or the day ends | | "Correct it from the file and they'll trust you. Make one up and get caught, and they won't." Mentions clerks who made rumours up, without showing how |
 | `d6_about_you` | someone's greeting shows the clerk's standing / at once | | |
 | `d6_evening` | `last_candle` / End Day | | Her comments on the day |
 

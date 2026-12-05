@@ -27,7 +27,9 @@
     "infirmary_keeper",
     "send_chit",
     "search_order",
-    "counter_kit",
+    "loose_thing",
+    "appraise_circle",
+    "store_place",
     "trader",
     "a_table",
     "the_door",
@@ -49,6 +51,7 @@
     "waiting_party",
     "anyone",
     "file:*",
-    "chat:*"
+    "chat:*",
+    "holder:*"
   ]
 }

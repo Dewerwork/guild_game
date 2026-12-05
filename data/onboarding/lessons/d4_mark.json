@@ -16,9 +16,8 @@
     "ever": true
   },
   "points_at": [
-    "press:seal:SendSeal",
-    "node:Test_*",
-    "tag:send_to",
+    "press:seal:OrderExam",
+    "tag:file",
     "person:day1_applicant"
   ],
   "say": {
@@ -39,10 +38,10 @@
     "title": "Exams",
     "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't.",
     "steps": [
-      "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
+      "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order."
     ]
   },
   "draft": true,
   "task": "Order an exam for {name}",
-  "how": "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
+  "how": "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order."
 }

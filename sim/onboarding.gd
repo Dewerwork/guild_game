@@ -640,6 +640,7 @@ func after_action() -> void:
 func settle() -> void:
 	days_used[sim.calendar.day] = sim.calendar.slots_per_day - sim.calendar.slots_left
 	stage_quarrel()
+	stage_wrong_story()
 	guard()
 	Lessons.update(self)
 	stage_scene()
@@ -918,6 +919,53 @@ func stage_quarrel() -> void:
 		if pair.size() == 2:
 			_start_quarrel(pair[0], pair[1], cause)
 			return
+
+
+## From the day start.json's "wrong_story" gives, someone in town who has
+## heard of the party in its role ("about") has it wrong in one soft fact,
+## so the clerk has a rumour to set right from the file. Nothing is done
+## while someone already has it wrong, or once the clerk has corrected one.
+func stage_wrong_story() -> void:
+	var record: Dictionary = start().get("wrong_story", {})
+	if not active or record.is_empty() or sim.calendar.day < int(record.get("from_day", 99)):
+		return
+	var about := str(record.get("about", ""))
+	var party := party_of(about)
+	if party == null or Lessons.holds(self, {"kind": "rumour_wrong", "arg": about}) or Lessons.holds(self, {"kind": "corrected"}):
+		return
+	for row: Dictionary in sim.beliefs.rows:
+		var knower := sim.find_adventurer(str(row["knower"]))
+		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip" or row.has("corrected"):
+			continue
+		var event := Gossip.event_of(sim, int(row["event"]))
+		if event.is_empty() or str(event.get("quest", "")) != party.quest_id or sim.beliefs.is_quashed(knower.id, int(event["id"])):
+			continue
+		var wrong := _wrong_version(event)
+		if not wrong.is_empty():
+			sim.beliefs.add(knower.id, event, "gossip", str(row["from"]), sim.calendar.day, wrong["changes"], wrong["truth"])
+			return
+
+
+## One soft fact of an event told otherwise: another reason, a step up a
+## scale, or bigger. {"changes", "truth"}, or {} when nothing can drift.
+static func _wrong_version(event: Dictionary) -> Dictionary:
+	var type := str(event["type"])
+	var facts: Dictionary = event.get("facts", {})
+	var reason := str(facts.get("reason", ""))
+	if not reason.is_empty() and EventLog.is_soft(type, "reason"):
+		for other: Variant in EventLog.reasons_of(type):
+			if str(other) != reason:
+				return {"changes": {"reason": other}, "truth": {"reason": reason}}
+	var scales: Variant = EventLog.record(type).get("scales", {})
+	if scales is Dictionary:
+		for fact: Variant in scales:
+			var steps := EventLog.scale_of(type, str(fact))
+			var at := steps.find(str(facts.get(str(fact), "")))
+			if EventLog.is_soft(type, str(fact)) and at >= 0 and at < steps.size() - 1:
+				return {"changes": {str(fact): steps[at + 1]}, "truth": {str(fact): facts[fact]}}
+	if int(event.get("size", 5)) < 5:
+		return {"changes": {"size": int(event["size"]) + 1}, "truth": {"size": int(event["size"])}}
+	return {}
 
 
 ## Everyone sitting or standing in the hall today.
