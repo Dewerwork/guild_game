@@ -18,21 +18,20 @@
     "arg": [
       {
         "kind": "action",
-        "arg": "buy_loot",
-        "party": "party_a"
-      },
-      {
-        "kind": "action",
         "arg": "end_debrief",
         "party": "party_a"
       },
       {
         "kind": "day_ended"
+      },
+      {
+        "kind": "debrief_over",
+        "arg": "party_a"
       }
     ]
   },
   "points_at": [
-    "haggle_scale"
+    "node:CloseDebrief"
   ],
   "say": {
     "default": "If they've brought anything home, the guild has first refusal. Offer fair. They remember."
@@ -49,7 +48,75 @@
   "requires_system": "",
   "crib_page": {
     "title": "Buying what they bring",
-    "text": "What a party carries home, you may buy for the guild.\nTick what you want, name a price, and mind their face.\nIt's all one candle with the debrief."
+    "text": "What a party carries home, you may buy for the guild.\nTick what you want, name a price, and mind their face.\nIt's all one candle with the debrief.",
+    "steps": [
+      "On the bill beside the debrief sheet, click the square by a thing to buy it and click Buy. Then click File it at the foot of the sheet."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Buy what they brought",
+      "how": "On the bill of materials beside the debrief sheet, click the square by a thing to tick it, then click Buy it. If you would rather not, click File it at the foot of the debrief sheet.",
+      "points_at": [
+        "node:Pick_0",
+        "node:BuyLoot",
+        "node:CloseDebrief"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "buy_loot",
+            "party": "party_a"
+          },
+          {
+            "kind": "action",
+            "arg": "end_debrief",
+            "party": "party_a"
+          },
+          {
+            "kind": "day_ended"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File the debrief",
+      "how": "Click File it at the foot of the debrief sheet. The party goes back to the hall.",
+      "points_at": [
+        "node:CloseDebrief"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "end_debrief",
+            "party": "party_a"
+          },
+          {
+            "kind": "day_ended"
+          }
+        ]
+      },
+      "say": "That's it heard. File it."
+    }
+  ],
+  "scripted": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "buy_loot",
+        "party": "party_a"
+      },
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_a"
+      }
+    ]
+  }
 }

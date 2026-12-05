@@ -16,6 +16,7 @@
     "ever": false
   },
   "points_at": [
+    "tracking_book",
     "drawer"
   ],
   "say": {
@@ -34,7 +35,12 @@
   "urgent": true,
   "crib_page": {
     "title": "Overdue",
-    "text": "Late is late. It isn't dead.\nSend a runner for news, or a search party to bring them in.\nMark nobody dead till you know. You can't unmark it in their mother's ears."
+    "text": "Late is late. It isn't dead.\nSend a runner for news, or a search party to bring them in.\nMark nobody dead till you know. You can't unmark it in their mother's ears.",
+    "steps": [
+      "Press the Down arrow twice and click the red book in the drawer."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Look in the tracking book",
+  "how": "Press the Down arrow twice and click the red book in the drawer."
 }

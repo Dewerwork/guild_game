@@ -4,6 +4,7 @@
     "guide",
     "desk_lip",
     "question_sheet",
+    "sheet:*",
     "tone_dial",
     "file_shelf",
     "sign_up_form",
@@ -23,6 +24,7 @@
     "yard_door",
     "magic_door",
     "infirmary_door",
+    "infirmary_keeper",
     "send_chit",
     "search_order",
     "counter_kit",
@@ -30,10 +32,20 @@
     "a_table",
     "the_door",
     "crib_book",
+    "stamp_rack",
+    "slip_tray",
     "applicant",
     "person:*",
     "party:*",
     "slip:*",
-    "client:*"
+    "client:*",
+    "hall",
+    "tag:*",
+    "ask:*",
+    "node:*",
+    "press:*",
+    "put_down",
+    "bare_cork",
+    "waiting_party"
   ]
 }

@@ -33,7 +33,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "The quota",
-    "text": "So many jobs done a week, by your rank. The slate keeps count.\nMiss it often and it's read out at the month's end.\nA job done counts. A job sent doesn't."
+    "text": "So many jobs done a week, by your rank. The slate keeps count.\nMiss it often and it's read out at the month's end.\nA job done counts. A job sent doesn't.",
+    "steps": [
+      "Click the slate on the hall's back wall, beside the calendar."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Read the slate",
+  "how": "Click the slate on the hall's back wall, beside the calendar."
 }

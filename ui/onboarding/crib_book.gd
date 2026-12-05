@@ -38,6 +38,14 @@ func show_pages(pages: Array) -> void:
 			var text := _written(paragraph, HER_INK, HAND_SIZE)
 			text.add_to_group(Page.FLOWS)
 			body.add_child(text)
+		# How it is done, a step to a line, so the book is a how-to once
+		# she has gone.
+		var steps: Array = entry.get("steps", [])
+		for line_at: int in range(steps.size()):
+			var step := _written("%d. %s" % [line_at + 1, str(steps[line_at])], UiKit.INK, HAND_SIZE * 0.9)
+			step.name = "CribStep_%d_%d" % [i, line_at]
+			step.add_to_group(Page.FLOWS)
+			body.add_child(step)
 	if visible:
 		lay_out()
 		turn_to(at)

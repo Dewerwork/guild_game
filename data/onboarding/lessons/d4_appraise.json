@@ -32,7 +32,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "Appraisal",
-    "text": "Some of what comes home has no name on it.\nCarry it to the Magic Room and have it appraised.\nDon't sell what you can't name."
+    "text": "Some of what comes home has no name on it.\nCarry it to the Magic Room and have it appraised.\nDon't sell what you can't name.",
+    "steps": [
+      "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway and click the circle on its floor."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Have something appraised",
+  "how": "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway and click the circle on its floor."
 }

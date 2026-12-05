@@ -46,7 +46,8 @@ const FIELD_KINDS := {
 	"party_ids": "now", "arrived": "then", "acts": "then", "seen": "then", "used_fallbacks": "then",
 	"guard_log": "then", "guard_salt": "meta", "quarrel": "now", "crib": "clerk", "lesson_state": "now",
 	"say_queue": "temporary", "pointing": "temporary", "covered_week": "then", "days_used": "then", "asker_day": "then",
-	"early_said": "temporary", "seen_off": "then", "ended_day": "then", "first_sign_told": "then",
+	"early_said": "temporary", "step_at": "now", "step_from": "now", "stuck_for": "now", "stuck_count": "now",
+	"seen_off": "then", "ended_day": "then", "first_sign_told": "then",
 	"log_seen": "meta", "day_ending": "temporary",
 }
 ## The variables a save leaves out, and why (SaveState).
@@ -94,6 +95,15 @@ var days_used: Dictionary = {}
 var asker_day: int = 0
 ## The slot (Lessons.tick) the last done-early line was said in.
 var early_said: int = -1
+## Lesson id -> how many of its steps are done.
+var step_at: Dictionary = {}
+## Where the acts and the things seen stood when the step now asked for
+## began: a step that asks for something "fresh" counts only what came after.
+var step_from: Dictionary = {}
+## The lesson and step the clerk last sat stuck on ("id:step"), and how many
+## times the screen has said so.
+var stuck_for: String = ""
+var stuck_count: int = 0
 ## Who came to see the guide off.
 var seen_off: Array[String] = []
 ## The day the tutorial ended, or 0.
@@ -293,16 +303,41 @@ func _add_guide() -> void:
 			# Their first words are a question, waiting for the clerk's answer.
 			var beat := StaffStory.beat_of(member.def, str(member.def.get("opening_beat", "")))
 			if not beat.is_empty():
-				var lines: Array[Dictionary] = []
-				for line: Variant in beat.get("opening", []):
-					lines.append(StaffStory.said(member, null, line, {}))
-				var choices: Array[String] = []
-				for choice: Variant in beat.get("choices", []):
-					choices.append(str((choice as Dictionary)["text"]))
-				member.fired_beats.append(str(beat["id"]))
-				member.beat_days[str(beat["id"])] = sim.calendar.day
-				member.scene = {"beat": str(beat["id"]), "title": str(beat.get("title", "")), "lines": lines,
-					"choices": choices, "retiree": "", "fill": {}, "day": sim.calendar.day}
+				_lay_scene(member, beat)
+
+
+## Puts a beat of the guide's before the clerk as a scene waiting to be heard.
+func _lay_scene(member: Staff, beat: Dictionary) -> void:
+	var lines: Array[Dictionary] = []
+	for line: Variant in beat.get("opening", []):
+		lines.append(StaffStory.said(member, null, line, {}))
+	var choices: Array[String] = []
+	for choice: Variant in beat.get("choices", []):
+		choices.append(str((choice as Dictionary)["text"]))
+	member.fired_beats.append(str(beat["id"]))
+	member.beat_days[str(beat["id"])] = sim.calendar.day
+	member.scene = {"beat": str(beat["id"]), "title": str(beat.get("title", "")), "lines": lines,
+		"choices": choices, "retiree": "", "fill": {}, "day": sim.calendar.day}
+
+
+## The week's story, told by the guide in scenes of her own: a beat on her
+## sheet with "onboarding_day" is laid before the clerk on that day, once its
+## "when" holds (a lesson's condition), one at a time. Someone who said they
+## know the work hears only those marked "always".
+func stage_scene() -> void:
+	var member := guide()
+	if member == null or member.gone or not member.scene.is_empty() or mode.is_empty():
+		return
+	for beat: Variant in member.def.get("arc", []):
+		var day := int((beat as Dictionary).get("onboarding_day", 0))
+		if day != sim.calendar.day or member.fired_beats.has(str(beat["id"])):
+			continue
+		if mode == "none" and not bool(beat.get("always", false)):
+			continue
+		if beat.has("when") and not Lessons.holds(self, beat["when"]):
+			continue
+		_lay_scene(member, beat)
+		return
 
 
 func guide() -> Staff:
@@ -607,6 +642,7 @@ func settle() -> void:
 	stage_quarrel()
 	guard()
 	Lessons.update(self)
+	stage_scene()
 
 
 ## Something the clerk looked at on the screen that is no action of its own:
@@ -614,15 +650,24 @@ func settle() -> void:
 func noticed(what: String) -> void:
 	if not active:
 		return
+	# Two things the screen says that are not things looked at: the clerk has
+	# sat on one step a while, and the clerk lets the lesson go.
+	if what == "stuck":
+		Lessons.stuck(self)
+		return
+	if what == "let_go":
+		Lessons.let_go(self)
+		return
 	seen.append({"day": sim.calendar.day, "what": what})
 	settle()
 
 
 ## How many times an action went through, today or all week, optionally only
 ## those whose arguments hold a value.
-func count_acts(action: String, ever: bool = false, holding: Variant = null) -> int:
+func count_acts(action: String, ever: bool = false, holding: Variant = null, from: int = 0) -> int:
 	var count := 0
-	for act: Dictionary in acts:
+	for i: int in range(mini(from, acts.size()), acts.size()):
+		var act: Dictionary = acts[i]
 		if act["action"] != action or (not ever and int(act["day"]) != sim.calendar.day):
 			continue
 		if holding == null or _holds(act["args"], holding):
@@ -639,8 +684,9 @@ static func _holds(args: Variant, value: Variant) -> bool:
 	return typeof(args) == typeof(value) and args == value or str(args) == str(value)
 
 
-func has_seen(what: String, ever: bool = true) -> bool:
-	for entry: Dictionary in seen:
+func has_seen(what: String, ever: bool = true, from: int = 0) -> bool:
+	for i: int in range(mini(from, seen.size()), seen.size()):
+		var entry: Dictionary = seen[i]
 		if entry["what"] == what and (ever or int(entry["day"]) == sim.calendar.day):
 			return true
 	return false
@@ -1165,7 +1211,7 @@ func view() -> Dictionary:
 	var member := guide()
 	var pages: Array[Dictionary] = []
 	for page: Dictionary in crib:
-		pages.append({"title": str(page["title"]), "text": str(page["text"])})
+		pages.append({"title": str(page["title"]), "text": str(page["text"]), "steps": page.get("steps", [])})
 	return {
 		"active": active,
 		"mode": mode,
@@ -1173,10 +1219,15 @@ func view() -> Dictionary:
 		"guide": {"id": guide_id, "name": member.name if member != null else "",
 			"short_name": member.short_name if member != null else "",
 			"figure": str(member.def.get("figure", "")) if member != null else "", "at": guide_at,
-			"has_word": member != null and not member.gone and not member.scene.is_empty()},
+			"has_word": member != null and not member.gone and not member.scene.is_empty(),
+			"word": str(member.scene.get("beat", "")) if member != null and not member.gone else ""},
 		"say": say_queue.duplicate(true),
 		"points_at": pointing.duplicate(),
 		"crib": pages,
+		"task": Lessons.task(self) if active else {},
+		"undone_today": Lessons.undone_essentials(self) if active else 0,
+		"end_check": str(start().get("end_check", "")),
+		"letter": start().get("letter", {}),
 		"seen_off": sim._names_of(seen_off),
 	}
 

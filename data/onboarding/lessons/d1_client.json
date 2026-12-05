@@ -1,7 +1,7 @@
 {
   "id": "d1_client",
   "day": 1,
-  "order": 11,
+  "order": 12,
   "after": [
     "d1_first_match"
   ],
@@ -37,7 +37,74 @@
   "stamps": 1,
   "crib_page": {
     "title": "Clients and slips",
-    "text": "They tell you what they think the job is.\nAsk how many hands, who has tried, what else.\nYou rate it. Not them."
+    "text": "They tell you what they think the job is.\nAsk how many hands, who has tried, what else.\nYou rate it. Not them.",
+    "steps": [
+      "Click the client waiting at the counter and choose See client.",
+      "Click the lines on the sheet at the right, one after another, until you know what is wanted.",
+      "On the form at the left, click one choice in each printed row to ring it.",
+      "Pick up a rank stamp from the rack at the bottom right and click the Rank box. Then pick up the guild seal and click the Guild seal box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Call the client up",
+      "how": "Press Esc until you are at the hall. Click the client waiting at the counter, then click See client in the list.",
+      "points_at": [
+        "tag:see_client",
+        "client:ob_t02"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_client",
+        "quest": "ob_t02"
+      }
+    },
+    {
+      "task": "Hear what the job is",
+      "how": "Click a line on the sheet at the right. Ask until the posting form on the left has filled in.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t02"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "choose",
+        "holds": "intake:ob_t02"
+      },
+      "say": "Ask. Every answer fills a line of the form."
+    },
+    {
+      "task": "Set the party size and the rank",
+      "how": "On the form, click a number beside Party recommended to ring it. Click a rank stamp on the rack at the bottom right (the client's own estimate is printed on the form) and click the Rank box.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t02"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "set_form",
+        "quest": "ob_t02",
+        "count": 2
+      },
+      "say": "Now the form. Ring what you were told."
+    },
+    {
+      "task": "Agree the fee and seal it",
+      "how": "On the sheet at the right, click the line about the fee, then the line that accepts it. Then pick up the guild seal from the rack and click the Guild seal box on the form.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t02"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "post_quest",
+        "quest": "ob_t02"
+      },
+      "say": "A rank for how hard you think it is. Then the seal."
+    }
+  ]
 }

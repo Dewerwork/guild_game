@@ -124,7 +124,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			add_block(_train_room_pick)
 		_focus_pick = Choices.new("TrainFocus")
 		for option: Dictionary in training:
-			_focus_pick.add_item(str(option["words"]), str(option["focus"]))
+			_focus_pick.add_item(str(option["words"]), str(option["focus"]), "Focus_%s" % option["focus"])
 		_focus_pick.chosen.connect(func(focus: Variant) -> void: _choose("train", str(focus)))
 		add_block(_focus_pick)
 		_lists["train"] = _focus_pick

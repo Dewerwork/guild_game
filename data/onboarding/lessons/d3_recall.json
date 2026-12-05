@@ -31,7 +31,12 @@
   "until_day": 4,
   "crib_page": {
     "title": "Recall",
-    "text": "Any line said to you can be held against the file.\nYou'll see what you knew, and who from.\nTwo stories that don't agree are worth a question."
+    "text": "Any line said to you can be held against the file.\nYou'll see what you knew, and who from.\nTwo stories that don't agree are worth a question.",
+    "steps": [
+      "In a talk, click one of their speech bubbles."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Hold a thing said against what you know",
+  "how": "In a talk, click one of their speech bubbles."
 }

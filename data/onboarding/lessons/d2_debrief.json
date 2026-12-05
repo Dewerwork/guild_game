@@ -34,7 +34,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Debriefs",
-    "text": "Everyone home gets asked how it went. One candle.\nThe fee comes in when you've heard them.\nWhat they saw goes on the slip for next time."
+    "text": "Everyone home gets asked how it went. One candle.\nThe fee comes in when you've heard them.\nWhat they saw goes on the slip for next time.",
+    "steps": [
+      "Click Debrief in the bubble over the party waiting at the counter."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Call the party over",
+  "how": "Click Debrief in the bubble over the party waiting at the counter."
 }

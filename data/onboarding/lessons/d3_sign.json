@@ -13,7 +13,11 @@
     "kind": "action",
     "arg": "sign_up"
   },
-  "points_at": [],
+  "points_at": [
+    "tag:see_applicant",
+    "sign_up_form",
+    "applicant"
+  ],
   "say": {
     "default": "Another for the book. You know how."
   },
@@ -28,5 +32,7 @@
   },
   "requires_system": "",
   "stamps": 1,
-  "draft": true
+  "draft": true,
+  "task": "Sign the applicant on",
+  "how": "Click them and choose See applicant. Press a rank stamp in the Rank box, then the guild seal in its box."
 }

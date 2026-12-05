@@ -30,7 +30,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "The talk",
-    "text": "Ask anyone what the talk is and they'll tell you one thing.\nNews travels table to table and changes as it goes.\nWhat the desk passes on, the hall believes. Mostly."
+    "text": "Ask anyone what the talk is and they'll tell you one thing.\nNews travels table to table and changes as it goes.\nWhat the desk passes on, the hall believes. Mostly.",
+    "steps": [
+      "Click anyone in the hall and choose Talk. Click What's the talk? under the heading People."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Ask what the talk is",
+  "how": "Click anyone in the hall and choose Talk. Click What's the talk? under the heading People."
 }

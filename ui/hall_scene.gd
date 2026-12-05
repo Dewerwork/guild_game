@@ -1088,6 +1088,11 @@ func _supper_spot(centre: Vector2, tag_size: Vector2) -> Vector2:
 	return under
 
 
+## The cards of the parties waiting at the counter.
+func waiting_cards() -> Array:
+	return _waiting_cards.values().filter(func(card: Variant) -> bool: return is_instance_valid(card))
+
+
 ## Where the returned parties' cards lie, in the hall's own pixels: from the
 ## card itself once it has been laid out, and before that from where it was
 ## put and about how tall it stands.

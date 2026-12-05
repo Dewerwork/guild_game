@@ -35,7 +35,37 @@
   "about": "day1_applicant",
   "crib_page": {
     "title": "How you ask",
-    "text": "Warm, plain or pressing. You choose each time.\nPress the nervous and they'll say anything to be done.\nThe same question gets a different answer by how it's asked."
+    "text": "Warm, plain or pressing. You choose each time.\nPress the nervous and they'll say anything to be done.\nThe same question gets a different answer by how it's asked.",
+    "steps": [
+      "Press Esc until you are back at the hall. Click the newcomer waiting at the counter and choose See applicant.",
+      "Click the brass dial at the top of the sheet to set it to Warm, then click a line on the sheet."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "steps": [
+    {
+      "task": "Call the newcomer up",
+      "how": "Press Esc until you are back at the hall. Click the newcomer waiting at the counter, then click See applicant in the list.",
+      "points_at": [
+        "tag:see_applicant",
+        "applicant"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_applicant"
+      }
+    },
+    {
+      "task": "Ask them about themselves",
+      "how": "Click a line on the sheet at the right. The brass dial at the top of the sheet sets how you ask it: click the dial to turn it to Warm, Businesslike or Pressing.",
+      "points_at": [
+        "question_sheet"
+      ],
+      "done_when": {
+        "kind": "talked",
+        "arg": "day1_applicant"
+      },
+      "say": "See the dial? Warm, businesslike, pressing. This one wants warm."
+    }
+  ]
 }

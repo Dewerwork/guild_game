@@ -203,7 +203,7 @@ func _assess_block(view: Dictionary, room: Dictionary, only_id: String = "") -> 
 	for adventurer: Dictionary in view["hall"]:
 		if not only_id.is_empty() and str(adventurer["id"]) != only_id:
 			continue
-		_who.add_item(str(adventurer["name"]))
+		_who.add_item(str(adventurer["name"]), null, "Who_%s" % adventurer["id"])
 		_who.set_item_metadata(_who.item_count - 1, str(adventurer["id"]))
 	if _who.item_count > 0:
 		_who.select(0)

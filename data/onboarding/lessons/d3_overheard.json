@@ -13,6 +13,7 @@
     "kind": "overheard"
   },
   "points_at": [
+    "node:Overheard_*",
     "a_table"
   ],
   "say": {
@@ -31,7 +32,12 @@
   "until_day": 4,
   "crib_page": {
     "title": "Listening",
-    "text": "They talk at the tables. Some of it you can hear.\nWhat you overhear is filed as overheard.\nIt tells you who's said it. Not whether it's so."
+    "text": "They talk at the tables. Some of it you can hear.\nWhat you overhear is filed as overheard.\nIt tells you who's said it. Not whether it's so.",
+    "steps": [
+      "Click the small mark of three dots over a table in the hall."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Listen at a table",
+  "how": "Click the small mark of three dots over a table in the hall."
 }

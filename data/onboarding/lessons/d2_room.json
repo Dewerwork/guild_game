@@ -32,7 +32,12 @@
   "until_day": 3,
   "crib_page": {
     "title": "Your room",
-    "text": "Up the stairs. It's let by the week.\nRent and board come out of your own pouch, not the guild's.\nPay it. A clerk in arrears is a clerk with a name."
+    "text": "Up the stairs. It's let by the week.\nRent and board come out of your own pouch, not the guild's.\nPay it. A clerk in arrears is a clerk with a name.",
+    "steps": [
+      "Press the Right arrow for the hallway, then click the stairs at its far end."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "See your room",
+  "how": "Press the Right arrow for the hallway, then click the stairs at its far end."
 }

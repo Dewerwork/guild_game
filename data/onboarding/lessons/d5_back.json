@@ -16,6 +16,7 @@
     "party": "party_b"
   },
   "points_at": [
+    "tag:debrief",
     "party:party_b"
   ],
   "say": {
@@ -33,5 +34,7 @@
   "requires_system": "",
   "urgent": true,
   "stamps": 1,
-  "draft": true
+  "draft": true,
+  "task": "Debrief the party",
+  "how": "Click Debrief in the bubble over them at the counter."
 }

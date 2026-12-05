@@ -204,9 +204,9 @@ func test_a_lesson_that_is_only_something_said_is_done_by_being_said() -> void:
 
 func test_an_offered_lesson_is_nudged_once_then_let_go() -> void:
 	var sim := _sim([
-		_lesson("slow", _c("always"), _c("seen", "never"), {"nudge_after": 1, "drop_after": 2}),
-		_lesson("next", _c("always"), _c("seen", "x")),
-	], "")
+		_lesson("slow", _c("always"), _c("seen", "never"), {"nudge_after": 1, "drop_after": 2, "essential": true}),
+		_lesson("next", _c("always"), _c("seen", "x"), {"essential": true}),
+	], "essentials")
 	var ob := O.ob(sim)
 	assert_eq(_said(sim), ["say slow"])
 	sim.noticed("something else")
@@ -223,6 +223,55 @@ func test_an_offered_lesson_is_nudged_once_then_let_go() -> void:
 	assert_eq(ob.crib.map(func(page: Dictionary) -> String: return str(page["lesson"])), ["slow"], "a skipped lesson still writes its page")
 	# With no numbers of its own a lesson waits the engine's.
 	assert_eq([Lessons.NUDGE_AFTER, Lessons.DROP_AFTER], [2, 3])
+
+
+func test_shown_all_of_it_a_lesson_waits_and_is_never_dropped() -> void:
+	var sim := _sim([
+		_lesson("slow", _c("always"), _c("seen", "never"), {"nudge_after": 1, "drop_after": 2}),
+		_lesson("next", _c("always"), _c("seen", "x")),
+	])
+	_said(sim)
+	_burn(sim, 6)
+	assert_eq(_states(sim), {"slow": "nudged", "next": "waiting"}, "it waits for the player")
+	sim.noticed("let_go")
+	assert_eq(_states(sim), {"slow": "skipped", "next": "offered"}, "the player may let it go")
+
+
+func test_a_lesson_in_steps_is_walked_in_order() -> void:
+	var sim := _sim([
+		_lesson("walk", _c("always"), _c("seen", "end"), {"steps": [
+			{"task": "First", "how": "Click the first.", "points_at": "counter", "done_when": _c("seen", "one")},
+			{"task": "Second", "how": "Press Down.", "points_at": "desk_lip", "done_when": _c("seen", "two"), "say": "Now the second."},
+			{"task": "Third", "how": "Click the third.", "done_when": _c("seen", "end")},
+		]}),
+	])
+	var ob := O.ob(sim)
+	_said(sim)
+	var task: Dictionary = sim.onboarding_view()["task"]
+	assert_eq([task["text"], task["how"], task["step"], task["of"]], ["First", "Click the first.", 1, 3])
+	assert_eq(ob.pointing, ["counter"])
+	sim.noticed("one")
+	assert_eq(_said(sim), ["Now the second."])
+	assert_eq(ob.pointing, ["desk_lip"])
+	sim.noticed("two")
+	task = sim.onboarding_view()["task"]
+	assert_eq([task["text"], task["step"]], ["Third", 3])
+	sim.noticed("end")
+	assert_eq(_states(sim), {"walk": "done"})
+	assert_true((sim.onboarding_view()["task"] as Dictionary).is_empty(), "nothing left to do")
+
+
+func test_a_stuck_player_is_told_how() -> void:
+	var sim := _sim([
+		_lesson("walk", _c("always"), _c("seen", "end"), {"task": "Do it", "how": "Click the thing."}),
+	])
+	_said(sim)
+	sim.noticed("stuck")
+	assert_eq(_said(sim), ["Click the thing."], "the how, in her voice")
+	sim.noticed("stuck")
+	assert_eq(_said(sim), ["nudge walk"], "then her nudge")
+	sim.noticed("stuck")
+	assert_eq(_said(sim), ["Click the thing."])
 
 
 func test_an_urgent_lesson_takes_the_offer_and_gives_it_back() -> void:
@@ -304,7 +353,7 @@ func test_pages_are_written_in_the_order_lessons_finish() -> void:
 	sim.noticed("a")
 	var ob := O.ob(sim)
 	assert_eq(ob.crib.map(func(page: Dictionary) -> String: return str(page["title"])), ["Page b", "Page a"])
-	assert_eq(sim.onboarding_view()["crib"], [{"title": "Page b", "text": "Text b"}, {"title": "Page a", "text": "Text a"}])
+	assert_eq(sim.onboarding_view()["crib"], [{"title": "Page b", "text": "Text b", "steps": []}, {"title": "Page a", "text": "Text a", "steps": []}])
 
 
 func test_a_lesson_for_a_system_not_built_never_loads() -> void:

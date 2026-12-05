@@ -9,8 +9,17 @@
   "essential": false,
   "guide": "outgoing_clerk",
   "trigger": {
-    "kind": "looked_in",
-    "arg": "yard"
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "looked_in",
+        "arg": "yard"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:training_yard"
+      }
+    ]
   },
   "done_when": {
     "kind": "action",
@@ -18,7 +27,11 @@
     "ever": true
   },
   "points_at": [
-    "send_chit"
+    "press:seal:SendSeal",
+    "node:Focus_*",
+    "node:TurnOn",
+    "tag:send_to",
+    "person:rested_at_home"
   ],
   "say": {
     "default": "Sending someone in costs a candle. Looking doesn't. Pick one who's idle and write the chit."
@@ -36,7 +49,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Training",
-    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall."
+    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall.",
+    "steps": [
+      "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Send someone to train",
+  "how": "Click someone idle and choose Send to. On the chit, under training, click what they should work at to ring it. Then pick up the guild seal and click its box."
 }

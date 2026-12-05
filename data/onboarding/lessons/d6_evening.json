@@ -12,7 +12,9 @@
   "done_when": {
     "kind": "day_ended"
   },
-  "points_at": [],
+  "points_at": [
+    "snuffer"
+  ],
   "say": {
     "default": "That was a day's work, and none of it mine. Pinch them out."
   },
@@ -27,5 +29,7 @@
   },
   "requires_system": "",
   "urgent": true,
-  "draft": true
+  "draft": true,
+  "task": "End the day",
+  "how": "Click the snuffer at the left of the candles."
 }

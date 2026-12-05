@@ -16,7 +16,10 @@
     "ever": true
   },
   "points_at": [
-    "file_shelf"
+    "press:seal:SendSeal",
+    "node:Test_*",
+    "tag:send_to",
+    "person:day1_applicant"
   ],
   "say": {
     "default": "{name}'s rank is only what was said at the counter, Clerk. Order The Mark and I shall observe it."
@@ -34,7 +37,12 @@
   "about": "day1_applicant",
   "crib_page": {
     "title": "Exams",
-    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't."
+    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't.",
+    "steps": [
+      "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Order an exam for {name}",
+  "how": "Click {name} and choose Send to. Click the Testing Room and the exam on the chit, then press the guild seal in its box."
 }

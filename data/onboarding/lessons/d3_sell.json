@@ -14,6 +14,9 @@
     "arg": "trade"
   },
   "points_at": [
+    "tag:trade",
+    "press:seal:SignBill",
+    "node:Sell_*",
     "trader"
   ],
   "say": {
@@ -32,7 +35,12 @@
   "stamps": 1,
   "crib_page": {
     "title": "Trade",
-    "text": "Tradespeople come to the counter and wait the day.\nOne bill each. Buying and selling both go on it.\nSend them off with nothing too often and they'll think less of us."
+    "text": "Tradespeople come to the counter and wait the day.\nOne bill each. Buying and selling both go on it.\nSend them off with nothing too often and they'll think less of us.",
+    "steps": [
+      "Click her at the counter and choose Trade. Click the square beside what you will sell on the bill, then press the guild seal in its box."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Sell to the tradeswoman",
+  "how": "Click her at the counter and choose Trade. Click the square beside what you will sell on the bill, then press the guild seal in its box."
 }

@@ -13,7 +13,9 @@
   "done_when": {
     "kind": "corrected"
   },
-  "points_at": [],
+  "points_at": [
+    "tag:talk"
+  ],
   "say": {
     "default": "They've the story of mine wrong already. Correct it from the file and they'll trust you. Make one up and get caught, and they won't. I've known clerks who did."
   },
@@ -29,7 +31,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "Rumours",
-    "text": "A story that's wrong can be put right from the file.\nA clerk who's right is believed the next time.\nA clerk caught making one up is never quite believed again."
+    "text": "A story that's wrong can be put right from the file.\nA clerk who's right is believed the next time.\nA clerk caught making one up is never quite believed again.",
+    "steps": [
+      "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Set the rumour right",
+  "how": "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
 }

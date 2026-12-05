@@ -55,9 +55,9 @@ paperwork on the desk below.
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 | 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
-| 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 59 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds, done when the clerk does the thing (early or late), nudged once and then dropped; nothing is ever locked. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
+| 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 
-1661 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1674 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -129,30 +129,52 @@ godot --path . -- --seed=42
 last seven days. She kept this desk for twenty-five years and stands at its
 end, by the counter, until the last candle of day 7.
 
-- **What she asks.** First, whether you have worked a desk before. "Never.
-  Show me all of it." gives every lesson; "A little. Only what matters."
-  gives the essentials (days 1, 2 and 5); "I know the work." gives none, and she keeps to herself
-  unless you talk to her. Click her and choose **Hear her out** to answer.
-  After that she says one thing at a time, in a bubble above her head: talk
-  to someone, ask again, post this slip, look in the drawer. A click on the
-  bubble puts it aside. While you are talking to someone else she waits,
-  except for a short prompt set as narration.
-- **What she points at.** A small chalk tick beside a thing in the hall, or
-  a wax tag tied to a paper or a book. A thing in another view is ticked on
-  the way to it: on the desk lip for what lies on or under the desk, at the
-  hall's right edge for the hallway. The mark goes when you have done the
-  thing.
+- **It starts itself.** The campaign opens on your letter of appointment,
+  lying on the desk. Press Esc to put it down and Wenna speaks to you: who
+  she is, why she is going, whose desk this is now. Then she asks whether
+  you have worked a desk before. "Never. Show me all of it." gives every
+  lesson; "A little. Only what matters." gives the essentials (days 1, 2
+  and 5); "I know the work." gives none, and she keeps to herself unless
+  you talk to her. Click an answer, or press its number.
+- **Every morning opens with her.** She says what yesterday came to and
+  what today is for. The late party on day 4, their return on day 5, what
+  she owns of it after the debrief, and her goodbye on day 7 are all talks
+  with her, not passing lines.
+- **Her note.** A note in her hand is on screen in every view. It says
+  what to do now ("Call the client up"), how to do it with the controls
+  written out ("Press Esc until you are at the hall. Click the client
+  waiting at the counter, then click See client in the list."), which step
+  of the lesson you are on, and how many of today's lessons are done.
+  **Let it go** on the note skips a lesson you do not want.
+- **What she points at.** The next thing to click has a ring of chalk
+  round it that breathes: the person, the tag in their list, the line to
+  ask, the box to ring on the form, the stamp on the rack, then the box
+  the stamp goes in. A paper or a book has a wax tag on its corner. When
+  the thing is in another view, a chalk arrow at the edge of the screen
+  shows the way, with the key to press drawn beside it (Down, Up, Right,
+  Esc).
+- **What she says stays.** Her line stays above her head until she says
+  the next thing. Leave the hall and it is there when you come back. Click
+  her to hear it again.
+- **If you stop.** Sit still for twenty seconds with a step undone and she
+  tells you how, in the same words as the note. In "Show me all of it" no
+  lesson is ever dropped: it waits for you. In "Only what matters" she
+  asks twice and lets it go.
+- **Ending a day early.** Click the snuffer with one of the day's
+  essential lessons undone and she stops you once to say which. Click it
+  again and the day ends.
 - **Nothing is locked.** Every part of the desk works from the first
-  morning. Do a thing before she asks and she says so and moves on. Ignore
-  her and she asks once more, then lets it go. The week keeps you busy all
-  the same: on days 2 to 7 there is always something to stamp while a
-  candle is left, and on day 1 she sends you to bed early.
+  morning. Do a thing before she asks and she ticks it off and moves on.
+  The week keeps you busy all the same: on days 2 to 7 there is always
+  something to stamp while a candle is left, and on day 1 she sends you to
+  bed early.
 - **Her week.** Two of her parties are already out. One comes home on day
   2. The other is late, and how that ends is the week's lesson. Nobody dies
   in her week.
 - **The crib book.** A small worn book in the drawer under the desk, beside
-  the ledgers. Each lesson, done or let go, leaves a page in her hand. It
-  stays when she has gone. Click her and choose **Crib book**, or open it
+  the ledgers. Each lesson, done or let go, leaves a page in her hand: her
+  saying, and under it the steps with the controls written out. It stays
+  when she has gone. Click her and choose **Crib book**, or open it
   from the drawer. Talking to her also offers **The job**: any page, in her
   own words.
 - **To start without her.** Set `tutorial=false` under `[game]` in
@@ -1131,12 +1153,15 @@ play first (default 3; 0 catches the first morning); `--out=DIR` (default
 (default 3); `--dialogs`; and `--only=a,b` to save only the pictures so
 named.
 
-With `--tutorial` it plays Wenna's last week instead, with the clerk who
-does as she says, and saves that week's pictures: the first morning, day
-1's first talk with her tag on the question sheet, the early end at the
-snuffer, day 4's overdue party ticked on the desk lip and at the drawer,
-the hallway and the Infirmary on day 5, her at the door on day 7, and the
-crib book in the drawer and open.
+With `--tutorial` it plays Wenna's last week instead, with the player who
+knows nothing but the screen (`tools/mark_follower.gd`), and saves that
+week's pictures as that player comes to them: the letter of appointment,
+her first scene, the arrow down to the desk top, the first talk, the
+sign-up and posting forms part filled, the bare cork to pin to, the
+dispatch form, the early end, the second morning, a debrief, day 4's
+overdue party marked on the way to the drawer and at it, the hallway and
+the Infirmary on day 5, her farewell on day 7, and the crib book in the
+drawer and open. It needs a display (under `xvfb-run` on a server).
 
 ## 6. Change tuning values
 
@@ -1418,10 +1443,12 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
                    and game/tutorial: whether a new campaign begins with Wenna's last week
-  onboarding/      The tutorial week on screen: guide.gd (her lines as bubbles, one at a
-                   time), guide_marks.gd (the chalk tick and the wax tag),
-                   guide_targets.gd (the table from a target key to the thing on
-                   screen) and crib_book.gd (her book, a ledger in her hand)
+  onboarding/      The tutorial week on screen: guide.gd (her line, which stays; the
+                   idle clock; which mark is up), task_slip.gd (her note: the task,
+                   how, the step and the count), guide_marks.gd (the chalk ring, the
+                   wax tag, the arrow with its key), guide_targets.gd (from a target
+                   key to the next thing to click on screen, or the way to it) and
+                   crib_book.gd (her book, a ledger in her hand)
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
@@ -1572,7 +1599,10 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  that records them), bench.gd (measures speed, memory and save
                  size) and scale_world.gd (a world of about 100 people for a year)
                  and tutorial_clerk.gd (a clerk who does as Wenna says, for the
-                 week's tests and screenshot.gd --tutorial)
+                 week's tests and screenshot.gd --tutorial) and mark_follower.gd
+                 (a player who knows nothing but the screen: it clicks what is
+                 marked and presses the key an arrow shows, to prove the week
+                 can be followed)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
@@ -4313,6 +4343,57 @@ have it as written. David can change any of them.
   is read: the clerk has no background yet.
 - O33. `docs/design/onboarding-tutorial-week.md`, the design this brief
   settles, was not to hand when this was built and is not in `docs/design/`.
+- O34. The first build kept to the brief's rules for her voice and hand: no
+  pop-ups, no arrows, a small static tick, lines that fade, a lesson nudged
+  once and then dropped, and a first talk the player had to find. Played,
+  it did not teach: a new player was lost in the first ten seconds and
+  nothing noticed. For "Show me all of it" those rules are overridden on
+  purpose, as O35 to O42 set out. The week's skeleton (start state,
+  schedule, guard, rails, modes, save) is as the brief has it.
+- O35. It starts itself. A letter of appointment lies open on the desk (a
+  notice of type `appointment`, text in `data/onboarding/start.json`), and
+  putting it down opens the talk with her. Each morning's scene opens the
+  same way after the morning's notices. Her scene never opens over someone
+  at the counter, and never takes the marks off them.
+- O36. Her note is always on screen (`ui/onboarding/task_slip.gd`): the
+  task, how to do it with the click or the key named, the step, the count
+  of today's lessons, and **Let it go**. In a talk it lies along the foot
+  of the counter so it covers no speech. This is the pop-up the brief
+  ruled out; it takes no click and locks nothing.
+- O37. Her line stays up until the next one. Asides still fade.
+- O38. A lesson of more than one click is `steps`, each with its own task,
+  how, marks and finish. `points_at` is a list in order of choice and only
+  the first key that can be found is marked, so there is one thing to
+  click at a time. Keys such as `posting_form` and `press:seal` work out
+  the next blank from what is on screen (`ui/onboarding/guide_targets.gd`).
+- O39. Marks are a chalk ring that breathes, and an arrow at the screen's
+  edge with the key on a keycap when the thing is in another view. The
+  brief's "no arrows" is overridden. Nothing dims and nothing is modal. A
+  ring on someone a returned party's card half covers goes round the part
+  that shows.
+- O40. The stuck clock is real time, kept by the screen: 20 seconds on a
+  step and she says its how aloud, then every 30. Candles no longer drop a
+  lesson in the full mode. In "Only what matters" they still do.
+- O41. Pinching out the candles with an essential lesson of the day undone
+  is stopped once, with a line of hers, and allowed the second time. With
+  the candles burnt down, a step that needs a stamp says the pad is dry
+  and marks the snuffer instead.
+- O42. The proof is a player, not a script: `tools/mark_follower.gd` reads
+  nothing but the marks and the note, clicks what is ringed and presses
+  the key on an arrow. `tests/test_ui_onboarding_follow.gd` has it play
+  day 1, and then the whole week to her leaving, and every essential
+  lesson must end done. Where the marks do not get an optional lesson done
+  it lets the lesson go and the test lists it: today that is five, all on
+  days 3 and 4 (listening at a table, ordering an exam, an appraisal,
+  putting kit away, asking what the talk is). Their notes say how in
+  words; their marks lead only to the first thing. They are the known
+  holes, named in the test as `KNOWN_HOLES`.
+- O43. New lessons `d3_home`, `d4_home`, `d6_home` and `d7_home`: debrief
+  whoever is home before anything else. The follower found the gap: with
+  day 2's parties unheard on day 3, nobody was free for the job of three.
+- O44. The scripted clerk (`tools/tutorial_clerk.gd`) takes her scheduled
+  jobs before the guard's filler, so a job that arrives on day 5 still
+  goes out within the week now that some lessons end at the posting.
 
 ## Writing conversations
 

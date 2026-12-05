@@ -31,7 +31,12 @@
   "requires_system": "",
   "crib_page": {
     "title": "The rooms",
-    "text": "Yard, Magic Room, Testing Room, Infirmary, Cellar.\nLooking in is free, and you learn who's working at what.\nEach has a keeper. Keep on the right side of them."
+    "text": "Yard, Magic Room, Testing Room, Infirmary, Cellar.\nLooking in is free, and you learn who's working at what.\nEach has a keeper. Keep on the right side of them.",
+    "steps": [
+      "Press the Left or Right arrow key."
+    ]
   },
-  "draft": true
+  "draft": true,
+  "task": "Go through to the hallway",
+  "how": "Press the Left or Right arrow key."
 }
