@@ -81,7 +81,9 @@ Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `clie
 | `tag:<option>` | A tag in the list that opens when something is clicked: `talk`, `file`, `send_to`, `hear`, `answer`, `debrief`, `see_client`, `see_applicant`, `trade`, `pick_up`, `dispatch_slip`, `take_down`, `bed_assess`, `bed_treat`, `guide_talk`, `crib_book`. Tried first while a list is open. |
 | `question_sheet` | The first line on the question sheet that can still be asked. |
 | `sheet:<role>` | The same, but only while that person is the one at the counter. |
-| `ask:<choice>` | One line on the sheet, by its choice id. |
+| `ask:<choice>` | One line on the sheet, by its choice id. A line on a page not shown is reached by ringing the page corner that turns toward it. `node:Choice_<id>` does the same. |
+| `file:<role>` | That person's folder on the shelf under the desk, with the arrows that lead there from anywhere. |
+| `chat:<role>` | That person, to talk to, but never while they wait on an answer: then the Answer tag is marked instead, where a list is open. |
 | `posting_form`, `sign_up_form`, `dispatch_form` | The next blank on that paper: the line to ask, the number to ring, the stamp on the rack, the box it goes in, the seal. |
 | `debrief_sheet` | The next line of a debrief. |
 | `press:<stamp>[:<Box>]` | A stamp (`seal`, `rank`, or a rank letter) on the rack until it is in hand, then the box; nothing while the box cannot be pressed. |
@@ -107,6 +109,7 @@ A condition is `{"kind": "...", "arg": ...}`. `Lessons.CONDITIONS` in `sim/lesso
 | `client_waiting`, `client_detail`, `posted`, `on_board` | About the quest `arg`: its client is at the counter; the clerk drew out its hidden detail; it is posted; its slip is on the board. |
 | `party_returned`, `party_debriefed`, `overdue` | About the party in the role `arg` (`party_a`, `party_b`). |
 | `request_open`, `request_answered`, `refused_request` | Someone is waiting with a request; the clerk answered the request of the role `arg`; the clerk turned one down. |
+| `tried_patch` | The clerk asked someone to patch things up today, whether it took or not. |
 | `no_work_left`, `last_candle`, `slots_spent`, `day_ended` | The state of the day's candles. |
 | `all_of`, `any_of`, `not` | `arg` is a list of conditions, or one condition. |
 

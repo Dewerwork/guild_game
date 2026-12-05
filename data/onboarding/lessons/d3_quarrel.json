@@ -10,13 +10,26 @@
     "kind": "quarrel_open"
   },
   "done_when": {
-    "kind": "quarrel_settled"
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "quarrel_settled"
+      },
+      {
+        "kind": "tried_patch"
+      }
+    ]
   },
   "points_at": [
     "node:Choice_patch_*",
     "tag:talk",
-    "person:quarrel_a",
-    "person:quarrel_b"
+    "chat:quarrel_a",
+    "chat:quarrel_b",
+    "node:Choice_refuse_reason",
+    "node:Choice_refuse_curt",
+    "tag:answer",
+    "tag:hear",
+    "person:quarrel_a"
   ],
   "say": {
     "default": "Hear that? Talk to each of them, apart. Mind what each leaves out. Then ask one to make it up."
@@ -43,5 +56,5 @@
   },
   "draft": true,
   "task": "Mend the quarrel",
-  "how": "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
+  "how": "Click one of the two in the hall and choose Talk. Turn the sheet with its folded corner until you find Patch it up, and click it. If they are waiting on an answer first, give it: Nothing for you today will do."
 }

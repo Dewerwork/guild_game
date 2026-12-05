@@ -65,6 +65,8 @@ const TABLE := {
 	"bare_cork": ["board", "tick"],
 	"applicant": ["desk", "tick"],
 	"anyone": ["desk", "tick"],
+	"file:*": ["shelf", "tick"],
+	"chat:*": ["desk", "tick"],
 	"person:*": ["desk", "tick"],
 	"party:*": ["desk", "tick"],
 	"slip:*": ["desk_top", "tick"],
@@ -119,7 +121,7 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		return {}
 	var found: Variant = _thing(main, key.get_slice(":", 0), id, now)
 	var rect := _rect_of(found)
-	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "client", "applicant", "trader", "guide"]:
+	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "chat", "client", "applicant", "trader", "guide"]:
 		rect = _clear_of_cards(main, rect)
 	if rect.has_area():
 		return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": ""}
@@ -167,11 +169,17 @@ static func _rect_of(found: Variant) -> Rect2:
 ## it is pinned, and then on the board in the hall.
 static func _home(main: Control, key: String, listed: String) -> String:
 	if key.begins_with("slip:"):
+		if str(main.layout.slip(key.get_slice(":", 1)).get("state", "")) == "taken":
+			# Someone has taken it to the counter: it is on no cork to go to.
+			return "any"
 		for row: Dictionary in main.sim.view()["desk_slips"]:
 			if str(row["id"]) == key.get_slice(":", 1):
 				return "desk_top"
 		return "desk"
-	if key.begins_with("person:"):
+	if key.begins_with("chat:") and not OptionTags._asking(key.get_slice(":", 1), main.sim.view()).is_empty():
+		# Waiting on an answer, they cannot be talked to: no way leads there.
+		return "any"
+	if key.begins_with("person:") or key.begins_with("chat:"):
 		# Someone spending the day in a room is found there.
 		for row: Dictionary in main.sim.view()["hall"]:
 			if str(row["id"]) == key.get_slice(":", 1):
@@ -197,9 +205,22 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			# The next line, but only while it is this person at the counter.
 			return _next_line(main) if str(main._counter.get("id", "")) == id else null
 		"ask":
-			return _named(main.question_sheet, "Choice_%s" % id.replace(":", "_"))
+			return _on_sheet(main, "Choice_%s" % id.replace(":", "_"))
 		"node":
+			if id.begins_with("Choice_") and main.question_sheet.is_visible_in_tree():
+				var line := _on_sheet(main, id)
+				if line != null:
+					return line
 			return _named(main, id)
+		"chat":
+			# The person, while their list would offer Talk: nobody waiting
+			# on an answer from the desk.
+			if OptionTags._asking(id, main.sim.view()).is_empty():
+				return _thing(main, "person", id, now)
+			return null
+		"file":
+			# Their folder on the shelf under the desk.
+			return main.shelf_view.spine_for(id) if now == "shelf" else null
 		"tag":
 			return main.option_tags.tag_for(id) if main.option_tags.is_open() else null
 		"press":
@@ -301,7 +322,10 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 				"desk":
 					# Pinned, but not shown on the small board: the board itself.
 					var small: Control = main.desk_view.board.small_slip(id)
-					return small if small != null or main.board_view.slip_on_cork(id) == null else main.desk_view.board
+					var pinned: bool = (main.sim.view()["board"] as Array).any(func(quest: Dictionary) -> bool: return str(quest["id"]) == id)
+					if small == null and pinned and str(main.layout.slip(id).get("state", "")) != "taken":
+						return main.desk_view.board
+					return small
 				"desk_top":
 					return main.desk_top_view.find_child("DeskSlip_%s" % id, true, false)
 				"board":
@@ -362,6 +386,30 @@ static func _next_line(main: Control) -> Variant:
 	for line: Button in main.question_sheet.lines_on_page():
 		if not line.disabled and line.is_visible_in_tree():
 			return line
+	return null
+
+
+## A line on the question sheet by its node's name: the line itself if it
+## is on the page showing, or else the folded corner that turns toward its
+## page; null when the sheet has no such line that can be clicked.
+static func _on_sheet(main: Control, node_name: String) -> Control:
+	var sheet: Control = main.question_sheet
+	if not sheet.is_visible_in_tree():
+		return null
+	var pages: Variant = sheet.get("body")
+	for node: Node in sheet.find_children(node_name, "BaseButton", true, false):
+		var line := node as BaseButton
+		if line.disabled or bool(line.get_meta("ringed", false)) or line.is_queued_for_deletion():
+			continue
+		# The page is known by the block the line is in.
+		var block: Node = line
+		while block != null and block.get_parent() != pages:
+			block = block.get_parent()
+		var page := int(pages.call("page_of", block)) if pages != null and block != null else -1
+		var shown := int(pages.get("shown")) if pages != null else -1
+		if page < 0 or page == shown:
+			return _named(sheet, str(line.name))
+		return _named(sheet, "TurnOn" if page > shown else "TurnBack")
 	return null
 
 

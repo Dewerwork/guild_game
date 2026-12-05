@@ -57,7 +57,7 @@ paperwork on the desk below.
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
 | 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 
-1685 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1688 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -4451,6 +4451,26 @@ have it as written. David can change any of them.
   `d4_talk`, `d6_correct`. That is three more than before, because the
   note now leads the follower to more of the desk's work between lessons
   and it meets lessons it used to miss. No essential lesson is among them.
+- O51. A stamp lands on the paper on top. With an adventurer's file still
+  open under a quest form, a rank stamp pressed on the form went through
+  to the file beneath. `StampHand.box_at` now only takes a box on the
+  topmost paper under the stamp.
+- O52. The notes lesson leads under the desk. Signing an adventurer on
+  ends the talk, so the lesson no longer rings the person: it points at
+  their folder on the shelf (a new key, `file:<role>`), with the Down
+  arrows that lead there.
+- O53. The asking lesson rings the no. It marked the first line on the
+  sheet, which is the yes, and a yes sends the asker out on the quest
+  they asked for, so the later lesson found them gone. It now rings the
+  refusal, and the offer lesson waits until they were turned down.
+- O54. The quarrel lesson shows its way. The patch line sits on a later
+  page of the sheet, so the ring fell back to the person. A line on a
+  page not shown is now reached through the page corner, a person waiting
+  on an answer is marked by Answer (a new key, `chat:<role>`), and a
+  patch tried and failed ends the lesson too (`tried_patch`), since it
+  cannot be asked twice in a day. Five lessons stay in `KNOWN_HOLES`:
+  `d3_offer_t7` (stalls when another adventurer has taken that slip to
+  the counter), `d4_mark`, `d4_appraise`, `d4_armoury`, `d6_correct`.
 
 ## Writing conversations
 

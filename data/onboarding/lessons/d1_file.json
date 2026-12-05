@@ -21,7 +21,7 @@
     "default": "Now write down what {name} told you. The file is all you'll have when they're three days out."
   },
   "nudge": {
-    "default": "The shelf behind you. Open a file and put a line in it."
+    "default": "The shelf under the desk. Open their file and put a line in it."
   },
   "early": {
     "default": "Writing it down already. I didn't, my first year. I paid for that."
@@ -42,10 +42,10 @@
   "steps": [
     {
       "task": "Open {name}'s file",
-      "how": "Press Esc until you are at the hall. Click {name}, who has just signed, then click File in the list.",
+      "how": "Press Esc until you are at the hall. Press the Down arrow twice to look under the desk, then click {name}'s file on the shelf.",
       "points_at": [
-        "tag:file",
-        "person:day1_applicant"
+        "file:day1_applicant",
+        "file_shelf"
       ],
       "done_when": {
         "kind": "seen",

@@ -173,6 +173,36 @@ func test_a_rank_stamp_on_a_file_stays_where_it_was_pressed_and_is_there_again()
 	assert_almost_eq((marks[0] as Control).get_global_rect().get_center(), at, Vector2(4, 4), "in the same place")
 
 
+func test_a_stamp_lands_on_the_paper_on_top_not_the_one_beneath() -> void:
+	# A file left open beside a client's posting form: the form lies over the
+	# file's rank box. A rank stamp pressed there rates the form, which is on
+	# top, and never the file underneath (a player's stamp went to the file).
+	H.sign(main.sim, "tamsin_ferrow", "Fighter", "F")
+	main.refresh()
+	var quest_id := _see_client()
+	await wait_process_frames(3)
+	main._on_open_file("tamsin_ferrow")
+	await wait_process_frames(3)
+	var file_box: StampBox = null
+	for node: Node in main.file_dialog.find_children("*", "", true, false):
+		if node is StampBox and (node as StampBox).takes("E") and (node as StampBox).is_visible_in_tree():
+			file_box = node
+	assert_not_null(file_box, "the file has a rank box")
+	var form := main.interview_dialog
+	var at := file_box.centre()
+	form.global_position = at - form.size / 2.0
+	form.move_to_front()
+	await wait_process_frames(2)
+	assert_true(form.get_global_rect().has_point(at), "the form lies over the file's rank box")
+	_pick("E")
+	var box := main.stamp_hand.box_at(at, "E")
+	assert_not_null(box, "a box takes the press")
+	assert_true(box != null and form.is_ancestor_of(box), "and it is the form's, on top")
+	assert_eq(main.stamp_hand.press_at(at), "done")
+	assert_eq(str(main.sim.conversation_view(Simulation.intake_key(quest_id))["form"]["rating"]), "E", "the form is rated")
+	assert_eq(main.sim.data.rank_letter(main.sim.find_adventurer("tamsin_ferrow").rank_on_file), "F", "the file is not")
+
+
 func test_the_seal_does_each_papers_action() -> void:
 	# The dispatch form.
 	var quest_id := _see_client()

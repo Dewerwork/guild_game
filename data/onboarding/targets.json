@@ -47,6 +47,8 @@
     "put_down",
     "bare_cork",
     "waiting_party",
-    "anyone"
+    "anyone",
+    "file:*",
+    "chat:*"
   ]
 }

@@ -25,6 +25,7 @@ const CALLED_BY_NAME := {
 	"look_in": "the action, called by a room view on the simulation it was handed",
 	"drop_folder": "a screen method on the desk, not the simulation's",
 	"is_writing": "a screen method on a Blank (ui/paper/blank.gd), asked of whatever has the keyboard; not the simulation's",
+	"page_of": "a screen method on a Page (the question sheet's body), asked which page a block is on; not the simulation's",
 	"add_block": "a screen method on a Paper, called on the paper a report is written on; not the simulation's",
 }
 ## Hover names a thing and nothing more (UX-F2, build brief 6.6).

@@ -24,9 +24,9 @@
     ]
   },
   "points_at": [
+    "node:Choice_refuse*",
     "tag:hear",
     "tag:answer",
-    "sheet:eager_asker",
     "person:eager_asker"
   ],
   "say": {
@@ -52,5 +52,5 @@
   },
   "draft": true,
   "task": "Answer {name}",
-  "how": "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
+  "how": "Click {name} at the counter and choose Hear them out. Then click the line that says no, at the foot of the sheet: \"Not that one.\""
 }

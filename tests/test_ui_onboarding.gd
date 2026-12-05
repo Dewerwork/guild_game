@@ -448,6 +448,49 @@ func test_the_note_steps_aside_from_what_is_marked() -> void:
 	assert_eq(slip.position, home, "and goes home when the mark has gone")
 
 
+## Plays on with the clerk until the open lesson is this one, and shows it.
+func _play_to_lesson(lesson_id: String) -> bool:
+	var clerk := Clerk.new("full")
+	clerk.stop_when = func(sim: Simulation) -> bool:
+		return str((sim.onboarding_view()["task"] as Dictionary).get("lesson", "")) == lesson_id
+	clerk.play_week(main.sim)
+	main.refresh()
+	await wait_process_frames(2)
+	return clerk.stopped
+
+
+func test_her_notes_lesson_leads_under_the_desk_to_the_file() -> void:
+	assert_true(await _play_to_lesson("d1_file"), "the notes lesson comes")
+	var keys: Array = main.sim.onboarding_view()["points_at"]
+	assert_true(str(keys[0]).begins_with("file:"), "it points at a file on the shelf, not at the person: %s" % [keys])
+	var arrow := main.guide.marks.shown().values()[0] as GuideMarks.Mark
+	main.guide.place_marks()
+	arrow = main.guide.marks.shown().values()[0] as GuideMarks.Mark
+	assert_true(arrow.way and arrow.key == "Down", "from the hall the way is Down")
+	await main.go_to_desk_top()
+	await main.go_to_shelf()
+	await wait_process_frames(2)
+	main.guide.place_marks()
+	var ring := main.guide.marks.shown().get(str(keys[0])) as GuideMarks.Mark
+	assert_true(ring != null and not ring.way, "under the desk their folder is ringed")
+
+
+func test_she_marks_the_no_when_the_lesson_is_to_say_no() -> void:
+	assert_true(await _play_to_lesson("d3_refuse"), "the asking lesson comes")
+	var asker := (main.sim.onboarding as Onboarding).role("eager_asker")
+	main._on_answer_request(asker.id)
+	await wait_process_frames(3)
+	main.guide.place_marks()
+	var marked := main.guide.marks.shown()
+	assert_eq(marked.size(), 1)
+	var ring := marked.values()[0] as GuideMarks.Mark
+	var line := main.question_sheet.find_child("Choice_grant", true, false) as Control
+	assert_false(line != null and ring.get_meta("rect") == line.get_global_rect(), "never the yes, which sends them out")
+	var no := main.question_sheet.find_child("Choice_refuse_not_ready", true, false) as Control
+	assert_not_null(no, "the no is on the sheet")
+	assert_eq(ring.get_meta("rect"), no.get_global_rect(), "the no is ringed")
+
+
 func test_a_view_elsewhere_is_shown_by_an_arrow_with_its_key() -> void:
 	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
 	main.refresh()

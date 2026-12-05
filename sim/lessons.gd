@@ -58,6 +58,7 @@ const CONDITIONS := {
 	"recalled": "the clerk used recall",
 	"quarrel_open": "the staged quarrel has broken out",
 	"quarrel_settled": "the staged quarrel has been mediated",
+	"tried_patch": "the clerk has asked someone to patch up a falling-out, whether it took or not",
 	"request_answered": "the clerk has answered the request of the person in the role (arg), either way",
 	"quota_short": "the week's quota is not yet met",
 	"guide_gone": "the guide has left",
@@ -574,7 +575,7 @@ static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
 				out.append("%s%s%s" % [str(key).get_slice("@", 0), named.id, str(key).get_slice("@", 2)])
 			continue
 		match kind:
-			"person", "sheet":
+			"person", "sheet", "file", "chat":
 				var who := ob.role(arg)
 				if who != null:
 					out.append("%s:%s" % [kind, who.id])
@@ -701,6 +702,8 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return not ob.quarrel.is_empty()
 		"quarrel_settled":
 			return ob.quarrel_settled()
+		"tried_patch":
+			return _asked_topic(ob, "patch")
 		"quota_short":
 			var week := sim._current_week()
 			return week.completed < Career.quota(sim, week.month)
