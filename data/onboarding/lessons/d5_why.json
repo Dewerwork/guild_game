@@ -23,10 +23,17 @@
       },
       {
         "kind": "day_ended"
+      },
+      {
+        "kind": "debrief_over",
+        "arg": "party_b"
       }
     ]
   },
-  "points_at": [],
+  "points_at": [
+    "debrief_sheet",
+    "node:CloseDebrief"
+  ],
   "say": {
     "default": "It was there to be asked. The client knew, and would have said. I didn't ask. Don't be me."
   },

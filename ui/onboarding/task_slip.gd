@@ -75,11 +75,12 @@ func _init() -> void:
 ## Writes the note from the week's view: the task, or that she has a word,
 ## or that nothing is asked. Hidden once she has gone, and for someone who
 ## said they know the work and has nothing waiting.
-func show_task(view: Dictionary, in_talk: bool = false, reading: String = "") -> void:
+func show_task(view: Dictionary, in_talk: bool = false, reading: String = "", with_another: bool = false) -> void:
 	var guide: Dictionary = view.get("guide", {})
 	var active := bool(view.get("active", false)) and str(guide.get("at", "gone")) != "gone"
 	var task: Dictionary = view.get("task", {})
-	var has_word := bool(guide.get("has_word", false))
+	# Her own word waits while the clerk is with someone else.
+	var has_word := bool(guide.get("has_word", false)) and not with_another
 	var who := str(guide.get("short_name", guide.get("name", "")))
 	visible = active and (not task.is_empty() or has_word or str(view.get("mode", "")) != "none")
 	if not visible:

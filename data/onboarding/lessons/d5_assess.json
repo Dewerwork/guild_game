@@ -19,7 +19,7 @@
   },
   "points_at": [
     "infirmary_door",
-    "person:hurt_of_party_b"
+    "infirmary_keeper"
   ],
   "say": {
     "default": "Send {name} in to me, Clerk. I'll look, and I'll tell you what I find."
@@ -48,32 +48,11 @@
   "draft": true,
   "steps": [
     {
-      "task": "Send {name} to the Infirmary",
-      "how": "Click {name} in the hall and choose Send to. Click the Infirmary on the chit to ring it, then press the guild seal in its box.",
-      "done_when": {
-        "kind": "any_of",
-        "arg": [
-          {
-            "kind": "action",
-            "arg": "send_to_room",
-            "who": "hurt_of_party_b",
-            "ever": true
-          },
-          {
-            "kind": "action",
-            "arg": "assess",
-            "who": "hurt_of_party_b",
-            "ever": true
-          }
-        ]
-      },
-      "points_at": [
-        "person:hurt_of_party_b"
-      ]
-    },
-    {
       "task": "Go to the Infirmary",
-      "how": "Press the Right arrow for the hallway, then click the Infirmary door.",
+      "how": "Press Esc until you are at the hall. Press the Right arrow for the hallway, then click the Infirmary door.",
+      "points_at": [
+        "infirmary_door"
+      ],
       "done_when": {
         "kind": "any_of",
         "arg": [
@@ -89,23 +68,24 @@
             "ever": true
           }
         ]
-      },
-      "points_at": [
-        "infirmary_door"
-      ]
+      }
     },
     {
-      "task": "Have {name} looked at",
-      "how": "Click {name}'s bed and choose Assess. Then press the guild seal in its box on the paper.",
+      "task": "Order {name} looked at",
+      "how": "Click the keeper and choose Her order book. Turn its pages with the corner at the bottom right until you reach Assessment order. Under Have assessed, click {name}. Then pick up the guild seal from the rack and click the Guild seal box under it.",
+      "points_at": [
+        "node:Who_@hurt_of_party_b@",
+        "press:seal:Assess",
+        "node:TurnOn",
+        "tag:order_book",
+        "infirmary_keeper"
+      ],
       "done_when": {
         "kind": "action",
         "arg": "assess",
         "who": "hurt_of_party_b",
         "ever": true
-      },
-      "points_at": [
-        "person:hurt_of_party_b"
-      ]
+      }
     }
   ]
 }

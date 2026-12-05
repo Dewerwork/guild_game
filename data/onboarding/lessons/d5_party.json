@@ -11,10 +11,14 @@
     "arg": "ob_t09"
   },
   "done_when": {
-    "kind": "party_debriefed",
+    "kind": "debrief_over",
     "arg": "ob_t09"
   },
-  "points_at": [],
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "party:ob_t09"
+  ],
   "say": {
     "default": "Your first party home. Ask each of them, not just the loud one."
   },

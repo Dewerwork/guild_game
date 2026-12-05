@@ -173,6 +173,8 @@ func _show() -> void:
 		var ring := _items[i]["ring"] as TextureRect
 		button.disabled = disabled or bool(_items[i]["disabled"])
 		ring.visible = i == selected
+		# For the tutorial's marks: a line already ringed is not pointed at.
+		button.set_meta("ringed", i == selected)
 		if ring.visible:
 			var area := button.get_combined_minimum_size()
 			ring.texture = PaperArt.ring(maxi(24, int(area.x)), maxi(18, int(area.y)), UiKit.HAND_INK)

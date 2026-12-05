@@ -25,7 +25,11 @@
     ]
   },
   "points_at": [
+    "tag:talk",
+    "sheet:overstater",
     "person:overstater",
+    "tag:dispatch_slip",
+    "dispatch_form",
     "slip:ob_t08"
   ],
   "say": {

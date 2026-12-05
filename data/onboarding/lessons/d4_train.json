@@ -9,8 +9,17 @@
   "essential": false,
   "guide": "outgoing_clerk",
   "trigger": {
-    "kind": "looked_in",
-    "arg": "yard"
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "looked_in",
+        "arg": "yard"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:training_yard"
+      }
+    ]
   },
   "done_when": {
     "kind": "action",
@@ -18,7 +27,10 @@
     "ever": true
   },
   "points_at": [
-    "send_chit"
+    "press:seal:SendSeal",
+    "node:Room_yard",
+    "tag:send_to",
+    "person:rested_at_home"
   ],
   "say": {
     "default": "Sending someone in costs a candle. Looking doesn't. Pick one who's idle and write the chit."

@@ -4,7 +4,13 @@ One thing the outgoing clerk teaches in her last week: when she says it, what sh
 
 **Where it goes:** `data/onboarding/lessons/<id>.json`, one lesson per file, named by its id. By habit an id starts with its day: `d3_refuse`.
 
-**How a lesson runs.** A lesson waits until its day has come, every lesson in its `after` is settled, and its `trigger` holds. Then it is offered: its `say` line is spoken and its `points_at` are marked on screen. Only one lesson is offered at a time, the lowest `order` first. When its `done_when` holds it is done and its crib page is written. If the clerk does the thing before being asked, the lesson is done early and its `early` line is said instead. An offered lesson that sits for `nudge_after` candles says its `nudge`; after `drop_after` more it is dropped, skipped, and its page is written all the same. Nothing is ever locked.
+**How a lesson runs.** A lesson waits until its day has come, every lesson in its `after` is settled, and its `trigger` holds. Then it is offered: its `say` line is spoken and stays up, its `task` and `how` go on her note, and the first of its `points_at` that can be found on screen is marked. Only one lesson is offered at a time, the lowest `order` first. When its `done_when` holds it is done and its crib page is written. If the clerk does the thing before being asked, the lesson is done early and its `early` line is said instead. Nothing is ever locked.
+
+**Steps.** A lesson that takes more than one click is written as `steps`. Each step has its own `task`, `how`, `points_at` and `done_when`. The note and the marks follow the step now asked for; a step whose `done_when` already holds is passed over. The last step stays up until the lesson's own `done_when` holds.
+
+**When the player stops.** The screen keeps a clock. Twenty seconds on a step with nothing done, and she says the step's `how` aloud; again every thirty seconds after. In mode `full` a lesson is never dropped. In mode `essentials` an offered lesson that sits for `nudge_after` candles says its `nudge`, and after `drop_after` more it is skipped and its page written all the same.
+
+**Each morning.** Her scenes are beats on her own record (`data/staff/wenna_coll.json`), each with an `onboarding_day` and an optional `when` condition. The screen opens the talk with her by itself when one is waiting.
 
 ## Blank record
 
@@ -20,6 +26,11 @@ One thing the outgoing clerk teaches in her last week: when she says it, what sh
   "trigger": {"kind": "day_start"},
   "done_when": {"kind": "action", "arg": ""},
   "points_at": [],
+  "task": "",
+  "how": "",
+  "steps": [
+    {"task": "", "how": "", "points_at": [], "done_when": {"kind": "action", "arg": ""}, "say": ""}
+  ],
   "about": "",
   "quest": "",
   "in_talk": false,
@@ -30,7 +41,7 @@ One thing the outgoing clerk teaches in her last week: when she says it, what sh
   "nudge_after": 2,
   "drop_after": 3,
   "requires_system": "",
-  "crib_page": {"title": "", "text": ""},
+  "crib_page": {"title": "", "text": "", "steps": []},
   "draft": true
 }
 ```
@@ -48,15 +59,35 @@ One thing the outgoing clerk teaches in her last week: when she says it, what sh
 | `guide` | Who says it, as a post, never a person: `outgoing_clerk`, or a room keeper's post (`yard_master`, `examiner`, `warden`, `infirmary_keeper`). A keeper says it in their room. |
 | `trigger` | A condition (below): the lesson is offered once it holds. |
 | `done_when` | A condition: the lesson is done once it holds. |
-| `points_at` | Target keys to mark on screen, from `data/onboarding/targets.json`. A key ending in `:*` there takes a role or a quest id here: `person:veteran_at_home`, `slip:ob_t02`. |
+| `points_at` | Target keys from `data/onboarding/targets.json`, in order of choice: the screen marks only the first one it can find in the view on show, so put the innermost thing first and the way in last (`["tag:see_client", "posting_form", "client:ob_t02"]`). A key ending in `:*` there takes a role or a quest id here: `person:veteran_at_home`, `slip:ob_t02`. A thing in another view is marked by an arrow toward it. See "Target keys" below. |
+| `task` | What to do, in a few plain words, for her note. A lesson with no `task` and no `steps` is only something she says: the note asks for nothing. |
+| `how` | How to do it, with the controls written out. It must name a click or a key. `{name}`, `{quest}` and `{suits}` are filled as in the lines. |
+| `steps` | The lesson in order, one click or one paper at a time: each `{"task", "how", "points_at", "done_when", "say"}`. `say` is optional, said when the step begins. |
 | `about` | A role (below). `{name}` in the lines is that person's short name. |
 | `quest` | A curated quest's id. `{quest}` in the lines is its title, and `{suits}` someone at home whose rank on file suits it. |
 | `in_talk` | `true` lets the line show as narration while the clerk is talking to someone else. Otherwise it waits for the talk to end. |
 | `say`, `nudge`, `early`, `done` | The lines, each by the clerk's background. Only `default` is read today. An empty line is not said. |
 | `nudge_after`, `drop_after` | Candles before the nudge, and after it before the lesson is dropped. Left out, 2 and 3. |
 | `requires_system` | A system not built yet (`"threats"`). A lesson that names one is not loaded. |
-| `crib_page` | `{"title", "text"}`: the page written in the crib book when the lesson is done or skipped. New lines in `text` are new paragraphs. Leave it out for no page. |
+| `crib_page` | `{"title", "text", "steps"}`: the page written in the crib book when the lesson is done or skipped. New lines in `text` are new paragraphs. `steps` is the how-to printed under it, a line each. Leave the page out for none. |
 | `draft` | `true` until David has read the lines. |
+
+## Target keys
+
+Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `client:<quest>`, `slip:<quest>` and the rest of `targets.json`), these keys work out the next thing to click from what is on screen:
+
+| Key | What it marks |
+| --- | --- |
+| `tag:<option>` | A tag in the list that opens when something is clicked: `talk`, `file`, `send_to`, `hear`, `answer`, `debrief`, `see_client`, `see_applicant`, `trade`, `pick_up`, `dispatch_slip`, `take_down`, `bed_assess`, `bed_treat`, `guide_talk`, `crib_book`. Tried first while a list is open. |
+| `question_sheet` | The first line on the question sheet that can still be asked. |
+| `sheet:<role>` | The same, but only while that person is the one at the counter. |
+| `ask:<choice>` | One line on the sheet, by its choice id. |
+| `posting_form`, `sign_up_form`, `dispatch_form` | The next blank on that paper: the line to ask, the number to ring, the stamp on the rack, the box it goes in, the seal. |
+| `debrief_sheet` | The next line of a debrief. |
+| `press:<stamp>[:<Box>]` | A stamp (`seal`, `rank`, or a rank letter) on the rack until it is in hand, then the box; nothing while the box cannot be pressed. |
+| `node:<Name>` | Any control on screen by its node name (`*` matches anything), unless it is greyed or already ticked: `node:CloseDebrief`, `node:Room_yard`, `node:Roster_*`. |
+| `put_down` | The Esc arrow, while a paper, a book or a text field is open. |
+| `bare_cork` | An empty place on the board to pin a slip. |
 
 ## Conditions
 

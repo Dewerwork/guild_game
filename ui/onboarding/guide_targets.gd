@@ -19,6 +19,7 @@ extends RefCounted
 const HallScene := preload("res://ui/hall_scene.gd")
 const RoomView := preload("res://ui/views/room_view.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const StaffNames := preload("res://ui/staff_names.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
 
 const S := 3.0
@@ -29,6 +30,7 @@ const TABLE := {
 	"put_down": ["any", "tick"],
 	"desk_lip": ["desk_top", "tick"],
 	"question_sheet": ["talk", "tick"],
+	"sheet:*": ["talk", "tick"],
 	"tone_dial": ["talk", "tick"],
 	"file_shelf": ["shelf", "tick"],
 	"sign_up_form": ["talk", "tick"],
@@ -48,6 +50,7 @@ const TABLE := {
 	"yard_door": ["hallway", "tick"],
 	"magic_door": ["hallway", "tick"],
 	"infirmary_door": ["hallway", "tick"],
+	"infirmary_keeper": ["infirmary", "tick"],
 	"send_chit": ["any", "tag"],
 	"search_order": ["any", "tag"],
 	"counter_kit": ["desk", "tick"],
@@ -149,6 +152,11 @@ static func _home(main: Control, key: String, listed: String) -> String:
 	return listed
 
 
+## The arrow out of a talk or a paper: Esc.
+static func leave(main: Control) -> Dictionary:
+	return {"key": "put_down", "rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
+
+
 ## The thing a key names: a Control, a Rect2 on screen, or null.
 static func _thing(main: Control, kind: String, id: String, now: String) -> Variant:
 	var hall: HallScene = main.hall
@@ -157,6 +165,9 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return hall.guide_figure() if now == "desk" else null
 		"question_sheet":
 			return _next_line(main)
+		"sheet":
+			# The next line, but only while it is this person at the counter.
+			return _next_line(main) if str(main._counter.get("id", "")) == id else null
 		"ask":
 			return _named(main.question_sheet, "Choice_%s" % id.replace(":", "_"))
 		"node":
@@ -206,6 +217,9 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return main.shelf_view.desk_budget
 		"crib_book":
 			return main.shelf_view.crib_book
+		"infirmary_keeper":
+			var ward := main.rooms.get("infirmary") as RoomView
+			return ward.person_for(StaffNames.id_in("infirmary_keeper")) if ward != null and now == "infirmary" else null
 		"stairs", "yard_door", "magic_door", "infirmary_door":
 			return main.hallway_view.door_for(str(DOORS[kind]))
 		"haggle_scale":
@@ -284,7 +298,7 @@ static func _named(under: Control, node_name: String) -> Control:
 		if not control.is_visible_in_tree() or not control.get_viewport_rect().intersects(control.get_global_rect()):
 			continue
 		var button := control as BaseButton
-		if button != null and (button.disabled or (button.toggle_mode and button.button_pressed)):
+		if button != null and (button.disabled or (button.toggle_mode and button.button_pressed) or bool(button.get_meta("ringed", false))):
 			continue
 		return control
 	return null
@@ -365,6 +379,11 @@ static func _next_on_sign_up(main: Control) -> Variant:
 		next = _next_line(main)
 	elif str(form.get("class", "")).is_empty():
 		next = _named(main.sign_up_dialog, "FormClass_%s" % str(form.get("claimed_class", "")))
+		if next == null:
+			# Nothing claimed yet: ask, and failing that ring any.
+			next = _next_line(main)
+		if next == null:
+			next = _named(main.sign_up_dialog, "FormClass_*")
 	elif str(form.get("rating", "")).is_empty():
 		next = _press(main, str(form.get("claimed_rank", "rank")), "FormRank")
 	else:
@@ -410,6 +429,11 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 		return {}
 	var down := _line_home(main, home)
 	var at := down.find(now)
+	if at <= 0 and now == "talk":
+		# A debrief is not walked away from: it is filed.
+		var file_it := _named(main.debrief_dialog, "CloseDebrief")
+		if file_it != null:
+			return {"rect": file_it.get_global_rect(), "mark": "tick", "way": false, "press": "", "heading": ""}
 	if at <= 0:
 		# Not on the way: step back toward the hall first. With a book or a
 		# notice open, Esc is what puts it down.

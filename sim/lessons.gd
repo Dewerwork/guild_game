@@ -44,6 +44,7 @@ const CONDITIONS := {
 	"posted": "the quest (arg) has been posted",
 	"party_returned": "the party in the role, or on the quest, (arg) is waiting for its debrief",
 	"party_debriefed": "the party in the role, or on the quest, (arg) has been debriefed",
+	"debrief_over": "the debrief of the party in the role, or on the quest, (arg) has been heard and put away",
 	"debriefs_waiting": "at least so many (arg) parties are waiting for a debrief",
 	"overdue": "the party in the role (arg) is overdue",
 	"no_work_left": "no stamped work is on offer and candles remain",
@@ -83,6 +84,8 @@ const ROLES := {
 	"party_a": "the first of the parties the guide sent before day 1",
 	"party_b": "the second of the parties the guide sent before day 1",
 }
+## Target keys that end in a stamp, which a dry pad will not give.
+const STAMPED_PAPERS: Array[String] = ["posting_form", "sign_up_form", "dispatch_form"]
 ## Roles that name a party, not a person.
 const PARTY_ROLES: Array[String] = ["party_a", "party_b"]
 ## The systems a lesson may wait for (requires_system) that are built. A
@@ -254,7 +257,8 @@ static func update(ob: Onboarding) -> void:
 		ob.pointing.clear()
 		return
 	_advance_steps(ob, open)
-	ob.pointing = _targets(ob, {"points_at": _asking(ob, open).get("points_at", open.get("points_at", []))})
+	var keys: Variant = _asking(ob, open).get("points_at", open.get("points_at", []))
+	ob.pointing = _targets(ob, {"points_at": ["snuffer"] if _out_of_ink(ob, keys) else keys})
 	var open_id := str(open["id"])
 	var entry: Dictionary = ob.lesson_state[open_id]
 	var waited := now - int(entry["at"])
@@ -381,6 +385,9 @@ static func task(ob: Onboarding) -> Dictionary:
 	if record.is_empty():
 		return {}
 	var asking := _asking(ob, record)
+	# A lesson that is only something she says asks for nothing.
+	if str(asking.get("task", record.get("task", ""))).is_empty():
+		return {}
 	var today := ob.sim.calendar.day
 	var done := 0
 	var total := 0
@@ -393,12 +400,26 @@ static func task(ob: Onboarding) -> Dictionary:
 		if state == DONE:
 			done += 1
 	var steps := steps_of(record)
+	var how := _filled(ob, record, str(asking.get("how", record.get("how", ""))))
+	if _out_of_ink(ob, asking.get("points_at", record.get("points_at", []))):
+		how = str(ob.start().get("out_of_ink", how))
 	return {"lesson": str(record["id"]),
 		"text": _filled(ob, record, str(asking.get("task", record.get("task", "")))),
-		"how": _filled(ob, record, str(asking.get("how", record.get("how", "")))),
+		"how": how,
 		"step": mini(step_index(ob, record) + 1, maxi(1, steps.size())), "of": maxi(1, steps.size()),
 		"done_today": done, "total_today": total, "essential": bool(record.get("essential", false)),
 		"can_let_go": str((record.get("done_when", {}) as Dictionary).get("kind", "")) != "mode_chosen"}
+
+
+## The step ends in a stamp and the day's candles are burnt down: the pad is
+## dry, so it cannot be done today. The note says so and the snuffer is marked.
+static func _out_of_ink(ob: Onboarding, keys: Variant) -> bool:
+	if ob.sim.calendar.slots_left > 0:
+		return false
+	for key: Variant in (keys if keys is Array else [keys]):
+		if str(key).begins_with("press:") or str(key) in STAMPED_PAPERS:
+			return true
+	return false
 
 
 ## Today's essential lessons not yet settled: the guide asks before the
@@ -495,13 +516,24 @@ static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
 	for key: Variant in (keys if keys is Array else [keys]):
 		var kind := str(key).get_slice(":", 0)
 		var arg := str(key).get_slice(":", 1) if str(key).contains(":") else ""
+		if str(key).contains("@"):
+			# A role inside a name, between @ and the next @: the person's id.
+			var named := ob.role(str(key).get_slice("@", 1))
+			if named != null:
+				out.append("%s%s%s" % [str(key).get_slice("@", 0), named.id, str(key).get_slice("@", 2)])
+			continue
 		match kind:
-			"person":
+			"person", "sheet":
 				var who := ob.role(arg)
 				if who != null:
-					out.append("person:%s" % who.id)
+					out.append("%s:%s" % [kind, who.id])
 			"party":
+				# A role of the guide's, or whoever is home from a quest.
 				var party := ob.party_of(arg)
+				if party == null:
+					for other: Party in ob.sim.parties:
+						if other.quest_id == arg and not other.is_search() and other.state in [Party.State.WAITING_DEBRIEF, Party.State.DEBRIEFED]:
+							party = other
 				if party != null:
 					out.append("party:%d" % party.id)
 			_:
@@ -579,6 +611,14 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return _party_in(ob, str(arg), Party.State.WAITING_DEBRIEF)
 		"party_debriefed":
 			return _party_in(ob, str(arg), Party.State.DEBRIEFED)
+		"debrief_over":
+			if not _party_in(ob, str(arg), Party.State.DEBRIEFED):
+				return false
+			for party: Party in sim.parties:
+				if party.state == Party.State.DEBRIEFED and (ob.party_of(str(arg)) == party or party.quest_id == str(arg)):
+					var talk: Conversation = sim.conversations.get(Simulation.debrief_key(party.id))
+					return talk == null or not talk.is_open()
+			return false
 		"debriefs_waiting":
 			var waiting := 0
 			for party: Party in sim.parties:
@@ -761,7 +801,7 @@ static func validate(data: GameData) -> Array[String]:
 			var listed := targets.has(str(key)) or (str(key).contains(":") and targets.has("%s:*" % kind))
 			if not listed:
 				problems.append("%s points at %s, which is not in onboarding/targets.json." % [label, key])
-			elif kind == "person" and not ROLES.has(str(key).get_slice(":", 1)) or kind == "party" and not PARTY_ROLES.has(str(key).get_slice(":", 1)):
+			elif kind == "person" and not ROLES.has(str(key).get_slice(":", 1)) or kind == "party" and not PARTY_ROLES.has(str(key).get_slice(":", 1)) and data.quest_def(str(key).get_slice(":", 1)).is_empty():
 				problems.append("%s points at an unknown role: %s." % [label, key])
 			elif (kind == "slip" or kind == "client") and data.quest_def(str(key).get_slice(":", 1)).is_empty():
 				problems.append("%s points at an unknown quest: %s." % [label, key])
@@ -834,7 +874,7 @@ static func _condition_problems(label: String, condition: Variant, data: GameDat
 		"overdue", "rumour_about":
 			if not PARTY_ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown party: %s." % [label, kind, arg])
-		"party_returned", "party_debriefed":
+		"party_returned", "party_debriefed", "debrief_over":
 			if not PARTY_ROLES.has(str(arg)) and data.quest_def(str(arg)).is_empty():
 				problems.append("%s: %s names an unknown party or quest: %s." % [label, kind, arg])
 		"client_detail", "on_board", "posted":

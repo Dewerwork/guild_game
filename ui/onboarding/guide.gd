@@ -142,7 +142,9 @@ func moved() -> void:
 func _show_slip() -> void:
 	var reading := "Press Esc, or click anywhere off the page, to put it down. %s is waiting to speak to you." \
 		% str((_view.get("guide", {}) as Dictionary).get("short_name", "")) if main._letter_open else ""
-	slip.show_task(_view, main.view_manager.current() == "talk" and not main.view_manager.is_moving(), reading)
+	var counter: Dictionary = main._counter
+	var with_another: bool = not counter.is_empty() and str(counter.get("kind", "")) != "staff"
+	slip.show_task(_view, main.view_manager.current() == "talk" and not main.view_manager.is_moving(), reading, with_another)
 
 
 ## The lesson and step the note shows, as one word; "" for none.
@@ -366,9 +368,10 @@ func place_marks() -> void:
 		var counter: Dictionary = main._counter
 		var with_her: bool = now == "talk" and str(counter.get("kind", "")) == "staff" \
 			and str(counter.get("id", "")) == str((_view.get("guide", {}) as Dictionary).get("id", ""))
-		if not word_waiting().is_empty():
+		if not word_waiting().is_empty() and (with_her or counter.is_empty()):
 			# Her scene: the answers on the sheet while she is being heard,
-			# and herself (then her tag) until she is.
+			# and herself (then her tag) until she is. She does not call
+			# the clerk away from someone at the counter.
 			keys = ["question_sheet"] if with_her else ["tag:guide_talk", "guide"]
 		# With someone's tags open, the tag to pick comes first; if none of
 		# hers is among them, whatever else she points at.
@@ -386,6 +389,9 @@ func place_marks() -> void:
 					found = GuideTargets.find(main, str(key), now)
 				wanted.append(found)
 				break
+		if wanted.is_empty() and with_her and word_waiting().is_empty() and not step_key().is_empty():
+			# She has said her piece and the work is elsewhere: the way out.
+			wanted.append(GuideTargets.leave(main))
 	marks.show_marks(wanted)
 	for row: Dictionary in wanted:
 		if str(row["key"]) != "guide":

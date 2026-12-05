@@ -129,30 +129,52 @@ godot --path . -- --seed=42
 last seven days. She kept this desk for twenty-five years and stands at its
 end, by the counter, until the last candle of day 7.
 
-- **What she asks.** First, whether you have worked a desk before. "Never.
-  Show me all of it." gives every lesson; "A little. Only what matters."
-  gives the essentials (days 1, 2 and 5); "I know the work." gives none, and she keeps to herself
-  unless you talk to her. Click her and choose **Hear her out** to answer.
-  After that she says one thing at a time, in a bubble above her head: talk
-  to someone, ask again, post this slip, look in the drawer. A click on the
-  bubble puts it aside. While you are talking to someone else she waits,
-  except for a short prompt set as narration.
-- **What she points at.** A small chalk tick beside a thing in the hall, or
-  a wax tag tied to a paper or a book. A thing in another view is ticked on
-  the way to it: on the desk lip for what lies on or under the desk, at the
-  hall's right edge for the hallway. The mark goes when you have done the
-  thing.
+- **It starts itself.** The campaign opens on your letter of appointment,
+  lying on the desk. Press Esc to put it down and Wenna speaks to you: who
+  she is, why she is going, whose desk this is now. Then she asks whether
+  you have worked a desk before. "Never. Show me all of it." gives every
+  lesson; "A little. Only what matters." gives the essentials (days 1, 2
+  and 5); "I know the work." gives none, and she keeps to herself unless
+  you talk to her. Click an answer, or press its number.
+- **Every morning opens with her.** She says what yesterday came to and
+  what today is for. The late party on day 4, their return on day 5, what
+  she owns of it after the debrief, and her goodbye on day 7 are all talks
+  with her, not passing lines.
+- **Her note.** A note in her hand is on screen in every view. It says
+  what to do now ("Call the client up"), how to do it with the controls
+  written out ("Press Esc until you are at the hall. Click the client
+  waiting at the counter, then click See client in the list."), which step
+  of the lesson you are on, and how many of today's lessons are done.
+  **Let it go** on the note skips a lesson you do not want.
+- **What she points at.** The next thing to click has a ring of chalk
+  round it that breathes: the person, the tag in their list, the line to
+  ask, the box to ring on the form, the stamp on the rack, then the box
+  the stamp goes in. A paper or a book has a wax tag on its corner. When
+  the thing is in another view, a chalk arrow at the edge of the screen
+  shows the way, with the key to press drawn beside it (Down, Up, Right,
+  Esc).
+- **What she says stays.** Her line stays above her head until she says
+  the next thing. Leave the hall and it is there when you come back. Click
+  her to hear it again.
+- **If you stop.** Sit still for twenty seconds with a step undone and she
+  tells you how, in the same words as the note. In "Show me all of it" no
+  lesson is ever dropped: it waits for you. In "Only what matters" she
+  asks twice and lets it go.
+- **Ending a day early.** Click the snuffer with one of the day's
+  essential lessons undone and she stops you once to say which. Click it
+  again and the day ends.
 - **Nothing is locked.** Every part of the desk works from the first
-  morning. Do a thing before she asks and she says so and moves on. Ignore
-  her and she asks once more, then lets it go. The week keeps you busy all
-  the same: on days 2 to 7 there is always something to stamp while a
-  candle is left, and on day 1 she sends you to bed early.
+  morning. Do a thing before she asks and she ticks it off and moves on.
+  The week keeps you busy all the same: on days 2 to 7 there is always
+  something to stamp while a candle is left, and on day 1 she sends you to
+  bed early.
 - **Her week.** Two of her parties are already out. One comes home on day
   2. The other is late, and how that ends is the week's lesson. Nobody dies
   in her week.
 - **The crib book.** A small worn book in the drawer under the desk, beside
-  the ledgers. Each lesson, done or let go, leaves a page in her hand. It
-  stays when she has gone. Click her and choose **Crib book**, or open it
+  the ledgers. Each lesson, done or let go, leaves a page in her hand: her
+  saying, and under it the steps with the controls written out. It stays
+  when she has gone. Click her and choose **Crib book**, or open it
   from the drawer. Talking to her also offers **The job**: any page, in her
   own words.
 - **To start without her.** Set `tutorial=false` under `[game]` in
@@ -1418,10 +1440,12 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
                    and game/tutorial: whether a new campaign begins with Wenna's last week
-  onboarding/      The tutorial week on screen: guide.gd (her lines as bubbles, one at a
-                   time), guide_marks.gd (the chalk tick and the wax tag),
-                   guide_targets.gd (the table from a target key to the thing on
-                   screen) and crib_book.gd (her book, a ledger in her hand)
+  onboarding/      The tutorial week on screen: guide.gd (her line, which stays; the
+                   idle clock; which mark is up), task_slip.gd (her note: the task,
+                   how, the step and the count), guide_marks.gd (the chalk ring, the
+                   wax tag, the arrow with its key), guide_targets.gd (from a target
+                   key to the next thing to click on screen, or the way to it) and
+                   crib_book.gd (her book, a ledger in her hand)
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
@@ -1572,7 +1596,10 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  that records them), bench.gd (measures speed, memory and save
                  size) and scale_world.gd (a world of about 100 people for a year)
                  and tutorial_clerk.gd (a clerk who does as Wenna says, for the
-                 week's tests and screenshot.gd --tutorial)
+                 week's tests and screenshot.gd --tutorial) and mark_follower.gd
+                 (a player who knows nothing but the screen: it clicks what is
+                 marked and presses the key an arrow shows, to prove the week
+                 can be followed)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)

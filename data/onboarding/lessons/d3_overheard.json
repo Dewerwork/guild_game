@@ -13,6 +13,7 @@
     "kind": "overheard"
   },
   "points_at": [
+    "node:Overheard_*",
     "a_table"
   ],
   "say": {

@@ -16,6 +16,7 @@
     "party": "party_b"
   },
   "points_at": [
+    "tag:debrief",
     "party:party_b"
   ],
   "say": {

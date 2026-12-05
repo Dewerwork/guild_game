@@ -13,8 +13,17 @@
     "arg": "hallway"
   },
   "done_when": {
-    "kind": "looked_in",
-    "arg": "yard"
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "looked_in",
+        "arg": "yard"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:training_yard"
+      }
+    ]
   },
   "points_at": [
     "yard_door"

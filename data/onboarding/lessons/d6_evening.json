@@ -12,7 +12,9 @@
   "done_when": {
     "kind": "day_ended"
   },
-  "points_at": [],
+  "points_at": [
+    "snuffer"
+  ],
   "say": {
     "default": "That was a day's work, and none of it mine. Pinch them out."
   },

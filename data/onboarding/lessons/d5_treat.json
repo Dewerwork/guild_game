@@ -18,7 +18,10 @@
     "who": "hurt_of_party_b"
   },
   "points_at": [
-    "infirmary_door"
+    "press:seal:Treat_@hurt_of_party_b@_*",
+    "node:TurnOn",
+    "tag:order_book",
+    "infirmary_keeper"
   ],
   "say": {
     "default": "Rest or care, Clerk, as you choose. I'll say when they're fit, and you may overrule me, on your own head. The guild pays. The guild sent them."
@@ -44,5 +47,5 @@
   },
   "draft": true,
   "task": "Order rest or care",
-  "how": "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
+  "how": "In the Infirmary, click the keeper and choose Her order book. Turn the pages to {name}'s card. Pick up the guild seal from the rack and click the Guild seal box beside rest or care."
 }

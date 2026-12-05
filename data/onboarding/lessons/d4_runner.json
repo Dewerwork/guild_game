@@ -18,7 +18,9 @@
     "ever": true
   },
   "points_at": [
-    "search_order",
+    "press:seal:SendNews",
+    "node:Roster_*",
+    "node:Search_*",
     "tracking_book"
   ],
   "say": {

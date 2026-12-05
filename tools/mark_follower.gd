@@ -11,8 +11,11 @@ extends RefCounted
 ## - talking with the guide, with nothing marked: the first line on the
 ##   sheet is clicked (the note says "click an answer, or press 1").
 ##
-## With nothing marked and nothing to answer it is stuck, and says what the
-## note was asking for, which is where the hand-holding has a hole.
+## With nothing marked and nothing to answer, a lesson is on the note but the
+## screen does not show how: the hand-holding has a hole. It clicks the
+## note's "Let it go" and goes on, and the lesson ends skipped, which the
+## test reports. When the note asks for nothing, it does what the note then
+## says: goes back to the hall (Esc) and clicks the snuffer to end the day.
 
 const GuideMarks := preload("res://ui/onboarding/guide_marks.gd")
 
@@ -23,8 +26,16 @@ var main: Control
 var log: Array[String] = []
 ## Why it stopped, when it could do nothing: the note's words.
 var stuck: String = ""
+## The lessons it had to let go because nothing was marked.
+var holes: Array[String] = []
+## Prints each turn as it is taken.
+var loud: bool = false
 ## How many turns running the screen has looked the same.
 var _same: int = 0
+## How many turns running it has been on one step, and the most a step takes.
+const ROUND_AND_ROUND := 40
+var _on_step: int = 0
+var _step: String = ""
 var _was: String = ""
 var _typed: Dictionary = {}
 
@@ -44,16 +55,54 @@ func play(done: Callable, most: int = 400) -> bool:
 			return true
 		var did := turn_once()
 		log.append("[%s] %s" % [main.guide.step_key(), did if not did.is_empty() else "nothing to do"])
+		if loud:
+			print("L%d d%d %s | in %s%s, %s" % [log.size(), int(main.sim.view()["day"]), log[-1], main.view_manager.current(),
+				" tags" if main.option_tags.is_open() else "", main._counter.get("key", "")], _sheet())
 		await _frames(3)
 		var now := _looks()
 		_same = _same + 1 if now == _was or did.is_empty() else 0
 		_was = now
+		# Round and round on one step is as stuck as standing still.
+		var step: String = main.guide.step_key()
+		_on_step = _on_step + 1 if step == _step and not step.is_empty() else 0
+		_step = step
+		if _on_step >= ROUND_AND_ROUND:
+			_same = 6
+			_on_step = 0
+		if _same >= 6 and _give_up():
+			_same = 0
+			continue
 		if _same >= 6:
 			var words: Array = main.guide.slip.words()
 			stuck = "Stuck on \"%s\" (%s). Last turns: %s" % [words[0], words[1], " | ".join(PackedStringArray(log.slice(-8)))]
 			return false
 	stuck = "Ran out of turns. Last: %s" % " | ".join(PackedStringArray(log.slice(-8)))
 	return false
+
+
+## The lines on the question sheet, as they read now.
+func _sheet() -> String:
+	var out := ""
+	if main.question_sheet.is_visible_in_tree():
+		for line: Button in main.question_sheet.lines_on_page():
+			out += "%s%s; " % ["" if not line.disabled else "(x)", line.text.left(28)]
+	return out
+
+
+## Going round in a ring on one lesson: what is marked does not get it done.
+## It lets the lesson go, as the note offers, and the test hears of it.
+func _give_up() -> bool:
+	var let_go := main.guide.slip.find_child("SlipLetGo", true, false) as Button
+	if main.guide.step_key().is_empty() or let_go == null or not let_go.is_visible_in_tree():
+		return false
+	holes.append("%s: %s (the marks went nowhere)" % [main.guide.step_key(), main.guide.slip.words()[0]])
+	log.append("[%s] LET IT GO (the marks went nowhere)" % main.guide.step_key())
+	for _i: int in range(8):
+		if let_go.is_visible_in_tree() and main._top_paper() == null and not main._any_dialog_open() and not main.option_tags.is_open():
+			break
+		_press(KEY_ESCAPE)
+	_click(let_go.get_global_rect().get_center())
+	return true
 
 
 ## Does the one thing the screen shows. Returns what it did, or "".
@@ -81,12 +130,26 @@ func turn_once() -> String:
 		_click(at)
 		return "clicked %s" % key
 	var counter: Dictionary = main._counter
-	if str(counter.get("kind", "")) == "staff" and main.view_manager.current() == "talk":
+	if str(counter.get("kind", "")) == "staff" and main.view_manager.current() == "talk" and not main.guide.word_waiting().is_empty():
 		for line: Button in main.question_sheet.lines_on_page():
 			if not line.disabled and line.is_visible_in_tree():
 				_click(line.get_global_rect().get_center())
 				return "answered: %s" % line.text
-	return ""
+	var let_go := main.guide.slip.find_child("SlipLetGo", true, false) as Button
+	if not main.guide.step_key().is_empty():
+		if let_go != null and let_go.is_visible_in_tree():
+			holes.append("%s: %s" % [main.guide.step_key(), main.guide.slip.words()[0]])
+			_click(let_go.get_global_rect().get_center())
+			return "LET IT GO (nothing was marked)"
+		return ""
+	if not main.guide.word_waiting().is_empty():
+		return ""
+	# Nothing is asked: the day is ended, as the note says.
+	if main.view_manager.current() != "desk" or main._top_paper() != null or main._any_dialog_open():
+		_press(KEY_ESCAPE)
+		return "stepped back (Esc)"
+	_click(main.desk_view.end_day.get_global_rect().get_center())
+	return "clicked the snuffer"
 
 
 ## The screen, as far as this player can tell one moment from the next.
@@ -95,8 +158,8 @@ func _looks() -> String:
 	var at := ""
 	for key: String in marks:
 		at += "%s@%s " % [key, (marks[key] as Control).global_position]
-	return "%s %s %s %s %s %s" % [main.guide.step_key(), main.view_manager.current(), at,
-		main.option_tags.visible, main.stamp_hand.held, main.guide.word_waiting()]
+	return "%s %s %s %s %s %s %s" % [main.guide.step_key(), main.view_manager.current(), at,
+		main.option_tags.visible, main.stamp_hand.held, main.guide.word_waiting(), _sheet()]
 
 
 func _frames(count: int) -> void:

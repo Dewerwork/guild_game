@@ -14,6 +14,9 @@
     "arg": "trade"
   },
   "points_at": [
+    "tag:trade",
+    "press:seal:SignBill",
+    "node:Sell_*",
     "trader"
   ],
   "say": {

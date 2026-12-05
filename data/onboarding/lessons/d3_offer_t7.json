@@ -28,6 +28,8 @@
     ]
   },
   "points_at": [
+    "tag:dispatch_slip",
+    "dispatch_form",
     "slip:ob_t07"
   ],
   "say": {
