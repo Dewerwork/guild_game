@@ -9,8 +9,10 @@ const Golden := preload("res://tools/golden.gd")
 const H := preload("res://tests/helpers.gd")
 ## Words a client may have said in the fixtures that the content has changed
 ## since: the words now -> the words then. The town renamed old Pell (q010),
-## since Odo Pell is on the roster.
+## since Odo Pell is on the roster, after save_v8 and before save_v9.
 const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
+## The last fixture written before those words changed.
+const SAID_BEFORE_UNTIL := 8
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -182,11 +184,12 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, _old_save_data())
 	var actions: Array = straight.action_log
-	var expected := Golden.digests(straight)
+	var expected_now := Golden.digests(straight)
+	var expected_then := expected_now.duplicate()
 	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
 	for now: String in SAID_BEFORE:
 		quests = quests.replace(now, str(SAID_BEFORE[now]))
-	expected["quests"] = quests.sha256_text()
+	expected_then["quests"] = quests.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)
@@ -218,5 +221,6 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):
 			loaded.apply_action(actions[i])
+		var expected := expected_then if version <= SAID_BEFORE_UNTIL else expected_now
 		assert_eq(Golden.changed_parts(expected, Golden.digests(loaded)), [] as Array[String],
 			"the version %d save, played on, ends as the campaign does" % version)
