@@ -23,7 +23,7 @@
     "slip:ob_t03"
   ],
   "say": {
-    "default": "One more up there. The board's a queue. Oldest first, unless you've a reason."
+    "default": "There is one more slip on the board. Send people on the oldest slip first, unless you have a reason not to."
   },
   "nudge": {
     "default": ""

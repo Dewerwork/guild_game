@@ -9,8 +9,17 @@
   "essential": false,
   "guide": "outgoing_clerk",
   "trigger": {
-    "kind": "on_board",
-    "arg": "ob_t07"
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "on_board",
+        "arg": "ob_t07"
+      },
+      {
+        "kind": "refused_request",
+        "arg": "eager_asker"
+      }
+    ]
   },
   "done_when": {
     "kind": "any_of",
@@ -33,7 +42,7 @@
     "slip:ob_t07"
   ],
   "say": {
-    "default": "There's one up there nearer {name}'s size. Offer it."
+    "default": "There is a smaller job on the board that better suits {name}'s rank. Offer it to them."
   },
   "nudge": {
     "default": ""

@@ -580,6 +580,8 @@ func _build() -> void:
 		store.thing_dropped.connect(_on_store_thing_dropped.bind(room))
 		store.label_changed.connect(func(spot: String, text: String) -> void:
 			layout.set_label(spot, text)
+			if not text.strip_edges().is_empty():
+				guide.noticed("label")
 			_show_store(room, sim.view()))
 		store.put_rest_pressed.connect(put_rest_on_table.bind(room))
 		store.person_clicked.connect(_on_person_clicked)
@@ -615,7 +617,9 @@ func _build() -> void:
 	desk_view.calendar_pressed.connect(open_calendar)
 	desk_view.quota_pressed.connect(open_tally)
 	desk_view.message.connect(say)
-	desk_view.waiting_form_pressed.connect(_enter_calling)
+	desk_view.waiting_form_pressed.connect(func() -> void:
+		option_tags.open_for("waiting_form", "", OptionTags.options_for("waiting_form", "", sim.view()),
+			desk_view.waiting_form.get_global_rect()))
 	desk_top_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
 	desk_top_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
@@ -683,6 +687,7 @@ func _build() -> void:
 	dispatch_form = DispatchForm.new()
 	dispatch_form.offer_requested.connect(_on_offer)
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
+	dispatch_form.put_away_requested.connect(put_away_form)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
@@ -1125,11 +1130,11 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 			slip = row
 	if slip.is_empty():
 		return
+	if not _calling.is_empty() and str(_calling.get("quest", "")) != quest_id:
+		# One form at a time: the one that is out is put away for this one.
+		# What its people said to the offer, the guild keeps for the day.
+		put_away_form()
 	if not _calling.is_empty():
-		# One form at a time: the one that is out is kept, with its ticks.
-		if str(_calling.get("quest", "")) != quest_id:
-			say("Seal or put away the form that is out first.")
-			return
 		for id: Variant in call:
 			call_over(str(id))
 		if _counter.is_empty():
@@ -1593,8 +1598,26 @@ func open_bedside_tags(adventurer_id: String, at: Vector2) -> void:
 ## Lays the orders at someone's bedside, or her order book with no one.
 ## `box` is the order the clerk came for ("assess", "treat", "sign_fit"):
 ## the paper turns to the page with that box.
+## In a talk (with her, or with someone in a bed) it lies on the talk
+## view's desk, so it shows without leaving the talk.
 func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}, box: String = "") -> void:
+	if view_manager.current() == "talk" or (not _counter.is_empty() and _arrived):
+		_lay_paper(infirmary_paper, talk_view.papers)
+	elif infirmary_paper.get_parent() != infirmary_view:
+		_home_infirmary_paper()
 	infirmary_paper.open_for(sim.view(), report, adventurer_id, box)
+
+
+## The order book goes back to the ward after a talk, closed.
+func _home_infirmary_paper() -> void:
+	if infirmary_paper == null or infirmary_paper.get_parent() == infirmary_view:
+		return
+	if infirmary_paper.visible:
+		infirmary_paper.close()
+	if infirmary_paper.get_parent() != null:
+		infirmary_paper.get_parent().remove_child(infirmary_paper)
+	infirmary_view.add_child(infirmary_paper)
+	infirmary_paper.lay_at(infirmary_paper.default_place())
 
 
 ## Sits with someone in a bed, then talks with them there (R3-4): the
@@ -1892,6 +1915,12 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 			_on_send_trader_away(id)
 		"pick_up":
 			take_slip(id)
+		"pin_up":
+			pin_from_tray(id)
+		"back_to_form":
+			_enter_calling()
+		"put_away_form":
+			put_away_form()
 		"dispatch_slip":
 			_open_dispatch(id, [])
 		"take_down":
@@ -2025,9 +2054,8 @@ func _on_armoury() -> void:
 ## the counter, as for a dispatch; searchers are not asked.
 func _on_search_order(party_id: int) -> void:
 	if not _calling.is_empty() and str(_calling.get("quest", "")) != "search:%d" % party_id:
-		# One form at a time: the one that is out is kept, with its ticks.
-		say("Seal or put away the form that is out first.")
-		return
+		# One form at a time: the one that is out is put away for this one.
+		put_away_form()
 	var view := sim.view()
 	for row: Dictionary in view["tracking"]:
 		if int(row["id"]) == party_id:
@@ -2691,6 +2719,33 @@ func _on_pin_requested(at: Vector2) -> void:
 	board_view.show_view(sim.view())
 
 
+## A slip in the tray pinned straight to a bare place on the board.
+func pin_from_tray(quest_id: String) -> void:
+	var result := sim.pin_quest(quest_id)
+	if not result["ok"]:
+		_report(result)
+		return
+	layout.pin_slip(quest_id, layout.bare_place())
+	if hands.holding(quest_id):
+		hands.release(quest_id)
+	if slip_reader.visible:
+		slip_reader.put_away()
+	refresh()
+	board_view.show_view(sim.view())
+	say("Pinned to the board.")
+
+
+## The dispatch form or search order that is out is put away, unsent: those
+## called over go back to where they were.
+func put_away_form() -> void:
+	if _calling.is_empty():
+		return
+	_put_away_calling()
+	if not _calling.is_empty():
+		_calling_put_away()
+	say("The form is put away, and those called over go back.")
+
+
 ## Takes a slip from the tray into a free hand.
 func take_slip(quest_id: String) -> void:
 	var row: Dictionary = _slip_rows.get(quest_id, {})
@@ -3014,6 +3069,7 @@ func take_crate() -> void:
 	if not hands.hold_crate(things):
 		say("Put down what you are holding first: the crate takes both hands.")
 		return
+	guide.noticed("crate")
 	refresh()
 
 
@@ -3079,6 +3135,7 @@ func _on_store_thing_dropped(uid: int, spot: String, slot: int, room: String) ->
 	layout.place_item(uid, spot, slot)
 	if there >= 0:
 		layout.place_item(there, str(from["spot"]), int(from["slot"]))
+	guide.noticed("rearranged")
 	_show_store(room, sim.view())
 
 
@@ -4000,6 +4057,7 @@ func _end_counter() -> void:
 	recall_note.close()
 	if file_dialog.visible and file_dialog.get_parent() == talk_view.papers:
 		file_dialog.close_file()
+	_home_infirmary_paper()
 	_arrange_papers()
 	if not is_inside_tree() or skip_moves:
 		talk_view.bubbles.clear()
@@ -4057,6 +4115,7 @@ func _put_aside(leave: bool = true) -> void:
 		paper.close()
 	if file_dialog.visible and file_dialog.get_parent() == talk_view.papers:
 		file_dialog.close_file()
+	_home_infirmary_paper()
 	_arrange_papers()
 	if leave:
 		_leave_talk(where)

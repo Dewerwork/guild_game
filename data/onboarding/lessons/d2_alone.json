@@ -28,7 +28,7 @@
     "default": ""
   },
   "done": {
-    "default": "You didn't need me for that one."
+    "default": "You posted that job without my help. Good."
   },
   "requires_system": "",
   "stamps": 1,

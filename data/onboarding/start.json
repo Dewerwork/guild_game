@@ -22,35 +22,105 @@
   "slip_w": "q026",
   "guide": "wenna_coll",
   "asker_day": 3,
+  "keep_home": 4,
   "trader_day": 3,
   "leaving_event": "guide_leaving",
+  "wrong_story": {
+    "from_day": 6,
+    "about": "party_b"
+  },
   "left_event": "guide_left",
   "overdue_event": "party_overdue",
-  "end_check": "You've a thing or two undone that I meant you to learn today. Pinch them out again if you're sure.",
+  "end_check": "Some of the lessons I meant to teach you today are not done yet. If you are sure you want to end the day, click the snuffer again.",
   "letter": {
     "title": "Thornwick Adventurers' Guild",
     "lines": [
       "To the new clerk.",
-      "You are appointed to the front desk of this guild from today. The desk takes the town's work in, finds the right people for it, sends them out and hears what happened when they come home. Who lives and who is paid turns on what you stamp.",
-      "Wenna Coll has kept the desk for twenty-five years. She leaves at the end of this week. Until then she stands at the end of the counter and will show you the work, a piece at a time. Two of her parties are still on the road. From tonight they are yours.",
-      "A note in her hand is pinned at the edge of your desk. It says what to do next, and how. Put this letter down and she will speak to you.",
+      "You are appointed to the front desk of this guild from today. The desk takes in the town's work, finds the right people for each job, sends them out, and hears what happened when they come home. What you stamp decides who gets paid and who comes home alive.",
+      "Wenna Coll has kept the desk for twenty-five years. She leaves at the end of this week. Until then she stands at the end of the counter and will teach you the work, one step at a time. Two of her parties are still away on jobs. From tonight they are your responsibility.",
+      "Her handwritten note stays on your screen. It says what to do next, and how to do it. Put this letter down and she will speak to you.",
       "Press Esc, or click anywhere off this page, to put it down."
     ]
   },
-  "out_of_ink": "The candles are burnt down and the ink pad is dry, so nothing more can be stamped today. Press Esc until you are at the hall and click the snuffer to the left of the candles. This will keep.",
+  "out_of_ink": "The candles are burnt down and the ink pad is dry, so nothing more can be stamped today. Press Esc until you are at the hall and click the snuffer to the left of the candles. Any work left can wait until tomorrow.",
   "standing": [
     {
       "id": "home",
       "when": {
-        "kind": "debriefs_waiting",
-        "arg": 1
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "debriefs_waiting",
+            "arg": 1
+          },
+          {
+            "kind": "debrief_open"
+          }
+        ]
       },
-      "task": "A party is home. Hear them",
+      "task": "Debrief the party at the counter",
       "how": "Click the bubble over the party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough.",
       "points_at": [
         "debrief_sheet",
         "tag:debrief",
         "waiting_party"
+      ],
+      "draft": true
+    },
+    {
+      "id": "spend_quest",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "staffable"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Spend your candles: send a party out",
+      "how": "Candles you do not use today are lost, so use them before you end the day. A posted job has people free to take it. Click its slip and choose Dispatch. Pick people on the roster, offer the job, and seal the form when they agree.",
+      "points_at": [
+        "dispatch_form",
+        "tag:dispatch_slip",
+        "slip:@slip@"
+      ],
+      "draft": true
+    },
+    {
+      "id": "spend_train",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "trainable"
+          },
+          {
+            "kind": "action",
+            "arg": "send_to_room",
+            "ever": true
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Spend your candles: send someone to train",
+      "how": "Candles you do not use today are lost, so use them before you end the day. Training makes people better at what they practise. Click someone free and choose Send to. Ring what they should work at, then seal the chit.",
+      "points_at": [
+        "press:seal:SendSeal",
+        "node:Focus_*",
+        "node:TurnOn",
+        "tag:send_to",
+        "person:@idle@"
       ],
       "draft": true
     },
@@ -70,7 +140,7 @@
           }
         ]
       },
-      "task": "Someone is waiting with work",
+      "task": "See the client at the counter",
       "how": "Click the client waiting at the counter and choose See client. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
       "points_at": [
         "tag:see_client",
@@ -95,7 +165,7 @@
           }
         ]
       },
-      "task": "Someone wants to join",
+      "task": "See the applicant at the counter",
       "how": "Click the applicant waiting at the counter and choose See applicant. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
       "points_at": [
         "tag:see_applicant",
@@ -109,9 +179,9 @@
       "when": {
         "kind": "always"
       },
-      "task": "That is today's work",
+      "task": "End the day",
       "how": "Click the snuffer to the left of the candles to end the day.",
-      "later": "I will have more to say as the candles burn, if you would rather work on.",
+      "later": "Some of today's lessons start only after more candles burn. Keep working if you want to see them.",
       "points_at": [
         "snuffer"
       ],

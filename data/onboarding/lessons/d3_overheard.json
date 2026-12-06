@@ -17,7 +17,7 @@
     "a_table"
   ],
   "say": {
-    "default": "Listen at the tables when you pass. What you hear goes in the file. Not all of it's true."
+    "default": "Adventurers talk at the tables, and you can listen in. What you hear goes in their files. Some of it is not true."
   },
   "nudge": {
     "default": ""
@@ -32,7 +32,7 @@
   "until_day": 4,
   "crib_page": {
     "title": "Listening",
-    "text": "They talk at the tables. Some of it you can hear.\nWhat you overhear is filed as overheard.\nIt tells you who's said it. Not whether it's so.",
+    "text": "People talk at the tables, and some of it you can hear.\nWhat you overhear is filed and marked as overheard.\nIt tells you who said it, not whether it is true.",
     "steps": [
       "Click the small mark of three dots over a table in the hall."
     ]

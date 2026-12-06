@@ -178,8 +178,8 @@ func show_task(view: Dictionary, in_talk: bool = false, reading: String = "", wi
 		how = str(standing["how"])
 		can_show = true
 	else:
-		text = "Nothing more from me for now"
-		how = "Work the desk as you see fit. When you are done for the day, click the snuffer to the left of the candles."
+		text = "No lesson right now"
+		how = "Use the rest of the day as you like. To end the day, click the snuffer to the left of the candles."
 	if int(task.get("total_today", 0)) > 0 and not has_word:
 		count = "%d of %d of today's lessons done" % [int(task["done_today"]), int(task["total_today"])]
 	# The step before this one, ticked off for a moment.
@@ -216,7 +216,7 @@ func show_task(view: Dictionary, in_talk: bool = false, reading: String = "", wi
 	_count.text = count
 	_show.set_meta("can", can_show)
 	_skip.set_meta("can", can_let_go)
-	_ask.text = "The week leans on this one. Skip it?" if essential else "Skip it?"
+	_ask.text = "Later lessons build on this one. Skip it?" if essential else "Skip it?"
 	_lay_foot()
 	_in_talk = in_talk
 	var wide := TALK_WIDE if in_talk else WIDE

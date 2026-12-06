@@ -19,13 +19,13 @@
     "person:veteran_at_home"
   ],
   "say": {
-    "default": "Before any paper. Go and say good morning to {name}."
+    "default": "Before any paperwork, go and talk to {name}. Talking costs no candle, and it is how you learn who your adventurers are."
   },
   "nudge": {
-    "default": "{name} is sat right there. A good morning costs nothing."
+    "default": "{name} is waiting. Click them and choose Talk. It costs nothing."
   },
   "early": {
-    "default": "You've spoken to {name} already? Good. That's the job, more than the stamps are."
+    "default": "You have already spoken to {name}. Good. Knowing your people matters more in this job than the stamps do."
   },
   "done": {
     "default": ""
@@ -33,8 +33,8 @@
   "requires_system": "",
   "about": "veteran_at_home",
   "crib_page": {
-    "title": "Faces before forms",
-    "text": "Talk to them before you stamp anything.\nTalking burns no candle.\nWhat they tell you is worth more than what the form says.",
+    "title": "Talk first",
+    "text": "Talk to people before you stamp anything for them.\nTalking costs no candle.\nWhat they tell you often matters more than what a form says.",
     "steps": [
       "Click on {name}. A short list of what you can do opens beside them.",
       "Click Talk in the list. {name} walks to the counter and the screen turns to them.",
@@ -67,7 +67,7 @@
         "tag:talk",
         "person:veteran_at_home"
       ],
-      "say": "People are clicked, and the list says what you can do with them. Talk."
+      "say": "Click a person to see a list of what you can do with them. Choose Talk."
     },
     {
       "task": "Ask {name} something",
@@ -79,7 +79,7 @@
       "points_at": [
         "question_sheet"
       ],
-      "say": "That sheet is everything you can say. Click a line."
+      "say": "The sheet lists everything you can say. Click a line to say it."
     }
   ]
 }

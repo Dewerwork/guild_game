@@ -189,7 +189,9 @@ func test_a_form_lying_aside_is_put_away_at_the_end_of_the_day() -> void:
 	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
 
 
-func test_a_second_slips_dispatch_does_not_replace_the_form_that_is_out() -> void:
+## A second slip's dispatch puts the form that is out away and opens its own
+## (playtest 2026-12-05: the form out had blocked every other dispatch).
+func test_a_second_slips_dispatch_puts_the_first_form_away() -> void:
 	var list: Array = []
 	for i: int in range(3):
 		list.append(H.adventurer("a%d" % (i + 1), "Fighter", "D"))
@@ -203,11 +205,11 @@ func test_a_second_slips_dispatch_does_not_replace_the_form_that_is_out() -> voi
 	main.call_over("a1")
 	main._on_dispatch_requested("q2")
 	await wait_process_frames(2)
-	assert_eq(str(main._calling.get("quest", "")), "q1", "the first form is kept")
-	assert_eq(main.dispatch_form.quest_id(), "q1")
-	assert_eq(main.called_over(), ["a1"] as Array[String], "with who was called over")
+	assert_eq(str(main._calling.get("quest", "")), "q2", "the second slip's form is out")
+	assert_eq(main.dispatch_form.quest_id(), "q2")
+	assert_eq(main.called_over(), [] as Array[String], "the first form's people went back")
 	assert_true(main.message.visible, "and the message slip says so")
-	assert_eq(main._message_text.text, "Seal or put away the form that is out first.")
+	assert_eq(main._message_text.text, "The form is put away, and those called over go back.")
 
 
 # --- 4. The tracking book --------------------------------------------------------------

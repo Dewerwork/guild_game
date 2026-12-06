@@ -24,16 +24,16 @@
     ]
   },
   "points_at": [
+    "node:Choice_refuse*",
     "tag:hear",
     "tag:answer",
-    "sheet:eager_asker",
     "person:eager_asker"
   ],
   "say": {
-    "default": "{name} wants the big one off the board. You can say no. How you say it matters."
+    "default": "{name} wants the hardest job on the board. You can say no. Most people take a no better when you give a reason."
   },
   "nudge": {
-    "default": "{name} is still waiting on an answer. Silence is the worst no there is."
+    "default": "{name} is still waiting for an answer. Leaving them with no answer is worse than saying no."
   },
   "early": {
     "default": ""
@@ -45,12 +45,12 @@
   "about": "eager_asker",
   "crib_page": {
     "title": "Saying no",
-    "text": "They'll ask for more than they can do. Say no.\nGive the reason and they'll take it.\nNo answer at all is the one they don't forgive.",
+    "text": "People sometimes ask for jobs above their skill. You can say no.\nMost people accept a no better when you give a reason.\nLeaving them without any answer all day upsets them most.",
     "steps": [
       "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
     ]
   },
   "draft": true,
   "task": "Answer {name}",
-  "how": "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
+  "how": "Click {name} at the counter and choose Hear them out. Then click the line that says no, at the foot of the sheet: \"Not that one.\""
 }

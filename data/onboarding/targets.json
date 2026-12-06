@@ -27,7 +27,11 @@
     "infirmary_keeper",
     "send_chit",
     "search_order",
-    "counter_kit",
+    "loose_thing",
+    "appraise_circle",
+    "store_place",
+    "crate",
+    "store_plate",
     "trader",
     "a_table",
     "the_door",
@@ -47,6 +51,11 @@
     "put_down",
     "bare_cork",
     "waiting_party",
-    "anyone"
+    "anyone",
+    "file:*",
+    "chat:*",
+    "holder:*",
+    "holder_ask:*",
+    "ask_of:*"
   ]
 }

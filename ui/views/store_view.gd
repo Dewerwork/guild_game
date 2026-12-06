@@ -265,6 +265,17 @@ func is_free(spot: String, slot: int, over_outline: bool = true) -> bool:
 	return true
 
 
+## The first empty slot on the bay shown, as the button to click, with no
+## outline of something away in it; null if every one is taken.
+func free_cell() -> Control:
+	for spot: Dictionary in _spots:
+		for local: int in range(int(spot["count"])):
+			var slot := bay * int(spot["count"]) + local
+			if is_free(str(spot["key"]), slot, false):
+				return _slot_layer.get_node_or_null(NodePath("Slot_%s_%d" % [spot["id"], slot])) as Control
+	return null
+
+
 ## The first free slot on a spot (on any bay), for the rest of a crate.
 func free_slot_on(spot: String) -> int:
 	if _spot(spot).is_empty():

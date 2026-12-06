@@ -20,7 +20,7 @@
     "anyone"
   ],
   "say": {
-    "default": "Anything said to you, you can hold up against what you knew before. Try it on something from your first day."
+    "default": "You can check anything someone tells you against what you already know. Try it with something from your first day."
   },
   "nudge": {
     "default": ""
@@ -35,12 +35,12 @@
   "until_day": 4,
   "crib_page": {
     "title": "Recall",
-    "text": "Any line said to you can be held against the file.\nYou'll see what you knew, and who from.\nTwo stories that don't agree are worth a question.",
+    "text": "You can check any line said to you against what is on file.\nYou see what you knew before, and who told you.\nIf two accounts do not agree, ask about it.",
     "steps": [
       "In a talk, click one of their speech bubbles."
     ]
   },
   "draft": true,
-  "task": "Hold a thing said against what you know",
+  "task": "Check what someone said against your notes",
   "how": "Click someone in the hall and choose Talk. Ask them something. Then click one of their speech bubbles."
 }

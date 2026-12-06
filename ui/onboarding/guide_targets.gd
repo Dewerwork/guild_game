@@ -22,6 +22,7 @@ const StampBox := preload("res://ui/desk/stamp_box.gd")
 const StaffNames := preload("res://ui/staff_names.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
+const StoreView := preload("res://ui/views/store_view.gd")
 
 const S := 3.0
 ## key: [the view it is in, the mark it takes].
@@ -55,7 +56,11 @@ const TABLE := {
 	"waiting_party": ["desk", "tick"],
 	"send_chit": ["any", "tag"],
 	"search_order": ["any", "tag"],
-	"counter_kit": ["desk", "tick"],
+	"loose_thing": ["any", "tick"],
+	"appraise_circle": ["any", "tick"],
+	"store_place": ["any", "tick"],
+	"crate": ["desk_top", "tick"],
+	"store_plate": ["armoury", "tick"],
 	"trader": ["desk", "tick"],
 	"a_table": ["desk", "tick"],
 	"the_door": ["desk", "tick"],
@@ -65,6 +70,12 @@ const TABLE := {
 	"bare_cork": ["board", "tick"],
 	"applicant": ["desk", "tick"],
 	"anyone": ["desk", "tick"],
+	"file:*": ["shelf", "tick"],
+	"chat:*": ["desk", "tick"],
+	# Resolved by the week to chat:<id> before the screen sees it.
+	"holder:*": ["desk", "tick"],
+	"holder_ask:*": ["talk", "tick"],
+	"ask_of:*": ["talk", "tick"],
 	"person:*": ["desk", "tick"],
 	"party:*": ["desk", "tick"],
 	"slip:*": ["desk_top", "tick"],
@@ -107,6 +118,13 @@ static func row_of(key: String) -> Array:
 ## "rect" (on screen), "mark" ("tick" or "tag"), "way" (true when it is an
 ## arrow to another view), "press" (the key that goes that way, "" for a
 ## click), "heading"}, or {} when there is nowhere to put it.
+## The least width and height of what is left of someone in the hall, past
+## those in front of them, for the ring to go round it as a place to click:
+## a short strip is the empty air over a head.
+const MIN_CLICK_WIDE := 12.0
+const MIN_CLICK_TALL := 30.0
+
+
 static func find(main: Control, key: String, now: String) -> Dictionary:
 	var row := row_of(key)
 	if row.is_empty():
@@ -119,8 +137,12 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		return {}
 	var found: Variant = _thing(main, key.get_slice(":", 0), id, now)
 	var rect := _rect_of(found)
-	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "client", "applicant", "trader", "guide"]:
-		rect = _clear_of_cards(main, rect)
+	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "chat", "client", "applicant", "trader", "guide"]:
+		rect = _clear_of_cards(main, rect, found as Control if found is Control else null)
+		# A sliver of someone is a poor place to click: a mark after it is
+		# tried first, and this one only when nothing else is found.
+		if rect.has_area() and (rect.size.x < MIN_CLICK_WIDE or rect.size.y < MIN_CLICK_TALL):
+			return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": "", "poor": true}
 	if rect.has_area():
 		return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": ""}
 	var way := _way(main, _home(main, key, str(row[0])), now)
@@ -130,12 +152,13 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 	return {}
 
 
-## The part of someone in the hall that a returned party's card does not
-## cover, so the ring goes round what can be seen and clicked: the biggest
-## strip of them to one side of, above or below the cards over them.
-static func _clear_of_cards(main: Control, rect: Rect2) -> Rect2:
+## The part of someone in the hall that a returned party's card, or someone
+## standing in front of them, does not cover, so the ring goes round what can
+## be seen and clicked: the biggest strip of them to one side of, above or
+## below what is over them.
+static func _clear_of_cards(main: Control, rect: Rect2, figure: Control = null) -> Rect2:
 	var best := rect
-	for card: Variant in main.hall.waiting_cards():
+	for card: Variant in main.hall.waiting_cards() + main.hall.figures_over(figure):
 		var over := (card as Control).get_global_rect().grow(4.0)
 		if not (card as Control).is_visible_in_tree() or not over.intersects(best):
 			continue
@@ -167,17 +190,66 @@ static func _rect_of(found: Variant) -> Rect2:
 ## it is pinned, and then on the board in the hall.
 static func _home(main: Control, key: String, listed: String) -> String:
 	if key.begins_with("slip:"):
+		if str(main.layout.slip(key.get_slice(":", 1)).get("state", "")) == "taken":
+			# Someone has taken it to the counter: it is on no cork to go to.
+			return "any"
 		for row: Dictionary in main.sim.view()["desk_slips"]:
 			if str(row["id"]) == key.get_slice(":", 1):
 				return "desk_top"
 		return "desk"
-	if key.begins_with("person:"):
+	match key:
+		"infirmary_keeper":
+			# In a talk with her, she is here; the order book opens over the talk.
+			return "talk" if str(main.counter().get("id", "")) == StaffNames.id_in("infirmary_keeper") else listed
+		"loose_thing":
+			var loose := _loose(main)
+			if loose.is_empty():
+				return "any"
+			return "desk" if loose.any(func(row: Dictionary) -> bool: return str(row["room"]) == "counter") else "desk_top"
+		"appraise_circle":
+			return "magic_room" if _holding_thing(main) else "any"
+		"store_plate":
+			# Any store's plates will do: the one the clerk is in.
+			return main.view_manager.current() if main.stores.has(main.view_manager.current()) else listed
+		"crate":
+			# Carried already: nowhere to go for it.
+			return "any" if main.hands.carrying_crate else listed
+		"store_place":
+			if not _holding_thing(main):
+				return "any"
+			# Loot to the Cellar, the rest to the Armoury (the crib book's rule).
+			var uid := int(main.hands.next_item().get("uid", -1))
+			for row: Dictionary in main.sim.view()["armoury"]:
+				if int(row["uid"]) == uid:
+					return "cellar" if str(row["kind"]) == "loot" else "armoury"
+			return "armoury"
+	if key.begins_with("chat:") and not OptionTags._asking(key.get_slice(":", 1), main.sim.view()).is_empty():
+		# Waiting on an answer, they cannot be talked to: no way leads there.
+		return "any"
+	if key.begins_with("person:") or key.begins_with("chat:"):
 		# Someone spending the day in a room is found there.
 		for row: Dictionary in main.sim.view()["hall"]:
 			if str(row["id"]) == key.get_slice(":", 1):
 				var where: Variant = HallwayView.SIM_ROOMS.find_key(str(row.get("room", "hall")))
 				return str(where) if where != null and main.rooms.has(str(where)) else "desk"
 	return listed
+
+
+## The things lying loose on the counter and the desk top, not in hand,
+## the ones not yet appraised first.
+static func _loose(main: Control) -> Array:
+	var held: Array[int] = main.hands.held_uids()
+	var out: Array = (main.sim.view()["armoury"] as Array).filter(func(row: Dictionary) -> bool:
+		return bool(row["in_store"]) and str(row["room"]) in ["counter", "desk"] and not held.has(int(row["uid"])))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return not bool(a.get("appraised", false)) and bool(b.get("appraised", false)))
+	return out
+
+
+## Whether a thing of the guild's is in hand, to be carried somewhere.
+static func _holding_thing(main: Control) -> bool:
+	var item: Dictionary = main.hands.next_item()
+	return str(item.get("kind", "")) == "thing"
 
 
 ## The arrow out of a talk or a paper: Esc.
@@ -197,9 +269,34 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			# The next line, but only while it is this person at the counter.
 			return _next_line(main) if str(main._counter.get("id", "")) == id else null
 		"ask":
-			return _named(main.question_sheet, "Choice_%s" % id.replace(":", "_"))
+			return _on_sheet(main, "Choice_%s" % id.replace(":", "_"))
+		"ask_of":
+			# Asked only of this person (<id>:<topic>): with someone else at
+			# the counter, the line that ends that talk is rung instead.
+			if main.counter().is_empty():
+				return null
+			if str(main.counter().get("id", "")) == id.get_slice(":", 0):
+				return _on_sheet(main, "Choice_%s" % id.get_slice(":", 1))
+			return _on_sheet(main, "Choice_goodbye")
 		"node":
-			return _named(main, id)
+			if id.begins_with("Choice_") and (main.question_sheet.is_visible_in_tree() or main.exam_sheet.is_visible_in_tree()):
+				var line := _on_sheet(main, id)
+				if line != null:
+					return line
+			var named := _named(main, id)
+			if named == null:
+				var anywhere := _on_open_paper(main, id)
+				return _toward_page(anywhere) if anywhere != null else null
+			return named
+		"chat":
+			# The person, while their list would offer Talk: nobody waiting
+			# on an answer from the desk.
+			if OptionTags._asking(id, main.sim.view()).is_empty():
+				return _thing(main, "person", id, now)
+			return null
+		"file":
+			# Their folder on the shelf under the desk.
+			return main.shelf_view.spine_for(id) if now == "shelf" else null
 		"tag":
 			return main.option_tags.tag_for(id) if main.option_tags.is_open() else null
 		"press":
@@ -216,7 +313,11 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return _next_on_dispatch(main)
 		"debrief_sheet":
 			var line: Variant = _next_line(main)
-			return line if line != null and main.debrief_dialog.is_visible_in_tree() else main.debrief_dialog
+			if line != null and main.debrief_dialog.is_visible_in_tree():
+				return line
+			# A written report, or a debrief with nothing left to ask: it is filed.
+			var file_it := _named(main.debrief_dialog, "CloseDebrief")
+			return file_it if file_it != null else main.debrief_dialog
 		"send_chit":
 			return main.send_chit
 		"search_order":
@@ -235,8 +336,35 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return main.desk_view.quota
 		"the_board":
 			return main.board_view.find_child("Cork", true, false) if now == "board" else main.desk_view.board
-		"counter_kit":
-			return Rect2(hall.global_position + Vector2(150, HallScene.COUNTER_FEET_Y * S - 60), Vector2(240, 48)) if now == "desk" else null
+		"loose_thing":
+			# A thing lying on the counter or the desk top, not in hand.
+			for row: Dictionary in _loose(main):
+				var place := "CounterThing_%d" if str(row["room"]) == "counter" else "DeskThing_%d"
+				var under: Control = main.desk_view if now == "desk" else main.desk_top_view if now == "desk_top" else null
+				var thing := _named(under, place % int(row["uid"])) if under != null else null
+				if thing != null:
+					return thing
+			return null
+		"appraise_circle":
+			if now != "magic_room":
+				return null
+			# Something not yet appraised lying in the circle opens its order;
+			# with a thing in hand, the circle takes it.
+			for row: Dictionary in main.sim.view()["armoury"]:
+				if bool(row["in_store"]) and str(row["room"]) == "magic_room" and not bool(row.get("appraised", false)) \
+						and not main.hands.held_uids().has(int(row["uid"])):
+					var lying := main.magic_room_view.find_child("CircleThing_%d" % int(row["uid"]), true, false) as Control
+					if lying != null:
+						return lying
+			return main.magic_room_view.find_child("Circle", true, false) if _holding_thing(main) else null
+		"crate":
+			return main.desk_top_view.crate if now == "desk_top" and not main.hands.carrying_crate else null
+		"store_plate":
+			var shelves := main.stores.get(now) as StoreView
+			return _named(shelves, "Plate_*") if shelves != null else null
+		"store_place":
+			var store := main.stores.get(now) as StoreView
+			return store.free_cell() if store != null and _holding_thing(main) else null
 		"drawer":
 			return main.shelf_view.get_node_or_null("BookDrawer")
 		"tracking_book":
@@ -246,8 +374,12 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"crib_book":
 			return main.shelf_view.crib_book
 		"infirmary_keeper":
+			var keeper := StaffNames.id_in("infirmary_keeper")
+			if now == "talk":
+				# Talking with her: she is clicked where she stands in the talk.
+				return main.talk_view.figure_of(keeper)
 			var ward := main.rooms.get("infirmary") as RoomView
-			return ward.person_for(StaffNames.id_in("infirmary_keeper")) if ward != null and now == "infirmary" else null
+			return ward.person_for(keeper) if ward != null and now == "infirmary" else null
 		"stairs", "yard_door", "magic_door", "infirmary_door":
 			return main.hallway_view.door_for(str(DOORS[kind]))
 		"haggle_scale":
@@ -301,7 +433,10 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 				"desk":
 					# Pinned, but not shown on the small board: the board itself.
 					var small: Control = main.desk_view.board.small_slip(id)
-					return small if small != null or main.board_view.slip_on_cork(id) == null else main.desk_view.board
+					var pinned: bool = (main.sim.view()["board"] as Array).any(func(quest: Dictionary) -> bool: return str(quest["id"]) == id)
+					if small == null and pinned and str(main.layout.slip(id).get("state", "")) != "taken":
+						return main.desk_view.board
+					return small
 				"desk_top":
 					return main.desk_top_view.find_child("DeskSlip_%s" % id, true, false)
 				"board":
@@ -365,6 +500,51 @@ static func _next_line(main: Control) -> Variant:
 	return null
 
 
+## A line on the question sheet by its node's name: the line itself if it
+## is on the page showing, or else the folded corner that turns toward its
+## page; null when the sheet has no such line that can be clicked.
+static func _on_sheet(main: Control, node_name: String) -> Control:
+	# The question sheet in a talk, or the exam's sheet in its room.
+	var sheet: Control = main.question_sheet if main.question_sheet.is_visible_in_tree() else main.exam_sheet
+	if not sheet.is_visible_in_tree():
+		return null
+	for node: Node in sheet.find_children(node_name, "BaseButton", true, false):
+		var line := node as BaseButton
+		if line.disabled or bool(line.get_meta("ringed", false)) or line.is_queued_for_deletion():
+			continue
+		var turn := _toward_page(line)
+		return turn if turn != null else _named(sheet, str(line.name))
+	return null
+
+
+## A thing on an open paper, on a page not shown: the corner that turns
+## toward it. Null when it is on the page shown, or on no paper of pages.
+static func _toward_page(thing: Control) -> Control:
+	# The page is known by the block the thing is in.
+	var block: Node = thing
+	while block != null and not (block.get_parent() != null and block.get_parent().has_method("page_of")):
+		block = block.get_parent()
+	if block == null:
+		return null
+	var pages := block.get_parent()
+	var page := int(pages.call("page_of", block))
+	var shown := int(pages.get("shown"))
+	if page < 0 or page == shown:
+		return null
+	var paper: Node = pages
+	while paper != null and not paper.has_method("turn_to"):
+		paper = paper.get_parent()
+	return _named(paper as Control, "TurnOn" if page > shown else "TurnBack")
+
+
+## The first control of that name on an open paper, on whatever page.
+static func _on_open_paper(main: Control, node_name: String) -> Control:
+	for node: Node in main.find_children(node_name, "Control", true, false):
+		if (node as Control).is_visible_in_tree() and not node.is_queued_for_deletion():
+			return node as Control
+	return null
+
+
 ## Pressing a stamp in a box: the stamp on the rack until it is in hand,
 ## then the box. `stamp` is "seal" or a rank letter ("rank" for whichever
 ## is in hand, or the lowest); `box_name` picks the box, or the open
@@ -372,6 +552,11 @@ static func _next_line(main: Control) -> Variant:
 static func _press(main: Control, stamp: String, box_name: String) -> Variant:
 	var box: StampBox = null
 	if not box_name.is_empty():
+		# A box on a page not shown: turn to it first.
+		var anywhere := _on_open_paper(main, box_name)
+		var turn := _toward_page(anywhere) if anywhere != null else null
+		if turn != null:
+			return turn
 		box = _named(main, box_name) as StampBox
 	elif stamp == "seal":
 		box = main.seal_box_for_enter()
@@ -478,6 +663,16 @@ static func _line_home(main: Control, view: String) -> Array[String]:
 static func _way(main: Control, home: String, now: String) -> Dictionary:
 	if home == now or home in ["any", "talk"]:
 		return {}
+	# A dispatch form left out for another job: it is put away first.
+	if now == "talk" and not main._calling.is_empty() and main._counter.is_empty():
+		var put_away := _named(main.dispatch_form, "PutAway")
+		if put_away != null:
+			return {"rect": put_away.get_global_rect(), "mark": "tick", "way": false, "press": "", "heading": ""}
+	# A paper left lying open at the desk (a party's written report, say)
+	# keeps the arrow keys from turning the view: Esc puts it down first.
+	if now in ["desk", "desk_top", "shelf"] and main._counter.is_empty() and main._calling.is_empty() \
+			and main._top_paper() != null:
+		return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 	var down := _line_home(main, home)
 	var at := down.find(now)
 	if at <= 0 and now == "talk":
@@ -493,6 +688,10 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 			"press": "Up" if up else "Esc", "heading": "up" if up else "left"}
 	var next := down[at - 1]
 	match next:
+		"desk":
+			if now == "talk":
+				# An empty close-up: Esc turns back to the desk.
+				return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 		"desk_top", "shelf":
 			return {"rect": _on(main, DOWN_WAY), "mark": "tick", "way": true, "press": "Down", "heading": "down"}
 		"hallway":

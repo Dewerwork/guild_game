@@ -13,11 +13,12 @@
     "kind": "guide_gone"
   },
   "points_at": [
+    "snuffer",
     "the_door",
     "crib_book"
   ],
   "say": {
-    "default": "That's my last candle. The book's in your drawer. Everything I know that fits on a page. Mind them for me."
+    "default": "That was my last candle, so I am leaving now. The crib book in your drawer holds what I taught you. Look after the adventurers for me."
   },
   "nudge": {
     "default": ""
@@ -32,7 +33,9 @@
   "urgent": true,
   "crib_page": {
     "title": "After me",
-    "text": "I've gone, and I'll not be back to ask.\nYou know more than I did my first week.\nTalk to them first. The rest is only paper."
+    "text": "I have gone, and you cannot ask me any more.\nYou know more now than I did in my first week.\nTalk to people first. The paperwork depends on what they tell you."
   },
-  "draft": true
+  "draft": true,
+  "task": "End the day to see Wenna off",
+  "how": "Wenna is waiting at the door. Click the snuffer to the left of the candles to end the day, and she leaves tonight. Her crib book stays in your drawer."
 }

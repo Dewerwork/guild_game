@@ -19,6 +19,8 @@ signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 signal sign_fit_requested(adventurer_id: String)
 ## The quick pick for a chartered party (R6): call them all over at once.
 signal charter_requested(member_ids: Array)
+## "Put it away": the form goes, and those called over go back.
+signal put_away_requested
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
@@ -157,6 +159,11 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_stamp.pressed_with.connect(func(_seal: String, _at: Vector2) -> void:
 		stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))
 	row.add_child(_stamp)
+	var away := UiKit.button("Put it away", "PutAway")
+	away.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	away.tooltip_text = "Put the form away unsent"
+	away.pressed.connect(func() -> void: put_away_requested.emit())
+	row.add_child(away)
 	foot.add_child(row)
 
 	_update()

@@ -32,10 +32,10 @@
     "waiting_party"
   ],
   "say": {
-    "default": "Someone's home. Hear them first, same as yesterday."
+    "default": "A party is home. Debrief them first, as you did yesterday."
   },
   "nudge": {
-    "default": "They're still standing there. Debrief them."
+    "default": "A party is still waiting at the counter. Debrief them."
   },
   "early": {
     "default": ""

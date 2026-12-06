@@ -16,7 +16,7 @@
   },
   "points_at": [],
   "say": {
-    "default": "That's all you'll get today. Come back tomorrow. It costs you nothing."
+    "default": "They have run out of patience for talk today. Come back tomorrow. Talking costs nothing."
   },
   "nudge": {
     "default": ""
@@ -32,7 +32,7 @@
   "until_day": 7,
   "crib_page": {
     "title": "Patience",
-    "text": "Everyone has only so much talk in them a day.\nWhen they've had enough, let them be.\nTomorrow they'll have more."
+    "text": "Each person has only so much patience for talk in a day.\nWhen it runs out, they excuse themselves.\nTomorrow they will talk again."
   },
   "draft": true
 }

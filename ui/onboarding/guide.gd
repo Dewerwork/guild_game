@@ -420,8 +420,14 @@ func place_marks() -> void:
 		if main.option_tags.is_open():
 			keys.sort_custom(func(a: Variant, b: Variant) -> bool:
 				return str(a).begins_with("tag:") and not str(b).begins_with("tag:"))
+		var poor := {}
 		for key: Variant in keys:
 			var found := GuideTargets.find(main, str(key), now)
+			if bool(found.get("poor", false)):
+				# Only a sliver of them shows: kept in case nothing better is.
+				if poor.is_empty():
+					poor = found
+				continue
 			if not found.is_empty():
 				if str(key).begins_with("slip:") and now == "board" and _fronted != str(key):
 					# A slip she points at on the cork is the one on top.
@@ -431,6 +437,8 @@ func place_marks() -> void:
 					found = GuideTargets.find(main, str(key), now)
 				wanted.append(found)
 				break
+		if wanted.is_empty() and not poor.is_empty():
+			wanted.append(poor)
 		if wanted.is_empty() and with_her and word_waiting().is_empty() and not step_key().is_empty():
 			# She has said her piece and the work is elsewhere: the way out.
 			wanted.append(GuideTargets.leave(main))

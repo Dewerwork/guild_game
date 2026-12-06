@@ -46,18 +46,25 @@ const CONDITIONS := {
 	"party_debriefed": "the party in the role, or on the quest, (arg) has been debriefed",
 	"debrief_over": "the debrief of the party in the role, or on the quest, (arg) has been heard and put away",
 	"debriefs_waiting": "at least so many (arg) parties are waiting for a debrief",
+	"debrief_open": "a debrief has been begun and not yet put away",
 	"overdue": "the party in the role (arg) is overdue",
 	"no_work_left": "no stamped work is on offer and candles remain",
+	"staffable": "a posted job, on the board or the desk, has enough people free to send, with start.json's keep_home still left at home",
+	"trainable": "someone in town is free and could be sent to train",
+	"things_loose": "at least so many (arg) of the guild's things lie on the desk or the counter",
 	"last_candle": "the day's last candle is spent",
 	"slots_spent": "at least so many (arg) candles are spent today",
 	"looked_in": "the clerk looked into the room (arg)",
 	"overheard": "the clerk listened in on an exchange",
 	"asked_talk": "the clerk asked someone what the talk is",
 	"rumour_about": "someone holds a rumour about the party in the role (arg)",
+	"rumour_wrong": "someone in town has the story of the party in the role (arg) wrong, and the file shows it",
 	"corrected": "the clerk corrected a rumour from the file",
+	"exam_run": "the clerk ran an exam of the person in the role (arg) to its end, by their own moves",
 	"recalled": "the clerk used recall",
 	"quarrel_open": "the staged quarrel has broken out",
 	"quarrel_settled": "the staged quarrel has been mediated",
+	"tried_patch": "the clerk has asked someone to patch up a falling-out, whether it took or not",
 	"request_answered": "the clerk has answered the request of the person in the role (arg), either way",
 	"quota_short": "the week's quota is not yet met",
 	"guide_gone": "the guide has left",
@@ -424,18 +431,61 @@ static func standing(ob: Onboarding) -> Dictionary:
 		var record: Dictionary = row
 		if not holds(ob, record.get("when", {"kind": "always"})):
 			continue
+		# Placeholders name whoever it is today: the first client waiting,
+		# the first job that can be staffed, the first person free to train.
+		var slips := ob.spare_slips()
+		# Each placeholder stands for a list: a mark for each, the first
+		# that can be found on screen winning.
+		var fill := {"@client@": [str(sim.intake[0])] if not sim.intake.is_empty() else [],
+			"@slip@": slips.slice(0, 1), "@idle@": _idle_all(ob)}
 		var keys: Array = []
+		var marks: Array[String] = []
 		for key: Variant in record.get("points_at", []):
-			# The first client waiting, whoever they are.
-			keys.append(str(key).replace("@client@", str(sim.intake[0]) if not sim.intake.is_empty() else ""))
+			var text := str(key)
+			var hole := ""
+			for placeholder: String in fill:
+				if text.contains(placeholder):
+					hole = placeholder
+			if hole.is_empty():
+				keys.append(text)
+				marks.append_array(_targets(ob, {"points_at": [text]}))
+				continue
+			for filled: Variant in fill[hole]:
+				keys.append(text.replace(hole, str(filled)))
+				marks.append(text.replace(hole, str(filled)))
 		if _out_of_ink(ob, keys):
 			continue
 		var how := str(record.get("how", ""))
 		if record.has("later") and _more_later(ob):
 			how = "%s %s" % [how, record["later"]]
 		return {"id": str(record.get("id", "")), "text": _filled(ob, record, str(record.get("task", ""))),
-			"how": _filled(ob, record, how), "points_at": _targets(ob, {"points_at": keys})}
+			"how": _filled(ob, record, how), "points_at": marks}
 	return {}
+
+
+## The first person in the hall free today who could be sent to train and
+## has not refused a room today, by id, or "" for nobody (or training not
+## in this game).
+static func _idle(ob: Onboarding) -> String:
+	var all := _idle_all(ob)
+	return all[0] if not all.is_empty() else ""
+
+
+## Everyone in the hall free to be sent to train, in roster order.
+static func _idle_all(ob: Onboarding) -> Array[String]:
+	var out: Array[String] = []
+	var sim := ob.sim
+	if not bool(sim.tuning.value("training.enabled")):
+		return out
+	for person: Adventurer in sim.adventurers:
+		if not person.is_offered(sim.knowledge) or sim.room_of(person) != "hall" or sim.training_options(person.id).is_empty():
+			continue
+		# Someone who would not go today is not asked again.
+		if person.reports.any(func(report: Dictionary) -> bool:
+				return int(report.get("day", 0)) == sim.calendar.day and str(report.get("kind", "")) == "refusal"):
+			continue
+		out.append(person.id)
+	return out
 
 
 ## Whether a lesson of today's is still waiting on the candles burning.
@@ -574,10 +624,22 @@ static func _targets(ob: Onboarding, record: Dictionary) -> Array[String]:
 				out.append("%s%s%s" % [str(key).get_slice("@", 0), named.id, str(key).get_slice("@", 2)])
 			continue
 		match kind:
-			"person", "sheet":
+			"person", "sheet", "file", "chat":
 				var who := ob.role(arg)
 				if who != null:
 					out.append("%s:%s" % [kind, who.id])
+			"holder":
+				# Someone in town who has the rumour about that party's quest,
+				# to be talked to: the screen marks them as chat:<id>.
+				var holder := _holder(ob, arg)
+				if not holder.is_empty():
+					out.append("chat:%s" % holder)
+			"holder_ask":
+				# What the talk is, asked of that same person: the screen rings
+				# the line only while they are at the counter.
+				var asked := _holder(ob, arg)
+				if not asked.is_empty():
+					out.append("ask_of:%s:talk" % asked)
 			"party":
 				# A role of the guide's, or whoever is home from a quest.
 				var party := ob.party_of(arg)
@@ -670,6 +732,13 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 					var talk: Conversation = sim.conversations.get(Simulation.debrief_key(party.id))
 					return talk == null or not talk.is_open()
 			return false
+		"debrief_open":
+			for party: Party in sim.parties:
+				if party.state == Party.State.DEBRIEFED:
+					var talk: Conversation = sim.conversations.get(Simulation.debrief_key(party.id))
+					if talk != null and talk.is_open():
+						return true
+			return false
 		"debriefs_waiting":
 			var waiting := 0
 			for party: Party in sim.parties:
@@ -681,6 +750,16 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return late != null and late.is_overdue(sim.calendar.day)
 		"no_work_left":
 			return sim.calendar.slots_left > 0 and ob.open_work() == 0
+		"staffable":
+			return not ob.spare_slips().is_empty()
+		"trainable":
+			return not _idle(ob).is_empty()
+		"things_loose":
+			var loose := 0
+			for row: Dictionary in sim.armoury_view():
+				if bool(row["in_store"]) and str(row["room"]) in ["desk", "counter"] and not bool(row.get("furnishing", false)):
+					loose += 1
+			return loose >= maxi(1, int(arg))
 		"last_candle":
 			return sim.calendar.slots_left == 0
 		"slots_spent":
@@ -697,10 +776,17 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return ob.has_seen("recall")
 		"rumour_about":
 			return _rumour_about(ob, str(arg))
+		"rumour_wrong":
+			return _rumour_wrong(ob, str(arg))
+		"exam_run":
+			var sat := ob.role(str(arg))
+			return sat != null and ob.has_seen("exam_run:%s" % sat.id)
 		"quarrel_open":
 			return not ob.quarrel.is_empty()
 		"quarrel_settled":
 			return ob.quarrel_settled()
+		"tried_patch":
+			return _asked_topic(ob, "patch")
 		"quota_short":
 			var week := sim._current_week()
 			return week.completed < Career.quota(sim, week.month)
@@ -810,6 +896,62 @@ static func _party_in(ob: Onboarding, which: String, state: Party.State) -> bool
 
 ## Someone holds a rumour of an event about the party in a role: news had by
 ## gossip of something on its quest.
+## Who in town to ask about the rumour of the party in a role: first someone
+## the clerk already knows holds it (the correction is on their sheet), then
+## someone who would tell it first, asked what the talk is. Only someone
+## whose story the file shows wrong; with `wrong_only` false, also someone who
+## has it right. "" for nobody.
+static func _holder(ob: Onboarding, role_name: String, wrong_only: bool = true) -> String:
+	var party := ob.party_of(role_name)
+	if party == null:
+		return ""
+	var sim := ob.sim
+	var about := func(person_id: String, event_id: int) -> bool:
+		var event := Gossip.event_of(sim, event_id)
+		if event.is_empty() or str(event.get("quest", "")) != party.quest_id:
+			return false
+		var changes: Dictionary = sim.beliefs.latest(person_id, event_id).get("changes", {})
+		return not wrong_only or sim.knowledge.record_against(event, changes, sim.events, sim.find_adventurer)
+	for person: Adventurer in sim.adventurers:
+		if person.is_in_town() and sim.knowledge.rumours_held_by(person.id, sim.beliefs, sim.events).any(
+				func(event_id: int) -> bool: return about.call(person.id, event_id)):
+			return person.id
+	# Asked what the talk is again and again, they tell what they have in
+	# turn: whoever would come to it soonest.
+	var best := ""
+	var soonest := 1 << 30
+	for person: Adventurer in sim.adventurers:
+		if not person.is_in_town() or Reputation.band(sim, person) == "cold":
+			continue
+		var ranked := Gossip.tellable(sim, person, null, float(person.trust + person.liking) / 2.0)
+		for i: int in range(mini(ranked.size(), soonest)):
+			if about.call(person.id, int(ranked[i]["memory"]["event"])):
+				best = person.id
+				soonest = i
+				break
+	return best
+
+
+## Whether someone in town has the story of the party in a role wrong in a
+## way the file shows, whether or not the clerk has heard it yet.
+static func _rumour_wrong(ob: Onboarding, role_name: String) -> bool:
+	var party := ob.party_of(role_name)
+	if party == null:
+		return false
+	var sim := ob.sim
+	for row: Dictionary in sim.beliefs.rows:
+		var knower := sim.find_adventurer(str(row["knower"]))
+		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip":
+			continue
+		var event := Gossip.event_of(sim, int(row["event"]))
+		if event.is_empty() or str(event.get("quest", "")) != party.quest_id or sim.beliefs.is_quashed(knower.id, int(event["id"])):
+			continue
+		var latest: Dictionary = sim.beliefs.latest(knower.id, int(event["id"]))
+		if sim.knowledge.record_against(event, latest.get("changes", {}), sim.events, sim.find_adventurer):
+			return true
+	return false
+
+
 static func _rumour_about(ob: Onboarding, role_name: String) -> bool:
 	var party := ob.party_of(role_name)
 	if party == null:
@@ -916,13 +1058,13 @@ static func _condition_problems(label: String, condition: Variant, data: GameDat
 					problems.append_array(_condition_problems(label, part, data))
 		"not":
 			problems.append_array(_condition_problems(label, arg, data))
-		"talked", "asked_twice", "asked_about_job", "at_home", "hurt_known":
+		"talked", "asked_twice", "asked_about_job", "at_home", "hurt_known", "exam_run":
 			if not ROLES.has(str(arg)) or PARTY_ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown role: %s." % [label, kind, arg])
 		"request_open", "refused_request":
 			if not str(arg).is_empty() and not ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown role: %s." % [label, kind, arg])
-		"overdue", "rumour_about":
+		"overdue", "rumour_about", "rumour_wrong":
 			if not PARTY_ROLES.has(str(arg)):
 				problems.append("%s: %s names an unknown party: %s." % [label, kind, arg])
 		"party_returned", "party_debriefed", "debrief_over":

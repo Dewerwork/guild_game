@@ -19,7 +19,7 @@
     "posting_form"
   ],
   "say": {
-    "default": "That's a tradeswoman, and she wants goods fetched. What comes back, she'll likely buy off you after."
+    "default": "That client is a tradeswoman, and she wants goods fetched. She will probably buy what comes back from you afterwards."
   },
   "nudge": {
     "default": ""

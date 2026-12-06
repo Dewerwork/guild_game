@@ -142,6 +142,29 @@ func next_pin(id: String) -> void:
 	entry["pin"] = (int(entry["pin"]) + 1) % PIN_COLOURS
 
 
+## The middle of a bare place on the cork, in the cork's own pixels: the
+## first, row by row, that no pinned slip lies over. The middle of the cork
+## if there is none.
+func bare_place() -> Vector2:
+	var step := SLIP_SIZE + Vector2(12, 12)
+	var y := 0.0
+	while y + SLIP_SIZE.y <= CORK_SIZE.y:
+		var x := 0.0
+		while x + SLIP_SIZE.x <= CORK_SIZE.x:
+			var here := Rect2(Vector2(x, y), SLIP_SIZE)
+			var free := true
+			for other: Dictionary in slips.values():
+				if str(other.get("state", "")) == "live" \
+						and Rect2(Vector2(float(other["x"]), float(other["y"])), SLIP_SIZE).intersects(here):
+					free = false
+					break
+			if free:
+				return here.get_center()
+			x += step.x
+		y += step.y
+	return CORK_SIZE / 2.0
+
+
 func top_order() -> int:
 	var top := 0
 	for other: Dictionary in slips.values():

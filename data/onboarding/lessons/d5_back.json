@@ -20,10 +20,10 @@
     "party:party_b"
   ],
   "say": {
-    "default": "They're home. Go on. Ask them everything."
+    "default": "My late party is home. Debrief them now, and ask them every question on the sheet."
   },
   "nudge": {
-    "default": "Don't make them wait on you. Not today."
+    "default": "Do not keep them waiting. Debrief them first today."
   },
   "early": {
     "default": ""

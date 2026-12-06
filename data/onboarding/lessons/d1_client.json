@@ -22,10 +22,10 @@
     "posting_form"
   ],
   "say": {
-    "default": "A client. Hear them out, fill the form, rate it, then seal it."
+    "default": "A client has brought a job. Hear what they need, fill in the posting form, give the job a rank, and seal it."
   },
   "nudge": {
-    "default": "She'll not wait for ever. Call her up."
+    "default": "The client at the counter will not wait forever. Click them and choose See client."
   },
   "early": {
     "default": ""
@@ -37,7 +37,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Clients and slips",
-    "text": "They tell you what they think the job is.\nAsk how many hands, who has tried, what else.\nYou rate it. Not them.",
+    "text": "A client tells you what they think the job is, and guesses its rank.\nAsk how many people it needs, who has tried it, and what else you should know.\nYou set the rank, not the client.",
     "steps": [
       "Click the client waiting at the counter and choose See client.",
       "Click the lines on the sheet at the right, one after another, until you know what is wanted.",
@@ -73,7 +73,7 @@
         "arg": "choose",
         "holds": "intake:ob_t02"
       },
-      "say": "Ask. Every answer fills a line of the form."
+      "say": "Ask questions. Each answer fills in a line of the posting form."
     },
     {
       "task": "Set the party size and the rank",
@@ -89,7 +89,7 @@
         "quest": "ob_t02",
         "count": 2
       },
-      "say": "Now the form. Ring what you were told."
+      "say": "Now fill in the form. Ring the party size and stamp the rank, based on what you were told."
     },
     {
       "task": "Agree the fee and seal it",
@@ -104,7 +104,7 @@
         "arg": "post_quest",
         "quest": "ob_t02"
       },
-      "say": "A rank for how hard you think it is. Then the seal."
+      "say": "The rank is how hard you judge the job to be. Agree the fee, then seal the form to post it."
     }
   ]
 }

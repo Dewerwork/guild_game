@@ -416,7 +416,7 @@ func test_with_no_lesson_on_the_note_still_says_what_to_do() -> void:
 	assert_false((view["standing"] as Dictionary).is_empty(), "the note has standing guidance")
 	var words: Array = main.guide.slip.words()
 	assert_eq(words[0], str(view["standing"]["text"]))
-	assert_false(words[0].contains("Nothing more from me"), "it is never left empty-handed")
+	assert_false(words[0].contains("No lesson right now"), "it is never left empty-handed")
 	main.guide.place_marks()
 	assert_gt(main.guide.marks.shown().size(), 0, "and something is marked")
 	# From a room the way back is shown, with its key.
@@ -446,6 +446,49 @@ func test_the_note_steps_aside_from_what_is_marked() -> void:
 	var none: Array[Rect2] = []
 	slip.avoid(none)
 	assert_eq(slip.position, home, "and goes home when the mark has gone")
+
+
+## Plays on with the clerk until the open lesson is this one, and shows it.
+func _play_to_lesson(lesson_id: String) -> bool:
+	var clerk := Clerk.new("full")
+	clerk.stop_when = func(sim: Simulation) -> bool:
+		return str((sim.onboarding_view()["task"] as Dictionary).get("lesson", "")) == lesson_id
+	clerk.play_week(main.sim)
+	main.refresh()
+	await wait_process_frames(2)
+	return clerk.stopped
+
+
+func test_her_notes_lesson_leads_under_the_desk_to_the_file() -> void:
+	assert_true(await _play_to_lesson("d1_file"), "the notes lesson comes")
+	var keys: Array = main.sim.onboarding_view()["points_at"]
+	assert_true(str(keys[0]).begins_with("file:"), "it points at a file on the shelf, not at the person: %s" % [keys])
+	var arrow := main.guide.marks.shown().values()[0] as GuideMarks.Mark
+	main.guide.place_marks()
+	arrow = main.guide.marks.shown().values()[0] as GuideMarks.Mark
+	assert_true(arrow.way and arrow.key == "Down", "from the hall the way is Down")
+	await main.go_to_desk_top()
+	await main.go_to_shelf()
+	await wait_process_frames(2)
+	main.guide.place_marks()
+	var ring := main.guide.marks.shown().get(str(keys[0])) as GuideMarks.Mark
+	assert_true(ring != null and not ring.way, "under the desk their folder is ringed")
+
+
+func test_she_marks_the_no_when_the_lesson_is_to_say_no() -> void:
+	assert_true(await _play_to_lesson("d3_refuse"), "the asking lesson comes")
+	var asker := (main.sim.onboarding as Onboarding).role("eager_asker")
+	main._on_answer_request(asker.id)
+	await wait_process_frames(3)
+	main.guide.place_marks()
+	var marked := main.guide.marks.shown()
+	assert_eq(marked.size(), 1)
+	var ring := marked.values()[0] as GuideMarks.Mark
+	var line := main.question_sheet.find_child("Choice_grant", true, false) as Control
+	assert_false(line != null and ring.get_meta("rect") == line.get_global_rect(), "never the yes, which sends them out")
+	var no := main.question_sheet.find_child("Choice_refuse_not_ready", true, false) as Control
+	assert_not_null(no, "the no is on the sheet")
+	assert_eq(ring.get_meta("rect"), no.get_global_rect(), "the no is ringed")
 
 
 func test_a_view_elsewhere_is_shown_by_an_arrow_with_its_key() -> void:
@@ -532,3 +575,52 @@ func test_the_crib_book_says_how() -> void:
 	assert_gt(steps.size(), 0, "pages carry their steps")
 	assert_true(str((steps[0] as Label).text).begins_with("1. "))
 	main.guide.crib_book.put_away()
+
+
+## Plays on with the clerk to the morning of a day.
+func _play_to_day(day: int) -> void:
+	var clerk := Clerk.new("full")
+	clerk.stop_when = func(sim: Simulation) -> bool: return int(sim.view()["day"]) >= day
+	clerk.play_week(main.sim)
+	main.refresh()
+	await wait_process_frames(2)
+
+
+func test_a_seal_box_on_a_page_not_shown_is_reached_by_the_page_corner() -> void:
+	await _play_to_day(4)
+	var who := (main.sim.onboarding as Onboarding).role("day1_applicant")
+	main._on_open_file(who.id)
+	await wait_process_frames(3)
+	var found := GuideTargets.find(main, "press:seal:OrderExam", "desk")
+	var corner := main.file_dialog.find_child("TurnOn", true, false) as Control
+	assert_not_null(corner, "the file has pages to turn")
+	assert_eq(found.get("rect"), corner.get_global_rect(), "the exam order is pages on: its corner is ringed")
+
+
+func test_a_thing_lying_loose_is_marked_then_led_to_where_it_goes() -> void:
+	await _play_to_day(4)
+	var loose: Array = (main.sim.view()["armoury"] as Array).filter(func(row: Dictionary) -> bool:
+		return bool(row["in_store"]) and str(row["room"]) == "desk")
+	assert_false(loose.is_empty(), "something lies on the desk top on day 4")
+	assert_eq(str(GuideTargets.find(main, "loose_thing", "desk").get("press", "")), "Down", "from the hall the way is Down")
+	assert_true(GuideTargets.find(main, "store_place", "desk").is_empty(), "with nothing in hand there is nowhere to put it")
+	await main.go_to_desk_top()
+	await wait_process_frames(2)
+	var uid := int(loose[0]["uid"])
+	var thing := main.desk_top_view.find_child("DeskThing_%d" % uid, true, false) as Control
+	assert_eq(GuideTargets.find(main, "loose_thing", "desk_top").get("rect"), thing.get_global_rect(), "the thing itself is ringed")
+	main.pick_up_thing(uid)
+	await wait_process_frames(2)
+	assert_false(GuideTargets.find(main, "appraise_circle", "desk_top").is_empty(), "in hand, a way leads to the circle")
+	await main.view_manager.go("desk", "tilt_up")
+	await wait_process_frames(2)
+	await main.go_to_hallway()
+	await wait_process_frames(2)
+	var store := "cellar" if str(loose[0]["kind"]) == "loot" else "armoury"
+	var door: Control = main.hallway_view.door_for(store)
+	assert_eq(GuideTargets.find(main, "store_place", "hallway").get("rect"), door.get_global_rect(),
+		"in the hallway the door it goes through is ringed: loot to the Cellar, the rest to the Armoury")
+	await main.enter_room(store)
+	await wait_process_frames(2)
+	var place := GuideTargets.find(main, "store_place", store)
+	assert_true((place.get("rect", Rect2()) as Rect2).has_area() and not bool(place.get("way", true)), "in the store an empty place is ringed")

@@ -10,19 +10,32 @@
     "kind": "quarrel_open"
   },
   "done_when": {
-    "kind": "quarrel_settled"
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "quarrel_settled"
+      },
+      {
+        "kind": "tried_patch"
+      }
+    ]
   },
   "points_at": [
     "node:Choice_patch_*",
     "tag:talk",
-    "person:quarrel_a",
-    "person:quarrel_b"
+    "chat:quarrel_a",
+    "chat:quarrel_b",
+    "node:Choice_refuse_reason",
+    "node:Choice_refuse_curt",
+    "tag:answer",
+    "tag:hear",
+    "person:quarrel_a"
   ],
   "say": {
-    "default": "Hear that? Talk to each of them, apart. Mind what each leaves out. Then ask one to make it up."
+    "default": "Those two have quarrelled. Talk to each of them separately and notice what each leaves out. Then ask one of them to patch it up."
   },
   "nudge": {
-    "default": "They'll not mend it themselves. Ask {name} to patch it up. It costs no candle."
+    "default": "They will not settle it on their own. Ask {name} to patch it up. It costs no candle."
   },
   "early": {
     "default": ""
@@ -36,12 +49,12 @@
   "about": "quarrel_a",
   "crib_page": {
     "title": "Quarrels",
-    "text": "Two who've fallen out won't go on a job together.\nTalk to each, apart. Then ask one to patch it up.\nIt's free, and it doesn't always take.",
+    "text": "Two people who have quarrelled will not go on a job together.\nTalk to each of them separately. Then ask one to patch it up.\nAsking is free, but it does not always work.",
     "steps": [
       "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
     ]
   },
   "draft": true,
   "task": "Mend the quarrel",
-  "how": "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
+  "how": "Click one of the two in the hall and choose Talk. Turn the sheet with its folded corner until you find Patch it up, and click it. If they are waiting on an answer first, give it: Nothing for you today will do."
 }

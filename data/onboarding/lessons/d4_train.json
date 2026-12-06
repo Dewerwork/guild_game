@@ -34,7 +34,7 @@
     "person:rested_at_home"
   ],
   "say": {
-    "default": "Sending someone in costs a candle. Looking doesn't. Pick one who's idle and write the chit."
+    "default": "Sending someone to a room costs a candle. Looking in does not. Pick someone who is idle and fill in the chit."
   },
   "nudge": {
     "default": ""
@@ -49,7 +49,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Training",
-    "text": "A chit from the desk sends them to a room for the day.\nIt's a candle, and they may say no.\nAn idle hand in the yard is better than an idle hand in the hall.",
+    "text": "A chit from the desk sends someone to a room for the day.\nIt costs a candle, and they may say no.\nA day of training is a better use of their time than a day sitting idle in the hall.",
     "steps": [
       "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
     ]

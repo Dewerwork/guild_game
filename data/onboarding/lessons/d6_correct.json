@@ -7,7 +7,7 @@
   "essential": false,
   "guide": "outgoing_clerk",
   "trigger": {
-    "kind": "rumour_about",
+    "kind": "rumour_wrong",
     "arg": "party_b"
   },
   "done_when": {
@@ -15,12 +15,12 @@
   },
   "points_at": [
     "node:Choice_correct_*",
-    "ask:talk",
+    "holder_ask:party_b",
     "tag:talk",
-    "anyone"
+    "holder:party_b"
   ],
   "say": {
-    "default": "They've the story of mine wrong already. Correct it from the file and they'll trust you. Make one up and get caught, and they won't. I've known clerks who did."
+    "default": "Someone in town has the story of my second party wrong. Your files hold the facts. Correct a rumour from the file and people trust you more. Invent something and get caught, and they trust you less."
   },
   "nudge": {
     "default": ""
@@ -29,17 +29,17 @@
     "default": ""
   },
   "done": {
-    "default": ""
+    "default": "You set the story right from the file. The person you told will pass on the true version, and they will believe you more next time."
   },
   "requires_system": "",
   "crib_page": {
     "title": "Rumours",
-    "text": "A story that's wrong can be put right from the file.\nA clerk who's right is believed the next time.\nA clerk caught making one up is never quite believed again.",
+    "text": "People in town pass stories to each other, and stories change as they travel.\nWhen a story you hear is wrong, you can correct it with the facts on file.\nCorrecting from the file builds trust. Being caught in a lie costs it.",
     "steps": [
-      "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
+      "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file."
     ]
   },
   "draft": true,
-  "task": "Set the rumour right",
-  "how": "Click someone in the hall and choose Talk. Click What's the talk?, then click the line that sets it right."
+  "task": "Correct a wrong rumour",
+  "how": "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file. If someone else is at the counter, click That's all, thanks first."
 }

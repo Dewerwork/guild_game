@@ -20,10 +20,10 @@
     "tone_dial"
   ],
   "say": {
-    "default": "There's one at the counter wanting to sign. Nervous as a cat. Call them up, and mind how you put things."
+    "default": "Someone at the counter wants to sign up with the guild, and they are nervous. Call them up. How you word your questions changes how they answer."
   },
   "nudge": {
-    "default": "Don't leave them standing. Hear them out."
+    "default": "The applicant is still waiting at the counter. Call them up and hear them out."
   },
   "early": {
     "default": ""
@@ -35,7 +35,7 @@
   "about": "day1_applicant",
   "crib_page": {
     "title": "How you ask",
-    "text": "Warm, plain or pressing. You choose each time.\nPress the nervous and they'll say anything to be done.\nThe same question gets a different answer by how it's asked.",
+    "text": "The dial on the question sheet sets how you ask: Warm, Businesslike or Pressing.\nIf you press a nervous person, they may say anything just to end the talk.\nThe same question can get a different answer depending on how you ask it.",
     "steps": [
       "Press Esc until you are back at the hall. Click the newcomer waiting at the counter and choose See applicant.",
       "Click the brass dial at the top of the sheet to set it to Warm, then click a line on the sheet."
@@ -65,7 +65,7 @@
         "kind": "talked",
         "arg": "day1_applicant"
       },
-      "say": "See the dial? Warm, businesslike, pressing. This one wants warm."
+      "say": "The dial at the top of the sheet sets your tone: Warm, Businesslike or Pressing. A nervous person answers best to Warm."
     }
   ]
 }

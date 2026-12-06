@@ -17,7 +17,7 @@
     "hallway_arrows"
   ],
   "say": {
-    "default": "You'll want to see what they do when they're not at your counter. Go through."
+    "default": "You should see what adventurers do when they are not at your counter. Go through to the hallway."
   },
   "nudge": {
     "default": ""
@@ -31,7 +31,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The rooms",
-    "text": "Yard, Magic Room, Testing Room, Infirmary, Cellar.\nLooking in is free, and you learn who's working at what.\nEach has a keeper. Keep on the right side of them.",
+    "text": "Off the hallway are the Training Yard, Magic Room, Testing Room, Infirmary, Armoury and Cellar.\nLooking into a room is free, and shows you who is doing what.\nEach room has a keeper. Keep on good terms with them.",
     "steps": [
       "Press the Left or Right arrow key."
     ]

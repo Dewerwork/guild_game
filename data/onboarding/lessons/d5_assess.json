@@ -22,7 +22,7 @@
     "infirmary_keeper"
   ],
   "say": {
-    "default": "Send {name} in to me, Clerk. I'll look, and I'll tell you what I find."
+    "default": "Send {name} in to me, Clerk. I will examine them and tell you what I find."
   },
   "nudge": {
     "default": ""
@@ -38,7 +38,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "The Infirmary",
-    "text": "Sister Thole looks at anyone you send her. A candle and a small fee.\nShe finds what they'd sooner hide.\nSend them before the job, not after.",
+    "text": "Sister Thole examines anyone you send her. It costs a candle and a small fee.\nShe finds injuries people would rather hide.\nHave people examined before you send them on a job, not after.",
     "steps": [
       "Click {name} in the hall and choose Send to. Click the Infirmary on the chit to ring it, then press the guild seal in its box.",
       "Press the Right arrow for the hallway, then click the Infirmary door.",

@@ -123,7 +123,9 @@ func follow(sim: Simulation, condition: Variant) -> bool:
 		"asked_talk":
 			_ask_anyone(sim, "talk")
 		"corrected":
-			_ask_anyone(sim, "correct")
+			_correct_anyone(sim)
+		"exam_run":
+			_run_exam(sim, ob.role(str(arg)))
 		"noted":
 			var hall: Array = sim.view()["hall"]
 			if not hall.is_empty():
@@ -162,6 +164,11 @@ func follow(sim: Simulation, condition: Variant) -> bool:
 			if arg is Dictionary and str((arg as Dictionary).get("kind", "")) == "debriefs_waiting":
 				for party: Dictionary in sim.view()["waiting_debrief"]:
 					_debrief(sim, int(party["id"]), 1)
+			# Nothing left lying about: all of it carried to the stores.
+			if arg is Dictionary and str((arg as Dictionary).get("kind", "")) == "things_loose":
+				for row: Dictionary in sim.armoury_view():
+					if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
+						sim.move_item(int(row["uid"]), "cellar" if str(row["kind"]) == "loot" else "armoury")
 		"action":
 			_act(sim, condition)
 	return sim.action_log.size() + ob.seen.size() > before
@@ -298,6 +305,20 @@ func _ask(sim: Simulation, key: String, topic: String) -> bool:
 	return false
 
 
+## Sets a rumour right with whoever has one wrong: asks them what the talk
+## is until the file's correction is on offer, then makes it.
+func _correct_anyone(sim: Simulation) -> void:
+	for row: Dictionary in sim.view()["hall"]:
+		var key := Simulation.chat_key(str(row["id"]))
+		if not sim.talk(str(row["id"]))["ok"]:
+			continue
+		for _i: int in range(4):
+			if _ask(sim, key, "correct"):
+				return
+			if not _ask(sim, key, "talk"):
+				break
+
+
 ## Asks anyone at home a question on a topic.
 func _ask_anyone(sim: Simulation, topic: String) -> void:
 	for row: Dictionary in sim.view()["hall"]:
@@ -432,6 +453,26 @@ func _trade(sim: Simulation) -> void:
 func _order_exam(sim: Simulation) -> void:
 	for row: Dictionary in sim.view()["hall"]:
 		if row["available"] and sim.order_exam(str(row["id"]), sim.data.rank_letter(1))["ok"]:
+			return
+
+
+## The clerk's own exam for this person, ordered if none is open, then
+## played round by round to its end.
+func _run_exam(sim: Simulation, who: Adventurer) -> void:
+	if who == null:
+		return
+	var run_id := -1
+	for run: TestRun in sim.runs:
+		if run.is_open() and who.id in run.candidates:
+			run_id = run.id
+	if run_id < 0:
+		var ordered := sim.order_exam(who.id, sim.data.rank_letter(1))
+		if not ordered["ok"]:
+			return
+		run_id = int(ordered["run"]["id"])
+	for _i: int in range(40):
+		var moved := sim.test_move(run_id, "hold")
+		if not moved["ok"] or moved.has("report"):
 			return
 
 

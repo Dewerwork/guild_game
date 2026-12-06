@@ -14,7 +14,7 @@
   },
   "points_at": [],
   "say": {
-    "default": "They'll read your week tonight, same as every week after. It's only a count. Don't dress for it."
+    "default": "Your week's results are counted tonight, as they will be every week from now on. It is only a count of what happened. You do not need to prepare for it."
   },
   "nudge": {
     "default": ""
@@ -28,7 +28,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The review",
-    "text": "Each week is read: jobs done, hurts, coin.\nEach month they say what they make of you.\nGood months raise you. Bad ones are remembered."
+    "text": "Each week is counted: jobs done, injuries and money.\nAt each month's end, a review grades your work.\nGood reviews lead to promotion. A poor review is a warning."
   },
   "draft": true
 }

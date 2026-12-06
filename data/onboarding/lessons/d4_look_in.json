@@ -29,7 +29,7 @@
     "yard_door"
   ],
   "say": {
-    "default": "Look all you like, Clerk. Looking's free. It's sending that costs you."
+    "default": "Look in as often as you like, Clerk. Looking into a room is free. Sending someone here to train costs you a candle."
   },
   "nudge": {
     "default": ""

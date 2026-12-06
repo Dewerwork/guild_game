@@ -19,10 +19,10 @@
     "party:party_a"
   ],
   "say": {
-    "default": "Mine are back. Call them over. Ask what they saw, not just what they did."
+    "default": "My party is back. Call them over for a debrief. Ask what they saw out there, not only what they did."
   },
   "nudge": {
-    "default": "They're stood waiting. A debrief's a candle, and it's owed."
+    "default": "The party is waiting at the counter. A debrief costs one candle, and every party that comes home needs one."
   },
   "early": {
     "default": ""
@@ -34,7 +34,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Debriefs",
-    "text": "Everyone home gets asked how it went. One candle.\nThe fee comes in when you've heard them.\nWhat they saw goes on the slip for next time.",
+    "text": "Every party that comes home is debriefed. It costs one candle.\nThe client's fee is paid when the debrief is done.\nWhat they saw goes on the slip, for the next party.",
     "steps": [
       "Click Debrief in the bubble over the party waiting at the counter."
     ]

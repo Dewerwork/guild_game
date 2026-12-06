@@ -16,10 +16,10 @@
     "guide"
   ],
   "say": {
-    "default": "You'll be the new one. Come here a minute. I've a question before anything else."
+    "default": "You are the new clerk. Come here a minute. I have a question before we start."
   },
   "nudge": {
-    "default": "Come and talk to me first. I'll not bite."
+    "default": "Talk to me before anything else. I have one question for you."
   },
   "early": {
     "default": ""
@@ -30,7 +30,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "This book",
-    "text": "Wenna Coll kept this desk five and twenty years.\nWhat she knew that fits on a page is in here.\nRead it when you're stuck. Nobody's watching.",
+    "text": "Wenna Coll kept this desk for twenty-five years.\nThis book holds what she knew, one page for each lesson.\nRead it when you are stuck.",
     "steps": [
       "Click one of the three answers at the foot of the sheet on the right, or press 1, 2 or 3."
     ]

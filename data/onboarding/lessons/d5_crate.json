@@ -1,0 +1,104 @@
+{
+  "id": "d5_crate",
+  "day": 5,
+  "order": 6,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "things_loose",
+    "arg": 2
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "label"
+  },
+  "points_at": [
+    "store_plate",
+    "node:PutRest",
+    "store_place",
+    "crate"
+  ],
+  "say": {
+    "default": "Several things are lying loose on the desk and counter. You can carry them all at once in the crate under the desk, instead of one at a time."
+  },
+  "nudge": {
+    "default": "Things are still lying on the desk. Take the crate from under the desk and carry them to the stores."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": "Everything is put away and labelled. The stores keep things exactly where you put them, so a tidy store is quicker to lend from."
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The crate and the stores",
+    "text": "The crate carries everything lying on the desk and the counter at once.\nIn a store, put things in empty places one by one, or put the rest on the table.\nDrag a thing to another place to move it. Write on a brass plate to label a shelf.",
+    "steps": [
+      "Press the Down arrow to look at the desk top, then click the crate.",
+      "Go to the Armoury by the hallway. Click empty places to put things down, or click Put the rest on the table.",
+      "Click a brass plate under a shelf, type a label, and press Enter."
+    ]
+  },
+  "draft": true,
+  "task": "Carry things to the stores in the crate",
+  "how": "Press the Down arrow and click the crate to pick up everything at once. Carry it to the Armoury and put things in empty places. Then click a brass plate and type a label.",
+  "steps": [
+    {
+      "task": "Pick up the crate",
+      "how": "Press the Down arrow to look at the desk top, then click the crate. It picks up everything lying on the desk and the counter.",
+      "say": "The crate takes both hands, so put down anything you are holding first.",
+      "points_at": [
+        "crate"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "seen",
+            "arg": "crate",
+            "fresh": true
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "things_loose",
+              "arg": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task": "Unload it in the stores",
+      "how": "Go to the Armoury by the hallway. Click an empty place to put down the next thing, or click Put the rest on the table to unload everything. Loot can go to the Cellar instead.",
+      "say": "Each thing stays exactly where you put it. You can drag a thing to another place later.",
+      "points_at": [
+        "node:PutRest",
+        "store_place"
+      ],
+      "done_when": {
+        "kind": "not",
+        "arg": {
+          "kind": "things_loose",
+          "arg": 1
+        }
+      }
+    },
+    {
+      "task": "Label a shelf",
+      "how": "Click a brass plate under a shelf, type a label such as Blades, and press Enter.",
+      "say": "Labels are for you. They help you find things when you lend kit on a dispatch form.",
+      "points_at": [
+        "store_plate"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "label",
+        "fresh": true
+      }
+    }
+  ]
+}

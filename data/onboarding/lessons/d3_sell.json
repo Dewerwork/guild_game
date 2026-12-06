@@ -20,7 +20,7 @@
     "trader"
   ],
   "say": {
-    "default": "She'll buy what yesterday's job brought back, if you've kept it. Put it on her bill."
+    "default": "She buys goods like the ones yesterday's job brought back, if the guild bought them. Put them on her bill to sell them."
   },
   "nudge": {
     "default": ""
@@ -35,7 +35,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Trade",
-    "text": "Tradespeople come to the counter and wait the day.\nOne bill each. Buying and selling both go on it.\nSend them off with nothing too often and they'll think less of us.",
+    "text": "Tradespeople come to the counter and wait there all day.\nEach visit has one bill. Buying and selling both go on it.\nIf you often send them away with nothing, they think less of the guild.",
     "steps": [
       "Click her at the counter and choose Trade. Click the square beside what you will sell on the bill, then press the guild seal in its box."
     ]
