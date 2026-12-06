@@ -1,0 +1,237 @@
+extends GutTest
+## The balance tool (quest resolution brief, section 6): its options, the
+## party builder's four kinds, the kit it lends, and that the same options
+## always give the same report.
+
+const H := preload("res://tests/helpers.gd")
+const Balance := preload("res://tools/balance_sim.gd")
+
+var _data: GameData
+var _roster: Array[Dictionary] = []
+var _people: Array[Dictionary] = []
+
+
+func before_all() -> void:
+	_data = H.content_data()
+	_roster = Balance.make_roster(_data, false)
+	_people = Balance.make_people(_roster, _data)
+
+
+func _covered(members: Array[Adventurer], tag: String) -> bool:
+	for adventurer: Adventurer in members:
+		if int(adventurer.effective_skills().get(tag, 0)) >= 1:
+			return true
+	return false
+
+
+func _uncovered(members: Array[Adventurer], quest: Quest) -> int:
+	var count := 0
+	for tag: String in quest.visible_tags:
+		count += 0 if _covered(members, tag) else 1
+	return count
+
+
+func _rank_sum(members: Array[Adventurer]) -> int:
+	var sum := 0
+	for adventurer: Adventurer in members:
+		sum += adventurer.true_rank
+	return sum
+
+
+# --- Options ------------------------------------------------------------------------
+
+
+func test_options_are_read_with_or_without_equals() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--rules", "today", "--runs=5", "--ranks", "--kit", "best,full",
+		"--cohesion", "0,-20", "--seed", "3", "--name=x"]))
+	assert_eq_deep(options["rules"], ["today"])
+	assert_eq(int(options["runs"]), 5)
+	assert_true(bool(options["ranks"]))
+	assert_eq_deep(options["kits"], ["best", "full"])
+	assert_eq_deep(options["cohesion"], [0.0, -20.0])
+	assert_eq(int(options["seed"]), 3)
+	assert_eq(str(options["name"]), "x")
+
+
+func test_with_no_options_it_plays_today_two_hundred_times_without_kit() -> void:
+	var options := Balance.parse_options(PackedStringArray())
+	assert_eq_deep(options["rules"], ["today"])
+	assert_eq(int(options["runs"]), 200)
+	assert_false(bool(options["ranks"]))
+	assert_eq_deep(options["kits"], ["none"])
+	assert_eq_deep(options["cohesion"], [0.0])
+
+
+func test_an_unknown_rule_set_kit_or_option_is_refused() -> void:
+	assert_string_contains(str(Balance.parse_options(PackedStringArray(["--rules", "today,nonsense"])).get("error", "")),
+		"nonsense")
+	assert_string_contains(str(Balance.parse_options(PackedStringArray(["--kit", "plenty"])).get("error", "")), "plenty")
+	assert_string_contains(str(Balance.parse_options(PackedStringArray(["--colour", "red"])).get("error", "")), "colour")
+
+
+func test_every_rule_set_turns_every_switch_off_but_its_own() -> void:
+	for rules: String in Balance.RULE_SETS:
+		var overrides := Balance.rule_overrides(rules)
+		assert_eq(overrides.size(), Balance.SWITCHES.size(), rules)
+		for switch: String in Balance.SWITCHES:
+			assert_eq(bool(overrides[switch]), (Balance.RULE_SETS[rules] as Array).has(switch), "%s: %s" % [rules, switch])
+
+
+# --- The roster and the parties --------------------------------------------------------
+
+
+func test_the_roster_is_the_starting_six_and_the_twelve_cast() -> void:
+	assert_eq(_roster.size(), 18)
+	var at_the_ends := 0
+	for entry: Dictionary in _roster:
+		var rank := int(entry["rank"])
+		at_the_ends += 1 if rank == 1 or rank == _data.ranks.size() else 0
+	assert_gt(at_the_ends, 0)
+	assert_eq(Balance.make_roster(_data, true).size(), 18 * 3 - at_the_ends, "nobody below F or above S")
+
+
+func test_every_party_that_meets_its_rules_meets_them() -> void:
+	for quest: Quest in Balance.all_quests(_data):
+		for kind: String in Balance.KINDS:
+			var party := Balance.build_party(quest, kind, _roster, _people, _data, false)
+			if party.is_empty() or not bool(party["exact"]):
+				continue
+			var members: Array[Adventurer] = party["members"]
+			var where := "%s %s" % [quest.id, kind]
+			assert_eq(members.size(), quest.party_size, where)
+			assert_eq(_rank_sum(members), Balance.target_rank(quest, kind, _data) * quest.party_size, where)
+			assert_eq(_uncovered(members, quest), 1 if kind == "thin" else 0, where)
+
+
+func test_the_four_kinds_on_one_quest() -> void:
+	# q013: an E job, Negotiation and Heavy combat, for two.
+	var quest := Quest.from_def(_data.quest_def("q013"), _data, 1)
+	var e := _data.rank_value("E")
+	var expected := {"fair": e, "weak": e - 1, "strong": e + 1, "thin": e}
+	for kind: String in expected:
+		var party := Balance.build_party(quest, kind, _roster, _people, _data, false)
+		assert_true(bool(party["exact"]), kind)
+		var members: Array[Adventurer] = party["members"]
+		assert_eq(members.size(), 2, kind)
+		assert_eq(_rank_sum(members), 2 * int(expected[kind]), kind)
+		assert_eq(_uncovered(members, quest), 1 if kind == "thin" else 0, kind)
+
+
+func test_no_party_is_one_rank_short_of_f() -> void:
+	var quest := Quest.from_def(_data.quest_def("q001"), _data, 1)
+	assert_eq(quest.true_rank, 1)
+	assert_true(Balance.build_party(quest, "weak", _roster, _people, _data, false).is_empty())
+
+
+func test_most_parties_meet_their_rules_exactly() -> void:
+	var exact := 0
+	var made := 0
+	for quest: Quest in Balance.all_quests(_data):
+		var party := Balance.build_party(quest, "fair", _roster, _people, _data, false)
+		made += 1
+		exact += 1 if bool(party["exact"]) else 0
+	assert_gt(float(exact) / float(made), 0.8, "%d of %d fair parties are exact" % [exact, made])
+
+
+func test_with_ranks_someone_may_be_played_a_rank_off_their_own() -> void:
+	var roster := Balance.make_roster(_data, true)
+	var people := Balance.make_people(roster, _data)
+	var exact_with := 0
+	var exact_without := 0
+	var shifted := false
+	for quest: Quest in Balance.all_quests(_data):
+		var with_ranks := Balance.build_party(quest, "strong", roster, people, _data, true)
+		var without := Balance.build_party(quest, "strong", _roster, _people, _data, false)
+		exact_with += 1 if bool(with_ranks["exact"]) else 0
+		exact_without += 1 if bool(without["exact"]) else 0
+		for adventurer: Adventurer in with_ranks["members"]:
+			var own := _data.rank_value(str(_data.adventurer_def(adventurer.id)["true_rank"]))
+			assert_true(absi(adventurer.true_rank - own) <= 1, adventurer.id)
+			if adventurer.true_rank != own:
+				shifted = true
+				assert_eq_deep(adventurer.effective_skills(), Adventurer.from_def(_data.adventurer_def(adventurer.id), _data).effective_skills())
+	assert_true(shifted, "someone was played a rank off")
+	assert_gt(exact_with, exact_without, "more strong parties meet the rules")
+
+
+# --- Kit ----------------------------------------------------------------------------------
+
+
+func test_the_best_kit_is_the_one_item_that_helps_most() -> void:
+	# An Undead job: the silvered blade (8) beats holy water and the amulet (6).
+	var quest := Quest.from_def(_data.quest_def("q016"), _data, 1)
+	assert_eq_deep(Balance.kit_for(quest, 1, "best", _data), ["silvered_blade"])
+	assert_eq_deep(Balance.kit_for(quest, 3, "none", _data), [])
+
+
+func test_full_kit_gives_everyone_a_helping_item_best_first() -> void:
+	var quest := Quest.from_def(_data.quest_def("q016"), _data, 1)
+	var kit := Balance.kit_for(quest, 4, "full", _data)
+	assert_eq(kit.size(), 4)
+	assert_eq(kit[0], "silvered_blade")
+	for item_id: String in kit:
+		assert_true(Loot.helps_with(item_id, quest.visible_tags, _data), item_id)
+
+
+# --- Runs and the report ----------------------------------------------------------------
+
+
+func test_two_runs_with_the_same_options_give_identical_reports() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--runs", "3", "--kit", "none,best", "--cohesion", "0,20"]))
+	var data := GameData.load_default()
+	var first := Balance.run(options, data)
+	var second := Balance.run(options, data)
+	assert_eq(Balance.report(first), Balance.report(second))
+	assert_eq(Balance.csv(first), Balance.csv(second))
+
+
+func test_every_dispatch_is_counted_once_by_kind_and_once_by_band() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--runs", "2"]))
+	var data := GameData.load_default()
+	var results := Balance.run(options, data)
+	var parties := 0
+	for kind: String in Balance.KINDS:
+		parties += int(results["parties"][kind]["made"])
+	var by_kind := 0
+	var by_band := 0
+	for key: String in results["rows"]:
+		if key.ends_with("|all"):
+			by_kind += int(results["rows"][key]["n"])
+		else:
+			by_band += int(results["rows"][key]["n"])
+	assert_eq(by_kind, parties * 2)
+	assert_eq(by_band, parties * 2)
+
+
+func test_the_report_says_how_to_make_it_again() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--runs", "1", "--ranks"]))
+	var data := GameData.load_default()
+	var report := Balance.report(Balance.run(options, data))
+	assert_string_contains(report, Balance.command_line(options))
+	assert_string_contains(report, "--ranks")
+	assert_string_contains(report, "| fair |")
+	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func _row(n: int, completed: int, deaths: int) -> Dictionary:
+	return {"n": n, "completed": completed, "tiers": {}, "hurt": 0, "badly": 0, "deaths": deaths, "days": 0, "home": 0,
+		"turned_back": 0}
+
+
+func test_the_targets_are_the_briefs() -> void:
+	var rows := {}
+	for rule: String in ["today", "new"]:
+		var key := "%s|none|0|%s|all"
+		rows[key % [rule, "fair"]] = _row(100, 75 if rule == "today" else 70, 2 if rule == "today" else 3)
+		rows[key % [rule, "strong"]] = _row(100, 88 if rule == "today" else 87, 0)
+		rows[key % [rule, "weak"]] = _row(100, 50, 4 if rule == "today" else 6)
+	var checks := Balance.target_checks({"rows": rows}, "new", "none", 0.0)
+	assert_eq(checks.size(), 5)
+	var met: Array = []
+	for check: Dictionary in checks:
+		met.append(check["met"])
+	# Five points down is within five; one more death is over half; one point down
+	# is short of today; 6 is 1.5 times 4; turned back needs the layers.
+	assert_eq_deep(met, [true, false, false, true, null])
+	assert_almost_eq(float(checks[0]["today"]), 75.0, 0.001)
+	assert_almost_eq(float(checks[0]["now"]), 70.0, 0.001)
