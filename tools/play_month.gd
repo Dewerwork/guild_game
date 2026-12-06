@@ -12,6 +12,10 @@ extends SceneTree
 ## where, passed, deaths in exams, and the examiner's seats filled. Then the
 ## Infirmary's and the exams' events (step A): how many of each the campaign
 ## wrote, and how many deaths in town someone grieved.
+##
+## --tutorial begins the campaign with the outgoing clerk's last week (the
+## tutorial), played by the same careless clerk, and adds that week's report:
+## the candles used on each of its days, who was hurt, and that nobody died.
 
 const RandomPlayer := preload("res://tools/random_player.gd")
 const LineReport := preload("res://tools/line_report.gd")
@@ -21,9 +25,12 @@ func _init() -> void:
 	var seed_value := 1
 	var months := -1
 	var lines := false
+	var tutorial := false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--lines":
 			lines = true
+		if arg == "--tutorial":
+			tutorial = true
 		if arg.begins_with("--seed="):
 			seed_value = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--months="):
@@ -36,11 +43,17 @@ func _init() -> void:
 	for problem: String in problems:
 		push_error(problem)
 
-	var sim := Simulation.new(data, seed_value)
+	var sim := Simulation.new(data, seed_value, true, tutorial)
 	var player := RandomPlayer.new(seed_value)
-	print("Playing %d months of %d days with seed %d." % [
-		sim.calendar.months_in_campaign, sim.calendar.days_in_month, seed_value])
+	print("Playing %d months of %d days with seed %d%s." % [
+		sim.calendar.months_in_campaign, sim.calendar.days_in_month, seed_value,
+		", beginning with the tutorial week" if tutorial else ""])
+	var week_one: Array[String] = []
+	if tutorial:
+		week_one = play_tutorial_week(sim, player)
 	player.play_campaign(sim)
+	for line: String in week_one:
+		print(line)
 
 	for notice: Dictionary in sim.take_notices():
 		print("")
@@ -64,6 +77,36 @@ func _init() -> void:
 		print("")
 		print("\n".join(PackedStringArray(LineReport.build(sim))))
 	quit(0 if problems.is_empty() else 1)
+
+
+## Plays the tutorial week with a random player and returns its report: the
+## candles used on each day of it, how the week left the roster, and whether
+## the guide has gone.
+static func play_tutorial_week(sim: Simulation, player: RandomPlayer) -> Array[String]:
+	var ob: Onboarding = sim.onboarding
+	var lines: Array[String] = []
+	if ob == null:
+		return lines
+	var used := PackedStringArray()
+	while ob.active and not sim.campaign_over:
+		var day := sim.calendar.day
+		player.play_day(sim)
+		# The candles left as the day ended are in the week's own record.
+		used.append("day %d: %d of %d" % [day, int(ob.days_used.get(day, 0)), sim.calendar.slots_per_day])
+	var dead := 0
+	var hurt := 0
+	for adventurer: Adventurer in sim.adventurers:
+		dead += 0 if adventurer.alive else 1
+		hurt += 1 if adventurer.alive and adventurer.condition != Adventurer.Condition.HEALTHY else 0
+	var settled := {}
+	for lesson_id: String in ob.lesson_state:
+		var state := Lessons.state_of(ob, lesson_id)
+		settled[state] = int(settled.get(state, 0)) + 1
+	lines.append("Tutorial week, candles used: %s." % ", ".join(used))
+	lines.append("Tutorial week, mode %s: %d dead, %d hurt, %d pages in the crib book, lessons %s; the guide %s." % [
+		ob.mode if not ob.mode.is_empty() else "not chosen", dead, hurt, ob.crib.size(), settled,
+		"has gone" if ob.guide_at == "gone" else "is still here"])
+	return lines
 
 
 ## The events of the Infirmary and exams: each new type by where it
@@ -106,7 +149,7 @@ static func event_lines(sim: Simulation) -> Array[String]:
 ## retired taken on as staff.
 static func staff_lines(sim: Simulation) -> Array[String]:
 	var lines: Array[String] = []
-	for id: String in ["margery_thole", "jory_brask", "hugh_tallis", "hester_lune", "thava_sorn"]:
+	for id: String in ["margery_thole", "jory_brask", "hugh_tallis", "mirabel_lune", "thava_sorn"]:
 		var member: Staff = sim.staff.get(id)
 		if member == null:
 			continue
@@ -123,7 +166,7 @@ static func staff_lines(sim: Simulation) -> Array[String]:
 		lines.append("Successor: %s, %s." % [sim.staff[str(row["id"])].name, str(row["kind"]).replace("_", " ")])
 	var linna := sim.find_adventurer("linna_kesh")
 	if linna != null:
-		lines.append("Linna Kesh ended at %s (Hester's patronage waits for C); Jory's bouts called right: %d." % [
+		lines.append("Linna Kesh ended at %s (Mirabel's patronage waits for C); Jory's bouts called right: %d." % [
 			sim.data.rank_letter(linna.true_rank), sim.staff["jory_brask"].count("bouts_called_right")])
 	return lines
 

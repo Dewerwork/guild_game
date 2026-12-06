@@ -1,6 +1,6 @@
 {
   "desks": [
-    {"id": "odo_fenn", "name": "Odo Fenn", "placeholder": false},
+    {"id": "fenn_odo", "name": "Fenn Odo", "placeholder": false},
     {"id": "desk_two", "name": "Maud Kester", "placeholder": true},
     {"id": "desk_three", "name": "Bren Hollis", "placeholder": true}
   ],

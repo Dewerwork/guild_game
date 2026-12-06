@@ -20,7 +20,7 @@ const WIN := {"exams.base": 1000, "exams.chance_max": 100}
 const LOSE := {"exams.base": -1000, "exams.chance_min": 0,
 	"exams.harm_guild": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]],
 	"exams.harm_away": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
-## The examiner's visit falls in the fixture's one month: days 24 to 28.
+## The examiner's visit falls in the fixture's one month: days 22 to 28.
 const VISIT := {"examiner.months_between": 1}
 
 var main: Main
@@ -250,12 +250,12 @@ func test_the_examiner_shows_on_the_calendar_and_her_visit_is_a_notice() -> void
 	# The calendar on the wall rings her days, with no words (D12); read
 	# close, it says them.
 	for day: int in range(1, int(main.sim.view()["days_in_month"]) + 1):
-		assert_eq(main.desk_view.calendar.find_child("Ring_%d" % day, true, false) != null, day >= 24 and day <= 28,
+		assert_eq(main.desk_view.calendar.find_child("Ring_%d" % day, true, false) != null, day >= 22 and day <= 28,
 			"day %d" % day)
-	assert_string_contains(_calendar_words(), "visits on days 24 to 28.")
+	assert_string_contains(_calendar_words(), "visits on days 22 to 28.")
 	main._report({"ok": true})
 	assert_true(main.notice_dialog.visible)
-	assert_string_contains(_text_under(main.notice_dialog), "will hold the C, B and A exams on days 24 to 28 of month 1.")
+	assert_string_contains(_text_under(main.notice_dialog), "will hold the C, B and A exams on days 22 to 28 of month 1.")
 
 
 func test_nominating_from_the_file_while_nominations_are_open() -> void:
@@ -294,7 +294,7 @@ func test_the_seat_list_names_every_desk_and_the_quarry_is_in_the_tracking_book(
 	main.notice_dialog.show_notice(seats[0])
 	var text := _text_under(main.notice_dialog)
 	assert_string_contains(text, "(C, your desk)")
-	assert_string_contains(text, "Odo Fenn's desk")
+	assert_string_contains(text, "Fenn Odo's desk")
 	main.notice_dialog.close()
 	await main.go_to_shelf()
 	_press("TrackingBook", main.shelf_view)
@@ -359,7 +359,7 @@ func test_end_day_stays_on_screen_with_the_examiner_and_an_exam_open() -> void:
 	assert_eq(main.view_manager.current(), "desk")
 	assert_true(end_day.is_visible_in_tree())
 	assert_true(calendar.is_visible_in_tree())
-	assert_not_null(calendar.find_child("Ring_24", true, false), "her days ringed")
+	assert_not_null(calendar.find_child("Ring_22", true, false), "her days ringed")
 	assert_eq(main.size, Picture.BASE)
 	var stage := main.get_global_rect()
 	assert_true(stage.encloses(calendar.get_global_rect()), "the calendar: %s" % calendar.get_global_rect())

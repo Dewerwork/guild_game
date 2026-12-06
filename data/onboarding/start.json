@@ -1,0 +1,185 @@
+{
+  "party_a": {
+    "pick": "two_least_experienced",
+    "quest": "ob_party_a",
+    "expected_return_day": 2,
+    "return_day": 2,
+    "tier": "clean_success"
+  },
+  "party_b": {
+    "pick": "two_of_the_rest_most_experienced",
+    "quest": "ob_party_b",
+    "expected_return_day": 3,
+    "return_day": 5,
+    "tier": "costly_success",
+    "hurt_condition": "hurt",
+    "first_sign": "One thing more. There were tracks up by the cairn that no beast makes, a deal of them, and every one going north."
+  },
+  "pinned": [
+    "ob_t01",
+    "ob_t03"
+  ],
+  "slip_w": "q026",
+  "guide": "wenna_coll",
+  "asker_day": 3,
+  "keep_home": 4,
+  "trader_day": 3,
+  "leaving_event": "guide_leaving",
+  "wrong_story": {
+    "from_day": 6,
+    "about": "party_b"
+  },
+  "left_event": "guide_left",
+  "overdue_event": "party_overdue",
+  "end_check": "Some of the lessons I meant to teach you today are not done yet. If you are sure you want to end the day, click the snuffer again.",
+  "letter": {
+    "title": "Thornwick Adventurers' Guild",
+    "lines": [
+      "To the new clerk.",
+      "You are appointed to the front desk of this guild from today. The desk takes in the town's work, finds the right people for each job, sends them out, and hears what happened when they come home. What you stamp decides who gets paid and who comes home alive.",
+      "Wenna Coll has kept the desk for twenty-five years. She leaves at the end of this week. Until then she stands at the end of the counter and will teach you the work, one step at a time. Two of her parties are still away on jobs. From tonight they are your responsibility.",
+      "Her handwritten note stays on your screen. It says what to do next, and how to do it. Put this letter down and she will speak to you.",
+      "Press Esc, or click anywhere off this page, to put it down."
+    ]
+  },
+  "out_of_ink": "The candles are burnt down and the ink pad is dry, so nothing more can be stamped today. Press Esc until you are at the hall and click the snuffer to the left of the candles. Any work left can wait until tomorrow.",
+  "standing": [
+    {
+      "id": "home",
+      "when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "debriefs_waiting",
+            "arg": 1
+          },
+          {
+            "kind": "debrief_open"
+          }
+        ]
+      },
+      "task": "Debrief the party at the counter",
+      "how": "Click the bubble over the party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough.",
+      "points_at": [
+        "debrief_sheet",
+        "tag:debrief",
+        "waiting_party"
+      ]
+    },
+    {
+      "id": "spend_quest",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "staffable"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Spend your candles: send a party out",
+      "how": "Candles you do not use today are lost, so use them before you end the day. A posted job has people free to take it. Click its slip and choose Dispatch. Pick people on the roster, offer the job, and seal the form when they agree.",
+      "points_at": [
+        "dispatch_form",
+        "tag:dispatch_slip",
+        "slip:@slip@"
+      ]
+    },
+    {
+      "id": "spend_train",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "trainable"
+          },
+          {
+            "kind": "action",
+            "arg": "send_to_room",
+            "ever": true
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "Spend your candles: send someone to train",
+      "how": "Candles you do not use today are lost, so use them before you end the day. Training makes people better at what they practise. Click someone free and choose Send to. Ring what they should work at, then seal the chit.",
+      "points_at": [
+        "press:seal:SendSeal",
+        "node:Focus_*",
+        "node:TurnOn",
+        "tag:send_to",
+        "person:@idle@"
+      ]
+    },
+    {
+      "id": "client",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "client_waiting"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "See the client at the counter",
+      "how": "Click the client waiting at the counter and choose See client. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:@client@"
+      ]
+    },
+    {
+      "id": "applicant",
+      "when": {
+        "kind": "all_of",
+        "arg": [
+          {
+            "kind": "applicant_waiting"
+          },
+          {
+            "kind": "not",
+            "arg": {
+              "kind": "last_candle"
+            }
+          }
+        ]
+      },
+      "task": "See the applicant at the counter",
+      "how": "Click the applicant waiting at the counter and choose See applicant. Ask, fill the form and seal it, as before. Or leave them for tomorrow and end the day with the snuffer.",
+      "points_at": [
+        "tag:see_applicant",
+        "sign_up_form",
+        "applicant"
+      ]
+    },
+    {
+      "id": "end",
+      "when": {
+        "kind": "always"
+      },
+      "task": "End the day",
+      "how": "Click the snuffer to the left of the candles to end the day.",
+      "later": "Some of today's lessons start only after more candles burn. Keep working if you want to see them.",
+      "points_at": [
+        "snuffer"
+      ]
+    }
+  ]
+}

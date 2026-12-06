@@ -658,7 +658,7 @@ func test_the_magic_room_with_a_reading_things_in_the_circle_and_the_ledger() ->
 	await _check_paper(main.appraisal_order, "the appraisal order")
 	main.appraisal_order.close()
 	main.open_ward_ledger()
-	await _check_paper(main.ward_ledger, "Hester's ledger after thirty weeks")
+	await _check_paper(main.ward_ledger, "Mirabel's ledger after thirty weeks")
 
 
 func test_your_room_with_every_spot_taken_and_the_strongbox_owing() -> void:

@@ -1,0 +1,48 @@
+{
+  "id": "d2_ask_more",
+  "day": 2,
+  "order": 3,
+  "after": [
+    "d2_debrief"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_a"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "choose",
+    "debrief": "party_a",
+    "count": 2
+  },
+  "points_at": [
+    "debrief_sheet"
+  ],
+  "say": {
+    "default": "Ask one more question. A party often leaves out something useful unless you ask."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "crib_page": {
+    "title": "Asking at the debrief",
+    "text": "Ask how hard the job really was. Ask whether they had enough people.\nAsk about each member, not only the one who talks most.\nEach answer goes on the record. A question you do not ask gets no answer.",
+    "steps": [
+      "Click another line on the sheet at the right."
+    ]
+  },
+  "task": "Ask them one more thing",
+  "how": "Click another line on the sheet at the right."
+}

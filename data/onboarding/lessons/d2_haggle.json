@@ -1,0 +1,121 @@
+{
+  "id": "d2_haggle",
+  "day": 2,
+  "order": 4,
+  "after": [
+    "d2_ask_more"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_a"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_a"
+      },
+      {
+        "kind": "day_ended"
+      },
+      {
+        "kind": "debrief_over",
+        "arg": "party_a"
+      }
+    ]
+  },
+  "points_at": [
+    "node:CloseDebrief"
+  ],
+  "say": {
+    "default": "If they brought anything home, the guild can buy it before anyone else. Offer a fair price. A hard bargain costs you some of their goodwill."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Buying what they bring",
+    "text": "You can buy what a party brings home for the guild.\nTick what you want, ask the price, and haggle if you like.\nBuying is part of the debrief's candle. It costs no extra candle.",
+    "steps": [
+      "On the bill beside the debrief sheet, click the square by a thing to buy it and click Buy. Then click File it at the foot of the sheet."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Buy what they brought",
+      "how": "On the bill of materials beside the debrief sheet, click the square by a thing to tick it, then click Buy it. If you would rather not, click File it at the foot of the debrief sheet.",
+      "points_at": [
+        "node:Pick_0",
+        "node:BuyLoot",
+        "node:CloseDebrief"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "buy_loot",
+            "party": "party_a"
+          },
+          {
+            "kind": "action",
+            "arg": "end_debrief",
+            "party": "party_a"
+          },
+          {
+            "kind": "day_ended"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File the debrief",
+      "how": "Click File it at the foot of the debrief sheet. The party goes back to the hall.",
+      "points_at": [
+        "node:CloseDebrief"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "end_debrief",
+            "party": "party_a"
+          },
+          {
+            "kind": "day_ended"
+          }
+        ]
+      },
+      "say": "You have heard them out. File the debrief."
+    }
+  ],
+  "scripted": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "buy_loot",
+        "party": "party_a"
+      },
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_a"
+      }
+    ]
+  }
+}

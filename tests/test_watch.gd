@@ -72,7 +72,7 @@ func test_the_rooms_view_shows_people_staff_and_doors() -> void:
 	assert_eq(rooms["yard"]["people"][0]["id"], "a1")
 	assert_ne(str(rooms["yard"]["people"][0]["doing"]), "")
 	assert_eq(str(rooms["yard"]["staff"]["id"]), "jory_brask")
-	assert_eq(str(rooms["magic"]["staff"]["id"]), "hester_lune")
+	assert_eq(str(rooms["magic"]["staff"]["id"]), "mirabel_lune")
 	assert_eq(str(rooms["infirmary"]["staff"]["id"]), "margery_thole")
 	assert_eq(rooms["yard"]["door"]["text"], "Sounds from the yard")
 	assert_true(rooms["infirmary"]["door"].is_empty(), "no lamp with every bed free")

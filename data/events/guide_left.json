@@ -1,0 +1,34 @@
+{
+  "id": "guide_left",
+  "about": "The old clerk has left the guild for good. Written by the tutorial week (Onboarding).",
+  "tellable": true,
+  "juice": 3,
+  "gist": "the old clerk has gone",
+  "parts": [
+    "saw_off",
+    "in_hall"
+  ],
+  "witness_subject": "in_hall",
+  "cannot_open": [
+    "saw_off",
+    "in_hall"
+  ],
+  "file": {
+    "subject": "saw_off",
+    "wording": "{title} left the guild. The desk is yours."
+  },
+  "appraisal": {
+    "saw_off": {
+      "valence": -10,
+      "strength": 40
+    },
+    "in_hall": {
+      "valence": -10,
+      "strength": 30
+    },
+    "heard_of": {
+      "valence": -5,
+      "strength": 20
+    }
+  }
+}

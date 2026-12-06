@@ -1,0 +1,59 @@
+{
+  "id": "d3_overstate",
+  "day": 3,
+  "order": 3,
+  "after": [],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t08"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "asked_about_job",
+        "arg": "overstater"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t08"
+      }
+    ]
+  },
+  "points_at": [
+    "tag:talk",
+    "sheet:overstater",
+    "person:overstater",
+    "tag:dispatch_slip",
+    "dispatch_form",
+    "slip:ob_t08"
+  ],
+  "say": {
+    "default": "Before you send anyone on the strongbox job, ask {name} about their last job. People often claim more skill than they have."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "overstater",
+  "stamps": 1,
+  "crib_page": {
+    "title": "What they claim",
+    "text": "The rank on file is what they claimed, until an exam checks it.\nAsk about their last job and listen to how they tell it.\nIf their real skill is lower than their claim, the jobs you give them can get them killed.",
+    "steps": [
+      "Click {name} in the hall and choose Talk. Click a line under the heading Work."
+    ]
+  },
+  "task": "Ask {name} about their last job",
+  "how": "Click {name} in the hall and choose Talk. Click a line under the heading Work."
+}

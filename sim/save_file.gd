@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 10
+const VERSION := 11
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,8 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8, 9: _from_9}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
+		9: _from_9, 10: _from_10}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -222,9 +223,71 @@ static func _from_8(saved: Dictionary) -> Dictionary:
 	return saved
 
 
-## Version 9 had no clients as people: nobody at the desk greeted the clerk
-## by how their last job went.
+## Where the names changed after a save was written are listed, old and new,
+## with the texts that keep an old name.
+const RENAMED_PATH := "res://data/renamed.json"
+
+
+## Version 9 kept the names of before 3 December (data/renamed.json), as ids
+## and in words already written: the staff record and every key, action and
+## run that names the Warden, and the papers she signed. Each is renamed where
+## it stands, keys in their order.
 static func _from_9(saved: Dictionary) -> Dictionary:
+	var table: Dictionary = GameData.read_json(RENAMED_PATH)["from_9"]
+	return _renamed(saved, table["renamed"], table["kept"])
+
+
+## A saved value with each [old, new] pair applied to every key and string in
+## it, in order, leaving the kept texts alone. Changed in place so that typed
+## arrays and dictionaries keep their types.
+static func _renamed(value: Variant, pairs: Array, kept: Array) -> Variant:
+	match typeof(value):
+		TYPE_STRING:
+			return _renamed_text(value, pairs, kept)
+		TYPE_STRING_NAME:
+			return StringName(_renamed_text(str(value), pairs, kept))
+		TYPE_DICTIONARY:
+			var dict: Dictionary = value
+			var keys := dict.keys()
+			var values := dict.values()
+			dict.clear()
+			for i: int in keys.size():
+				dict[_renamed(keys[i], pairs, kept)] = _renamed(values[i], pairs, kept)
+			return dict
+		TYPE_ARRAY:
+			var list: Array = value
+			for i: int in list.size():
+				list[i] = _renamed(list[i], pairs, kept)
+			return list
+		TYPE_PACKED_STRING_ARRAY:
+			var strings: PackedStringArray = value
+			for i: int in strings.size():
+				strings[i] = _renamed_text(strings[i], pairs, kept)
+			return strings
+	return value
+
+
+static func _renamed_text(text: String, pairs: Array, kept: Array) -> String:
+	var touched := false
+	for pair: Array in pairs:
+		if text.contains(str(pair[0])):
+			touched = true
+			break
+	if not touched:
+		return text
+	var out := text
+	for i: int in kept.size():
+		out = out.replace(str(kept[i]), "\u0001%d\u0001" % i)
+	for pair: Array in pairs:
+		out = out.replace(str(pair[0]), str(pair[1]))
+	for i: int in kept.size():
+		out = out.replace("\u0001%d\u0001" % i, str(kept[i]))
+	return out
+
+
+## Version 10 had no clients as people: nobody at the desk greeted the clerk
+## by how their last job went.
+static func _from_10(saved: Dictionary) -> Dictionary:
 	var quests: Dictionary = (saved["game"] as Dictionary).get("quests", {})
 	for key: Variant in quests:
 		(quests[key] as Dictionary)["client_greeting"] = ""

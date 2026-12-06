@@ -4,7 +4,7 @@ extends "res://ui/paper/paper.gd"
 ## The purpose is a day in the yard or the Magic Room; an attribute test, from
 ## the formats that suit them, each with its cost and time; training in the
 ## yard with Jory Brask, with a focus and perhaps a sparring partner, or for a
-## caster in the Magic Room with Hester Lune; or a reading with Hester. Laid
+## caster in the Magic Room with Mirabel Lune; or a reading with Mirabel. Laid
 ## where the clerk is: on the desk, or in a room.
 
 signal send_requested(adventurer_id: String, room: String, purpose: String, arg: String)
@@ -44,7 +44,7 @@ func _init() -> void:
 ## foci they could train (Simulation.training_options); partners: others in
 ## town, {id, name}, to spar with.
 ## drills: what can be drilled (Simulation.drill_options), with partners as
-## the others who could drill with them. readings: Hester's readings
+## the others who could drill with them. readings: Mirabel's readings
 ## (Simulation.reading_options); train_rooms: where they may train
 ## (Simulation.training_rooms).
 func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], training: Array = [],
@@ -113,7 +113,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 		var with_magic := train_rooms.has("magic")
 		add_section("Or training" if with_magic else "Or training, with %s" % StaffNames.short("yard_master"))
 		if with_magic:
-			# A caster may train in the Magic Room with Hester (MAG-6).
+			# A caster may train in the Magic Room with Mirabel (MAG-6).
 			_train_room_pick = Choices.new("TrainRoom")
 			_train_room_pick.add_item("In the yard, with %s" % StaffNames.short("yard_master"), "yard")
 			_train_room_pick.add_item("In the Magic Room, with %s" % StaffNames.short("warden"), "magic")
@@ -124,7 +124,7 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			add_block(_train_room_pick)
 		_focus_pick = Choices.new("TrainFocus")
 		for option: Dictionary in training:
-			_focus_pick.add_item(str(option["words"]), str(option["focus"]))
+			_focus_pick.add_item(str(option["words"]), str(option["focus"]), "Focus_%s" % option["focus"])
 		_focus_pick.chosen.connect(func(focus: Variant) -> void: _choose("train", str(focus)))
 		add_block(_focus_pick)
 		_lists["train"] = _focus_pick

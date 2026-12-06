@@ -1,0 +1,29 @@
+{
+  "id": "ob_t17",
+  "title": "A Light Hand at the Market",
+  "client": {
+    "name": "Constable Ferris",
+    "about": "constable of the town watch"
+  },
+  "client_text": "There's a cutpurse working the market and my lads are known by sight. Find out who, and tell me. Only tell me. I'll do the rest.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "traps",
+    "negotiation"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 7,
+    "arrives": "client"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "d3_quarrel",
+  "day": 3,
+  "order": 9,
+  "after": [],
+  "thread": "talk",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "quarrel_open"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "quarrel_settled"
+      },
+      {
+        "kind": "tried_patch"
+      }
+    ]
+  },
+  "points_at": [
+    "node:Choice_patch_*",
+    "tag:talk",
+    "chat:quarrel_a",
+    "chat:quarrel_b",
+    "node:Choice_refuse_reason",
+    "node:Choice_refuse_curt",
+    "tag:answer",
+    "tag:hear",
+    "person:quarrel_a"
+  ],
+  "say": {
+    "default": "Those two have quarrelled. Talk to each of them separately and notice what each leaves out. Then ask one of them to patch it up."
+  },
+  "nudge": {
+    "default": "They will not settle it on their own. Ask {name} to patch it up. It costs no candle."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "until_day": 5,
+  "about": "quarrel_a",
+  "crib_page": {
+    "title": "Quarrels",
+    "text": "Two people who have quarrelled will not go on a job together.\nTalk to each of them separately. Then ask one to patch it up.\nAsking is free, but it does not always work.",
+    "steps": [
+      "Click each of the two in the hall and choose Talk. Ask each about the other. Then click the line asking one of them to make it up."
+    ]
+  },
+  "task": "Mend the quarrel",
+  "how": "Click one of the two in the hall and choose Talk. Turn the sheet with its folded corner until you find Patch it up, and click it. If they are waiting on an answer first, give it: Nothing for you today will do."
+}

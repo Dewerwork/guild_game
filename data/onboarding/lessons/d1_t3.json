@@ -1,0 +1,41 @@
+{
+  "id": "d1_t3",
+  "day": 1,
+  "order": 15,
+  "after": [
+    "d1_dispatch_t2"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t03"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t03"
+  },
+  "points_at": [
+    "tag:dispatch_slip",
+    "dispatch_form",
+    "slip:ob_t03"
+  ],
+  "say": {
+    "default": "There is one more slip on the board. Send people on the oldest slip first, unless you have a reason not to."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "task": "Send someone on the last slip",
+  "how": "Click the slip on the board, then click Dispatch. Click the square beside a name on the roster. Click Offer the job. When they agree, pick up the guild seal and click the Guild seal box."
+}

@@ -100,7 +100,7 @@ func test_each_room_shows_who_the_rooms_view_lists() -> void:
 	await wait_process_frames(1)
 	var magic := await _go("magic_room")
 	assert_not_null(magic.person_for("a2"))
-	assert_not_null(magic.person_for("hester_lune"))
+	assert_not_null(magic.person_for("mirabel_lune"))
 	assert_null(main.hall.person_for("a1"), "not in the hall today")
 
 
@@ -210,7 +210,7 @@ func test_a_fixture_is_bought_with_the_seal() -> void:
 	var budget := sim.money.desk_budget
 	_press("BuyFixture", main.fixture_order)
 	assert_true(sim.fixtures_bought.has("two_more_beds"))
-	assert_eq(sim.money.desk_budget, budget - 60)
+	assert_eq(sim.money.desk_budget, budget - 80)
 	assert_eq(int(sim.infirmary_view()["bed_count"]), 6)
 	var bought := infirmary.find_child("Fixture_two_more_beds", true, false) as Button
 	assert_string_contains(bought.tooltip_text, "Bought")

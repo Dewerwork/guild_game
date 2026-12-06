@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q01",
+  "title": "A Lost Dog on the Docks",
+  "client": {
+    "name": "Rosie Dray",
+    "about": "runs messages"
+  },
+  "client_text": "I've lost the harbourmaster's dog. I was only holding it. It's brown and it answers to nothing. Please.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "wilderness"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

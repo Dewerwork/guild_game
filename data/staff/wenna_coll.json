@@ -1,0 +1,400 @@
+{
+  "id": "wenna_coll",
+  "name": "Wenna Coll",
+  "short_name": "Wenna",
+  "called": "Wenna",
+  "figure": "Elder",
+  "signs_as": "W. Coll",
+  "people": "Human",
+  "age": 58,
+  "post": "Outgoing clerk",
+  "room": "hall",
+  "posts": [
+    "outgoing_clerk"
+  ],
+  "onboarding": true,
+  "leaves_after_day": 7,
+  "start": {
+    "loyalty": 80,
+    "morale": 55,
+    "trust": 55,
+    "liking": 50
+  },
+  "summary": "The clerk before you. Twenty-five years on this desk, and one week left of it.",
+  "description": "Warm to those who earn it, dry with everyone else. Knows every one of the old roster well and the new faces not at all.",
+  "voice": {
+    "greeting": [
+      "Yes? The desk is yours now, but I can help."
+    ],
+    "report": [
+      "People come to this desk with work, and you decide who does it. That is the whole job."
+    ],
+    "goodbye": [
+      "Go on, then. People are waiting at the counter."
+    ],
+    "farewell": [
+      "That is me gone. Talk to people first. The paperwork comes second."
+    ]
+  },
+  "opening_beat": "first_morning",
+  "arc": [
+    {
+      "id": "first_morning",
+      "title": "The first morning",
+      "waits_for": "onboarding",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The woman at the end of the counter has a shawl, a ledger, and the look of someone counting days."
+        },
+        {
+          "speaker": "self",
+          "text": "I am Wenna Coll. I kept this desk for twenty-five years, and at the end of this week it is yours."
+        },
+        {
+          "speaker": "self",
+          "text": "Here is the job. People bring jobs to the counter, and you post each one as a slip on the quest board. You choose who goes, and when they come home you debrief them. Each press of the guild seal burns a candle, and you have eight a day."
+        },
+        {
+          "speaker": "self",
+          "text": "I signed up the guild's six adventurers myself. Four of them are out now, in two parties of two, on jobs I gave them. From tonight they are yours, and I want to see them home before I leave."
+        },
+        {
+          "speaker": "self",
+          "text": "My note is always on your screen. It says what to do next and exactly how to do it. Now, have you worked at a desk like this before?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Never. Show me all of it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Then you have no habits to unlearn. I will show you everything, one piece at a time."
+            }
+          ],
+          "effects": {
+            "flag": "mode_full"
+          }
+        },
+        {
+          "text": "A little. Only what matters.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I will not waste your candles. I will teach you the essential parts, and you can learn the rest as you go."
+            }
+          ],
+          "effects": {
+            "flag": "mode_essentials"
+          }
+        },
+        {
+          "text": "I know the work.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then here is my crib book, and I will stay out of your way. I am here until the end of the week if you want to ask me anything."
+            }
+          ],
+          "effects": {
+            "flag": "mode_none"
+          }
+        }
+      ],
+      "text": "Wenna asks whether you have worked a desk before. Your answer sets how much she teaches.",
+      "always": true
+    },
+    {
+      "id": "second_morning",
+      "title": "The second morning",
+      "waits_for": "onboarding",
+      "onboarding_day": 2,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "You found your room. Good. Yesterday you learned how to send parties out."
+        },
+        {
+          "speaker": "self",
+          "text": "Today the first party I sent out comes home. A party that is back waits at the counter until you debrief them. In a debrief you ask what happened, and what they tell you goes into their files and the job's record."
+        },
+        {
+          "speaker": "self",
+          "text": "They may also bring back things the guild can buy. My other party is due tomorrow, so do not worry about them yet."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll hear them out.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Ask what they saw out there, not only what they did."
+            }
+          ]
+        }
+      ],
+      "text": "The second morning"
+    },
+    {
+      "id": "third_morning",
+      "title": "The third morning",
+      "waits_for": "onboarding",
+      "onboarding_day": 3,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "This is your third day. The adventurers know you now, so today they will start asking you for things."
+        },
+        {
+          "speaker": "self",
+          "text": "One of them will ask for a job that is too hard for them. You need to say no, and how you say it changes how they feel about you. Another job needs three people, and all three must agree to go together."
+        },
+        {
+          "speaker": "self",
+          "text": "My other party is due back by tonight. Watch for them at the counter."
+        }
+      ],
+      "choices": [
+        {
+          "text": "And if they're not back?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then they are late. A late party is not a lost party. We will see tomorrow."
+            }
+          ]
+        }
+      ],
+      "text": "The third morning"
+    },
+    {
+      "id": "fourth_morning",
+      "title": "They are late",
+      "waits_for": "onboarding",
+      "onboarding_day": 4,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "My party is not back. They should have been home last night."
+        },
+        {
+          "speaker": "self",
+          "text": "I gave them that job: lights seen by the cairn on the old salt road. I have sent pairs on that road many times."
+        },
+        {
+          "speaker": "self",
+          "text": "Nobody counts as dead until you stamp them so in the tracking book. Open the book first. Then send a runner, one fast person, to find out what happened."
+        }
+      ],
+      "choices": [
+        {
+          "text": "What do I do?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Open the tracking book under your desk. Then send a runner: one person, sent fast to bring back news."
+            }
+          ]
+        }
+      ],
+      "text": "They are late",
+      "when": {
+        "kind": "overdue",
+        "arg": "party_b"
+      }
+    },
+    {
+      "id": "fifth_morning",
+      "title": "They are home",
+      "waits_for": "onboarding",
+      "onboarding_day": 5,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "My party is home. Look at the door. One of them is limping, so they are hurt."
+        },
+        {
+          "speaker": "self",
+          "text": "Debrief them first, and hear all of it. Then send the hurt one to Sister Thole in the Infirmary, even if they say they are fine."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll hear them.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Ask them every question. I will be here."
+            }
+          ]
+        }
+      ],
+      "text": "They are home",
+      "when": {
+        "kind": "party_returned",
+        "arg": "party_b"
+      }
+    },
+    {
+      "id": "fifth_owning",
+      "title": "What she did not ask",
+      "waits_for": "onboarding",
+      "onboarding_day": 5,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "You heard it. The job was more dangerous than the slip said."
+        },
+        {
+          "speaker": "self",
+          "text": "The client knew about the danger. He would have told me if I had asked him one more question, but I had stopped asking. That mistake is mine, not the party's and not yours."
+        },
+        {
+          "speaker": "self",
+          "text": "That is the most important part of this job: always ask one more question. Now send the hurt one to the Infirmary."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll remember.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Go on."
+            }
+          ]
+        }
+      ],
+      "text": "What she did not ask",
+      "when": {
+        "kind": "party_debriefed",
+        "arg": "party_b"
+      }
+    },
+    {
+      "id": "sixth_morning",
+      "title": "The sixth morning",
+      "waits_for": "onboarding",
+      "onboarding_day": 6,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "I have cleared my things away. Today you run the desk, and I only watch."
+        },
+        {
+          "speaker": "self",
+          "text": "People are talking about what happened to my party, and by now they have parts of it wrong. You can correct what they say about it, and about you, or leave it."
+        },
+        {
+          "speaker": "self",
+          "text": "Your week is counted tomorrow night. The slate on the back wall shows the count so far."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Then I should get to work.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. Go on."
+            }
+          ]
+        }
+      ],
+      "text": "The sixth morning"
+    },
+    {
+      "id": "seventh_morning",
+      "title": "The last morning",
+      "waits_for": "onboarding",
+      "onboarding_day": 7,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "This is my last day. I will say my goodbyes between your stamps, so carry on with your work."
+        },
+        {
+          "speaker": "self",
+          "text": "Tonight your week is counted, as it will be every week from now on. It is only a count. Work today as you would any other day."
+        }
+      ],
+      "choices": [
+        {
+          "text": "And tonight?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Tonight I leave. There is no need to make a fuss."
+            }
+          ]
+        }
+      ],
+      "text": "The last morning"
+    },
+    {
+      "id": "farewell",
+      "title": "The last candle",
+      "waits_for": "onboarding",
+      "onboarding_day": 7,
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "That is my last candle, and the last of yours for today."
+        },
+        {
+          "speaker": "self",
+          "text": "The crib book in your drawer holds everything I taught you. The rest you learn by talking to people. Ask them, and ask twice."
+        },
+        {
+          "speaker": "self",
+          "text": "Look after them for me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I will.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then the desk is yours. Goodnight, Clerk."
+            }
+          ]
+        }
+      ],
+      "text": "The last candle",
+      "when": {
+        "kind": "last_candle"
+      },
+      "always": true
+    }
+  ],
+  "talk": {
+    "room": [
+      "The hall is as usual. Half of them want work, and the other half are waiting to be asked."
+    ],
+    "asks": [
+      {
+        "id": "ask_years",
+        "text": "Twenty-five years. Why stop now?",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Because I am still well enough to walk out on my own. Not every clerk is."
+          }
+        ]
+      },
+      {
+        "id": "ask_roster",
+        "text": "Tell me about the ones you signed.",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Everything about them is in their files. I would rather you meet them than hear it from me. They are good people, all six. Look after them."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "from_day": 3,
+  "causes": [
+    {
+      "id": "loot_split",
+      "between": "same_job",
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "You sold it before I'd so much as seen it, {b}. Half of that was mine."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Half of it was carried by me. You'll have your share when I say what it fetched."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "I'll have it now, or I'll not go out with you again."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Then don't."
+          ],
+          "aside": "The table has gone quiet."
+        }
+      ]
+    },
+    {
+      "id": "picked_over",
+      "between": "picked_over",
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I asked for work at that desk and got a shake of the head. You never even asked, {b}, and off you went."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "Take it up with the desk. I go where I'm sent."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "You might have said a word for me."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I might. I didn't."
+          ],
+          "aside": "Neither of them is looking at the other now."
+        }
+      ]
+    },
+    {
+      "id": "debrief_slight",
+      "between": "any",
+      "from_day": 4,
+      "lines": [
+        {
+          "by": "a",
+          "text": [
+            "I heard what you told the desk about me, {b}. Slow, was I?"
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I told the desk what happened. If the word fits, wear it."
+          ]
+        },
+        {
+          "by": "a",
+          "text": [
+            "Say it to my face next time, and not to a clerk."
+          ]
+        },
+        {
+          "by": "b",
+          "text": [
+            "I just did."
+          ],
+          "aside": "Somebody at the next table laughs, and wishes they had not."
+        }
+      ]
+    }
+  ]
+}

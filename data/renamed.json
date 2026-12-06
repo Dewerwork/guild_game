@@ -1,0 +1,16 @@
+{
+  "note": "Names changed after saves were written, and the save step that renames them in an older save (sim/save_file.gd). Each pair is [old, new], applied in order to every key and string in the save: ids first, then names as written. A text in kept contains an old name and stays as it is.",
+  "from_9": {
+    "decided": "3 December 2026: the Warden, Hester Lune, is Mirabel Lune, and the coworker at the other desk, Odo Fenn, is Fenn Odo.",
+    "renamed": [
+      ["hester_lune", "mirabel_lune"],
+      ["hester_patron", "mirabel_patron"],
+      ["odo_fenn", "fenn_odo"],
+      ["Hester Lune", "Mirabel Lune"],
+      ["H. Lune", "M. Lune"],
+      ["Odo Fenn", "Fenn Odo"],
+      ["Hester", "Mirabel"]
+    ],
+    "kept": ["Hester Pike"]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "d3_home",
+  "day": 3,
+  "order": 0,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "debriefs_waiting",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "not",
+        "arg": {
+          "kind": "debriefs_waiting",
+          "arg": 1
+        }
+      },
+      {
+        "kind": "action",
+        "arg": "debrief"
+      }
+    ]
+  },
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "waiting_party"
+  ],
+  "say": {
+    "default": "The parties you sent out are home. Debrief them before anything else. Nobody can go out again until they have been debriefed."
+  },
+  "nudge": {
+    "default": "A party is still waiting at the counter. Debrief them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Coming home",
+    "text": "Debrief a party the morning they come back.\nUntil you do, they cannot go out again, and what they learned is not yet on record.",
+    "steps": [
+      "Click the bubble over a party at the counter and choose Debrief.",
+      "Click the lines on the sheet. Click That's all to finish.",
+      "Do the same for each party waiting."
+    ]
+  },
+  "task": "Hear everyone who came home",
+  "how": "Click the bubble over a party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough. Do the same for each party waiting."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "d6_correct",
+  "day": 6,
+  "order": 3,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "rumour_wrong",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "corrected"
+  },
+  "points_at": [
+    "node:Choice_correct_*",
+    "holder_ask:party_b",
+    "tag:talk",
+    "holder:party_b"
+  ],
+  "say": {
+    "default": "Someone in town has the story of my second party wrong. Your files hold the facts. Correct a rumour from the file and people trust you more. Invent something and get caught, and they trust you less."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": "You set the story right from the file. The person you told will pass on the true version, and they will believe you more next time."
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Rumours",
+    "text": "People in town pass stories to each other, and stories change as they travel.\nWhen a story you hear is wrong, you can correct it with the facts on file.\nCorrecting from the file builds trust. Being caught in a lie costs it.",
+    "steps": [
+      "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file."
+    ]
+  },
+  "task": "Correct a wrong rumour",
+  "how": "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file. If someone else is at the counter, click That's all, thanks first."
+}

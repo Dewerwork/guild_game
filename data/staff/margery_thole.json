@@ -548,13 +548,13 @@
   "staff_regard": {
     "jory_brask": 6,
     "hugh_tallis": 5,
-    "hester_lune": 2,
+    "mirabel_lune": 2,
     "thava_sorn": 1
   },
   "staff_regard_why": {
     "jory_brask": "Twenty years of stitches and nagging",
     "hugh_tallis": "Cards on Thursdays. She is the only one who calls him Hugh",
-    "hester_lune": "They trade cases and argue about who should treat a curse",
+    "mirabel_lune": "They trade cases and argue about who should treat a curse",
     "thava_sorn": "She makes Thava's throat salve, and hates exam week"
   },
   "arc_sheet": [
@@ -682,8 +682,7 @@
           "text": "She hands you a slate and a stub of chalk, and goes back to counting the beds. Then she counts them again."
         }
       ],
-      "text": "She is already in the infirmary when you start. She asks for a list of your caseload, \"so I know who'll lie to me\".",
-      "draft": true
+      "text": "She is already in the infirmary when you start. She asks for a list of your caseload, \"so I know who'll lie to me\"."
     },
     {
       "id": "low_spirits",
@@ -728,8 +727,7 @@
           }
         }
       ],
-      "text": "The first time someone comes back with a hurt of the mind, she writes \"low spirits\". You can let it stand, or name it and treat it by talking.",
-      "draft": true
+      "text": "The first time someone comes back with a hurt of the mind, she writes \"low spirits\". You can let it stand, or name it and treat it by talking."
     },
     {
       "id": "book_of_beds",
@@ -781,8 +779,7 @@
           ]
         }
       ],
-      "text": "Edda asks to read it for her history. Margery refuses unless you vouch for Edda. Then she lets her read the first volume, which has Wat Fallow on page three.",
-      "draft": true
+      "text": "Edda asks to read it for her history. Margery refuses unless you vouch for Edda. Then she lets her read the first volume, which has Wat Fallow on page three."
     },
     {
       "id": "her_hand",
@@ -828,8 +825,7 @@
           }
         }
       ],
-      "text": "Watch the infirmary on three mornings and you see the tremor. She asks you to say nothing. A month later Bishop Hesketh writes to ask how she is managing.",
-      "draft": true
+      "text": "Watch the infirmary on three mornings and you see the tremor. She asks you to say nothing. A month later Bishop Hesketh writes to ask how she is managing."
     },
     {
       "id": "bishops_letter",
@@ -853,8 +849,7 @@
       "effects": {
         "move": "bishop_letter"
       },
-      "text": "A month after you see her hand, Bishop Hesketh writes to ask how she is managing.",
-      "draft": true
+      "text": "A month after you see her hand, Bishop Hesketh writes to ask how she is managing."
     },
     {
       "id": "the_recall",
@@ -876,8 +871,7 @@
       ],
       "effects": {
         "staff_leave": true
-      },
-      "draft": true
+      }
     },
     {
       "id": "joss",
@@ -923,8 +917,7 @@
           }
         }
       ],
-      "text": "With trust of 70 or more, and after you have eased a hurt of the mind by talking, she tells you about her husband. Then she asks you what you said.",
-      "draft": true
+      "text": "With trust of 70 or more, and after you have eased a hurt of the mind by talking, she tells you about her husband. Then she asks you what you said."
     },
     {
       "id": "an_orderly",
@@ -964,8 +957,7 @@
           ]
         }
       ],
-      "text": "When someone with Medicine 2 or more retires from adventuring (Edda, Bram and Dunmore all qualify), she asks to take them on, and trains them for the rest of the year.",
-      "draft": true
+      "text": "When someone with Medicine 2 or more retires from adventuring (Edda, Bram and Dunmore all qualify), she asks to take them on, and trains them for the rest of the year."
     },
     {
       "id": "the_quiet_room",
@@ -990,8 +982,7 @@
           "mind": 2
         }
       },
-      "text": "Once you have eased two hurts of the mind in her infirmary, she asks for a curtained bed by the window. From then on bias 1 is gone: she assesses hurts of the mind at skill 2 and lists them. If the bishop recalled her first, his physician has the infirmary instead.",
-      "draft": true
+      "text": "Once you have eased two hurts of the mind in her infirmary, she asks for a curtained bed by the window. From then on bias 1 is gone: she assesses hurts of the mind at skill 2 and lists them. If the bishop recalled her first, his physician has the infirmary instead."
     }
   ],
   "talk": {
@@ -1007,8 +998,7 @@
             "speaker": "self",
             "text": "It is not. Mind your own tea."
           }
-        ],
-        "draft": true
+        ]
       }
     ]
   }

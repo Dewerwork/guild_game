@@ -38,7 +38,7 @@ func test_the_willing_go_and_are_there_and_busy_for_the_day() -> void:
 
 
 func test_the_unwilling_refuse_in_their_own_words_and_the_slot_is_spent() -> void:
-	var sim := _sim({"trust": 0, "temperament": {"discipline": 60}, "staff_regard": {"hester_lune": 50},
+	var sim := _sim({"trust": 0, "temperament": {"discipline": 60}, "staff_regard": {"mirabel_lune": 50},
 		"voice": {"refuses_room": ["I'd sooner not, thank you."]}})
 	var slots := sim.calendar.slots_left
 	var result := sim.send_to_room("a1", "magic", "day", "")

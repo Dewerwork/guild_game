@@ -1,0 +1,59 @@
+{
+  "id": "d4_train",
+  "day": 4,
+  "order": 5,
+  "after": [
+    "d4_look_in"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "looked_in",
+        "arg": "yard"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:training_yard"
+      }
+    ]
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "send_to_room",
+    "ever": true
+  },
+  "points_at": [
+    "press:seal:SendSeal",
+    "node:Focus_*",
+    "node:TurnOn",
+    "tag:send_to",
+    "person:rested_at_home"
+  ],
+  "say": {
+    "default": "Sending someone to a room costs a candle. Looking in does not. Pick someone who is idle and fill in the chit."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Training",
+    "text": "A chit from the desk sends someone to a room for the day.\nIt costs a candle, and they may say no.\nA day of training is a better use of their time than a day sitting idle in the hall.",
+    "steps": [
+      "Click someone idle in the hall and choose Send to. Click the yard on the chit to ring it, then press the guild seal in its box."
+    ]
+  },
+  "task": "Send someone to train",
+  "how": "Click someone idle and choose Send to. On the chit, under training, click what they should work at to ring it. Then pick up the guild seal and click its box."
+}

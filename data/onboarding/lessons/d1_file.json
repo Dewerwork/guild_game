@@ -1,0 +1,81 @@
+{
+  "id": "d1_file",
+  "day": 1,
+  "order": 8,
+  "after": [
+    "d1_sign"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "noted"
+  },
+  "points_at": [
+    "file_shelf"
+  ],
+  "say": {
+    "default": "Now write down what {name} told you. When they are out on a job, their file is the only record you have."
+  },
+  "nudge": {
+    "default": "Their file is on the shelf under the desk. Open it and write a line on the notes page."
+  },
+  "early": {
+    "default": "You are already writing it down. Good. Notes you write now save you guessing later."
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The files",
+    "text": "Every adventurer has a file on the shelves under the desk.\nWrite down what they said and what you think of it.\nYou will forget the details. The file keeps them.",
+    "steps": [
+      "Click the person in front of you and choose File.",
+      "Click the bottom right corner of the file to turn to its notes page. Click a ruled line, type what you were told, and press Esc."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Open {name}'s file",
+      "how": "Press Esc until you are at the hall. Press the Down arrow twice to look under the desk, then click {name}'s file on the shelf.",
+      "points_at": [
+        "file:day1_applicant",
+        "file_shelf"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "file",
+        "fresh": true
+      }
+    },
+    {
+      "task": "Write a line in it",
+      "how": "Click the folded corner at the bottom right of the file until you reach Your notes. Click the ruled lines and type what you were told.",
+      "points_at": [
+        "node:Notes",
+        "node:TurnOn"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "wrote",
+        "fresh": true
+      },
+      "say": "Turn to the notes page. Click a ruled line and type."
+    },
+    {
+      "task": "Put the file away",
+      "how": "Press Esc to stop writing, and Esc again to put the file away. What you wrote is kept.",
+      "points_at": [
+        "put_down"
+      ],
+      "done_when": {
+        "kind": "noted"
+      }
+    }
+  ],
+  "about": "day1_applicant"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "d2_debrief",
+  "day": 2,
+  "order": 2,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "party_returned",
+    "arg": "party_a"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_a"
+  },
+  "points_at": [
+    "party:party_a"
+  ],
+  "say": {
+    "default": "My party is back. Call them over for a debrief. Ask what they saw out there, not only what they did."
+  },
+  "nudge": {
+    "default": "The party is waiting at the counter. A debrief costs one candle, and every party that comes home needs one."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Debriefs",
+    "text": "Every party that comes home is debriefed. It costs one candle.\nThe client's fee is paid when the debrief is done.\nWhat they saw goes on the slip, for the next party.",
+    "steps": [
+      "Click Debrief in the bubble over the party waiting at the counter."
+    ]
+  },
+  "task": "Call the party over",
+  "how": "Click Debrief in the bubble over the party waiting at the counter."
+}

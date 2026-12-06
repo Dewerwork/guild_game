@@ -278,8 +278,7 @@
           "brief": "took down a hill troll on his own last spring",
           "tell": [
             "Took a hill troll down on my own last spring. Wouldn't care to do it twice."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "bryn.comes_back",
@@ -290,8 +289,7 @@
           "brief": "does not brag, and always comes back",
           "tell": [
             "I don't brag. I just come back."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "bryn.shield_up",
@@ -302,8 +300,7 @@
           "brief": "has fought wolves, bandits and a bear behind a shield",
           "tell": [
             "Wolves, bandits, a bear once. They all go down if you keep your shield up."
-          ],
-          "draft": true
+          ]
         }
       ]
     },
@@ -337,8 +334,7 @@
           "brief": "has laid a few small restless spirits and leaves the big ones to the bishop",
           "tell": [
             "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "maelis.farmer_feud",
@@ -349,8 +345,7 @@
           "brief": "can talk a farmer out of a feud, though perhaps not a baron",
           "tell": [
             "I can talk a farmer out of a feud. A baron, perhaps not."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "maelis.first_ghoul",
@@ -361,8 +356,7 @@
           "brief": "her hands shook the first time she faced a ghoul, and shake less now",
           "tell": [
             "My hands shook the first time I faced a ghoul. They shake less now."
-          ],
-          "draft": true
+          ]
         }
       ]
     },
@@ -396,8 +390,7 @@
           "brief": "tracked a dire wolf for three days, and was tracked by it for one",
           "tell": [
             "I tracked a dire wolf for three days. Then it tracked me for one, and I came home."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "kit.lost_bow",
@@ -408,8 +401,7 @@
           "brief": "lost the old bow and a pair of boots in a bog",
           "tell": [
             "My bow's new. The old one is still in that bog, with my boots."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "kit.woodcraft",
@@ -420,8 +412,7 @@
           "brief": "can find most things in the woods, the way home included",
           "tell": [
             "I can find anything in the woods. Mostly my way back. Mostly."
-          ],
-          "draft": true
+          ]
         }
       ]
     },
@@ -456,8 +447,7 @@
           "brief": "set a ward on the north bridge that held for nearly an hour",
           "tell": [
             "The ward I set on the north bridge held for nearly an hour."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "odo.cantrip_locks",
@@ -468,8 +458,7 @@
           "brief": "can open nearly any lock with a cantrip",
           "tell": [
             "I can open nearly any lock with a cantrip. Nearly."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "odo.great_potential",
@@ -480,8 +469,7 @@
           "brief": "has been told by his master every year that he has great potential",
           "tell": [
             "My master says I have great potential. He says it every year."
-          ],
-          "draft": true
+          ]
         }
       ]
     },
@@ -515,8 +503,7 @@
           "brief": "has done only a couple of small jobs, mostly cellars",
           "tell": [
             "I've only done a couple of jobs. Small ones. Cellars, mostly."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "wren.shouting",
@@ -527,8 +514,7 @@
           "brief": "is fine with locks but not with people shouting",
           "tell": [
             "Locks I'm fine with. People shouting at me, less so."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "wren.chimney",
@@ -539,8 +525,7 @@
           "brief": "got stuck in a chimney once, and got the ring back",
           "tell": [
             "I got stuck in a chimney once. Got the ring back, though."
-          ],
-          "draft": true
+          ]
         }
       ]
     },
@@ -576,8 +561,7 @@
           "brief": "walked the Thornwood alone for ten days and ate a badger",
           "tell": [
             "Garrick walked the Thornwood alone. Ten days. Ate a badger."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "garrick.trolls",
@@ -588,8 +572,7 @@
           "brief": "does not talk to trolls; he hits them",
           "tell": [
             "Garrick does not talk to trolls. Garrick hits trolls."
-          ],
-          "draft": true
+          ]
         },
         {
           "id": "garrick.magic",
@@ -600,8 +583,7 @@
           "brief": "keeps well away from wizards, who make his teeth itch",
           "tell": [
             "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
-          ],
-          "draft": true
+          ]
         }
       ]
     }

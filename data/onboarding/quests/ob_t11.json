@@ -1,0 +1,35 @@
+{
+  "id": "ob_t11",
+  "title": "A Man at the Back Gate",
+  "client": {
+    "name": "Nan Ostry",
+    "about": "seamstress"
+  },
+  "client_text": "There's a man stands at my back gate of an evening. He does nothing. I'd like him to do it somewhere else.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "negotiation"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 4,
+    "arrives": "client",
+    "detail": {
+      "topic": "ask_kindly",
+      "approach": "warm",
+      "reveals": "tag",
+      "value": "heavy_combat",
+      "line": "He's after my cousin, if you must have it. Money owed. I'd not have the street know. And he carries a cudgel under that coat."
+    }
+  }
+}

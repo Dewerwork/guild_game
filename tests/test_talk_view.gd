@@ -1399,10 +1399,13 @@ func test_dispatch_is_those_called_over_and_the_form() -> void:
 	assert_eq(main.view_manager.current(), "talk")
 	assert_eq(main.talk_view.people_ids(), ["a1", "a2"] as Array[String], "in the order they stand in the hall")
 	assert_eq(main.talk_view.front(), "a1")
-	# The waiting form on the lip brings the screen back too.
+	# The waiting form on the lip brings the screen back too: its tags
+	# offer Back to the form.
 	main._input(_key(KEY_ESCAPE))
 	main.desk_view.waiting_form.pressed.emit()
-	assert_eq(main.view_manager.current(), "talk", "clicking the waiting form turns to the counter")
+	assert_true(main.option_tags.is_open(), "clicking the waiting form opens its tags")
+	(main.option_tags.find_child("BackToForm", true, false) as BaseButton).pressed.emit()
+	assert_eq(main.view_manager.current(), "talk", "Back to the form turns to the counter")
 	# Their answers come as bubbles, each from whoever said it.
 	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
 	var answers := main.talk_view.bubbles.shown()

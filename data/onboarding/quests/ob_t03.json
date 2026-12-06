@@ -1,0 +1,29 @@
+{
+  "id": "ob_t03",
+  "title": "A Boar in the Pike Orchard",
+  "client": {
+    "name": "Brannoc Pike",
+    "about": "smith, of Anvil Row"
+  },
+  "client_text": "A boar has got into my wife's orchard and will not be told. It has had the windfalls and now it wants the fence. One good hand should turn it.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts",
+    "wilderness"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 0,
+    "arrives": "pinned"
+  }
+}

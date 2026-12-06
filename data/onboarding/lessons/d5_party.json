@@ -1,0 +1,38 @@
+{
+  "id": "d5_party",
+  "day": 5,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "party_returned",
+    "arg": "ob_t09"
+  },
+  "done_when": {
+    "kind": "debrief_over",
+    "arg": "ob_t09"
+  },
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "party:ob_t09"
+  ],
+  "say": {
+    "default": "The first party you sent is home. Ask about each member, not only the one who talks most."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "task": "Debrief your own party",
+  "how": "Click Debrief in their bubble, then click each line on the sheet."
+}

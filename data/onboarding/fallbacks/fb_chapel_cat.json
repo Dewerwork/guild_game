@@ -1,0 +1,6 @@
+{
+  "id": "fb_chapel_cat",
+  "kind": "counter",
+  "brings": "client",
+  "quest": "ob_fb_q02"
+}

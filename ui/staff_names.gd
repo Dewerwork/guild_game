@@ -27,17 +27,17 @@ static func id_in(post: String) -> String:
 	return str(_posts.get(post, ""))
 
 
-## The post holder's short name ("Sister Thole", "Hester Lune").
+## The post holder's short name ("Sister Thole", "Mirabel Lune").
 static func short(post: String) -> String:
 	return _field(post, "short_name")
 
 
-## The name the post holder goes by in passing ("Hester", "Jory").
+## The name the post holder goes by in passing ("Mirabel", "Jory").
 static func called(post: String) -> String:
 	return _field(post, "called")
 
 
-## The post holder's full name ("Magister Hester Lune").
+## The post holder's full name ("Magister Mirabel Lune").
 static func full(post: String) -> String:
 	return _field(post, "name")
 

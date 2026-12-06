@@ -68,7 +68,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"good_reviews": "now", "warnings": "now", "reviews": "then",
+	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -98,6 +98,7 @@ const SAVE_SKIP := {
 	"measuring": "measurement only, for tools/bench.gd",
 	"step_times": "measurement only, for tools/bench.gd",
 	"telling": "made each morning before the hall, and read nowhere after it",
+	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -123,7 +124,7 @@ const SAVE_OBJECTS := {
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
-	"take_notices", "recall"]
+	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key"]
@@ -197,6 +198,8 @@ var day_log: Array[String] = []
 ## summaries, and back-from-the-dead notices. Read them with take_notices().
 var notices: Array[Dictionary] = []
 var campaign_over: bool = false
+## The tutorial week (Onboarding), or null in a campaign without one.
+var onboarding: Variant = null
 ## Conversation key -> Conversation: "intake:<quest id>" for each client at the
 ## front desk, "sign_up:<id>" for each applicant, "request:<id>" for each
 ## adventurer asking for work, "story:<id>" for a story beat waiting for an
@@ -355,7 +358,7 @@ var _last_trader_id: String = ""
 ## A new campaign on this content and seed. With begin false nothing is
 ## started: no roster, no stock, no first morning. That is for from_save(),
 ## which fills everything in from a save.
-func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
+func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: bool = false) -> void:
 	data = game_data
 	tuning = game_data.tuning
 	rng_seed = new_seed
@@ -389,6 +392,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true) -> void:
 		staff[member.id] = member
 	TownMaker.make(self)
 	clerk_rank = tuning.get_int("clerk.start_rank")
+	onboarding = Onboarding.laid_out(self) if tutorial else null
 	_run_morning()
 
 
@@ -407,6 +411,8 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 	})
 	if not saved.has("town"):
 		TownMaker.make(sim)  # saved before the town (SaveFile, version 8): the town a new campaign has
+	else:
+		TownMaker.gain_written(sim)
 	People.after_load(sim)
 	return sim
 
@@ -1819,6 +1825,7 @@ func end_day() -> Dictionary:
 	_record("end_day", [])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
+	Onboarding.tell(onboarding, &"before_night")
 	_run_steps(NIGHT_STEPS)
 	if calendar.is_week_end():
 		_run_steps(WEEK_END_STEPS)
@@ -1865,6 +1872,20 @@ func take_notices() -> Array[Dictionary]:
 	var out := notices.duplicate(true)
 	notices.clear()
 	return out
+
+
+## The tutorial week for the screen: something the clerk looked at that is no
+## action (the desk top, a book), its view, and the guide's lines not yet shown.
+func noticed(what: String) -> void:
+	Onboarding.tell(onboarding, &"noticed", [what])
+
+
+func onboarding_view() -> Dictionary:
+	return Onboarding.seen_by_screen(onboarding)
+
+
+func take_guide_lines() -> Array[Dictionary]:
+	return Onboarding.lines_for_screen(onboarding)
 
 
 # --- Lookups ---------------------------------------------------------------
@@ -2401,7 +2422,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	if item.get("restores") is Dictionary:
 		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
 	# Magic (R7): what a thing does, and whether it is cursed, show only once
-	# Hester has appraised it. A magical thing can be lent, like gear.
+	# Mirabel has appraised it. A magical thing can be lent, like gear.
 	row["magical"] = bool(item.get("magical", false))
 	row["appraised"] = bool(entry.get("appraised", false))
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
@@ -2788,6 +2809,15 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
+## The tutorial week is saved only in a campaign that has one.
+func save_extra() -> Dictionary:
+	return Onboarding.saved(onboarding)
+
+
+func load_extra(saved: Dictionary) -> void:
+	onboarding = Onboarding.loaded(self, saved)
+
+
 func _run_snapshots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for run: TestRun in runs:
@@ -2806,7 +2836,9 @@ func _staff_snapshots() -> Array[Dictionary]:
 
 
 func _run_morning() -> void:
+	Onboarding.tell(onboarding, &"before_morning")
 	_run_steps(MORNING_STEPS)
+	Onboarding.tell(onboarding, &"after_morning")
 
 
 ## Runs a part of the day's steps in order. While measuring (tools/bench.gd)
@@ -2859,41 +2891,8 @@ func _queue_week_summary() -> void:
 ## Each morning one tradesperson may come in, never the same one two days
 ## running. They bring a few of their goods and wait at the desk all day.
 func _trader_visit() -> void:
-	if traders.is_empty():
-		return
-	var draw := RandomNumberGenerator.new()
-	draw.seed = ("%d|trader:%d" % [rng_seed, calendar.day]).hash()
-	if draw.randi_range(1, 100) > tuning.get_int("trade.visit_chance_percent"):
-		return
-	var candidates: Array[Market.Trader] = []
-	for trader: Market.Trader in traders:
-		if trader.id != _last_trader_id or traders.size() == 1:
-			candidates.append(trader)
-	var trader: Market.Trader = candidates[draw.randi_range(0, candidates.size() - 1)]
-	var def := data.trader_def(trader.id)
-	_last_trader_id = trader.id
-	trader.visiting = true
-	trader.visit_day = calendar.day
-	trader.bills = 0
-	trader.stock.clear()
-	for entry: Dictionary in def["sells"]:
-		if trader.standing < int(entry.get("min_standing", 0)):
-			continue
-		for i: int in range(draw.randi_range(1, tuning.get_int("trade.stock_most_of_each"))):
-			trader.stock.append({"uid": _new_uid(), "item": str(entry["item"])})
-	_stock_furnishings(trader)
-	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, tuning), [])
-	trader.greeting = _pick_line(draw, greetings)
-	trader.bill_buys.clear()
-	trader.bill_sells.clear()
-	trader.bargain = null
-	trader.haggled = false
-	trader.walk_noted = false
-	var key := trade_key(trader.id)
-	var terms_talk := Conversation.new(data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [rng_seed, trader.id, calendar.day])
-	conversations[key] = terms_talk
-	terms_talk.start(_trade_context(trader, terms_talk))
-	_log("%s, the %s, came in to trade." % [trader.name, trader.trade])
+	DeskVisits.trader_visit(self)
+
 
 ## At the end of the day, tradespeople pack up. One left waiting all day
 ## without a bill thinks less of the guild.
@@ -3006,6 +3005,8 @@ func _tire_applicants() -> void:
 
 
 func _receive_slips() -> void:
+	if Onboarding.took_slips(onboarding):
+		return
 	DeskVisits.receive_slips(self)
 
 
@@ -4137,7 +4138,7 @@ func _run_room(run: TestRun) -> String:
 	return str(data.exam_def(run.def_id).get("room", ""))
 
 
-## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Hester
+## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Mirabel
 ## Lune; Thava Sorn in the Testing Room during her visit; Hugh in the Cellar
 ## while an exam is held there. {} for nobody.
 func _keeper_of(room: String) -> Dictionary:
@@ -4347,6 +4348,7 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	_write_event("sent_to_room", 1, {adventurer.id: "sent", EventLog.CLERK: "sent_them"},
 		{"room": where, "purpose": purpose, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
 	_log("Sent %s to %s for the day." % [adventurer.name, Rooms.NAMES[where]])
+	DeskVisits.granted_by_stamp(self, adventurer, "train")
 	return _done({"room": where})
 
 
@@ -5004,13 +5006,16 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 	party.roll = _next_roll()
 	party.margin = Outcome.margin(int(party.fit["fit"]), party.roll)
 	party.tier = Outcome.tier_for_margin(party.margin, tuning)
-	_maybe_press_on(party, members)
+	party.tier = Onboarding.tier_of(onboarding, quest, party.tier, int(party.fit["fit"]))
+	if not Onboarding.gentle(onboarding, quest):
+		_maybe_press_on(party, members)
 	var cap := float(party.talents["work_multiplier_cap"])
 	if cap >= 0.0 and float(party.tier["work_multiplier"]) > cap:
 		party.tier = party.tier.duplicate()
 		party.tier["work_multiplier"] = cap
 	party.work_days = Outcome.work_days(quest.work_days, party.tier, tuning)
 	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng, _harm_weights(members))
+	Onboarding.tell(onboarding, &"soften", [party.fates, quest])
 	_apply_harm_talents(party, quest)
 	party.soaked = Loot.apply_soak(party.fates, party.member_ids, Loot.soak(kit, data))
 	var knees_days := _apply_trip_penalties(party, members, quest)
@@ -5072,6 +5077,7 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 		search.tier = tier.duplicate()
 		search.work_days = tuning.get_int("search.rescue_work_days")
 		search.fates = Outcome.roll_harm(search.member_ids, tier, rng)
+		Onboarding.tell(onboarding, &"soften", [search.fates])
 		for adventurer: Adventurer in members:
 			var fate: String = search.fates[adventurer.id]
 			if fate == Outcome.FATE_DEAD:
@@ -5082,6 +5088,7 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 
 	search.return_day = calendar.day + Outcome.days_away(quest.distance_days, search.work_days, anyone_injured, search.tier, tuning)
 	search.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, search.work_days)
+	Onboarding.tell(onboarding, &"search_home", [target, search])
 
 	if kind == Party.KIND_RESCUE:
 		var dead: Array = finding["dead_ids"]
@@ -5430,6 +5437,7 @@ func _done_refused(message: String, extra: Dictionary) -> Dictionary:
 
 func _done(extra: Dictionary = {}) -> Dictionary:
 	_view_revision += 1
+	Onboarding.tell(onboarding, &"after_action")
 	var out := {"ok": true}
 	out.merge(extra)
 	return out
@@ -5555,6 +5563,8 @@ func _worsen_conditions() -> void:
 			picker.seed = ("%d|worsen:%s:%d:%d" % [rng_seed, adventurer.id, int(cond["uid"]), calendar.day]).hash()
 			if int(cond["severity"]) >= 4 \
 					and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_untreated_death_percent"):
+				if Onboarding.spares(onboarding):
+					continue
 				_die_in_town(adventurer, cond)
 				break
 			var becomes := str(untreated["becomes"])
@@ -5738,9 +5748,10 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 		return _refuse("The desk budget cannot cover an assessment.")
 	if not _stamp("assess"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
+	if not Onboarding.willing(onboarding, adventurer) and not Requests.follows(adventurer, "infirmary", "assess", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be assessed")
-	_react(adventurer, "sent_to_infirmary_unasked")
+	if not DeskVisits.granted_by_stamp(self, adventurer, "unwell"):
+		_react(adventurer, "sent_to_infirmary_unasked")
 	money.spend(cost)
 	_current_week().spending += cost
 	var report := _assess(adventurer, nurse, look_for, true)
@@ -5784,7 +5795,7 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("treat"):
 		return _refuse(NO_SLOTS)
-	if not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
+	if not Onboarding.willing(onboarding, adventurer) and not Requests.follows(adventurer, "infirmary", "treat", rng_seed, calendar.day, tuning, _keeper_id("infirmary"))["follows"]:
 		return _refused_room(adventurer, "be treated")
 	_react(adventurer, "sent_to_infirmary_unasked")
 	if payer != "desk" and adventurer.coin < cost:
@@ -6308,8 +6319,8 @@ func _post_id(post: String) -> String:
 
 
 ## A post holder's name, as text writes it: their short name by default
-## ("Sister Thole", "Hester Lune"), "name" for the full one ("Magister Hester
-## Lune"), or "called" for the one used in passing ("Hester"). Someone who
+## ("Sister Thole", "Mirabel Lune"), "name" for the full one ("Magister Mirabel
+## Lune"), or "called" for the one used in passing ("Mirabel"). Someone who
 ## has left still has a name; a post nobody holds gives its title.
 func _name(post: String, form: String = "short_name") -> String:
 	var member := _post(post, true)
@@ -6650,6 +6661,7 @@ func _play_round(run: TestRun, extra: bool) -> void:
 ## Harm from a lost round: conditions everyone saw, so known at once, drawn on
 ## the run's own generator. Paid for by whoever paid for the exam (D29).
 func _exam_harm(run: TestRun, adventurer: Adventurer, harm: int, part_def: Dictionary) -> void:
+	harm = mini(harm, 2) if Onboarding.spares(onboarding) else harm
 	run.worst_harm = maxi(run.worst_harm, harm)
 	if harm >= 3:
 		return
@@ -8239,7 +8251,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	var focus := arg.get_slice("|", 0)
 	if where == "magic":
-		# Caster training (MAG-6): Hester teaches casters, by the file, and no
+		# Caster training (MAG-6): Mirabel teaches casters, by the file, and no
 		# class focus; a sparring partner belongs in the yard.
 		if not Rooms.CASTERS.has(adventurer.adventurer_class):
 			return _refuse("%s trains casters. %s is on file as a %s." % [_name("warden"), adventurer.name, adventurer.adventurer_class])
@@ -8281,6 +8293,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 	_log("Sent %s to %s to train at %s%s, with %s, for %s." % [adventurer.name, Rooms.NAMES[where], _focus_words(focus),
 		" and spar with %s" % partner.name if str(out["partner"]) != "" else "", _name("warden") if where == "magic" else _name("yard_master"),
 		_week_words(tuning.get_int("training.focus_weeks"))])
+	DeskVisits.granted_by_stamp(self, adventurer, "train")
 	return _done(out)
 
 
@@ -8341,13 +8354,13 @@ func _trains_today(adventurer: Adventurer) -> bool:
 
 
 ## The room someone trains in: their focus's, the Magic Room for a caster
-## sent to Hester (R7), else the yard.
+## sent to Mirabel (R7), else the yard.
 func _training_room(adventurer: Adventurer) -> String:
 	return str(adventurer.training_focus.get("room", "yard")) if not adventurer.training_focus.is_empty() else "yard"
 
 
 ## Each evening: everyone in town who spent the day where they train (the
-## yard, or the Magic Room for Hester's casters) counts it, and it tires
+## yard, or the Magic Room for Mirabel's casters) counts it, and it tires
 ## them (TRN-5).
 func _count_yard_days() -> void:
 	if not bool(tuning.value("training.enabled")):
@@ -8507,7 +8520,7 @@ func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yar
 	var none := {"id": "", "skill": 0, "paid_by": ""}
 	if yard_master == null:
 		return none
-	# borrowed_power: Hester trains a warlock only on a stamped request.
+	# borrowed_power: Mirabel trains a warlock only on a stamped request.
 	if room == "magic" and Bias.has_for(yard_master, "borrowed_power", adventurer) and Bias.is_warlock(adventurer) and not by_clerk:
 		return none
 	var cost := tuning.get_int("training.instructor_cost")
@@ -9458,7 +9471,7 @@ const READING_TEXT := {"font": "A hand in the basin.", "circle": "Cast until spe
 const FONT_SOURCES := {"Wizard": "study", "Cleric": "devotion", "Druid": "nature", "Sorcerer": "blood", "Bard": "song",
 	"Warlock": "bargain"}
 
-## The wards (MAG-4, MAG-5): "held" or "lapsed", what Hester has left of her
+## The wards (MAG-4, MAG-5): "held" or "lapsed", what Mirabel has left of her
 ## own purse, the desk's weekly share, and each week's payments, oldest
 ## first: {"week", "desk", "warden", "held"}.
 var ward_state: String = "held"
@@ -9555,7 +9568,7 @@ func _reading_move(run: TestRun, move: String) -> Dictionary:
 	return _done(out)
 
 
-## Circle scores, before Hester's rules: {"reserve", "control", "warm"}:
+## Circle scores, before Mirabel's rules: {"reserve", "control", "warm"}:
 ## reserve from Constitution, Wisdom and arcane work, control from
 ## Intelligence, discipline and arcane work, and the cast at which the
 ## chalk warms (a cast later with the wards lapsed: she stops too late).
@@ -9567,7 +9580,7 @@ func _circle_scores(adventurer: Adventurer) -> Dictionary:
 	return {"reserve": reserve, "control": control, "warm": warm, "arcane": arcane}
 
 
-## One cast in the Circle: another round in the chalk. Hester stops it the
+## One cast in the Circle: another round in the chalk. Mirabel stops it the
 ## moment the chalk warms, unless the clerk pushed.
 func _circle_cast(run: TestRun, pushed: bool) -> void:
 	run.state = "running"
@@ -9589,7 +9602,7 @@ func _circle_cast(run: TestRun, pushed: bool) -> void:
 		run.log.append({"speaker": warden.short_name, "line": warden.line("stop" if run.step >= int(scores["warm"]) else "push")})
 
 
-## Ends a reading and writes it up, in Hester's words with her margin
+## Ends a reading and writes it up, in Mirabel's words with her margin
 ## (MAG-1, MAG-2): the Font's source and class, the Circle's bands, what the
 ## Lantern finds. Then the accident roll (MAG-5), the event, and the paper on
 ## the desk the next morning.
@@ -9676,7 +9689,7 @@ func _finish_reading(run: TestRun, by: String) -> void:
 
 
 ## What the Lantern finds (MAG-2): hidden magical conditions, each on its
-## chance by Hester's skill (bargain-marks at her lesser skill), made known
+## chance by Mirabel's skill (bargain-marks at her lesser skill), made known
 ## and written as found at the Lantern; and signs from the hazards of the
 ## quests they have been on (R7-1).
 func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dictionary) -> Array[String]:
@@ -9738,7 +9751,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	if float(picker.randi_range(1, 100)) > chance:
 		return {}
 	_tell(_post("warden"), "magic_room_accident")
-	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent"):
+	if ward_state == "lapsed" and picker.randi_range(1, 100) <= tuning.get_int("wards.lapsed_death_percent") and not Onboarding.spares(onboarding):
 		var cause := {"name": "An accident in the Magic Room", "place": "body", "hidden": false, "aware": true}
 		_die_in_town(adventurer, cause)
 		return {"died": true}
@@ -9750,7 +9763,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	return {"condition": _condition_words(cond), "died": false}
 
 
-## A reading left open at the end of the day is finished by Hester: the
+## A reading left open at the end of the day is finished by Mirabel: the
 ## Circle cast until the chalk warms.
 func _play_out_reading(run: TestRun) -> void:
 	var guard := 0
@@ -9817,8 +9830,8 @@ func _curse_carriers(members: Array[Adventurer], uids: Array[int]) -> void:
 
 
 ## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
-## Hester the rest from her own purse while it lasts. Paid in full, they
-## hold; short, they lapse. Hester minds both.
+## Mirabel the rest from her own purse while it lasts. Paid in full, they
+## hold; short, they lapse. Mirabel minds both.
 func _ward_week() -> void:
 	if not bool(tuning.value("magic.enabled")):
 		return
@@ -9865,9 +9878,9 @@ func set_ward_share(copper: int) -> Dictionary:
 	return _done({"share": ward_share})
 
 
-## What the screen may show of the wards (Hester's chalk ledger): their
+## What the screen may show of the wards (Mirabel's chalk ledger): their
 ## state as the chalk shows it, the weekly cost, the desk's share, and every
-## week's payments. Hester's own purse shows only in what she has paid.
+## week's payments. Mirabel's own purse shows only in what she has paid.
 func wards_view() -> Dictionary:
 	var share := ward_share if ward_share >= 0 else tuning.get_int("wards.desk_share")
 	var chalk := "fresh"
@@ -9894,7 +9907,7 @@ func reading_options(adventurer_id: String) -> Array[Dictionary]:
 
 
 ## Where someone may be sent to train (MAG-6): the yard, and for a caster
-## by file, the Magic Room with Hester Lune once magic is on.
+## by file, the Magic Room with Mirabel Lune once magic is on.
 func training_rooms(adventurer_id: String) -> Array[String]:
 	var out: Array[String] = []
 	var adventurer := find_adventurer(adventurer_id)

@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q02",
+  "title": "A Cat in the Chapel Bell",
+  "client": {
+    "name": "Brother Cuthbert",
+    "about": "curate of St Bride's"
+  },
+  "client_text": "A cat has got up into the bell at St Bride's and we cannot ring for it. It will not come to milk. It will not come to prayer.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

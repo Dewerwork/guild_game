@@ -1,0 +1,70 @@
+{
+  "id": "d1_dial",
+  "day": 1,
+  "order": 6,
+  "after": [
+    "d1_follow_up"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "applicant_waiting"
+  },
+  "done_when": {
+    "kind": "talked",
+    "arg": "day1_applicant"
+  },
+  "points_at": [
+    "applicant",
+    "tone_dial"
+  ],
+  "say": {
+    "default": "Someone at the counter wants to sign up with the guild, and they are nervous. Call them up. How you word your questions changes how they answer."
+  },
+  "nudge": {
+    "default": "The applicant is still waiting at the counter. Call them up and hear them out."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "day1_applicant",
+  "crib_page": {
+    "title": "How you ask",
+    "text": "The dial on the question sheet sets how you ask: Warm, Businesslike or Pressing.\nIf you press a nervous person, they may say anything just to end the talk.\nThe same question can get a different answer depending on how you ask it.",
+    "steps": [
+      "Press Esc until you are back at the hall. Click the newcomer waiting at the counter and choose See applicant.",
+      "Click the brass dial at the top of the sheet to set it to Warm, then click a line on the sheet."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Call the newcomer up",
+      "how": "Press Esc until you are back at the hall. Click the newcomer waiting at the counter, then click See applicant in the list.",
+      "points_at": [
+        "tag:see_applicant",
+        "applicant"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_applicant"
+      }
+    },
+    {
+      "task": "Ask them about themselves",
+      "how": "Click a line on the sheet at the right. The brass dial at the top of the sheet sets how you ask it: click the dial to turn it to Warm, Businesslike or Pressing.",
+      "points_at": [
+        "question_sheet"
+      ],
+      "done_when": {
+        "kind": "talked",
+        "arg": "day1_applicant"
+      },
+      "say": "The dial at the top of the sheet sets your tone: Warm, Businesslike or Pressing. A nervous person answers best to Warm."
+    }
+  ]
+}

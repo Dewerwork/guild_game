@@ -1,10 +1,10 @@
 extends GutTest
 ## The Magic Room on screen (R7.4): the Send to chit sends someone for a
-## reading, and it is played in the Magic Room, Hester's words in bubbles,
+## reading, and it is played in the Magic Room, Mirabel's words in bubbles,
 ## the Circle's moves on the sheet on the clipboard, with a glow under the door meanwhile;
-## a caster can be sent to train with Hester; a thing carried in and laid in
+## a caster can be sent to train with Mirabel; a thing carried in and laid in
 ## the circle is appraised there under the seal; the wards' chalk is drawn
-## from their state, and Hester's ledger sets the desk's share; a magical
+## from their state, and Mirabel's ledger sets the desk's share; a magical
 ## thing is offered as kit. They press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
@@ -64,7 +64,7 @@ func _press(node_name: String, root: Node = null) -> void:
 		(button as BaseButton).pressed.emit()
 
 
-## A scene of Hester's story waiting in her room is played on walking in,
+## A scene of Mirabel's story waiting in her room is played on walking in,
 ## face to face (R8): it is heard out or put aside, and the clerk is back in
 ## the room.
 func _hear_out() -> void:
@@ -95,7 +95,7 @@ func test_a_reading_is_sent_on_the_chit_and_played_in_the_magic_room() -> void:
 	_press("Choice_hold", main.exam_sheet)
 	assert_true(_enabled(_find("Choice_push", main.exam_sheet)), "the Circle's moves on the sheet on the clipboard")
 	var said := "\n".join(PackedStringArray(main.bubbles.texts()))
-	assert_false(said.is_empty(), "Hester speaks in bubbles")
+	assert_false(said.is_empty(), "Mirabel speaks in bubbles")
 	for i: int in range(10):
 		if _enabled(_find("Choice_hold", main.exam_sheet)):
 			_press("Choice_hold", main.exam_sheet)
@@ -123,7 +123,7 @@ func test_a_refusal_comes_in_their_own_words() -> void:
 	assert_false(main.bubbles.texts().is_empty(), "why not, in a bubble")
 
 
-func test_only_a_caster_may_train_with_hester() -> void:
+func test_only_a_caster_may_train_with_mirabel() -> void:
 	var sim := _start()
 	main.open_send_chit("a2")
 	assert_null(_find("TrainRoom", main.send_chit), "a Fighter trains in the yard")
@@ -156,7 +156,7 @@ func test_a_cursed_thing_carried_to_the_circle_is_appraised_there() -> void:
 	await wait_process_frames(1)
 	assert_true(bool(sim.find_stored(uid)["appraised"]))
 	assert_eq(budget - sim.money.desk_budget, 10)
-	assert_string_contains("\n".join(PackedStringArray(main.bubbles.texts())), "Cursed", "Hester says so")
+	assert_string_contains("\n".join(PackedStringArray(main.bubbles.texts())), "Cursed", "Mirabel says so")
 	# Laid down anywhere else, she cannot read it.
 	var other := H.stock(sim, "spell_scrolls")
 	main.refresh()
@@ -174,7 +174,7 @@ func test_the_chalk_and_the_ledger_show_the_wards() -> void:
 	while sim.calendar.week() == 1:
 		sim.end_day()
 	main.refresh()
-	assert_eq(room.chalk, "worn", "held on Hester's money")
+	assert_eq(room.chalk, "worn", "held on Mirabel's money")
 	assert_string_contains(room.ledger_text(), "Week 1: desk 10, H. 10")
 	_press("ChalkLedger", room)
 	assert_true(main.ward_ledger.visible)

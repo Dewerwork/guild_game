@@ -1,0 +1,34 @@
+{
+  "id": "d6_evening",
+  "day": 6,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "last_candle"
+  },
+  "done_when": {
+    "kind": "day_ended"
+  },
+  "points_at": [
+    "snuffer"
+  ],
+  "say": {
+    "default": "You did a full day's work, and none of it was mine. Click the snuffer to end the day."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "task": "End the day",
+  "how": "Click the snuffer at the left of the candles."
+}

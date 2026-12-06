@@ -1,0 +1,41 @@
+{
+  "id": "d4_hallway",
+  "day": 4,
+  "order": 3,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "hallway"
+  },
+  "points_at": [
+    "hallway_arrows"
+  ],
+  "say": {
+    "default": "You should see what adventurers do when they are not at your counter. Go through to the hallway."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The rooms",
+    "text": "Off the hallway are the Training Yard, Magic Room, Testing Room, Infirmary, Armoury and Cellar.\nLooking into a room is free, and shows you who is doing what.\nEach room has a keeper. Keep on good terms with them.",
+    "steps": [
+      "Press the Left or Right arrow key."
+    ]
+  },
+  "task": "Go through to the hallway",
+  "how": "Press the Left or Right arrow key."
+}

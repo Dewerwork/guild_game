@@ -1,0 +1,41 @@
+{
+  "id": "d1_dispatch_t2",
+  "day": 1,
+  "order": 14,
+  "after": [
+    "d1_pin"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t02"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t02"
+  },
+  "points_at": [
+    "tag:dispatch_slip",
+    "dispatch_form",
+    "slip:ob_t02"
+  ],
+  "say": {
+    "default": "Your job is posted. Now send someone to do it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "task": "Send someone on the job you posted",
+  "how": "Click the slip on the board, then click Dispatch. Click the square beside a name on the roster. Click Offer the job. When they agree, pick up the guild seal and click the Guild seal box."
+}

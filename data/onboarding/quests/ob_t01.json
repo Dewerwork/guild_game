@@ -1,0 +1,28 @@
+{
+  "id": "ob_t01",
+  "title": "Rats in the Barley Mow Cellar",
+  "client": {
+    "name": "Dunstan Hale",
+    "about": "brewer and innkeeper"
+  },
+  "client_text": "There's rats in my cellar the size of terriers, and they have been at the malt. I'll not poison where I brew. Send someone with a stick and a strong stomach.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 0,
+    "arrives": "pinned"
+  }
+}

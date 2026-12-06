@@ -1,0 +1,55 @@
+{
+  "id": "d4_armoury",
+  "day": 4,
+  "order": 8,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "move_item",
+        "holds": "armoury",
+        "ever": true
+      },
+      {
+        "kind": "action",
+        "arg": "move_item",
+        "holds": "cellar",
+        "ever": true
+      }
+    ]
+  },
+  "points_at": [
+    "store_place",
+    "loose_thing"
+  ],
+  "say": {
+    "default": "Put away what the guild owns, so you know where to find it. Weapons and armour go in the Armoury, loot goes in the Cellar."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Kit",
+    "text": "What the guild owns stays where you put it.\nWeapons and armour go in the Armoury, loot in the Cellar.\nYou lend kit on the dispatch form, and it comes back with the party.",
+    "steps": [
+      "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
+    ]
+  },
+  "task": "Put something away",
+  "how": "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
+}

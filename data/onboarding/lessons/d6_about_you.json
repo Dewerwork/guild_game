@@ -1,0 +1,30 @@
+{
+  "id": "d6_about_you",
+  "day": 6,
+  "order": 4,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 3
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "Notice how people greet you this morning. It shows what the hall thinks of you, and that comes from what you did this week."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": ""
+}

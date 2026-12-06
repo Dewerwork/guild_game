@@ -67,13 +67,26 @@ func is_moving() -> bool:
 	return _moving
 
 
-## Moves to a view by the named move. Returns once it is there.
 ## The view a move now under way is going to, or null.
 var _going_to: View = null
+## Where to go once the move under way is done: [id, how], or empty.
+var _after: Array = []
+## A move that has not finished this long after it should have is finished
+## for it, so nothing can leave the screen between two views for good.
+const MOVE_GRACE := 1.0
 
 
-func go(id: String, how: String = "cut") -> void:
-	if not _views.has(id) or _moving or id == _current:
+## Moves to a view by the named move. Returns once it is there. Asked
+## while another move is under way it does nothing, unless `wait` is set:
+## then it goes there as soon as that move is done.
+func go(id: String, how: String = "cut", wait: bool = false) -> void:
+	if not _views.has(id):
+		return
+	if _moving:
+		if wait:
+			_after = [id, how]
+		return
+	if id == _current:
 		return
 	var old: View = _views.get(_current)
 	var new: View = _views[id]
@@ -87,7 +100,15 @@ func go(id: String, how: String = "cut") -> void:
 		old.left()
 	if not _last_view.is_empty():
 		new.show_view(_last_view)
-	await move.call(old, new, float(DURATIONS.get(how, 0.0)))
+	var seconds := float(DURATIONS.get(how, 0.0))
+	var done := [false]
+	_run(move, old, new, seconds, done)
+	if not done[0]:
+		var until := Time.get_ticks_msec() + int((seconds + float(DURATIONS["door"]) + MOVE_GRACE) * 1000.0)
+		while not done[0] and is_inside_tree() and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		if not done[0]:
+			_settle(old, new)
 	var from := _current
 	_current = id
 	_moving = false
@@ -96,14 +117,38 @@ func go(id: String, how: String = "cut") -> void:
 	came_from = from
 	new.entered()
 	moved.emit(from, id)
+	if not _after.is_empty():
+		var next := _after
+		_after = []
+		await go(str(next[0]), str(next[1]))
+
+
+func _run(move: Callable, old: View, new: View, seconds: float, done: Array) -> void:
+	await move.call(old, new, seconds)
+	done[0] = true
+
+
+## Puts two views as they should lie once a move between them is over.
+func _settle(old: View, new: View) -> void:
+	for view: View in [old, new]:
+		if view != null:
+			view.scale = Vector2.ONE
+			view.position = Vector2.ZERO
+			view.modulate.a = 1.0
+			view.visible = view == new
 
 
 ## Steps back toward the desk (SCR-5): to the view this one names, if any,
-## by the view's own way back.
+## by the view's own way back. A view that names itself, or one that is not
+## there, steps back to the desk.
 func back() -> void:
 	var view: View = _views.get(_current)
-	if view != null and not view.back_to.is_empty():
-		go(view.back_to, view.back_move)
+	if view == null or view.back_to.is_empty():
+		return
+	var to := view.back_to
+	if to == _current or not _views.has(to):
+		to = "desk"
+	go(to, view.back_move)
 
 
 ## Passes the simulation's view to the view on screen.

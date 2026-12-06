@@ -1,0 +1,33 @@
+{
+  "id": "ob_t05",
+  "title": "Casks up from the Lower Quay",
+  "client": {
+    "name": "Cedric Vane",
+    "about": "wine merchant"
+  },
+  "client_text": "I've forty casks on the Lower Quay and the quay lads want a toll I never agreed to. It's a job for one, I'd have thought. Someone to stand by while my man loads.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "heavy_combat"
+  ],
+  "hidden_hazards": [],
+  "party_size": 3,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 150,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 2,
+    "arrives": "client",
+    "detail": {
+      "topic": "ask_hands",
+      "reveals": "party_size",
+      "value": 3
+    }
+  }
+}

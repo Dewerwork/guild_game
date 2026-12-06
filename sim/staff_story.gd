@@ -31,7 +31,7 @@ const CONDITIONS: Array[String] = [
 	# And these, which the sheets need.
 	"after_beat", "days_after_beat", "trust_at_least", "day_at_least", "second_half", "flag", "not_flag",
 	"count_at_least", "count_below", "beaten_at_least", "in_town", "alone_with", "filed_as_of", "wards_lapsed",
-	"retiree", "charmer_rated_high", "mind_hurt_in_beds", "candidate_died_on_visit", "examiner_here",
+	"retiree", "charmer_rated_high", "mind_hurt_in_beds", "candidate_died_on_visit", "examiner_here", "told_fact",
 ]
 ## What a staff beat, or a choice in it, may do. See apply().
 const EFFECTS: Array[String] = [
@@ -121,6 +121,10 @@ static func holds(sim: Simulation, member: Staff, conditions: Dictionary) -> boo
 				ok = member.beat_days.has(beat_id) and sim.calendar.day - int(member.beat_days[beat_id]) >= int(value["days"])
 			"trust_at_least":
 				ok = member.trust >= int(value)
+			"told_fact":
+				# {"id", "fact"}: that adventurer has told the clerk that fact.
+				var teller := sim.find_adventurer(str(value["id"]))
+				ok = teller != null and teller.told_facts.has(str(value["fact"]))
 			"day_at_least":
 				ok = sim.calendar.day >= int(value)
 			"second_half":

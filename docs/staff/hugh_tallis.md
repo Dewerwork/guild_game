@@ -98,7 +98,7 @@ Precise, scrupulous, dry, and quietly kind in ways he hopes nobody notices. He i
 - He comes back after closing, tidies the front desk, and reads what you wrote that day.
 - He keeps a ledger he calls the Grey Book.
 - He likes a complete answer, quiet, neat handwriting, Hob's understatement, Edda's records, Linna's plans, apples and chess.
-- He dislikes charm, flourishes, unsupported claims, Corvin Ashby's smile, exam wagers, and Odo Fenn's files.
+- He dislikes charm, flourishes, unsupported claims, Corvin Ashby's smile, exam wagers, and Fenn Odo's files.
 - He is afraid of being wrong about someone again, in either direction.
 
 ### Voice
@@ -202,7 +202,7 @@ His Stealth is a halfling's, and he does not know he has it. Clerks jump when he
 | An inquiry is called on you |  | −5 |  |
 | You cite his reports at an inquiry and they clear you | +5 | +5 | +10 |
 | You ask about Lark Penhallow |  |  | −3 below trust 70, +2 at 70 or above |
-| You ask for his record on Odo Fenn |  | −3 | +2 |
+| You ask for his record on Fenn Odo |  | −3 | +2 |
 | Edda writes the Ashwell chapter of her history |  | +8 |  |
 
 ## Hidden dream
@@ -211,10 +211,10 @@ To sit at the front desk again, on his own merit.
 
 ## Hidden factors
 
-- **The Grey Book.** He keeps a ledger on every clerk's files: tests ordered before ratings, notes with evidence, refusals explained, quests sent above a file's rank. The guild master reads it before each promotion. What he writes about you comes only from your files, and it is one input to your promotions.
+- **The Grey Book.** He keeps a ledger on every clerk's files: tests ordered before ratings, notes with evidence, refusals explained, quests sent above a file's rank. The guild master reads it before each promotion. What he writes about you comes only from your files, and it counts toward your promotions: a good entry counts as a good mark in your review (decided 3 December). The review does not read it yet, so this waits for the clerk's rank.
 - **Your pencils.** He tidies your desk every night and reads your day's files. He does it to keep the Grey Book, and because he misses the desk.
 - **Lark Penhallow.** She was never found. In the second half of the year she can walk back into the hall, under the rules for someone marked dead who returns, though the paperwork is Hugh's. Where she has been depends on the run: with the Silver Ledger if it is drawn, in Saltmarch if not. Hugh has to examine her.
-- **Odo Fenn.** He has kept a record of Odo Fenn's misfiled ratings for three years and never handed it in, because he knows what an inquiry does to a clerk. You can ask him for it.
+- **Fenn Odo.** He has kept a record of Fenn Odo's misfiled ratings for three years and never handed it in, because he knows what an inquiry does to a clerk. You can ask him for it.
 - **Thava Sorn argued for him.** He does not know she sat on his inquiry and argued that he be kept at the desk. If he learns it, it undoes him.
 
 ## Relationships
@@ -223,7 +223,7 @@ To sit at the front desk again, on his own merit.
 - **Corvin Ashby.** Everything Hugh fears in a candidate. When Corvin's claims start to match the truth, Hugh has to decide whether he can see it.
 - **Linna Kesh.** He over-rates her, and she argues with his reports anyway, usually correctly.
 - **Margery Thole.** Cards on Thursdays. She is the only person in the hall who calls him Hugh.
-- **Odo Fenn.** The clerk at the desk next to yours, whose ratings Hugh has been checking for three years.
+- **Fenn Odo.** The clerk at the desk next to yours, whose ratings Hugh has been checking for three years.
 - **Thava Sorn.** She reads his reports before anyone else's. He thinks it is because they are thorough.
 
 ### Regard for the cast
@@ -249,7 +249,7 @@ To sit at the front desk again, on his own merit.
 | --- | --- | --- |
 | Margery Thole | +6 | Cards on Thursdays |
 | Thava Sorn | +5 | She reads his reports first |
-| Hester Lune | +4 | Sunday dinner, and an argument about definitions |
+| Mirabel Lune | +4 | Sunday dinner, and an argument about definitions |
 | Jory Brask | −2 | The wagers. He suspects Jory of trading on exam results |
 
 ## Story arc
@@ -258,7 +258,7 @@ To sit at the front desk again, on his own merit.
 1. **The first charmer.** The first time you rate someone above their tests on the strength of their manner, he asks to see the file, and says nothing else.
 1. **Corvin.** Corvin sits a Charisma test and reads a band low. Once Corvin's claims start matching the truth, Hugh either changes how he reports him or does not. Sitting in on the test shows you which way he is leaning.
 1. **Edda's chapter.** Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's.
-1. **Odo Fenn.** With trust of 70 or more, he tells you about his record and asks what you would do with it.
+1. **Fenn Odo.** With trust of 70 or more, he tells you about his record and asks what you would do with it.
 1. **Lark.** In the second half of the year Lark Penhallow walks back in, and Hugh must examine her. You can sit in.
 1. **The desk.** If his reports clear you at an inquiry, or your Grey Book is good at the year's end, the guild master offers him the front desk again when you are promoted off it. Bias 1 eases: charm reads true, though he still writes the note.
 

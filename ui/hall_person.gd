@@ -55,6 +55,12 @@ var _tag: Label
 ## A small speech mark over their head when they have something to tell.
 var _word: Label
 var has_word: bool = false
+## Turned to look left: the outgoing clerk, facing what she points at.
+var faces_left: bool = false:
+	set(value):
+		faces_left = value
+		if _sprite != null:
+			_sprite.flip_h = value
 ## At the counter, a small word under their name: why they are there
 ## ("Wants work"), or a mood once seen. "" for none. The hall draws it, above
 ## everyone at the counter, so a neighbour never covers it.

@@ -26,6 +26,8 @@ const DeskArt := preload("res://ui/art/desk_art.gd")
 
 ## Stamps that spend a time slot when they do anything.
 const SPENDS := ["seal", "missing", "deceased"]
+## The group every paper is in (Paper.GROUP).
+const PAPERS := "papers"
 
 ## The stamp held, or "" for none.
 var held: String = ""
@@ -121,12 +123,14 @@ func _press(stamp: String, box: StampBox, at: Vector2) -> String:
 
 
 ## The box a stamp pressed at `at` lands in: of the boxes there that take it,
-## the one standing for the smallest part of the paper. Under an open dialog,
-## only its own boxes count.
+## on the uppermost paper under the point, the one standing for the smallest
+## part of that paper. A paper lying over another takes the press, never the
+## one beneath it. Under an open dialog, only its own boxes count.
 func box_at(at: Vector2, stamp: String) -> StampBox:
 	if not is_inside_tree():
 		return null
 	var over: Control = cover.call()
+	var top := _top_paper_at(at)
 	var best: StampBox = null
 	var best_size := INF
 	for node: Node in get_tree().get_nodes_in_group(StampBox.GROUP):
@@ -138,11 +142,37 @@ func box_at(at: Vector2, stamp: String) -> StampBox:
 		var rect := box.hit_rect()
 		if not rect.has_point(at):
 			continue
+		if top != null and not _on_paper(box, top):
+			continue
 		var size_of := rect.size.x * rect.size.y
 		if size_of < best_size:
 			best = box
 			best_size = size_of
 	return best
+
+
+## The paper drawn uppermost at a point on screen, or null.
+func _top_paper_at(at: Vector2) -> Control:
+	var top: Control = null
+	for node: Node in get_tree().get_nodes_in_group(PAPERS):
+		var paper := node as Control
+		if paper == null or not paper.is_visible_in_tree() or not paper.get_global_rect().has_point(at):
+			continue
+		if top == null or paper.is_greater_than(top):
+			top = paper
+	return top
+
+
+## Whether a box belongs to this paper: on it, on a sheet that lies in it,
+## or on the paper it lies in. A box on no paper (the desk's own) is covered
+## by any paper over it.
+static func _on_paper(box: StampBox, paper: Control) -> bool:
+	var home: Node = box.get_parent()
+	while home != null and not home.is_in_group(PAPERS):
+		home = home.get_parent()
+	if home == null:
+		return false
+	return home == paper or paper.is_ancestor_of(home) or home.is_ancestor_of(paper)
 
 
 ## Where the last press that did something landed, once: for the stamp mark.

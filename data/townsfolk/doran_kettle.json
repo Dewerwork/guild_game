@@ -28,6 +28,5 @@
   "trader": "t_smith",
   "household": "trade",
   "about": "The forge at the bottom of Anvil Row. Cheaper than the Pikes, and says so.",
-  "gender": "man",
-  "draft": true
+  "gender": "man"
 }

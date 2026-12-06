@@ -1,0 +1,36 @@
+{
+  "id": "d1_candles",
+  "day": 1,
+  "order": 9,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [
+    "candles"
+  ],
+  "say": {
+    "default": "Each press of the guild seal burns one candle, and you have eight a day. Talking costs nothing."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Candles",
+    "text": "You have eight candles a day. Each press of the guild seal burns one.\nTalking, looking into a room and pinning a slip are free.\nWhen all the candles are burnt, nothing more can be sealed that day."
+  }
+}

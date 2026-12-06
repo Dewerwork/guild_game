@@ -48,6 +48,10 @@ func _init() -> void:
 static func options_for(person_kind: String, id: String, view: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	match person_kind:
+		"guide":
+			# The outgoing clerk, through the tutorial week: a word, and her book.
+			out.append(_option("guide_talk", "Hear her out" if _guide_waits(view) else "Talk", "GuideTalk"))
+			out.append(_option("crib_book", "Crib book", "GuideCribBook"))
 		"adventurer":
 			# With a dispatch form out on the desk, anyone can be called over to
 			# the counter for the job, and sent back again (DSP-5).
@@ -116,11 +120,16 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 		"desk_slip":
 			# A posted slip in the slip tray (L4).
 			out.append(_option("pick_up", "Take in hand", "PickUp_%s" % id))
+			out.append(_option("pin_up", "Pin to the board", "PinUp_%s" % id))
 			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
 		"board_slip":
 			# A slip pinned on the board (BRD-10).
 			out.append(_option("take_down", "Take down", "TakeDown_%s" % id))
 			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"waiting_form":
+			# The form out on the desk lip, for a dispatch or a search.
+			out.append(_option("back_to_form", "Back to the form", "BackToForm"))
+			out.append(_option("put_away_form", "Put it away", "PutAwayForm"))
 		"lapsed_slip":
 			# A lapsed slip, grey on the board (BRD-11).
 			out.append(_option("bin", "Into the basket", "Bin_%s" % id))
@@ -168,6 +177,12 @@ static func limb_for(row: Dictionary, view: Dictionary) -> Dictionary:
 ## Whether the clerk is in a room with staff, not at the desk.
 static func _in_a_room(view: Dictionary) -> bool:
 	return str(view.get("where", "desk")) in ["infirmary", "testing_room", "training_yard", "magic_room", "cellar"]
+
+
+## Whether the outgoing clerk has something of her own to say. The screen
+## puts onboarding_view()["guide"] in the view it offers tags from.
+static func _guide_waits(view: Dictionary) -> bool:
+	return bool((view.get("guide", {}) as Dictionary).get("has_word", false))
 
 
 static func _option(id: String, label: String, node: String, stamps: bool = false) -> Dictionary:
@@ -224,6 +239,14 @@ func close() -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+## The tag for an option, while the tags are open; null if it is not offered.
+func tag_for(option_id: String) -> Button:
+	for i: int in range(_options.size()):
+		if str(_options[i]["id"]) == option_id and i < _column.get_child_count():
+			return _column.get_child(i) as Button
+	return null
 
 
 ## Picks an option by its place, as its number key does.

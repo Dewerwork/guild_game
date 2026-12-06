@@ -318,6 +318,29 @@ func _take_content_names() -> void:
 			_taken[Townsfolk.first_name(full)] = true
 
 
+## A saved town gains each written townsperson the content has added since
+## it was saved, such as the country clients (town-build-brief section 8), as
+## a new campaign has them: in the content's order ahead of the people made,
+## with their ties' feelings. A town with everyone already is left as it is.
+static func gain_written(sim: Simulation) -> void:
+	var gained: Array[Townsperson] = []
+	var ordered := {}
+	for record: Dictionary in sim.data.townsfolk:
+		var id := str(record["id"])
+		if not sim.town.has(id):
+			gained.append(Townsperson.from_def(record))
+		ordered[id] = sim.town[id] if sim.town.has(id) else gained.back()
+	if gained.is_empty():
+		return
+	for id: Variant in sim.town:
+		if not ordered.has(id):
+			ordered[id] = sim.town[id]
+	sim.town = ordered
+	for person: Townsperson in gained:
+		for tie: Dictionary in person.ties:
+			_tie(sim, person, tie)
+
+
 ## A tie gives both sides a starting liking by its kind (town.tie_liking.*,
 ## town design 1.3): the townsperson toward whoever they are tied to, and
 ## back. Neither side's liking drifts from it (liking_start). A tie to a

@@ -1,0 +1,39 @@
+{
+  "id": "d5_back",
+  "day": 5,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "party_returned",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_b"
+  },
+  "points_at": [
+    "tag:debrief",
+    "party:party_b"
+  ],
+  "say": {
+    "default": "My late party is home. Debrief them now, and ask them every question on the sheet."
+  },
+  "nudge": {
+    "default": "Do not keep them waiting. Debrief them first today."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "stamps": 1,
+  "task": "Debrief the party",
+  "how": "Click Debrief in the bubble over them at the counter."
+}

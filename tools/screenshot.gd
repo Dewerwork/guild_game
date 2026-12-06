@@ -21,11 +21,21 @@ extends SceneTree
 ## 3; 0 catches the first morning); --out=DIR (default user://shots);
 ## --wait=SECONDS to let people walk to their places first (default 3);
 ## --dialogs; --only=a,b to save only the pictures so named.
+##
+## With --tutorial it plays the outgoing clerk's last week instead, with the
+## player who knows nothing but the screen (tools/mark_follower.gd), and
+## saves that week's pictures as that player comes to them: the letter of
+## appointment, her first scene, the arrow down to the desk top, the first
+## talk, the sign-up and posting forms mid-way, the bare cork to pin to, the
+## dispatch form, the early end, the second morning, a debrief, day 4's
+## overdue party marked on the way to the drawer and at it, the hallway and
+## the Infirmary on day 5, her farewell on day 7, and her crib book open.
 
 const MainScene := preload("res://ui/main.tscn")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 const Paper := preload("res://ui/paper/paper.gd")
+const Follower := preload("res://tools/mark_follower.gd")
 
 const SIZES := {"1080": Vector2i(1920, 1080), "1200": Vector2i(1920, 1200)}
 
@@ -44,6 +54,7 @@ func _run() -> void:
 	var day_count := 3
 	var dialogs := false
 	var wait_seconds := 3.0
+	var tutorial := false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--seed="):
 			game_seed = int(arg.trim_prefix("--seed="))
@@ -53,6 +64,8 @@ func _run() -> void:
 			_out = arg.trim_prefix("--out=")
 		elif arg == "--dialogs":
 			dialogs = true
+		elif arg == "--tutorial":
+			tutorial = true
 		elif arg.begins_with("--wait="):
 			wait_seconds = float(arg.trim_prefix("--wait="))
 		elif arg.begins_with("--only="):
@@ -63,7 +76,13 @@ func _run() -> void:
 	main.stamp_seconds = 0.0
 	main.use_settings = false
 	main.skip_moves = true
+	main.start_tutorial = tutorial
 	root.add_child(main)
+	if tutorial:
+		await _tutorial_week()
+		print("Saved %d pictures to %s" % [_saved, ProjectSettings.globalize_path(_out)])
+		quit()
+		return
 	var player := RandomPlayer.new(game_seed)
 	for i: int in range(day_count):
 		player.play_day(main.sim)
@@ -324,3 +343,69 @@ func _rooms_in_use() -> void:
 		else:
 			print("  (no exam could be ordered today)")
 		await _leave()
+
+
+# --- The tutorial week ---------------------------------------------------------------
+
+
+## The week's pictures, each taken the first time the screen is so: the
+## lesson and step on the note ("" for any), the view ("" for any, "notice"
+## for a notice lying open), who is at the counter
+## ("" for any), and the earliest day.
+const TUTORIAL_SHOTS := {
+	"tutorial_letter": ["", "notice", "", 1],
+	"tutorial_first_scene": ["", "talk", "staff", 1],
+	"tutorial_day1_arrow_down": ["d1_look_down/1", "desk", "", 1],
+	"tutorial_day1_first_talk": ["d1_follow_up/1", "talk", "", 1],
+	"tutorial_day1_sign_up": ["d1_sign/1", "talk", "", 1],
+	"tutorial_day1_posting": ["d1_client/", "talk", "client", 1],
+	"tutorial_day1_pin": ["d1_pin/4", "board", "", 1],
+	"tutorial_day1_dispatch": ["d1_dispatch_t2/", "talk", "", 1],
+	"tutorial_day1_early_end": ["d1_end_early", "", "", 1],
+	"tutorial_day2_morning": ["", "talk", "staff", 2],
+	"tutorial_day2_debrief": ["d2_ask_more/1", "talk", "", 2],
+	"tutorial_day4_overdue": ["d4_overdue/1", "desk", "", 4],
+	"tutorial_day4_drawer": ["d4_overdue/1", "shelf", "", 4],
+	"tutorial_day5_hallway": ["d5_assess/1", "hallway", "", 5],
+	"tutorial_day5_infirmary": ["d5_assess/2", "infirmary", "", 5],
+	"tutorial_day7_farewell": ["", "talk", "staff", 7],
+}
+
+
+## Played by the player who knows nothing but the screen
+## (tools/mark_follower.gd), so every picture is of a moment a new player
+## reaches by doing only what is marked.
+func _tutorial_week() -> void:
+	var follower := Follower.new(main)
+	var taken := {}
+	# As fast as the machine draws: the week is some hundreds of turns.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	await _settle(6)
+	follower.before_turn = func() -> void:
+		main.guide.tick()
+		await _settle(2)
+		var step: String = main.guide.step_key()
+		var view: String = "notice" if main.notice_dialog.visible else main.view_manager.current()
+		var counter := str(main._counter.get("kind", ""))
+		var day := int(main.sim.view()["day"])
+		for shot: String in TUTORIAL_SHOTS:
+			var want: Array = TUTORIAL_SHOTS[shot]
+			if taken.has(shot) or day < int(want[3]) or (not str(want[1]).is_empty() and view != str(want[1])):
+				continue
+			if (str(want[0]).is_empty() or step.begins_with(str(want[0]))) and (str(want[2]).is_empty() or counter == str(want[2])) \
+					and (want[2] != "staff" or day == int(want[3])):
+				taken[shot] = true
+				print("  %s (day %d)" % [shot, day])
+				await _settle(8)
+				await _shot(shot)
+	await follower.play(func() -> bool:
+		return int(main.sim.view()["day"]) >= 8 or not bool(main.sim.onboarding_view().get("active", false)), 3000)
+	await _leave()
+	await _go("shelf")
+	await _shot("tutorial_crib_book_in_drawer")
+	await main._open_book("crib")
+	await _settle(6)
+	main.guide.crib_book.turn_to(1)
+	await _settle(6)
+	await _shot("tutorial_crib_book")

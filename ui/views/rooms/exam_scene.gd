@@ -209,7 +209,7 @@ func anchor_for(full_name: String) -> Vector2:
 	for person: HallPerson in [_candidate, _proctor]:
 		if person.visible and person.tooltip_text == full_name:
 			return global_position + Vector2(person.goal.x, person.goal.y - Figures.HEIGHT * person.goal_scale)
-	# Staff speak under their short names ("Hester Lune" of "Magister Hester Lune").
+	# Staff speak under their short names ("Mirabel Lune" of "Magister Mirabel Lune").
 	if _proctor.visible and not full_name.is_empty() and _proctor.tooltip_text.ends_with(full_name):
 		return global_position + Vector2(_proctor.goal.x, _proctor.goal.y - Figures.HEIGHT * _proctor.goal_scale)
 	# Anyone else speaks from the floor left of the slate, not over it.

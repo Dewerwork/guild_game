@@ -1,0 +1,42 @@
+{
+  "id": "d2_room",
+  "day": 2,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "own_room"
+  },
+  "points_at": [
+    "stairs"
+  ],
+  "say": {
+    "default": "Your room is up the stairs at the end of the hallway. It has your bed, your strongbox and the rent notice. Look at it when you have a quiet moment."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "until_day": 3,
+  "crib_page": {
+    "title": "Your room",
+    "text": "Your room is up the stairs. It is rented by the week.\nRoom and board come out of your own pouch, not the guild's.\nPay at the strongbox. What you cannot pay is owed as arrears.",
+    "steps": [
+      "Press the Right arrow for the hallway, then click the stairs at its far end."
+    ]
+  },
+  "task": "See your room",
+  "how": "Press the Right arrow for the hallway, then click the stairs at its far end."
+}

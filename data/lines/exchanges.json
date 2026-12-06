@@ -26,8 +26,7 @@
           "by": "a",
           "aside": "({a} laughs loud enough for the next table.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cool",
@@ -59,8 +58,7 @@
             "Same. Shall we blame the fire?"
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cold",
@@ -90,8 +88,7 @@
           ],
           "aside": "(They fall quiet.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.warm",
@@ -114,8 +111,7 @@
             "You talked me through it. Half of that was yours."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cool",
@@ -147,8 +143,7 @@
             "Patience I'm short of."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cold",
@@ -177,8 +172,7 @@
             "Wrong for ten years, then."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.warm",
@@ -205,8 +199,7 @@
           "by": "a",
           "aside": "(The whole table laughs, {b} included.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cool",
@@ -238,8 +231,7 @@
             "There's plenty to tell about the goat."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cold",
@@ -269,8 +261,7 @@
           ],
           "aside": "({b} looks at the table.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.warm",
@@ -300,8 +291,7 @@
           ],
           "aside": "(It is over quickly, and neither of them likes it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cool",
@@ -333,8 +323,7 @@
             "And that one's mine."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cold",
@@ -364,8 +353,7 @@
           ],
           "aside": "(The rest of the table finds something to look at.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.warm",
@@ -395,8 +383,7 @@
           ],
           "aside": "({b} does.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cool",
@@ -428,8 +415,7 @@
             "Budge up, then."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cold",
@@ -459,8 +445,7 @@
           ],
           "aside": "({a} pushes a cup across. {b} takes it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.warm",
@@ -489,8 +474,7 @@
             "It'll feel wrong until it feels right."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cool",
@@ -522,8 +506,7 @@
             "Before the bridge. Think."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cold",
@@ -552,8 +535,7 @@
             "Then we'll talk about how you did it."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.warm",
@@ -582,8 +564,7 @@
             "Nobody counts the goats."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cool",
@@ -615,8 +596,7 @@
             "Took you long enough."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cold",
@@ -645,8 +625,7 @@
             "That's not how first works."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.warm",
@@ -676,8 +655,7 @@
           ],
           "aside": "(Neither of them notices the table go quiet.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cool",
@@ -709,8 +687,7 @@
             "It is."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cold",
@@ -739,8 +716,7 @@
             "Not with me, you're not. Usually."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.warm",
@@ -770,8 +746,7 @@
           ],
           "aside": "({b} does, with a flourish.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cool",
@@ -797,8 +772,7 @@
             "Mm."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cold",
@@ -813,8 +787,7 @@
           "by": "a",
           "aside": "({a} and {b} sit at the same table and look at different walls.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.warm.2",
@@ -843,8 +816,7 @@
             "I asked you to settle it, not win it."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.warm.3",
@@ -871,8 +843,7 @@
           "by": "a",
           "aside": "({a} gets three words in. {b} laughs.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cool.2",
@@ -910,8 +881,7 @@
             "Clearly."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cool.3",
@@ -943,8 +913,7 @@
             "It always is."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cold.2",
@@ -974,8 +943,7 @@
           ],
           "aside": "(It is nearly friendly.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.banter.cold.3",
@@ -1010,8 +978,7 @@
             "Alive."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.warm.2",
@@ -1046,8 +1013,7 @@
             "You."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.warm.3",
@@ -1076,8 +1042,7 @@
             "You do. Everyone's noticed. Teach me."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cool.2",
@@ -1109,8 +1074,7 @@
             "That's how I know you're good at it."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cool.3",
@@ -1148,8 +1112,7 @@
             "Quietly."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cold.2",
@@ -1184,8 +1147,7 @@
             "Same thing."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shop_talk.cold.3",
@@ -1220,8 +1182,7 @@
             "It works."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.warm.2",
@@ -1251,8 +1212,7 @@
           ],
           "aside": "(Even {b} laughs at that.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.warm.3",
@@ -1287,8 +1247,7 @@
             "I was very feverish."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cool.2",
@@ -1320,8 +1279,7 @@
             "I know."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cool.3",
@@ -1359,8 +1317,7 @@
             "Once, properly."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cold.2",
@@ -1390,8 +1347,7 @@
           ],
           "aside": "({b} says nothing, with effort.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.teasing.cold.3",
@@ -1420,8 +1376,7 @@
             "No. My mistake."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.warm.2",
@@ -1454,8 +1409,7 @@
           "by": "b",
           "aside": "({b} has no answer to that, and knows it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.warm.3",
@@ -1485,8 +1439,7 @@
           ],
           "aside": "(It is over by the time anyone looks round.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cool.2",
@@ -1518,8 +1471,7 @@
             "That wasn't the question."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cool.3",
@@ -1557,8 +1509,7 @@
             "For a long while."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cold.2",
@@ -1588,8 +1539,7 @@
           ],
           "aside": "({b} does not.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.argument.cold.3",
@@ -1619,8 +1569,7 @@
           ],
           "aside": "(The hall goes on as if nothing has happened, carefully.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.warm.2",
@@ -1649,8 +1598,7 @@
             "You're not. But I'll sit here till you are, and we'll call it all right between us."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.warm.3",
@@ -1679,8 +1627,7 @@
             "Then we'll stand outside and not walk. I'm not leaving you in here with that face."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cool.2",
@@ -1712,8 +1659,7 @@
             "Then I'll talk and you can nod. Stop me if I get it wrong."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cool.3",
@@ -1745,8 +1691,7 @@
             "I'm not everyone. I'm just sitting here."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cold.2",
@@ -1776,8 +1721,7 @@
           ],
           "aside": "({b} lets them.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.comfort.cold.3",
@@ -1807,8 +1751,7 @@
           ],
           "aside": "(It is a handkerchief. {b} takes it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.warm.2",
@@ -1837,8 +1780,7 @@
             "You did it right by luck. I want you to do it right on purpose."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.warm.3",
@@ -1873,8 +1815,7 @@
             "Oh."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cool.2",
@@ -1906,8 +1847,7 @@
             "Ask me again when you've tried it."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cool.3",
@@ -1939,8 +1879,7 @@
             "This time. Tell me why it worked. If you can't, it didn't."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cold.2",
@@ -1969,8 +1908,7 @@
             "With your hands?"
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.mentoring.cold.3",
@@ -1999,8 +1937,7 @@
             "Then you've started early."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.warm.2",
@@ -2033,8 +1970,7 @@
           "by": "b",
           "aside": "(They have had this conversation before, and will again.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.warm.3",
@@ -2063,8 +1999,7 @@
             "That's what I said."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cool.2",
@@ -2102,8 +2037,7 @@
             "I don't get disappointed."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cool.3",
@@ -2135,8 +2069,7 @@
             "You wouldn't need to, if you weren't worried."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cold.2",
@@ -2159,8 +2092,7 @@
             "Keep up, then, and you won't be in it."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rivalry.cold.3",
@@ -2195,8 +2127,7 @@
             "After three others."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.warm.2",
@@ -2228,8 +2159,7 @@
             "I like asking."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.warm.3",
@@ -2266,8 +2196,7 @@
           ],
           "aside": "({a} wipes it off with a thumb. {b} holds still.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cool.2",
@@ -2308,8 +2237,7 @@
             "I know. That's why I ran."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cool.3",
@@ -2349,8 +2277,7 @@
           ],
           "aside": "({b} does.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cold.2",
@@ -2386,8 +2313,7 @@
           ],
           "aside": "({a} sits down beside {b} anyway.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.courting.cold.3",
@@ -2430,8 +2356,7 @@
           ],
           "aside": "(It is not nothing, and both of them know it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.warm.2",
@@ -2458,8 +2383,7 @@
             "Still here."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.warm.3",
@@ -2486,8 +2410,7 @@
           "by": "a",
           "aside": "(That seems to settle it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cool.2",
@@ -2513,8 +2436,7 @@
             "It is."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cool.3",
@@ -2532,8 +2454,7 @@
           "by": "a",
           "aside": "({a} nods at {b}. {b} nods back. That is the whole of it.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cold.2",
@@ -2548,8 +2469,7 @@
           "by": "a",
           "aside": "({a} sits down at the far end. {b} does not move up, and does not move away.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.quiet.cold.3",
@@ -2576,8 +2496,7 @@
           "by": "a",
           "aside": "(Nothing follows.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.gossip.warm",
@@ -2606,8 +2525,7 @@
           "by": "a",
           "aside": "({a} leans in closer.)"
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.gossip.cool",
@@ -2635,8 +2553,7 @@
             "Huh. I hadn't heard."
           ]
         }
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.gossip.cold",
@@ -2659,8 +2576,7 @@
             "I'll make up my own mind."
           ]
         }
-      ],
-      "draft": true
+      ]
     }
   ]
 }

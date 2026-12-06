@@ -1,0 +1,32 @@
+{
+  "id": "d7_goodbyes_again",
+  "day": 7,
+  "order": 3,
+  "after": [
+    "d7_goodbyes"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "slots_spent",
+    "arg": 5
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "I kept this desk for twenty-five years. The quest board is what I will miss most."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": ""
+}

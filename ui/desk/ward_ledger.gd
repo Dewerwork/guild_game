@@ -1,5 +1,5 @@
 extends "res://ui/paper/paper.gd"
-## Hester Lune's chalk ledger, taken down from the Magic Room's wall (R7;
+## Mirabel Lune's chalk ledger, taken down from the Magic Room's wall (R7;
 ## MAG-4, R7-4): what the wards cost each week, what the desk and she paid,
 ## and whether they held. The clerk rings the desk's weekly share here, free.
 

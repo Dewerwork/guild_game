@@ -1,4 +1,4 @@
-# Magister Hester Lune
+# Magister Mirabel Lune
 
 The guild's Warden for twenty-six years, a Collegium Master in everything but the chair, who believes magic must be learned and pays for the hall's chalk out of her own purse.
 
@@ -25,7 +25,7 @@ Small even for a gnome, with white hair pinned in a hard knot and two chalk-penc
 
 ## History
 
-Hester taught Wards and Theory at the Collegium for fifty-two years and was the best ward-wright of her generation. She was never made a Master.
+Mirabel taught Wards and Theory at the Collegium for fifty-two years and was the best ward-wright of her generation. She was never made a Master.
 
 For the last twenty-six years she has been the guild's Warden. She warded the hall, built the Magic Room, and has kept both standing ever since. She still marks the Collegium's examination papers by letter, for her old teacher, Master Ambrel.
 
@@ -37,11 +37,11 @@ At forty she walked down out of the hills to the Collegium and asked to be taugh
 
 ### The turning point
 
-At ninety-two, a young lecturer, she watched an elf student called Isaura Vell set the practice hall alight with no book open. Hester studied her for sixteen years. In the end she wrote a note to Master Ambrel: "Her casting is not drawn from study. It is drawn from her blood. It cannot be taught here, and we should stop pretending to teach it."
+At ninety-two, a young lecturer, she watched an elf student called Isaura Vell set the practice hall alight with no book open. Mirabel studied her for sixteen years. In the end she wrote a note to Master Ambrel: "Her casting is not drawn from study. It is drawn from her blood. It cannot be taught here, and we should stop pretending to teach it."
 
 She meant it as a diagnosis. Within the month Ambrel signed the letter that sent Isaura away. Isaura has never known who wrote the note.
 
-At a hundred and thirty-five Hester took an apprentice, Corra Venn, a miller's daughter with the quickest hands she had ever taught. Corra was impatient with the slow road. At twenty-four she went up into the hills and made a bargain with something that answered. Within a year she was the most powerful caster the Collegium had seen. Within two, the thing collected her. Hester found what was left in Corra's rooms.
+At a hundred and thirty-five Mirabel took an apprentice, Corra Venn, a miller's daughter with the quickest hands she had ever taught. Corra was impatient with the slow road. At twenty-four she went up into the hills and made a bargain with something that answered. Within a year she was the most powerful caster the Collegium had seen. Within two, the thing collected her. Mirabel found what was left in Corra's rooms.
 
 The Collegium passed her over for the Master's chair that year, quietly.
 
@@ -49,7 +49,7 @@ The Collegium passed her over for the Master's chair that year, quietly.
 
 At a hundred and forty-two she resigned and took the guild's post of Warden, which nobody else wanted. She warded the hall herself, stone by stone. The desk budget has never covered the chalk, so she pays for half of it out of her own stipend. She has never told the guild master.
 
-Two years ago she marked Linna Kesh's examination paper, the third best of the year, and voted to admit her. Ambrel refused Linna for lack of a patron. Hester could have been that patron. After Corra, she had sworn never to take another student.
+Two years ago she marked Linna Kesh's examination paper, the third best of the year, and voted to admit her. Ambrel refused Linna for lack of a patron. Mirabel could have been that patron. After Corra, she had sworn never to take another student.
 
 ### Timeline
 
@@ -61,7 +61,7 @@ Two years ago she marked Linna Kesh's examination paper, the third best of the y
 | 108 | Writes the note to Master Ambrel. Isaura is asked to leave |
 | 135 | Takes Corra Venn as her apprentice |
 | 139 | Corra makes her bargain |
-| 141 | The thing Corra bargained with collects her. Hester is passed over for the Master's chair |
+| 141 | The thing Corra bargained with collects her. Mirabel is passed over for the Master's chair |
 | 142 | Resigns, and becomes the guild's Warden |
 | 166 | Marks Linna Kesh's examination paper and votes to admit her |
 | 168 | Pays for this month's chalk |
@@ -154,7 +154,7 @@ The wards need 20 copper of chalk and reagents a week. The desk budget pays 10, 
 
 ### Report signature
 
-"H. Lune, Warden. Read, not guessed."
+"M. Lune, Warden. Read, not guessed."
 
 ## Attributes
 
@@ -224,8 +224,8 @@ To be asked back to the Collegium as a Master. Failing that, to make one student
 
 ## Hidden factors
 
-- **The note.** She wrote the note that ended Isaura's time at the Collegium, and Isaura does not know. If Isaura learns of it, from Hester, from Ambrel's letters, from Edda's history or from you, it is a scene. How they feel about each other afterwards turns on who told her.
-- **Linna's paper.** She marked it, voted to admit Linna, and could have been her patron. If Linna reaches C, or asks outright, Hester offers patronage. That opens the way to Linna's dream.
+- **The note.** She wrote the note that ended Isaura's time at the Collegium, and Isaura does not know. If Isaura learns of it, from Mirabel, from Ambrel's letters, from Edda's history or from you, it is a scene. How they feel about each other afterwards turns on who told her.
+- **Linna's paper.** She marked it, voted to admit Linna, and could have been her patron. If Linna reaches C, or asks outright, Mirabel offers patronage. That opens the way to Linna's dream.
 - **Corra Venn.** The reason she distrusts warlocks. She will tell Nessa before she tells you, if they are ever alone together.
 - **The charter.** The founders' charter is in her ward-chest, two pages in an old hand, and she has read only the first. If the Listener is drawn, the second page holds the terms of the founders' bargain. She can read it, at the cost of what she believes about the guild.
 - **The chalk money.** She pays half the wards' upkeep herself and has never said so. Her ledger shows it to anyone who reads it.
@@ -235,7 +235,7 @@ To be asked back to the Collegium as a Master. Failing that, to make one student
 
 - **Isaura Vell.** She ended Isaura's time at the Collegium with one note, and has watched her across the hall without a word since the day Isaura signed on.
 - **Linna Kesh.** The student she should have taken. She reads Linna's plans over Ivo's shoulder.
-- **Nessa Pryce.** Silver eyes. Everything Hester fears, sitting at the back table and being polite.
+- **Nessa Pryce.** Silver eyes. Everything Mirabel fears, sitting at the back table and being polite.
 - **Odo Pell.** A Collegium boy, mediocre, and hers out of loyalty.
 - **Edda Quill.** Edda asks real questions, and writes the answers down properly.
 - **Hugh Tallis.** Sunday dinner and an argument about definitions, for twenty years.
@@ -246,7 +246,7 @@ To be asked back to the Collegium as a Master. Failing that, to make one student
 | --- | --- | --- |
 | Linna Kesh | +6 | The student she should have taken |
 | Edda Quill | +4 | Asks real questions |
-| Maren Voss | +2 | A vow is a discipline, and Hester approves of disciplines |
+| Maren Voss | +2 | A vow is a discipline, and Mirabel approves of disciplines |
 | Dunmore Pike | +2 | His garrison burned pact-marks off doors. She approves of that too |
 | Bram Oxley | +1 | There is a spark in him nobody has noticed. "Folk working" |
 | Hob Garrity | 0 | Polite. They have nothing to say to each other |
@@ -262,19 +262,19 @@ To be asked back to the Collegium as a Master. Failing that, to make one student
 | With | Regard | Why |
 | --- | --- | --- |
 | Hugh Tallis | +6 | Sunday dinner, for twenty years |
-| Thava Sorn | +3 | Thava trusts her life to the proving ground's wards. Hester is a little afraid of her |
+| Thava Sorn | +3 | Thava trusts her life to the proving ground's wards. Mirabel is a little afraid of her |
 | Margery Thole | +2 | They trade cases and argue about curses |
 | Jory Brask | −3 | "Glass." She calls him the furniture |
 
 ## Story arc
 
 1. **Day one.** Shoes off at the door. She shows you the hall's ward-stones and tells you not to lean on any of them.
-1. **The Font.** The first time Isaura or Nessa sits the Font, Hester's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin.
+1. **The Font.** The first time Isaura or Nessa sits the Font, Mirabel's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin.
 1. **The chalk.** Around month 6 the Magic Room has an accident, or nearly does. Her ledger shows she has been paying. You raise the desk's share, or let the wards thin.
-1. **Linna.** When Linna reaches C, or asks, Hester offers to be her patron at the Collegium.
-1. **The note.** Isaura learns who wrote it. If Hester tells her herself, Hester asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction.
-1. **Corra.** Nessa and Hester end up alone in the Magic Room. Hester tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa.
-1. **The chair.** If Linna is admitted and the note is in the open, Master Ambrel writes to offer Hester a Master's chair at last. She decides whether to go.
+1. **Linna.** When Linna reaches C, or asks, Mirabel offers to be her patron at the Collegium.
+1. **The note.** Isaura learns who wrote it. If Mirabel tells her herself, Mirabel asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction.
+1. **Corra.** Nessa and Mirabel end up alone in the Magic Room. Mirabel tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa.
+1. **The chair.** If Linna is admitted and the note is in the open, Master Ambrel writes to offer Mirabel a Master's chair at last. She decides whether to go.
 
 ## What you know on day one
 

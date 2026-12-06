@@ -154,7 +154,7 @@ func test_a_name_tag_under_a_bubble_is_hidden_and_comes_back() -> void:
 	tag.add_to_group(Bubbles.TAG_GROUP)
 	add_child_autofree(tag)
 	var far := Label.new()
-	far.text = "Hester Lune"
+	far.text = "Mirabel Lune"
 	far.position = Vector2(1400, 900)
 	far.size = Vector2(120, 24)
 	far.add_to_group(Bubbles.TAG_GROUP)

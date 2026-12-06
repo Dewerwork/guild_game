@@ -1,0 +1,46 @@
+{
+  "id": "d4_look_in",
+  "day": 4,
+  "order": 4,
+  "after": [
+    "d4_hallway"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "yard_master",
+  "trigger": {
+    "kind": "seen",
+    "arg": "hallway"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "looked_in",
+        "arg": "yard"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:training_yard"
+      }
+    ]
+  },
+  "points_at": [
+    "yard_door"
+  ],
+  "say": {
+    "default": "Look in as often as you like, Clerk. Looking into a room is free. Sending someone here to train costs you a candle."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "task": "Look into the yard",
+  "how": "In the hallway, click the Training Yard door."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "d4_runner",
+  "day": 4,
+  "order": 2,
+  "after": [
+    "d4_overdue"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "overdue",
+    "arg": "party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "send_search",
+    "ever": true
+  },
+  "points_at": [
+    "press:seal:SendNews",
+    "node:Roster_*",
+    "node:Search_*",
+    "tracking_book"
+  ],
+  "say": {
+    "default": "Send a runner after them. A runner is one person who travels fast and brings back news. It costs one candle, and it is worth it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Runners and search parties",
+    "text": "A runner brings back news. A search party brings back people.\nEither one costs a candle, and the people you send.\nSend them soon. The longer you wait, the worse it can get on the road.",
+    "steps": [
+      "In the tracking book, click Send after them beside the late party. Click the square beside one name, then press the guild seal in its box."
+    ]
+  },
+  "task": "Send a runner",
+  "how": "In the tracking book, click Send after them beside the late party. Click the square beside one name, then press the guild seal in its box."
+}

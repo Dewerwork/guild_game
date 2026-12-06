@@ -254,7 +254,7 @@ To hand the infirmary to someone who will do it better than she did, minds and a
 | --- | --- | --- |
 | Jory Brask | +6 | Twenty years of stitches and nagging |
 | Hugh Tallis | +5 | Cards on Thursdays. She is the only one who calls him Hugh |
-| Hester Lune | +2 | They trade cases and argue about who should treat a curse |
+| Mirabel Lune | +2 | They trade cases and argue about who should treat a curse |
 | Thava Sorn | +1 | She makes Thava's throat salve, and hates exam week |
 
 ## Story arc

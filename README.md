@@ -29,10 +29,10 @@ paperwork on the desk below.
 | 10. More to do: tradespeople, the guild's armoury and loot, going after parties | **Done** |
 | 11. Rooms stage 1: named conditions, fatigue, hidden injuries, and Sister Thole's infirmary | **Done** (stage 1 of 8 in `docs/design/rooms-build-plan.md`) |
 | 12. Rooms stage 2: rank exams, certification, and the visiting examiner | **Done** (stage 2 of 8) |
-| 13. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done**, with content in draft: the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have drafted backstory facts and lines, marked `draft` for review |
+| 13. Memory and talk: stage 1 of the conversation system (`docs/design/`) | **Done:** the event record, memories, the bond with the clerk, talking by topic and approach, the screen for it, the line report, and the brief's acceptance scenario. All twelve have backstory facts and lines, approved on 3 December |
 | 14. Back and forth: debriefs you can question, and haggling over loot and bills of sale | **Done** |
-| 15. Relationships and the hall: stage 2 of the conversation system | **Done**, with content in draft. Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones. All of it is marked `draft` for review. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
-| 16. Rooms loose ends: step A of `docs/design/next-build-plan.md`, as `docs/design/step-a-build-brief.md` decides it | **Done**, with content in draft. Room requests go by trust in the clerk, not loyalty (A1), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust (A2). Being assessed, treated, signed fit against advice, getting worse, being hurt in an exam and dying in town are events people remember, the clerk's file words, and talk can bring up. A death in town or in an exam is grieved like a death on a quest: friends grieve, a spouse is widowed, promises about the dead end. Hester Lune has a staff record. The twelve have drafted last words. Openers, appraisals, file wording and last words are drafts for review |
+| 15. Relationships and the hall: stage 2 of the conversation system | **Done.** Stage 2 built: how each person feels about each other, what moves it, what each pair are to each other, the day in the hall (who sits with whom and what passes between them), overheard talk, talking about people (what they are to each other, whom they would go out with and whom not, and the clerk patching things up), romance and grief (courting, couples, weddings and break-ups, grief, and leaving together), promises and farewells (six kinds of promise checked against what the clerk does, requests to go out with someone or not to, and the goodbye visit the clerk can talk round), and the content: every sheet now carries `gender`, `drawn_to`, kin and starting feelings, so romance is on; each of the twelve has about fifty new lines and the desk words for requests and farewells, there are about a hundred written exchanges for the pairs the sheets describe and eighty-one generic ones, approved on 3 December. The relation report and the acceptance scenarios close it; the numbers are in the pull request |
+| 16. Rooms loose ends: step A of `docs/design/next-build-plan.md`, as `docs/design/step-a-build-brief.md` decides it | **Done.** Room requests go by trust in the clerk, not loyalty (A1), and a quest that fails under your signature, one that goes well for the ambitious, and an exam called against their wish move trust (A2). Being assessed, treated, signed fit against advice, getting worse, being hurt in an exam and dying in town are events people remember, the clerk's file words, and talk can bring up. A death in town or in an exam is grieved like a death on a quest: friends grieve, a spouse is widowed, promises about the dead end. Mirabel Lune has a staff record. The twelve have last words. Openers, appraisals, file wording and last words were approved on 3 December |
 | 17. The desk: the window, scroll bars, desk objects and option tags (layout stage 1, step L1 of `docs/design/next-build-plan.md`) | **Done.** The window opens at the largest size that fits the screen, can be resized and put full screen (F11), and remembers itself. Every long paper scrolls on a paper frame with its heading and buttons fixed, and a fit test opens each at its fullest. The top bar and the side panels are gone: their figures and buttons are things on the desk (calendar, candles, slate, cash box, pouch, tray, bed board, exam slips, books). Clicking a person in the hall opens numbered tags with what you can do; the front desk's cards are gone. Nothing in `sim/` changed |
 | 18. The counter and the shelf (layout phase L2 of `docs/design/full-build-plan.md`) | **Done.** Whoever you deal with walks to the talking spot at the counter and speaks in speech bubbles, while you pick what to say on a notepad on the desk; a returned party stands side by side, and each answer comes from whoever gives it. The posting form, sign-up form, debrief sheet, bill of sale and file lie on the desk with the hall in view, and lift over it on Tab. Overheard talk plays in bubbles over the table. The down arrow tilts to a shelf of every file kept (on the roster, away, closed), whose order you arrange. The simulation gained one view function, `files_view()` |
 | 19. Stamping by hand (layout phase L3 of `docs/design/full-build-plan.md`) | **Done.** Every red button is gone. The guild seal and the rank stamps stand in a rack at the front of the desk; Missing and Deceased are in the drawer under it. A stamp is picked up and pressed on the paper, in the faint box where it is expected, and does what the button did; the mark stays where it was pressed, and on a file or a tracking book entry it is there again next time. The ink pad goes dry with no time slot left. Enter can seal the open paper. Nothing in `sim/` changed |
@@ -43,21 +43,23 @@ paperwork on the desk below.
 | 24. Attribute tests, readings and reports (rooms phase R4 of `docs/design/full-build-plan.md`) | **Done.** Eighteen tests, two or three for each attribute, in the yard with Jory Brask, the Testing Room with Hugh Tallis, or the market. The Send to chit lists the ones that suit someone, with their costs and times; sealed, they go and the test opens in its room. Push climbs a ladder of steps, Hold tries a step again, Change tack moves to another test of the same attribute, Ask puts a question in the Oral, the Panel and the Angry Client, and Stop ends it; the proctor advises in bubbles. Pushing past someone's true score can hurt them but never kills. The reading is a word band, or a floor if stopped early, with a reason for anything that pulled it: the proctors' biases, nerves, a format's fit. Tests catch hidden conditions, dreads, a misfiled class and talents, and a report that finds a weakness files a warning that the inquiry record remembers if ignored. The report comes to the desk the next morning, the file has a Readings table, and the next talk offers to tell them straight, soften it or keep it on file |
 | 25. Training and growth (rooms phase R5 of `docs/design/full-build-plan.md`) | **Done.** Anyone with three days in the yard in a week trains once at the week's end: what they enjoy, or a focus the clerk sets on the Send to chit, with an optional sparring partner. Jory Brask teaches when someone pays him (the desk, for a focus you set; otherwise their own coin, if they will spend it). Attributes rise by chance from their growth, faster with Jory, up to 20; skills gain points toward their next rating, up to 3; training never gives experience. Six weeks retraining toward the class on file makes it their best class. Training worn out risks a strain. Sparring moves how two people feel about each other and can start a mentorship or a rivalry. Jory's yard log, a line per trainee, is chalked on a board in the yard and copied to each file |
 | 26. Party drills, the party exam and charters (rooms phase R6 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit orders a drill for someone and those ticked: the Carry, the Long Watch in the Cellar, the Wrong Map or the Shared Purse. It is played in its room, the party in front of the slate, Jory's words in bubbles and twists on the notepad (lose the leader, pull out the healer, add a stranger, rush it, put out the lights); Jory sets off his own if you do not. Each beat reads the people in it, nothing scripted: who carries, who complains, who notices the wrong map and who follows it down, who opens the chest, how the purse is split. The report is words only, under fixed headings. Drills move feelings, can hurt but never kill, and a recent Wrong Map helps on long jobs. Watch supper is a free tag on a hall table. The party exam, judged by Jory and Hugh over two days, charters a party with a name; it goes on the board, the dispatch form calls it over in one click, and sending part of it costs those sent morale |
-| 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Hester Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Hester stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Hester's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Hester pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Hester, slower and riskier than the yard, and Wardwork lifts magical conditions |
-| 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done**, with content in draft. The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Hester's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
+| 27. The Magic Room (rooms phase R7 of `docs/design/full-build-plan.md`) | **Done.** The Send to chit sends someone to Mirabel Lune for a reading. The Font names what their magic answers to and the class it belongs to, and finds a spark in someone who has never cast; the Circle is cast until spent, Mirabel stopping it when the chalk warms unless you push on, and reads arcane work, reserve and control; the Lantern finds curses, grave-cold, fey marks and bargain-marks, and the signs of where they have been. The Font and the Lantern need their agreement, and Nessa refuses the Font in her own words. Mirabel's four rules colour every reading, each with its reason or margin. A thing carried to the Magic Room and laid in the circle can be appraised; a cursed one lent out curses whoever carries it. The wards cost money each week; Mirabel pays what the desk does not until her purse runs dry around month six, and then accidents are twice as likely and can kill. Her chalk ledger on the wall sets the desk's share. Casters can train with Mirabel, slower and riskier than the yard, and Wardwork lifts magical conditions |
+| 28. The staff as characters (rooms phase R8 of `docs/design/full-build-plan.md`) | **Done.** The five staff have full sheets, kept as documents in `docs/staff` and checked against their records. Each has a story of seven or so beats that happen as a campaign goes, and wait as a scene in their room until the clerk hears them: Sister Thole's hand on the third morning you watch the Infirmary, Jory's story of Ned at the Bull once you have called one of his bouts rightly, Mirabel's offer to be Linna's patron once she reaches C, and more. The last beat of each arc can break their bias, for everyone or for one person. Talk to any of them where they work, with a waiting scene first, then the room and what they can be asked. Someone retired from adventuring can be taken on as an orderly or as the D bout's veteran, and stands in the room as they looked. Lark Penhallow, marked dead by another desk, can walk back in. Beats that need the threats, inquiries or the clerk's rank wait, and are listed as warnings |
 | 29. Your room (layout phase L7 of `docs/design/full-build-plan.md`) | **Done.** The stairs at the end of the hallway open on the clerk's room: a bed, a strongbox by the door, a window, a shelf, and marked spots for furnishings. Clicking the bed asks "Turn in for the night?" and ends the day, and the morning starts at the desk; the snuffer stays as the quick way. Room and board cost 6 and 4 copper a week, due on the week's last day: paid at the strongbox, for free, or taken from the purse at the end of that day, with what the purse cannot cover owed as arrears and a notice. A paper on the door says what is owed. A visiting tradesperson brings up to two furnishings of their kind, on their bill under a heading of their own, bought from your purse with a black button and no time slot. They land on the desk, are carried like anything else (the larger ones in both hands), and stand where you put them; they do nothing but look well. The window shows the season. The shelf waits for letters; nothing sends any yet |
-| 30. Gossip between people (pull request 1 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines in draft. People at a table pass on what they remember to those who do not know it, the juiciest and freshest first, more readily between friends and from the sociable than the disciplined. A retelling can grow, give the wrong reason or blame the wrong person, in soft facts only; someone who was there tells it as it was. Whoever hears it remembers having heard it, never as having been there, and feels about the people in it as an onlooker would, more faintly. A juicy rumour becomes the pair's overheard exchange. The clerk can ask "What's the talk?", hears whom it came from, and holds it as told, true or not. Hurts and deaths on a job someone pressed on carry the blame. The lies, inquiries and standing of the later pull requests are not built |
-| 31. The clerk's part in gossip (pull request 2 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with lines and the eight inventions in draft. In a chat, under Gossip, the clerk can pass on news the clerk knows, in the clerk's own version, or start a rumour in three picks: about whom, which of eight inventions (four unkind, four favourable), and with whom or on which job. A rumour the clerk knows someone holds can be denied (on trust, harder the more people they had it from), corrected from the file (where the file says otherwise), or they can be asked to drop it (on liking and discipline). Whoever a rumour from the clerk reaches within three tellers, and who knows better, catches the clerk out: news of that travels too, costs trust (and from whom it was about, liking and loyalty, or lifts them if it was kind), and counts a mark against the clerk for the review to come. Lost trust and liking come back a point a week. Telling a private fact from someone's file waits for a later pull request |
-| 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the table of what counts in draft. Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
-| 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the lines and the numbers in draft. Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
-| 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done**, with the review's words, the rank titles and the numbers in draft. The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
+| 30. Gossip between people (pull request 1 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done.** People at a table pass on what they remember to those who do not know it, the juiciest and freshest first, more readily between friends and from the sociable than the disciplined. A retelling can grow, give the wrong reason or blame the wrong person, in soft facts only; someone who was there tells it as it was. Whoever hears it remembers having heard it, never as having been there, and feels about the people in it as an onlooker would, more faintly. A juicy rumour becomes the pair's overheard exchange. The clerk can ask "What's the talk?", hears whom it came from, and holds it as told, true or not. Hurts and deaths on a job someone pressed on carry the blame. The lies, inquiries and standing of the later pull requests are not built |
+| 31. The clerk's part in gossip (pull request 2 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done.** In a chat, under Gossip, the clerk can pass on news the clerk knows, in the clerk's own version, or start a rumour in three picks: about whom, which of eight inventions (four unkind, four favourable), and with whom or on which job. A rumour the clerk knows someone holds can be denied (on trust, harder the more people they had it from), corrected from the file (where the file says otherwise), or they can be asked to drop it (on liking and discipline). Whoever a rumour from the clerk reaches within three tellers, and who knows better, catches the clerk out: news of that travels too, costs trust (and from whom it was about, liking and loyalty, or lifts them if it was kind), and counts a mark against the clerk for the review to come. Lost trust and liking come back a point a week. Telling a private fact from someone's file waits for a later pull request |
+| 32. The clerk's reputation (pull request 3 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done.** Everyone holds a view of the clerk, never shown as a number: a total over what they remember the clerk doing, to them or to others, fading as the memory fades and capped either way. A broken promise, a filing below what they claimed, a job underrated that cost a life, or one they went on signed fit against the infirmary's advice that went badly count against the clerk; a kept promise, a fair filing, pay carried home, kit seen to and sitting with someone in the infirmary count for. A false story counts as it is believed, until it is disbelieved or set right. Learning of something the clerk did to someone else also moves trust and loyalty, once, and is taken back if the story is. The clerk hears the view in greetings and asides, warm, wary or cold; someone cold will not say what the talk is, and the trusting or undisciplined may tell the clerk what is said about the clerk |
+| 33. Lies, dodges and holding back (pull request 4 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done.** Asked about something they would protect (a guarded or secret fact of their past, a romance, a condition they are hiding), someone tells it, holds back, changes the subject or lies, weighing how private it is and what they stand to lose against their trust in the clerk, their loyalty and how they were asked. The honest never lie. A lie is kept and told the same way again. Where someone else told the clerk otherwise, or the file says otherwise, the clerk can put it to them: they own up, or hold to it, and someone who holds to a lie the file contradicts is caught out, so a rumour from them can always be corrected. From the clerk's first promotion, a lie from someone the clerk can read shows as an aside, and from the fourth in italics. Nothing promotes the clerk until the career is built |
+| 34. The clerk's career (pull request 5 of `docs/design/gossip-lies-standing-build-brief.md`) | **Done.** The clerk holds one of six ranks, from Junior clerk to Director, each with the exams the clerk may sign, a weekly quota and a commission. At each month's end a review marks the quota, deaths, profit and the clerk's reputation good, fair or poor, in words on the month's summary. Two good reviews since the last change of rank earn a promotion. A poor review is a warning, a good one strikes one off, and a third warning standing is dismissal, which ends the campaign. Being caught out with a rumour costs one part a step at the next review. Promotions and warnings are news in the hall, and from the first promotion the clerk can read some lies |
 | 35. The UX rework: the hall view, paper with pages, and the talk view (`docs/design/ux-rework-build-brief.md`) | **Done.** The game is laid out at 1920 by 1080. The base view is the hall, with the quest board on its left wall and only the candles and the stamp rack on the lip of the desk; looking down shows the desk top, and again under the desk, where the files, the money and the drawer of books are. Every paper is a page of fixed size that turns at its corner: nothing scrolls, and forms are filled by ringing, ticking, writing and stamping. Talking to anyone turns the screen to face them: they stand on the left with their words in bubbles above them, and the question sheet, the tone dial and the dealing's paper lie on the desk at the right, or on a clipboard in a room. Hover text only names a thing. Talk portraits are loaded from `art/portraits/` when drawn, and stand-ins are built from the sprites until then. |
 | 36. Memory and speed (pull request 0 of `docs/design/town-build-brief.md`) | **Done.** The year at scale ends at 146 MB, where it ended at 189, against a limit of 150 MB (since doubled to 300): loading the scripts no longer keeps every parse of `sim/` (32 MB), and interviews and debriefs that are over are let go of each day (11 MB). A night at worst takes 213 ms, against 250, and `view()` 11.5 ms on average, against 16. Nothing in the game changes |
 | 37. Room for the town (pull request 1 of `docs/design/town-build-brief.md`) | **Done.** Nothing in the game changes. The desk's morning visits move out of `Simulation` to `sim/desk_visits.gd`, leaving room for the town's thin functions. Gossip, its words and the memories an event leaves now reach anyone who is not staff, not only adventurers, so the town's people can hear, tell and remember. `People` says whether a caller means the guild or everyone, and the day's count of tells is kept on the simulation from the morning, so the town's evening can share the day's limit |
-| 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
-| 39. Clients (pull request 3 of `docs/design/town-build-brief.md`) | **Done**, with the country clients, the greetings and the numbers in draft. Every quest but the seven whose client is passing through names its client by id: one of the thirteen town clients, or one of 28 new clients in the country, who live outside Thornwick and need no tie. Each reads at the desk exactly as before. With `clients.enabled`, the client learns how their job went the day the clerk does: they have a part in its coming home, or in its party being marked dead, and remember it. What they remember of the guild's work for them makes their view of the guild (`Repute`, begun here), never shown as a number. When their next job comes to the desk, the view moves their patience and the most they will pay, either way, after the desk has drawn them as ever, and they greet the clerk warmly, in a friendly way, coolly or warily. A client with no history is exactly as before |
+| 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done.** Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
+| 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done.** A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
+| 40. The decisions of 3 December (pull request 0 of `docs/design/character-sheet-build-plan.md`) | **Done.** `docs/design/decisions-2026-12-03.md` section 3, applied. The visiting examiner stays seven days; her seats go by seniority with a completed quest worth 4, a year adventuring before joining 2 and a week in the guild 1; rent and food are 5 copper a week each; the oral exam table costs 50, the Long March route 30, the scrying mirror 150 and two more beds 80. The Warden is Mirabel Lune and the coworker at the other desk Fenn Odo, in ids, files and words; save format 10 renames them in an older save. Why Maren left Saltmarch is written: a secret on her sheet that she tells only with high trust, and Thava's question on her second visit, with what she does with the answer waiting for inquiries. Jory is the Silver Ledger's informer whenever it is drawn, and Hugh's Grey Book counts toward the clerk's promotions once the review reads it. Every draft mark in the content is cleared, since David approved it all; the only drafts are Maren's new secret and Thava's new Saltmarch beats, written for this. |
+| 41. Clients (pull request 3 of `docs/design/town-build-brief.md`) | **Done**, with the country clients, the greetings and the numbers in draft. Every quest but the seven whose client is passing through names its client by id: one of the thirteen town clients, or one of 28 new clients in the country, who live outside Thornwick and need no tie. Each reads at the desk exactly as before. With `clients.enabled`, the client learns how their job went the day the clerk does: they have a part in its coming home, or in its party being marked dead, and remember it. What they remember of the guild's work for them makes their view of the guild (`Repute`, begun here), never shown as a number. When their next job comes to the desk, the view moves their patience and the most they will pay, either way, after the desk has drawn them as ever, and they greet the clerk warmly, in a friendly way, coolly or warily. A client with no history is exactly as before |
 
-1590 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1717 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -124,6 +126,81 @@ godot --path . -- --seed=42
 ```
 
 ### How to play
+
+**Wenna's last week.** A new campaign begins on the first of Wenna Coll's
+last seven days. She kept this desk for twenty-five years and stands at its
+end, by the counter, until the last candle of day 7.
+
+- **It starts itself.** The campaign opens on your letter of appointment,
+  lying on the desk. Press Esc to put it down and Wenna speaks to you: who
+  she is, why she is going, whose desk this is now. Then she asks whether
+  you have worked a desk before. "Never. Show me all of it." gives every
+  lesson; "A little. Only what matters." gives the essentials (days 1, 2
+  and 5); "I know the work." gives none, and she keeps to herself unless
+  you talk to her. Click an answer, or press its number.
+- **Every morning opens with her.** She says what yesterday came to and
+  what today is for. The late party on day 4, their return on day 5, what
+  she owns of it after the debrief, and her goodbye on day 7 are all talks
+  with her, not passing lines.
+- **Her note.** A note in her hand is on screen in every view. It says
+  what to do now ("Call the client up"), how to do it with the controls
+  written out ("Press Esc until you are at the hall. Click the client
+  waiting at the counter, then click See client in the list."), which step
+  of the lesson you are on, and how many of today's lessons are done. A
+  line beginning **Now:** says what the chalk mark on screen is asking for
+  at this moment ("Now: press Esc. The chalk arrow shows the way."), so
+  the note and the mark always agree. When a step is finished it is ticked
+  off above the next one for a few seconds.
+- **Show me, and skipping.** **Show me** on the note says the step again
+  and flashes the mark. It never moves the lesson on; only doing the thing
+  does. The small **Skip this lesson** asks "Skip it?" first, and only
+  **Yes, skip** leaves the lesson undone.
+- **Between lessons.** When no lesson is on, the note still says what the
+  desk needs: a party home to be heard; then, while candles remain, to
+  spend them, by sending a party out on a posted job people are free for,
+  or (once training has been taught) someone to train; then a client or
+  an applicant waiting; and only then that the snuffer ends the day.
+  Candles left at the end of a day are lost. The same chalk marks lead
+  there, from any room.
+- **Her words.** Wenna teaches plainly: each line says what a thing is,
+  why it matters to the guild, and what to click.
+- **You can always get back.** Esc steps toward the hall from anywhere.
+  After a goodbye the screen turns back to where the talk began by itself.
+- **What she points at.** The next thing to click has a ring of chalk
+  round it that breathes: the person, the tag in their list, the line to
+  ask, the box to ring on the form, the stamp on the rack, then the box
+  the stamp goes in. A paper or a book has a wax tag on its corner. When
+  the thing is in another view, a chalk arrow at the edge of the screen
+  shows the way, with the key to press drawn beside it (Down, Up, Right,
+  Esc).
+- **What she says stays.** Her line stays above her head until she says
+  the next thing. Leave the hall and it is there when you come back. Click
+  her to hear it again.
+- **If you stop.** Sit still for twenty seconds with a step undone and she
+  tells you how, in the same words as the note. In "Show me all of it" no
+  lesson is ever dropped: it waits for you. In "Only what matters" she
+  asks twice and lets it go.
+- **Ending a day early.** Click the snuffer with one of the day's
+  essential lessons undone and she stops you once to say which. Click it
+  again and the day ends.
+- **Nothing is locked.** Every part of the desk works from the first
+  morning. Do a thing before she asks and she ticks it off and moves on.
+  The week keeps you busy all the same: on days 2 to 7 there is always
+  something to stamp while a candle is left, and on day 1 she sends you to
+  bed early.
+- **Her week.** Two of her parties are already out. One comes home on day
+  2. The other is late, and how that ends is the week's lesson. Nobody dies
+  in her week.
+- **The crib book.** A small worn book in the drawer under the desk, beside
+  the ledgers. Each lesson, done or let go, leaves a page in her hand: her
+  saying, and under it the steps with the controls written out. It stays
+  when she has gone. Click her and choose **Crib book**, or open it
+  from the drawer. Talking to her also offers **The job**: any page, in her
+  own words.
+- **To start without her.** Set `tutorial=false` under `[game]` in
+  `user://settings.cfg` (the setting `game/tutorial`, on by default), or
+  start with `godot --path . -- --no-tutorial`. It affects new campaigns
+  only. `-- --tutorial` forces it on.
 
 You sit behind the front desk and look out at the guild hall. The hall
 takes four fifths of the screen: people stand and sit in it, the quest
@@ -263,7 +340,7 @@ rack; it goes after a few seconds, or when clicked.
 | The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. **Up arrow** or **Esc** to the hall |
 | Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
-| The Training Yard, the Magic Room and the Testing Room | Jory Brask, Hester Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
+| The Training Yard, the Magic Room and the Testing Room | Jory Brask, Mirabel Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
 | The Infirmary | Its beds, with the name of whoever lies in each, and Sister Thole at her table. What is on file for them is on the papers, not on a hover | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
 | The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for its name; the stock ledger says the rest | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate and type to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
 | Your room, up the stairs | A bed, a strongbox by the door, a window showing the season, a shelf for letters (empty: nothing sends any yet), a paper on the door saying what is owed for room and board and when, and six marked spots on the floor and walls, with each furnishing where you put it | Click the bed: **Turn in** ends the day and the morning starts at the desk; **Not yet** stays. Click the strongbox for your purse, what is due and when, and any arrears, with **Pay**, which is free. With a furnishing in hand, click a spot to put it down; click one standing on a spot to pick it up again. **Esc** to the hallway |
@@ -591,7 +668,7 @@ there next time. Words to click on a paper are free, in black ink.
    - Ambitious adventurers come to the desk asking to sit their next exam,
      at their own cost, harm included. Saying yes opens it.
    - Every three months the visiting examiner, Thava Sorn, comes for the last
-     five days of the month. A notice says so four weeks ahead, and the
+     seven days of the month. A notice says so four weeks ahead, and the
      calendar rings her days in red. Until the day before she comes, the seal
      on the **nomination** in a file puts someone forward for C, B or A;
      someone certified A can be petitioned for S, with the seal on the
@@ -702,46 +779,46 @@ there next time. Words to click on a paper are free, in black ink.
      said on the form before anyone is asked, unless the rest are hurt or
      dead.
 
-16. The Magic Room is Hester Lune's. **Send to...** offers a reading: the
+16. The Magic Room is Mirabel Lune's. **Send to...** offers a reading: the
    Font (25 copper), the Circle or the Lantern (20 each). Sealed, the
    reading opens in the Magic Room, with a glow under its door meanwhile.
-   - **The Font**: a hand in the basin. Hester names what the water answers
+   - **The Font**: a hand in the basin. Mirabel names what the water answers
      to (study, devotion, nature, blood, song or a bargain) and the class it
      belongs to, whatever the file says, and finds the spark in someone who
      has never cast.
-   - **The Circle**: cast until spent. **Again, as Hester judges** casts
+   - **The Circle**: cast until spent. **Again, as Mirabel judges** casts
      once more; she stops it when the chalk warms. **Push** casts past that,
      at more risk. It reads arcane work, then reserve (how a long job's
      fatigue lands on them) and, with enough casts, control, and shows wild
      magic.
    - **The Lantern**: the mirror under the cloth. It shows what came home
      with them: curses, grave-cold, fey marks, bargain-marks, found at
-     Hester's skill, and the signs of where they have been.
+     Mirabel's skill, and the signs of where they have been.
    - The Font and the Lantern need their agreement: someone keeping
      something to themselves who trusts you little will not sit for them,
      and says so. Nessa will not sit for the Font until she trusts you.
-   - Hester's report, with her margin, is chalked up and comes to the desk
+   - Mirabel's report, with her margin, is chalked up and comes to the desk
      the next morning. Her four rules: a warlock's power is borrowed and
      unreliable (control a band low, and a bargain-mark written as a
      danger); a sorcerer is untutored blood (control a band low, and that in
      the margin); the Collegium-taught read a band high for reserve; druids,
      clerics and bards are "folk working; sound enough".
    - **Appraisal**: carry something to the Magic Room and click the circle
-     to lay it there; seal the appraisal order (10 copper) and Hester says
+     to lay it there; seal the appraisal order (10 copper) and Mirabel says
      what it does and whether it is cursed. Until then nobody knows. A
      magical thing can go out as kit like gear; a cursed one curses whoever
      carries it, and nobody knows that either.
    - **The wards**: their chalk runs along the foot of the walls, fresh
-     while the desk pays in full, worn while Hester pays from her own
+     while the desk pays in full, worn while Mirabel pays from her own
      purse, broken once they lapse. Click her chalk ledger on the wall to
      see who paid what each week and set the desk's share (free). Lapsed,
      accidents in readings and training are twice as likely and can kill.
      The new chalk lines fixture halves the chance.
-   - A caster can be sent to train in the Magic Room with Hester (pick the
+   - A caster can be sent to train in the Magic Room with Mirabel (pick the
      room on the chit): slower than the yard, and with a chance of an
      accident. She trains a warlock only when you ask, and then poorly.
    - **Wardwork** in the Infirmary lifts a curse or another magical
-     condition, done by Hester.
+     condition, done by Mirabel.
 
 17. The staff have their own stories. Click any member of staff where they
    work and choose **Talk**: the screen turns to them against their room,
@@ -756,13 +833,13 @@ there next time. Words to click on a paper are free, in black ink.
      you answer.
    - Sister Thole's hand shows on the third morning you watch the
      Infirmary. Jory tells you about Ned at the Bull once you have called
-     one of his bouts while the candidate was losing or hurt. Hester offers
+     one of his bouts while the candidate was losing or hurt. Mirabel offers
      to be Linna's patron when Linna reaches C. Hugh sharpens your pencils
      and says nothing. Thava says the name of anyone who dies on her visit.
    - Some beats break a bias: Thole's quiet room (once you have eased two
      hurts of the mind in her beds) ends "low spirits"; Jory's bell (two
      bouts called rightly, after Ned) has him call brave fighters at hurt;
-     Hester's talk with Nessa, alone in the Magic Room, ends "borrowed;
+     Mirabel's talk with Nessa, alone in the Magic Room, ends "borrowed;
      unreliable" for Nessa alone.
    - Someone who retires from adventuring (keeping house, by their story,
      or with a loss) can be taken on: an orderly for Thole if they have
@@ -813,10 +890,10 @@ and signed it, each round's roll against its chance and any harm roll, and the
 result's margins and reasons; every attribute test, each step's score against
 its threshold with its noise and any harm roll, and the reading with its
 reasons and what it caught; every drill's twists and incidents, and the
-party exam's marks; every reading, what it showed, Hester's reasons and any
+party exam's marks; every reading, what it showed, Mirabel's reasons and any
 accident; and each of the examiner's visits, with your
 nominations and their seniority, the other desks' nominees, the seats, and who
-waits. Under WARDS it shows their state, Hester's purse, the desk's share
+waits. Under WARDS it shows their state, Mirabel's purse, the desk's share
 and the chance of an accident. Under STAFF each member of staff's story
 shows: the beats so far, the scene waiting, the counts their beats read,
 and any rule switched off for some people only. While it is showing, the dispatch form also shows the fit of the party
@@ -948,7 +1025,7 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 10. The step from version 1 drops four copies of history that
+  is at version 11. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
@@ -957,11 +1034,19 @@ says why not, so a new variable is saved the day it is added.
   the clerk; the step from 7 adds no reviews and no warnings; the step
   from 8 changes nothing, and the town, which version 8 did not have, is
   made on load as a new campaign on the save's seed would make it; the step
-  from 9 gives every quest no greeting from its client.
-  `tests/fixtures/save_v1.save` to `save_v9.save` are real
+  from 9 renames the Warden, Hester Lune, to Mirabel Lune, and the coworker
+  Odo Fenn to Fenn Odo (the decisions of 3 December), in ids and in words
+  already written, keeping the client Hester Pike's name. The old and new
+  names are in `data/renamed.json`, not in the code. The step from 10 gives
+  every quest no greeting from its client.
+  `tests/fixtures/save_v1.save` to `save_v10.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
-  (`Golden.old_save_settings()`). Gossip changed no saved shape: a heard
+  (`Golden.old_save_settings()`, which also keeps the examiner's visit,
+  her seniority weights and the clerk's rent and food as they were before
+  3 December), and the staff in the order their files had then: a save
+  keeps its staff in the order it was written, a new campaign takes them
+  in file order, and the Warden's file now sorts fourth, not first. Gossip changed no saved shape: a heard
   memory is a new `via` value, a rumour a belief with a new `how`, a rumour
   exchange a new key on the day's exchange, and blame a new fact on an
   event.
@@ -1060,6 +1145,17 @@ listened in on, and patching up. The same seeds always print the same report.
 godot --headless -s tools/relation_report.gd --path . -- --first=21 --seeds=40 --months=3
 ```
 
+With `--tutorial` the campaign begins with Wenna's last week, played by the
+same careless clerk, and the report adds two lines: the candles used on each
+day of that week, and how the week ended (the answer she was given, the
+dead, which is always none, the hurt, the pages in the crib book, and
+whether she has gone). `tools/tutorial_clerk.gd` is the other clerk, who
+does as she says: the week's tests and the screenshots play with it.
+
+```bash
+godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=6 --tutorial
+```
+
 ### Take screenshots
 
 `tools/screenshot.gd` plays a few random days through the screen, waits
@@ -1086,6 +1182,16 @@ play first (default 3; 0 catches the first morning); `--out=DIR` (default
 (default 3); `--dialogs`; and `--only=a,b` to save only the pictures so
 named.
 
+With `--tutorial` it plays Wenna's last week instead, with the player who
+knows nothing but the screen (`tools/mark_follower.gd`), and saves that
+week's pictures as that player comes to them: the letter of appointment,
+her first scene, the arrow down to the desk top, the first talk, the
+sign-up and posting forms part filled, the bare cork to pin to, the
+dispatch form, the early end, the second morning, a debrief, day 4's
+overdue party marked on the way to the drawer and at it, the hallway and
+the Infirmary on day 5, her farewell on day 7, and the crib book in the
+drawer and open. It needs a display (under `xvfb-run` on a server).
+
 ## 6. Change tuning values
 
 Every number the simulation uses lives in `data/tuning.json`, under a
@@ -1111,8 +1217,8 @@ script again. No code needs changing.
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
 | `drills` | Party drills (R6): whether they are on (`enabled`, off in the tests' fixture), each drill's cost, the party exam's cost and the marks it takes to pass, how long a job must be and how recent a Wrong Map for its fit, the chances of harm (more when rushed), the lines for noticing, following a bad plan, opening the chest, complaining, sleeping on watch, startling and leading, the liking under which a pair rubs, and what carrying together and friction do to feelings |
 | `charters` | Chartered parties (R6): the morale it costs each one sent when part of a chartered party goes without the rest |
-| `magic` | The Magic Room (R7): whether it is on (`enabled`, off in the tests' fixture), the trust under which someone keeping a secret will not sit for the Font or the Lantern, the Lantern's chance of finding something by Hester's skill 0 to 3, and the casts the Circle needs to read control |
-| `wards` | The wards (R7): their weekly cost, the desk's share to start, Hester's purse, the chance of an accident in a reading or a training week, and the chance one kills while the wards are lapsed |
+| `magic` | The Magic Room (R7): whether it is on (`enabled`, off in the tests' fixture), the trust under which someone keeping a secret will not sit for the Font or the Lantern, the Lantern's chance of finding something by Mirabel's skill 0 to 3, and the casts the Circle needs to read control |
+| `wards` | The wards (R7): their weekly cost, the desk's share to start, Mirabel's purse, the chance of an accident in a reading or a training week, and the chance one kills while the wards are lapsed |
 | `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
@@ -1164,6 +1270,7 @@ script again. No code needs changing.
 | `repute` | The guild's repute: how far a townsperson's view of the guild can go either way (`cap`) |
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`) |
+| `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1207,18 +1314,25 @@ The other data files hold content:
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `docs/staff/*.md` | The five staff as design documents, from the Guild Staff doc (R8). A test checks each against its record: at a glance, temperament, attributes, field skills, regard, what moves them, and the arc's beats |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
-| `data/desks.json` | The other desks that nominate for the examiner (Odo Fenn, and two placeholder names), and the names their nominees are drawn from |
+| `data/desks.json` | The other desks that nominate for the examiner (Fenn Odo, and two placeholder names), and the names their nominees are drawn from |
 | `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to; one marked `story` comes only with a story (Thole's quiet room, R8) |
+| `data/renamed.json` | Names changed after saves were written (the Warden, once Hester Lune, and the coworker once called Odo Fenn), old and new, and the text that keeps an old name; the save step from version 9 applies them |
 | `data/furnishings.json` | The furnishings for the clerk's room (L7): each piece's name, price in copper, size (a large one takes both hands), the tradesperson who sells it, and its description |
-| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Hester Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
+| `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Mirabel Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
+| `data/staff/wenna_coll.json` | Wenna Coll, the outgoing clerk: a member of staff who holds the post `outgoing_clerk`, with her voice, her first question as a scene, and her farewell. She is in a campaign only when it begins with the tutorial |
+| `data/onboarding/start.json` | The tutorial week's start state: the two parties already out and what each is on, the day the staged quarrel breaks, and the rest of what `Onboarding.lay_out` reads |
+| `data/onboarding/quests/` | The week's 25 curated quests, one per file: the scheduled town jobs (each with the day it arrives and how) and the fallbacks' walk-in jobs |
+| `data/onboarding/lessons/` | The 59 lessons, one per file (`docs/content/lesson.md`) |
+| `data/onboarding/fallbacks/` | The eleven fallbacks the candle guard draws on (`docs/content/fallback.md`) |
+| `data/onboarding/quarrel.json`, `targets.json` | The staged quarrel's sides and lines; and every key a lesson may point at |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
-| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Hester's, for casters training in the Magic Room, with an accident (R7) |
+| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7) |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
-| `data/reports/reading.json` | Hester's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
+| `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
 ## Project layout
@@ -1242,6 +1356,12 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   desk_visits.gd   Who comes to the desk each morning (clients, applicants, requests and
                    farewells), who tires of waiting overnight, and settling each visit
+  onboarding.gd    Wenna's last week: the start state, the schedule of curated jobs, the
+                   candle guard and its fallbacks, the staged quarrel, the rails (nobody
+                   dies, fair matches come home clean), her leaving, and onboarding_view()
+  lessons.gd       The week's lessons: the conditions and roles a record may use, which
+                   lesson is offered, done early, nudged or dropped, the modes, and the
+                   crib pages; all functions, the state is saved with Onboarding
   hall_talk.gd     Chatting with an adventurer in the hall: topics, approaches, and their answers
   line_bank.gd     Every line someone may say in a chat, and how one is chosen
   clerk_knowledge.gd  Everything the clerk has seen, been told, or written down, and the
@@ -1358,6 +1478,13 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   picture.gd       The picture: 1920 by 1080, three screen pixels to the art pixel,
                    and the extra rows a 16:10 window shows above it
   settings.gd      The player's settings (window size, place, full screen) in user://settings.cfg
+                   and game/tutorial: whether a new campaign begins with Wenna's last week
+  onboarding/      The tutorial week on screen: guide.gd (her line, which stays; the
+                   idle clock; which mark is up), task_slip.gd (her note: the task,
+                   how, the step and the count), guide_marks.gd (the chalk ring, the
+                   wax tag, the arrow with its key), guide_targets.gd (from a target
+                   key to the next thing to click on screen, or the way to it) and
+                   crib_book.gd (her book, a ledger in her hand)
   views/           view_manager.gd (shows one view at a time, moves between them),
                    moves.gd (the moves: tilt down to the shelf and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
@@ -1382,7 +1509,7 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    infirmary_paper.gd (her order book, or the orders at a bedside),
                    testing_room_view.gd, yard_view.gd, magic_room_view.gd (the
                    basin, the mirror, the circle that takes things to appraise,
-                   the wards' chalk and Hester's ledger), and exam_scene.gd (an
+                   the wards' chalk and Mirabel's ledger), and exam_scene.gd (an
                    exam, test, drill or reading played in its room: the
                    candidate, the proctor, and the slate)
   paper/           paper.gd (every paper in the game: a fixed page size for its
@@ -1412,7 +1539,7 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (the chit that sends someone to a room), fixture_order.gd (a
                    room's fixture, for the seal), appraisal_order.gd (a thing in
                    the Magic Room's circle, for the seal), ward_ledger.gd
-                   (Hester's chalk ledger, and the desk's share of the wards), and
+                   (Mirabel's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
@@ -1498,6 +1625,7 @@ docs/design/     Build plans: full-build-plan.md (every phase still to build, in
                  the conversation system's requirements and stage 1 build brief,
                  ux-rework-build-brief.md (the UX rework: the hall view, paper
                  with pages, and the talk view);
+                 onboarding-build-brief.md (Wenna's last week, the tutorial);
                  and architecture.md (proposed: how the simulation should be
                  structured for version 1, and the phases to get there)
 tools/           play_month.gd and the random player it uses, line_report.gd (the line
@@ -1506,6 +1634,11 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  record_golden.gd (the golden master's campaigns, and the script
                  that records them), bench.gd (measures speed, memory and save
                  size) and scale_world.gd (a world of about 100 people for a year)
+                 and tutorial_clerk.gd (a clerk who does as Wenna says, for the
+                 week's tests and screenshot.gd --tutorial) and mark_follower.gd
+                 (a player who knows nothing but the screen: it clicks what is
+                 marked and presses the key an arrow shows, to prove the week
+                 can be followed)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
@@ -1695,15 +1828,16 @@ rest are this build's.
   "something cold to the touch" for one Sister Thole could not name. One that
   opened again reads "sprained ankle, opened again", so the openers for
   getting worse do not name it.
-- The twelve have drafted `last_words`, marked in their `draft_fields`.
-- Hester Lune has a staff record, for the Magic Room in rooms stage 7. Its
+- The twelve have `last_words`, drafted and approved on 3 December.
+- Mirabel Lune has a staff record, for the Magic Room in rooms stage 7. Its
   figures match her tab in the Guild Staff doc. Her four bias rules
   (`borrowed_power`, `untutored_blood`, `collegium`, `folk_working`) come with
   that stage: the game refuses a rule that `sim/bias.gd` does not know, so
   her `bias` is empty until then (A10). Her `proctor_skills` and `moves` keys
   are named for that stage to read; nothing reads them yet.
-- File templates cannot carry a `draft` mark; the new ones are drafts all
-  the same (A11), as are the openers and appraisals.
+- File templates cannot carry a `draft` mark; the new ones were drafts all
+  the same (A11), as were the openers and appraisals, until they were
+  approved on 3 December.
 
 **Exams and the examiner (rooms stage 2)**
 
@@ -1752,7 +1886,7 @@ D32). The rest are this build's.
   them forward, at their cost.
 - `years_adventuring` counts paid work a guild would count before joining:
   a guild hall, a garrison or militia, or laying the dead for pay. It is
-  drafted from each cast document and listed as a warning for review.
+  drafted from each cast document, and approved on 3 December.
 - Every exam and visit uses a generator of its own, so the main rolls of an
   old campaign do not move. In the tests' fixture the examiner's visits are
   every three months, so a one-month test campaign sees none unless a test
@@ -2405,16 +2539,16 @@ keeps them:
   hazards of every quest a returned party of theirs went on, worded in
   `data/reports/reading.json` (the barrows' cold for `undead`, a tang of
   spellwork for `arcane`).
-- Hester's purse starts at 240 copper (R7-2), so at the desk's starting
+- Mirabel's purse starts at 240 copper (R7-2), so at the desk's starting
   share it runs dry around month six.
 
 Where the plan was silent, or the code had it otherwise (the code wins,
 G6):
 
 - A reading is a run of kind `reading` in the existing engine, proctored and
-  signed by Hester. Moves go through `test_move`: `hold` begins it (the Font
+  signed by Mirabel. Moves go through `test_move`: `hold` begins it (the Font
   and the Lantern are read at once) and, in the Circle, casts again as
-  Hester judges; `push` casts past the warm chalk (the Circle only); `call`
+  Mirabel judges; `push` casts past the warm chalk (the Circle only); `call`
   stops it. New actions: `appraise` and `set_ward_share`. Readings take the
   Magic Room's bookings, are stamped, and are paid from the desk.
 - Consent (MAG-3): the Font and the Lantern are refused by anyone keeping a
@@ -2437,11 +2571,11 @@ G6):
   sooner, the report says so. A sheet's `wild_magic` shows from the second
   cast. Each reads as a word band.
 - The Lantern finds each magical condition not yet known on
-  `magic.lantern_by_skill` at Hester's skill: `lantern` (3), and
+  `magic.lantern_by_skill` at Mirabel's skill: `lantern` (3), and
   `lantern_bargain_marks` (2) for a bargain-mark, which the scrying mirror
   raises to 3 (its fixture data now names that skill). A find is written as
   `condition_found` with `where: "lantern"`.
-- Hester's rules are in `sim/bias.gd` and her record. `borrowed_power`
+- Mirabel's rules are in `sim/bias.gd` and her record. `borrowed_power`
   writes "borrowed; unreliable" in the margin of every reading of a warlock
   by file or best class, reads their control a band low, writes a
   bargain-mark as a danger, and leaves a warlock to train untaught unless
@@ -2458,10 +2592,10 @@ G6):
   Infirmary (`hurt` with `where: "magic"`). While the wards are lapsed,
   `wards.lapsed_death_percent` of accidents kill instead.
 - The wards (MAG-4): at each week's end the desk pays its share (all it has
-  if it cannot), and Hester the rest from her purse while it lasts. Paid in
+  if it cannot), and Mirabel the rest from her purse while it lasts. Paid in
   full they hold; short, they lapse. The chalk is fresh while the desk pays
-  in full, worn while Hester pays any of it, broken once lapsed. Setting the
-  share is free and recorded, and no more than the weekly cost. Hester's
+  in full, worn while Mirabel pays any of it, broken once lapsed. Setting the
+  share is free and recorded, and no more than the weekly cost. Mirabel's
   moves fire when the desk starts paying in full and when the wards lapse.
   Nothing is paid while `magic.enabled` is off.
 - Appraisal (CAR-10): loot in `data/items.json` gains `magical`, `does`
@@ -2476,12 +2610,12 @@ G6):
 - A magical thing is lent like gear. At dispatch, a cursed thing gives
   whoever it was picked for a curse nobody knows of, not even them.
 - Wardwork (INF-9) is on: `money.wardwork_cost`, a day in bed, done by
-  Hester, for magical conditions. Lifting a curse the Lantern found fires her
+  Mirabel, for magical conditions. Lifting a curse the Lantern found fires her
   move for a curse lifted in time.
 - Caster training (MAG-6): someone whose class on file is a caster can be
   sent to train in the Magic Room, at any focus but a class, with no
   sparring partner. Their days there count toward the week. The chance is
-  the yard's times `training.magic_factor`; Hester teaches wizards at her
+  the yard's times `training.magic_factor`; Mirabel teaches wizards at her
   `training_wizards` (3) and other casters at `training_other_casters` (1);
   her move fires when one improves, and when the clerk orders a warlock
   trained. Her log lines go in each file; the yard's board shows only the
@@ -2492,19 +2626,20 @@ G6):
 - Both of the Magic Room's fixtures work now.
 - `magic.enabled` is on in `data/tuning.json` and off in the tests'
   fixture.
-- New optional cast fields, drafted and marked `"draft": true`: Bram's
+- New optional cast fields, drafted (and marked `"draft": true` until they
+  were approved on 3 December): Bram's
   `latent_spark` (nature), Nessa's `refuses_font` and her hidden starting
   `bargain_mark`; Isaura's `collegium` and `wild_magic` flags, and Odo
   Pell's `collegium`, are plain flags.
 - The random player sends someone free for a reading every fifth day and
   casts the Circle a few times, carries anything magical to the circle and
   has it appraised when the desk can spare it, resets the desk's share of
-  the wards once a month, sends a caster to train with Hester half the
+  the wards once a month, sends a caster to train with Mirabel half the
   time, and lends magical things as kit.
   Six-month campaigns for seeds 42, 7 and 1234 differ from before
   throughout: they take 3, 4 and 4 readings (2 refused), appraise 9, 0 and
   5 things (3 of them cursed), lend 4, 0 and 2 cursed things out unknowing,
-  log 5, 6 and 3 weeks of training with Hester with one accident in all,
+  log 5, 6 and 3 weeks of training with Mirabel with one accident in all,
   and the wards lapse in weeks 15, 17 and 16: sooner than at the starting
   share, since the random player sometimes sets the desk's share as low as
   5 copper, and a desk short of money pays what it has. They complete 57,
@@ -2518,10 +2653,14 @@ keeps them:
 
 - Staff beats that need systems not in the code are written as data with
   `waits_for` and stay inert; `GameData.warnings()` lists them (R8-1):
-  Jory as the informer and Hester's leave for the Waking (the threats),
-  Hugh's "The desk" (the clerk's rank and the Grey Book), Thava on the
-  inquiry panel (inquiries), Thava's Saltmarch question (why Maren left),
-  and the S exam (the threats).
+  Jory as the informer, whenever the Silver Ledger is drawn, and Mirabel's
+  leave for the Waking (the threats), Hugh's "The desk" (the clerk's rank:
+  the Grey Book counts toward promotions, and a good entry will count as a
+  good mark in the review once the review reads it), Thava on the inquiry
+  panel and Thava taking Saltmarch to the Chapter (inquiries), and the S
+  exam (the threats). Thava's Saltmarch question itself now happens on her
+  second visit, and Maren's answer is a secret on her sheet (the decisions
+  of 3 December).
 - Talking to staff uses a small graph of its own,
   `data/dialog/staff_talk.json`, until the conversation system's topics
   are widened to staff (R8-2).
@@ -2556,7 +2695,9 @@ G6):
   `count_at_least`, `count_below`, `beaten_at_least`, `in_town`,
   `alone_with` (the only one from the hall in their room today),
   `filed_as_of`, `wards_lapsed`, `retiree`, `charmer_rated_high`,
-  `mind_hurt_in_beds`, `candidate_died_on_visit` and `examiner_here`.
+  `mind_hurt_in_beds`, `candidate_died_on_visit`, `examiner_here` and
+  `told_fact` (`{"id", "fact"}`: that adventurer has told the clerk that
+  backstory fact; Thava's Saltmarch beat asks it of Maren).
   Beyond the plan's four effects (`bias_off`, for everyone or for one
   person; `add_fixture`; `staff_leave`; `take_on_successor`), they use the
   spirits, `move`, `flag`, `clear_flag`, `flag_of`, `skill`, `ward_share`,
@@ -2566,7 +2707,7 @@ G6):
 - Bias breaks: Thole's quiet room (two hurts of the mind eased in her beds)
   switches off `low_spirits`, raises her `mind` skill to 2, and adds the
   quiet room, a fixture that comes only with the story. Jory's bell (after
-  Ned, two bouts called right) switches off `never_call_brave`. Hester's
+  Ned, two bouts called right) switches off `never_call_brave`. Mirabel's
   talk with Nessa (after the Font, alone in the Magic Room) switches off
   `borrowed_power` for Nessa alone (`Bias.has_for`). Hugh's "The desk"
   switches off `charm_low` but waits for the clerk's rank.
@@ -2584,7 +2725,7 @@ G6):
   second half of the year, joins the roster with no back pay from this
   desk (`came_back` with `back_pay` 0), and sits the Panel with Hugh at
   once. Until the threats exist, she has been in Saltmarch.
-- Someone who leaves the staff (Hester taking the chair) is gone: nothing
+- Someone who leaves the staff (Mirabel taking the chair) is gone: nothing
   in their room runs, readings are refused without a Warden, and their
   talk is closed.
 - A "would like a word" notice is a message on the desk and a word on
@@ -2596,8 +2737,8 @@ G6):
   campaigns for seeds 42, 7 and 1234 differ from before throughout. Thole's
   hand is seen in all three, and Lark walks back in in all three. Jory
   tells of Ned in two (seeds 7 and 1234) and rings the bell in one, and is
-  beaten in the third. Hester's talk with Nessa comes in one. Linna ends at
-  E, E and D, so Hester's offer does not come. Nobody retired qualifies as
+  beaten in the third. Mirabel's talk with Nessa comes in one. Linna ends at
+  E, E and D, so Mirabel's offer does not come. Nobody retired qualifies as
   a successor. They complete 46, 35 and 43 quests (57, 41 and 41 before)
   with 11, 16 and 13 deaths (12, 13 and 19 before).
 
@@ -3657,7 +3798,7 @@ Where the brief left a detail open:
 
 - The reputation rides on `gossip.enabled` and has no switch of its own, so
   the golden master's settings are unchanged. The amounts in each type's
-  `reputation` entry are the design's table, in draft:
+  `reputation` entry are the design's table, approved on 3 December:
 
   | Type | Split by | Own | Others |
   |---|---|---|---|
@@ -3745,7 +3886,7 @@ Who reads what this stores (rule 14):
 - `honesty.enabled` switches it on: off in the tests' fixture, on in
   `Golden.SETTINGS`. With it off, each caller decides as it did before
   (`Honesty.as_before`), so a campaign without it plays as it did.
-- The scores, in draft (design 4.1). Concealment is the matter's privacy
+- The scores (design 4.1), approved on 3 December. Concealment is the matter's privacy
   (`honesty.privacy`: open 0, guarded 20, secret 40) and its stake
   (`honesty.stakes`: backstory 20, condition 25, quest 20, relationship 20,
   deed 20), plus `pressed_dislike` (10) when someone whose courage is under
@@ -4150,6 +4291,292 @@ Decided while building it, where the brief was silent:
   order a room talk needs lies beside the sheet, as at the desk); and
   people in the hall are drawn from their sprites, not from the portraits.
 
+### Onboarding: Wenna's last week
+
+`docs/design/onboarding-build-brief.md` takes fourteen decisions of its own
+(its section 15, B1 to B14). They are built as written, and listed here as
+O1 to O14 so they are not mistaken for the UX rework's B1 to B14 above.
+
+- O1. Wenna's caseload is the starting six. Her two parties take two each;
+  the written cast arrive as they do now.
+- O2. Lessons pick people by rule, never by id: the first talk is with the
+  longest-serving of the six at home, the first-timer is day 1's applicant.
+- O3. No same-day jobs. Every curated job is a town job home the next
+  morning (one takes two days).
+- O4. Buying a party's loot is part of its debrief's candle. Only a
+  tradesperson's bill is a candle of its own.
+- O5. The second party is expected on day 3, overdue on day 4 and home on
+  day 5.
+- O6. Two new request kinds, `train` and `unwell`, so that a request in the
+  hall ends in a stamp.
+- O7. The threat's first sign is a line in the second party's debrief until
+  threats are built.
+- O8. Day 1 ends with candles left, at her word.
+- O9. In the mode "I know the work" she stays at the desk all week, says
+  nothing unless asked, and still leaves on day 7.
+- O10. A fallback applicant is the next written adventurer due after day 7,
+  brought forward.
+- O11. One lesson is offered at a time; done-early lines at most one a
+  candle.
+- O12. The tutorial is on by default for new campaigns, with a setting to
+  start without it.
+- O13. Room keepers give their rooms' lessons in their own voices.
+- O14. Her lines show mid-conversation as narration only where the lesson
+  asks for it; otherwise they wait for the talk to end.
+
+Decided during the build, where the brief was silent or the code would not
+have it as written. David can change any of them.
+
+- O15. The week's state is saved beside the simulation's, not as one of its
+  own fields: `Simulation.onboarding` is typed loosely and written by
+  `save_extra`, so a campaign without the tutorial saves exactly the keys it
+  always did and the golden master's hashes do not move. Every call from
+  `Simulation` goes through a static helper on `Onboarding` that does nothing
+  when there is no tutorial.
+- O16. Looking at something on screen (the desk top, the tracking book, the
+  cash box, your room, the hallway, the slate, recall) is told to the game
+  with `noticed()`. It is a screen call, not an action: it uses no candle and
+  no roll and is not in the action log. So a tutorial week is restored from
+  its save, not replayed from the action log alone. The week's own record of
+  what was looked at is in the save.
+- O17. `outgoing_clerk` is a post only the tutorial knows
+  (`Onboarding.GUIDE_POST`); it is not in `StaffPosts.POSTS`, so nothing else
+  in the game can ask for its holder.
+- O18. Her first question is a scene on her staff sheet, as every member of
+  staff's scenes are. There is no `data/dialog/onboarding.json`.
+- O19. Her leaving has event types of its own, `guide_leaving` and
+  `guide_left`, and a third, `party_overdue`, for the party that is late.
+  `tests/test_event_types.gd` counts 57 types where it counted 54.
+- O20. Who sees her off is whoever in town has loyalty of 50 or more
+  (tuning `onboarding.see_off_loyalty`).
+- O21. On a curated job a party whose fit is 50 or better never comes home
+  worse than a clean success, and no curated job comes home worse than a
+  retreat. A party on one does not press on after a retreat, and nobody is
+  hurt worse than lightly. The roll is still made, so the rolls after it are
+  the ones they would have been.
+- O22. The runner sent after the late party comes home with it, on day 5.
+- O23. The member of the late party who comes home hurt never refuses the
+  Infirmary in that week, so the lesson there can always be done.
+- O24. If her last week's quota is missed she covers it: the week's summary
+  counts it as met and says she did (`covered_week`), so a first week spent
+  learning cannot count against the clerk.
+- O25. The lines people say for the two new requests are in the dialog
+  graph with the other requests'.
+- O26. The lesson about your room moved from day 1 to day 2, so day 1 can
+  end early without losing it.
+- O27. The week's test checks what the guard promises (stamped work on
+  offer at every candle of days 2 to 7, every candle spent by a clerk who
+  does as she says, day 1 ending with candles left) and not the exact count
+  of stamps the brief's table gives for each day, which the schedule and the
+  fallbacks meet in more than one way.
+- O28. The tradesperson's morning visit moved from `Simulation` to
+  `DeskVisits`, to keep `simulation.gd` under its line limit with the
+  week's hooks in it.
+- O29. The flag for a random campaign with the tutorial is on
+  `tools/play_month.gd`, the script that plays one, since
+  `tools/random_player.gd` takes no flags.
+- O30. There is no settings paper yet, so `game/tutorial` is set in
+  `user://settings.cfg` or on the command line. Tests and tools, which never
+  read the player's settings, play without her unless they ask.
+- O31. Her marks are drawn by code as stand-ins, as she is (the Elder
+  figure): a chalk tick and a red wax tag. She turns to face what she points
+  at. With no arrows on screen to tick, the way to another view is marked
+  where the clerk would go: the desk lip, the foot of the desk top, the
+  hall's right edge.
+- O32. Lines are written by background (`say.default`), and only `default`
+  is read: the clerk has no background yet.
+- O33. `docs/design/onboarding-tutorial-week.md`, the design this brief
+  settles, was not to hand when this was built and is not in `docs/design/`.
+- O34. The first build kept to the brief's rules for her voice and hand: no
+  pop-ups, no arrows, a small static tick, lines that fade, a lesson nudged
+  once and then dropped, and a first talk the player had to find. Played,
+  it did not teach: a new player was lost in the first ten seconds and
+  nothing noticed. For "Show me all of it" those rules are overridden on
+  purpose, as O35 to O42 set out. The week's skeleton (start state,
+  schedule, guard, rails, modes, save) is as the brief has it.
+- O35. It starts itself. A letter of appointment lies open on the desk (a
+  notice of type `appointment`, text in `data/onboarding/start.json`), and
+  putting it down opens the talk with her. Each morning's scene opens the
+  same way after the morning's notices. Her scene never opens over someone
+  at the counter, and never takes the marks off them.
+- O36. Her note is always on screen (`ui/onboarding/task_slip.gd`): the
+  task, how to do it with the click or the key named, the step, the count
+  of today's lessons, **Show me** and the skip (O47). In a talk it lies
+  along the foot of the counter so it covers no speech. This is the pop-up
+  the brief ruled out; it locks nothing.
+- O37. Her line stays up until the next one. Asides still fade.
+- O38. A lesson of more than one click is `steps`, each with its own task,
+  how, marks and finish. `points_at` is a list in order of choice and only
+  the first key that can be found is marked, so there is one thing to
+  click at a time. Keys such as `posting_form` and `press:seal` work out
+  the next blank from what is on screen (`ui/onboarding/guide_targets.gd`).
+- O39. Marks are a chalk ring that breathes, and an arrow at the screen's
+  edge with the key on a keycap when the thing is in another view. The
+  brief's "no arrows" is overridden. Nothing dims and nothing is modal. A
+  ring on someone a returned party's card half covers goes round the part
+  that shows.
+- O40. The stuck clock is real time, kept by the screen: 20 seconds on a
+  step and she says its how aloud, then every 30. Candles no longer drop a
+  lesson in the full mode. In "Only what matters" they still do.
+- O41. Pinching out the candles with an essential lesson of the day undone
+  is stopped once, with a line of hers, and allowed the second time. With
+  the candles burnt down, a step that needs a stamp says the pad is dry
+  and marks the snuffer instead.
+- O42. The proof is a player, not a script: `tools/mark_follower.gd` reads
+  nothing but the marks and the note, clicks what is ringed and presses
+  the key on an arrow. `tests/test_ui_onboarding_follow.gd` has it play
+  day 1, and then the whole week to her leaving, and every essential
+  lesson must end done. Where the marks do not get an optional lesson done
+  it lets the lesson go and the test lists it: today that is five, all on
+  days 3 and 4 (listening at a table, ordering an exam, an appraisal,
+  putting kit away, asking what the talk is). Their notes say how in
+  words; their marks lead only to the first thing. They are the known
+  holes, named in the test as `KNOWN_HOLES`.
+- O43. New lessons `d3_home`, `d4_home`, `d6_home` and `d7_home`: debrief
+  whoever is home before anything else. The follower found the gap: with
+  day 2's parties unheard on day 3, nobody was free for the job of three.
+- O44. The scripted clerk (`tools/tutorial_clerk.gd`) takes her scheduled
+  jobs before the guard's filler, so a job that arrives on day 5 still
+  goes out within the week now that some lessons end at the posting.
+- O45. A talk can always be left. A player was locked in the close-up in
+  the Training Yard: a talk begun while the screen already faced someone
+  recorded the close-up itself as the place to turn back to, and the view
+  manager refuses to go where it already is, so neither the turn back nor
+  Esc did anything. Now a talk begun from the close-up goes back to what
+  the close-up was of; the turn back, asked for mid-move, is made when the
+  move is done (`ViewManager.go(..., wait)`); a move that never finishes
+  is finished for it after a second; `back()` falls to the desk when a
+  view names itself; and a close-up with nobody in it, no form out and
+  nothing overheard is left by itself after a second (`Main._process`).
+  `tests/test_ui_talk_leaves.gd` runs with the moves on, which no test
+  did before.
+- O46. The note is never empty-handed. With no lesson on offer,
+  `Lessons.standing` reads the first of `start.json`'s `standing` records
+  whose `when` holds: a party to hear, a client, an applicant, or the end
+  of the day. It is worked out fresh for the view and kept nowhere, so
+  saves and the game with the tutorial off are untouched. The marks lead
+  there from any view, as for a lesson. The planned `waits_for` line on a
+  lesson was not needed: the end-of-day record adds its `later` line by
+  itself when a lesson of today's is waiting on the candles.
+- O47. "Let it go" on the note was read as "Let's go", and one click of
+  it dropped the lesson undone. The note's button is now **Show me**,
+  which says the step again and flashes the mark and changes nothing.
+  Skipping is a small link that asks "Skip it?" and needs **Yes, skip**.
+  An essential lesson can still be skipped, with a plainer warning in the
+  question: forbidding it would leave no way past a lesson whose moment
+  has gone, which is the lock this change is there to end.
+- O48. The note says what the mark says. Its **Now:** line is written
+  from the mark on screen (the key on an arrow, a tag in a list, a ring),
+  so a step whose words lag the ring no longer misleads. A new mark lands
+  big and settles, and a finished step is ticked off on the note for four
+  seconds ("Done:" or "Skipped:").
+- O49. The note steps aside. Grown by the new lines it lay over the quest
+  board, ring and all. It now moves to another corner whenever it would
+  cover a mark (`TaskSlip.avoid`).
+- O50. A new target key, `anyone`: someone in the hall, for choice one
+  not waiting on an answer. The follow test now also checks, at every
+  turn of the week, that the note says what to do and something is
+  marked. Eight optional lessons still cannot be finished from the marks
+  alone and are listed in the test's `KNOWN_HOLES`: `d3_offer_t7`,
+  `d3_quarrel`, `d4_train`, `d4_mark`, `d4_appraise`, `d4_armoury`,
+  `d4_talk`, `d6_correct`. That is three more than before, because the
+  note now leads the follower to more of the desk's work between lessons
+  and it meets lessons it used to miss. No essential lesson is among them.
+- O51. A stamp lands on the paper on top. With an adventurer's file still
+  open under a quest form, a rank stamp pressed on the form went through
+  to the file beneath. `StampHand.box_at` now only takes a box on the
+  topmost paper under the stamp.
+- O52. The notes lesson leads under the desk. Signing an adventurer on
+  ends the talk, so the lesson no longer rings the person: it points at
+  their folder on the shelf (a new key, `file:<role>`), with the Down
+  arrows that lead there.
+- O53. The asking lesson rings the no. It marked the first line on the
+  sheet, which is the yes, and a yes sends the asker out on the quest
+  they asked for, so the later lesson found them gone. It now rings the
+  refusal, and the offer lesson waits until they were turned down.
+- O54. The quarrel lesson shows its way. The patch line sits on a later
+  page of the sheet, so the ring fell back to the person. A line on a
+  page not shown is now reached through the page corner, a person waiting
+  on an answer is marked by Answer (a new key, `chat:<role>`), and a
+  patch tried and failed ends the lesson too (`tried_patch`), since it
+  cannot be asked twice in a day. Five lessons stay in `KNOWN_HOLES`:
+  `d3_offer_t7` (stalls when another adventurer has taken that slip to
+  the counter), `d4_mark`, `d4_appraise`, `d4_armoury`, `d6_correct`.
+- O55. The exam lesson goes through the file. The exam is ordered from
+  the Orders page of an adventurer's file, not the send chit, so the
+  lesson marks the person, then File, then the seal box. A mark on a
+  paper's page not shown (`press:` with a named box, `node:`) now rings
+  the corner that turns toward it.
+- O56. The appraisal and put-away lessons carry a real thing. The kit on
+  the counter they pointed at was a guessed place on the screen with
+  nothing there. New keys mark a thing lying on the desk top
+  (`loose_thing`), then, with it in hand, the circle in the Magic Room
+  (`appraise_circle`) or an empty place in the right store
+  (`store_place`: loot to the Cellar, the rest to the Armoury), with the
+  way to each. Putting away now needs a move into a store: laying a thing
+  in the circle no longer finishes it unseen.
+- O57. The rumour lesson always has a rumour to correct. On most seeds
+  nobody had the second party's story wrong, so there was nothing to set
+  right and the lesson could only be skipped, by the scripted clerk too.
+  From day 6 the week gives one person who heard it a version with one
+  soft fact changed (`wrong_story` in start.json), the lesson waits for
+  a wrong version (`rumour_wrong`), and the guide marks that person
+  (`holder:party_b`) instead of anyone. Only `d3_offer_t7` is left in
+  `KNOWN_HOLES`.
+- O58. The ring goes round the part of a person that can be clicked. A
+  trader at the counter stood in front of the person marked, and the
+  click landed on the trader. The ring now keeps clear of anyone drawn
+  in front of the person, as it already did of the parties' cards.
+- O59. The exam lesson runs the exam. Ordering The Mark was the whole
+  lesson, and the exam was never played. `d4_mark` is now two steps:
+  order it from the file, then run it from the exam's sheet (Begin, Next
+  round, Finish and sign) until it is signed. It is done on `exam_run`:
+  the clerk's own move finished the exam (a run played out at night does
+  not count). The guide's marks reach the exam's sheet as they do the
+  question sheet.
+- O60. Her order book opens in the talk. Talking with Sister Thole (or
+  someone in a bed), Her order book opened behind the talk, and only
+  showed after Esc. It is now laid on the talk's desk, and goes back to
+  her table, closed, when the talk ends. The guide marks her in the talk.
+- O61. The rumour lesson asks the right person, once. "What's the talk?"
+  was rung with whoever was at the counter, over and over. A new key
+  (`holder_ask:<party role>`) rings it only while the person with the
+  wrong story is at the counter, and with anyone else rings That's all,
+  thanks. The wrong story is given, where there is a choice, to someone
+  who would tell it first.
+- O62. The note says to spend spare candles. With jobs posted and people
+  free, the note said to end the day with candles left. Two `standing`
+  records now come after a party home and before a client: send a party
+  out on a job people are free for (`staffable`, marked by `@slip@`), or
+  someone to train once training has been taught (`trainable`, marked by
+  `@idle@`).
+- O63. A lesson for the crate and the stores (`d5_crate`). Taking the
+  crate, writing on a plate and moving a thing between places are known
+  only to the screen; they are now reported as seen (`crate`, `label`,
+  `rearranged`). The lesson waits for two things loose (`things_loose`),
+  then marks the crate, the store's places and a plate (`crate`,
+  `store_plate`).
+- O64. A dispatch form can be put away, and swapped. The form had no way
+  to close but Esc, and another slip could not be dispatched while it was
+  out. It has a Put it away button; the waiting form on the desk lip
+  offers Back to the form and Put it away; dispatching another slip puts
+  the first form away. A slip in the tray can be pinned to the board from
+  its tags, without carrying it. Wenna's lines and the keepers' are
+  rewritten as a plain teacher (docs/content/lesson.md, How Wenna speaks).
+- O65. What the screen-only follower found once the note spent candles.
+  Sending parties out between lessons must not empty the hall the later
+  lessons teach with: a job is offered only while start.json's
+  `keep_home` people stay free, never the slip held for the asker's
+  lesson, never one someone has taken to the counter, and never to
+  someone who turned it down today; training is offered to anyone in the
+  hall who has not refused a room today. The "debrief the party" note
+  holds until a begun debrief is put away (`debrief_open`), and a written
+  report is marked by its File it button. A paper left open at the desk
+  is put down with Esc before the arrows turn the view, and a dispatch
+  form left out is put away first. A person only a sliver of whom shows
+  past those in front is marked only when nothing better is. Her leaving
+  lesson (`d7_leave`) says to end the day and marks the snuffer.
+
 ## Writing conversations
 
 Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
@@ -4426,7 +4853,7 @@ id. Sister Thole's (`margery_thole.json`) is the model; her full design sheet
 is her tab in the Guild Staff doc. Stage 1 of the rooms plan needs only the
 fields her room uses; later stages add the rest. Stage 2 adds Hugh Tallis
 (the Testing Room), Jory Brask (the yard, who fights the D bout) and Thava
-Sorn (the visiting examiner). Hester Lune (the Magic Room) has her record
+Sorn (the visiting examiner). Mirabel Lune (the Magic Room) has her record
 ahead of rooms stage 7, without her bias rules.
 
 | Field | What it is |
@@ -4441,7 +4868,7 @@ ahead of rooms stage 7, without her bias rules.
 | `voice` | `greeting`, `report`, `push`, `stop`, `overruled`, `death`, `goodbye` and `signature`, and any others their reports call on with `@key`, such as Thava's `pass` and `fail`. `{blanks}` such as `{full}` are filled in |
 | `moves` | Move -> `{"loyalty", "morale", "trust", "liking"}`: how much something moves them, such as `overrule_failed` |
 | `posts` | The posts they hold (`sim/staff_posts.gd`): `infirmary_keeper`, `yard_master`, `d_bout_opponent`, `examiner`, `warden`, `visiting_examiner`. Code finds staff by post, never by id, so a new member of staff takes over by taking the posts. Each post has exactly one holder |
-| `called`, `figure` | Optional: the name used in passing ("Hester"), and how the screen draws them (`Wizard`, `Elder`, ...) |
+| `called`, `figure` | Optional: the name used in passing ("Mirabel"), and how the screen draws them (`Wizard`, `Elder`, ...) |
 | `reactions` | What they react to, and how: `{"on": event, "when": {detail: value}, "move": a move, "count": a tally}`. The game tells staff what happened (the events are listed in `sim/staff_reactions.gd`); the record decides who minds. A rule about one adventurer is a reaction too: `{"on": "refiled", "when": {"who": "hal_dray", "class": "Fighter"}, "move": "hal_filed_fighter"}` |
 | `successors` | Optional: the kinds of successor they can take on from the retired, each with a `post`, `room`, `skills` and, to stand in for a post while a flag is set, `stands_in` |
 | `bout_weakness`, `returning_test` | Optional: an opponent who may falter after a round of a bout, with the two lines for it; and the test format someone returning to their paperwork sits |

@@ -1,0 +1,108 @@
+{
+  "id": "d1_look_down",
+  "day": 1,
+  "order": 2,
+  "after": [
+    "d1_mode"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "seen",
+        "arg": "desk_top"
+      },
+      {
+        "kind": "seen",
+        "arg": "hallway"
+      },
+      {
+        "kind": "seen",
+        "arg": "view:desk"
+      }
+    ]
+  },
+  "points_at": [
+    "desk_lip"
+  ],
+  "say": {
+    "default": "This is your desk now. Look down at the desk top, then back up at the hall. You switch between the two all day."
+  },
+  "nudge": {
+    "default": "Press the Down arrow to look at the desk, then the Up arrow to look back at the hall."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The desk",
+    "text": "Look down at the desk for papers. Look up at the hall for people.\nThe stamp rack is at the right. The slip tray is on the desk top.\nFiles, books and the cash box are under the desk.",
+    "steps": [
+      "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "Press the Up arrow key, or Esc.",
+      "Press the Right arrow key. The Left arrow goes the other way round.",
+      "Press Esc."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Look down at your desk",
+      "how": "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "desk_top"
+      },
+      "points_at": [
+        "desk_lip"
+      ]
+    },
+    {
+      "task": "Look back up at the hall",
+      "how": "Press the Up arrow key, or Esc.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:desk",
+        "fresh": true
+      },
+      "points_at": [
+        "hall"
+      ],
+      "say": "Press the Up arrow or Esc to look back up. Esc always takes you one step back."
+    },
+    {
+      "task": "Turn to the hallway",
+      "how": "Press the Right arrow key. The Left arrow goes the other way round.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "hallway"
+      },
+      "points_at": [
+        "hallway_arrows"
+      ],
+      "say": "Now look at the doors to the other rooms. Press the Right arrow."
+    },
+    {
+      "task": "Come back to the desk",
+      "how": "Press Esc.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:desk",
+        "fresh": true
+      },
+      "points_at": [
+        "hall"
+      ],
+      "say": "The hallway leads to the rooms. You will go into them later. Press Esc to come back."
+    }
+  ]
+}

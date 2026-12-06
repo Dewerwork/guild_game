@@ -1,0 +1,38 @@
+{
+  "id": "d7_cover",
+  "day": 7,
+  "order": 4,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "last_candle"
+      },
+      {
+        "kind": "quota_short"
+      }
+    ]
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "You did not complete enough jobs to meet this week's quota. I have covered the difference, so it counts as met. I can only do this once, because I will not be here next week."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true
+}

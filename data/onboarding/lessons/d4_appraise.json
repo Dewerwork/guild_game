@@ -1,0 +1,44 @@
+{
+  "id": "d4_appraise",
+  "day": 4,
+  "order": 7,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "warden",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "appraise",
+    "ever": true
+  },
+  "points_at": [
+    "press:seal:AppraiseSeal",
+    "appraise_circle",
+    "loose_thing"
+  ],
+  "say": {
+    "default": "Bring me anything you cannot identify, Clerk, and I will tell you what it is. An appraisal costs one candle and my fee."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Appraisal",
+    "text": "Some things a party brings home are unidentified.\nCarry them to the Magic Room to have them appraised.\nDo not sell a thing until you know what it is.",
+    "steps": [
+      "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
+    ]
+  },
+  "task": "Have something appraised",
+  "how": "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
+}

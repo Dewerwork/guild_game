@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q06",
+  "title": "Mice in the Archive",
+  "client": {
+    "name": "Brother Anselm",
+    "about": "retired archivist"
+  },
+  "client_text": "I can hear them in the rolls. I cannot see them, you understand, but I can hear them, and they are eating the fourth century.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

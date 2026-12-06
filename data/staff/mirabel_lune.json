@@ -1,10 +1,10 @@
 {
-  "id": "hester_lune",
-  "name": "Magister Hester Lune",
-  "short_name": "Hester Lune",
-  "called": "Hester",
+  "id": "mirabel_lune",
+  "name": "Magister Mirabel Lune",
+  "short_name": "Mirabel Lune",
+  "called": "Mirabel",
   "figure": "Wizard",
-  "signs_as": "H. Lune",
+  "signs_as": "M. Lune",
   "people": "Gnome",
   "age": 168,
   "post": "Warden",
@@ -63,7 +63,7 @@
       "Mind the line on your way out. Do not step on it."
     ],
     "signature": [
-      "H. Lune, Warden. Read, not guessed."
+      "M. Lune, Warden. Read, not guessed."
     ],
     "warlocks": [
       "Borrowed power always sends a bill."
@@ -138,7 +138,7 @@
   ],
   "history": {
     "text": [
-      "Hester taught Wards and Theory at the Collegium for fifty-two years and was the best ward-wright of her generation. She was never made a Master.",
+      "Mirabel taught Wards and Theory at the Collegium for fifty-two years and was the best ward-wright of her generation. She was never made a Master.",
       "For the last twenty-six years she has been the guild's Warden. She warded the hall, built the Magic Room, and has kept both standing ever since. She still marks the Collegium's examination papers by letter, for her old teacher, Master Ambrel."
     ],
     "sections": [
@@ -152,9 +152,9 @@
       {
         "title": "The turning point",
         "text": [
-          "At ninety-two, a young lecturer, she watched an elf student called Isaura Vell set the practice hall alight with no book open. Hester studied her for sixteen years. In the end she wrote a note to Master Ambrel: \"Her casting is not drawn from study. It is drawn from her blood. It cannot be taught here, and we should stop pretending to teach it.\"",
+          "At ninety-two, a young lecturer, she watched an elf student called Isaura Vell set the practice hall alight with no book open. Mirabel studied her for sixteen years. In the end she wrote a note to Master Ambrel: \"Her casting is not drawn from study. It is drawn from her blood. It cannot be taught here, and we should stop pretending to teach it.\"",
           "She meant it as a diagnosis. Within the month Ambrel signed the letter that sent Isaura away. Isaura has never known who wrote the note.",
-          "At a hundred and thirty-five Hester took an apprentice, Corra Venn, a miller's daughter with the quickest hands she had ever taught. Corra was impatient with the slow road. At twenty-four she went up into the hills and made a bargain with something that answered. Within a year she was the most powerful caster the Collegium had seen. Within two, the thing collected her. Hester found what was left in Corra's rooms.",
+          "At a hundred and thirty-five Mirabel took an apprentice, Corra Venn, a miller's daughter with the quickest hands she had ever taught. Corra was impatient with the slow road. At twenty-four she went up into the hills and made a bargain with something that answered. Within a year she was the most powerful caster the Collegium had seen. Within two, the thing collected her. Mirabel found what was left in Corra's rooms.",
           "The Collegium passed her over for the Master's chair that year, quietly."
         ]
       },
@@ -162,7 +162,7 @@
         "title": "Coming to the guild",
         "text": [
           "At a hundred and forty-two she resigned and took the guild's post of Warden, which nobody else wanted. She warded the hall herself, stone by stone. The desk budget has never covered the chalk, so she pays for half of it out of her own stipend. She has never told the guild master.",
-          "Two years ago she marked Linna Kesh's examination paper, the third best of the year, and voted to admit her. Ambrel refused Linna for lack of a patron. Hester could have been that patron. After Corra, she had sworn never to take another student."
+          "Two years ago she marked Linna Kesh's examination paper, the third best of the year, and voted to admit her. Ambrel refused Linna for lack of a patron. Mirabel could have been that patron. After Corra, she had sworn never to take another student."
         ]
       }
     ],
@@ -193,7 +193,7 @@
       },
       {
         "age": "141",
-        "event": "The thing Corra bargained with collects her. Hester is passed over for the Master's chair"
+        "event": "The thing Corra bargained with collects her. Mirabel is passed over for the Master's chair"
       },
       {
         "age": "142",
@@ -453,11 +453,11 @@
   "hidden_factors": [
     {
       "title": "The note",
-      "text": "She wrote the note that ended Isaura's time at the Collegium, and Isaura does not know. If Isaura learns of it, from Hester, from Ambrel's letters, from Edda's history or from you, it is a scene. How they feel about each other afterwards turns on who told her."
+      "text": "She wrote the note that ended Isaura's time at the Collegium, and Isaura does not know. If Isaura learns of it, from Mirabel, from Ambrel's letters, from Edda's history or from you, it is a scene. How they feel about each other afterwards turns on who told her."
     },
     {
       "title": "Linna's paper",
-      "text": "She marked it, voted to admit Linna, and could have been her patron. If Linna reaches C, or asks outright, Hester offers patronage. That opens the way to Linna's dream."
+      "text": "She marked it, voted to admit Linna, and could have been her patron. If Linna reaches C, or asks outright, Mirabel offers patronage. That opens the way to Linna's dream."
     },
     {
       "title": "Corra Venn",
@@ -487,7 +487,7 @@
     },
     {
       "name": "Nessa Pryce",
-      "text": "Silver eyes. Everything Hester fears, sitting at the back table and being polite."
+      "text": "Silver eyes. Everything Mirabel fears, sitting at the back table and being polite."
     },
     {
       "name": "Odo Pell",
@@ -519,7 +519,7 @@
   "regard_why": {
     "linna_kesh": "The student she should have taken",
     "edda_quill": "Asks real questions",
-    "maren_voss": "A vow is a discipline, and Hester approves of disciplines",
+    "maren_voss": "A vow is a discipline, and Mirabel approves of disciplines",
     "dunmore_pike": "His garrison burned pact-marks off doors. She approves of that too",
     "bram_oxley": "There is a spark in him nobody has noticed. \"Folk working\"",
     "hob_garrity": "Polite. They have nothing to say to each other",
@@ -538,7 +538,7 @@
   },
   "staff_regard_why": {
     "hugh_tallis": "Sunday dinner, for twenty years",
-    "thava_sorn": "Thava trusts her life to the proving ground's wards. Hester is a little afraid of her",
+    "thava_sorn": "Thava trusts her life to the proving ground's wards. Mirabel is a little afraid of her",
     "margery_thole": "They trade cases and argue about curses",
     "jory_brask": "\"Glass.\" She calls him the furniture"
   },
@@ -549,7 +549,7 @@
     },
     {
       "title": "The Font",
-      "text": "The first time Isaura or Nessa sits the Font, Hester's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin."
+      "text": "The first time Isaura or Nessa sits the Font, Mirabel's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin."
     },
     {
       "title": "The chalk",
@@ -557,19 +557,19 @@
     },
     {
       "title": "Linna",
-      "text": "When Linna reaches C, or asks, Hester offers to be her patron at the Collegium."
+      "text": "When Linna reaches C, or asks, Mirabel offers to be her patron at the Collegium."
     },
     {
       "title": "The note",
-      "text": "Isaura learns who wrote it. If Hester tells her herself, Hester asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction."
+      "text": "Isaura learns who wrote it. If Mirabel tells her herself, Mirabel asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction."
     },
     {
       "title": "Corra",
-      "text": "Nessa and Hester end up alone in the Magic Room. Hester tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa."
+      "text": "Nessa and Mirabel end up alone in the Magic Room. Mirabel tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa."
     },
     {
       "title": "The chair",
-      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Hester a Master's chair at last. She decides whether to go."
+      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Mirabel a Master's chair at last. She decides whether to go."
     }
   ],
   "day_one": "The Warden keeps the Magic Room and the hall's wards. She taught at the Collegium for half a century, takes her shoes off indoors, and will not let anyone touch the chalk.",
@@ -650,7 +650,7 @@
       "She misses how good a warlock or a sorcerer really is.",
       "She misses that the chalk is running low, because she is the one who would have to say so."
     ],
-    "signature": "H. Lune, Warden. Read, not guessed."
+    "signature": "M. Lune, Warden. Read, not guessed."
   },
   "arc": [
     {
@@ -665,8 +665,7 @@
           "text": "Shoes off at the door. Those stones by the hearth are the hall's wards. Do not lean on any of them."
         }
       ],
-      "text": "Shoes off at the door. She shows you the hall's ward-stones and tells you not to lean on any of them.",
-      "draft": true
+      "text": "Shoes off at the door. She shows you the hall's ward-stones and tells you not to lean on any of them."
     },
     {
       "id": "the_font",
@@ -709,8 +708,7 @@
           }
         }
       ],
-      "text": "The first time Isaura or Nessa sits the Font, Hester's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin.",
-      "draft": true
+      "text": "The first time Isaura or Nessa sits the Font, Mirabel's reading is accurate and her margin is cruel. You can file it as it stands, or ask her to write it again without the margin."
     },
     {
       "id": "the_chalk",
@@ -751,8 +749,7 @@
           ]
         }
       ],
-      "text": "Around month 6 the Magic Room has an accident, or nearly does. Her ledger shows she has been paying. You raise the desk's share, or let the wards thin.",
-      "draft": true
+      "text": "Around month 6 the Magic Room has an accident, or nearly does. Her ledger shows she has been paying. You raise the desk's share, or let the wards thin."
     },
     {
       "id": "linna",
@@ -781,12 +778,11 @@
       "effects": {
         "flag_of": {
           "id": "linna_kesh",
-          "flag": "hester_patron"
+          "flag": "mirabel_patron"
         },
         "flag": "patron_offered"
       },
-      "text": "When Linna reaches C, or asks, Hester offers to be her patron at the Collegium.",
-      "draft": true
+      "text": "When Linna reaches C, or asks, Mirabel offers to be her patron at the Collegium."
     },
     {
       "id": "the_note",
@@ -847,8 +843,7 @@
           }
         }
       ],
-      "text": "Isaura learns who wrote it. If Hester tells her herself, Hester asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction.",
-      "draft": true
+      "text": "Isaura learns who wrote it. If Mirabel tells her herself, Mirabel asks to be the one who changes Isaura's file to Sorcerer, and calls it a correction."
     },
     {
       "id": "corra",
@@ -878,8 +873,7 @@
           "for": "nessa_pryce"
         }
       },
-      "text": "Nessa and Hester end up alone in the Magic Room. Hester tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa.",
-      "draft": true
+      "text": "Nessa and Mirabel end up alone in the Magic Room. Mirabel tells her about Corra, and Nessa tells her what her own bargain cost. From then on bias 1 no longer applies to Nessa."
     },
     {
       "id": "the_chair",
@@ -887,7 +881,7 @@
       "when": {
         "flag_of": {
           "id": "linna_kesh",
-          "flag": "hester_patron"
+          "flag": "mirabel_patron"
         },
         "flag": "note_open"
       },
@@ -927,8 +921,7 @@
           }
         }
       ],
-      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Hester a Master's chair at last. She decides whether to go.",
-      "draft": true
+      "text": "If Linna is admitted and the note is in the open, Master Ambrel writes to offer Mirabel a Master's chair at last. She decides whether to go."
     },
     {
       "id": "the_waking",
@@ -943,8 +936,7 @@
           "speaker": "self",
           "text": "My brother's warren is in the Three Sisters. I need leave, Clerk."
         }
-      ],
-      "draft": true
+      ]
     }
   ],
   "talk": {
@@ -960,8 +952,7 @@
             "speaker": "self",
             "text": "Read the ledger on the wall. It is all there, if anyone ever reads it."
           }
-        ],
-        "draft": true
+        ]
       }
     ]
   }

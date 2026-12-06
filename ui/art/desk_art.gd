@@ -217,7 +217,8 @@ static func exam_slip(w: int, h: int) -> Texture2D:
 static func book(w: int, h: int, cover: String, ribbon_red: bool) -> Texture2D:
 	return _kept("book_%d_%d_%s_%s" % [w, h, cover, ribbon_red], func() -> Image:
 		var colours := {"red": [P.RED_0, P.RED_1, P.RED_2], "blue": [P.BLUE_0, P.BLUE_1, P.BLUE_2],
-			"green": [P.GREEN_0, P.GREEN_1, P.GREEN_2]}
+			"green": [P.GREEN_0, P.GREEN_1, P.GREEN_2],
+			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")]}
 		var shades: Array = colours.get(cover, colours["red"])
 		var img := Pixel.blank(w, h)
 		_shadow(img, 0, 0, w - 1, h - 1)

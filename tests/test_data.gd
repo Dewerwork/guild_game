@@ -205,12 +205,20 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	var warnings := data.warnings()
 	for line: String in warnings:
 		gut.p(line)
-	assert_true(warnings.has("Draft: hob_garrity starts with old_knees."))
-	assert_true(warnings.has("Draft: maren_voss starts with old_shield_arm."))
-	assert_true(warnings.has("Draft: dunmore_pike starts with old_leg_wound."))
-	assert_true(warnings.has("Draft: hob_garrity years_adventuring is 36."))
-	assert_true(warnings.has("Draft: linna_kesh explains is true."))
-	assert_eq(data.validate().size(), 0, "a draft is not a problem")
+	assert_false(warnings.any(func(line: String) -> bool: return line.begins_with("Draft:")),
+		"everything drafted was approved on 3 December")
+	# A field drafted again is listed, and is still no problem.
+	var hob: Dictionary = data.adventurer_def("hob_garrity")
+	var knees: Dictionary = (hob["conditions"] as Array)[0]
+	hob["draft_fields"] = ["years_adventuring"]
+	knees["draft"] = true
+	warnings = data.warnings()
+	var problems := data.validate()
+	hob.erase("draft_fields")
+	knees.erase("draft")
+	assert_true(warnings.has("Draft: hob_garrity starts with old_knees."), str(warnings))
+	assert_true(warnings.has("Draft: hob_garrity years_adventuring is 36."), str(warnings))
+	assert_eq(problems.size(), 0, "a draft is not a problem")
 
 
 func test_the_conditions_cover_every_kind_and_the_staff_load() -> void:

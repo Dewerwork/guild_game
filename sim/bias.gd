@@ -55,7 +55,7 @@ extends RefCounted
 ##   fighter_led        Jory's verdict on a drilled party leans a rank higher
 ##                      when a martial class (by the file) leads it.
 ##
-## The Magic Room (rooms stage 7), from Hester's sheet:
+## The Magic Room (rooms stage 7), from Mirabel's sheet:
 ##   borrowed_power     Every reading on a warlock says "borrowed; unreliable",
 ##                      their control on the Circle reads a band low, she
 ##                      trains one only on a stamped request (at skill 1),
@@ -97,7 +97,7 @@ static func has(staff: Staff, rule: String) -> bool:
 
 
 ## True if the rule holds for this person: their story may have switched it
-## off for some people only (R8; Hester's talk with Nessa).
+## off for some people only (R8; Mirabel's talk with Nessa).
 static func has_for(staff: Staff, rule: String, adventurer: Adventurer) -> bool:
 	if not has(staff, rule):
 		return false
@@ -203,7 +203,7 @@ static func stops_glass_early(staff: Staff, adventurer: Adventurer, kind: String
 const FOLK_CLASSES: Array[String] = ["Druid", "Cleric", "Bard"]
 
 
-## A warlock, by the file or by what they are: Hester can tell.
+## A warlock, by the file or by what they are: Mirabel can tell.
 static func is_warlock(adventurer: Adventurer) -> bool:
 	return adventurer.adventurer_class == "Warlock" or adventurer.class_best == "Warlock"
 
@@ -212,7 +212,7 @@ static func is_sorcerer(adventurer: Adventurer) -> bool:
 	return adventurer.adventurer_class == "Sorcerer" or adventurer.class_best == "Sorcerer"
 
 
-## The margins Hester writes on any reading of someone, by her rules, with
+## The margins Mirabel writes on any reading of someone, by her rules, with
 ## the Font's own when font is true.
 static func reading_margins(staff: Staff, adventurer: Adventurer, font: bool) -> Array[String]:
 	var out: Array[String] = []
@@ -225,7 +225,7 @@ static func reading_margins(staff: Staff, adventurer: Adventurer, font: bool) ->
 	return out
 
 
-## How Hester's rules move a Circle reading, in whole bands, with reasons:
+## How Mirabel's rules move a Circle reading, in whole bands, with reasons:
 ## {"reserve", "control", "reasons"}.
 static func circle_shift(staff: Staff, adventurer: Adventurer) -> Dictionary:
 	var reserve := 0

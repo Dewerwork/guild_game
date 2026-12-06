@@ -39,8 +39,7 @@
         "Morning, clerk.",
         "Hello again.",
         "Clerk."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.greeting.warm.1",
@@ -54,8 +53,7 @@
         "Clerk! Good to see you.",
         "There you are. Morning, clerk.",
         "Ah, clerk. Just the person."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.greeting.wary.1",
@@ -69,8 +67,7 @@
         "Morning, clerk.",
         "Clerk.",
         "Hello again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.greeting.cold.1",
@@ -84,8 +81,7 @@
         "Oh. It's you.",
         "What is it, clerk?",
         "Make it quick."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.goodbye.1",
@@ -94,8 +90,7 @@
         "I'll be in the hall.",
         "Right. I'll get on.",
         "Thanks, clerk."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.excuse.1",
@@ -104,8 +99,7 @@
         "I should be getting on, clerk.",
         "Is that the time? I've things to see to.",
         "That's me talked out, I think. Another day."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.excuse.low.1",
@@ -118,8 +112,7 @@
       "text": [
         "I'm not much company today. Another time.",
         "I'd best go and sit somewhere quiet."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.excuse.hurt.1",
@@ -135,8 +128,7 @@
       "text": [
         "I need to sit down properly. Another time.",
         "The healer said not to stand about. I'll go."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.not_today.1",
@@ -145,8 +137,7 @@
         "I've talked enough for one day, clerk. Tomorrow?",
         "Not today, if you don't mind. I'm done in.",
         "Ask me tomorrow. I've nothing left to say today."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.keeping.fit.1",
@@ -169,8 +160,7 @@
       "text": [
         "Fit for work.",
         "Ready when you are."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.keeping.pressed.1",
@@ -187,8 +177,7 @@
       "text": [
         "If you must know, I've been better.",
         "Since you ask: not good."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.keeping.any.1",
@@ -196,8 +185,7 @@
       "topic": "keeping",
       "text": [
         "Same as yesterday, more or less."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.yourself.reminder.1",
@@ -206,8 +194,7 @@
       "text": [
         "You've heard my stories, clerk. I'll not bore you twice.",
         "I've told you the most of it already."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.yourself.nothing.1",
@@ -216,8 +203,7 @@
       "text": [
         "There's not much to tell.",
         "Nothing worth putting in a file."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.decline.yourself.1",
@@ -227,8 +213,7 @@
         "I'd rather not, if it's all the same.",
         "Maybe another time.",
         "That's mine to keep, for now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.decline.yourself.pressed.1",
@@ -240,8 +225,7 @@
       "text": [
         "I said no, clerk.",
         "Leave it. Please."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.decline.talk.cold.1",
@@ -256,8 +240,7 @@
         "Nothing I'd tell the desk.",
         "You'll hear it soon enough. Not from me.",
         "Ask someone who trusts you."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.seek.1",
@@ -266,8 +249,7 @@
       "text": [
         "Give me {tag} work and I'll do it well.",
         "{tag} work suits me. Put me down for that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.avoid.1",
@@ -276,8 +258,7 @@
       "text": [
         "I'd sooner not do {tag} work, if there's other going.",
         "Keep me off {tag} jobs if you can."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.dread.1",
@@ -286,8 +267,7 @@
       "text": [
         "I'll tell you plainly: I can't abide {tag}. Don't send me if you can help it.",
         "Not {tag}. Anything but that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.open.1",
@@ -296,8 +276,7 @@
       "text": [
         "Whatever's going. I'm not fussy.",
         "Anything that pays."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.good.1",
@@ -311,8 +290,7 @@
       "text": [
         "It went well. I'd go again.",
         "Good job, that one. I'm still pleased with it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.mixed.1",
@@ -329,8 +307,7 @@
       "text": [
         "It got done. That's about all I'll say for it.",
         "Could have been better. Could have been worse."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.bad.1",
@@ -344,8 +321,7 @@
       "text": [
         "I'd rather not go through that again.",
         "It went badly, and I was there for all of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.faded.1",
@@ -359,8 +335,7 @@
       "text": [
         "\"{quest}\"? That was {days_ago}. It's gone a bit hazy.",
         "Can't say much about it now. It was {days_ago}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.pressed_bad.1",
@@ -376,8 +351,7 @@
       ],
       "text": [
         "You want the truth? It was worse than the report."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.pressed_good.1",
@@ -393,8 +367,7 @@
       ],
       "text": [
         "Nothing to tell. It went the way it should."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.report.1",
@@ -410,8 +383,7 @@
       ],
       "text": [
         "{tier}, near enough. You have the report."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.slip.1",
@@ -427,8 +399,7 @@
       ],
       "text": [
         "The slip said one thing. The job was another."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.pressed_on_pressed_on.1",
@@ -444,8 +415,7 @@
       ],
       "text": [
         "I wouldn't let us turn back. I'd do it again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.pressed_on_member.1",
@@ -461,8 +431,7 @@
       ],
       "text": [
         "We could have turned back. Someone wouldn't hear of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.took_the_blow_shielded.1",
@@ -478,8 +447,7 @@
       ],
       "text": [
         "I took a blow meant for {person}. Don't make a fuss of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.took_the_blow_spared.1",
@@ -495,8 +463,7 @@
       ],
       "text": [
         "{person} took a blow that was meant for me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.hurt_hurt.1",
@@ -512,8 +479,7 @@
       ],
       "text": [
         "I came back {condition}. It's mending."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.hurt_saw.1",
@@ -529,8 +495,7 @@
       ],
       "text": [
         "{person} got hurt. I saw it happen."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.died_saw.1",
@@ -546,8 +511,7 @@
       ],
       "text": [
         "We lost {person} out there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.found_dread_faced.1",
@@ -563,8 +527,7 @@
       ],
       "text": [
         "There was {tag} out there. Nobody said."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.rescued_rescued.1",
@@ -580,8 +543,7 @@
       ],
       "text": [
         "The rescue reached us just in time."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quest.incident.rescued_rescuer.1",
@@ -597,8 +559,7 @@
       ],
       "text": [
         "We got there in time. Just."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.good.1",
@@ -612,8 +573,7 @@
       "text": [
         "{person}? Good to have beside you.",
         "I'd go anywhere with {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.mixed.1",
@@ -630,8 +590,7 @@
       "text": [
         "{person}'s all right.",
         "I don't know {person} well enough to say."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.bad.1",
@@ -645,8 +604,7 @@
       "text": [
         "{person} and I don't see eye to eye.",
         "I'd rather not work with {person}, if it's all the same."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.pressed_bad.1",
@@ -662,8 +620,7 @@
       ],
       "text": [
         "Since you ask: no, I don't like {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.business.1",
@@ -679,8 +636,7 @@
       ],
       "text": [
         "{person} does the work. That's what matters."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.sent_out_quest_returned.1",
@@ -696,8 +652,7 @@
       ],
       "text": [
         "We were on \"{quest}\" together."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.took_the_blow_spared.1",
@@ -713,8 +668,7 @@
       ],
       "text": [
         "{person} took a blow for me once. I don't forget that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.took_the_blow_shielded.1",
@@ -730,8 +684,7 @@
       ],
       "text": [
         "I took a knock for {person} once."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.hurt_saw.1",
@@ -747,8 +700,7 @@
       ],
       "text": [
         "I saw {person} get hurt. That stays with you."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.rescued_rescued.1",
@@ -764,8 +716,7 @@
       ],
       "text": [
         "{person} came to get me when it counted."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.rescued_rescuer.1",
@@ -781,8 +732,7 @@
       ],
       "text": [
         "I went out after {person} once."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.pressed_on_member.1",
@@ -798,8 +748,7 @@
       ],
       "text": [
         "{person} wouldn't let us turn back on \"{quest}\"."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.pressed_on_pressed_on.1",
@@ -815,8 +764,7 @@
       ],
       "text": [
         "I pushed us on at \"{quest}\" with {person} beside me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.story_scene.1",
@@ -829,8 +777,7 @@
       ],
       "text": [
         "{person} and I have some history."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.any.1",
@@ -838,8 +785,7 @@
       "topic": "person.shared",
       "text": [
         "{person} and I have been through a thing or two."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.signed_on_signed.1",
@@ -854,8 +800,7 @@
       ],
       "text": [
         "Still getting used to being on the roster. It's a good feeling."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.signed_on_signed.2",
@@ -873,8 +818,7 @@
       ],
       "text": [
         "I'm signed on, then. I hope I've done the right thing."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.filed_filed.1",
@@ -892,8 +836,7 @@
       ],
       "text": [
         "I've been thinking about what you put on my file. I don't think it's right."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.filed_filed.2",
@@ -911,8 +854,7 @@
       ],
       "text": [
         "What you put on my file. Thank you. It meant something."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.filed_filed.3",
@@ -927,8 +869,7 @@
       ],
       "text": [
         "I saw what you put on my file."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sent_out_member.1",
@@ -946,8 +887,7 @@
       ],
       "text": [
         "I didn't like the look of that job you sent me on. I went, but I didn't like it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sent_out_member.2",
@@ -962,8 +902,7 @@
       ],
       "text": [
         "Off again, then."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pressed_on_pressed_on.1",
@@ -978,8 +917,7 @@
       ],
       "text": [
         "We'd have turned back on \"{quest}\". I wouldn't let us."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pressed_on_pressed_on.2",
@@ -997,8 +935,7 @@
       ],
       "text": [
         "I pushed us on at \"{quest}\". I'm not sure I was right."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pressed_on_member.1",
@@ -1013,8 +950,7 @@
       ],
       "text": [
         "We could have turned back on \"{quest}\". I keep thinking about that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pressed_on_member.2",
@@ -1032,8 +968,7 @@
       ],
       "text": [
         "We pushed on at \"{quest}\" when we could have turned back. Glad we did."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.took_the_blow_shielded.1",
@@ -1048,8 +983,7 @@
       ],
       "text": [
         "I took a knock on \"{quest}\" that was meant for {person}. I'd do it again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.took_the_blow_spared.1",
@@ -1064,8 +998,7 @@
       ],
       "text": [
         "{person} took a blow for me on \"{quest}\". I owe a debt there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hurt_hurt.1",
@@ -1083,8 +1016,7 @@
       ],
       "text": [
         "I came back from \"{quest}\" {condition}. I keep going over it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hurt_hurt.2",
@@ -1099,8 +1031,7 @@
       ],
       "text": [
         "I'm still feeling it. I keep going over how it happened."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hurt_hurt.3",
@@ -1118,8 +1049,7 @@
       ],
       "text": [
         "{title}. I'm still feeling it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hurt_saw.1",
@@ -1137,8 +1067,7 @@
       ],
       "text": [
         "{person} got hurt on \"{quest}\". I was right there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hurt_saw.2",
@@ -1153,8 +1082,7 @@
       ],
       "text": [
         "{person} got hurt. I was right there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.died_saw.1",
@@ -1169,8 +1097,7 @@
       ],
       "text": [
         "I keep thinking about {person}. I was there when it happened."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.died_saw.2",
@@ -1188,8 +1115,7 @@
       ],
       "text": [
         "I was in the next bed. I heard it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.died_in_hall.1",
@@ -1204,8 +1130,7 @@
       ],
       "text": [
         "I heard about {person}. I can't quite believe it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.found_dread_faced.1",
@@ -1220,8 +1145,7 @@
       ],
       "text": [
         "There was something on \"{quest}\" the slip never mentioned. The one thing I can't abide."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.rose_a_rank_grew.1",
@@ -1236,8 +1160,7 @@
       ],
       "text": [
         "I feel sharper lately. Quicker. I can't say why."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.quest_returned_member.1",
@@ -1255,8 +1178,7 @@
       ],
       "text": [
         "\"{quest}\" went well, didn't it? I'm still pleased about it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.quest_returned_member.2",
@@ -1277,8 +1199,7 @@
       ],
       "text": [
         "\"{quest}\". We got through it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.quest_returned_member.3",
@@ -1296,8 +1217,7 @@
       ],
       "text": [
         "I keep going over \"{quest}\". It shouldn't have gone like that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.quest_returned_member.4",
@@ -1312,8 +1232,7 @@
       ],
       "text": [
         "About \"{quest}\"..."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.rescued_rescued.1",
@@ -1328,8 +1247,7 @@
       ],
       "text": [
         "If the rescue hadn't come on \"{quest}\", I wouldn't be standing here."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.rescued_rescuer.1",
@@ -1344,8 +1262,7 @@
       ],
       "text": [
         "We got them out on \"{quest}\". In time, just."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.marked_missing_missing.1",
@@ -1360,8 +1277,7 @@
       ],
       "text": [
         "I hear you had us down as missing. We weren't."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.marked_dead_marked_dead.1",
@@ -1376,8 +1292,7 @@
       ],
       "text": [
         "You had me marked dead. I came back to find my name crossed out."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.marked_dead_in_hall.1",
@@ -1392,8 +1307,7 @@
       ],
       "text": [
         "They've marked {person}'s party dead. I keep hoping."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.came_back_came_back.1",
@@ -1408,8 +1322,7 @@
       ],
       "text": [
         "You crossed my name out, clerk. I'm still here."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.came_back_in_hall.1",
@@ -1424,8 +1337,7 @@
       ],
       "text": [
         "{person} walked back in. I thought we'd lost them."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.asked_for_work_asked.1",
@@ -1443,8 +1355,7 @@
       ],
       "text": [
         "Thank you for the work."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.asked_for_work_asked.2",
@@ -1462,8 +1373,7 @@
       ],
       "text": [
         "I asked for work and got nothing. Not even a reason."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.asked_for_work_asked.3",
@@ -1478,8 +1388,7 @@
       ],
       "text": [
         "I asked for work the other day."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.kit_seen_to_kit_owner.1",
@@ -1494,8 +1403,7 @@
       ],
       "text": [
         "Thank you for seeing to my kit."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pay_carried_home_sender.1",
@@ -1510,8 +1418,7 @@
       ],
       "text": [
         "Thank you for carrying my pay home."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sat_exam_sat.1",
@@ -1526,8 +1433,7 @@
       ],
       "text": [
         "That exam. I wasn't sure how it would go."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.left_guild_in_hall.1",
@@ -1542,8 +1448,7 @@
       ],
       "text": [
         "{person}'s gone. Left the guild. The hall feels emptier."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.story_scene_told.1",
@@ -1558,8 +1463,7 @@
       ],
       "text": [
         "About what I said the other day. Thank you for hearing me out."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.story_scene_with.1",
@@ -1574,8 +1478,7 @@
       ],
       "text": [
         "About what happened with {person}. I've been thinking."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.confided_confided.1",
@@ -1590,8 +1493,7 @@
       ],
       "text": [
         "What I told you. I'd like it kept between us."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.pressed_hard_pressed.1",
@@ -1606,8 +1508,7 @@
       ],
       "text": [
         "You were hard on me, the other day."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.patience.1",
@@ -1620,8 +1521,7 @@
       "text": [
         "({name} glances at the door.)",
         "({name} shifts from foot to foot.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.low.1",
@@ -1634,8 +1534,7 @@
       "text": [
         "({name} doesn't meet your eye.)",
         "({name} sighs.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.hurt.1",
@@ -1647,8 +1546,7 @@
       ],
       "text": [
         "({name} rubs a bandaged arm.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.badly_hurt.1",
@@ -1660,8 +1558,7 @@
       ],
       "text": [
         "({name} winces, sitting down.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.warm.1",
@@ -1674,8 +1571,7 @@
       "text": [
         "({name} leans on the desk, at ease.)",
         "({name} smiles as you look up.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.wary.1",
@@ -1688,8 +1584,7 @@
       "text": [
         "({name} watches you, weighing it up.)",
         "({name} keeps a hand on the edge of the desk.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.aside.cold.1",
@@ -1702,8 +1597,7 @@
       "text": [
         "({name} keeps their arms folded.)",
         "({name} looks past you, at the door.)"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.relation_changed_party.1",
@@ -1721,8 +1615,7 @@
       ],
       "text": [
         "I've been getting on with {person} lately. Better than I expected."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.relation_changed_party.2",
@@ -1740,8 +1633,7 @@
       ],
       "text": [
         "{person} and I aren't speaking. I'd sooner not say more."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.relation_changed_party.3",
@@ -1762,8 +1654,7 @@
       ],
       "text": [
         "Things have shifted between me and {person}. I'm not sure where they've landed."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.relation_changed.1",
@@ -1776,8 +1667,7 @@
       ],
       "text": [
         "Things changed between me and {person} a while back. You'll have noticed."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.arguer.1",
@@ -1792,8 +1682,7 @@
       ],
       "text": [
         "I had words with {person} yesterday. I'm not sorry yet."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.comforted.1",
@@ -1808,8 +1697,7 @@
       ],
       "text": [
         "{person} sat with me when I needed it. I won't forget that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.teased.1",
@@ -1824,8 +1712,7 @@
       ],
       "text": [
         "{person} had a go at me in front of everyone. A joke, they said."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.courter.1",
@@ -1840,8 +1727,7 @@
       ],
       "text": [
         "I've been keeping company with {person}. That's all I'll say about it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.good.1",
@@ -1856,8 +1742,7 @@
       ],
       "text": [
         "I had a good sit with {person} the other day."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.bad.1",
@@ -1872,8 +1757,7 @@
       ],
       "text": [
         "Something passed between me and {person} in the hall. I'd rather not go into it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.mixed.1",
@@ -1891,8 +1775,7 @@
       ],
       "text": [
         "I was sitting with {person} the other day. Nothing much to tell."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.hall_exchange.1",
@@ -1905,8 +1788,7 @@
       ],
       "text": [
         "{person} and I have sat together often enough to know each other."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.friends.1",
@@ -1920,8 +1802,7 @@
       "text": [
         "{person}? We're friends, I'd say.",
         "I get on with {person}. Better than most."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.close_friends.1",
@@ -1934,8 +1815,7 @@
       ],
       "text": [
         "{person}'s about the best friend I've got in this hall."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.grudge.held.1",
@@ -1951,8 +1831,7 @@
       ],
       "text": [
         "I've not forgiven {person}, and I don't mean to."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.grudge.against.1",
@@ -1968,8 +1847,7 @@
       ],
       "text": [
         "{person} has something against me. I couldn't tell you what."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.feud.1",
@@ -1982,8 +1860,7 @@
       ],
       "text": [
         "{person} and I are past talking. Ask anyone."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.rivals.1",
@@ -1996,8 +1873,7 @@
       ],
       "text": [
         "{person} and I keep each other sharp. Don't tell them I said that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.mentor.1",
@@ -2013,8 +1889,7 @@
       ],
       "text": [
         "I'm showing {person} the ropes. They're coming on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.pupil.1",
@@ -2030,8 +1905,7 @@
       ],
       "text": [
         "{person}'s teaching me more than I let on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.kin.1",
@@ -2044,8 +1918,7 @@
       ],
       "text": [
         "{person}'s family. That's all there is to say."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.like_kin.1",
@@ -2058,8 +1931,7 @@
       ],
       "text": [
         "{person}'s as good as family to me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.courting.1",
@@ -2072,8 +1944,7 @@
       ],
       "text": [
         "{person} and I have been walking out. Keep it to yourself."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.couple.1",
@@ -2086,8 +1957,7 @@
       ],
       "text": [
         "{person} and I are together. I thought you knew."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.married.1",
@@ -2100,8 +1970,7 @@
       ],
       "text": [
         "{person} and I are married. You were at the wedding, near enough."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.relation.guarded.1",
@@ -2115,8 +1984,7 @@
       "text": [
         "We get on.",
         "{person}'s all right. Why do you ask?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.with.1",
@@ -2125,8 +1993,7 @@
       "text": [
         "If you're asking, I'd go anywhere with {person}.",
         "Put me with {person}, if you can."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.not_with.1",
@@ -2134,8 +2001,7 @@
       "topic": "work.not_with",
       "text": [
         "Not with {person}. I'll take the job, but not with {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.work.not_with.2",
@@ -2146,8 +2012,7 @@
       ],
       "text": [
         "Since you ask: anyone but {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.mediate.worked.1",
@@ -2161,8 +2026,7 @@
       "text": [
         "Fine. For you. I'll give {person} the time of day.",
         "All right. I'll sit with {person} tomorrow and see how it goes."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.mediate.failed.1",
@@ -2176,8 +2040,7 @@
       "text": [
         "No. Not yet. Don't ask me again today.",
         "You don't know what {person} said. Leave it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.mediate.failed.pressed.1",
@@ -2193,8 +2056,7 @@
       ],
       "text": [
         "Ordering me won't do it. Not with {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.asked.good.1",
@@ -2212,8 +2074,7 @@
       ],
       "text": [
         "I did as you asked and spoke to {person}. It helped, I think."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.asked.bad.1",
@@ -2231,8 +2092,7 @@
       ],
       "text": [
         "You asked me to make it up with {person}. I tried. It didn't take."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.about.good.1",
@@ -2250,8 +2110,7 @@
       ],
       "text": [
         "{person} came and made peace. I think you had a hand in that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.good.1",
@@ -2266,8 +2125,7 @@
       ],
       "text": [
         "You had me talking to {person} again. I'm glad of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.bad.1",
@@ -2282,8 +2140,7 @@
       ],
       "text": [
         "That business with {person}. I'd sooner you'd stayed out of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.mediated.mixed.1",
@@ -2301,8 +2158,7 @@
       ],
       "text": [
         "About {person}. I'm thinking it over."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.mediated.1",
@@ -2315,8 +2171,7 @@
       ],
       "text": [
         "You'll remember you had a word with me about {person}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.courting.good.1",
@@ -2332,8 +2187,7 @@
       "text": [
         "You'll have heard, I expect. {person} and I have been walking out.",
         "I asked {person} to walk out with me. They said yes."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.courting.bad.1",
@@ -2348,8 +2202,7 @@
       ],
       "text": [
         "That business with {person}. I'd sooner not talk about it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.courting.mixed.1",
@@ -2367,8 +2220,7 @@
       ],
       "text": [
         "{person} and I have been talking, that's all. Don't make it more than it is."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.courting.1",
@@ -2381,8 +2233,7 @@
       ],
       "text": [
         "There's that between {person} and me. You'll have noticed."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.courting.approached_by.good.1",
@@ -2400,8 +2251,7 @@
       ],
       "text": [
         "{person} asked me to walk out. I said I'd think about it. I've thought."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.became_couple.good.1",
@@ -2417,8 +2267,7 @@
       "text": [
         "{person} and I are together now. Properly, I mean.",
         "It's {person} and me, these days. I'm glad of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.became_couple.bad.1",
@@ -2433,8 +2282,7 @@
       ],
       "text": [
         "{person} and I. I don't know what I was thinking."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.became_couple.mixed.1",
@@ -2452,8 +2300,7 @@
       ],
       "text": [
         "{person} and I are a pair now, for what that's worth."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.became_couple.1",
@@ -2466,8 +2313,7 @@
       ],
       "text": [
         "{person} and I came to an understanding, a while back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.married.good.1",
@@ -2483,8 +2329,7 @@
       "text": [
         "Married. Me. I still can't quite credit it.",
         "{person} and I are wed. The whole hall was there, near enough."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.married.bad.1",
@@ -2499,8 +2344,7 @@
       ],
       "text": [
         "The wedding. Everyone was so pleased. I smiled till my face hurt."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.married.mixed.1",
@@ -2518,8 +2362,7 @@
       ],
       "text": [
         "There was a wedding in the hall. You'll have seen it from the desk."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.married.1",
@@ -2532,8 +2375,7 @@
       ],
       "text": [
         "You were there when {person} and I were wed, or near enough."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.married.in_hall.good.1",
@@ -2551,8 +2393,7 @@
       ],
       "text": [
         "That wedding did us all good. The hall was warmer for a week."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.broke_up.good.1",
@@ -2568,8 +2409,7 @@
       "text": [
         "{person} and I have parted. It's for the best.",
         "It's finished, {person} and me. I'm all right."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.broke_up.bad.1",
@@ -2585,8 +2425,7 @@
       "text": [
         "{person} and I are done. Don't ask me about it.",
         "I don't want to hear {person}'s name today."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.broke_up.mixed.1",
@@ -2604,8 +2443,7 @@
       ],
       "text": [
         "{person} and I have gone our ways. These things end."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.broke_up.1",
@@ -2618,8 +2456,7 @@
       ],
       "text": [
         "{person} and I were together once. We're not now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.broke_up.was_left.bad.1",
@@ -2638,8 +2475,7 @@
       "text": [
         "{person} left me. I expect you knew before I did."
       ],
-      "aside": "({name} looks at the door, not at you.)",
-      "draft": true
+      "aside": "({name} looks at the door, not at you.)"
     },
     {
       "id": "generic.opener.jealous.good.1",
@@ -2654,8 +2490,7 @@
       ],
       "text": [
         "{person} is walking out with someone. I wish them well. I do."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.jealous.bad.1",
@@ -2670,8 +2505,7 @@
       ],
       "text": [
         "{person} is walking out with somebody else. I'd rather not see them together, if it's all the same."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.jealous.mixed.1",
@@ -2689,8 +2523,7 @@
       ],
       "text": [
         "So {person} has found someone. Good for them, I suppose."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.jealous.1",
@@ -2703,8 +2536,7 @@
       ],
       "text": [
         "{person} took up with someone else. I minded more than I should have."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.retired.good.1",
@@ -2720,8 +2552,7 @@
       "text": [
         "I've hung up my kit, as you know. I'm not sorry.",
         "Keeping house suits me better than I thought."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.retired.bad.1",
@@ -2736,8 +2567,7 @@
       ],
       "text": [
         "Retired. Some days the hall still pulls at me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.retired.mixed.1",
@@ -2755,8 +2585,7 @@
       ],
       "text": [
         "I'm off the roster now, but you'll see me about."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.retired.1",
@@ -2769,8 +2598,7 @@
       ],
       "text": [
         "{person} and I settled it when we married. One of us had to stay home."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.retired.spouse.good.1",
@@ -2788,8 +2616,7 @@
       ],
       "text": [
         "{person} has hung up their kit to keep house. I go out easier, knowing they're home."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.wont_go.grudge.1",
@@ -2802,8 +2629,7 @@
       "text": [
         "Not with {person}.",
         "Put {person} on it and count me out."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.wont_go.never_split.1",
@@ -2816,8 +2642,7 @@
       "text": [
         "Not without {person}. We agreed.",
         "{person} and I go together or not at all."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.wont_go.grieving.1",
@@ -2830,8 +2655,7 @@
       "text": [
         "Not yet. Not with {person} so lately gone.",
         "Give me a few days. I'm not fit for it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_made.good.1",
@@ -2847,8 +2671,7 @@
       "text": [
         "You gave me your word, the other day. I've not forgotten.",
         "I'm holding you to what you promised."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_made.bad.1",
@@ -2863,8 +2686,7 @@
       ],
       "text": [
         "About that promise of yours. We'll see."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_made.mixed.1",
@@ -2882,8 +2704,7 @@
       ],
       "text": [
         "You made me a promise. I'm waiting to see what it's worth."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.promise_made.1",
@@ -2896,8 +2717,7 @@
       ],
       "text": [
         "You promised me something that touched on {person}. I remember."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_kept.good.1",
@@ -2913,8 +2733,7 @@
       "text": [
         "You kept your word. That's rarer than you'd think.",
         "You did as you promised. I'll remember that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_kept.bad.1",
@@ -2929,8 +2748,7 @@
       ],
       "text": [
         "You kept your word, I'll give you that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_kept.mixed.1",
@@ -2948,8 +2766,7 @@
       ],
       "text": [
         "That promise of yours was kept, as it turned out."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.promise_kept.1",
@@ -2962,8 +2779,7 @@
       ],
       "text": [
         "You kept a promise that touched on {person}. It counted."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_broken.good.1",
@@ -2978,8 +2794,7 @@
       ],
       "text": [
         "You broke your word to me. I'm choosing not to mind."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_broken.bad.1",
@@ -2995,8 +2810,7 @@
       "text": [
         "You gave me your word and broke it. Don't give it again unless you mean it.",
         "I had your promise. It wasn't worth the breath."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.promise_broken.mixed.1",
@@ -3014,8 +2828,7 @@
       ],
       "text": [
         "You broke a promise to me. I'm not sure yet what to make of that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.promise_broken.1",
@@ -3028,8 +2841,7 @@
       ],
       "text": [
         "You broke a promise that touched on {person}. I've not forgotten."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.farewell.good.1",
@@ -3045,8 +2857,7 @@
       "text": [
         "I came to say goodbye, and you talked me round. I'm glad of it, mostly.",
         "I'd packed my things, you know. You unpacked them with a few words."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.farewell.bad.1",
@@ -3061,8 +2872,7 @@
       ],
       "text": [
         "I said my goodbyes to you once. I meant them."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.farewell.mixed.1",
@@ -3080,8 +2890,7 @@
       ],
       "text": [
         "I came to the desk to say goodbye once. You'll remember."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_found_found.1",
@@ -3097,8 +2906,7 @@
       "text": [
         "You'll have seen it on my file. The {condition}.",
         "So the {condition}'s on my file now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_found_found.4",
@@ -3119,8 +2927,7 @@
       ],
       "text": [
         "Sister Thole found it. I'd hoped she wouldn't."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_found_found.5",
@@ -3138,8 +2945,7 @@
       ],
       "text": [
         "I should have told you before you had me at the counter."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_found_found.2",
@@ -3158,8 +2964,7 @@
       "text": [
         "The {condition}. I'd have managed. I always manage.",
         "Now everyone knows about the {condition}. I'd rather they didn't."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_found_found.3",
@@ -3177,8 +2982,7 @@
       ],
       "text": [
         "I'm glad someone found the {condition}. I'd been telling myself it was nothing."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.treated_treated.1",
@@ -3193,8 +2997,7 @@
       ],
       "text": [
         "A bed and broth. I'd forgotten what sleep was."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.treated_treated.2",
@@ -3213,8 +3016,7 @@
       "text": [
         "They've had me in a bed for {condition}. I could have walked it off.",
         "All this fuss over {condition}. I'm losing days to it, lying here."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.treated_treated.3",
@@ -3233,8 +3035,7 @@
       "text": [
         "Thank you for seeing to the {condition}. I can feel the difference already.",
         "Whoever's seeing to the {condition}, they know their work."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sent_to_room_sent.1",
@@ -3250,8 +3051,7 @@
       "text": [
         "You had me spend the day in {title}. I did.",
         "A day in {title}, on your say-so. Fair enough."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.attribute_tested_tested.1",
@@ -3267,8 +3067,7 @@
       "text": [
         "About {title}. Did I do all right?",
         "That business in {title}. I've been wondering what they wrote."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.trained_week_trained.1",
@@ -3284,8 +3083,7 @@
       "text": [
         "Jory's had me at it all week. I ache in places I didn't know I had.",
         "The yard again. I think it's doing some good."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.trained_week_sparred.1",
@@ -3301,8 +3099,7 @@
       "text": [
         "We've been at it in the yard all week, the two of us. Sore, the pair of us.",
         "You had me sparring all week. I've learned a thing or two about who I was up against."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.drill_run_drilled.1",
@@ -3318,8 +3115,7 @@
       "text": [
         "That drill of Jory's. I learned more about the others than I wanted to.",
         "About the drill. I think it went all right. Didn't it?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.chartered_chartered.1",
@@ -3335,8 +3131,7 @@
       "text": [
         "Chartered! I keep saying it to myself. {title}.",
         "We've a name now, on the board and all. {title}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.reading_taken_read.1",
@@ -3352,8 +3147,7 @@
       "text": [
         "The Warden's reading. I'd like to know what she wrote, and I'd rather not.",
         "About {title}. Strange business. Did she say anything about me?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.refused_room_refused.1",
@@ -3369,8 +3163,7 @@
       "text": [
         "About {title}. I'd my reasons for not going.",
         "I know I didn't go where you sent me. Don't take it to heart."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.overruled_infirmary_signed_fit.1",
@@ -3386,8 +3179,7 @@
       "text": [
         "You signed me out over her. I'll not forget that.",
         "You put your name on my fitness slip. Over hers."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.overruled_infirmary_signed_fit.2",
@@ -3405,8 +3197,7 @@
       ],
       "text": [
         "You signed me fit when she wouldn't. I won't make you sorry."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.overruled_infirmary_signed_fit.3",
@@ -3424,8 +3215,7 @@
       ],
       "text": [
         "You signed me fit. Sister Thole says you shouldn't have. I don't know which of you is right."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_worsened_worsened.1",
@@ -3441,8 +3231,7 @@
       "text": [
         "It's worse. I feel it when I stand.",
         "It's worse than it was. I can feel it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_worsened_worsened.2",
@@ -3461,8 +3250,7 @@
       "text": [
         "It's got worse. I should have said something sooner.",
         "It's worse, and I let it get that way."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.condition_worsened_worsened.3",
@@ -3484,8 +3272,7 @@
       "text": [
         "I went out with it, and it came back worse.",
         "The job made it worse. I knew it would."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.person.shared.farewell.1",
@@ -3498,8 +3285,7 @@
       ],
       "text": [
         "I came to say goodbye to you, over {person}. You'll remember."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.send_with.1",
@@ -3513,8 +3299,7 @@
       "text": [
         "I'll hold you to that.",
         "Good. {person} will be glad of it too."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.keep_apart.1",
@@ -3528,8 +3313,7 @@
       "text": [
         "Thank you. That's a weight off.",
         "Good. I'll not pretend I'm sorry."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.keep_together.1",
@@ -3543,8 +3327,7 @@
       "text": [
         "That's all we ask.",
         "{person} will be glad to hear it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.work_soon.1",
@@ -3558,8 +3341,7 @@
       "text": [
         "I'll believe it when I see the slip. But thank you.",
         "Before day {until}. I'll be counting."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.no_tag.1",
@@ -3573,8 +3355,7 @@
       "text": [
         "Thank you. I'll not forget it.",
         "No {tag} work. I'll hold you to it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.promise.rest.1",
@@ -3588,8 +3369,7 @@
       "text": [
         "I don't know if I want rest. But I'll take it.",
         "Until day {until}. Thank you."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.heard",
@@ -3604,8 +3384,7 @@
       ],
       "text": [
         "{source} told me {about} is dead. I can hardly believe it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.heard_drifted",
@@ -3623,8 +3402,7 @@
       ],
       "text": [
         "The way {source} tells it, {about} never stood a chance."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.seen",
@@ -3642,8 +3420,7 @@
       ],
       "text": [
         "{about} is gone. I keep thinking about it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.marked_dead.heard",
@@ -3658,8 +3435,7 @@
       ],
       "text": [
         "{source} says the desk has marked {about} dead."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.marked_dead.heard_drifted",
@@ -3677,8 +3453,7 @@
       ],
       "text": [
         "{source} swears there's no hope for {about}. None at all."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.marked_dead.seen",
@@ -3696,8 +3471,7 @@
       ],
       "text": [
         "They've marked {about} dead. Just like that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.marked_dead.self",
@@ -3715,8 +3489,7 @@
       ],
       "text": [
         "They marked me dead while I was out there. Imagine that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.came_back.heard",
@@ -3731,8 +3504,7 @@
       ],
       "text": [
         "{source} says {about} walked back in, after everyone had given them up."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.came_back.heard_drifted",
@@ -3750,8 +3522,7 @@
       ],
       "text": [
         "{source} says {about} came back half a ghost. Gave the whole hall a turn."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.came_back.seen",
@@ -3769,8 +3540,7 @@
       ],
       "text": [
         "{about} walked back in. I saw it with my own eyes."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.came_back.self",
@@ -3788,8 +3558,7 @@
       ],
       "text": [
         "I walked back in after they'd given me up. You should have seen their faces."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.married.heard",
@@ -3804,8 +3573,7 @@
       ],
       "text": [
         "{source} says {about} are married now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.married.heard_drifted",
@@ -3823,8 +3591,7 @@
       ],
       "text": [
         "{source} says it was the finest wedding the town has seen in years."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.married.seen",
@@ -3842,8 +3609,7 @@
       ],
       "text": [
         "{about} are married. I was there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.married.self",
@@ -3861,8 +3627,7 @@
       ],
       "text": [
         "{about} and I are married. I still can't quite believe it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.broke_up.heard",
@@ -3877,8 +3642,7 @@
       ],
       "text": [
         "{source} says it's over for {about}. They were left."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.broke_up.heard_drifted",
@@ -3896,8 +3660,7 @@
       ],
       "text": [
         "{source} says {about} was thrown over in front of half the hall."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.broke_up.seen",
@@ -3915,8 +3678,7 @@
       ],
       "text": [
         "I've ended it with {about}. It's done."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.broke_up.self",
@@ -3934,8 +3696,118 @@
       ],
       "text": [
         "It's over. I was the one left. I'd rather not say more."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": false
+        }
       ],
-      "draft": true
+      "text": [
+        "{source} says {about} should have been back from \"{quest}\" by now."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} should have been back from \"{quest}\" by now. Nobody says it, but everybody's counting the days."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We were late back from \"{quest}\". It happens. I'd sooner it hadn't."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_leaving.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk is leaving at the week's end."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_leaving.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's going at the week's end. Five and twenty years on that desk."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_left.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk has gone for good."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_left.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's gone. Walked out at the last candle, and never looked round."
+      ]
     },
     {
       "id": "generic.rumour.left_guild.heard",
@@ -3950,8 +3822,7 @@
       ],
       "text": [
         "{source} says {about} has left the guild. They {reason}, apparently."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.left_guild.heard_drifted",
@@ -3969,8 +3840,7 @@
       ],
       "text": [
         "{source} says {about} walked out and never looked back. They {reason}, so the story goes."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.left_guild.seen",
@@ -3988,8 +3858,7 @@
       ],
       "text": [
         "{about} has left the guild. Just packed up and went."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.left_guild.self",
@@ -4007,8 +3876,7 @@
       ],
       "text": [
         "I'm leaving the guild. I've made up my mind."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.took_the_blow.heard",
@@ -4023,8 +3891,7 @@
       ],
       "text": [
         "{source} says {about} took a blow meant for someone else."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.took_the_blow.heard_drifted",
@@ -4042,8 +3909,7 @@
       ],
       "text": [
         "{source} says {about} threw themselves in front of it. Saved the whole party."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.took_the_blow.seen",
@@ -4061,8 +3927,7 @@
       ],
       "text": [
         "{about} took a blow meant for me. I owe them for that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.took_the_blow.self",
@@ -4080,8 +3945,7 @@
       ],
       "text": [
         "I took a blow that was meant for someone else. I'd do it again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rescued.heard",
@@ -4096,8 +3960,7 @@
       ],
       "text": [
         "{source} says {about} had to be pulled out of it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rescued.heard_drifted",
@@ -4115,8 +3978,7 @@
       ],
       "text": [
         "{source} says {about} was as good as dead when they were pulled out."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rescued.seen",
@@ -4134,8 +3996,7 @@
       ],
       "text": [
         "I got {about} out of there. It was close."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rescued.self",
@@ -4153,8 +4014,7 @@
       ],
       "text": [
         "I'd not be here if they hadn't come for me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.pressed_on.heard",
@@ -4169,8 +4029,7 @@
       ],
       "text": [
         "{source} says {about} wouldn't let the party turn back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.pressed_on.heard_drifted",
@@ -4188,8 +4047,7 @@
       ],
       "text": [
         "{source} says {about} drove the whole party on like a madman."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.pressed_on.seen",
@@ -4207,8 +4065,7 @@
       ],
       "text": [
         "{about} wouldn't let us turn back. I've not forgotten it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.pressed_on.self",
@@ -4226,8 +4083,7 @@
       ],
       "text": [
         "I wouldn't turn back. I'd make the same call again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_broken.heard",
@@ -4242,8 +4098,7 @@
       ],
       "text": [
         "{source} says the desk broke its word to {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_broken.heard_drifted",
@@ -4261,8 +4116,7 @@
       ],
       "text": [
         "{source} says the desk never meant to keep its word to {about} at all."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_broken.self",
@@ -4280,8 +4134,7 @@
       ],
       "text": [
         "The desk broke its word to me. I'll remember that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.became_couple.heard",
@@ -4296,8 +4149,7 @@
       ],
       "text": [
         "{source} says {about} are together now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.became_couple.heard_drifted",
@@ -4315,8 +4167,7 @@
       ],
       "text": [
         "{source} says {about} can't keep their eyes off each other."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.became_couple.self",
@@ -4334,8 +4185,7 @@
       ],
       "text": [
         "{about} and I are together now. Don't make a fuss."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.heard",
@@ -4350,8 +4200,7 @@
       ],
       "text": [
         "{source} says {about} came back {condition}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.heard_drifted",
@@ -4369,8 +4218,7 @@
       ],
       "text": [
         "{source} says {about} came back {condition}. Worse than anyone's letting on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.seen",
@@ -4388,8 +4236,7 @@
       ],
       "text": [
         "{about} got hurt. I was right there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.self",
@@ -4407,8 +4254,7 @@
       ],
       "text": [
         "I got hurt out there. It's mending."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.courting.heard",
@@ -4423,8 +4269,7 @@
       ],
       "text": [
         "{source} says someone's sweet on {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.courting.heard_drifted",
@@ -4442,8 +4287,7 @@
       ],
       "text": [
         "{source} says {about} has half the hall sighing after them."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.courting.seen",
@@ -4461,8 +4305,7 @@
       ],
       "text": [
         "{about} and I have been walking out. Early days."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.courting.self",
@@ -4480,8 +4323,7 @@
       ],
       "text": [
         "Someone's been walking out with me. Early days."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.jealous.heard",
@@ -4496,8 +4338,7 @@
       ],
       "text": [
         "{source} says {about} is eaten up with jealousy."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.jealous.heard_drifted",
@@ -4515,8 +4356,7 @@
       ],
       "text": [
         "{source} says {about} made a proper scene over it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.jealous.seen",
@@ -4534,8 +4374,7 @@
       ],
       "text": [
         "{about} is jealous. It's as plain as day."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.jealous.self",
@@ -4553,8 +4392,7 @@
       ],
       "text": [
         "I'll admit it. I'm jealous, and I don't like it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.retired.heard",
@@ -4569,8 +4407,7 @@
       ],
       "text": [
         "{source} says {about} is hanging up their sword."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.retired.heard_drifted",
@@ -4588,8 +4425,7 @@
       ],
       "text": [
         "{source} says {about} is retiring rich, with a house by the river."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.retired.seen",
@@ -4607,8 +4443,7 @@
       ],
       "text": [
         "{about} is retiring. We'll have a quieter life now."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.retired.self",
@@ -4626,8 +4461,7 @@
       ],
       "text": [
         "I'm retiring. It's time."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.quest_returned.heard",
@@ -4642,8 +4476,7 @@
       ],
       "text": [
         "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.quest_returned.heard_drifted",
@@ -4661,8 +4494,7 @@
       ],
       "text": [
         "{source} says \"{quest}\" went a sight worse than the report lets on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.quest_returned.seen",
@@ -4680,8 +4512,7 @@
       ],
       "text": [
         "{about} came back from \"{quest}\". {tier}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.quest_returned.self",
@@ -4699,8 +4530,7 @@
       ],
       "text": [
         "We came back from \"{quest}\". {tier}, if you want it in a word."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overruled_infirmary.heard",
@@ -4715,8 +4545,7 @@
       ],
       "text": [
         "{source} says the desk signed {about} fit against the infirmary's word."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overruled_infirmary.heard_drifted",
@@ -4734,8 +4563,7 @@
       ],
       "text": [
         "{source} says {about} could barely stand when the desk signed them fit."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overruled_infirmary.self",
@@ -4753,8 +4581,7 @@
       ],
       "text": [
         "The desk signed me fit, whatever the infirmary said."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rose_a_rank.heard",
@@ -4769,8 +4596,7 @@
       ],
       "text": [
         "{source} says {about} has gone up a rank."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rose_a_rank.heard_drifted",
@@ -4788,8 +4614,7 @@
       ],
       "text": [
         "{source} says {about} is the best of us now, to hear them tell it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.rose_a_rank.self",
@@ -4807,8 +4632,7 @@
       ],
       "text": [
         "I've gone up a rank. About time."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.filed.heard",
@@ -4823,8 +4647,7 @@
       ],
       "text": [
         "{source} says the desk has put {about} down in its files."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.filed.heard_drifted",
@@ -4842,8 +4665,7 @@
       ],
       "text": [
         "{source} says the desk got {about} all wrong in its files."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.filed.self",
@@ -4861,8 +4683,7 @@
       ],
       "text": [
         "The desk has me on file now. We'll see if it's right."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_exam.heard",
@@ -4877,8 +4698,7 @@
       ],
       "text": [
         "{source} says {about} sat {title}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_exam.heard_drifted",
@@ -4896,8 +4716,7 @@
       ],
       "text": [
         "{source} says {about} sweated through every minute of {title}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_exam.self",
@@ -4915,8 +4734,7 @@
       ],
       "text": [
         "I sat {title}. It's done, anyway."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.chartered.heard",
@@ -4931,8 +4749,7 @@
       ],
       "text": [
         "{source} says {about} got their charter."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.chartered.heard_drifted",
@@ -4950,8 +4767,7 @@
       ],
       "text": [
         "{source} says {about}'s charter was the talk of the guild."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.chartered.self",
@@ -4969,8 +4785,7 @@
       ],
       "text": [
         "I've got my charter. It's official."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_kept.heard",
@@ -4985,8 +4800,7 @@
       ],
       "text": [
         "{source} says the desk kept its word to {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_kept.heard_drifted",
@@ -5004,8 +4818,7 @@
       ],
       "text": [
         "{source} says the desk went out of its way for {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.promise_kept.self",
@@ -5023,8 +4836,7 @@
       ],
       "text": [
         "The desk kept its word to me. I won't forget it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.turned_away.heard",
@@ -5039,8 +4851,7 @@
       ],
       "text": [
         "{source} says the desk turned {about} away."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.turned_away.heard_drifted",
@@ -5058,8 +4869,7 @@
       ],
       "text": [
         "{source} says the desk sent {about} off with a flea in their ear."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.turned_away.seen",
@@ -5077,8 +4887,7 @@
       ],
       "text": [
         "{about} was turned away at the desk."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.turned_away.self",
@@ -5096,8 +4905,7 @@
       ],
       "text": [
         "The desk turned me away."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.signed_on.heard",
@@ -5112,8 +4920,7 @@
       ],
       "text": [
         "{source} says {about} has signed on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.signed_on.heard_drifted",
@@ -5131,8 +4938,7 @@
       ],
       "text": [
         "{source} says {about} signed on with a great deal of swagger."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.signed_on.self",
@@ -5150,8 +4956,7 @@
       ],
       "text": [
         "I've signed on. Here's hoping."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.relation_changed.heard",
@@ -5166,8 +4971,7 @@
       ],
       "text": [
         "{source} says things have changed between {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.relation_changed.heard_drifted",
@@ -5185,8 +4989,7 @@
       ],
       "text": [
         "{source} says there's a lot more going on between {about} than anyone knows."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.relation_changed.self",
@@ -5204,8 +5007,7 @@
       ],
       "text": [
         "Things have changed between {about} and me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.heard_quest",
@@ -5223,8 +5025,7 @@
       ],
       "text": [
         "{source} says {about} died on \"{quest}\"."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.heard_blamed",
@@ -5242,8 +5043,7 @@
       ],
       "text": [
         "{source} says {about} died because {blamed} wouldn't let the party turn back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.saw",
@@ -5261,8 +5061,7 @@
       ],
       "text": [
         "I was there when {about} died. I can't stop seeing it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.died.saw_blamed",
@@ -5280,8 +5079,7 @@
       ],
       "text": [
         "{about} would still be here if {blamed} had let us turn back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.heard_quest",
@@ -5299,8 +5097,7 @@
       ],
       "text": [
         "{source} says {about} came back from \"{quest}\" {condition}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.heard_blamed",
@@ -5318,8 +5115,7 @@
       ],
       "text": [
         "{source} says {about} got hurt because {blamed} wouldn't turn back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.saw_blamed",
@@ -5340,8 +5136,7 @@
       ],
       "text": [
         "{about} got hurt because {blamed} wouldn't let us turn back."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.hurt.self_blamed",
@@ -5362,8 +5157,7 @@
       ],
       "text": [
         "I got hurt because {blamed} wouldn't turn back. I've not forgotten."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.quest_returned.heard_bad",
@@ -5385,8 +5179,7 @@
       ],
       "text": [
         "{source} says \"{quest}\" went badly for {about}. {tier}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.talk.nothing.1",
@@ -5394,8 +5187,7 @@
       "topic": "talk.nothing",
       "text": [
         "Nothing worth repeating."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.talk.nothing.2",
@@ -5403,8 +5195,7 @@
       "topic": "talk.nothing",
       "text": [
         "I don't listen to talk, and I don't pass it on."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.talk.nothing.3",
@@ -5412,8 +5203,7 @@
       "topic": "talk.nothing",
       "text": [
         "It's been quiet. Nobody's said anything to me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.teller.1",
@@ -5428,8 +5218,7 @@
       ],
       "text": [
         "I told {person} something the other day. Perhaps I shouldn't have."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.hall_exchange.listener.1",
@@ -5444,8 +5233,7 @@
       ],
       "text": [
         "{person} told me something the other day. I'm still turning it over."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_caught.caught.bad.1",
@@ -5464,8 +5252,7 @@
       "text": [
         "You've been telling tales about {person}. I know better, and I'm not the only one now.",
         "I heard what you've been putting about. It isn't so, and I know it isn't."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_caught.caught.good.1",
@@ -5483,8 +5270,7 @@
       ],
       "text": [
         "That story you put about {person}? Kindly meant, I'm sure. But it isn't true."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_caught.about.bad.1",
@@ -5503,8 +5289,7 @@
       "text": [
         "I've heard what you've been saying about me. It isn't true, and you know it.",
         "You've been telling tales about me. Did you think it wouldn't come back to me?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_caught.about.mixed.1",
@@ -5525,8 +5310,7 @@
       ],
       "text": [
         "Something you said about me came back round. I don't know what you meant by it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_caught.about.good.1",
@@ -5544,8 +5328,7 @@
       ],
       "text": [
         "I hear you've been talking me up. Kind of you. Not true, mind, but kind."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.overrule_went_badly_signed_fit.1",
@@ -5561,8 +5344,7 @@
       "text": [
         "You signed me fit, over her word. It went badly out there.",
         "She said I wasn't ready. You signed me out anyway. We both know how that went."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.overrule_went_badly_saw.1",
@@ -5578,8 +5360,7 @@
       "text": [
         "{person} was in no state to be out there. Your name was on the slip.",
         "You signed {person} fit. We paid for it on \"{quest}\"."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sat_with_kept_company.1",
@@ -5595,8 +5376,7 @@
       "text": [
         "You sat with me, when I was laid up. That helped.",
         "Thank you for sitting with me in there. It was a long few days."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.sat_with_saw.1",
@@ -5611,8 +5391,7 @@
       ],
       "text": [
         "I saw you sit with {person} in the infirmary. Not every clerk would."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_caught.heard",
@@ -5627,8 +5406,7 @@
       ],
       "text": [
         "{source} says the desk was caught telling tales about {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_caught.heard_drifted",
@@ -5646,8 +5424,7 @@
       ],
       "text": [
         "{source} says the desk has been telling lies about {about} for weeks."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_caught.caught",
@@ -5665,8 +5442,7 @@
       ],
       "text": [
         "The desk put a tale about {about} round the hall. I knew better, and I said so."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_caught.self.bad",
@@ -5687,8 +5463,7 @@
       ],
       "text": [
         "The desk has been telling tales about me. Watch what you tell it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_caught.self.good",
@@ -5709,8 +5484,7 @@
       ],
       "text": [
         "The desk has been talking me up, and none of it true. I don't know whether to thank it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.new.good.1",
@@ -5724,8 +5498,7 @@
       "text": [
         "Is that so? Good to hear.",
         "Well, there's something. Thank you for telling me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.new.mixed.1",
@@ -5742,8 +5515,7 @@
       "text": [
         "Huh. I didn't know that.",
         "Is that right? I'll keep it in mind."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.new.bad.1",
@@ -5757,8 +5529,7 @@
       "text": [
         "That's hard to hear.",
         "No. Truly? That's bad news."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.new.person.1",
@@ -5774,8 +5545,7 @@
       ],
       "text": [
         "{person}? I'd not have believed it of them."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.knew.1",
@@ -5785,8 +5555,7 @@
       "text": [
         "I'd heard.",
         "Old news, that. Half the hall has it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.there.1",
@@ -5796,8 +5565,7 @@
       "text": [
         "I was there. I know how it went.",
         "You're telling me? I was there."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.pass.false.1",
@@ -5807,8 +5575,7 @@
       "text": [
         "That's not so, and I should know.",
         "Who told you that? It isn't true, and I'll say so to anyone who asks."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quash.deny.worked.1",
@@ -5822,8 +5589,7 @@
       "text": [
         "If you say so, I'll not believe it.",
         "All right. I'll take your word over theirs."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quash.deny.failed.1",
@@ -5837,8 +5603,7 @@
       "text": [
         "You would say that.",
         "Hm. I've heard it from too many to doubt it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quash.correct.1",
@@ -5852,8 +5617,7 @@
       "text": [
         "Well. The file doesn't lie, I suppose.",
         "I stand corrected. I'll put them right too."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quash.drop.worked.1",
@@ -5867,8 +5631,7 @@
       "text": [
         "All right. I'll keep it to myself.",
         "Fair enough. Not another word."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.quash.drop.failed.1",
@@ -5882,8 +5645,7 @@
       "text": [
         "Why? Is it true, then?",
         "I'll say what I like, thank you."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.urged.heard",
@@ -5904,8 +5666,7 @@
       ],
       "text": [
         "The desk wants this kept quiet, which tells you something. It's about {about}, and {source} had it first."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.urged.heard_drifted",
@@ -5926,8 +5687,7 @@
       ],
       "text": [
         "The desk asked me to keep quiet about {about}. I'll not. You should hear what {source} told me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overrule_went_badly.heard",
@@ -5942,8 +5702,7 @@
       ],
       "text": [
         "{source} says the desk signed {about} fit against the infirmary's word, and it went badly."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overrule_went_badly.heard_drifted",
@@ -5961,8 +5720,7 @@
       ],
       "text": [
         "{source} says the desk sent {about} out half dead, and the whole job paid for it."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overrule_went_badly.self",
@@ -5980,8 +5738,7 @@
       ],
       "text": [
         "The desk signed me fit when the infirmary said no. Look where it got us."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.overrule_went_badly.saw",
@@ -5999,8 +5756,7 @@
       ],
       "text": [
         "{about} should never have been out there. The desk signed them fit anyway."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_with.heard",
@@ -6015,8 +5771,7 @@
       ],
       "text": [
         "{source} says the desk sat with {about} in the infirmary a good while."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_with.self",
@@ -6034,8 +5789,7 @@
       ],
       "text": [
         "The desk came and sat with me when I was laid up. I didn't expect that."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.sat_with.saw",
@@ -6053,8 +5807,7 @@
       ],
       "text": [
         "I saw the desk sit with {about} in the infirmary. Took its time over it, too."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_promoted_in_hall.1",
@@ -6070,8 +5823,7 @@
       "text": [
         "They tell me you're {title} now. Well done.",
         "So it's {title} now, is it? I heard it in the hall."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_promoted.heard",
@@ -6086,8 +5838,7 @@
       ],
       "text": [
         "{source} says the desk's been made {title}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_promoted.hall",
@@ -6102,8 +5853,7 @@
       ],
       "text": [
         "The desk's been made {title}. It was all round the hall."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.opener.clerk_warned_in_hall.1",
@@ -6119,8 +5869,7 @@
       "text": [
         "I hear the review didn't go your way.",
         "Word in the hall is you've had a warning. Hard luck."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_warned.heard",
@@ -6135,8 +5884,7 @@
       ],
       "text": [
         "{source} says the desk had a warning at its review."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.rumour.clerk_warned.hall",
@@ -6151,8 +5899,7 @@
       ],
       "text": [
         "The desk had a warning at the month's review. The whole hall heard."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.dodge.backstory.1",
@@ -6162,8 +5909,7 @@
         "Another time, clerk. Is the board busy today?",
         "Oh, there's not much worth the ink. What's that you're writing?",
         "Ask me again when I've a drink in me."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.dodge.backstory.pressed.1",
@@ -6175,8 +5921,7 @@
       "text": [
         "You ask a lot of questions for a clerk. Have you eaten today?",
         "Is this for the file, or are you just nosy? Either way, how's the board?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.dodge.relationship.1",
@@ -6185,8 +5930,7 @@
       "text": [
         "{person}? Have you seen the state of the yard? Someone ought to see to it.",
         "Hm? Sorry, I was thinking about the job. What were you asking?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.dodge.condition.1",
@@ -6195,8 +5939,7 @@
       "text": [
         "Never mind me. How are you finding the work?",
         "Oh, you know. Is that rain coming in?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.relation.denied.1",
@@ -6210,8 +5953,7 @@
       "text": [
         "{person}? No. Nothing like that.",
         "There's nothing between me and {person}. Who's been talking?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.contradiction.owned.1",
@@ -6220,8 +5962,7 @@
       "text": [
         "All right. It wasn't as I said, about {about}. I'm sorry, clerk.",
         "You've caught me. I didn't tell you the truth about {about}."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.contradiction.held.1",
@@ -6230,8 +5971,7 @@
       "text": [
         "Then they've got it wrong. I told you how it was.",
         "I know what I said about {about}, and I'll say it again."
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.answer.contradiction.held.pressed.1",
@@ -6243,8 +5983,7 @@
       "text": [
         "The file can say what it likes. I was there.",
         "Are you calling me a liar, clerk?"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "generic.shifty.1",
@@ -6253,8 +5992,7 @@
         "({name} answers a little too quickly.)",
         "({name}'s eyes go to the door and back.)",
         "({name} smiles, and the smile doesn't stay.)"
-      ],
-      "draft": true
+      ]
     }
   ]
 }
