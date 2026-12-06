@@ -455,7 +455,7 @@ Each is a default for the build. David can change any of them.
 25. **C25.** Which classes go is fixed for each person by a hash of the campaign seed, their id and the class, never by a draw, so the first to go say nothing about the rest.
 26. **C26.** The family a reading confirms is always the true class's; a latent spark is allowed only on a true caster.
 27. **C27.** A rise the clerk hears of in a debrief marks every tested attribute and quest skill box *may have changed: grown since* (David, 6 December: Q3).
-28. **C28.** Hugh does not pass the tidy on a narrow fail: RM-4's new Testing Room bias is left out, and his exam biases stay as built (David, 6 December: Q1).
+28. **C28.** Hugh does not pass the tidy on a narrow fail: RM-4's new Testing Room bias is left out and struck from the requirements, and his exam biases stay as built (David, 6 December: Q1).
 
 ## 15. Questions for David
 
