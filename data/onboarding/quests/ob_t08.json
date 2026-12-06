@@ -1,10 +1,7 @@
 {
   "id": "ob_t08",
   "title": "A Warded Strongbox",
-  "client": {
-    "name": "Aurelian Gold",
-    "about": "banker of the Exchange"
-  },
+  "client": "aurelian_gold",
   "client_text": "A strongbox has come to me in settlement of a debt, and it is warded, and the debtor has gone south with the word that opens it. Someone who truly knows the craft, if you please.",
   "claimed_rank": "E",
   "true_rank": "E",

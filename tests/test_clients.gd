@@ -10,6 +10,18 @@ const BEFORE := "res://tests/fixtures/quest_clients_before.json"
 ## The quests whose client is passing through, with a name and an about of
 ## their own.
 const PASSING: Array[String] = ["q004", "q021", "q023", "q024", "q034", "q038", "q043"]
+## The tutorial week's curated clients who are town clients, named by id
+## since their words match their record, as each read before (town-build-brief
+## 8.1): [name, about].
+const CURATED_BEFORE := {
+	"ob_fb_q02": ["Brother Cuthbert", "curate of St Bride's"],
+	"ob_party_b": ["Salter Bramwell", "salt merchant"],
+	"ob_t05": ["Cedric Vane", "wine merchant"],
+	"ob_t08": ["Aurelian Gold", "banker of the Exchange"],
+	"ob_t09": ["Brother Cuthbert", "curate of St Bride's"],
+	"ob_t10": ["Agnes Loom", "master weaver"],
+	"ob_t13": ["Gideon Halloran", "glass merchant"],
+}
 ## A country client, the goatherd of q001.
 const CLIENT := "hob_fenner"
 const ON := {"clients.enabled": true, "calendar.months_in_campaign": 2}
@@ -72,6 +84,21 @@ func test_every_quest_reads_its_client_as_it_did_before() -> void:
 	for id: String in before:
 		var quest := Quest.from_def(data.quest_def(id), data, 1)
 		assert_eq([quest.client_name, quest.client_about], [before[id]["name"], before[id]["about"]], id)
+
+
+func test_the_tutorial_clients_named_by_id_read_as_before() -> void:
+	var data := GameData.load_default()
+	var named := []
+	var curated: Dictionary = data.onboarding["quests"]
+	for id: String in curated:
+		if curated[id]["client"] is String:
+			named.append(id)
+	named.sort()
+	assert_eq(named, CURATED_BEFORE.keys(), "only the seven whose words match their record")
+	for id: String in CURATED_BEFORE:
+		var quest := Quest.from_def(data.quest_def(id), data, 1)
+		assert_eq([quest.client_name, quest.client_about], CURATED_BEFORE[id], id)
+		assert_eq(quest.client_id, str(curated[id]["client"]), "and the quest knows who they are")
 
 
 func test_a_client_learns_how_their_job_went_and_is_never_named_in_its_wording() -> void:
