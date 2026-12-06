@@ -8,7 +8,7 @@ Requirement IDs in brackets, such as (FIT-7), point at `quest-resolution-require
 
 **Later decision (6 December 2026, David):** equipment is to be stronger and to count at every stage of a quest, without a new equipment system, and with no cap on what a party's gear adds: one item per adventurer is limit enough. Section 5.8 says how; B6, B16 and B32 to B34 record it.
 
-**David's answers (6 December 2026):** he answered decisions B1 to B31 (section 17). All stand, with three changes made here: today's party terms count in every layer, not only the main one (B5; 5.4); shields and armour soak harm (B16; 5.8); and each member carries one thing from the armoury, as today, healing items included (B17; 11.1). The balance targets are confirmed (B31; 6.4). A second round the same day, his answers to the build session's questions and its findings in the code, is B35 to B46.
+**David's answers (6 December 2026):** he answered decisions B1 to B31 (section 17). All stand, with three changes made here: today's party terms count in every layer, not only the main one (B5; 5.4); shields and armour soak harm (B16; 5.8); and each member carries one thing from the armoury, as today, healing items included (B17; 11.1). The balance targets are confirmed (B31; 6.4). A second round the same day, his answers to the build session's questions and its findings in the code, is B35 to B46; his answers to its three remaining questions are B47 to B49.
 
 ---
 
@@ -35,7 +35,7 @@ The clerk still never sees a fit score or a roll (CON-1). Everything new reaches
 - **Base branch:** the repository's default branch, `claude/pensive-gauss-91me3q`, at `aeca2dc` (pull request #54). Work on a new branch from it for each pull request.
 - **Read first:**
   - `quest-resolution-requirements.md` (draft 3; already in `docs/design/`).
-  - `quest-resolution-build-decisions.md`, the companion to this brief: the differences from the requirements (section 4), tuning, content to write, decisions B1 to B46, the pull requests, what is left out, and done when.
+  - `quest-resolution-build-decisions.md`, the companion to this brief: the differences from the requirements (section 4), tuning, content to write, decisions B1 to B49, the pull requests, what is left out, and done when.
   - `regional-map-requirements.md` sections 3, 9 and 14 (copy it into `docs/design/` with this brief).
   - `docs/design/full-build-plan.md` section 1.1 (house rules), and `docs/design/character-sheet-build-plan.md` section 13 ("Left for quest resolution").
   - The README's "Rules the brief left open", "Writing a test" and "The golden master".
@@ -57,7 +57,7 @@ Section 1.1 of `full-build-plan.md` holds, in full. In particular, and adding wh
 4. **The golden master moves on purpose.** Each pull request that turns a rule on in `data/tuning.json` changes outcomes, so it records `tests/fixtures/golden_campaigns.json` and the year-at-scale fixture again, in the same commit, and says in the pull request which rule moved them. A pull request that only refactors (Q1) leaves both fixtures unchanged, and that is its proof.
 5. **No content id in code** (`test_no_content_ids.gd`). Roads, return tables, field skill links, recipes and debrief lines are data. Code reads tags, flags and roles.
 6. **New simulation work goes in new files** (section 5.1). `Simulation` gains only thin calls.
-7. **The screen reads only the view functions** (`test_ui_allowlist.gd`). No view holds a fit, a roll, a margin, a layer's tier, a road's true danger rank or an undiscovered hazard. Hidden values go to `debug_view()`, read only by F3 and tests. A guard test checks it (section 14.6).
+7. **The screen reads only the view functions** (`test_ui_allowlist.gd`). No view holds a fit, a roll, a margin, a road layer's tier (beyond B47's one exception), a road's true danger rank or an undiscovered hazard. Hidden values go to `debug_view()`, read only by F3 and tests. A guard test checks it (section 14.6).
 8. **What the player is offered depends only on what the clerk knows** (CON-3).
 9. **Everything is saved.** Every new field is in `snapshot()` and `from_save()`; each pull request that changes a saved shape adds one step to `SaveFile.steps()`; `save_v1` to `save_v9` must still load.
 10. New tuning keys go in both `data/tuning.json` and `tests/fixtures/tuning_brief.json`. New event types need all three of `EventLog.TYPES`, appraisals and an opener. New reactions need `Reactions.EVENTS` and a default.
@@ -148,7 +148,7 @@ The result holds everything `_resolve_party` sets today (`fit`, `roll`, `margin`
 
 | Term | Travel | Main | Return | From |
 | --- | --- | --- | --- | --- |
-| Base | `road.base − road.per_day × distance` | `fit.base` | as travel | FIT-2 |
+| Base | `road.base − road.per_day × distance` (the slip's distance, not the days walked; B49) | `fit.base` | as travel | FIT-2 |
 | Rank | road rank term (only costs) | `fit.per_rank_gap` both ways, as today | road rank term | FIT-3, RD-2 |
 | Coverage | road's `tags_out` | quest's visible tags | road's `tags_back` | FIT-7, FIT-8 |
 | Hidden hazards | `road_hazards` for travel | `hidden_hazards` | `road_hazards` for return, plus an encounter | Q4, Q5 |
@@ -171,7 +171,7 @@ Before Q3 lands, attributes and field skills on the road count nothing, and the 
 ### 5.5 Harm across layers
 
 - Each layer draws harm from its tier as today (`Outcome.roll_harm`, with `_harm_weights`), then talents (`_apply_harm_talents`), then shields' and armour's soak (5.8), then medicine (Q6). Harm talents work once in each layer (David; B37): Hold the line, Shield wall and the injury guards, the guards against that layer's tags.
-- **Harm carried into the next layer** (B38). Named conditions are only made at arrival, so a layer charges earlier harm directly: −5 for each member hurt so far and −10 for each badly hurt (`harm.carried_hurt`, `harm.carried_badly_hurt`). A badly hurt member is being carried and does not count toward coverage or pools.
+- **Harm carried into the next layer** (B38). Named conditions are only made at arrival, so a layer charges earlier harm directly: −5 for each member hurt so far and −10 for each badly hurt (`harm.carried_hurt`, `harm.carried_badly_hurt`). A badly hurt member is being carried and does not count toward coverage or pools. They still count in the party's mean rank, the item they were lent still counts (someone picks it up), their own armour still soaks for them, and they have no say in pushing on or turning back (B48).
 - **Stacking** (B8). A member already hurt who is hurt again becomes badly hurt. A member badly hurt who is harmed again rolls `harm.stacked_death_percent` (20): death, or stays badly hurt. Dead members are out of later layers. The onboarding rail turns any death into badly hurt in week 1, in every layer.
 - **Named conditions** are still made at arrival (`_conditions_from_fate`), from each member's final fate, using the tags of the layer where their worst harm happened (road tags for a road layer). Medicine marks (Q6) change heal days at that moment.
 - **Fatigue.** Hard going adds `fatigue.hard_going` (20) to the member the layer picks (Con-weighted, ATR-6). The existing per-day fatigue at arrival is unchanged.
@@ -311,17 +311,18 @@ Every quest with a distance resolves in travel, main and return. Roads have dang
 | `road_disaster` | Disaster on the road | null | everyone badly hurt; 25% one dies | `disaster` |
 
   "Counts as" is the main tier whose name the party's memories, relations and debrief lines use for a trip that ended on the road, until Q9 writes lines of its own. Harm, days and pay come from the travel tier.
+- **A trip that ended on the road** (B47). The party never saw the work, so its debrief tells nothing of the job: no true rank, no hidden hazards, no party size, and the clerk's rating of the quest is not scored on it. Road tiers bring no loot (the "counts as" tier's loot is not used). Where the screen names an outcome (the debrief, the day log, each member's file history) it uses the road tier's own name, "Turned back"; the "counts as" tier works only behind the scenes.
 - The rest of Q2's keys are in section 15.
 
 ### 7.5 Screen
 
 - **Tracking book** (TIM-3): each party's line says "on the road out", "at the work" or "on the way home", worked out from the expected dates only, so a slow party never shows itself early.
-- **Debrief**: until Q9, today's debrief, plus one sentence for a party that turned back on the road ("We never got there. The Fenn road turned us back.") and one for trouble on the way home.
+- **Debrief**: until Q9, today's debrief, plus one sentence for a party that turned back on the road ("We never got there. The Fenn road turned us back.") and one for trouble on the way home. A trip that ended on the road tells nothing of the job and is named by its road tier (B47).
 - **The quest slip and the dispatch form** name the road ("By the Fenn road"), nothing about its danger.
 
 ### 7.6 Tests
 
-- `tests/test_layers.gd`: order; travel failure skips main and return and puts the quest back on the board; return failure never undoes a completed main layer; a retrieval quest fails on a bad return; harm stacks as 5.5; days add up as 5.6; fit above 100 is kept; a roll of 100 drops a tier in each table; town quests have one layer; chemistry, talents, discipline, drills, rivals, party size and flawed kit count in every layer; a turned-back party's days; harm talents once in each layer; earlier harm charged −5 and −10, and a badly hurt member left out of coverage and pools; the main generator gives one draw per dispatch whatever the road does; the member-to-item pairing survives `offer` and `dispatch`; with the switch off, everything is as Q1.
+- `tests/test_layers.gd`: order; travel failure skips main and return and puts the quest back on the board; return failure never undoes a completed main layer; a retrieval quest fails on a bad return; harm stacks as 5.5; days add up as 5.6; fit above 100 is kept; a roll of 100 drops a tier in each table; town quests have one layer; chemistry, talents, discipline, drills, rivals, party size and flawed kit count in every layer; a turned-back party's days; harm talents once in each layer; earlier harm charged −5 and −10, and a badly hurt member left out of coverage and pools; the main generator gives one draw per dispatch whatever the road does; the member-to-item pairing survives `offer` and `dispatch`; a trip that ended on the road reveals nothing of the job, brings no loot and is named by its road tier (B47); a badly hurt member keeps their rank, lent item and armour but has no say (B48); with the switch off, everything is as Q1.
 - `tests/test_gear.gd`: an item adds its bonus in each layer its tag comes up in and nowhere else; four matching items add all four bonuses, with no cap; a consumable counts once and gear every time; a shield or armour takes a step off its wearer's own harm once a trip, in any layer, and never undoes a death; basic armour only softens badly hurt; the cap for one person; with layers off, the cap of 15 holds as today.
 - `tests/test_roads.gd`: road rank term only costs; road tags override; default roads by distance; the validator's checks.
 - `tests/test_job_done_word.gd`: the word comes on the right day, pays, counts toward the right week's quota, and the party stays missing.
@@ -602,10 +603,10 @@ The status table, "How quests are decided" rewritten for the layers, "Project la
 
 ### 14.6 The guard test (from Q2, extended each stage)
 
-`tests/test_resolution_hidden.gd`: with every rule on, no key of `view()`, `file_view()`, the tracking book's part of `view()`, the dispatch rows or `debrief_view()` holds a fit, a roll, a margin, a layer tier id, a road's danger rank or an undiscovered hazard's tag, in numbers or in words.
+`tests/test_resolution_hidden.gd`: with every rule on, no key of `view()`, `file_view()`, the tracking book's part of `view()`, the dispatch rows or `debrief_view()` holds a fit, a roll, a margin, a road layer's tier id or name, a road's danger rank or an undiscovered hazard's tag, in numbers or in words. The main tier's name shows as it does today, and a trip that ended on the road shows its road tier's name (B47); the travel and return tiers of a trip that reached the work are never named, only told in words. A party that turned back on the road reveals no true rank, hidden hazard or party size.
 
 ---
 
 ## 15 to 20. Tuning, content, decisions, pull requests, scope and done when
 
-These sections are in the companion document `quest-resolution-build-decisions.md`, under the same numbers: section 15 (every new tuning key, with the value the brief fixture holds), section 16 (the content to write, by stage), section 17 (decisions B1 to B46), section 18 (the ten pull requests, in order), section 19 (what is not in this brief) and section 20 (done when). It travels with this brief; both belong in `docs/design/`.
+These sections are in the companion document `quest-resolution-build-decisions.md`, under the same numbers: section 15 (every new tuning key, with the value the brief fixture holds), section 16 (the content to write, by stage), section 17 (decisions B1 to B49), section 18 (the ten pull requests, in order), section 19 (what is not in this brief) and section 20 (done when). It travels with this brief; both belong in `docs/design/`.
