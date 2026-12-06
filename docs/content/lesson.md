@@ -83,6 +83,9 @@ Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `clie
 | `sheet:<role>` | The same, but only while that person is the one at the counter. |
 | `ask:<choice>` | One line on the sheet, by its choice id. A line on a page not shown is reached by ringing the page corner that turns toward it. `node:Choice_<id>` does the same. |
 | `holder:<party role>` | Someone in town who has the story of that party wrong, as `chat:` marks them: first one the clerk already heard it from, then whoever would tell it soonest when asked what the talk is. |
+| `holder_ask:<party role>` | What the talk is, asked of that same person: the line is rung only while they are at the counter. With someone else at the counter, That's all, thanks is rung instead, so the talk ends and the clerk can go to them. |
+| `crate` | The crate on the desk top, with the way there, until it is carried. |
+| `store_plate` | A brass plate under a shelf in the store the clerk is in (the Armoury, if in neither). |
 | `loose_thing` | A thing lying on the counter or the desk top, not in hand, the ones not yet appraised first. |
 | `appraise_circle` | With a thing in hand, the circle in the Magic Room, with the way there from anywhere; a thing lying in the circle unappraised, to open its order. |
 | `store_place` | With a thing in hand, an empty place in a store: the Cellar for loot, the Armoury for the rest, with the way there. |
@@ -98,7 +101,7 @@ Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `clie
 
 ## Between lessons
 
-When no lesson is on offer the note reads the `standing` list in `data/onboarding/start.json`, top to bottom, and shows the first record whose `when` holds. A record has an `id`, a `when` (any condition below), a `task`, a `how`, and `points_at` (the same keys as a lesson, plus `@client@` for the first client waiting). A record whose marks end in a stamp is passed over once the candles are burnt down. The last record should always hold: it ends the day. Its optional `later` line is added while a lesson of today's is still waiting on the candles. These lines are draft.
+When no lesson is on offer the note reads the `standing` list in `data/onboarding/start.json`, top to bottom, and shows the first record whose `when` holds. A record has an `id`, a `when` (any condition below), a `task`, a `how`, and `points_at` (the same keys as a lesson, plus three placeholders: `@client@` for the first client waiting, `@slip@` for the first posted job enough people are free for, `@idle@` for the first person free to train). The order is: a party home to debrief, or a debrief begun and not yet put away (`debrief_open`); spending the rest of the candles, on a job people are free for (`staffable`) and then, once training has been taught, on training (`trainable`); a client; an applicant; the end of the day. A job is offered only while `keep_home` people (start.json) stay free for the lessons still to come. A record whose marks end in a stamp is passed over once the candles are burnt down. The last record should always hold: it ends the day. Its optional `later` line is added while a lesson of today's is still waiting on the candles. These lines are draft.
 
 ## Conditions
 
@@ -108,15 +111,28 @@ A condition is `{"kind": "...", "arg": ...}`. `Lessons.CONDITIONS` in `sim/lesso
 | --- | --- |
 | `day_start`, `always` | From the first candle of the lesson's day; always. |
 | `action` | The clerk took the action `arg` (a name from `Simulation.ACTIONS`) today. `"ever": true` counts any day; `"who"` or `"quest"` narrows it to a role or a quest. |
-| `seen` | The clerk looked at `arg` on screen: `desk_top`, `tracking_book`, `cash_box`, `own_room`, `hallway`, `slate`, `recall`. |
+| `seen` | The clerk looked at `arg` on screen: `desk_top`, `tracking_book`, `cash_box`, `own_room`, `hallway`, `slate`, `recall`; or did a thing only the screen knows: `crate` (took the crate), `label` (wrote on a store's plate), `rearranged` (moved a thing between places in a store). |
 | `talked`, `asked_twice`, `asked_about_job` | The clerk talked to the person in the role `arg`; asked them two things today; asked them about work. |
 | `client_waiting`, `client_detail`, `posted`, `on_board` | About the quest `arg`: its client is at the counter; the clerk drew out its hidden detail; it is posted; its slip is on the board. |
 | `party_returned`, `party_debriefed`, `overdue` | About the party in the role `arg` (`party_a`, `party_b`). |
 | `request_open`, `request_answered`, `refused_request` | Someone is waiting with a request; the clerk answered the request of the role `arg`; the clerk turned one down. |
 | `rumour_about`, `rumour_wrong` | Someone holds a rumour about the party in the role `arg`; someone in town has it wrong in a way the file shows. |
+| `exam_run` | The clerk's own last move finished an exam of the person in the role `arg`. An exam played out at night does not count. |
+| `staffable`, `trainable` | A posted job has enough people free to send; someone free could be sent to train. |
+| `things_loose` | At least `arg` of the guild's things lie on the desk or the counter. |
 | `tried_patch` | The clerk asked someone to patch things up today, whether it took or not. |
 | `no_work_left`, `last_candle`, `slots_spent`, `day_ended` | The state of the day's candles. |
 | `all_of`, `any_of`, `not` | `arg` is a list of conditions, or one condition. |
+
+## How Wenna speaks
+
+Wenna is a person leaving her post, but every line she says teaches. Write her as a plain teacher: second person, present tense, short sentences, no more than three in a line. A `say` line names the thing, says what it is for in the guild's work, and gives the one action. `nudge`, `early` and `done` say what is still needed, or what just happened and why it mattered. `task` and `how` are exact clicks and keys. A crib page states the rule and what follows from it. No riddles, no anecdotes that hide the rule, no dashes. The room keepers' lessons follow the same rules in their own names.
+
+| Before | After |
+| --- | --- |
+| Every stamp burns a candle. Talking doesn't. | Each press of the guild seal burns one candle, and you have eight a day. Talking costs nothing. |
+| Mine are late. Nobody is dead until you mark them so. I marked one, once, a day early. He walked in at supper. Look in the book. | My second party is late. Late does not mean dead: nobody counts as dead until you stamp them so. Check the tracking book. |
+| The box is the desk's budget. Fees in, costs out. The pouch is yours. Never lend one to the other. | The cash box is the desk's budget. Fees come in and costs go out. The coin pouch is your own money. Keep the two separate. |
 
 ## Roles
 

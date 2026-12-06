@@ -20,10 +20,10 @@
     "drawer"
   ],
   "say": {
-    "default": "Mine are late. Nobody is dead until you mark them so. I marked one, once, a day early. He walked in at supper. Look in the book."
+    "default": "My second party is late. Late does not mean dead: nobody counts as dead until you stamp them so. Check the tracking book."
   },
   "nudge": {
-    "default": "The tracking book. See how late, and decide what you'll do."
+    "default": "Open the tracking book. See how late they are, and decide what to do."
   },
   "early": {
     "default": ""
@@ -35,7 +35,7 @@
   "urgent": true,
   "crib_page": {
     "title": "Overdue",
-    "text": "Late is late. It isn't dead.\nSend a runner for news, or a search party to bring them in.\nMark nobody dead till you know. You can't unmark it in their mother's ears.",
+    "text": "A party that is late is overdue, not dead.\nSend a runner for news, or a search party to bring them back.\nDo not stamp anyone Missing or Deceased until you know. The mark stays on the record.",
     "steps": [
       "Press the Down arrow twice and click the red book in the drawer."
     ]

@@ -20,7 +20,7 @@
     "loose_thing"
   ],
   "say": {
-    "default": "Bring me whatever you can't put a name to, Clerk. I will tell you what it is. A candle, and my fee."
+    "default": "Bring me anything you cannot identify, Clerk, and I will tell you what it is. An appraisal costs one candle and my fee."
   },
   "nudge": {
     "default": ""
@@ -34,7 +34,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "Appraisal",
-    "text": "Some of what comes home has no name on it.\nCarry it to the Magic Room and have it appraised.\nDon't sell what you can't name.",
+    "text": "Some things a party brings home are unidentified.\nCarry them to the Magic Room to have them appraised.\nDo not sell a thing until you know what it is.",
     "steps": [
       "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
     ]

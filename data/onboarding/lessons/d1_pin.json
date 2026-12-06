@@ -31,7 +31,7 @@
     "the_board"
   ],
   "say": {
-    "default": "A sealed slip does nothing on your desk. Pin it up."
+    "default": "A sealed slip on your desk does nothing. Pin it on the quest board so adventurers can see the job."
   },
   "nudge": {
     "default": ""
@@ -45,7 +45,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The board",
-    "text": "A slip on the board is work on offer.\nA slip on your desk is nobody's.\nPinning is free. Take one down if you think better of it.",
+    "text": "A slip on the board is a job adventurers can ask for.\nA slip left on your desk is seen by nobody.\nPinning is free, and you can take a slip down again.",
     "steps": [
       "Press Esc until you are at the hall, then press the Down arrow.",
       "Click the small slip in the slip tray at the left and choose Take in hand.",
@@ -79,7 +79,7 @@
         "arg": "slip_in_hand",
         "fresh": true
       },
-      "say": "That's your slip, in the tray. Take it."
+      "say": "Your slip is in the slip tray. Take it in hand."
     },
     {
       "task": "Walk to the board",
@@ -92,7 +92,7 @@
         "arg": "view:board",
         "fresh": true
       },
-      "say": "Up, and over to the board."
+      "say": "Look up and walk to the board."
     },
     {
       "task": "Pin it",
@@ -104,7 +104,7 @@
         "kind": "on_board",
         "arg": "ob_t02"
       },
-      "say": "Anywhere you like."
+      "say": "Click anywhere on the cork to pin it."
     }
   ]
 }

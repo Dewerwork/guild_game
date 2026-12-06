@@ -42,7 +42,7 @@
     "slip:ob_t07"
   ],
   "say": {
-    "default": "There's one up there nearer {name}'s size. Offer it."
+    "default": "There is a smaller job on the board that better suits {name}'s rank. Offer it to them."
   },
   "nudge": {
     "default": ""

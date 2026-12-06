@@ -416,7 +416,7 @@ func test_with_no_lesson_on_the_note_still_says_what_to_do() -> void:
 	assert_false((view["standing"] as Dictionary).is_empty(), "the note has standing guidance")
 	var words: Array = main.guide.slip.words()
 	assert_eq(words[0], str(view["standing"]["text"]))
-	assert_false(words[0].contains("Nothing more from me"), "it is never left empty-handed")
+	assert_false(words[0].contains("No lesson right now"), "it is never left empty-handed")
 	main.guide.place_marks()
 	assert_gt(main.guide.marks.shown().size(), 0, "and something is marked")
 	# From a room the way back is shown, with its key.

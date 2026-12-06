@@ -82,10 +82,14 @@ func test_the_whole_week_can_be_followed_to_her_leaving() -> void:
 			return
 		main.guide.tick()
 		var words: Array = main.guide.slip.words()
-		if words[0].is_empty() or words[0].contains("Nothing more from me"):
+		if words[0].is_empty() or words[0].contains("No lesson right now"):
 			lost.append("day %d, the note said nothing (%s)" % [int(week["day"]), main.view_manager.current()])
 		elif main.guide.marks.shown().is_empty() and main.guide.step_key().is_empty():
 			lost.append("day %d, \"%s\" with nothing marked (%s)" % [int(week["day"]), words[0], main.view_manager.current()])
+		# Never told to end the day while candles remain and a posted job
+		# has people free for it.
+		if words[0] == "End the day" and main.sim.calendar.slots_left > 0 and not main.sim.onboarding.spare_slips().is_empty():
+			lost.append("day %d, told to end the day with %d candles and a job to send people on" % [int(week["day"]), main.sim.calendar.slots_left])
 	var done := await follower.play(func() -> bool: return int(main.sim.view()["day"]) >= 8, 2000)
 	if not done:
 		gut.p("\n".join(PackedStringArray(follower.log.slice(-40))))

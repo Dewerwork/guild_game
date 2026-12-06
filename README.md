@@ -57,7 +57,7 @@ paperwork on the desk below.
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done**, with the records, the households and the names in draft. Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
 | 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done**, with every line, lesson and curated job in draft. A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 
-1693 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1702 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -154,9 +154,14 @@ end, by the counter, until the last candle of day 7.
   does. The small **Skip this lesson** asks "Skip it?" first, and only
   **Yes, skip** leaves the lesson undone.
 - **Between lessons.** When no lesson is on, the note still says what the
-  desk needs: a party home to be heard, a client or an applicant waiting,
-  or that today's work is done and the snuffer ends the day. The same
-  chalk marks lead there, from any room.
+  desk needs: a party home to be heard; then, while candles remain, to
+  spend them, by sending a party out on a posted job people are free for,
+  or (once training has been taught) someone to train; then a client or
+  an applicant waiting; and only then that the snuffer ends the day.
+  Candles left at the end of a day are lost. The same chalk marks lead
+  there, from any room.
+- **Her words.** Wenna teaches plainly: each line says what a thing is,
+  why it matters to the guild, and what to click.
 - **You can always get back.** Esc steps toward the hall from anywhere.
   After a goodbye the screen turns back to where the talk began by itself.
 - **What she points at.** The next thing to click has a ring of chalk
@@ -4496,6 +4501,55 @@ have it as written. David can change any of them.
   trader at the counter stood in front of the person marked, and the
   click landed on the trader. The ring now keeps clear of anyone drawn
   in front of the person, as it already did of the parties' cards.
+- O59. The exam lesson runs the exam. Ordering The Mark was the whole
+  lesson, and the exam was never played. `d4_mark` is now two steps:
+  order it from the file, then run it from the exam's sheet (Begin, Next
+  round, Finish and sign) until it is signed. It is done on `exam_run`:
+  the clerk's own move finished the exam (a run played out at night does
+  not count). The guide's marks reach the exam's sheet as they do the
+  question sheet.
+- O60. Her order book opens in the talk. Talking with Sister Thole (or
+  someone in a bed), Her order book opened behind the talk, and only
+  showed after Esc. It is now laid on the talk's desk, and goes back to
+  her table, closed, when the talk ends. The guide marks her in the talk.
+- O61. The rumour lesson asks the right person, once. "What's the talk?"
+  was rung with whoever was at the counter, over and over. A new key
+  (`holder_ask:<party role>`) rings it only while the person with the
+  wrong story is at the counter, and with anyone else rings That's all,
+  thanks. The wrong story is given, where there is a choice, to someone
+  who would tell it first.
+- O62. The note says to spend spare candles. With jobs posted and people
+  free, the note said to end the day with candles left. Two `standing`
+  records now come after a party home and before a client: send a party
+  out on a job people are free for (`staffable`, marked by `@slip@`), or
+  someone to train once training has been taught (`trainable`, marked by
+  `@idle@`).
+- O63. A lesson for the crate and the stores (`d5_crate`). Taking the
+  crate, writing on a plate and moving a thing between places are known
+  only to the screen; they are now reported as seen (`crate`, `label`,
+  `rearranged`). The lesson waits for two things loose (`things_loose`),
+  then marks the crate, the store's places and a plate (`crate`,
+  `store_plate`).
+- O64. A dispatch form can be put away, and swapped. The form had no way
+  to close but Esc, and another slip could not be dispatched while it was
+  out. It has a Put it away button; the waiting form on the desk lip
+  offers Back to the form and Put it away; dispatching another slip puts
+  the first form away. A slip in the tray can be pinned to the board from
+  its tags, without carrying it. Wenna's lines and the keepers' are
+  rewritten as a plain teacher (docs/content/lesson.md, How Wenna speaks).
+- O65. What the screen-only follower found once the note spent candles.
+  Sending parties out between lessons must not empty the hall the later
+  lessons teach with: a job is offered only while start.json's
+  `keep_home` people stay free, never the slip held for the asker's
+  lesson, never one someone has taken to the counter, and never to
+  someone who turned it down today; training is offered to anyone in the
+  hall who has not refused a room today. The "debrief the party" note
+  holds until a begun debrief is put away (`debrief_open`), and a written
+  report is marked by its File it button. A paper left open at the desk
+  is put down with Esc before the arrows turn the view, and a dispatch
+  form left out is put away first. A person only a sliver of whom shows
+  past those in front is marked only when nothing better is. Her leaving
+  lesson (`d7_leave`) says to end the day and marks the snuffer.
 
 ## Writing conversations
 

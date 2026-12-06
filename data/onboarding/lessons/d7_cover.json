@@ -22,7 +22,7 @@
   },
   "points_at": [],
   "say": {
-    "default": "You're short on the week. I've put my name to the difference. Once. There's nobody to do it next week."
+    "default": "You did not complete enough jobs to meet this week's quota. I have covered the difference, so it counts as met. I can only do this once, because I will not be here next week."
   },
   "nudge": {
     "default": ""

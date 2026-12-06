@@ -19,7 +19,7 @@
     "posting_form"
   ],
   "say": {
-    "default": "Did he say how many? Ask him."
+    "default": "Did he say how many people the job needs? Ask him."
   },
   "nudge": {
     "default": ""
@@ -35,7 +35,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "How many hands",
-    "text": "The client says one. The client always says one.\nAsk how many hands. Write what you believe.\nToo few sent is how people get hurt.",
+    "text": "Clients often say the job needs one person.\nAsk how many it needs, then ring the party size you believe.\nSending too few people is how people get hurt.",
     "steps": [
       "Click the client at the counter and choose See client. Then click the question asking whether there is anything else."
     ]

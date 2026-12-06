@@ -20,10 +20,10 @@
     "drawer"
   ],
   "say": {
-    "default": "Two of mine are still out. They're yours now. The book's in the drawer."
+    "default": "Two parties I sent out are still away. They are yours to look after now. The tracking book in the drawer lists them."
   },
   "nudge": {
-    "default": "Open the drawer. The tracking book. See who's on the road."
+    "default": "Open the drawer under the desk and click the tracking book. It shows who is out on a job."
   },
   "early": {
     "default": ""
@@ -34,7 +34,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The tracking book",
-    "text": "Everyone you've sent is in it, and the day they're due.\nLook at it every morning.\nLate is not dead.",
+    "text": "The tracking book lists every party you have sent out and the day each is due back.\nCheck it every morning.\nA party that is late is not necessarily dead.",
     "steps": [
       "Press Esc until you are at the hall, then press the Down arrow twice.",
       "Click the red book in the drawer at the bottom left."
@@ -64,7 +64,7 @@
       "points_at": [
         "tracking_book"
       ],
-      "say": "The red one."
+      "say": "Click the red book. That is the tracking book."
     }
   ]
 }

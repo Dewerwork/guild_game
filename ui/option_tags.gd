@@ -120,11 +120,16 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 		"desk_slip":
 			# A posted slip in the slip tray (L4).
 			out.append(_option("pick_up", "Take in hand", "PickUp_%s" % id))
+			out.append(_option("pin_up", "Pin to the board", "PinUp_%s" % id))
 			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
 		"board_slip":
 			# A slip pinned on the board (BRD-10).
 			out.append(_option("take_down", "Take down", "TakeDown_%s" % id))
 			out.append(_option("dispatch_slip", "Dispatch", "Dispatch_%s" % id))
+		"waiting_form":
+			# The form out on the desk lip, for a dispatch or a search.
+			out.append(_option("back_to_form", "Back to the form", "BackToForm"))
+			out.append(_option("put_away_form", "Put it away", "PutAwayForm"))
 		"lapsed_slip":
 			# A lapsed slip, grey on the board (BRD-11).
 			out.append(_option("bin", "Into the basket", "Bin_%s" % id))

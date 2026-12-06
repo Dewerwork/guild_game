@@ -19,10 +19,10 @@
     "cash_box"
   ],
   "say": {
-    "default": "Under the desk. The box is the guild's, the pouch is yours. Don't confuse the two."
+    "default": "The cash box under the desk holds the guild's money. The coin pouch holds yours. Keep the two separate."
   },
   "nudge": {
-    "default": "Look under the desk. You should know what you've to spend."
+    "default": "Look under the desk and open the cash box. You need to know what you have to spend."
   },
   "early": {
     "default": ""
@@ -32,8 +32,8 @@
   },
   "requires_system": "",
   "crib_page": {
-    "title": "Coin",
-    "text": "The box is the desk's budget. Fees in, costs out.\nThe pouch is yours. Commission goes in it, a little on every job done.\nNever lend one to the other.",
+    "title": "Money",
+    "text": "The cash box is the desk's budget. Fees come in and costs go out.\nThe coin pouch is your own money. Your commission goes in it.\nKeep the two separate.",
     "steps": [
       "Press Esc until you are at the hall, then press the Down arrow twice.",
       "Click the cash box to the right of the books."
@@ -63,7 +63,7 @@
       "points_at": [
         "cash_box"
       ],
-      "say": "The box, beside the books."
+      "say": "The cash box is beside the books."
     }
   ]
 }

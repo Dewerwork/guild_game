@@ -22,13 +22,13 @@
     "slip:ob_t01"
   ],
   "say": {
-    "default": "That one's been on the board since yesterday. {suits} would suit it, I'd say. Your choice, mind."
+    "default": "This slip is a posted job. Sending a party out is called a dispatch: you pick who goes, they agree, and you seal the form. {suits} has the right class and rank for it, but you choose."
   },
   "nudge": {
-    "default": "Take the slip down, put a name on the form, and seal it."
+    "default": "Open the slip on the board, choose Dispatch, tick a name on the roster, and seal the form."
   },
   "early": {
-    "default": "Sent it without me. Well enough."
+    "default": "You sent it out on your own. Good."
   },
   "done": {
     "default": ""
@@ -38,7 +38,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Matching",
-    "text": "The slip says what it wants. The file says who can.\nSend the one who fits, not the one who asks loudest.\nOne rank under is a risk. Two is a funeral.",
+    "text": "A slip shows the job's rank and how many it needs.\nAn adventurer's file shows their rank on record.\nSomeone one rank below the job may fail. Two ranks below, they are likely to be badly hurt or killed.",
     "steps": [
       "Press Esc until you are at the hall, then click the cork board on the left wall.",
       "Click the slip on the cork and choose Dispatch.",
@@ -72,7 +72,7 @@
         "arg": "form:dispatch",
         "fresh": true
       },
-      "say": "Click the slip. Dispatch."
+      "say": "Open the slip and choose Dispatch to start the form."
     },
     {
       "task": "Call someone over",
@@ -85,7 +85,7 @@
         "arg": "called",
         "fresh": true
       },
-      "say": "Tick who goes. {suits} would do."
+      "say": "Tick the people who go. {suits} fits this job."
     },
     {
       "task": "Offer the job, then seal it",
@@ -97,7 +97,7 @@
         "kind": "action",
         "arg": "dispatch"
       },
-      "say": "Now the seal, and they're on the road."
+      "say": "Offer them the job. When they agree, the seal sends them out."
     }
   ]
 }

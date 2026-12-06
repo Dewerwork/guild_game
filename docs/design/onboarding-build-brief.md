@@ -47,7 +47,7 @@ Breaking any of them is a bug.
 7. Tests are GUT tests in `tests/`, run headless. Read the totals; do not trust the exit code.
 8. The README is kept current.
 9. Design documents and lines use no em or en dashes.
-10. Lines new to this brief are written in the house voice (`dialog-direction-2026-12-04.md`): plain, old-fashioned turns of phrase ("I'd sooner", "I'll not"), short.
+10. Lines new to this brief are written as a plain teacher (`docs/content/lesson.md`, How Wenna speaks): second person, short, each line saying what a thing is, why it matters and how to do it.
 
 ## 4. What the code does differently from the design, and how this brief settles it
 
@@ -175,6 +175,7 @@ Runs on days `onboarding.guard_from_day` (2) to `onboarding.guard_to_day` (7), a
 
 - `data/onboarding/start.json` gives `wrong_story`: a day (`from_day`) and a party role (`about`). From that day, if nobody in town has the story of that party wrong in a way the file shows, the onboarding takes one person who heard it as gossip and gives them a version with one soft fact changed: another reason, a step up a scale, or bigger. Gossip carries it on as any rumour.
 - It is done once: not while someone already has it wrong, and not after the clerk has corrected one. Without it the rumour lesson (`d6_correct`) had nothing to correct on most seeds.
+- The one given it is, where there is a choice, someone whose first story when asked what the talk is would be this one, so one ask brings it out. The guide rings What's the talk? only while that person is at the counter (`holder_ask:`).
 
 ### 6.7 Two new request kinds (D6)
 
@@ -369,7 +370,7 @@ One record each. Lines in quotes are the design's; write the rest in her voice. 
 | `d4_runner` E | after / `action` send_search | search order | |
 | `d4_hallway` | after / hallway opened | the arrows | "You'll want to see what they do when they're not at your counter." |
 | `d4_look_in` | in hallway / `looked_in` yard | yard door | Jory says a line (guide: `yard_master`) |
-| `d4_mark` | day 1 sign-up at home / `action` order_exam | the file | Hugh explains unexamined ratings (guide: `examiner`) |
+| `d4_mark` | day 1 sign-up at home / `exam_run`: the clerk ordered The Mark and ran it to its end | the file, then the exam's sheet | Hugh explains unexamined ratings, rounds, pushing and calling (guide: `examiner`) |
 | `d4_appraise` | an unappraised item from Party A / `action` appraise | the item | Carry it to the Magic Room; the warden appraises (guide: `warden`) |
 | `d4_train` | after / `action` send_to_room | send chit | Sending costs a candle; looking does not |
 | `d4_armoury` | day start / a thing moved into the Armoury or the Cellar | a thing lying on the desk top | Arms to the Armoury, loot to the Cellar |
@@ -385,6 +386,7 @@ One record each. Lines in quotes are the design's; write the rest in her voice. 
 | `d5_assess` E | after / `action` assess | Infirmary door | Sister Thole (guide: `infirmary_keeper`) |
 | `d5_treat` E | after / `action` treat | Infirmary paper | Her fit call, and that the clerk can overrule it; the guild pays because the guild sent them |
 | `d5_party` | T9 waiting / debriefed | | The first party home |
+| `d5_crate` | two things loose / a store's plate labelled | the crate, the store, a plate | The crate carries everything at once; things stay where put; labels are for the clerk |
 
 **Day 6: Your desk**
 
@@ -392,7 +394,7 @@ One record each. Lines in quotes are the design's; write the rest in her voice. 
 | --- | --- | --- | --- |
 | `d6_watch` | `day_start` / at once | | She clears her things and only watches. No `points_at` for the rest of the day except on asking her |
 | `d6_quota` | after / slate read | the slate | "Your week gets read tomorrow." |
-| `d6_correct` | `rumour_wrong` Party B (see 6.6a) / `corrected`, or the day ends | | "Correct it from the file and they'll trust you. Make one up and get caught, and they won't." Mentions clerks who made rumours up, without showing how |
+| `d6_correct` | `rumour_wrong` Party B (see 6.6a) / `corrected`, or the day ends | the one who has it wrong | Files hold the facts; correcting from the file builds trust, being caught in a lie costs it |
 | `d6_about_you` | someone's greeting shows the clerk's standing / at once | | |
 | `d6_evening` | `last_candle` / End Day | | Her comments on the day |
 

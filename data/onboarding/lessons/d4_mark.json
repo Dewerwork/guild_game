@@ -11,37 +11,72 @@
     "arg": "day1_applicant"
   },
   "done_when": {
-    "kind": "action",
-    "arg": "order_exam",
-    "ever": true
+    "kind": "exam_run",
+    "arg": "day1_applicant"
   },
   "points_at": [
+    "node:Choice_hold",
+    "node:BackToExam",
     "press:seal:OrderExam",
     "tag:file",
     "person:day1_applicant"
   ],
   "say": {
-    "default": "{name}'s rank is only what was said at the counter, Clerk. Order The Mark and I shall observe it."
+    "default": "The rank on {name}'s file is only what they told you at the counter. An exam checks it. Order The Mark for them, then run it yourself, round by round."
   },
   "nudge": {
-    "default": ""
+    "default": "{name}'s rank is still unchecked. Order The Mark from their file and run it to the end."
   },
   "early": {
     "default": ""
   },
   "done": {
-    "default": ""
+    "default": "The Mark is signed and the result is on {name}'s file. That rank is now checked, not just claimed. Close the sheet when you are done reading it."
   },
   "requires_system": "",
   "about": "day1_applicant",
   "crib_page": {
     "title": "Exams",
-    "text": "A rank on file is a claim until it's examined.\nOrder the exam from the file. It's a candle and a booking.\nHugh Tallis signs what he saw, and nothing he didn't.",
+    "text": "A rank on a file is a claim until an exam checks it.\nOrdering an exam costs one candle. Running it costs nothing more.\nYou run The Mark yourself. Higher exams are run by the examiner, and you can only watch or stop them.",
     "steps": [
-      "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order."
+      "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order.",
+      "On the sheet at the right, click Begin, then Next round after each round, then Finish and sign. Click Call it only to stop the exam early."
     ]
   },
   "draft": true,
-  "task": "Order an exam for {name}",
-  "how": "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order."
+  "task": "Order and run an exam for {name}",
+  "how": "Click {name} and choose File. Turn to Orders and seal the Exam order. Then run the exam from the sheet at the right until it is signed.",
+  "steps": [
+    {
+      "task": "Order The Mark for {name}",
+      "how": "Click {name} and choose File. Turn the pages to Orders, then press the guild seal in the box under Exam order.",
+      "say": "Ordering the exam costs one candle. It takes you to the testing room.",
+      "points_at": [
+        "press:seal:OrderExam",
+        "node:TurnOn",
+        "tag:file",
+        "person:day1_applicant"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "order_exam",
+        "ever": true
+      }
+    },
+    {
+      "task": "Run the exam to the end",
+      "how": "On the sheet at the right, click Begin. After each round, click Next round. At the end, click Finish and sign. If you stepped away, open {name}'s file and click Back to the exam.",
+      "say": "The exam has rounds. Each round tests one thing, and the slate shows how they did. Push adds one more round at the end of a part, if you think they deserve another chance. Call it stops the exam, for example if they are getting hurt.",
+      "points_at": [
+        "node:Choice_hold",
+        "node:BackToExam",
+        "tag:file",
+        "person:day1_applicant"
+      ],
+      "done_when": {
+        "kind": "exam_run",
+        "arg": "day1_applicant"
+      }
+    }
+  ]
 }

@@ -25,16 +25,16 @@
   "description": "Warm to those who earn it, dry with everyone else. Knows every one of the old roster well and the new faces not at all.",
   "voice": {
     "greeting": [
-      "Well? The desk won't mind itself."
+      "Yes? The desk is yours now, but I can help."
     ],
     "report": [
-      "It's a desk. People come to it. You decide. That's the whole of it."
+      "People come to this desk with work, and you decide who does it. That is the whole job."
     ],
     "goodbye": [
-      "Go on, then. They're waiting."
+      "Go on, then. People are waiting at the counter."
     ],
     "farewell": [
-      "That's me. Talk to them first. The rest is only paper."
+      "That is me gone. Talk to people first. The paperwork comes second."
     ]
   },
   "opening_beat": "first_morning",
@@ -50,19 +50,19 @@
         },
         {
           "speaker": "self",
-          "text": "Wenna Coll. This was my desk for five and twenty years, and by the week's end it'll be yours."
+          "text": "I am Wenna Coll. I kept this desk for twenty-five years, and at the end of this week it is yours."
         },
         {
           "speaker": "self",
-          "text": "The work's simple to say. Folk bring trouble to that counter. You write it on a slip, you pick who goes, and when they come home you hear what happened. Every stamp burns a candle, and there are eight in a day."
+          "text": "Here is the job. People bring jobs to the counter, and you post each one as a slip on the quest board. You choose who goes, and when they come home you debrief them. Each press of the guild seal burns a candle, and you have eight a day."
         },
         {
           "speaker": "self",
-          "text": "I signed the six in this hall myself. Two pairs of them are on the road now, on jobs I gave them. They're yours from tonight, and I mean to see them home before I go."
+          "text": "I signed up the guild's six adventurers myself. Four of them are out now, in two parties of two, on jobs I gave them. From tonight they are yours, and I want to see them home before I leave."
         },
         {
           "speaker": "self",
-          "text": "There's a note of mine at the edge of your desk. It says what's next, and how it's done. Now. Have you worked a desk before?"
+          "text": "My note is always on your screen. It says what to do next and exactly how to do it. Now, have you worked at a desk like this before?"
         }
       ],
       "choices": [
@@ -71,7 +71,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Good. Then you've nothing to unlearn. I'll show you the lot, a piece at a time."
+              "text": "Good. Then you have no habits to unlearn. I will show you everything, one piece at a time."
             }
           ],
           "effects": {
@@ -83,7 +83,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Then I'll not waste your candles. The bones of it, and you'll find the rest."
+              "text": "Then I will not waste your candles. I will teach you the essential parts, and you can learn the rest as you go."
             }
           ],
           "effects": {
@@ -95,7 +95,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Do you. Then here's my book, and I'll keep out of your road. I'm about till the week's out, if you want me."
+              "text": "Then here is my crib book, and I will stay out of your way. I am here until the end of the week if you want to ask me anything."
             }
           ],
           "effects": {
@@ -115,15 +115,15 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "You found your bed, then. Good. Yesterday was the easy half: sending them out."
+          "text": "You found your room. Good. Yesterday you learned how to send parties out."
         },
         {
           "speaker": "self",
-          "text": "Today the first of mine come home. A party that's back stands at the counter till you've heard them. That's the debrief, and it's where a clerk earns her keep. They'll have brought things back, too, and the guild has first refusal."
+          "text": "Today the first party I sent out comes home. A party that is back waits at the counter until you debrief them. In a debrief you ask what happened, and what they tell you goes into their files and the job's record."
         },
         {
           "speaker": "self",
-          "text": "The other pair are due tomorrow. Don't fret over them yet."
+          "text": "They may also bring back things the guild can buy. My other party is due tomorrow, so do not worry about them yet."
         }
       ],
       "choices": [
@@ -132,7 +132,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Ask what they saw. Not only what they did."
+              "text": "Ask what they saw out there, not only what they did."
             }
           ]
         }
@@ -148,15 +148,15 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "Three days in. They've the measure of you by now, so today they'll start asking for things."
+          "text": "This is your third day. The adventurers know you now, so today they will start asking you for things."
         },
         {
           "speaker": "self",
-          "text": "One of them wants a job that's too big. You'll have to say no, and how you say it stays with them. And there's work that wants three sent together, which is a different thing from three sent."
+          "text": "One of them will ask for a job that is too hard for them. You need to say no, and how you say it changes how they feel about you. Another job needs three people, and all three must agree to go together."
         },
         {
           "speaker": "self",
-          "text": "Mine are due back by tonight. Keep an eye on the door."
+          "text": "My other party is due back by tonight. Watch for them at the counter."
         }
       ],
       "choices": [
@@ -165,7 +165,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Then they're late. Late isn't lost. We'll see."
+              "text": "Then they are late. A late party is not a lost party. We will see tomorrow."
             }
           ]
         }
@@ -181,15 +181,15 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "They're not back. I'd have had them home last night."
+          "text": "My party is not back. They should have been home last night."
         },
         {
           "speaker": "self",
-          "text": "I gave them that job. A cairn up on the north road, a day there and a day back. I've sent pairs up that road a hundred times."
+          "text": "I gave them that job: lights seen by the cairn on the old salt road. I have sent pairs on that road many times."
         },
         {
           "speaker": "self",
-          "text": "Nobody is dead until the book says so, and the book says what you write in it. Open it. Then we send someone fast to look."
+          "text": "Nobody counts as dead until you stamp them so in the tracking book. Open the book first. Then send a runner, one fast person, to find out what happened."
         }
       ],
       "choices": [
@@ -198,7 +198,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "The tracking book, under your desk. Then a runner. One pair of legs."
+              "text": "Open the tracking book under your desk. Then send a runner: one person, sent fast to bring back news."
             }
           ]
         }
@@ -218,11 +218,11 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "They're home. Look at the door. One of them's walking wrong."
+          "text": "My party is home. Look at the door. One of them is limping, so they are hurt."
         },
         {
           "speaker": "self",
-          "text": "Hear them first. All of it. Then that one goes to Sister Thole, whatever they say about being fine."
+          "text": "Debrief them first, and hear all of it. Then send the hurt one to Sister Thole in the Infirmary, even if they say they are fine."
         }
       ],
       "choices": [
@@ -231,7 +231,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Ask them everything. I'll be here."
+              "text": "Ask them every question. I will be here."
             }
           ]
         }
@@ -251,15 +251,15 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "You heard it. There was more up there than the job said."
+          "text": "You heard it. The job was more dangerous than the slip said."
         },
         {
           "speaker": "self",
-          "text": "The client knew. He'd have told me, if I'd asked him one more question. I'd done it so many times I stopped asking. That's my doing, not theirs, and not yours."
+          "text": "The client knew about the danger. He would have told me if I had asked him one more question, but I had stopped asking. That mistake is mine, not the party's and not yours."
         },
         {
           "speaker": "self",
-          "text": "It's the whole of the job, that. Ask once more. Now get that one to the Infirmary."
+          "text": "That is the most important part of this job: always ask one more question. Now send the hurt one to the Infirmary."
         }
       ],
       "choices": [
@@ -268,7 +268,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "See that you do. Go on."
+              "text": "Good. Go on."
             }
           ]
         }
@@ -288,24 +288,24 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "I've cleared my shelf. Today I only watch."
+          "text": "I have cleared my things away. Today you run the desk, and I only watch."
         },
         {
           "speaker": "self",
-          "text": "They'll be talking about what happened to mine, and they'll have it wrong by now. What they say about it, and about you, is yours to mend or leave."
+          "text": "People are talking about what happened to my party, and by now they have parts of it wrong. You can correct what they say about it, and about you, or leave it."
         },
         {
           "speaker": "self",
-          "text": "Your week gets read tomorrow night. The slate on the back wall has the count."
+          "text": "Your week is counted tomorrow night. The slate on the back wall shows the count so far."
         }
       ],
       "choices": [
         {
-          "text": "Then I'd best get on.",
+          "text": "Then I should get to work.",
           "reply": [
             {
               "speaker": "self",
-              "text": "You had."
+              "text": "Yes. Go on."
             }
           ]
         }
@@ -321,11 +321,11 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "Last one. I'll say my goodbyes between your stamps, so don't mind me."
+          "text": "This is my last day. I will say my goodbyes between your stamps, so carry on with your work."
         },
         {
           "speaker": "self",
-          "text": "Tonight they read your week, as they will every week after. It's a count, no more. Work the day as you would any other."
+          "text": "Tonight your week is counted, as it will be every week from now on. It is only a count. Work today as you would any other day."
         }
       ],
       "choices": [
@@ -334,7 +334,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Tonight I go. Don't make a thing of it."
+              "text": "Tonight I leave. There is no need to make a fuss."
             }
           ]
         }
@@ -350,15 +350,15 @@
       "opening": [
         {
           "speaker": "self",
-          "text": "That's my last candle, and yours for today."
+          "text": "That is my last candle, and the last of yours for today."
         },
         {
           "speaker": "self",
-          "text": "The book's in your drawer. Everything I know that fits on a page. The rest is in that hall, and it'll tell you itself if you ask twice."
+          "text": "The crib book in your drawer holds everything I taught you. The rest you learn by talking to people. Ask them, and ask twice."
         },
         {
           "speaker": "self",
-          "text": "Mind them for me."
+          "text": "Look after them for me."
         }
       ],
       "choices": [
@@ -367,7 +367,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Then that's the desk handed over. Goodnight, Clerk."
+              "text": "Then the desk is yours. Goodnight, Clerk."
             }
           ]
         }
@@ -382,7 +382,7 @@
   ],
   "talk": {
     "room": [
-      "The hall's as it always is. Half of them want work and the other half want to be asked."
+      "The hall is as usual. Half of them want work, and the other half are waiting to be asked."
     ],
     "asks": [
       {
@@ -391,7 +391,7 @@
         "reply": [
           {
             "speaker": "self",
-            "text": "Because I can still walk out on my own legs. Not every clerk does."
+            "text": "Because I am still well enough to walk out on my own. Not every clerk is."
           }
         ],
         "draft": true
@@ -402,7 +402,7 @@
         "reply": [
           {
             "speaker": "self",
-            "text": "They're in the files. I'd sooner you met them than read me. But they're good, the six. Mind them."
+            "text": "Everything about them is in their files. I would rather you meet them than hear it from me. They are good people, all six. Look after them."
           }
         ],
         "draft": true

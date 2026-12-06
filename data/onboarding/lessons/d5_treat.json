@@ -24,7 +24,7 @@
     "infirmary_keeper"
   ],
   "say": {
-    "default": "Rest or care, Clerk, as you choose. I'll say when they're fit, and you may overrule me, on your own head. The guild pays. The guild sent them."
+    "default": "Choose rest or care for them, Clerk. I will tell you when they are fit, and you may overrule me, but then the risk is yours. The guild pays, because the guild sent them."
   },
   "nudge": {
     "default": ""
@@ -40,7 +40,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Treatment",
-    "text": "Rest is slow and cheap. Care is quicker and costs.\nShe says when they're fit. You can overrule her.\nIf you do and it goes badly, it's your name on it.",
+    "text": "Rest is slow and cheap. Care is quicker and costs more.\nSister Thole says when they are fit. You can overrule her and sign them fit yourself.\nIf you do and it goes badly, the blame is yours.",
     "steps": [
       "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
     ]

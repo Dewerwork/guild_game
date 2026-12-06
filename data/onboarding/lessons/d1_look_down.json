@@ -32,10 +32,10 @@
     "desk_lip"
   ],
   "say": {
-    "default": "That's your desk now. Look down at it, then look up again. You'll do that all day."
+    "default": "This is your desk now. Look down at the desk top, then back up at the hall. You switch between the two all day."
   },
   "nudge": {
-    "default": "Down at the desk, then up at the hall. Go on."
+    "default": "Press the Down arrow to look at the desk, then the Up arrow to look back at the hall."
   },
   "early": {
     "default": ""
@@ -46,7 +46,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The desk",
-    "text": "Look down for paper. Look up for people.\nStamps and wax on the right, the tray on the left.\nIf you can't find a thing, it's under the desk.",
+    "text": "Look down at the desk for papers. Look up at the hall for people.\nThe stamp rack is at the right. The slip tray is on the desk top.\nFiles, books and the cash box are under the desk.",
     "steps": [
       "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
       "Press the Up arrow key, or Esc.",
@@ -78,7 +78,7 @@
       "points_at": [
         "hall"
       ],
-      "say": "And up again. Up arrow, or Esc. Esc always takes you a step back."
+      "say": "Press the Up arrow or Esc to look back up. Esc always takes you one step back."
     },
     {
       "task": "Turn to the hallway",
@@ -90,7 +90,7 @@
       "points_at": [
         "hallway_arrows"
       ],
-      "say": "Now the doors. Right arrow."
+      "say": "Now look at the doors to the other rooms. Press the Right arrow."
     },
     {
       "task": "Come back to the desk",
@@ -103,7 +103,7 @@
       "points_at": [
         "hall"
       ],
-      "say": "That's the rooms. You'll go in later. Esc brings you back."
+      "say": "The hallway leads to the rooms. You will go into them later. Press Esc to come back."
     }
   ]
 }

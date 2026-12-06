@@ -23,7 +23,7 @@
     "debrief_sheet"
   ],
   "say": {
-    "default": "One more question. There's always something they'd not thought to say."
+    "default": "Ask one more question. A party often leaves out something useful unless you ask."
   },
   "nudge": {
     "default": ""
@@ -38,7 +38,7 @@
   "in_talk": true,
   "crib_page": {
     "title": "Asking at the debrief",
-    "text": "Ask how hard it was. Ask how many it wanted.\nAsk each of them, not just the one who talks.\nEvery answer is filed. Every one you skip is lost.",
+    "text": "Ask how hard the job really was. Ask whether they had enough people.\nAsk about each member, not only the one who talks most.\nEach answer goes on the record. A question you do not ask gets no answer.",
     "steps": [
       "Click another line on the sheet at the right."
     ]

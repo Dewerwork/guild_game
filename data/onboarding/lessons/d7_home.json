@@ -32,10 +32,10 @@
     "waiting_party"
   ],
   "say": {
-    "default": "Hear whoever's home. Last time I'll say it."
+    "default": "Debrief whoever is home before anything else. This is the last time I will remind you."
   },
   "nudge": {
-    "default": "They're still standing there. Debrief them."
+    "default": "A party is still waiting at the counter. Debrief them."
   },
   "early": {
     "default": ""

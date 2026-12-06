@@ -19,7 +19,7 @@
     "applicant"
   ],
   "say": {
-    "default": "Another for the book. You know how."
+    "default": "Another applicant wants to sign up. You know how to do this now."
   },
   "nudge": {
     "default": ""

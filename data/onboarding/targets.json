@@ -30,6 +30,8 @@
     "loose_thing",
     "appraise_circle",
     "store_place",
+    "crate",
+    "store_plate",
     "trader",
     "a_table",
     "the_door",
@@ -52,6 +54,8 @@
     "anyone",
     "file:*",
     "chat:*",
-    "holder:*"
+    "holder:*",
+    "holder_ask:*",
+    "ask_of:*"
   ]
 }

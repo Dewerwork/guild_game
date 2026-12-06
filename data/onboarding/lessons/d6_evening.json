@@ -16,7 +16,7 @@
     "snuffer"
   ],
   "say": {
-    "default": "That was a day's work, and none of it mine. Pinch them out."
+    "default": "You did a full day's work, and none of it was mine. Click the snuffer to end the day."
   },
   "nudge": {
     "default": ""

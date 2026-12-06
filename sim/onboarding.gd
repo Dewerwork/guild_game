@@ -631,9 +631,22 @@ func after_action() -> void:
 			"action": name, "args": (action.get("args", []) as Array).duplicate(true)})
 		if name == "debrief":
 			_tell_first_sign(int((action["args"] as Array)[0]))
+		if name == "test_move":
+			_note_exam_run(int((action["args"] as Array)[0]))
 	if sim.calendar.day == last_day() and sim.calendar.slots_left == 0 and guide_at == "desk":
 		guide_at = "door"
 	settle()
+
+
+## An exam the clerk's own move has just finished (done or called, with
+## a report) is kept as seen, once for each who sat it, for the lessons
+## that teach running one. A run played out at night is never seen.
+func _note_exam_run(run_id: int) -> void:
+	var run := sim.find_run(run_id)
+	if run == null or run.is_open() or run.report.is_empty():
+		return
+	for id: String in run.candidates:
+		seen.append({"day": sim.calendar.day, "what": "exam_run:%s" % id})
 
 
 ## The quarrel, the guard, then the lessons.
@@ -734,6 +747,11 @@ func role(name: String, draw: RandomNumberGenerator = null) -> Adventurer:
 				if name == "tired_at_home" and not adventurer.conditions.is_empty():
 					continue
 				fit.append(adventurer)
+			if fit.is_empty() and name == "rested_at_home":
+				# Everyone free is asking for something: any of them will do.
+				for adventurer: Adventurer in sim.adventurers:
+					if adventurer.is_offered(sim.knowledge):
+						fit.append(adventurer)
 			if fit.is_empty():
 				return null
 			return fit[draw.randi_range(0, fit.size() - 1)] if draw != null else fit[0]
@@ -770,19 +788,51 @@ func open_work() -> int:
 	return count + staffable_slips().size() + Lessons.open_stamps(self)
 
 
+## The posted slips the note may send a party out on between lessons: those
+## that can be staffed while at least start.json's "keep_home" people stay
+## free in town, so the lessons still to come have someone to teach with.
+func spare_slips() -> Array[String]:
+	var keep := int(start().get("keep_home", 0))
+	var free := 0
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.is_offered(sim.knowledge):
+			free += 1
+	var out: Array[String] = []
+	for quest_id: String in staffable_slips():
+		# A slip someone has taken to the counter to ask for is theirs to ask.
+		if sim.requests.any(func(id: String) -> bool: return str(sim.request_quests.get(id, "")) == quest_id):
+			continue
+		var need := maxi(1, (sim.quests[quest_id] as Quest).recommended_party_size)
+		if free - need < keep:
+			break
+		free -= need
+		out.append(quest_id)
+	return out
+
+
 ## The posted slips someone free at home could take, each person counted for
-## one slip: fit by the rank on file, within one rank of the slip's.
+## one slip: fit by the rank on file, within one rank of the slip's, and not
+## having turned that job down today. The slip kept for the asker's lesson
+## is left out until its day.
 func staffable_slips() -> Array[String]:
 	var free: Array[Adventurer] = []
 	for adventurer: Adventurer in sim.adventurers:
 		if adventurer.is_offered(sim.knowledge):
 			free.append(adventurer)
 	var out: Array[String] = []
+	# The slip someone will ask for on the asker's day stays on the board
+	# for that lesson until the day has come.
+	var held := str(start().get("slip_w", "")) if sim.calendar.day <= int(start().get("asker_day", 0)) else ""
 	for quest_id: String in sim.board + sim.desk_slips:
+		if quest_id == held:
+			continue
 		var quest: Quest = sim.quests[quest_id]
 		var need := maxi(1, quest.recommended_party_size)
 		var picked: Array[Adventurer] = []
 		for adventurer: Adventurer in free:
+			# Someone who turned this job down today is not asked again.
+			if sim.refusals_noted.has("%d|%s|%s" % [sim.calendar.day, quest_id, adventurer.id]):
+				continue
 			if adventurer.rank_on_file >= quest.player_rating - 1:
 				picked.append(adventurer)
 				if picked.size() == need:
@@ -933,6 +983,9 @@ func stage_wrong_story() -> void:
 	var party := party_of(about)
 	if party == null or Lessons.holds(self, {"kind": "rumour_wrong", "arg": about}) or Lessons.holds(self, {"kind": "corrected"}):
 		return
+	# Whoever would tell it first when asked what the talk is, so the lesson
+	# is one ask, not a string of them; or else anyone who has it.
+	var pick: Dictionary = {}
 	for row: Dictionary in sim.beliefs.rows:
 		var knower := sim.find_adventurer(str(row["knower"]))
 		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip" or row.has("corrected"):
@@ -941,9 +994,15 @@ func stage_wrong_story() -> void:
 		if event.is_empty() or str(event.get("quest", "")) != party.quest_id or sim.beliefs.is_quashed(knower.id, int(event["id"])):
 			continue
 		var wrong := _wrong_version(event)
-		if not wrong.is_empty():
-			sim.beliefs.add(knower.id, event, "gossip", str(row["from"]), sim.calendar.day, wrong["changes"], wrong["truth"])
-			return
+		if wrong.is_empty():
+			continue
+		var told := Gossip.tellable(sim, knower, null, float(knower.trust + knower.liking) / 2.0)
+		var first := not told.is_empty() and int(told[0]["memory"]["event"]) == int(event["id"])
+		if pick.is_empty() or (first and not bool(pick["first"])):
+			pick = {"knower": knower.id, "event": event, "from": str(row["from"]), "wrong": wrong, "first": first}
+	if not pick.is_empty():
+		var wrong: Dictionary = pick["wrong"]
+		sim.beliefs.add(str(pick["knower"]), pick["event"], "gossip", str(pick["from"]), sim.calendar.day, wrong["changes"], wrong["truth"])
 
 
 ## One soft fact of an event told otherwise: another reason, a step up a

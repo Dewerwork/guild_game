@@ -31,7 +31,7 @@
     "loose_thing"
   ],
   "say": {
-    "default": "Things left lying about walk. Put them away: arms in the Armoury, loot in the Cellar."
+    "default": "Put away what the guild owns, so you know where to find it. Weapons and armour go in the Armoury, loot goes in the Cellar."
   },
   "nudge": {
     "default": ""
@@ -45,7 +45,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "Kit",
-    "text": "What the guild owns lies where you put it.\nArms in the Armoury, loot in the Cellar.\nLend kit on the dispatch form. Count it back in.",
+    "text": "What the guild owns stays where you put it.\nWeapons and armour go in the Armoury, loot in the Cellar.\nYou lend kit on the dispatch form, and it comes back with the party.",
     "steps": [
       "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
     ]

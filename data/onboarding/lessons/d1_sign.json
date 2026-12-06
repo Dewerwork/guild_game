@@ -19,10 +19,10 @@
     "sign_up_form"
   ],
   "say": {
-    "default": "If you'd have them, sign them. That's your first candle."
+    "default": "If you want them in the guild, sign them on. Sealing the form burns your first candle."
   },
   "nudge": {
-    "default": "Sign them or send them off. Don't leave them at the counter all day."
+    "default": "Sign them on or turn them away. If you leave them at the counter too long, they leave."
   },
   "early": {
     "default": ""
@@ -34,7 +34,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "Signing on",
-    "text": "Hear what they claim. Write what you believe.\nThe rank you put down is only your guess till it's examined.\nA stamp on the form and they're ours.",
+    "text": "Note the class and rank they claim, then stamp the rank you believe.\nThe rank you stamp is only a guess until they pass an exam.\nSeal the form and they join the guild.",
     "steps": [
       "Put the file down with Esc. Click a rank stamp on the rack at the bottom right (F is the lowest) to pick it up, then click the Rank box on the sign-up form.",
       "Press the rank stamp in the Rank box. Then pick up the guild seal from the rack and click the Guild seal box."

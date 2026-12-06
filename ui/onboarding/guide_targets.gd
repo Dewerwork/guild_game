@@ -59,6 +59,8 @@ const TABLE := {
 	"loose_thing": ["any", "tick"],
 	"appraise_circle": ["any", "tick"],
 	"store_place": ["any", "tick"],
+	"crate": ["desk_top", "tick"],
+	"store_plate": ["armoury", "tick"],
 	"trader": ["desk", "tick"],
 	"a_table": ["desk", "tick"],
 	"the_door": ["desk", "tick"],
@@ -72,6 +74,8 @@ const TABLE := {
 	"chat:*": ["desk", "tick"],
 	# Resolved by the week to chat:<id> before the screen sees it.
 	"holder:*": ["desk", "tick"],
+	"holder_ask:*": ["talk", "tick"],
+	"ask_of:*": ["talk", "tick"],
 	"person:*": ["desk", "tick"],
 	"party:*": ["desk", "tick"],
 	"slip:*": ["desk_top", "tick"],
@@ -114,6 +118,13 @@ static func row_of(key: String) -> Array:
 ## "rect" (on screen), "mark" ("tick" or "tag"), "way" (true when it is an
 ## arrow to another view), "press" (the key that goes that way, "" for a
 ## click), "heading"}, or {} when there is nowhere to put it.
+## The least width and height of what is left of someone in the hall, past
+## those in front of them, for the ring to go round it as a place to click:
+## a short strip is the empty air over a head.
+const MIN_CLICK_WIDE := 12.0
+const MIN_CLICK_TALL := 30.0
+
+
 static func find(main: Control, key: String, now: String) -> Dictionary:
 	var row := row_of(key)
 	if row.is_empty():
@@ -128,6 +139,10 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 	var rect := _rect_of(found)
 	if rect.has_area() and now == "desk" and key.get_slice(":", 0) in ["person", "chat", "client", "applicant", "trader", "guide"]:
 		rect = _clear_of_cards(main, rect, found as Control if found is Control else null)
+		# A sliver of someone is a poor place to click: a mark after it is
+		# tried first, and this one only when nothing else is found.
+		if rect.has_area() and (rect.size.x < MIN_CLICK_WIDE or rect.size.y < MIN_CLICK_TALL):
+			return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": "", "poor": true}
 	if rect.has_area():
 		return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": ""}
 	var way := _way(main, _home(main, key, str(row[0])), now)
@@ -183,6 +198,9 @@ static func _home(main: Control, key: String, listed: String) -> String:
 				return "desk_top"
 		return "desk"
 	match key:
+		"infirmary_keeper":
+			# In a talk with her, she is here; the order book opens over the talk.
+			return "talk" if str(main.counter().get("id", "")) == StaffNames.id_in("infirmary_keeper") else listed
 		"loose_thing":
 			var loose := _loose(main)
 			if loose.is_empty():
@@ -190,6 +208,12 @@ static func _home(main: Control, key: String, listed: String) -> String:
 			return "desk" if loose.any(func(row: Dictionary) -> bool: return str(row["room"]) == "counter") else "desk_top"
 		"appraise_circle":
 			return "magic_room" if _holding_thing(main) else "any"
+		"store_plate":
+			# Any store's plates will do: the one the clerk is in.
+			return main.view_manager.current() if main.stores.has(main.view_manager.current()) else listed
+		"crate":
+			# Carried already: nowhere to go for it.
+			return "any" if main.hands.carrying_crate else listed
 		"store_place":
 			if not _holding_thing(main):
 				return "any"
@@ -246,8 +270,16 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return _next_line(main) if str(main._counter.get("id", "")) == id else null
 		"ask":
 			return _on_sheet(main, "Choice_%s" % id.replace(":", "_"))
+		"ask_of":
+			# Asked only of this person (<id>:<topic>): with someone else at
+			# the counter, the line that ends that talk is rung instead.
+			if main.counter().is_empty():
+				return null
+			if str(main.counter().get("id", "")) == id.get_slice(":", 0):
+				return _on_sheet(main, "Choice_%s" % id.get_slice(":", 1))
+			return _on_sheet(main, "Choice_goodbye")
 		"node":
-			if id.begins_with("Choice_") and main.question_sheet.is_visible_in_tree():
+			if id.begins_with("Choice_") and (main.question_sheet.is_visible_in_tree() or main.exam_sheet.is_visible_in_tree()):
 				var line := _on_sheet(main, id)
 				if line != null:
 					return line
@@ -281,7 +313,11 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 			return _next_on_dispatch(main)
 		"debrief_sheet":
 			var line: Variant = _next_line(main)
-			return line if line != null and main.debrief_dialog.is_visible_in_tree() else main.debrief_dialog
+			if line != null and main.debrief_dialog.is_visible_in_tree():
+				return line
+			# A written report, or a debrief with nothing left to ask: it is filed.
+			var file_it := _named(main.debrief_dialog, "CloseDebrief")
+			return file_it if file_it != null else main.debrief_dialog
 		"send_chit":
 			return main.send_chit
 		"search_order":
@@ -321,6 +357,11 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 					if lying != null:
 						return lying
 			return main.magic_room_view.find_child("Circle", true, false) if _holding_thing(main) else null
+		"crate":
+			return main.desk_top_view.crate if now == "desk_top" and not main.hands.carrying_crate else null
+		"store_plate":
+			var shelves := main.stores.get(now) as StoreView
+			return _named(shelves, "Plate_*") if shelves != null else null
 		"store_place":
 			var store := main.stores.get(now) as StoreView
 			return store.free_cell() if store != null and _holding_thing(main) else null
@@ -333,8 +374,12 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"crib_book":
 			return main.shelf_view.crib_book
 		"infirmary_keeper":
+			var keeper := StaffNames.id_in("infirmary_keeper")
+			if now == "talk":
+				# Talking with her: she is clicked where she stands in the talk.
+				return main.talk_view.figure_of(keeper)
 			var ward := main.rooms.get("infirmary") as RoomView
-			return ward.person_for(StaffNames.id_in("infirmary_keeper")) if ward != null and now == "infirmary" else null
+			return ward.person_for(keeper) if ward != null and now == "infirmary" else null
 		"stairs", "yard_door", "magic_door", "infirmary_door":
 			return main.hallway_view.door_for(str(DOORS[kind]))
 		"haggle_scale":
@@ -459,7 +504,8 @@ static func _next_line(main: Control) -> Variant:
 ## is on the page showing, or else the folded corner that turns toward its
 ## page; null when the sheet has no such line that can be clicked.
 static func _on_sheet(main: Control, node_name: String) -> Control:
-	var sheet: Control = main.question_sheet
+	# The question sheet in a talk, or the exam's sheet in its room.
+	var sheet: Control = main.question_sheet if main.question_sheet.is_visible_in_tree() else main.exam_sheet
 	if not sheet.is_visible_in_tree():
 		return null
 	for node: Node in sheet.find_children(node_name, "BaseButton", true, false):
@@ -617,6 +663,16 @@ static func _line_home(main: Control, view: String) -> Array[String]:
 static func _way(main: Control, home: String, now: String) -> Dictionary:
 	if home == now or home in ["any", "talk"]:
 		return {}
+	# A dispatch form left out for another job: it is put away first.
+	if now == "talk" and not main._calling.is_empty() and main._counter.is_empty():
+		var put_away := _named(main.dispatch_form, "PutAway")
+		if put_away != null:
+			return {"rect": put_away.get_global_rect(), "mark": "tick", "way": false, "press": "", "heading": ""}
+	# A paper left lying open at the desk (a party's written report, say)
+	# keeps the arrow keys from turning the view: Esc puts it down first.
+	if now in ["desk", "desk_top", "shelf"] and main._counter.is_empty() and main._calling.is_empty() \
+			and main._top_paper() != null:
+		return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 	var down := _line_home(main, home)
 	var at := down.find(now)
 	if at <= 0 and now == "talk":
@@ -632,6 +688,10 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 			"press": "Up" if up else "Esc", "heading": "up" if up else "left"}
 	var next := down[at - 1]
 	match next:
+		"desk":
+			if now == "talk":
+				# An empty close-up: Esc turns back to the desk.
+				return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 		"desk_top", "shelf":
 			return {"rect": _on(main, DOWN_WAY), "mark": "tick", "way": true, "press": "Down", "heading": "down"}
 		"hallway":

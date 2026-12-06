@@ -33,7 +33,7 @@
     "slip:ob_t08"
   ],
   "say": {
-    "default": "Before you send anyone on the strongbox, ask {name} about the last job. Everyone's a swordsman at the counter."
+    "default": "Before you send anyone on the strongbox job, ask {name} about their last job. People often claim more skill than they have."
   },
   "nudge": {
     "default": ""
@@ -49,7 +49,7 @@
   "stamps": 1,
   "crib_page": {
     "title": "What they claim",
-    "text": "The rank on file is what they said, till someone's examined it.\nAsk about the last job and hear how they tell it.\nThe gap is where people get killed.",
+    "text": "The rank on file is what they claimed, until an exam checks it.\nAsk about their last job and listen to how they tell it.\nIf their real skill is lower than their claim, the jobs you give them can get them killed.",
     "steps": [
       "Click {name} in the hall and choose Talk. Click a line under the heading Work."
     ]

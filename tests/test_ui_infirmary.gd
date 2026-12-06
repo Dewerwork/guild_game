@@ -256,3 +256,25 @@ func test_a_limb_on_her_table_can_be_fitted_and_one_on_the_desk_cannot() -> void
 	_press("Bed_%s" % id, main.infirmary_view)
 	_press("BedFitLimb_%s" % id, main.option_tags)
 	assert_eq(str(hand["fitted"]), "iron_hook", "on her table, fitted")
+
+
+## Talking with her, her order book opens over the talk, not behind it,
+## and goes back to her table, closed, when the talk ends.
+func test_her_order_book_opens_in_a_talk_with_her() -> void:
+	_start()
+	await _walk_in()
+	main.talk_to_staff("margery_thole")
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "talking with her")
+	main._on_talk_person_clicked("margery_thole", Rect2(Vector2(400, 200), Vector2(60, 120)))
+	_press("OrderBook", main.option_tags)
+	assert_true(main.infirmary_paper.is_visible_in_tree(), "the book shows in the talk")
+	assert_eq(main.infirmary_paper.get_parent(), main.talk_view.papers, "on the talk's desk")
+	assert_eq(main.view_manager.current(), "talk", "without leaving the talk")
+	main.leave_counter()
+	await wait_process_frames(2)
+	assert_eq(main.infirmary_paper.get_parent(), main.infirmary_view, "back at her table")
+	assert_false(main.infirmary_paper.visible, "closed")
+	_press("Staff_margery_thole", main.infirmary_view)
+	_press("OrderBook", main.option_tags)
+	assert_true(main.infirmary_paper.is_visible_in_tree(), "and it opens there as before")

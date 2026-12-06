@@ -23,7 +23,7 @@
     "slip:ob_t02"
   ],
   "say": {
-    "default": "Now send someone on it."
+    "default": "Your job is posted. Now send someone to do it."
   },
   "nudge": {
     "default": ""

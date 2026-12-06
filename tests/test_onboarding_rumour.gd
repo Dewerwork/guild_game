@@ -49,3 +49,21 @@ func test_the_guide_marks_the_one_who_has_it_and_the_correction_follows() -> voi
 func test_a_week_without_the_tutorial_stages_nothing() -> void:
 	var sim := O.plain()
 	assert_null(sim.onboarding, "no week, no staging")
+
+
+## The guide rings What's the talk? for that same person, and the wrong
+## story is the first thing they tell, so one ask is enough.
+func test_one_ask_of_the_marked_person_brings_the_correction() -> void:
+	var sim := _on_the_day()
+	var ob := O.ob(sim)
+	var marked := Lessons._targets(ob, {"points_at": ["holder_ask:party_b", "holder:party_b"]})
+	assert_eq(marked.size(), 2, "the ask and the person: %s" % [marked])
+	if marked.size() < 2:
+		return
+	var holder := str(marked[1]).trim_prefix("chat:")
+	assert_eq(str(marked[0]), "ask_of:%s:talk" % holder, "asked of that same person")
+	assert_true(sim.talk(holder)["ok"])
+	var key := Simulation.chat_key(holder)
+	assert_true(sim.ask(key, "talk", "warm")["ok"])
+	var ids: Array = (sim.conversation_view(key)["choices"] as Array).map(func(choice: Dictionary) -> String: return str(choice["id"]))
+	assert_true(ids.any(func(id: String) -> bool: return id.begins_with("correct:")), "the first story told is the wrong one: %s" % [ids])

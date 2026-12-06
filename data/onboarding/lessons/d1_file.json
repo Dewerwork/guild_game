@@ -18,13 +18,13 @@
     "file_shelf"
   ],
   "say": {
-    "default": "Now write down what {name} told you. The file is all you'll have when they're three days out."
+    "default": "Now write down what {name} told you. When they are out on a job, their file is the only record you have."
   },
   "nudge": {
-    "default": "The shelf under the desk. Open their file and put a line in it."
+    "default": "Their file is on the shelf under the desk. Open it and write a line on the notes page."
   },
   "early": {
-    "default": "Writing it down already. I didn't, my first year. I paid for that."
+    "default": "You are already writing it down. Good. Notes you write now save you guessing later."
   },
   "done": {
     "default": ""
@@ -32,7 +32,7 @@
   "requires_system": "",
   "crib_page": {
     "title": "The files",
-    "text": "One file each, on the shelf behind you.\nWrite what they said and what you think.\nYou'll not remember. The file will.",
+    "text": "Every adventurer has a file on the shelves under the desk.\nWrite down what they said and what you think of it.\nYou will forget the details. The file keeps them.",
     "steps": [
       "Click the person in front of you and choose File.",
       "Click the bottom right corner of the file to turn to its notes page. Click a ruled line, type what you were told, and press Esc."
@@ -65,7 +65,7 @@
         "arg": "wrote",
         "fresh": true
       },
-      "say": "Turn to the notes. Click a line and write."
+      "say": "Turn to the notes page. Click a ruled line and type."
     },
     {
       "task": "Put the file away",

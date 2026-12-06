@@ -90,6 +90,7 @@ func _to_hall() -> void:
 func _to_form() -> void:
 	if main.view_manager.current() == "desk":
 		_press("WaitingForm", main.desk_view)
+		_press("BackToForm", main.option_tags)
 	assert_eq(main.view_manager.current(), "talk", "the form is in the talk view")
 
 
@@ -316,3 +317,27 @@ func test_the_fit_preview_shows_on_the_form_under_f3() -> void:
 	assert_true(preview.visible)
 	assert_string_contains(preview.text, "DEBUG")
 	main.toggle_debug()
+
+
+func test_the_form_can_be_put_away_from_itself_and_from_the_lip() -> void:
+	_start()
+	await _lay_out_form()
+	_call("a1")
+	_press("PutAway", main.dispatch_form)
+	assert_false(main.dispatch_form.visible, "Put it away: the form is gone")
+	assert_eq(main.called_over(), [] as Array[String], "and those called over go back")
+	await _lay_out_form()
+	_to_hall()
+	_press("WaitingForm", main.desk_view)
+	assert_not_null(_find("PutAwayForm", main.option_tags), "the waiting form offers to be put away")
+	_press("PutAwayForm", main.option_tags)
+	assert_false(main.dispatch_form.visible)
+	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
+
+
+func test_a_slip_in_the_tray_is_pinned_without_carrying_it() -> void:
+	var sim := _start()
+	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
+	_press("PinUp_q1", main.option_tags)
+	assert_true(sim.board.has("q1"), "on the board")
+	assert_eq(str(main.layout.slip("q1")["state"]), "live", "pinned up, at a bare place")
