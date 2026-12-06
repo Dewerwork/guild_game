@@ -1,7 +1,7 @@
 {
   "id": "q003",
   "title": "Foxes in the Hen House",
-  "client": {"name": "Ada Wick", "about": "smallholder on the Brindle road"},
+  "client": "ada_wick",
   "client_text": "Something has had six of my hens this week. Foxes, I reckon, by the tracks. Bring a sack and a stick.",
   "claimed_rank": "F",
   "true_rank": "F",

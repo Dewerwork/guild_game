@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "trade",
+  "client": {
+    "about": "master weaver"
+  },
   "about": "Master weaver, with sheds on Tanners' Row and forty years of apprentices behind her.",
   "gender": "woman"
 }

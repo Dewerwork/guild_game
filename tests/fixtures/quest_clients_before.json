@@ -1,0 +1,197 @@
+{
+  "about": "Each quest's client as its file wrote them before clients were people (town-build-brief 8.2): what Quest.from_def must still give.",
+  "clients": {
+    "q001": {
+      "name": "Hob Fenner",
+      "about": "goatherd from Upper Hennet"
+    },
+    "q002": {
+      "name": "Marta Clew",
+      "about": "carter from Hennet"
+    },
+    "q003": {
+      "name": "Ada Wick",
+      "about": "smallholder on the Brindle road"
+    },
+    "q004": {
+      "name": "Piers Lomond",
+      "about": "nephew and sole heir"
+    },
+    "q005": {
+      "name": "Mother Ilse",
+      "about": "herb-woman of Hollin"
+    },
+    "q006": {
+      "name": "Dunstan Hale",
+      "about": "brewer at the Barley Mow"
+    },
+    "q007": {
+      "name": "Tilly Brook",
+      "about": "of Mill Lane, on her grandmother's behalf"
+    },
+    "q008": {
+      "name": "Osric Pym",
+      "about": "cheesemaker"
+    },
+    "q009": {
+      "name": "Brother Cuthbert",
+      "about": "curate of St Bride's"
+    },
+    "q010": {
+      "name": "Nell Harrow",
+      "about": "farmer at Westcombe"
+    },
+    "q011": {
+      "name": "Amos Weir",
+      "about": "miller at Tallow Mill"
+    },
+    "q012": {
+      "name": "Cedric Vane",
+      "about": "wine merchant"
+    },
+    "q013": {
+      "name": "Ellis Marr",
+      "about": "steward to Lady Ambry"
+    },
+    "q014": {
+      "name": "Ruth Callow",
+      "about": "the miller's daughter"
+    },
+    "q015": {
+      "name": "Agnes Loom",
+      "about": "master weaver"
+    },
+    "q016": {
+      "name": "Bess Arden",
+      "about": "farmer's wife from Wardens' End"
+    },
+    "q017": {
+      "name": "Father Colm",
+      "about": "priest of the hill parishes"
+    },
+    "q018": {
+      "name": "Walt Ashby",
+      "about": "farmer by Ashen Wood"
+    },
+    "q019": {
+      "name": "Brother Tomas",
+      "about": "secretary to the bishop"
+    },
+    "q020": {
+      "name": "Mags Reedy",
+      "about": "ferrywoman at Marsh End"
+    },
+    "q021": {
+      "name": "Fenwick Tull",
+      "about": "travelling peddler"
+    },
+    "q022": {
+      "name": "Deacon Hollis",
+      "about": "of the parish of Pellow"
+    },
+    "q023": {
+      "name": "Rowan Fennick",
+      "about": "a distant cousin of the late lord"
+    },
+    "q024": {
+      "name": "Kit Sorrel",
+      "about": "agent for a city fletcher"
+    },
+    "q025": {
+      "name": "Jory Penhale",
+      "about": "harbourmaster at Gull Cove"
+    },
+    "q026": {
+      "name": "Tam Shearling",
+      "about": "shepherd at Fallow Ford"
+    },
+    "q027": {
+      "name": "Abbot Wyn",
+      "about": "of St Aldo's"
+    },
+    "q028": {
+      "name": "Gideon Halloran",
+      "about": "glass merchant"
+    },
+    "q029": {
+      "name": "Eda Rook",
+      "about": "landowner of the high pasture"
+    },
+    "q030": {
+      "name": "Sela Brann",
+      "about": "alewife at Sallow"
+    },
+    "q031": {
+      "name": "Gareth Moor",
+      "about": "farmer at Highmoor"
+    },
+    "q032": {
+      "name": "Magister Quell",
+      "about": "of the college"
+    },
+    "q033": {
+      "name": "Ned Gallow",
+      "about": "shepherd under Gallows Hill"
+    },
+    "q034": {
+      "name": "Mistress Varga",
+      "about": "caravan master"
+    },
+    "q035": {
+      "name": "Elspeth Pike",
+      "about": "keeper of the Pike orchard"
+    },
+    "q036": {
+      "name": "Brother Aldous",
+      "about": "of the lake priory"
+    },
+    "q037": {
+      "name": "Salter Bramwell",
+      "about": "salt merchant"
+    },
+    "q038": {
+      "name": "Mister Crane",
+      "about": "valet to Lord Ashcombe"
+    },
+    "q039": {
+      "name": "Mayor Dorrit",
+      "about": "of Kell"
+    },
+    "q040": {
+      "name": "Captain Ysolde Barr",
+      "about": "of the border watch"
+    },
+    "q041": {
+      "name": "Ned Larch",
+      "about": "master of the drovers' guild"
+    },
+    "q042": {
+      "name": "Aurelian Gold",
+      "about": "banker of the Exchange"
+    },
+    "q043": {
+      "name": "Lucan Holloway",
+      "about": "the lady's nephew"
+    },
+    "q044": {
+      "name": "Mistress Kestrel",
+      "about": "owner of the Kestrel mine"
+    },
+    "q045": {
+      "name": "Marshal Teague",
+      "about": "of the border office"
+    },
+    "q046": {
+      "name": "Constable Ferris",
+      "about": "of the town watch"
+    },
+    "q047": {
+      "name": "Agatha Penn",
+      "about": "sheep farmer at Coldwater"
+    },
+    "q048": {
+      "name": "Abbot Simeon",
+      "about": "of the ruined abbey"
+    }
+  }
+}

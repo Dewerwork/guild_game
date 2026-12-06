@@ -1,7 +1,7 @@
 {
   "id": "q035",
   "title": "Something in the Orchard",
-  "client": {"name": "Elspeth Pike", "about": "keeper of the Pike orchard"},
+  "client": "elspeth_pike",
   "client_text": "An owlbear is in my orchard. My son saw it. Well, he saw feathers, and something ate every apple on the low branches.",
   "claimed_rank": "D",
   "true_rank": "E",

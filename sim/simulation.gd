@@ -411,6 +411,8 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 	})
 	if not saved.has("town"):
 		TownMaker.make(sim)  # saved before the town (SaveFile, version 8): the town a new campaign has
+	else:
+		TownMaker.gain_written(sim)
 	People.after_load(sim)
 	return sim
 
@@ -1787,6 +1789,7 @@ func mark_dead(party_id: int) -> Dictionary:
 	for member_id: String in party.member_ids:
 		people[member_id] = "marked_dead"
 	people[EventLog.CLERK] = "marked_them"
+	Clients.join(self, people, party.quest_id)
 	var hall := _in_hall(people)
 	for adventurer_id: String in hall:
 		people[adventurer_id] = "in_hall"

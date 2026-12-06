@@ -37,6 +37,9 @@
   ],
   "reach": "town",
   "household": "none",
+  "client": {
+    "about": "keeper of the Pike orchard"
+  },
   "about": "Brannoc's wife and Hesta's mother. Keeps the Pike orchard outside the walls, and believes her son about the feathers.",
   "gender": "woman"
 }

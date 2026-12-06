@@ -1,7 +1,7 @@
 {
   "id": "q025",
   "title": "The Smugglers' Cove",
-  "client": {"name": "Jory Penhale", "about": "harbourmaster at Gull Cove"},
+  "client": "jory_penhale",
   "client_text": "Smugglers use the old cove and have strung it with tripwires. Run them off, and the reeve will look the other way about anything you find. The reeve's cousin may be among them, so do not hurt that one.",
   "claimed_rank": "E",
   "true_rank": "D",

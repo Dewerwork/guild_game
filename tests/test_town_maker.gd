@@ -27,7 +27,9 @@ func test_the_same_seed_gives_the_same_town() -> void:
 func test_the_town_holds_town_size_people_written_first() -> void:
 	var data := H.content_data()
 	var sim := Simulation.new(data, 1234)
-	assert_eq(sim.town.size(), sim.tuning.get_int("town.size"))
+	var in_town := sim.town.values().filter(func(person: Townsperson) -> bool: return person.reach == "town")
+	assert_eq(in_town.size(), sim.tuning.get_int("town.size"), "town.size counts those who live in town")
+	assert_eq(sim.town.size() - in_town.size(), 28, "and the clients in the country are in the list besides")
 	var ids: Array = sim.town.keys()
 	for i: int in range(data.townsfolk.size()):
 		assert_eq(ids[i], data.townsfolk[i]["id"], "the written people first, in order")
@@ -43,10 +45,13 @@ func test_the_town_holds_town_size_people_written_first() -> void:
 				sim.tuning.get_int("town.temperament_spread"), "%s's %s is drawn about the default" % [id, trait_name])
 
 
+## Nobody is made round a client in the country: they are no anchor.
 func test_everyone_in_town_has_a_tie_and_every_adventurer_someone_in_town() -> void:
 	var sim := Simulation.new(H.content_data(), 1234)
 	var close := {}
 	for person: Townsperson in sim.town.values():
+		if person.reach == "country":
+			continue
 		assert_false(person.ties.is_empty(), "%s has a tie" % person.id)
 		for tie: Dictionary in person.ties:
 			if TownMaker.CLOSE.has(str(tie["kind"])):
@@ -93,12 +98,14 @@ func test_a_tie_gives_both_sides_a_liking_by_its_kind_that_does_not_drift() -> v
 	assert_eq(int(hal.relations[mags.id]["trust"]), sim.tuning.get_int("relations.trust_start"))
 
 
+## A client in the country is nobody's source until the region (design 1.2).
 func test_no_two_possible_sources_share_a_first_name() -> void:
 	var sim := Simulation.new(H.content_data(), 1234)
 	var seen := {}
 	var names: Array[String] = []
 	for person: Person in People.everyone(sim):
-		names.append(person.name)
+		if not (person is Townsperson and (person as Townsperson).reach == "country"):
+			names.append(person.name)
 	for full: String in names:
 		var first := Townsfolk.first_name(full)
 		assert_false(seen.has(first), "%s and %s share the first name %s" % [seen.get(first, ""), full, first])

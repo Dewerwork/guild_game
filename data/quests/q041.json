@@ -1,7 +1,7 @@
 {
   "id": "q041",
   "title": "Manticore over the Pass",
-  "client": {"name": "Ned Larch", "about": "master of the drovers' guild"},
+  "client": "ned_larch",
   "client_text": "A manticore has closed the high pass. The drover who saw it was drunk, but he swears it had a man's face and a tail full of spikes.",
   "claimed_rank": "C",
   "true_rank": "D",

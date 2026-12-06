@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 10
+const VERSION := 11
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -92,7 +92,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
 	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
-		9: _from_9}
+		9: _from_9, 10: _from_10}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -283,6 +283,15 @@ static func _renamed_text(text: String, pairs: Array, kept: Array) -> String:
 	for i: int in kept.size():
 		out = out.replace("\u0001%d\u0001" % i, str(kept[i]))
 	return out
+
+
+## Version 10 had no clients as people: nobody at the desk greeted the clerk
+## by how their last job went.
+static func _from_10(saved: Dictionary) -> Dictionary:
+	var quests: Dictionary = (saved["game"] as Dictionary).get("quests", {})
+	for key: Variant in quests:
+		(quests[key] as Dictionary)["client_greeting"] = ""
+	return saved
 
 
 ## Runs a save through each step from one version to another.

@@ -1,0 +1,28 @@
+{
+  "id": "ned_gallow",
+  "name": "Ned Gallow",
+  "people": "Human",
+  "age": 38,
+  "work": "shepherd",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 40,
+    "honesty": 60,
+    "ambition": 35,
+    "discipline": 50,
+    "empathy": 55,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "shepherd under Gallows Hill"
+  },
+  "about": "A shepherd under Gallows Hill whose sheep will not go near the barrow.",
+  "gender": "man",
+  "draft": true
+}

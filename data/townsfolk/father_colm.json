@@ -1,0 +1,28 @@
+{
+  "id": "father_colm",
+  "name": "Father Colm",
+  "people": "Human",
+  "age": 58,
+  "work": "priest",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 50,
+    "honesty": 70,
+    "ambition": 35,
+    "discipline": 60,
+    "empathy": 65,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "priest of the hill parishes"
+  },
+  "about": "Serves the hill parishes on foot, and wants the shrine's offerings back where they belong.",
+  "gender": "man",
+  "draft": true
+}

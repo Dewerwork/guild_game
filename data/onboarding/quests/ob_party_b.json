@@ -1,10 +1,7 @@
 {
   "id": "ob_party_b",
   "title": "Lights on the Old Salt Road",
-  "client": {
-    "name": "Salter Bramwell",
-    "about": "salt merchant"
-  },
+  "client": "salter_bramwell",
   "client_text": "My carters will not drive the old salt road after dusk. There are lights on it, they say, up by the cairn. Have someone walk it and tell me it is marsh gas.",
   "claimed_rank": "E",
   "true_rank": "D",

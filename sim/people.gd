@@ -46,6 +46,7 @@ static func settle(sim: Simulation, adventurer: Adventurer) -> void:
 static func after_load(sim: Simulation) -> void:
 	rebuild_backstory(sim)
 	Reputation.rebuild(sim)
+	Repute.rebuild(sim)
 
 
 ## Everyone's backstory, built again from the content.

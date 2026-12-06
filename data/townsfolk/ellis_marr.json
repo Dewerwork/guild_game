@@ -1,0 +1,28 @@
+{
+  "id": "ellis_marr",
+  "name": "Ellis Marr",
+  "people": "Human",
+  "age": 50,
+  "work": "steward",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 55,
+    "ambition": 55,
+    "discipline": 75,
+    "empathy": 40,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "steward to Lady Ambry"
+  },
+  "about": "Steward to Lady Ambry. Polite, exact, and tired of losing hats.",
+  "gender": "man",
+  "draft": true
+}

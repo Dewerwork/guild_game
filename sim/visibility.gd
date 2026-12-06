@@ -71,6 +71,7 @@ const HIDDEN := {
 		"coin": "amount",
 		"where": "word",
 		"clerk_view": "amount",
+		"guild_view": "amount",
 	},
 	## While a haggle is on.
 	"Bargain": {

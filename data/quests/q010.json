@@ -1,7 +1,7 @@
 {
   "id": "q010",
   "title": "The Scarecrow That Moves",
-  "client": {"name": "Nell Harrow", "about": "farmer at Westcombe"},
+  "client": "nell_harrow",
   "client_text": "Our scarecrow is never where we left it come morning. The children say it waves at them. Probably the Pell boys playing tricks, though they swear on their mother it is not.",
   "claimed_rank": "F",
   "true_rank": "E",

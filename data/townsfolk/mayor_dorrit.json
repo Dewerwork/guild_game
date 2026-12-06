@@ -1,0 +1,28 @@
+{
+  "id": "mayor_dorrit",
+  "name": "Mayor Dorrit",
+  "people": "Human",
+  "age": 60,
+  "work": "mayor",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 50,
+    "honesty": 55,
+    "ambition": 60,
+    "discipline": 55,
+    "empathy": 50,
+    "sociability": 65
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of Kell"
+  },
+  "about": "Mayor of Kell, running out of beef and patience.",
+  "gender": "woman",
+  "draft": true
+}

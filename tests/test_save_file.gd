@@ -170,8 +170,8 @@ func _old_save_data() -> GameData:
 	return data
 
 
-## tests/fixtures/save_v1.save to save_v9.save were written by the game as
-## it was at format versions 1 to 9: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v10.save were written by the game as
+## it was at format versions 1 to 10: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -215,8 +215,12 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 			assert_false(game.has("town"), "version 8 had no town")
 		assert_true((game["staff"] as Dictionary).has("mirabel_lune") and not (game["staff"] as Dictionary).has("hester_lune"),
 			"version 9 named the Warden Hester Lune")
+		for quest: Variant in (game["quests"] as Dictionary).values():
+			assert_eq((quest as Dictionary)["client_greeting"], "", "version 10 had no greetings")
 		var loaded := Simulation.from_save(_old_save_data(), game)
 		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
+		if game.has("town"):
+			assert_false((game["town"] as Dictionary).has("hob_fenner"), "saved before the country clients, who join on the load")
 		assert_eq(loaded.action_log.size(), 1012)
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):

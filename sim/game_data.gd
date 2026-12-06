@@ -940,6 +940,7 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Townsfolk.validate(self))
+	problems.append_array(Clients.validate(self))
 	problems.append_array(TownMaker.validate(self))
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))

@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "married",
+  "client": {
+    "about": "banker of the Exchange"
+  },
   "about": "Banker of the Exchange. Half the merchants in town owe him something, and he remembers which half.",
   "gender": "man"
 }

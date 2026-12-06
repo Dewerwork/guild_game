@@ -1,7 +1,7 @@
 {
   "id": "q044",
   "title": "The Wyrmling's Lair",
-  "client": {"name": "Mistress Kestrel", "about": "owner of the Kestrel mine"},
+  "client": "mistress_kestrel",
   "client_text": "A young dragon has nested in the Kestrel mine. It is not much bigger than a horse yet, and we would like it gone before it grows. The miners left in a hurry and did not say what they rigged on the way out.",
   "claimed_rank": "C",
   "true_rank": "C",

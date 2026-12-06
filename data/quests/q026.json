@@ -1,7 +1,7 @@
 {
   "id": "q026",
   "title": "The Ogre at Fallow Ford",
-  "client": {"name": "Tam Shearling", "about": "shepherd at Fallow Ford"},
+  "client": "tam_shearling",
   "client_text": "An ogre has set up at Fallow Ford and charges a toll in sheep. He is reasonable, for an ogre, but the flock is running out.",
   "claimed_rank": "D",
   "true_rank": "D",

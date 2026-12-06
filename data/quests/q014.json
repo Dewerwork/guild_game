@@ -1,7 +1,7 @@
 {
   "id": "q014",
   "title": "Something in the Mill Cellar",
-  "client": {"name": "Ruth Callow", "about": "the miller's daughter"},
+  "client": "ruth_callow",
   "client_text": "The miller says rats, but rats do not rattle chains. He calls it a simple job.",
   "claimed_rank": "E",
   "true_rank": "D",

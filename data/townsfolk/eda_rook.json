@@ -1,0 +1,28 @@
+{
+  "id": "eda_rook",
+  "name": "Eda Rook",
+  "people": "Human",
+  "age": 57,
+  "work": "landowner",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 50,
+    "ambition": 65,
+    "discipline": 60,
+    "empathy": 40,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "landowner of the high pasture"
+  },
+  "about": "Owns the high pasture and the sheep the wyvern takes.",
+  "gender": "woman",
+  "draft": true
+}

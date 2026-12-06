@@ -1,0 +1,28 @@
+{
+  "id": "sela_brann",
+  "name": "Sela Brann",
+  "people": "Human",
+  "age": 42,
+  "work": "alewife",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 50,
+    "ambition": 50,
+    "discipline": 45,
+    "empathy": 55,
+    "sociability": 75
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "alewife at Sallow"
+  },
+  "about": "Keeps the alehouse at Sallow and hears both sides of the well business.",
+  "gender": "woman",
+  "draft": true
+}

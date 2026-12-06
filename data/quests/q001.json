@@ -1,7 +1,7 @@
 {
   "id": "q001",
   "title": "Goats on the Chapel Roof",
-  "client": {"name": "Hob Fenner", "about": "goatherd from Upper Hennet"},
+  "client": "hob_fenner",
   "client_text": "Three of my goats got onto the chapel roof and will not come down. The priest says it is a sign. I say it is goats.",
   "claimed_rank": "F",
   "true_rank": "F",

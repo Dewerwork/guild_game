@@ -1,7 +1,7 @@
 {
   "id": "q005",
   "title": "Greyleaf from Mossback Hollow",
-  "client": {"name": "Mother Ilse", "about": "herb-woman of Hollin"},
+  "client": "mother_ilse",
   "client_text": "I need a basket of greyleaf from Mossback Hollow before the frost takes it. It is a long walk, but nothing in the hollow bites. The charcoal burners stopped going there last month, mind.",
   "claimed_rank": "F",
   "true_rank": "F",

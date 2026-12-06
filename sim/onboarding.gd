@@ -1406,6 +1406,7 @@ static func validate(data: GameData) -> Array[String]:
 	as_quests.ranks = data.ranks
 	as_quests.tags = data.tags
 	as_quests.places = data.places
+	as_quests.townsfolk = data.townsfolk  # a curated client may be a townsperson's id
 	for quest_id: String in quests:
 		var record: Dictionary = (quests[quest_id] as Dictionary).duplicate()
 		var block: Variant = record.get("onboarding")

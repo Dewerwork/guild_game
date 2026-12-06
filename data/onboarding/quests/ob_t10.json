@@ -1,10 +1,7 @@
 {
   "id": "ob_t10",
   "title": "Bees in the Weaving Shed",
-  "client": {
-    "name": "Agnes Loom",
-    "about": "master weaver"
-  },
+  "client": "agnes_loom",
   "client_text": "A swarm has taken the rafters of my second shed and my girls will not go in. Forty years on Tanners' Row and I never lost a day to bees. Shift them.",
   "claimed_rank": "F",
   "true_rank": "F",

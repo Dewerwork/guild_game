@@ -1,0 +1,28 @@
+{
+  "id": "hob_fenner",
+  "name": "Hob Fenner",
+  "people": "Human",
+  "age": 44,
+  "work": "goatherd",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 65,
+    "ambition": 35,
+    "discipline": 45,
+    "empathy": 55,
+    "sociability": 60
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "goatherd from Upper Hennet"
+  },
+  "about": "Keeps goats at Upper Hennet and has no patience for omens.",
+  "gender": "man",
+  "draft": true
+}

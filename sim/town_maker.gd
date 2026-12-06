@@ -5,7 +5,9 @@ extends RefCounted
 ## same seed gives the same town, and a save from before the town (SaveFile,
 ## version 8) gains the town a new campaign on its seed has.
 ##
-## 1. The written townspeople, from data/townsfolk/.
+## 1. The written townspeople, from data/townsfolk/. A client who lives in
+##    the country is in the town's list, to remember and be found, but is no
+##    anchor and does not count toward town.size.
 ## 2. Each adventurer with nobody in town who would come to the desk for them
 ##    (no kin, spouse, sweetheart or friend) gains one made tie: a drinking
 ##    friend, a landlady or a sweetheart (town design 6).
@@ -41,6 +43,8 @@ var _rng := RandomNumberGenerator.new()
 ## First names a made person may not take.
 var _taken: Dictionary = {}
 var _next := 1
+## How many in the town's list live in town: who town.size counts.
+var _in_town := 0
 
 
 ## Fills sim.town and gives every tie its feelings.
@@ -58,7 +62,8 @@ func _run() -> void:
 	_take_content_names()
 	var anchors: Array[Dictionary] = []
 	for person: Townsperson in _sim.town.values():
-		anchors.append(_anchor_of(person))
+		if person.reach == "town":
+			anchors.append(_anchor_of(person))
 	var doc := _data.town_households
 	for sheet: Dictionary in _data.adventurers:
 		var id := str(sheet.get("id", ""))
@@ -90,13 +95,13 @@ func _run() -> void:
 ## holds size people or a pass makes nobody.
 func _fill(anchors: Array[Dictionary], size: int) -> void:
 	var made := true
-	while _sim.town.size() < size and made:
+	while _in_town < size and made:
 		made = false
 		for anchor: Dictionary in anchors:
 			var household := _household_for(anchor)
 			for spec: Dictionary in household.get("members", []):
 				for i: int in range(int(spec.get("count", 1))):
-					if _sim.town.size() >= size:
+					if _in_town >= size:
 						return
 					if _rng.randi_range(1, 100) > int(spec.get("chance", 100)):
 						continue
@@ -146,6 +151,8 @@ func _make(anchor: Dictionary, spec: Dictionary, roles: Array[String]) -> Townsp
 
 func _add(person: Townsperson) -> void:
 	_sim.town[person.id] = person
+	if person.reach == "town":
+		_in_town += 1
 
 
 ## Whether a template member for an adventurer suits them: a sweetheart
@@ -309,6 +316,29 @@ func _take_content_names() -> void:
 	for full: String in names:
 		if not full.is_empty():
 			_taken[Townsfolk.first_name(full)] = true
+
+
+## A saved town gains each written townsperson the content has added since
+## it was saved, such as the country clients (town-build-brief section 8), as
+## a new campaign has them: in the content's order ahead of the people made,
+## with their ties' feelings. A town with everyone already is left as it is.
+static func gain_written(sim: Simulation) -> void:
+	var gained: Array[Townsperson] = []
+	var ordered := {}
+	for record: Dictionary in sim.data.townsfolk:
+		var id := str(record["id"])
+		if not sim.town.has(id):
+			gained.append(Townsperson.from_def(record))
+		ordered[id] = sim.town[id] if sim.town.has(id) else gained.back()
+	if gained.is_empty():
+		return
+	for id: Variant in sim.town:
+		if not ordered.has(id):
+			ordered[id] = sim.town[id]
+	sim.town = ordered
+	for person: Townsperson in gained:
+		for tie: Dictionary in person.ties:
+			_tie(sim, person, tie)
 
 
 ## A tie gives both sides a starting liking by its kind (town.tie_liking.*,

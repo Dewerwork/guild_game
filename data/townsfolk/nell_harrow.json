@@ -1,0 +1,28 @@
+{
+  "id": "nell_harrow",
+  "name": "Nell Harrow",
+  "people": "Human",
+  "age": 41,
+  "work": "farmer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 60,
+    "ambition": 45,
+    "discipline": 55,
+    "empathy": 55,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "farmer at Westcombe"
+  },
+  "about": "Farms at Westcombe with a house full of children and a scarecrow that wanders.",
+  "gender": "woman",
+  "draft": true
+}

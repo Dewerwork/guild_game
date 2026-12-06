@@ -1,10 +1,7 @@
 {
   "id": "ob_t09",
   "title": "The Old Cistern under St Bride's",
-  "client": {
-    "name": "Brother Cuthbert",
-    "about": "curate of St Bride's"
-  },
+  "client": "brother_cuthbert",
   "client_text": "The cistern under the chapel has not been opened in my time, and now something down there knocks during the offices. I'd have it looked at before the feast. It is no job for one.",
   "claimed_rank": "E",
   "true_rank": "E",
