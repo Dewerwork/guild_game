@@ -357,7 +357,7 @@ Played by hand: a three-day quest on a D road sent with an E party comes back tu
 
 - `sheet.field_min` −3 (B28), but **the cast is not re-rated** (David; B35). Every field skill on the twelve sheets stays as it is; negatives come from conditions (POL-4) and from sheets written later. Hob keeps his trip penalty, his `old_knees` and Athletics 1: they may work against each other, and that is fine (B42).
 - **The starting six get sheets** (B36): field skills, attributes and kit with armour, proposed by class in one table in the pull request, marked draft. The default attribute score moves from 12 to 10, so a missing score counts as zero under ATR-2.
-- **Open, for David before Q3** (B35): with the cast as rated, POL-2 pools Perception to 3 in every cast party of three and in 74% of pairs, so HAZ-4 (Perception wanted everywhere and too scarce for that) does not hold. Lore reaches 3 in 87% of threes and Athletics in 77%.
+- **Perception is not scarce for now** (David, 6 December; B35). With the cast as rated, POL-2 pools Perception to 3 in every cast party of three and in 74% of pairs, so HAZ-4 (Perception wanted everywhere and too scarce for that) does not hold. David is content with that at this stage of development: POL-2 stays as written, and scarcity can be looked at again later. Lore reaches 3 in 87% of threes and Athletics in 77%.
 - `data/field_skills.json`, validated: every tag known, every layer one of the three.
 - Tuning: section 15.
 
