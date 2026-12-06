@@ -567,13 +567,13 @@
     "thava_sorn": 9,
     "margery_thole": 6,
     "hugh_tallis": 0,
-    "hester_lune": -2
+    "mirabel_lune": -2
   },
   "staff_regard_why": {
     "thava_sorn": "She broke his shoulder, and she was right",
     "margery_thole": "Twenty years of stitches",
     "hugh_tallis": "A ledger-mouse who disapproves of the wagers",
-    "hester_lune": "She calls him \"the furniture\""
+    "mirabel_lune": "She calls him \"the furniture\""
   },
   "arc_sheet": [
     {
@@ -696,8 +696,7 @@
           "text": "CLERK! You'll do a lap of the yard before you call me Jory. Everyone does."
         }
       ],
-      "text": "The dawn bell. He bellows your name across the yard on your first morning.",
-      "draft": true
+      "text": "The dawn bell. He bellows your name across the yard on your first morning."
     },
     {
       "id": "the_first_bout",
@@ -713,8 +712,7 @@
           "text": "First bout of the year done. Good arms on them. Next time, watch from the rail, or run it yourself. Just don't blink."
         }
       ],
-      "text": "Whoever sits the D exam first fights him. Watch it, or run it.",
-      "draft": true
+      "text": "Whoever sits the D exam first fights him. Watch it, or run it."
     },
     {
       "id": "brams_axe",
@@ -762,8 +760,7 @@
           }
         }
       ],
-      "text": "He tells you Bram is a born barbarian. File Bram as a Druid and Jory argues. If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong.",
-      "draft": true
+      "text": "He tells you Bram is a born barbarian. File Bram as a Druid and Jory argues. If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong."
     },
     {
       "id": "wrong_about_bram",
@@ -794,8 +791,7 @@
         "flag": "wrong_about_bram",
         "trust": 3
       },
-      "text": "If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong.",
-      "draft": true
+      "text": "If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong."
     },
     {
       "id": "the_bout_he_wont_call",
@@ -838,8 +834,7 @@
           }
         }
       ],
-      "text": "A brave candidate is past their depth, and Jory will not stop it. You call it, or nobody does.",
-      "draft": true
+      "text": "A brave candidate is past their depth, and Jory will not stop it. You call it, or nobody does."
     },
     {
       "id": "ned",
@@ -864,8 +859,7 @@
       "effects": {
         "flag": "told_ned"
       },
-      "text": "Once you have called one of his bouts and been proved right, he takes you to the Bull and tells you about Ned Fairweather.",
-      "draft": true
+      "text": "Once you have called one of his bouts and been proved right, he takes you to the Bull and tells you about Ned Fairweather."
     },
     {
       "id": "beaten",
@@ -886,8 +880,7 @@
       "effects": {
         "flag": "shoulder_gone"
       },
-      "text": "Someone beats him in the bout: Hal, Maren, Tamsin with a new blade, or anyone strong enough. His shoulder goes. He asks you who should fight the bout in his place, and a retired adventurer can take it on (RM-8).",
-      "draft": true
+      "text": "Someone beats him in the bout: Hal, Maren, Tamsin with a new blade, or anyone strong enough. His shoulder goes. He asks you who should fight the bout in his place, and a retired adventurer can take it on (RM-8)."
     },
     {
       "id": "the_bout_veteran",
@@ -927,8 +920,7 @@
           ]
         }
       ],
-      "text": "Once his shoulder has gone, a retired adventurer can take the bout on in his place (RM-8).",
-      "draft": true
+      "text": "Once his shoulder has gone, a retired adventurer can take the bout on in his place (RM-8)."
     },
     {
       "id": "the_bell",
@@ -950,24 +942,20 @@
       "effects": {
         "bias_off": "never_call_brave"
       },
-      "text": "If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else. If the Silver Ledger is drawn and the tally-stick is unpaid, he is the informer, and what happens to him is your decision.",
-      "draft": true
+      "text": "If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else."
     },
     {
       "id": "the_informer",
       "title": "The informer",
       "waits_for": "threats",
-      "text": "If the Silver Ledger is drawn and the tally-stick is unpaid, he is the informer, and what happens to him is your decision.",
-      "when": {
-        "after_beat": "the_bell"
-      },
+      "text": "Whenever the Silver Ledger is drawn, he is its informer: Lorcan Vey has bought his tally-stick, and he sells him the exam results. What happens to him is your decision.",
+      "when": {},
       "opening": [
         {
           "speaker": "self",
           "text": "Lorcan Vey bought my tally-stick, Clerk. I've been selling him the exam results. What happens now is up to you."
         }
-      ],
-      "draft": true
+      ]
     }
   ],
   "talk": {
@@ -988,8 +976,7 @@
             "text": "You'd do that? Mag Tolley'll faint. Thank you, Clerk."
           }
         ],
-        "move": "tally_paid",
-        "draft": true
+        "move": "tally_paid"
       }
     ]
   }

@@ -3546,7 +3546,7 @@ func open_appraisal_order(uid: int) -> void:
 	appraisal_order.open_for(row, int(view["wards"]["appraise_cost"]), int(view["desk_budget"]), _over())
 
 
-## The seal on the appraisal order: Hester reads it, and says what she found.
+## The seal on the appraisal order: Mirabel reads it, and says what she found.
 func _on_appraise(uid: int) -> void:
 	var result := sim.appraise(uid)
 	if not result["ok"]:
@@ -3563,7 +3563,7 @@ func _on_appraise(uid: int) -> void:
 			magic_room_view.anchor_for(who)))
 
 
-## Hester's chalk ledger, taken down from the wall (R7-4).
+## Mirabel's chalk ledger, taken down from the wall (R7-4).
 func open_ward_ledger() -> void:
 	_lay_paper(ward_ledger, magic_room_view)
 	ward_ledger.open_for(sim.view()["wards"], _over())

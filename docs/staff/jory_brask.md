@@ -238,7 +238,7 @@ To see a fighter from his yard made A rank, which he never was.
 
 - **Ned Fairweather.** The reason he will not call a brave fighter's bout. He tells the story only after you have called one of his bouts and been proved right, and only at the Bull.
 - **The shoulder.** He cannot last more than four rounds. Sister Thole knows and has promised not to tell. If you take part in one of his bouts and it runs past the fourth round, your own notes say "Yardmaster favouring his right side".
-- **The tally-stick.** He owes 180 copper in wagers laid at the Bull. If the Silver Ledger is drawn, its recruiter Lorcan Vey has bought the debt, and Jory is the informer, selling exam results and hall talk to clear it. If not, he owes it to Mag Tolley, which is worse for him.
+- **The tally-stick.** He owes 180 copper in wagers laid at the Bull. If the Silver Ledger is drawn, its recruiter Lorcan Vey has bought the debt, and Jory is the informer, selling exam results and hall talk to clear it, every time that threat is drawn (decided 3 December). If not, he owes it to Mag Tolley, which is worse for him.
 - **He sees himself in Bram.** Another half-orc everyone called a brute. He picked the axe the armoury lent Bram, and tells himself he is giving Bram what Old Hennet gave him.
 - **Ivo's first punch.** He taught Ivo to fight on Tanners' Row when Ivo was ten. Ivo remembers. Linna does not know.
 
@@ -275,7 +275,7 @@ To see a fighter from his yard made A rank, which he never was.
 | Thava Sorn | +9 | She broke his shoulder, and she was right |
 | Margery Thole | +6 | Twenty years of stitches |
 | Hugh Tallis | 0 | A ledger-mouse who disapproves of the wagers |
-| Hester Lune | −2 | She calls him "the furniture" |
+| Mirabel Lune | −2 | She calls him "the furniture" |
 
 ## Story arc
 
@@ -285,7 +285,8 @@ To see a fighter from his yard made A rank, which he never was.
 1. **The bout he won't call.** A brave candidate is past their depth, and Jory will not stop it. You call it, or nobody does.
 1. **Ned.** Once you have called one of his bouts and been proved right, he takes you to the Bull and tells you about Ned Fairweather.
 1. **Beaten.** Someone beats him in the bout: Hal, Maren, Tamsin with a new blade, or anyone strong enough. His shoulder goes. He asks you who should fight the bout in his place, and a retired adventurer can take it on (RM-8).
-1. **The bell.** If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else. If the Silver Ledger is drawn and the tally-stick is unpaid, he is the informer, and what happens to him is your decision.
+1. **The bell.** If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else.
+1. **The informer.** Whenever the Silver Ledger is drawn, he is its informer, whatever else has happened, and what happens to him is your decision. This waits for the threats.
 
 ## What you know on day one
 

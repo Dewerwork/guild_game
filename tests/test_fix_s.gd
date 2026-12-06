@@ -131,7 +131,7 @@ func test_signs_with_long_second_lines_wrap_and_never_cover_each_other() -> void
 		return {"testing_room": {"text": "Exam in progress. The examiner would like a word"},
 			"cellar": {"text": "Exam in progress"},
 			"training_yard": {"text": "Sounds from the yard. Jory Brask would like a word"},
-			"magic_room": {"text": "A glow under the door. Magister Hester Lune would like a word"},
+			"magic_room": {"text": "A glow under the door. Magister Mirabel Lune would like a word"},
 			"infirmary": {"text": "A lamp is lit outside. Sister Margery Thole would like a word"}}.get(room, {})
 	hallway.show_view(main.sim.view())
 	var rects: Dictionary = hallway.sign_rects()
@@ -165,8 +165,8 @@ func test_the_shut_door_note_clears_on_leaving_the_hallway() -> void:
 func test_the_magic_rooms_people_stand_clear_of_its_staff_and_its_circle() -> void:
 	var room := MagicRoomView.new()
 	add_child_autofree(room)
-	room.show_people({"id": "hester_lune", "name": "Magister Hester Lune", "figure": "Wizard"}, _people(12))
-	var staff := room.person_for("hester_lune") as HallPerson
+	room.show_people({"id": "mirabel_lune", "name": "Magister Mirabel Lune", "figure": "Wizard"}, _people(12))
+	var staff := room.person_for("mirabel_lune") as HallPerson
 	var body := Figures.WIDTH * HallPerson.NEAR * 0.6
 	for i: int in range(12):
 		var person := room.person_for("p%d" % i) as HallPerson
@@ -179,13 +179,13 @@ func test_the_magic_rooms_people_stand_clear_of_its_staff_and_its_circle() -> vo
 func test_a_rooms_note_is_as_big_as_its_words_and_under_everyones_feet() -> void:
 	var room := MagicRoomView.new()
 	add_child_autofree(room)
-	room.show_people({"id": "hester_lune", "name": "Magister Hester Lune", "figure": "Wizard"}, _people(12))
+	room.show_people({"id": "mirabel_lune", "name": "Magister Mirabel Lune", "figure": "Wizard"}, _people(12))
 	room.say_note("Odo read quietly.")
 	var short := room.note_rect()
 	assert_lt(short.size.x, 300.0, "a short note is a small box")
-	room.say_note("Carry something here to lay it in the circle for Hester to appraise.")
+	room.say_note("Carry something here to lay it in the circle for Mirabel to appraise.")
 	var long := room.note_rect()
-	assert_eq(room.note_text(), "Carry something here to lay it in the circle for Hester to appraise.")
+	assert_eq(room.note_text(), "Carry something here to lay it in the circle for Mirabel to appraise.")
 	assert_lte(long.size.x, RoomView.NOTE_WIDE + 1.0, "a long one wraps")
 	assert_gt(long.size.y, short.size.y)
 	assert_lte(long.end.y, 1080.0, "inside the picture")
@@ -220,7 +220,7 @@ func test_a_rooms_note_clears_when_a_paper_opens_and_on_leaving() -> void:
 	await main.view_manager.go("magic_room")
 	await wait_process_frames(3)
 	if main.view_manager.current() == "talk":
-		# A scene of Hester's story began on walking in: put it aside.
+		# A scene of Mirabel's story began on walking in: put it aside.
 		main._put_aside()
 		await wait_process_frames(3)
 		await main.view_manager.go("magic_room")

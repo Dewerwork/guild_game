@@ -107,6 +107,6 @@ func test_the_visiting_examiner_talks_only_while_she_is_here() -> void:
 
 func test_someone_who_has_left_the_staff_cannot_be_talked_to() -> void:
 	var sim := _sim()
-	StaffStory.apply(sim, sim.staff["hester_lune"], {"staff_leave": true}, {})
-	assert_false(sim.talk_staff("hester_lune")["ok"])
+	StaffStory.apply(sim, sim.staff["mirabel_lune"], {"staff_leave": true}, {})
+	assert_false(sim.talk_staff("mirabel_lune")["ok"])
 	assert_false(sim.send_to_room("a1", "magic", "reading", "font")["ok"], "no Warden to read anyone")

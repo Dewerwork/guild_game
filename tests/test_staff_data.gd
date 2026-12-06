@@ -21,7 +21,7 @@ func test_every_staff_record_loads_and_validates() -> void:
 		assert_false(member.name.is_empty(), "%s has a name" % record["id"])
 		assert_false(member.line("signature").is_empty(), "%s signs their reports" % record["id"])
 	ids.sort()
-	assert_eq_deep(ids, ["hester_lune", "hugh_tallis", "jory_brask", "margery_thole", "thava_sorn"])
+	assert_eq_deep(ids, ["hugh_tallis", "jory_brask", "margery_thole", "mirabel_lune", "thava_sorn"])
 	assert_eq_deep(Staff.validate(data), [] as Array[String])
 
 
@@ -33,16 +33,16 @@ func test_every_record_has_every_voice_line_staff_need() -> void:
 
 
 func test_each_works_in_their_own_room() -> void:
-	var rooms := {"hester_lune": "magic", "hugh_tallis": "testing", "jory_brask": "yard", "margery_thole": "infirmary",
+	var rooms := {"mirabel_lune": "magic", "hugh_tallis": "testing", "jory_brask": "yard", "margery_thole": "infirmary",
 		"thava_sorn": "away"}
 	for id: String in rooms:
 		assert_eq(str(data.staff_def(id)["room"]), rooms[id], id)
 
 
-func test_hester_lune_keeps_the_magic_room() -> void:
-	var record := data.staff_def("hester_lune")
-	assert_eq(record["name"], "Magister Hester Lune")
-	assert_eq(record["signs_as"], "H. Lune")
+func test_mirabel_lune_keeps_the_magic_room() -> void:
+	var record := data.staff_def("mirabel_lune")
+	assert_eq(record["name"], "Magister Mirabel Lune")
+	assert_eq(record["signs_as"], "M. Lune")
 	assert_eq(int(record["age"]), 168)
 	assert_eq(int((record["proctor_skills"] as Dictionary)["font"]), 3)
 	assert_eq(int((record["proctor_skills"] as Dictionary)["training_other_casters"]), 1)
@@ -50,16 +50,16 @@ func test_hester_lune_keeps_the_magic_room() -> void:
 	var rules: Array = (record["bias"] as Array).map(func(rule: Dictionary) -> String: return str(rule["rule"]))
 	assert_eq_deep(rules, ["borrowed_power", "untutored_blood", "collegium", "folk_working"])
 	var sim := Simulation.new(data, 3)
-	var hester: Staff = sim.staff["hester_lune"]
-	assert_eq(hester.room, "magic")
-	assert_eq(hester.loyalty, 75)
-	assert_eq(hester.trust, 50)
-	assert_eq(hester.line("signature"), "H. Lune, Warden. Read, not guessed.")
+	var mirabel: Staff = sim.staff["mirabel_lune"]
+	assert_eq(mirabel.room, "magic")
+	assert_eq(mirabel.loyalty, 75)
+	assert_eq(mirabel.trust, 50)
+	assert_eq(mirabel.line("signature"), "M. Lune, Warden. Read, not guessed.")
 	var listed: Array = sim.debug_view()["staff"].map(func(row: Dictionary) -> String: return str(row.get("name", "")))
-	assert_true(listed.has("Magister Hester Lune"), "she shows in F3's staff list: %s" % str(listed))
+	assert_true(listed.has("Magister Mirabel Lune"), "she shows in F3's staff list: %s" % str(listed))
 
 
-const STAFF: Array[String] = ["margery_thole", "jory_brask", "hugh_tallis", "hester_lune", "thava_sorn"]
+const STAFF: Array[String] = ["margery_thole", "jory_brask", "hugh_tallis", "mirabel_lune", "thava_sorn"]
 const SKILLS := {"Medicine": "medicine", "Perception": "perception", "Lore": "lore", "Persuasion": "persuasion",
 	"Animal handling": "animal_handling", "Survival": "survival", "Deception": "deception", "Athletics": "athletics",
 	"Locks and devices": "locks_and_devices", "Stealth": "stealth"}
@@ -105,7 +105,7 @@ func test_each_sheet_agrees_with_its_record() -> void:
 		var staff_regard := _table(path, "Regard for the staff")
 		assert_eq(staff_regard.size(), 4, "%s regards the other four" % id)
 		assert_eq((record["staff_regard"] as Dictionary).size(), 4)
-		var moves := _table(path, "What moves %s" % ("her" if id in ["margery_thole", "hester_lune", "thava_sorn"] else "him"))
+		var moves := _table(path, "What moves %s" % ("her" if id in ["margery_thole", "mirabel_lune", "thava_sorn"] else "him"))
 		var rows: Array = record["what_moves"]
 		assert_eq(moves.size(), rows.size(), "%s: every row of what moves them" % id)
 		for row: Dictionary in rows:
@@ -127,7 +127,7 @@ func test_jory_and_thava_still_fight() -> void:
 	assert_eq(int(data.staff_def("jory_brask")["fighting"]["skills"]["heavy_combat"]), 3)
 	assert_eq(int(data.staff_def("thava_sorn")["fighting"]["skills"]["flying"]), 3)
 	assert_false(data.staff_def("hugh_tallis").has("fighting"))
-	assert_eq(int(data.staff_def("hester_lune")["arcane"]["rating"]), 3)
+	assert_eq(int(data.staff_def("mirabel_lune")["arcane"]["rating"]), 3)
 
 
 ## Row label -> the other cells, from the table under the heading.

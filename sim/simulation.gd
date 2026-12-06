@@ -2419,7 +2419,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	if item.get("restores") is Dictionary:
 		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
 	# Magic (R7): what a thing does, and whether it is cursed, show only once
-	# Hester has appraised it. A magical thing can be lent, like gear.
+	# Mirabel has appraised it. A magical thing can be lent, like gear.
 	row["magical"] = bool(item.get("magical", false))
 	row["appraised"] = bool(entry.get("appraised", false))
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
@@ -4135,7 +4135,7 @@ func _run_room(run: TestRun) -> String:
 	return str(data.exam_def(run.def_id).get("room", ""))
 
 
-## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Hester
+## Who keeps a room today: Sister Thole, Jory Brask, Hugh Tallis or Mirabel
 ## Lune; Thava Sorn in the Testing Room during her visit; Hugh in the Cellar
 ## while an exam is held there. {} for nobody.
 func _keeper_of(room: String) -> Dictionary:
@@ -6316,8 +6316,8 @@ func _post_id(post: String) -> String:
 
 
 ## A post holder's name, as text writes it: their short name by default
-## ("Sister Thole", "Hester Lune"), "name" for the full one ("Magister Hester
-## Lune"), or "called" for the one used in passing ("Hester"). Someone who
+## ("Sister Thole", "Mirabel Lune"), "name" for the full one ("Magister Mirabel
+## Lune"), or "called" for the one used in passing ("Mirabel"). Someone who
 ## has left still has a name; a post nobody holds gives its title.
 func _name(post: String, form: String = "short_name") -> String:
 	var member := _post(post, true)
@@ -8248,7 +8248,7 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse("%s is not free today." % (adventurer.name if adventurer != null else adventurer_id))
 	var focus := arg.get_slice("|", 0)
 	if where == "magic":
-		# Caster training (MAG-6): Hester teaches casters, by the file, and no
+		# Caster training (MAG-6): Mirabel teaches casters, by the file, and no
 		# class focus; a sparring partner belongs in the yard.
 		if not Rooms.CASTERS.has(adventurer.adventurer_class):
 			return _refuse("%s trains casters. %s is on file as a %s." % [_name("warden"), adventurer.name, adventurer.adventurer_class])
@@ -8351,13 +8351,13 @@ func _trains_today(adventurer: Adventurer) -> bool:
 
 
 ## The room someone trains in: their focus's, the Magic Room for a caster
-## sent to Hester (R7), else the yard.
+## sent to Mirabel (R7), else the yard.
 func _training_room(adventurer: Adventurer) -> String:
 	return str(adventurer.training_focus.get("room", "yard")) if not adventurer.training_focus.is_empty() else "yard"
 
 
 ## Each evening: everyone in town who spent the day where they train (the
-## yard, or the Magic Room for Hester's casters) counts it, and it tires
+## yard, or the Magic Room for Mirabel's casters) counts it, and it tires
 ## them (TRN-5).
 func _count_yard_days() -> void:
 	if not bool(tuning.value("training.enabled")):
@@ -8517,7 +8517,7 @@ func _instructor_for(adventurer: Adventurer, by_clerk: bool, room: String = "yar
 	var none := {"id": "", "skill": 0, "paid_by": ""}
 	if yard_master == null:
 		return none
-	# borrowed_power: Hester trains a warlock only on a stamped request.
+	# borrowed_power: Mirabel trains a warlock only on a stamped request.
 	if room == "magic" and Bias.has_for(yard_master, "borrowed_power", adventurer) and Bias.is_warlock(adventurer) and not by_clerk:
 		return none
 	var cost := tuning.get_int("training.instructor_cost")
@@ -9468,7 +9468,7 @@ const READING_TEXT := {"font": "A hand in the basin.", "circle": "Cast until spe
 const FONT_SOURCES := {"Wizard": "study", "Cleric": "devotion", "Druid": "nature", "Sorcerer": "blood", "Bard": "song",
 	"Warlock": "bargain"}
 
-## The wards (MAG-4, MAG-5): "held" or "lapsed", what Hester has left of her
+## The wards (MAG-4, MAG-5): "held" or "lapsed", what Mirabel has left of her
 ## own purse, the desk's weekly share, and each week's payments, oldest
 ## first: {"week", "desk", "warden", "held"}.
 var ward_state: String = "held"
@@ -9565,7 +9565,7 @@ func _reading_move(run: TestRun, move: String) -> Dictionary:
 	return _done(out)
 
 
-## Circle scores, before Hester's rules: {"reserve", "control", "warm"}:
+## Circle scores, before Mirabel's rules: {"reserve", "control", "warm"}:
 ## reserve from Constitution, Wisdom and arcane work, control from
 ## Intelligence, discipline and arcane work, and the cast at which the
 ## chalk warms (a cast later with the wards lapsed: she stops too late).
@@ -9577,7 +9577,7 @@ func _circle_scores(adventurer: Adventurer) -> Dictionary:
 	return {"reserve": reserve, "control": control, "warm": warm, "arcane": arcane}
 
 
-## One cast in the Circle: another round in the chalk. Hester stops it the
+## One cast in the Circle: another round in the chalk. Mirabel stops it the
 ## moment the chalk warms, unless the clerk pushed.
 func _circle_cast(run: TestRun, pushed: bool) -> void:
 	run.state = "running"
@@ -9599,7 +9599,7 @@ func _circle_cast(run: TestRun, pushed: bool) -> void:
 		run.log.append({"speaker": warden.short_name, "line": warden.line("stop" if run.step >= int(scores["warm"]) else "push")})
 
 
-## Ends a reading and writes it up, in Hester's words with her margin
+## Ends a reading and writes it up, in Mirabel's words with her margin
 ## (MAG-1, MAG-2): the Font's source and class, the Circle's bands, what the
 ## Lantern finds. Then the accident roll (MAG-5), the event, and the paper on
 ## the desk the next morning.
@@ -9686,7 +9686,7 @@ func _finish_reading(run: TestRun, by: String) -> void:
 
 
 ## What the Lantern finds (MAG-2): hidden magical conditions, each on its
-## chance by Hester's skill (bargain-marks at her lesser skill), made known
+## chance by Mirabel's skill (bargain-marks at her lesser skill), made known
 ## and written as found at the Lantern; and signs from the hazards of the
 ## quests they have been on (R7-1).
 func _lantern(run: TestRun, adventurer: Adventurer, words: Dictionary, doc: Dictionary) -> Array[String]:
@@ -9760,7 +9760,7 @@ func _magic_accident(adventurer: Adventurer, picker: RandomNumberGenerator, push
 	return {"condition": _condition_words(cond), "died": false}
 
 
-## A reading left open at the end of the day is finished by Hester: the
+## A reading left open at the end of the day is finished by Mirabel: the
 ## Circle cast until the chalk warms.
 func _play_out_reading(run: TestRun) -> void:
 	var guard := 0
@@ -9827,8 +9827,8 @@ func _curse_carriers(members: Array[Adventurer], uids: Array[int]) -> void:
 
 
 ## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
-## Hester the rest from her own purse while it lasts. Paid in full, they
-## hold; short, they lapse. Hester minds both.
+## Mirabel the rest from her own purse while it lasts. Paid in full, they
+## hold; short, they lapse. Mirabel minds both.
 func _ward_week() -> void:
 	if not bool(tuning.value("magic.enabled")):
 		return
@@ -9875,9 +9875,9 @@ func set_ward_share(copper: int) -> Dictionary:
 	return _done({"share": ward_share})
 
 
-## What the screen may show of the wards (Hester's chalk ledger): their
+## What the screen may show of the wards (Mirabel's chalk ledger): their
 ## state as the chalk shows it, the weekly cost, the desk's share, and every
-## week's payments. Hester's own purse shows only in what she has paid.
+## week's payments. Mirabel's own purse shows only in what she has paid.
 func wards_view() -> Dictionary:
 	var share := ward_share if ward_share >= 0 else tuning.get_int("wards.desk_share")
 	var chalk := "fresh"
@@ -9904,7 +9904,7 @@ func reading_options(adventurer_id: String) -> Array[Dictionary]:
 
 
 ## Where someone may be sent to train (MAG-6): the yard, and for a caster
-## by file, the Magic Room with Hester Lune once magic is on.
+## by file, the Magic Room with Mirabel Lune once magic is on.
 func training_rooms(adventurer_id: String) -> Array[String]:
 	var out: Array[String] = []
 	var adventurer := find_adventurer(adventurer_id)

@@ -187,7 +187,20 @@ She does not want to be a legend. She wants to train someone worth training, and
 ## Hidden factors
 
 - **The shield arm.** Her old wound from Gull Point is worse than she lets on. She will never mention it, and she refuses to rest it.
-- **Saltmarch.** She will not talk about why she left. Sooner or later the Saltmarch guildmaster writes, and she has to decide.
+- **Saltmarch.** She will not talk about why she left. Sooner or later the Saltmarch guildmaster writes, and she has to decide. What really happened is below.
+
+### What happened at Saltmarch
+
+Hidden history, decided 3 December 2026 (`docs/design/decisions-2026-12-03.md`, 2.2).
+
+The Saltmarch guildmaster, **Aldous Crane**, sells passes at the C exam. He cannot buy the visiting examiner, so he buys the proctor of the exam's first part, the field trial, and a candidate who pays is marked through it whatever happens.
+
+Last autumn a wool merchant's son, **Piers Danning**, bought his pass. Crane sent him out on his first C job, a barrow clearance on the Gull Point road, and ordered Maren to lead it so that a famous name would stand behind the new rank. Maren had seen Piers in the yard and knew he was nowhere near C. She refused the job, went to Crane, and told him she knew what the pass had cost. Crane answered that the song made her hard to touch, but her father's mooring licence in the harbour was his to renew. Maren sold her horse the next day and walked inland. She has told nobody, because she has no proof, and because she half blames herself for not saying it to the Chapter.
+
+The job went out under another leader. Piers came back from it; one of the party did not. That death is a small weight she carries, the same as the two the song leaves out.
+
+- **How she tells it.** It is a secret on her sheet (`maren.saltmarch_passes`), so the honesty rules decide it. She tells it only with high trust, and only once she has told you she left after hard words with the guildmaster. She is honest: pressed before then, she holds it back or turns the question aside, and never lies about it.
+- **Thava.** Thava Sorn was examining at Saltmarch that week and suspects the passes. On her second visit she asks you what Maren knows. If Maren has told you, you can pass it on; then Thava takes it to the Chapter, a beat that waits for inquiries.
 - **She expects to be known.** Her patience at the desk is short. Keep her waiting, or ask her too many questions about what she has done, and she walks out.
 
 ## Relationships

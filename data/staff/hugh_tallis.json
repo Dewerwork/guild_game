@@ -106,7 +106,7 @@
     "asked_lark_high": {
       "trust": 2
     },
-    "asked_odo_fenn": {
+    "asked_fenn_odo": {
       "morale": -3,
       "trust": 2
     },
@@ -249,7 +249,7 @@
     "He comes back after closing, tidies the front desk, and reads what you wrote that day.",
     "He keeps a ledger he calls the Grey Book.",
     "He likes a complete answer, quiet, neat handwriting, Hob's understatement, Edda's records, Linna's plans, apples and chess.",
-    "He dislikes charm, flourishes, unsupported claims, Corvin Ashby's smile, exam wagers, and Odo Fenn's files.",
+    "He dislikes charm, flourishes, unsupported claims, Corvin Ashby's smile, exam wagers, and Fenn Odo's files.",
     "He is afraid of being wrong about someone again, in either direction."
   ],
   "voice_sheet": [
@@ -426,11 +426,11 @@
       "move": "asked_lark"
     },
     {
-      "event": "You ask for his record on Odo Fenn",
+      "event": "You ask for his record on Fenn Odo",
       "loyalty": 0,
       "morale": -3,
       "trust": 2,
-      "move": "asked_odo_fenn"
+      "move": "asked_fenn_odo"
     },
     {
       "event": "Edda writes the Ashwell chapter of her history",
@@ -455,8 +455,8 @@
       "text": "She was never found. In the second half of the year she can walk back into the hall, under the rules for someone marked dead who returns, though the paperwork is Hugh's. Where she has been depends on the run: with the Silver Ledger if it is drawn, in Saltmarch if not. Hugh has to examine her."
     },
     {
-      "title": "Odo Fenn",
-      "text": "He has kept a record of Odo Fenn's misfiled ratings for three years and never handed it in, because he knows what an inquiry does to a clerk. You can ask him for it."
+      "title": "Fenn Odo",
+      "text": "He has kept a record of Fenn Odo's misfiled ratings for three years and never handed it in, because he knows what an inquiry does to a clerk. You can ask him for it."
     },
     {
       "title": "Thava Sorn argued for him",
@@ -481,7 +481,7 @@
       "text": "Cards on Thursdays. She is the only person in the hall who calls him Hugh."
     },
     {
-      "name": "Odo Fenn",
+      "name": "Fenn Odo",
       "text": "The clerk at the desk next to yours, whose ratings Hugh has been checking for three years."
     },
     {
@@ -520,13 +520,13 @@
   "staff_regard": {
     "margery_thole": 6,
     "thava_sorn": 5,
-    "hester_lune": 4,
+    "mirabel_lune": 4,
     "jory_brask": -2
   },
   "staff_regard_why": {
     "margery_thole": "Cards on Thursdays",
     "thava_sorn": "She reads his reports first",
-    "hester_lune": "Sunday dinner, and an argument about definitions",
+    "mirabel_lune": "Sunday dinner, and an argument about definitions",
     "jory_brask": "The wagers. He suspects Jory of trading on exam results"
   },
   "arc_sheet": [
@@ -547,7 +547,7 @@
       "text": "Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's."
     },
     {
-      "title": "Odo Fenn",
+      "title": "Fenn Odo",
       "text": "With trust of 70 or more, he tells you about his record and asks what you would do with it."
     },
     {
@@ -647,8 +647,7 @@
           "text": "There are pencil shavings on his cuff."
         }
       ],
-      "text": "Your pencils are sharpened when you arrive. Nobody will say who did it.",
-      "draft": true
+      "text": "Your pencils are sharpened when you arrive. Nobody will say who did it."
     },
     {
       "id": "the_first_charmer",
@@ -666,8 +665,7 @@
           "text": "He reads it twice, hands it back, and says nothing else."
         }
       ],
-      "text": "The first time you rate someone above their tests on the strength of their manner, he asks to see the file, and says nothing else.",
-      "draft": true
+      "text": "The first time you rate someone above their tests on the strength of their manner, he asks to see the file, and says nothing else."
     },
     {
       "id": "corvin",
@@ -710,8 +708,7 @@
           ]
         }
       ],
-      "text": "Corvin sits a Charisma test and reads a band low. Once Corvin's claims start matching the truth, Hugh either changes how he reports him or does not. Sitting in on the test shows you which way he is leaning.",
-      "draft": true
+      "text": "Corvin sits a Charisma test and reads a band low. Once Corvin's claims start matching the truth, Hugh either changes how he reports him or does not. Sitting in on the test shows you which way he is leaning."
     },
     {
       "id": "eddas_chapter",
@@ -756,19 +753,18 @@
           ]
         }
       ],
-      "text": "Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's.",
-      "draft": true
+      "text": "Edda asks you to persuade Hugh to talk to her about Ashwell. If he does, she writes the three names properly, and Lark's."
     },
     {
-      "id": "odo_fenn",
-      "title": "Odo Fenn",
+      "id": "fenn_odo",
+      "title": "Fenn Odo",
       "when": {
         "trust_at_least": 70
       },
       "opening": [
         {
           "speaker": "self",
-          "text": "I have kept a record of Odo Fenn's ratings for three years. Misfiled, most of them. I never handed it in. I know what an inquiry does to a clerk."
+          "text": "I have kept a record of Fenn Odo's ratings for three years. Misfiled, most of them. I never handed it in. I know what an inquiry does to a clerk."
         },
         {
           "speaker": "self",
@@ -801,8 +797,7 @@
           }
         }
       ],
-      "text": "With trust of 70 or more, he tells you about his record and asks what you would do with it.",
-      "draft": true
+      "text": "With trust of 70 or more, he tells you about his record and asks what you would do with it."
     },
     {
       "id": "lark",
@@ -828,14 +823,13 @@
       "effects": {
         "returns": "lark_penhallow"
       },
-      "text": "In the second half of the year Lark Penhallow walks back in, and Hugh must examine her. You can sit in.",
-      "draft": true
+      "text": "In the second half of the year Lark Penhallow walks back in, and Hugh must examine her. You can sit in."
     },
     {
       "id": "the_desk",
       "title": "The desk",
       "waits_for": "clerk_rank",
-      "text": "If his reports clear you at an inquiry, or your Grey Book is good at the year's end, the guild master offers him the front desk again when you are promoted off it.",
+      "text": "If his reports clear you at an inquiry, or your Grey Book is good at the year's end, the guild master offers him the front desk again when you are promoted off it. The Grey Book counts toward your promotions: a good entry counts as a good mark in your review, once the review reads it.",
       "when": {
         "after_beat": "lark"
       },
@@ -851,8 +845,7 @@
       ],
       "effects": {
         "bias_off": "charm_low"
-      },
-      "draft": true
+      }
     }
   ],
   "talk": {
@@ -873,14 +866,13 @@
           "at": 70,
           "below": "asked_lark_low",
           "above": "asked_lark_high"
-        },
-        "draft": true
+        }
       },
       {
-        "id": "ask_odo_fenn",
-        "text": "May I see your record on Odo Fenn?",
+        "id": "ask_fenn_odo",
+        "text": "May I see your record on Fenn Odo?",
         "when": {
-          "after_beat": "odo_fenn"
+          "after_beat": "fenn_odo"
         },
         "reply": [
           {
@@ -888,8 +880,7 @@
             "text": "Here. Three years of it. Be careful who reads it."
           }
         ],
-        "move": "asked_odo_fenn",
-        "draft": true
+        "move": "asked_fenn_odo"
       }
     ]
   },
@@ -905,11 +896,6 @@
     "class": "Bard",
     "true_rank": "D",
     "claimed_rank": "C",
-    "draft_fields": [
-      "people",
-      "age",
-      "true_rank"
-    ],
     "greetings": [
       "Clerk! You won't remember me. Nobody here wants to.",
       "Lark Penhallow. Back from the dead, more or less.",
@@ -933,8 +919,7 @@
         "brief": "walked out of the Ashwell mine when the others did not",
         "tell": [
           "I walked out of Ashwell. They didn't. I don't talk about the rest."
-        ],
-        "draft": true
+        ]
       },
       {
         "id": "lark.saltmarch",
@@ -947,8 +932,7 @@
         "brief": "has been singing in Saltmarch these eight years",
         "tell": [
           "Eight years in Saltmarch. The taverns there pay in fish."
-        ],
-        "draft": true
+        ]
       }
     ]
   }

@@ -40,7 +40,6 @@
       "Press the rank stamp in the Rank box. Then pick up the guild seal from the rack and click the Guild seal box."
     ]
   },
-  "draft": true,
   "steps": [
     {
       "task": "Sign them on",

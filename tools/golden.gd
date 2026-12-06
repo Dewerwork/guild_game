@@ -82,16 +82,28 @@ static func settings_for(scale: bool) -> Dictionary:
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v7.save) were written with: these, before gossip, honesty and the
-## career. They are real saves from older versions, so they cannot be
-## written again.
+## save_v9.save) were written with: these, before gossip, honesty and the
+## career, and with the examiner's visit, her seniority weights and the
+## clerk's rent and food as they were before 3 December. They are real saves
+## from older versions, so they cannot be written again.
 static func old_save_settings() -> Dictionary:
 	var settings := SETTINGS.duplicate()
 	settings["gossip.enabled"] = false
 	settings.erase("honesty.enabled")
 	settings.erase("temperament.honest_at")
 	settings.erase("career.enabled")
+	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
+
+
+## The tuning of before 3 December (decisions-2026-12-03.md, 2.1 and 2.3).
+const BEFORE_3_DECEMBER := {
+	"examiner.visit_days": 5,
+	"examiner.seniority.per_quest": 3,
+	"examiner.seniority.per_year_before": 4,
+	"living.rent_per_week": 6,
+	"living.food_per_week": 4,
+}
 
 
 ## Plays one campaign to its end and returns the simulation, on data_for(campaign)

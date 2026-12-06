@@ -41,7 +41,6 @@
     "default": ""
   },
   "requires_system": "",
-  "draft": true,
   "task": "Look into the yard",
   "how": "In the hallway, click the Training Yard door."
 }

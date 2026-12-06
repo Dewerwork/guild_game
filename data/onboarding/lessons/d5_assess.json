@@ -45,7 +45,6 @@
       "Click {name}'s bed and choose Assess. Then press the guild seal in its box on the paper."
     ]
   },
-  "draft": true,
   "steps": [
     {
       "task": "Go to the Infirmary",

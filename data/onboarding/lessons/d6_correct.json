@@ -39,7 +39,6 @@
       "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file."
     ]
   },
-  "draft": true,
   "task": "Correct a wrong rumour",
   "how": "Click the marked person and choose Talk. Click What's the talk?. When they tell the wrong story, click the line that corrects it from the file. If someone else is at the counter, click That's all, thanks first."
 }

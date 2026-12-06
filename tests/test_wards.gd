@@ -1,6 +1,6 @@
 extends GutTest
 ## The Magic Room's wards (R7; MAG-4, MAG-5, R7-2 to R7-4): each week they
-## cost wards.weekly_cost, the desk paying its share and Hester the rest from
+## cost wards.weekly_cost, the desk paying its share and Mirabel the rest from
 ## her purse; her purse runs dry around month 6 and the wards lapse; lapsed,
 ## accidents are twice as likely and can kill; the new chalk lines halve
 ## them; the desk's share is set at her ledger.
@@ -22,12 +22,12 @@ func _to_week_end(sim: Simulation) -> void:
 		sim.end_day()
 
 
-func test_each_week_the_desk_pays_its_share_and_hester_the_rest() -> void:
+func test_each_week_the_desk_pays_its_share_and_mirabel_the_rest() -> void:
 	var sim := _sim()
 	var budget := sim.money.desk_budget
 	_to_week_end(sim)
 	assert_eq(budget - sim.money.desk_budget, 10, "wards.desk_share")
-	assert_eq(sim.warden_purse, 230, "Hester's ten from her 240")
+	assert_eq(sim.warden_purse, 230, "Mirabel's ten from her 240")
 	assert_eq(sim.ward_state, "held")
 	var ledger: Array = sim.wards_view()["ledger"]
 	assert_eq(ledger.back(), {"week": 1, "desk": 10, "warden": 10, "held": true})
@@ -48,14 +48,14 @@ func test_her_purse_runs_dry_around_month_six() -> void:
 
 func test_paying_in_full_keeps_the_wards_and_pleases_her() -> void:
 	var sim := _sim()
-	var hester: Staff = sim.staff["hester_lune"]
-	var loyalty := hester.loyalty
+	var mirabel: Staff = sim.staff["mirabel_lune"]
+	var loyalty := mirabel.loyalty
 	assert_true(sim.set_ward_share(20)["ok"])
 	assert_eq(sim.calendar.slots_left, sim.tuning.get_int("calendar.slots_per_day"), "free (R7-4)")
 	_to_week_end(sim)
 	assert_eq(sim.warden_purse, 240, "she pays nothing")
 	assert_eq(str(sim.wards_view()["chalk"]), "fresh")
-	assert_gt(hester.loyalty, loyalty, "the desk paying in full")
+	assert_gt(mirabel.loyalty, loyalty, "the desk paying in full")
 	assert_eq(int(sim.set_ward_share(99)["share"]), 20, "no more than the wards cost")
 
 

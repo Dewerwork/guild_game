@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 9
+const VERSION := 10
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -91,7 +91,8 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## The steps that bring an older save up to date: version -> a function
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
-	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8}
+	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
+		9: _from_9}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -220,6 +221,60 @@ static func _from_7(saved: Dictionary) -> Dictionary:
 ## TownMaker), and its ties' feelings with it.
 static func _from_8(saved: Dictionary) -> Dictionary:
 	return saved
+
+
+## What version 9 called by the names of before 3 December, and what they are
+## called now: the Warden, Hester Lune, is Mirabel Lune, and the coworker at
+## the other desk, Odo Fenn, is Fenn Odo. Ids first, then names as written.
+const RENAMED_FROM_9 := {"hester_lune": "mirabel_lune", "hester_patron": "mirabel_patron", "odo_fenn": "fenn_odo",
+	"Hester Lune": "Mirabel Lune", "H. Lune": "M. Lune", "Odo Fenn": "Fenn Odo"}
+
+
+## Version 9 kept the old names (RENAMED_FROM_9), as ids and in words already
+## written: the staff record and every key, action and run that names her,
+## and the papers she signed. Each is renamed where it stands, keys in their
+## order. The client Hester Pike keeps her name.
+static func _from_9(saved: Dictionary) -> Dictionary:
+	return _renamed(saved)
+
+
+## A saved value with RENAMED_FROM_9 applied to every key and string in it,
+## changed in place so that typed arrays and dictionaries keep their types.
+static func _renamed(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_STRING:
+			return _renamed_text(value)
+		TYPE_STRING_NAME:
+			return StringName(_renamed_text(str(value)))
+		TYPE_DICTIONARY:
+			var dict: Dictionary = value
+			var keys := dict.keys()
+			var values := dict.values()
+			dict.clear()
+			for i: int in keys.size():
+				dict[_renamed(keys[i])] = _renamed(values[i])
+			return dict
+		TYPE_ARRAY:
+			var list: Array = value
+			for i: int in list.size():
+				list[i] = _renamed(list[i])
+			return list
+		TYPE_PACKED_STRING_ARRAY:
+			var strings: PackedStringArray = value
+			for i: int in strings.size():
+				strings[i] = _renamed_text(strings[i])
+			return strings
+	return value
+
+
+static func _renamed_text(text: String) -> String:
+	if not (text.contains("ester") or text.contains("Lune") or text.contains("enn")):
+		return text
+	var out := text
+	for old: String in RENAMED_FROM_9:
+		out = out.replace(old, RENAMED_FROM_9[old])
+	# "Hester" on its own is what she was called in passing.
+	return out.replace("Hester Pike", "\u0001").replace("Hester", "Mirabel").replace("\u0001", "Hester Pike")
 
 
 ## Runs a save through each step from one version to another.

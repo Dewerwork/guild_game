@@ -113,18 +113,18 @@ func test_a_bout_called_while_they_are_winning_is_not_called_right() -> void:
 	assert_eq(_member(sim, "jory_brask").count("bouts_called_right"), 0)
 
 
-func test_hester_offers_linna_patronage_when_she_reaches_c() -> void:
+func test_mirabel_offers_linna_patronage_when_she_reaches_c() -> void:
 	var sim := _cast_sim(["linna_kesh"])
-	var hester := _member(sim, "hester_lune")
+	var mirabel := _member(sim, "mirabel_lune")
 	sim.end_day()
-	assert_ne(str(hester.scene.get("beat", "")), "linna", "not at E")
+	assert_ne(str(mirabel.scene.get("beat", "")), "linna", "not at E")
 	var linna := sim.find_adventurer("linna_kesh")
 	linna.true_rank = sim.data.rank_value("C")
 	sim.end_day()
-	assert_eq(str(hester.scene["beat"]), "linna", "R8 done-when")
-	var lines := _hear(sim, "hester_lune")
+	assert_eq(str(mirabel.scene["beat"]), "linna", "R8 done-when")
+	var lines := _hear(sim, "mirabel_lune")
 	assert_true(_said(lines, "I will stand for you"), str(lines))
-	assert_true(linna.flags.has("hester_patron"), "the way to Linna's dream is open")
+	assert_true(linna.flags.has("mirabel_patron"), "the way to Linna's dream is open")
 
 
 func test_the_quiet_room_ends_low_spirits_and_gives_her_mind_skill_two() -> void:
@@ -154,38 +154,66 @@ func test_the_bell_stops_jory_letting_brave_fighters_go_on() -> void:
 	assert_true(Bias.has(jory, "pushes_brave"), "only bias 1")
 
 
-func test_hesters_talk_with_nessa_ends_borrowed_power_for_nessa_alone() -> void:
+func test_mirabels_talk_with_nessa_ends_borrowed_power_for_nessa_alone() -> void:
 	var sim := _cast_sim(["nessa_pryce"], {}, [H.adventurer("w2", "Warlock", "D")])
-	var hester := _member(sim, "hester_lune")
+	var mirabel := _member(sim, "mirabel_lune")
 	var nessa := sim.find_adventurer("nessa_pryce")
-	hester.fired_beats.assign(["day_one", "the_font", "the_chalk", "linna", "the_note"])
+	mirabel.fired_beats.assign(["day_one", "the_font", "the_chalk", "linna", "the_note"])
 	nessa.room_today = "magic"
-	assert_true(sim.alone_with(hester, "nessa_pryce"))
+	assert_true(sim.alone_with(mirabel, "nessa_pryce"))
 	StaffStory.check(sim)
-	assert_eq(str(hester.scene["beat"]), "corra")
-	assert_false(Bias.has_for(hester, "borrowed_power", nessa), "Nessa read as anyone")
+	assert_eq(str(mirabel.scene["beat"]), "corra")
+	assert_false(Bias.has_for(mirabel, "borrowed_power", nessa), "Nessa read as anyone")
 	var warlock := sim.find_adventurer("w2")
 	warlock.room_today = "hall"
-	assert_true(Bias.has_for(hester, "borrowed_power", warlock), "any other warlock, still borrowed")
-	assert_eq(Bias.reading_margins(hester, nessa, false), [] as Array[String])
+	assert_true(Bias.has_for(mirabel, "borrowed_power", warlock), "any other warlock, still borrowed")
+	assert_eq(Bias.reading_margins(mirabel, nessa, false), [] as Array[String])
 
 
 func test_beats_that_wait_stay_inert_and_are_listed() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")])
 	var hugh := _member(sim, "hugh_tallis")
-	hugh.fired_beats.assign(["day_one", "the_first_charmer", "corvin", "eddas_chapter", "odo_fenn", "lark"])
+	hugh.fired_beats.assign(["day_one", "the_first_charmer", "corvin", "eddas_chapter", "fenn_odo", "lark"])
 	for i: int in range(3):
 		sim.end_day()
 	assert_true(hugh.scene.is_empty(), "the desk waits for the clerk's rank")
 	assert_true(Bias.has(hugh, "charm_low"))
 	var waiting := sim.data.warnings().filter(func(line: String) -> bool: return line.begins_with("Waiting"))
 	assert_eq(waiting.size(), 7, str(waiting))
-	for words: String in ["\"The desk\"", "\"The informer\"", "\"The Waking\"", "\"Saltmarch\"", "\"The S exam\"", "\"Hugh\"",
+	for words: String in ["\"The desk\"", "\"The informer\"", "\"The Waking\"", "\"Saltmarch, at the Chapter\"", "\"The S exam\"", "\"Hugh\"",
 			"\"The recall\""]:
 		assert_true(waiting.any(func(line: String) -> bool: return line.contains(words)), words)
 	# Its effects, when the system comes, break the bias as the sheet says.
 	StaffStory.apply(sim, hugh, StaffStory.beat_of(hugh.def, "the_desk")["effects"], {})
 	assert_false(Bias.has(hugh, "charm_low"))
+
+
+## The decisions of 3 December: Thava asks about Saltmarch on her second
+## visit, and what she can be told depends on what Maren has told the clerk.
+## Taking it to the Chapter waits for inquiries.
+func test_thava_asks_about_saltmarch_and_what_maren_has_told_you_decides_the_answers() -> void:
+	var sim := _cast_sim(["maren_voss"])
+	var thava := _member(sim, "thava_sorn")
+	var told := StaffStory.beat_of(thava.def, "saltmarch_told")
+	var plain := StaffStory.beat_of(thava.def, "saltmarch")
+	assert_false(told.has("waits_for") or plain.has("waits_for"), "the question no longer waits")
+	assert_eq(StaffStory.beat_of(thava.def, "saltmarch_chapter")["waits_for"], "inquiries")
+	var ids: Array = (thava.def["arc"] as Array).map(func(beat: Dictionary) -> String: return str(beat["id"]))
+	assert_lt(ids.find("saltmarch_told"), ids.find("saltmarch"), "the told version is looked at first")
+	var asked := {"told_fact": told["when"]["told_fact"]}
+	assert_false(StaffStory.holds(sim, thava, asked), "Maren has told the clerk nothing")
+	sim.find_adventurer("maren_voss").told_facts.append("maren.saltmarch_passes")
+	assert_true(StaffStory.holds(sim, thava, asked))
+	var fact: Dictionary = (sim.data.adventurer_def("maren_voss")["facts"] as Array).filter(
+		func(entry: Dictionary) -> bool: return str(entry["id"]) == "maren.saltmarch_passes")[0]
+	assert_eq(fact["privacy"], "secret", "the honesty rules decide when she tells it")
+
+
+func test_jory_is_the_informer_whenever_the_silver_ledger_is_drawn() -> void:
+	var sim := _cast_sim([])
+	var informer := StaffStory.beat_of(_member(sim, "jory_brask").def, "the_informer")
+	assert_eq(informer["waits_for"], "threats")
+	assert_eq(informer["when"], {}, "nothing else needed, not even the bell")
 
 
 func test_an_orderly_is_taken_on_from_the_retired() -> void:
@@ -229,7 +257,7 @@ func test_the_bout_veteran_fights_in_jorys_place() -> void:
 func test_lark_penhallow_walks_back_in_with_no_back_pay() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")], {"tests.enabled": true})
 	var hugh := _member(sim, "hugh_tallis")
-	hugh.fired_beats.assign(["day_one", "the_first_charmer", "corvin", "eddas_chapter", "odo_fenn"])
+	hugh.fired_beats.assign(["day_one", "the_first_charmer", "corvin", "eddas_chapter", "fenn_odo"])
 	var budget := sim.money.desk_budget
 	H.end_days_until(sim, sim.calendar.days_in_month * sim.calendar.months_in_campaign / 2 + 1)
 	assert_eq(str(hugh.scene.get("beat", "")), "lark", "in the second half of the year")

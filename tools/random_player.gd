@@ -640,7 +640,7 @@ func _training(sim: Simulation, day: int) -> void:
 	if options.is_empty():
 		return
 	var focus := str(options[rng.randi_range(0, options.size() - 1)]["focus"])
-	# A caster now and then trains with Hester instead (R7), at no class focus.
+	# A caster now and then trains with Mirabel instead (R7), at no class focus.
 	if sim.training_rooms(id).has("magic") and not focus.begins_with("class:") and rng.randf() < 0.5:
 		sim.send_to_room(id, "magic", "train", focus)
 		return

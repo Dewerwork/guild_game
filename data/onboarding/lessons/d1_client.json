@@ -45,7 +45,6 @@
       "Pick up a rank stamp from the rack at the bottom right and click the Rank box. Then pick up the guild seal and click the Guild seal box."
     ]
   },
-  "draft": true,
   "steps": [
     {
       "task": "Call the client up",

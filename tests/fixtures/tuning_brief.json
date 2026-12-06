@@ -549,13 +549,13 @@
   },
   "examiner": {
     "months_between": 3,
-    "visit_days": 5,
+    "visit_days": 7,
     "notice_days": 28,
     "seats_per_day": 3,
     "seniority": {
-      "per_quest": 3,
+      "per_quest": 4,
       "per_week": 1,
-      "per_year_before": 4
+      "per_year_before": 2
     }
   },
   "desks": {
@@ -829,8 +829,8 @@
   },
   "living": {
     "enabled": false,
-    "rent_per_week": 6,
-    "food_per_week": 4,
+    "rent_per_week": 5,
+    "food_per_week": 5,
     "furnishings_per_visit": 2
   },
   "gossip": {

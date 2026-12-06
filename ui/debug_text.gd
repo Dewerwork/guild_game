@@ -299,7 +299,7 @@ static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 			lines.append_array(_test_lines(run))
 			continue
 		if str(run.get("kind", "")) == "reading":
-			# A reading (R7): what it showed, Hester's reasons, any accident.
+			# A reading (R7): what it showed, Mirabel's reasons, any accident.
 			var read: Dictionary = run["result"]
 			if not read.is_empty():
 				var accident: Dictionary = read.get("accident", {})

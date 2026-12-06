@@ -100,7 +100,7 @@ func test_each_room_shows_who_the_rooms_view_lists() -> void:
 	await wait_process_frames(1)
 	var magic := await _go("magic_room")
 	assert_not_null(magic.person_for("a2"))
-	assert_not_null(magic.person_for("hester_lune"))
+	assert_not_null(magic.person_for("mirabel_lune"))
 	assert_null(main.hall.person_for("a1"), "not in the hall today")
 
 

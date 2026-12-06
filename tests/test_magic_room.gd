@@ -1,10 +1,10 @@
 extends GutTest
 ## The Magic Room's readings (R7; MAG-1 to MAG-3, MAG-6): consent and
 ## refusal; the Font names a source and a class, and finds a spark; the
-## Circle reads arcane work, reserve and control, cast by cast, and Hester
+## Circle reads arcane work, reserve and control, cast by cast, and Mirabel
 ## stops it when the chalk warms; the Lantern catches what it should at her
 ## skill; her four rules, each with its reason or margin; and caster
-## training in the room, slower and under Hester.
+## training in the room, slower and under Mirabel.
 
 const H := preload("res://tests/helpers.gd")
 
@@ -34,7 +34,7 @@ func _sim(sheets: Array, classes: Array, overrides: Dictionary = {}) -> Simulati
 	return H.quiet_sim({}, list, all)
 
 
-## Takes a reading through to its end with Hester's own pace. Returns the run.
+## Takes a reading through to its end with Mirabel's own pace. Returns the run.
 func _read(sim: Simulation, id: String, which: String) -> TestRun:
 	var out := sim.send_to_room(id, "magic", "reading", which)
 	assert_true(out["ok"], str(out))
@@ -50,7 +50,7 @@ func _has(lines: Array, text: String) -> bool:
 	return lines.any(func(line: Variant) -> bool: return str(line).contains(text))
 
 
-func test_the_font_tells_you_isaura_is_a_sorcerer_in_hesters_margin() -> void:
+func test_the_font_tells_you_isaura_is_a_sorcerer_in_mirabels_margin() -> void:
 	var sim := _cast_sim(["isaura_vell"])
 	var run := _read(sim, "isaura_vell", "font")
 	assert_true(_has(run.report["lines"], "The water answers to blood."))
@@ -86,7 +86,7 @@ func test_the_font_and_the_lantern_need_consent() -> void:
 	assert_true(wary.send_to_room("a1", "magic", "reading", "circle")["ok"], "the Circle needs no consent")
 
 
-func test_the_circle_reads_cast_by_cast_and_hester_stops_at_the_warm_chalk() -> void:
+func test_the_circle_reads_cast_by_cast_and_mirabel_stops_at_the_warm_chalk() -> void:
 	var sim := _cast_sim(["linna_kesh"])
 	var out := sim.send_to_room("linna_kesh", "magic", "reading", "circle")
 	var run := sim.find_run(int(out["run"]["id"]))
@@ -95,7 +95,7 @@ func test_the_circle_reads_cast_by_cast_and_hester_stops_at_the_warm_chalk() -> 
 	while run.is_open():
 		sim.test_move(run.id, "hold")
 	assert_eq(run.step, warm, "she stops the moment the chalk warms")
-	assert_eq(run.called_by, "hester_lune")
+	assert_eq(run.called_by, "mirabel_lune")
 	for heading: String in ["Arcane work:", "Reserve:", "Control:"]:
 		assert_true(_has(run.report["lines"], heading), heading)
 	var short := _cast_sim(["linna_kesh"])
@@ -166,26 +166,26 @@ func test_a_bargain_mark_is_a_danger_and_every_warlock_reading_borrowed() -> voi
 func test_the_scrying_mirror_raises_her_skill_at_bargain_marks() -> void:
 	var sim := _cast_sim(["nessa_pryce"])
 	var marks := {"id": "lantern_bargain_marks", "attribute": ""}
-	assert_eq(sim._test_skill("hester_lune", marks), 2)
+	assert_eq(sim._test_skill("mirabel_lune", marks), 2)
 	sim.money.desk_budget = 500
 	assert_true(sim.buy_fixture("scrying_mirror")["ok"])
-	assert_eq(sim._test_skill("hester_lune", marks), 3, "RM-7")
-	assert_eq(sim._test_skill("hester_lune", {"id": "lantern", "attribute": ""}), 3)
+	assert_eq(sim._test_skill("mirabel_lune", marks), 3, "RM-7")
+	assert_eq(sim._test_skill("mirabel_lune", {"id": "lantern", "attribute": ""}), 3)
 
 
-func test_hesters_rules_move_the_circle_with_their_reasons() -> void:
+func test_mirabels_rules_move_the_circle_with_their_reasons() -> void:
 	var sim := _sim([{"collegium": true}, {}, {}], ["Wizard", "Warlock", "Druid"])
-	var hester: Staff = sim.staff["hester_lune"]
-	var collegium := Bias.circle_shift(hester, sim.find_adventurer("a1"))
+	var mirabel: Staff = sim.staff["mirabel_lune"]
+	var collegium := Bias.circle_shift(mirabel, sim.find_adventurer("a1"))
 	assert_eq(int(collegium["reserve"]), 1)
 	assert_true((collegium["reasons"] as Array).has("Collegium-taught. Reserve read a band high."))
-	var warlock := Bias.circle_shift(hester, sim.find_adventurer("a2"))
+	var warlock := Bias.circle_shift(mirabel, sim.find_adventurer("a2"))
 	assert_eq(int(warlock["control"]), -1)
-	assert_eq(Bias.reading_margins(hester, sim.find_adventurer("a3"), false), ["folk working; sound enough."] as Array[String],
+	assert_eq(Bias.reading_margins(mirabel, sim.find_adventurer("a3"), false), ["folk working; sound enough."] as Array[String],
 		"folk_working changes no reading")
-	assert_eq(int(Bias.circle_shift(hester, sim.find_adventurer("a3"))["control"]), 0)
+	assert_eq(int(Bias.circle_shift(mirabel, sim.find_adventurer("a3"))["control"]), 0)
 	for rule: String in ["borrowed_power", "untutored_blood", "collegium", "folk_working"]:
-		assert_true(Bias.has(hester, rule), rule)
+		assert_true(Bias.has(mirabel, rule), rule)
 
 
 func test_readings_are_booked_and_paid_and_written_up() -> void:
@@ -207,27 +207,27 @@ func test_readings_are_booked_and_paid_and_written_up() -> void:
 	assert_false(run.is_open())
 
 
-func test_caster_training_is_slower_and_under_hester() -> void:
+func test_caster_training_is_slower_and_under_mirabel() -> void:
 	var sim := _sim([{"attributes": {"intelligence": {"score": 12, "growth": 100}}}, {}], ["Wizard", "Fighter"])
 	assert_false(sim.send_to_room("a2", "magic", "train", "attribute:strength")["ok"], "casters only")
 	assert_true(sim.send_to_room("a1", "magic", "train", "attribute:intelligence")["ok"])
 	var adventurer := sim.find_adventurer("a1")
 	assert_eq(sim.room_of(adventurer), "magic")
 	var week := sim._train_one(adventurer, 1)
-	assert_eq(str(week["instructor"]), "hester_lune")
+	assert_eq(str(week["instructor"]), "mirabel_lune")
 	assert_eq(int(week["skill"]), 3, "wizards at training_wizards")
 	assert_eq(int(week["chance"]), 30, "growth 100, times 0.5 with her, times training.magic_factor 0.6")
 
 
-func test_hester_trains_a_warlock_only_when_the_clerk_asks() -> void:
+func test_mirabel_trains_a_warlock_only_when_the_clerk_asks() -> void:
 	var sim := _sim([{}], ["Warlock"])
-	var hester: Staff = sim.staff["hester_lune"]
-	var trust := hester.trust
+	var mirabel: Staff = sim.staff["mirabel_lune"]
+	var trust := mirabel.trust
 	var warlock := sim.find_adventurer("a1")
 	warlock.training_focus = {"focus": "attribute:charisma", "until_week": 3, "by": "self", "room": "magic"}
 	assert_eq(str(sim._instructor_for(warlock, false, "magic")["id"]), "", "not on their own")
 	assert_true(sim.send_to_room("a1", "magic", "train", "attribute:charisma")["ok"])
-	assert_lt(hester.trust, trust, "she minds the request")
+	assert_lt(mirabel.trust, trust, "she minds the request")
 	assert_eq(int(sim._instructor_for(warlock, true, "magic")["skill"]), 1, "and then at skill 1")
 
 
@@ -240,8 +240,8 @@ func test_wardwork_lifts_a_curse_found_at_the_lantern() -> void:
 	cond["aware"] = false
 	_read(sim, "a1", "lantern")
 	sim.end_day()
-	var hester: Staff = sim.staff["hester_lune"]
-	var morale := hester.morale
+	var mirabel: Staff = sim.staff["mirabel_lune"]
+	var morale := mirabel.morale
 	var out := sim.treat("a1", int(cond["uid"]), "wardwork")
 	assert_true(out["ok"], str(out))
-	assert_gt(hester.morale, morale, "a curse she found, lifted in time")
+	assert_gt(mirabel.morale, morale, "a curse she found, lifted in time")

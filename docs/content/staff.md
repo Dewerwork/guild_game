@@ -62,7 +62,7 @@ Someone who works at the guild. Code never names them: it finds whoever holds a 
 | Field | Needed | What it is |
 | --- | --- | --- |
 | `id, name, short_name` | yes | Who they are. `short_name` is how text names them ("Sister Thole") |
-| `called` | no | The name used in passing ("Hester"); the short name if left out |
+| `called` | no | The name used in passing ("Mirabel"); the short name if left out |
 | `figure` | no | How the screen draws them: a class figure such as `Cleric`, or `Elder` |
 | `people, age` | yes | As on a character sheet |
 | `post` | yes | Their title, in words |
