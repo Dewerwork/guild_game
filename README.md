@@ -58,7 +58,7 @@ paperwork on the desk below.
 | 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done.** A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 | 40. The decisions of 3 December (pull request 0 of `docs/design/character-sheet-build-plan.md`) | **Done.** `docs/design/decisions-2026-12-03.md` section 3, applied. The visiting examiner stays seven days; her seats go by seniority with a completed quest worth 4, a year adventuring before joining 2 and a week in the guild 1; rent and food are 5 copper a week each; the oral exam table costs 50, the Long March route 30, the scrying mirror 150 and two more beds 80. The Warden is Mirabel Lune and the coworker at the other desk Fenn Odo, in ids, files and words; save format 10 renames them in an older save. Why Maren left Saltmarch is written: a secret on her sheet that she tells only with high trust, and Thava's question on her second visit, with what she does with the answer waiting for inquiries. Jory is the Silver Ledger's informer whenever it is drawn, and Hugh's Grey Book counts toward the clerk's promotions once the review reads it. Every draft mark in the content is cleared, since David approved it all; the only drafts are Maren's new secret and Thava's new Saltmarch beats, written for this. |
 
-1702 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1705 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -1035,13 +1035,16 @@ says why not, so a new variable is saved the day it is added.
   made on load as a new campaign on the save's seed would make it; the step
   from 9 renames the Warden, Hester Lune, to Mirabel Lune, and the coworker
   Odo Fenn to Fenn Odo (the decisions of 3 December), in ids and in words
-  already written, keeping the client Hester Pike's name.
+  already written, keeping the client Hester Pike's name. The old and new
+  names are in `data/renamed.json`, not in the code.
   `tests/fixtures/save_v1.save` to `save_v9.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
   (`Golden.old_save_settings()`, which also keeps the examiner's visit,
   her seniority weights and the clerk's rent and food as they were before
-  3 December). Gossip changed no saved shape: a heard
+  3 December), and the staff in the order their files had then: a save
+  keeps its staff in the order it was written, a new campaign takes them
+  in file order, and the Warden's file now sorts fourth, not first. Gossip changed no saved shape: a heard
   memory is a new `via` value, a rumour a belief with a new `how`, a rumour
   exchange a new key on the day's exchange, and blame a new fact on an
   event.
@@ -1309,6 +1312,7 @@ The other data files hold content:
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
 | `data/desks.json` | The other desks that nominate for the examiner (Fenn Odo, and two placeholder names), and the names their nominees are drawn from |
 | `data/fixtures.json` | The fixtures the rooms can be fitted with (R3): each one's room, cost, what it does, and the rooms phase its effect belongs to; one marked `story` comes only with a story (Thole's quiet room, R8) |
+| `data/renamed.json` | Names changed after saves were written (the Warden, once Hester Lune, and the coworker once called Odo Fenn), old and new, and the text that keeps an old name; the save step from version 9 applies them |
 | `data/furnishings.json` | The furnishings for the clerk's room (L7): each piece's name, price in copper, size (a large one takes both hands), the tradesperson who sells it, and its description |
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Mirabel Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
 | `data/staff/wenna_coll.json` | Wenna Coll, the outgoing clerk: a member of staff who holds the post `outgoing_clerk`, with her voice, her first question as a scene, and her farewell. She is in a campaign only when it begins with the tutorial |

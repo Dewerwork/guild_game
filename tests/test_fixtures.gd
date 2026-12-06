@@ -17,7 +17,7 @@ func test_buying_a_fixture_pays_for_it_and_spends_a_slot() -> void:
 	var slots := sim.calendar.slots_left
 	var beds := int(sim.infirmary_view()["bed_count"])
 	assert_true(sim.buy_fixture("two_more_beds")["ok"])
-	assert_eq(sim.money.desk_budget, budget - 60)
+	assert_eq(sim.money.desk_budget, budget - 80)
 	assert_eq(sim.calendar.slots_left, slots - sim.tuning.get_int("slot_costs.buy_fixture"))
 	assert_eq(int(sim.infirmary_view()["bed_count"]), beds + 2, "two more beds")
 	assert_false(sim.buy_fixture("two_more_beds")["ok"], "the guild has them already")

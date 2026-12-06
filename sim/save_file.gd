@@ -223,58 +223,66 @@ static func _from_8(saved: Dictionary) -> Dictionary:
 	return saved
 
 
-## What version 9 called by the names of before 3 December, and what they are
-## called now: the Warden, Hester Lune, is Mirabel Lune, and the coworker at
-## the other desk, Odo Fenn, is Fenn Odo. Ids first, then names as written.
-const RENAMED_FROM_9 := {"hester_lune": "mirabel_lune", "hester_patron": "mirabel_patron", "odo_fenn": "fenn_odo",
-	"Hester Lune": "Mirabel Lune", "H. Lune": "M. Lune", "Odo Fenn": "Fenn Odo"}
+## Where the names changed after a save was written are listed, old and new,
+## with the texts that keep an old name.
+const RENAMED_PATH := "res://data/renamed.json"
 
 
-## Version 9 kept the old names (RENAMED_FROM_9), as ids and in words already
-## written: the staff record and every key, action and run that names her,
-## and the papers she signed. Each is renamed where it stands, keys in their
-## order. The client Hester Pike keeps her name.
+## Version 9 kept the names of before 3 December (data/renamed.json), as ids
+## and in words already written: the staff record and every key, action and
+## run that names the Warden, and the papers she signed. Each is renamed where
+## it stands, keys in their order.
 static func _from_9(saved: Dictionary) -> Dictionary:
-	return _renamed(saved)
+	var table: Dictionary = GameData.read_json(RENAMED_PATH)["from_9"]
+	return _renamed(saved, table["renamed"], table["kept"])
 
 
-## A saved value with RENAMED_FROM_9 applied to every key and string in it,
-## changed in place so that typed arrays and dictionaries keep their types.
-static func _renamed(value: Variant) -> Variant:
+## A saved value with each [old, new] pair applied to every key and string in
+## it, in order, leaving the kept texts alone. Changed in place so that typed
+## arrays and dictionaries keep their types.
+static func _renamed(value: Variant, pairs: Array, kept: Array) -> Variant:
 	match typeof(value):
 		TYPE_STRING:
-			return _renamed_text(value)
+			return _renamed_text(value, pairs, kept)
 		TYPE_STRING_NAME:
-			return StringName(_renamed_text(str(value)))
+			return StringName(_renamed_text(str(value), pairs, kept))
 		TYPE_DICTIONARY:
 			var dict: Dictionary = value
 			var keys := dict.keys()
 			var values := dict.values()
 			dict.clear()
 			for i: int in keys.size():
-				dict[_renamed(keys[i])] = _renamed(values[i])
+				dict[_renamed(keys[i], pairs, kept)] = _renamed(values[i], pairs, kept)
 			return dict
 		TYPE_ARRAY:
 			var list: Array = value
 			for i: int in list.size():
-				list[i] = _renamed(list[i])
+				list[i] = _renamed(list[i], pairs, kept)
 			return list
 		TYPE_PACKED_STRING_ARRAY:
 			var strings: PackedStringArray = value
 			for i: int in strings.size():
-				strings[i] = _renamed_text(strings[i])
+				strings[i] = _renamed_text(strings[i], pairs, kept)
 			return strings
 	return value
 
 
-static func _renamed_text(text: String) -> String:
-	if not (text.contains("ester") or text.contains("Lune") or text.contains("enn")):
+static func _renamed_text(text: String, pairs: Array, kept: Array) -> String:
+	var touched := false
+	for pair: Array in pairs:
+		if text.contains(str(pair[0])):
+			touched = true
+			break
+	if not touched:
 		return text
 	var out := text
-	for old: String in RENAMED_FROM_9:
-		out = out.replace(old, RENAMED_FROM_9[old])
-	# "Hester" on its own is what she was called in passing.
-	return out.replace("Hester Pike", "\u0001").replace("Hester", "Mirabel").replace("\u0001", "Hester Pike")
+	for i: int in kept.size():
+		out = out.replace(str(kept[i]), "\u0001%d\u0001" % i)
+	for pair: Array in pairs:
+		out = out.replace(str(pair[0]), str(pair[1]))
+	for i: int in kept.size():
+		out = out.replace("\u0001%d\u0001" % i, str(kept[i]))
+	return out
 
 
 ## Runs a save through each step from one version to another.

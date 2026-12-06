@@ -155,6 +155,19 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
+## The content the save fixtures were played on: the tuning of their day
+## (Golden.old_save_settings), and the staff in the order their files had then,
+## the Warden's first while it was hester_lune.json. A save keeps its staff in
+## the order it was written; a new campaign takes them in file order, and the
+## order is the order they draw on the dice.
+func _old_save_data() -> GameData:
+	var data := H.content_data(Golden.old_save_settings())
+	var warden := data.staff_def("mirabel_lune")
+	data.staff_defs.erase(warden)
+	data.staff_defs.push_front(warden)
+	return data
+
+
 ## tests/fixtures/save_v1.save to save_v9.save were written by the game as
 ## it was at format versions 1 to 9: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
@@ -167,7 +180,7 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 ## straight through is compared with the old words put back.
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
-	var straight := Golden.play(campaign, H.content_data(Golden.old_save_settings()))
+	var straight := Golden.play(campaign, _old_save_data())
 	var actions: Array = straight.action_log
 	var expected := Golden.digests(straight)
 	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
@@ -199,7 +212,7 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 			assert_false(game.has("town"), "version 8 had no town")
 		assert_true((game["staff"] as Dictionary).has("mirabel_lune") and not (game["staff"] as Dictionary).has("hester_lune"),
 			"version 9 named the Warden Hester Lune")
-		var loaded := Simulation.from_save(H.content_data(Golden.old_save_settings()), game)
+		var loaded := Simulation.from_save(_old_save_data(), game)
 		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
 		assert_eq(loaded.action_log.size(), 1012)
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")

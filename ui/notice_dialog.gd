@@ -318,17 +318,20 @@ func _examiner_visit(notice: Dictionary) -> void:
 
 func _seat_list(notice: Dictionary) -> void:
 	add_heading("The examiner's seat list")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 4)
+	# A row a day, each a block of its own, so that seven full days run on to
+	# the next page; the day is printed a set width, so the names line up.
 	for row: Dictionary in notice["days"]:
-		grid.add_child(UiKit.label("Day %d" % row["day"], UiKit.INK_FAINT))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 24)
+		var day := UiKit.label("Day %d" % row["day"], UiKit.INK_FAINT)
+		day.custom_minimum_size = Vector2(64, 0)
+		grid.add_child(day)
 		var names: Array = row["names"]
 		var seated := UiKit.wrapped(", ".join(PackedStringArray(names)) if not names.is_empty() else "No one", UiKit.INK)
 		seated.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(seated)
-	body.add_child(grid)
+		add_block(grid)
 	var waiting: Array = notice["waiting"]
 	if not waiting.is_empty():
 		body.add_child(UiKit.wrapped("Waiting for her next visit: %s." % ", ".join(PackedStringArray(waiting)), UiKit.INK_WARN))

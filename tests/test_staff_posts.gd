@@ -48,7 +48,7 @@ func test_each_mistake_has_its_own_message() -> void:
 	assert_has(_problems({"thava_sorn": []}),
 		"No member of staff holds the visiting_examiner post. Its holder: %s" % StaffPosts.POSTS["visiting_examiner"])
 	assert_has(_problems({"hugh_tallis": ["examiner", "warden"]}),
-		"The warden post is held by mirabel_lune and hugh_tallis; each post has one holder.")
+		"The warden post is held by hugh_tallis and mirabel_lune; each post has one holder.")
 	var unknown := _problems({"hugh_tallis": ["examiner", "cook"]})
 	assert_eq(unknown.size(), 1)
 	assert_string_starts_with(unknown[0], "Staff hugh_tallis holds an unknown post, cook; the posts are ")

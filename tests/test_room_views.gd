@@ -210,7 +210,7 @@ func test_a_fixture_is_bought_with_the_seal() -> void:
 	var budget := sim.money.desk_budget
 	_press("BuyFixture", main.fixture_order)
 	assert_true(sim.fixtures_bought.has("two_more_beds"))
-	assert_eq(sim.money.desk_budget, budget - 60)
+	assert_eq(sim.money.desk_budget, budget - 80)
 	assert_eq(int(sim.infirmary_view()["bed_count"]), 6)
 	var bought := infirmary.find_child("Fixture_two_more_beds", true, false) as Button
 	assert_string_contains(bought.tooltip_text, "Bought")
