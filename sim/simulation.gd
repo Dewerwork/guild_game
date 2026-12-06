@@ -2797,8 +2797,7 @@ func debug_fit_preview(quest_id: String, member_ids: Array, kit_uids: Array = []
 		var entry := find_stored(int(uid))
 		if not entry.is_empty():
 			lent.append(str(entry["item"]))
-	extras["armoury"] = lent
-	return Fit.breakdown(_fit_members(members), _fit_quest(quest), data, extras)
+	return Resolver.fit({"quest": quest, "members": members, "kit": lent, "extras": extras, "data": data})
 
 
 ## The complete state, as plain data, for checking that two runs match.
@@ -4997,44 +4996,42 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 	party.kit = kit.duplicate()
 	party.depart_day = calendar.day
 	party.talents = Talents.combine(members, data)
-	var extras := _fit_extras(members, quest, party.talents)
-	extras["armoury"] = kit
-	party.fit = Fit.breakdown(_fit_members(members), _fit_quest(quest), data, extras)
-	party.roll = _next_roll()
-	party.margin = Outcome.margin(int(party.fit["fit"]), party.roll)
-	party.tier = Outcome.tier_for_margin(party.margin, tuning)
-	party.tier = Onboarding.tier_of(onboarding, quest, party.tier, int(party.fit["fit"]))
-	if not Onboarding.gentle(onboarding, quest):
-		_maybe_press_on(party, members)
-	var cap := float(party.talents["work_multiplier_cap"])
-	if cap >= 0.0 and float(party.tier["work_multiplier"]) > cap:
-		party.tier = party.tier.duplicate()
-		party.tier["work_multiplier"] = cap
-	party.work_days = Outcome.work_days(quest.work_days, party.tier, tuning)
-	party.fates = Outcome.roll_harm(party.member_ids, party.tier, rng, _harm_weights(members))
-	Onboarding.tell(onboarding, &"soften", [party.fates, quest])
-	_apply_harm_talents(party, quest)
-	party.soaked = Loot.apply_soak(party.fates, party.member_ids, Loot.soak(kit, data))
-	var knees_days := _apply_trip_penalties(party, members, quest)
-
-	# Anyone who comes home hurt, newly or from before, slows the return.
-	var anyone_injured := false
-	for adventurer: Adventurer in members:
-		var fate: String = party.fates[adventurer.id]
-		if fate == Outcome.FATE_DEAD:
-			continue
-		if fate != Outcome.FATE_NONE or adventurer.condition != Adventurer.Condition.HEALTHY:
-			anyone_injured = true
-	party.returns = bool(party.tier["returns"]) and not party.survivor_ids().is_empty()
-	party.return_day = calendar.day + Outcome.days_away(
-		quest.distance_days, party.work_days, anyone_injured, party.tier, tuning)
-	party.return_day += knees_days
-	var sooner := int(party.talents["days_away_less"])
-	if sooner > 0:
-		var soonest := calendar.day + 2 * quest.distance_days + tuning.get_int("duration.min_work_days")
-		party.return_day = maxi(soonest, party.return_day - sooner)
-	party.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, quest.work_days)
+	var ctx := _resolve_context(quest, members, kit, party.talents, party.id)
+	ctx["main_roll"] = _next_roll()
+	var result := Resolver.resolve(ctx)
+	party.fit = result["fit"]
+	party.roll = int(result["roll"])
+	party.margin = int(result["margin"])
+	party.tier = result["tier"]
+	party.pressed_on_by = str(result["pressed_on_by"])
+	party.work_days = int(result["work_days"])
+	party.fates = result["fates"]
+	party.spared.assign(result["spared"])
+	party.soaked = int(result["soaked"])
+	party.returns = bool(result["returns"])
+	party.return_day = int(result["return_day"])
+	party.expected_return_day = int(result["expected_return_day"])
 	return party
+
+
+## Everything Resolver.resolve may read about a party setting out, but the
+## main roll, which the caller draws.
+func _resolve_context(quest: Quest, members: Array[Adventurer], kit: Array, combined: Dictionary,
+		party_id: int) -> Dictionary:
+	return {
+		"quest": quest,
+		"members": members,
+		"kit": kit,
+		"talents": combined,
+		"extras": _fit_extras(members, quest, combined),
+		"rival_pairs": _rival_pairs(members),
+		"day": calendar.day,
+		"seed": rng_seed,
+		"party_id": party_id,
+		"rng": rng,
+		"onboarding": onboarding,
+		"data": data,
+	}
 
 
 ## Decides, now and in secret, what a news run or rescue finds and does. A
@@ -5108,103 +5105,14 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 			finding["rescue"] = "not_needed"
 	search.finding = finding
 	return search
-## A Retreat may become a Costly success if someone brave enough will not let
-## the party turn back. The chance comes from the bravest member's courage,
-## drawn with a generator of the party's own; pressing on gets someone badly hurt.
-func _maybe_press_on(party: Party, members: Array[Adventurer]) -> void:
-	if str(party.tier["id"]) != "retreat" or members.is_empty():
-		return
-	var bravest := members[0]
-	for adventurer: Adventurer in members:
-		if adventurer.temperament("courage", tuning) > bravest.temperament("courage", tuning):
-			bravest = adventurer
-	var chance := (bravest.temperament("courage", tuning) - 50) * tuning.get_int("temperament.press_on_percent_per_point")
-	# Rivals push each other on.
-	chance += _rival_pairs(members) * tuning.get_int("rivals.press_on_percent")
-	if chance <= 0:
-		return
-	var picker := RandomNumberGenerator.new()
-	picker.seed = ("%d|press_on:%d" % [rng_seed, party.id]).hash()
-	if picker.randi_range(1, 100) > chance:
-		return
-	var pressed := Outcome.tier_by_id("costly_success", tuning).duplicate()
-	pressed["harm"] = "one_badly_hurt"
-	party.tier = pressed
-	party.pressed_on_by = bravest.id
 
 
-## Talents that change who comes home hurt, after the harm is drawn: Shield
-## wall takes the one injury, Hold the line saves one life (if the party comes
-## home at all), Shoulder to the Door and the like spare one ally an injury.
-func _apply_harm_talents(party: Party, quest: Quest) -> void:
-	var hurt_fates := [Outcome.FATE_HURT, Outcome.FATE_BADLY_HURT]
-	var shield := str(party.talents["takes_one_hurt"])
-	var harm := str(party.tier["harm"])
-	if not shield.is_empty() and (harm == "one_hurt" or harm == "one_badly_hurt"):
-		for member_id: String in party.member_ids:
-			if member_id != shield and hurt_fates.has(party.fates[member_id]):
-				party.fates[shield] = party.fates[member_id]
-				party.fates[member_id] = Outcome.FATE_NONE
-				party.spared.append({"holder": shield, "spared": member_id, "life": false})
-				break
-	var saver := str(party.talents["prevents_one_death"])
-	if not saver.is_empty() and bool(party.tier["returns"]):
-		for member_id: String in party.member_ids:
-			if party.fates[member_id] == Outcome.FATE_DEAD:
-				party.fates[member_id] = Outcome.FATE_BADLY_HURT
-				if member_id != saver:
-					party.spared.append({"holder": saver, "spared": member_id, "life": true})
-				break
-	for guard: Dictionary in party.talents["injury_guards"]:
-		var tags: Array = guard["tags"]
-		if not tags.is_empty() and not tags.any(func(tag: Variant) -> bool:
-				return quest.visible_tags.has(str(tag)) or quest.hidden_hazards.has(str(tag))):
-			continue
-		for member_id: String in party.member_ids:
-			if member_id != str(guard["id"]) and hurt_fates.has(party.fates[member_id]):
-				party.fates[member_id] = Outcome.FATE_NONE
-				party.spared.append({"holder": str(guard["id"]), "spared": member_id, "life": false})
-				break
-
-
-## Long trips are hard on some: anyone whose sheet has a trip_penalty slows
-## the party on a quest far enough out, and comes home hurt if nothing worse
-## happened. Returns the extra days.
-func _apply_trip_penalties(party: Party, members: Array[Adventurer], quest: Quest) -> int:
-	var extra := 0
-	for adventurer: Adventurer in members:
-		var penalty: Variant = adventurer.sheet.get("trip_penalty", {})
-		if not penalty is Dictionary or quest.distance_days < int((penalty as Dictionary).get("from_distance", 999)):
-			continue
-		extra = maxi(extra, int(penalty.get("extra_days", 0)))
-		if str(penalty.get("comes_back", "")) == "hurt" and party.fates[adventurer.id] == Outcome.FATE_NONE:
-			party.fates[adventurer.id] = Outcome.FATE_HURT
-	return extra
-
-
-## What the party brings as a whole: chemistry, talents for this quest,
-## attributes, kit, and how ready it is for hidden hazards (the best of a
-## talent or an expert's field skill for each tag, plus Wisdom).
+## What the party brings as a whole (Resolver.party_extras), with what the
+## campaign adds: rivals who push each other, and a map drill on a long job.
 func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary) -> Dictionary:
-	var talent_relief: Dictionary = combined["hazard_relief"]
-	var field_relief := FieldSkills.relief(members, tuning)
-	var wisdom := Attributes.wisdom_relief(members, tuning)
-	var relief := {}
-	for tag: String in data.tags:
-		var percent := maxi(int(talent_relief.get(tag, 0)), int(field_relief.get(tag, 0))) + wisdom
-		if percent > 0:
-			relief[tag] = mini(100, percent)
-	var kit := 0
-	for adventurer: Adventurer in members:
-		kit += adventurer.kit_fit()
-	return {
-		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + _drilled_fit(members, quest),
-		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
-		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
-		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
-		"kit": float(kit),
-		"hazard_relief": relief,
-	}
+	var extras := Resolver.party_extras(members, quest, combined, data)
+	extras["bonus"] = float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + _drilled_fit(members, quest)
+	return extras
 
 
 ## The fit of a rescue party: as for a quest, plus a bonus for only having to
@@ -5216,27 +5124,11 @@ func _rescue_fit(members: Array[Adventurer], quest: Quest) -> Dictionary:
 
 
 func _fit_members(members: Array[Adventurer]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for adventurer: Adventurer in members:
-		out.append({
-			"skills": adventurer.effective_skills(),
-			"rank": adventurer.true_rank,
-			"condition_fit": adventurer.condition_fit(tuning),
-			"misfiled": adventurer.is_misfiled(),
-			"morale": adventurer.morale,
-			"discipline": adventurer.temperament("discipline", tuning),
-		})
-	return out
+	return Resolver.fit_members(members, tuning)
 
 
 func _fit_quest(quest: Quest) -> Dictionary:
-	return {
-		"true_rank": quest.true_rank,
-		"party_size": quest.party_size,
-		"visible_tags": quest.visible_tags,
-		"hidden_hazards": quest.hidden_hazards,
-		"work_days": quest.work_days,
-	}
+	return Resolver.fit_quest(quest)
 
 
 func _next_roll() -> int:
@@ -5531,16 +5423,6 @@ func _harm_conditions(adventurer: Adventurer, fate: String, tags: Array, source:
 	if tags.has("undead") and picker.randi_range(1, 100) <= tuning.get_int("conditions.grave_cold_percent"):
 		gained.append(adventurer.add_condition(data.condition_def("grave_cold"), "body", calendar.day, source))
 	return gained
-
-
-## How likely each member is to be the one hurt when a tier hurts one: more
-## for anyone worn out.
-func _harm_weights(members: Array[Adventurer]) -> Dictionary:
-	var out := {}
-	var extra := tuning.get_int("fatigue.worn_out_harm_percent")
-	for adventurer: Adventurer in members:
-		out[adventurer.id] = 100 + (extra if adventurer.fatigue_band(tuning) >= 2 else 0)
-	return out
 
 
 ## Each night, a condition left untreated past its time may get worse, on a

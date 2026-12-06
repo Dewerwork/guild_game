@@ -204,7 +204,7 @@ func test_shield_wall_records_whom_it_spared() -> void:
 	party.talents = Talents.combine([sim.find_adventurer("a1"), sim.find_adventurer("a2")], sim.data)
 	party.tier = {"harm": "one_hurt", "returns": true}
 	party.fates = {"a1": Outcome.FATE_NONE, "a2": Outcome.FATE_HURT}
-	sim._apply_harm_talents(party, quest)
+	Resolver.apply_harm_talents(party.fates, party.spared, party.member_ids, party.talents, party.tier, quest)
 	assert_eq(party.fates["a1"], Outcome.FATE_HURT)
 	assert_eq_deep(party.spared, [{"holder": "a1", "spared": "a2", "life": false}])
 
