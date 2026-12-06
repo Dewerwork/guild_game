@@ -1,0 +1,168 @@
+# Quest Resolution Build Brief: Differences, Tuning, Decisions and Scope
+
+6 December 2026. The companion to `quest-resolution-build-brief.md`, holding its sections 4 and 15 to 20 under their own numbers, so every reference in the brief (such as "section 15", "R2" or "B6") points here. Section numbers such as 5.8 or 6.4 point back at the brief.
+
+---
+
+## 4. What the code does differently from the requirements, and how this brief settles it
+
+| # | The requirements assumed | The code at `aeca2dc` | This brief |
+| --- | --- | --- | --- |
+| R1 | Fit is base, rank, coverage, hazards, hurt members, morale, attributes and field skills (FIT-1) | `Fit.breakdown` also adds party size, named conditions and fatigue (`condition_fit`), the misfiled penalty, chemistry (`cohesion`), talents (`talent_fit`), discipline on long jobs, attributes (Dex for Traps, Int for Arcane), flawed personal kit (`kit`), armoury kit (`armoury`, capped at 15), drills and rivals (`bonus`) | Every term counts in every layer (B5; David, 6 December), read against that layer's own tags where it has tags (5.4). Only the misfiled penalty stays in the main layer, until Q8 removes it. Attributes are replaced by ATR-2 to ATR-5 in Q3 (B11) |
+| R2 | Gear is looks only (staging EQP-5) | Armoury gear lent at dispatch adds its `bonus` when its `helps` tag is among the quest's tags or hidden hazards. Personal kit with a `fit` field (Tamsin's militia sword, −5) costs fit. Surgeon's kit and healing draughts `soak` harm | All three stay, and one rule makes gear stronger (5.8; David, 6 December): a carried item counts in every layer its tag comes up in, with no cap (`fit.max_armoury_bonus` is not applied with layers on), and from Q4 counts as cover against hidden hazards (B6, B32 to B34). The surgeon's kit and the draught leave soak for the medicine kit in Q6; shields and armour soak instead, both the armoury's shields and the armour and shields already listed on the cast's sheets (B16). Adventurers' own weapons stay looks only (section 19) |
+| R3 | Hidden hazards cost −10 unless discovered (HAZ-3) | A hidden hazard costs −10, less a percent of relief from talents, from an expert (`field_skills.expert_at`) in the matching field skill, and from Wisdom | Q4 replaces percent relief with discovery. A talent's relief becomes discovery points; expert and Wisdom relief retire, replaced by SKL-1 discovery and ATR-3 (B10) |
+| R4 | Field skill links as in SKL-1 | `FieldSkills.TAGS` links skills to tags for expert relief only, with different links (Athletics to Heavy combat, Perception to Flying). Stealth does nothing. A Medicine expert heals a day sooner | Q3 replaces it with `data/field_skills.json`, written from SKL-1 (B12). The Medicine day off stays until Q6, then folds into MED-2 |
+| R5 | Pushing on is decided by temperament for discovered hazards (TMP) | `_maybe_press_on` turns a main-layer Retreat into a Costly success by the bravest member's courage, and someone is badly hurt | Both stay, for different things: `_maybe_press_on` for a Retreat at the work, the TMP lean for a discovered uncovered hazard. A heroic member presses on from a Retreat whenever people are at risk (B13) |
+| R6 | The conditions model is still to come (MED-7) | Built: 49 named conditions, fatigue points with bands, `exhaustion` at 100 | Tea and antidotes are built in full in Q6 (B19). "Tired" is fatigue points, not a condition |
+| R7 | Growth and training are still to come (ORD-1 stage 8) | Built (rooms stage 5) | Q8 can be built now. The misfiled fit penalty is removed in Q8, not Q3, so misfiling is never free (B14) |
+| R8 | Field skills run −3 to 3 (POL-3) | 0 to 3 on every sheet; David kept 0 to 3 on 6 December, with −3 to 3 left for quest resolution | Q3 moves the range to −3 to 3 (B28). The cast is not re-rated (B35), so negatives come from conditions and from sheets written later |
+| R9 | Roads live in `data/roads.json`, then on the regional map | No roads. Quests have `distance_days` 1 to 3 and empty `place` | Roads are one record per file in `data/roads/` (the content rule), read through a `RoadSource` the map replaces (B1) |
+| R10 | One roll per quest today; the outcome decided at dispatch | `_resolve_party` decides everything at dispatch, in secret: tier, harm, talents, soak, trip penalties, days away | All three layers are decided at dispatch too, in order, and stored on the party (B2) |
+| R11 | Fit has no upper limit (FIT-4) | `fit.max` is 95 | With layers on, there is no maximum; the floor of 5 stays (B29) |
+| R12 | A roll of 100 drops a tier (FIT-9) | Not built | Built in Q2, for every layer table |
+| R13 | Nothing on onboarding | The tutorial fixes some tiers (`Onboarding.tier_of`), keeps curated jobs gentle, and stops deaths in week 1 | Curated town jobs have no road layers (B7). Party A and Party B have a distance and are built by `Onboarding._send_before`, not the resolver, so it writes their Smooth road layers itself (B43); the no-deaths rail covers every layer |
+| R14 | Search parties are not mentioned | `_resolve_search` rolls once for news runs and rescues | Searches keep their single roll in this brief (B23) |
+| R15 | Pay by tier | `_pay_multiplier` reads the tier, with talents (`costly_pays_full`) | Pay follows the main layer's tier. Only a retrieval quest's pay depends on the return (B25) |
+| R16 | The party's best quest skill per tag, with a field skill bonus (FIT-7) | Coverage uses each member's `effective_skills()`, best in the party | Unchanged, plus FIT-7's field bonus in Q3 |
+| R17 | Each member carries two healing items of their own, and the clerk lends more (MED-6) | Each adventurer carries one thing from the armoury, of any kind. Nobody carries healing items of their own | Stays as today: one thing each, healing items included (B17; David, 6 December) |
+
+## 15. Tuning
+
+Every new key, its starting value, and the value the brief fixture holds so existing tests do not move.
+
+| Key | Game | Brief fixture | Stage |
+| --- | --- | --- | --- |
+| `resolution.layers` | true | false | Q2 |
+| `resolution.pooling`, `resolution.hazards`, `resolution.return`, `resolution.medicine` | true | false | Q3 to Q6 |
+| `road.base`, `road.per_day`, `road.per_rank_short` | 95, 5, 10 (Q1 sets) | same | Q2 |
+| `roads.default_by_distance` | three road ids | same | Q2 |
+| `tiers_travel` | 7.4 | same | Q2 |
+| `roll.max_drops_tier` | true | false | Q2 |
+| `harm.stacked_death_percent` | 20 | same | Q2 |
+| `harm.carried_hurt`, `harm.carried_badly_hurt` | −5, −10 | same | Q2 |
+| The default attribute score, for a sheet with none | 10 | 12 | Q3 |
+| `job_done_word_days` | 3 | same | Q2 |
+| `travel.swift_bonus` | 3 | same | Q2 |
+| `fatigue.hard_going` | 20 | same | Q2 |
+| `pool.min`, `pool.max` | −3, 3 | same | Q3 |
+| `sheet.field_min` | −3 | 0 | Q3 |
+| `fit.field_bonus_cap` | 3 | same | Q3 |
+| `fit.gap_softened_percent`, `fit.gap_softened_percent_at_3` | 40, 60 | same | Q3 |
+| `attribute.term_cap`, `attribute.layer_cap` | 4, 8 | same | Q3 |
+| `road.survival_per_point`, `road.speed_per_athletics` | 3, 0.15 | same | Q3 |
+| `persuasion.friction_cut_per_point` | 0.333 | same | Q3 |
+| `deception.loot_chance_per_point` | 10 | same | Q3 |
+| `lore.morale_per_point_per_road_layer` | 1 | same | Q3 |
+| `hazard.*` | requirements section 17 | same | Q4 |
+| `temperament.discipline_weight`, `.heroic_bonus`, `.heroic_courage`, `.heroic_empathy` | 0.25, 20, 75, 75 | same | Q4 |
+| `return.*` | requirements section 17 | same | Q5 |
+| `return.notable_loot_value` | 60 | same | Q5 |
+| `kit.uses_per_layer` | 1 | same | Q6 |
+| `armour.max_soak_per_member` | 2 | same | Q2 |
+| `medicine.save_life_percent` | 25 | same | Q6 |
+| `herbs.survival_needed`, `herbs.spoil_days` | 2, 7 | same | Q6 |
+| `fit.per_misfiled_member` | 0 | −5 | Q8 |
+| `fit.max_armoury_bonus` | 15, not applied with layers on (5.8) | 15, applied | Q2 |
+| `gear.covers_visible_tags` | false | false | Q4 |
+
+Only the switches, `roll.max_drops_tier`, `sheet.field_min` and the misfiled penalty differ between the two files; everything else, the end of the armoury cap included, sits behind a switch.
+
+## 16. Content to write
+
+Drafts by the session, marked `"draft": true`, for David to approve:
+
+| What | Stage | Notes |
+| --- | --- | --- |
+| About eight roads | Q2 | Names, ranks, tags, encounter tables. The region's real roads are a writing job for David with the regional map |
+| `road`, `retrieve` and hazard layers on all 48 quests | Q2 | One table in the pull request |
+| Soak on the two armoury shields, and on the armour and shields on the cast's sheets | Q2 | Proposed: shield 1, good armour 1, basic armour 1 against badly hurt only. The values are David's to approve |
+| Talent text that says "once per quest" (Tamsin's Shoulder to the Door, Edda's Last Rites) | Q2 | Harm talents now work once in each layer (B37); reword to match |
+| Sheets for the starting six: field skills, attributes, kit with armour | Q3 | They have none today; proposed by class (B36). The cast's own ratings are not changed (B35) |
+| `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees |
+| Return trouble table and lines | Q5 | From RET-3 |
+| Eight healing items, where they are sold | Q6 | |
+| Two monster remedies | Q6b | |
+| Road notes words | Q7 | |
+| Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
+
+## 17. Decisions this brief takes
+
+David answered B1 to B31 on 6 December 2026. All stand as written except B5, B16 and B17, which he changed and which are rewritten below, and B6, which he confirmed with a condition now in 5.8. B32 to B34 were added after his answers: B32 is still a proposal, B33 follows from his answer on B6, and B34 is rewritten from his answer on B16, with values still to approve. B35 to B42 are his answers, the same day, to the build session's questions. B43 to B46, and the rewritten B9, are that session's findings in the code, which he let stand.
+
+1. **B1. Roads are data now,** one record per file, read through `Roads.for_quest`. The regional map replaces the source with cells later (CHG-2). Quest resolution does not wait for the map.
+2. **B2. All three layers are decided at dispatch,** in secret and in order, as the single roll is today.
+3. **B3. The main layer keeps today's draw;** every new draw has a generator of its own.
+4. **B4. Each stage sits behind a tuning switch** the brief fixture leaves off, so existing tests stay unchanged and the golden master moves once per stage, on purpose.
+5. **B5. Today's party terms count in every layer** (David, 6 December; the brief had proposed the main layer only): chemistry, talents, discipline, drills, rivals, party size and flawed personal kit, beside conditions, fatigue and morale. Only the misfiled penalty stays in the main layer, until Q8 removes it.
+6. **B6. Armoury gear counts in every layer its tag comes up in, with no cap** (David, 6 December: one item per adventurer is limit enough). Items keep the fields they have, and no new equipment system is built (5.8). Things with no tag, such as healing items and soak, work in any layer (David).
+7. **B7. Quests with no distance have no road layers.** Town jobs and the tutorial's curated jobs resolve as one main layer.
+8. **B8. Harm stacks:** hurt twice is badly hurt; badly hurt and harmed again has a 20% chance to die.
+9. **B9. Road hazards live in a list of their own.** `hidden_hazards` stays a list of tags for the main layer, since about 49 places read it; quests gain `road_hazards` for travel and return. (The brief had proposed objects in the one list.)
+10. **B10. Discovery replaces percent relief.** A talent's relief becomes discovery points; expert field skill relief and Wisdom relief retire.
+11. **B11. ATR-2 to ATR-5 replace today's attribute bonus** (Dex for Traps, Int for Arcane).
+12. **B12. `data/field_skills.json`, from SKL-1, replaces `FieldSkills.TAGS`.**
+13. **B13. Pressing on from a Retreat stays,** separate from the hazard lean; a heroic member with people at risk always presses on.
+14. **B14. The misfiled fit penalty goes in Q8,** with the halved growth, not in Q3.
+15. **B15. Q8 can be built any time after Q3.**
+16. **B16. Shields and armour soak** (David, 6 December). From Q2 soak belongs to shields and armour (5.8, B34). In Q6 the surgeon's kit becomes +1 pooled Medicine and the old draught becomes MED-4's, so healing leaves soak.
+17. **B17. Each member carries one thing from the armoury, as today,** and a healing item is one of the things it can be (David, 6 December: only if that is what happens today. It is not: the brief had proposed two healing items on top of the one thing, and two of their own). Nobody carries healing items of their own.
+18. **B18. Healing items cost as MED-4.**
+19. **B19. Tea and antidotes are built in full now:** tea takes Hard going's fatigue off; an antidote halves or prevents a poisoning or sickness from the trip.
+20. **B20. Monster remedies are their own pull request,** with two to start.
+21. **B21. Notable loot is loot worth 60 copper or more.**
+22. **B22. Without the map, the desk's road notes live on a page of the tracking book** and a line on the dispatch form. Threats can raise a road's danger through `raised_by`; nothing does yet.
+23. **B23. Searches and rescues keep their single roll.**
+24. **B24. Speed and delays change real days only;** the expected date is unchanged.
+25. **B25. A retrieval quest pays only when the item reaches the guild.**
+26. **B26. A job done by a party that never came home is reported by the client three days after it was due,** and pays.
+27. **B27. Pay follows the main layer's tier.**
+28. **B28. Field skills go to −3 to 3 in Q3.** The cast is not re-rated (B35), so negatives come from conditions and from sheets written later.
+29. **B29. With layers on, fit has a floor of 5 and no ceiling.**
+30. **B30. The tracking book's layer comes from the expected dates,** never the real ones.
+31. **B31. The balance targets in 6.4** gate Q2 and every later stage.
+32. **B32. Gear counts as cover against a hidden hazard nobody is skilled in,** at strength 1, and adds nothing to discovery. It does not stand in for a visible tag (`gear.covers_visible_tags`, off).
+33. **B33. Gear works in every layer it matches; a consumable is spent in the first.**
+34. **B34. Soak protects its wearer, once a trip for each point, in any layer, and never undoes a death.** It is read from the armoury's shields and from the armour and shields on sheets. Proposed values: shield 1, good armour 1, basic armour 1 against badly hurt only; at most 2 for one person.
+35. **B35. The cast's sheets are not re-rated** (David). Their field skills stay as written. That leaves one thing open, for David before Q3: with those ratings POL-2 pools Perception to 3 in every cast party of three and 74% of pairs, so HAZ-4 does not hold; Lore and Athletics reach 3 in 87% and 77% of threes. The one lever left is the formula, for example that a pooled 3 takes someone who rates 3.
+36. **B36. The starting six get full sheets in Q3,** with field skills, attributes and kit, and the default attribute score moves from 12 to 10 (David).
+37. **B37. Harm talents work once in each layer** (David): Hold the line, Shield wall and the injury guards, the guards against that layer's tags.
+38. **B38. Harm from an earlier layer costs the next:** hurt −5, badly hurt −10, and a badly hurt member does not count toward coverage or pools (David).
+39. **B39. A party turned back on the road is away for the one-way distance,** at least 1 day, plus its tier's extra days (David).
+40. **B40. Word that the job is done comes even when a rescue is out.** The quest pays once; the rescue only brings people home (David).
+41. **B41. Dunmore's dented round shield is a shield,** and is retyped on his sheet (David).
+42. **B42. Hob keeps his trip penalty, his old knees and Athletics 1** (David: they can counteract each other, and that is fine).
+43. **B43. Party A and Party B's road layers are written by `Onboarding._send_before`,** which builds them before day 1 and keeps its scripted return day. In week 1 the no-deaths rail applies to every layer's tier.
+44. **B44. From Q2 the main layer's harm has a generator of its own,** so the main generator gives exactly one draw per dispatch.
+45. **B45. Each travel tier names the main tier it counts as** for memories, relations and debrief lines, until Q9: turned back as a retreat, ambushed as a bad failure, a road disaster as a disaster.
+46. **B46. `offer` and `dispatch` keep the member-to-item pairing,** so soak and curses land on the person the clerk handed the item to.
+
+## 18. Pull requests
+
+1. **Q1: the resolver and the balance tool.** No change in play.
+2. **Q2: three layers and roads.** With road data, the quest data pass, retrieval, job done word, the tracking book's layer line, and gear in every layer with no cap.
+3. **Q3: pooling, field skills and attributes.**
+4. **Q4: hidden hazards and pushing on,** with gear as cover.
+5. **Q5: trouble on the way home.**
+6. **Q6a: medicine and the kit.**
+7. **Q6b: monster remedies.**
+8. **Q7: road notes.**
+9. **Q8: misfiled growth.** Any time after Q3.
+10. **Q9: three-part debriefs,** the README and the documents.
+
+Each pull request leaves the game playable and every test passing, and from Q2 on commits a balance report for its rule set beside the golden fixtures it records again.
+
+## 19. Not in this brief
+
+- **Adventurers' own weapons.** Equipment here is what the clerk lends from the armoury, plus the armour and shields already on sheets, which soak (5.8). An adventurer's own weapons stay looks only (staging EQP-5), apart from flawed kit on a sheet. Soak is read from the sheet's inventory, never from the looks loadout (staging stage 6), so the rule that looks are never read by a rule still holds. Making weapons count would be the new equipment system David chose not to build.
+- The regional map, routes, navigation and wrong arrivals (M1 to M9). Roads here are what M1 replaces.
+- Threats, which only have a hook (`raised_by`, return table entries).
+- Adventurers carrying or buying healing items of their own (B17).
+- Food, night and weather, and the party leader.
+- Searches and rescues in layers.
+- Drawn art for new items: code-drawn icons, as everything else.
+
+## 20. Done when
+
+- Every test passes headless: the 1,705 there today, each new one, and the golden fixtures as recorded by the last pull request.
+- `tools/balance.gd --rules today,all` meets the targets in 6.4, and the report is committed.
+- Played by hand over a month: parties turn back on bad roads, spot traps or walk into them, push on or turn back by temperament, patch each other up with what the clerk lent them, meet trouble on the way home, and tell all of it in three-part debriefs; the road ledger fills in; a misfiled adventurer stops coming on until refiled. No fit, roll or danger rank shows anywhere outside F3.
