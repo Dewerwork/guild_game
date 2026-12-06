@@ -1,6 +1,6 @@
 # Build Plan: The Character Sheet
 
-6 December 2026, revision 3. For Claude Code sessions working in `Dewerwork/guild_game`, and for David. Revision 2 took in David's first answers of 6 December and the two documents committed in pull request #52; revision 3 takes in his second answers the same day (section 17 lists both). **Not yet approved.** One question remains in section 15 (whether to build Hugh's new exam rule); it blocks nothing before pull request 5.
+6 December 2026, revision 3. For Claude Code sessions working in `Dewerwork/guild_game`, and for David. Revision 2 took in David's first answers of 6 December and the two documents committed in pull request #52; revision 3 takes in his second answers the same day (section 17 lists both). **Not yet approved.** Every question in section 15 is answered.
 
 This plan turns draft 6 of `rooms-and-testing-requirements.md` (5 December 2026) into work. Requirement IDs in brackets, such as (SHT-7), point at it. IDs such as ATR-2 or MIS-1 point at `quest-resolution-requirements.md`, and TWN-6 and the like at `conversation-system-requirements.md`. Decisions this plan takes are numbered C1, C2 and so on (section 14) so they do not collide with the rooms plan's D1 to D35, which still hold unless a C decision replaces one.
 
@@ -455,12 +455,13 @@ Each is a default for the build. David can change any of them.
 25. **C25.** Which classes go is fixed for each person by a hash of the campaign seed, their id and the class, never by a draw, so the first to go say nothing about the rest.
 26. **C26.** The family a reading confirms is always the true class's; a latent spark is allowed only on a true caster.
 27. **C27.** A rise the clerk hears of in a debrief marks every tested attribute and quest skill box *may have changed: grown since* (David, 6 December: Q3).
+28. **C28.** Hugh does not pass the tidy on a narrow fail: RM-4's new Testing Room bias is left out, and his exam biases stay as built (David, 6 December: Q1).
 
 ## 15. Questions for David
 
-David answered all four on 6 December. One part of Q1 is still open.
+David answered all four on 6 December.
 
-1. **Q1. Exams. Answered: keep both.** Rank exams keep their chances and their biased margins, as RPT-3 and EXM-5 have them: a margin is a judgement in words. The boxes an exam writes (C12) are never biased. **Still open:** should Hugh's new "passes the tidy on a narrow fail" (RM-4) be built? *Default: not built until you say yes.* (Blocks nothing before PR 5.)
+1. **Q1. Exams. Answered: keep both.** Rank exams keep their chances and their biased margins, as RPT-3 and EXM-5 have them: a margin is a judgement in words. The boxes an exam writes (C12) are never biased. Hugh's new "passes the tidy on a narrow fail" (RM-4) is **not built** (David, 6 December): his exam biases stay the ones built, and his staff sheet does not gain it (C28).
 2. **Q2. The staff sheets' wording. Answered: change the words.** PRs 2 and 6 reword the staff sheets so:
    - Hugh, rule 1: "**Charm is evidence of nothing.** Every report he writes on anyone with Deception 2 or more carries the words 'pleasant manner; unverified'."
    - Hugh, rule 2: "**Tidy answers.** Anyone with Discipline 75 or more is written up as 'sound' on the Paper, the Oral and the Reading Trial. Neat, ordered answers look like a good mind to him, and often are."
@@ -478,7 +479,7 @@ David answered all four on 6 December. One part of Q1 is still open.
 | CON-9 | PRs 2 and 3 (C14) |
 | CON-10 | PR 1 (notes never hold a number), PR 2 (C13) |
 | RM-1 to RM-3, RM-5, RM-8, RM-9 | Built |
-| RM-4 | PR 0 (Mirabel); PRs 2 and 6 move biases into words, worded as Q2 has it; Hugh's new rule open (Q1) |
+| RM-4 | PR 0 (Mirabel); PRs 2 and 6 move biases into words, worded as Q2 has it; Hugh's new rule not built (Q1, C28) |
 | RM-6, RM-7 | Built; PR 3 adds the pens to the yard |
 | WAT-1 to WAT-3, WAT-5, WAT-6 | Built |
 | WAT-4 | PR 1 (*watched* notes) |
@@ -539,6 +540,7 @@ David's answers of 6 December came in two sets. Where the second replaced the fi
 | --- | --- | --- |
 | Repeat uses of the Font and the Circle remove two classes the adventurer is not, until the player is told the true class | The first reading confirms the family; each later one, Font or Circle on one count, rules out two wrong classes in an order fixed for each person; the fourth names the class, which the clerk can then refile to | 5.8; 12; C24 to C26 |
 | Get rid of squeamishness (and Q4) | Removed: no new hidden factor. The Ward Round keeps Medicine, `last_rites`, Empathy and the Cleric's hint | C14; 9.3 |
-| Q1: keep both | Exams keep their chances and their biased margins. Whether to build Hugh's new rule is still open | 11; 15 |
+| Q1: keep both | Exams keep their chances and their biased margins | 11; 15 |
+| Q1: don't build Hugh's rule | "Passes the tidy on a narrow fail" is not built; no questions remain | 15; C28 |
 | Q2: change the words | The proposed staff wording is now the plan's | 8.7; 12; 15 |
 | Q3: yes | A rise the clerk hears of marks attribute and quest skill boxes *grown since* | 10; C27 |
