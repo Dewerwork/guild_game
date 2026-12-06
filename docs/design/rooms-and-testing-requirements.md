@@ -1,6 +1,6 @@
 # Testing, Training, Magic and the Infirmary: Requirements
 
-Draft 6, 5 December 2026, with its four open questions answered the same day. Built from six rounds of questions with David. Draft 6 reworks testing around a character sheet: tests are now the only way to get numbers, every number is exact, and everything else stays in words (sections 5, 5a, 6, 7 and 7a). Section 17, on field skills and attributes on quests, points to `quest-resolution-requirements.md`, which replaces it. It sits beside `conversation-system-requirements.md` and uses the same markers:
+Draft 6, 5 December 2026, with its four open questions answered the same day. Amended 6 December: Hugh no longer passes the tidy on a narrow fail (RM-4, David). Built from six rounds of questions with David. Draft 6 reworks testing around a character sheet: tests are now the only way to get numbers, every number is exact, and everything else stays in words (sections 5, 5a, 6, 7 and 7a). Section 17, on field skills and attributes on quests, points to `quest-resolution-requirements.md`, which replaces it. It sits beside `conversation-system-requirements.md` and uses the same markers:
 
 - **[D]** decided by David.
 - **[P]** proposed by Claude and not yet confirmed. Treat as a default until David says otherwise.
@@ -37,7 +37,7 @@ Replace the single rank test with four rooms off the hall where adventurers are 
 | --- | --- | --- |
 | Infirmary | Sister Margery Thole, seconded from the temple of the Dawn | Keeps people in bed too long; writes hurts of the mind off as "low spirits" |
 | Training Yard | Jory Brask, Yardmaster and the D bout's veteran | Never calls a brave fighter's bout; stops casters too early; passes fighters on a narrow fail |
-| Testing Room | Hugh Tallis, Examiner | Writes smooth talkers up as glib and tidy, disciplined candidates up as sound; passes the tidy on a narrow fail |
+| Testing Room | Hugh Tallis, Examiner | Writes smooth talkers up as glib and tidy, disciplined candidates up as sound |
 | Magic Room | Magister Mirabel Lune, Warden (formerly Hester Lune, renamed 3 December) | Writes warlocks and sorcerers up as dangerous and Collegium casters as reliable; stops warlocks early |
 | Away exams | Thava Sorn, visiting examiner for the regional Chapter | Adds a margin step for nerve, takes one off for excuses, never calls an A or S exam |
 
