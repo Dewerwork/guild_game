@@ -1,6 +1,6 @@
 # Build Plan: The Character Sheet
 
-6 December 2026, revision 3. For Claude Code sessions working in `Dewerwork/guild_game`, and for David. Revision 2 took in David's first answers of 6 December and the two documents committed in pull request #52; revision 3 takes in his second answers the same day (section 17 lists both). **Not yet approved.** Every question in section 15 is answered.
+6 December 2026, revision 3. For Claude Code sessions working in `Dewerwork/guild_game`, and for David. Revision 2 took in David's first answers of 6 December and the two documents committed in pull request #52; revision 3 takes in his second answers the same day (section 17 lists both). **Approved by David, 6 December 2026.** Every question in section 15 is answered.
 
 This plan turns draft 6 of `rooms-and-testing-requirements.md` (5 December 2026) into work. Requirement IDs in brackets, such as (SHT-7), point at it. IDs such as ATR-2 or MIS-1 point at `quest-resolution-requirements.md`, and TWN-6 and the like at `conversation-system-requirements.md`. Decisions this plan takes are numbered C1, C2 and so on (section 14) so they do not collide with the rooms plan's D1 to D35, which still hold unless a C decision replaces one.
 
@@ -49,7 +49,7 @@ Draft 6 and the two new documents checked against the code at `9d12e50`. Each fi
 
 - **Base branch:** `claude/pensive-gauss-91me3q` at `9d12e50` (pull request #52). 1702 tests pass headless.
 - **Read first:** this plan; draft 6; `decisions-2026-12-03.md` section 3 (for PR 0); `quest-resolution-requirements.md` sections 8 and 15 (the modifier and misfiling); the README's "Rules the brief left open", "Writing a test" and "Writing a staff sheet"; and `full-build-plan.md` section 1.1, whose house rules still hold.
-- **Godot:** not installed in a cloud container. The README says how to get 4.7.2 and run GUT headless.
+- **Godot:** a cloud container may already have 4.7.2 (`godot --version`). If not, the README says how to get it and run GUT headless.
 - **Next to other work:** pull requests 3 to 8 of `town-build-brief.md` are not built, nor is quest resolution. Downtime (town PR 4) replaces the daily choice of room in `sim/rooms.gd`, which 7.4 touches. All of them touch `sim/simulation.gd`. Whichever lands second merges the first.
 - **Order:** PR 0, PR 1, PR 2. After PR 2, PRs 3, 5 and 6 can be built side by side. PR 4 goes after PR 3, so that skills can go stale too.
 
