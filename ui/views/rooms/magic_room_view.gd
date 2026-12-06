@@ -1,11 +1,11 @@
 extends "res://ui/views/room_view.gd"
-## The Magic Room (R3, R7; ROM-1, MAG-1 to MAG-5): Hester Lune by her
+## The Magic Room (R3, R7; ROM-1, MAG-1 to MAG-5): Mirabel Lune by her
 ## lectern, the basin of the Font on the left, the mirror of the Lantern
 ## under its cloth on the right, and the Circle chalked on the floor, with
 ## whoever is reading or training, each with a word for what they are doing.
 ##
 ## The wards' chalk runs along the foot of the walls, drawn fresh, worn or
-## broken from the wards' state (R7-3). Hester's chalk ledger hangs on the
+## broken from the wards' state (R7-3). Mirabel's chalk ledger hangs on the
 ## wall: clicking it shows what the desk and she have paid. Something carried
 ## in and laid in the circle can be appraised there (CAR-10). Readings are
 ## played here, as exams are. Its fixtures: the scrying mirror and the new
@@ -15,7 +15,7 @@ extends "res://ui/views/room_view.gd"
 signal circle_clicked
 ## Something lying in the circle was clicked.
 signal circle_thing_clicked(uid: int)
-## Hester's chalk ledger on the wall was clicked.
+## Mirabel's chalk ledger on the wall was clicked.
 signal ledger_clicked
 
 const RoomArt := preload("res://ui/art/room_art.gd")
@@ -23,7 +23,7 @@ const ItemArt := preload("res://ui/art/item_art.gd")
 
 ## The circle on the floor, on screen, where things are laid.
 const CIRCLE := Rect2(645, 900, 630, 144)
-## Hester's chalk ledger, on the wall between the shelves.
+## Mirabel's chalk ledger, on the wall between the shelves.
 const LEDGER := Rect2(795, 81, 330, 180)
 const CHALK := Color(0.93, 0.92, 0.86)
 const CHALK_FAINT := Color(0.78, 0.77, 0.72)
@@ -96,7 +96,7 @@ func staff_place() -> Vector2:
 	return Vector2(960, 750)
 
 
-## Around the circle, to either side of Hester and her lectern: nobody
+## Around the circle, to either side of Mirabel and her lectern: nobody
 ## stands on her, or in the circle where things are laid.
 const AROUND_THE_CIRCLE: Array[Vector2] = [Vector2(1190, 890), Vector2(730, 890), Vector2(1340, 890), Vector2(580, 890),
 	Vector2(1490, 890), Vector2(430, 890), Vector2(1265, 820), Vector2(655, 820), Vector2(1415, 820), Vector2(505, 820),
@@ -173,7 +173,7 @@ func ledger_text() -> String:
 
 
 ## The wards' chalk along the foot of the walls, with a rune at each step:
-## whole and bright when fresh; faded, with gaps, when worn (Hester paying
+## whole and bright when fresh; faded, with gaps, when worn (Mirabel paying
 ## from her own purse); dim and broken in pieces when lapsed.
 func _draw_wards() -> void:
 	if chalk.is_empty():

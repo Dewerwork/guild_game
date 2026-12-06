@@ -124,8 +124,12 @@ func test_validation_catches_lines_that_cannot_work() -> void:
 
 func test_drafts_are_counted_not_failed() -> void:
 	var data := H.content_data()
+	assert_eq(LineBank.new(data).draft_count(), 0, "everything drafted was approved on 3 December")
+	var lines: Array = (data.lines_generic["lines"] as Array).duplicate(true)
+	(lines[0] as Dictionary)["draft"] = true
+	data.lines_generic = {"lines": lines}
 	var bank := LineBank.new(data)
-	assert_gt(bank.draft_count(), 50, "the drafted fallbacks")
+	assert_eq(bank.draft_count(), 1, "a line drafted again is counted")
 	assert_eq_deep(bank.validate(data), [])
 
 

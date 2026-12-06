@@ -28,6 +28,5 @@
   "trader": "t_apothecary",
   "household": "trade",
   "about": "Keeps the apothecary's shop on the market. Measures twice, and charges for both.",
-  "gender": "woman",
-  "draft": true
+  "gender": "woman"
 }

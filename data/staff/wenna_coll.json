@@ -14,7 +14,6 @@
   ],
   "onboarding": true,
   "leaves_after_day": 7,
-  "draft": true,
   "start": {
     "loyalty": 80,
     "morale": 55,
@@ -104,7 +103,6 @@
         }
       ],
       "text": "Wenna asks whether you have worked a desk before. Your answer sets how much she teaches.",
-      "draft": true,
       "always": true
     },
     {
@@ -137,8 +135,7 @@
           ]
         }
       ],
-      "text": "The second morning",
-      "draft": true
+      "text": "The second morning"
     },
     {
       "id": "third_morning",
@@ -170,8 +167,7 @@
           ]
         }
       ],
-      "text": "The third morning",
-      "draft": true
+      "text": "The third morning"
     },
     {
       "id": "fourth_morning",
@@ -204,7 +200,6 @@
         }
       ],
       "text": "They are late",
-      "draft": true,
       "when": {
         "kind": "overdue",
         "arg": "party_b"
@@ -237,7 +232,6 @@
         }
       ],
       "text": "They are home",
-      "draft": true,
       "when": {
         "kind": "party_returned",
         "arg": "party_b"
@@ -274,7 +268,6 @@
         }
       ],
       "text": "What she did not ask",
-      "draft": true,
       "when": {
         "kind": "party_debriefed",
         "arg": "party_b"
@@ -310,8 +303,7 @@
           ]
         }
       ],
-      "text": "The sixth morning",
-      "draft": true
+      "text": "The sixth morning"
     },
     {
       "id": "seventh_morning",
@@ -339,8 +331,7 @@
           ]
         }
       ],
-      "text": "The last morning",
-      "draft": true
+      "text": "The last morning"
     },
     {
       "id": "farewell",
@@ -373,7 +364,6 @@
         }
       ],
       "text": "The last candle",
-      "draft": true,
       "when": {
         "kind": "last_candle"
       },
@@ -393,8 +383,7 @@
             "speaker": "self",
             "text": "Because I am still well enough to walk out on my own. Not every clerk is."
           }
-        ],
-        "draft": true
+        ]
       },
       {
         "id": "ask_roster",
@@ -404,8 +393,7 @@
             "speaker": "self",
             "text": "Everything about them is in their files. I would rather you meet them than hear it from me. They are good people, all six. Look after them."
           }
-        ],
-        "draft": true
+        ]
       }
     ]
   }

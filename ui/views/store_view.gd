@@ -403,7 +403,7 @@ static func ledger_line(row: Dictionary) -> String:
 	lines.append(str(row.get("status", "")))
 	if not str(row.get("description", "")).is_empty():
 		lines.append(str(row["description"]))
-	# Magic (R7): what it does, once Hester has appraised it.
+	# Magic (R7): what it does, once Mirabel has appraised it.
 	if row.has("does"):
 		lines.append(str(row["does"]))
 	elif bool(row.get("appraised", false)):

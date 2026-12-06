@@ -31,22 +31,22 @@ func test_refiling_hal_as_a_fighter_or_monk_and_bram_as_a_druid_moves_the_yard_m
 			["bram_oxley", "Druid", "hal_or_bram_refiled"]]:
 		var sim := _content_sim()
 		var jory: Staff = sim.staff["jory_brask"]
-		var hester: Staff = sim.staff["hester_lune"]
+		var mirabel: Staff = sim.staff["mirabel_lune"]
 		var before := _spirits(jory)
-		var hester_before := _spirits(hester)
+		var mirabel_before := _spirits(mirabel)
 		sim._refile(sim.find_adventurer(case[0]), case[1])
 		assert_eq(_spirits(jory), _moved(jory, before, case[2]), "%s as %s" % [case[0], case[1]])
-		assert_eq(_spirits(hester), hester_before, "the warden is not moved")
+		assert_eq(_spirits(mirabel), mirabel_before, "the warden is not moved")
 
 
 func test_refiling_isaura_as_a_sorcerer_moves_the_warden_and_others_move_nobody() -> void:
 	var sim := _content_sim()
-	var hester: Staff = sim.staff["hester_lune"]
+	var mirabel: Staff = sim.staff["mirabel_lune"]
 	var jory: Staff = sim.staff["jory_brask"]
-	var before := _spirits(hester)
+	var before := _spirits(mirabel)
 	var jory_before := _spirits(jory)
 	sim._refile(sim.find_adventurer("isaura_vell"), "Sorcerer")
-	assert_eq(_spirits(hester), _moved(hester, before, "isaura_filed_sorcerer"))
+	assert_eq(_spirits(mirabel), _moved(mirabel, before, "isaura_filed_sorcerer"))
 	assert_eq(_spirits(jory), jory_before)
 	var quiet := _content_sim()
 	var spirits_before: Array = []
@@ -129,14 +129,14 @@ func test_a_caster_who_improves_under_the_warden_moves_her() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Wizard", "D", {"attributes": {"intelligence": {"score": 10, "growth": 100}}})],
 		{"training.enabled": true, "training.attribute_factor_instructed": 10.0, "training.magic_factor": 1.0,
 			"wards.accident_percent": 0})
-	var hester: Staff = sim.staff["hester_lune"]
+	var mirabel: Staff = sim.staff["mirabel_lune"]
 	var adventurer := sim.find_adventurer("a1")
 	adventurer.training_focus = {"focus": "attribute:intelligence", "by": "clerk", "room": "magic", "until_week": 9}
-	var before := _spirits(hester)
+	var before := _spirits(mirabel)
 	var out := sim._train_one(adventurer, 1)
 	assert_eq(str(out["result"]), "up")
-	assert_eq(str(out["instructor"]), "hester_lune")
-	assert_eq(_spirits(hester), _moved(hester, before, "caster_improved"))
+	assert_eq(str(out["instructor"]), "mirabel_lune")
+	assert_eq(_spirits(mirabel), _moved(mirabel, before, "caster_improved"))
 
 
 func test_a_brave_fighter_let_finish_and_hurt_is_counted_by_the_yard_master() -> void:

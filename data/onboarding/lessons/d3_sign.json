@@ -32,7 +32,6 @@
   },
   "requires_system": "",
   "stamps": 1,
-  "draft": true,
   "task": "Sign the applicant on",
   "how": "Click them and choose See applicant. Press a rank stamp in the Rank box, then the guild seal in its box."
 }

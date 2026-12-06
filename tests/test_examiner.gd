@@ -21,16 +21,16 @@ func _sim(people: Array, overrides: Dictionary = {}) -> Simulation:
 
 func test_she_comes_at_the_end_of_month_3_announced_a_month_ahead() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")])
-	H.end_days_until(sim, 51)
+	H.end_days_until(sim, 49)
 	assert_false(sim.view()["examiner"]["announced"])
 	sim.take_notices()
 	sim.end_day()
 	var examiner: Dictionary = sim.view()["examiner"]
 	assert_true(examiner["announced"])
-	assert_eq(examiner["start_day"], 80)
+	assert_eq(examiner["start_day"], 78)
 	assert_eq(examiner["end_day"], 84)
-	assert_eq(examiner["start_day_of_month"], 24)
-	assert_eq(examiner["close_day"], 79)
+	assert_eq(examiner["start_day_of_month"], 22)
+	assert_eq(examiner["close_day"], 77)
 	assert_true(examiner["open"])
 	assert_true(sim.take_notices().any(func(notice: Dictionary) -> bool: return notice["type"] == "examiner_visit"))
 
@@ -46,7 +46,7 @@ func test_nominating_is_stamped_once_each_for_c_b_or_a_while_open() -> void:
 	assert_eq(sim.calendar.slots_left, slots - 1)
 	assert_false(sim.nominate("a1", "B")["ok"], "one nomination each per visit")
 	assert_eq(sim.view()["examiner"]["nominations"].size(), 1)
-	H.end_days_until(sim, 80)
+	H.end_days_until(sim, 78)
 	assert_false(sim.nominate("a1", "C")["ok"], "closed the day before she comes")
 
 
@@ -55,7 +55,7 @@ func test_seniority_counts_quests_weeks_and_years_before() -> void:
 	var adventurer := sim.find_adventurer("a1")
 	adventurer.completed_quests = 3
 	H.end_days_until(sim, 15)
-	assert_eq(sim.seniority(adventurer), 3 * 3 + 2 + 2 * 4)
+	assert_eq(sim.seniority(adventurer), 3 * 4 + 2 + 2 * 2)
 
 
 func test_the_seat_list_puts_a_first_then_c_and_b_by_seniority() -> void:
@@ -69,13 +69,13 @@ func test_the_seat_list_puts_a_first_then_c_and_b_by_seniority() -> void:
 		sim.find_adventurer("a%d" % i).completed_quests = i
 		sim.nominate("a%d" % i, "C")
 	sim.take_notices()
-	H.end_days_until(sim, 80)
-	var visit: Dictionary = sim.visits[80]
-	assert_eq((visit["seats"][80] as Array).size(), 1, "an A exam has the day to itself")
-	assert_eq(visit["seats"][80][0]["id"], "a1")
-	assert_eq((visit["seats"][81] as Array).map(func(row: Dictionary) -> String: return row["id"]), ["a5", "a4", "a3"],
+	H.end_days_until(sim, 78)
+	var visit: Dictionary = sim.visits[78]
+	assert_eq((visit["seats"][78] as Array).size(), 1, "an A exam has the day to itself")
+	assert_eq(visit["seats"][78][0]["id"], "a1")
+	assert_eq((visit["seats"][79] as Array).map(func(row: Dictionary) -> String: return row["id"]), ["a5", "a4", "a3"],
 		"three a day, most senior first")
-	assert_eq(visit["seats"][82][0]["id"], "a2")
+	assert_eq(visit["seats"][80][0]["id"], "a2")
 	var list := sim.take_notices().filter(func(notice: Dictionary) -> bool: return notice["type"] == "seat_list")
 	assert_eq(list.size(), 1)
 
@@ -94,11 +94,11 @@ func test_ties_go_to_the_earliest_nomination() -> void:
 
 func test_the_other_desks_field_nominees_who_compete_for_seats() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")], {"desks.nominees_min": 2, "desks.nominees_max": 2})
-	H.end_days_until(sim, 80)
-	var visit: Dictionary = sim.visits[80]
+	H.end_days_until(sim, 78)
+	var visit: Dictionary = sim.visits[78]
 	var nominees: Array = visit["desk_nominees"]
 	assert_eq(nominees.size(), 6, "two from each of three desks")
-	assert_true(nominees.any(func(row: Dictionary) -> bool: return row["desk"] == "Odo Fenn"))
+	assert_true(nominees.any(func(row: Dictionary) -> bool: return row["desk"] == "Fenn Odo"))
 	var names := {}
 	for row: Dictionary in nominees:
 		names[row["name"]] = true
@@ -110,18 +110,18 @@ func test_a_candidate_sits_at_the_quarry_and_comes_home_certified() -> void:
 	H.end_days_until(sim, 52)
 	var budget := sim.money.desk_budget
 	sim.nominate("a1", "C")
-	H.end_days_until(sim, 80)
+	H.end_days_until(sim, 78)
 	var adventurer := sim.find_adventurer("a1")
 	assert_eq(adventurer.place, Adventurer.Place.AWAY, "off to the quarry")
 	assert_eq(sim.money.desk_budget, budget - 40, "the desk pays on the day")
 	var away: Array = sim.view()["examiner"]["away"]
 	assert_eq(away.size(), 1)
-	assert_eq(away[0]["return_day"], 82)
+	assert_eq(away[0]["return_day"], 80)
 	assert_eq(sim.data.rank_letter(adventurer.rank_on_file), "D", "nothing on file until she reports")
 	sim.take_notices()
-	H.end_days_until(sim, 82)
+	H.end_days_until(sim, 80)
 	assert_eq(adventurer.place, Adventurer.Place.IN_TOWN)
-	assert_eq(sim.adventurer_view(adventurer)["rank_line"], "C, certified day 82, signed T. Sorn")
+	assert_eq(sim.adventurer_view(adventurer)["rank_line"], "C, certified day 80, signed T. Sorn")
 	assert_true(sim.take_notices().any(func(notice: Dictionary) -> bool: return notice["type"] == "exam_report"))
 
 
@@ -129,7 +129,7 @@ func test_someone_away_on_their_seat_day_misses_it() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")], {"desks.nominees_min": 0, "desks.nominees_max": 0})
 	H.end_days_until(sim, 52)
 	sim.nominate("a1", "C")
-	H.end_days_until(sim, 79)
+	H.end_days_until(sim, 77)
 	sim.find_adventurer("a1").place = Adventurer.Place.AWAY
 	sim.end_day()
 	assert_true(sim.day_log.any(func(line: String) -> bool: return line.contains("was not here for their seat")))
@@ -188,7 +188,7 @@ func test_arguing_a_result_costs_her_trust_and_changes_nothing() -> void:
 	var sim := _sim([H.adventurer("a1", "Fighter", "D")], LOSE.merged({"desks.nominees_min": 0, "desks.nominees_max": 0}))
 	H.end_days_until(sim, 52)
 	sim.nominate("a1", "C")
-	H.end_days_until(sim, 82)
+	H.end_days_until(sim, 80)
 	var results: Array = sim.view()["examiner"]["results"]
 	assert_eq(results.size(), 1)
 	var examiner: Staff = sim.staff["thava_sorn"]
@@ -209,11 +209,11 @@ func test_a_petition_needs_an_a_certificate_and_seats_an_s_exam_alone() -> void:
 	assert_true(sim.petition("a1")["ok"])
 	H.end_days_until(sim, 52)
 	sim.nominate("a2", "C")
-	H.end_days_until(sim, 80)
-	var seats: Dictionary = sim.visits[80]["seats"]
-	assert_eq(seats[80].size(), 1)
-	assert_eq(seats[80][0]["rank"], "S")
-	assert_eq(seats[81][0]["id"], "a2")
+	H.end_days_until(sim, 78)
+	var seats: Dictionary = sim.visits[78]["seats"]
+	assert_eq(seats[78].size(), 1)
+	assert_eq(seats[78][0]["rank"], "S")
+	assert_eq(seats[79][0]["id"], "a2")
 
 
 func test_someone_ambitious_asks_to_be_put_forward_while_nominations_are_open() -> void:

@@ -45,7 +45,6 @@
       "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
     ]
   },
-  "draft": true,
   "task": "Order rest or care",
   "how": "In the Infirmary, click the keeper and choose Her order book. Turn the pages to {name}'s card. Pick up the guild seal from the rack and click the Guild seal box beside rest or care."
 }

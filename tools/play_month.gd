@@ -149,7 +149,7 @@ static func event_lines(sim: Simulation) -> Array[String]:
 ## retired taken on as staff.
 static func staff_lines(sim: Simulation) -> Array[String]:
 	var lines: Array[String] = []
-	for id: String in ["margery_thole", "jory_brask", "hugh_tallis", "hester_lune", "thava_sorn"]:
+	for id: String in ["margery_thole", "jory_brask", "hugh_tallis", "mirabel_lune", "thava_sorn"]:
 		var member: Staff = sim.staff.get(id)
 		if member == null:
 			continue
@@ -166,7 +166,7 @@ static func staff_lines(sim: Simulation) -> Array[String]:
 		lines.append("Successor: %s, %s." % [sim.staff[str(row["id"])].name, str(row["kind"]).replace("_", " ")])
 	var linna := sim.find_adventurer("linna_kesh")
 	if linna != null:
-		lines.append("Linna Kesh ended at %s (Hester's patronage waits for C); Jory's bouts called right: %d." % [
+		lines.append("Linna Kesh ended at %s (Mirabel's patronage waits for C); Jory's bouts called right: %d." % [
 			sim.data.rank_letter(linna.true_rank), sim.staff["jory_brask"].count("bouts_called_right")])
 	return lines
 

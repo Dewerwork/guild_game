@@ -9,8 +9,10 @@ const Golden := preload("res://tools/golden.gd")
 const H := preload("res://tests/helpers.gd")
 ## Words a client may have said in the fixtures that the content has changed
 ## since: the words now -> the words then. The town renamed old Pell (q010),
-## since Odo Pell is on the roster.
+## since Odo Pell is on the roster, after save_v8 and before save_v9.
 const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
+## The last fixture written before those words changed.
+const SAID_BEFORE_UNTIL := 8
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -127,6 +129,23 @@ func test_an_old_save_is_brought_up_to_date_a_version_at_a_time() -> void:
 		assert_true(SaveFile.steps().has(version), "a step from version %d" % version)
 
 
+func test_the_step_from_version_9_renames_hester_lune_and_odo_fenn_in_ids_and_words() -> void:
+	var game := {"staff": {"hugh_tallis": {"fired_beats": ["day_one", "odo_fenn"]}, "hester_lune": {"id": "hester_lune"}},
+		"conversations": {"staff:hester_lune": {"key": "staff:hester_lune"}},
+		"action_log": [{"name": "talk_staff", "args": ["hester_lune"]}],
+		"notes": ["Hester Lune read Odo Pell at The Circle.", "Hester says no.", "Hester Pike's orchard.",
+			"H. Lune, Warden.", "Odo Fenn's files.", "asked_odo_fenn"]}
+	var done: Dictionary = SaveFile.steps()[9].call({"game": game, "screen": {}})["game"]
+	assert_eq((done["staff"] as Dictionary).keys(), ["hugh_tallis", "mirabel_lune"], "renamed in its place")
+	assert_eq(done["staff"]["mirabel_lune"]["id"], "mirabel_lune")
+	assert_eq(done["staff"]["hugh_tallis"]["fired_beats"], ["day_one", "fenn_odo"])
+	assert_eq(done["conversations"].keys(), ["staff:mirabel_lune"])
+	assert_eq(done["conversations"]["staff:mirabel_lune"]["key"], "staff:mirabel_lune")
+	assert_eq(done["action_log"][0]["args"], ["mirabel_lune"])
+	assert_eq(done["notes"], ["Mirabel Lune read Odo Pell at The Circle.", "Mirabel says no.", "Hester Pike's orchard.",
+		"M. Lune, Warden.", "Fenn Odo's files.", "asked_fenn_odo"])
+
+
 func test_a_save_is_written_whole_and_read_back() -> void:
 	var path := "user://test_save_file.save"
 	assert_eq(SaveFile.write(path, _bytes), "")
@@ -138,8 +157,21 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 	assert_true(SaveFile.read(path).is_empty(), "no file reads as nothing")
 
 
-## tests/fixtures/save_v1.save to save_v8.save were written by the game as
-## it was at format versions 1 to 8: campaign 2 of the golden master, 1012
+## The content the save fixtures were played on: the tuning of their day
+## (Golden.old_save_settings), and the staff in the order their files had then,
+## the Warden's first while it was hester_lune.json. A save keeps its staff in
+## the order it was written; a new campaign takes them in file order, and the
+## order is the order they draw on the dice.
+func _old_save_data() -> GameData:
+	var data := H.content_data(Golden.old_save_settings())
+	var warden := data.staff_def("mirabel_lune")
+	data.staff_defs.erase(warden)
+	data.staff_defs.push_front(warden)
+	return data
+
+
+## tests/fixtures/save_v1.save to save_v9.save were written by the game as
+## it was at format versions 1 to 9: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -150,13 +182,14 @@ func test_a_save_is_written_whole_and_read_back() -> void:
 ## straight through is compared with the old words put back.
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
-	var straight := Golden.play(campaign, H.content_data(Golden.old_save_settings()))
+	var straight := Golden.play(campaign, _old_save_data())
 	var actions: Array = straight.action_log
-	var expected := Golden.digests(straight)
+	var expected_now := Golden.digests(straight)
+	var expected_then := expected_now.duplicate()
 	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
 	for now: String in SAID_BEFORE:
 		quests = quests.replace(now, str(SAID_BEFORE[now]))
-	expected["quests"] = quests.sha256_text()
+	expected_then["quests"] = quests.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)
@@ -178,12 +211,16 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 				assert_true(cond.has("holder") and not cond.has("known") and not cond.has("named"),
 					"version 4's known and named are the clerk's knowledge")
 		assert_eq(SaveFile.missing(game, Golden.data()), [] as Array[String])
-		assert_false(game.has("town"), "version 8 had no town")
-		var loaded := Simulation.from_save(H.content_data(Golden.old_save_settings()), game)
+		if version <= 8:
+			assert_false(game.has("town"), "version 8 had no town")
+		assert_true((game["staff"] as Dictionary).has("mirabel_lune") and not (game["staff"] as Dictionary).has("hester_lune"),
+			"version 9 named the Warden Hester Lune")
+		var loaded := Simulation.from_save(_old_save_data(), game)
 		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
 		assert_eq(loaded.action_log.size(), 1012)
 		assert_gt(JournalLookups.yard_lines(loaded).size(), 0, "the yard log is read from the Journal")
 		for i: int in range(1012, actions.size()):
 			loaded.apply_action(actions[i])
+		var expected := expected_then if version <= SAID_BEFORE_UNTIL else expected_now
 		assert_eq(Golden.changed_parts(expected, Golden.digests(loaded)), [] as Array[String],
 			"the version %d save, played on, ends as the campaign does" % version)

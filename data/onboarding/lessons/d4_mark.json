@@ -43,7 +43,6 @@
       "On the sheet at the right, click Begin, then Next round after each round, then Finish and sign. Click Call it only to stop the exam early."
     ]
   },
-  "draft": true,
   "task": "Order and run an exam for {name}",
   "how": "Click {name} and choose File. Turn to Orders and seal the Exam order. Then run the exam from the sheet at the right until it is signed.",
   "steps": [

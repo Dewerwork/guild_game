@@ -4,7 +4,7 @@
   "clerk_parts": ["ordered_reading"],
   "file": {
     "subject": "read",
-    "wording": "Hester Lune read {people} at {title}: {words}"
+    "wording": "Mirabel Lune read {people} at {title}: {words}"
   },
   "appraisal": {
     "read": {"valence": -5, "strength": 20}

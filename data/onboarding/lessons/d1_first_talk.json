@@ -41,7 +41,6 @@
       "Click any line printed on the sheet at the right, or press a number key, 1 for the first line."
     ]
   },
-  "draft": true,
   "steps": [
     {
       "task": "Find {name} and click them",

@@ -64,8 +64,7 @@
         "debrief_sheet",
         "tag:debrief",
         "waiting_party"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "spend_quest",
@@ -89,8 +88,7 @@
         "dispatch_form",
         "tag:dispatch_slip",
         "slip:@slip@"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "spend_train",
@@ -121,8 +119,7 @@
         "node:TurnOn",
         "tag:send_to",
         "person:@idle@"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "client",
@@ -146,8 +143,7 @@
         "tag:see_client",
         "posting_form",
         "client:@client@"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "applicant",
@@ -171,8 +167,7 @@
         "tag:see_applicant",
         "sign_up_form",
         "applicant"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "end",
@@ -184,8 +179,7 @@
       "later": "Some of today's lessons start only after more candles burn. Keep working if you want to see them.",
       "points_at": [
         "snuffer"
-      ],
-      "draft": true
+      ]
     }
   ]
 }

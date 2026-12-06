@@ -266,14 +266,14 @@ To go one whole year without adding a name to either list.
 | Jory Brask | +6 | She broke his shoulder, and he bought her a drink |
 | Hugh Tallis | +6 | The only clerk's paper she trusts |
 | Margery Thole | +5 | The salve, and plain speaking |
-| Hester Lune | +3 | Hester's wards hold the proving ground, and Thava has stood inside them with a sword at her throat |
+| Mirabel Lune | +3 | Mirabel's wards hold the proving ground, and Thava has stood inside them with a sword at her throat |
 
 ## Story arc
 
 1. **The first visit.** At the end of month 3 she reads every file in the hall and fills her seats. Your first nominees come back with a result each, and a sentence each.
 1. **Jory.** She and Jory drink at the Bull. If you join them, you hear how his shoulder broke, from both sides.
 1. **The name.** On any visit where one of her candidates dies, she comes to your desk before she leaves and says the name. That is all.
-1. **Saltmarch.** On her second visit she asks what you know about why Maren Voss left Saltmarch.
+1. **Saltmarch.** On her second visit she asks what you know about why Maren Voss left Saltmarch. If Maren has told you the truth (her sheet's hidden history), you can pass it on, keep Maren's confidence, or say you do not know. Passed on, Thava takes it to the Chapter, which waits for inquiries.
 1. **Hugh.** As an S rank she sits on Chapter inquiries. If you face one in a visiting month, she is on the panel, and says about you what the files say.
 1. **The S exam.** If anyone in the guild is A rank and has fought in a threat's final quest, she gives the S exam on her last visit of the year. It is the only exam that day.
 1. **A good year.** If she goes the whole year without a name on either list, she says two words to you as she leaves: "Good year." From her there is nothing higher.

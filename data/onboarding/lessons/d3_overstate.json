@@ -54,7 +54,6 @@
       "Click {name} in the hall and choose Talk. Click a line under the heading Work."
     ]
   },
-  "draft": true,
   "task": "Ask {name} about their last job",
   "how": "Click {name} in the hall and choose Talk. Click a line under the heading Work."
 }

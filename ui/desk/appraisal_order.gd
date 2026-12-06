@@ -1,6 +1,6 @@
 extends "res://ui/paper/paper.gd"
 ## The appraisal order (R7; CAR-10): something laid in the Magic Room's
-## circle for Hester Lune to read, what it does and whether it is cursed, at
+## circle for Mirabel Lune to read, what it does and whether it is cursed, at
 ## its cost from the desk budget once the guild seal is on it. Laid in the
 ## Magic Room. Once appraised it says what she found.
 

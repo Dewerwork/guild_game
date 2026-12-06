@@ -28,6 +28,5 @@
   "trader": "t_enchanter",
   "household": "neighbours",
   "about": "Puts wards on blades and buckles above a cutler's shop on the market. Undercuts Quell, and he knows it.",
-  "gender": "woman",
-  "draft": true
+  "gender": "woman"
 }

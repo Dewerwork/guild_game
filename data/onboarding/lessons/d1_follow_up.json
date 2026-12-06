@@ -42,7 +42,6 @@
       "Click another line on the sheet at the right. Each heading has its own questions."
     ]
   },
-  "draft": true,
   "task": "Ask {name} a second question",
   "how": "Click another line on the sheet at the right. Each heading has its own questions."
 }

@@ -259,15 +259,15 @@ func test_the_calendar_shows_the_examiner_only_while_a_visit_is_announced() -> v
 	_start({"examiner.months_between": 1})
 	days = main.desk_view.calendar.find_child("Days", true, false)
 	var rings := days.get_children().filter(func(node: Node) -> bool: return node is TextureRect)
-	assert_eq(rings.size(), 5, "her five days ringed in red")
-	for day: int in range(24, 29):
+	assert_eq(rings.size(), 7, "her seven days ringed in red")
+	for day: int in range(22, 29):
 		assert_not_null(days.get_node_or_null("Ring_%d" % day), "day %d is ringed" % day)
 	assert_eq(main.desk_view.calendar.find_children("*", "Label", true, false).size(), 0, "no printed sentence on it")
 	assert_eq(main.desk_view.calendar.tooltip_text, "The calendar", "its hover only names it")
 	# The words are on the notice page it opens.
 	(main.desk_view.calendar as BaseButton).pressed.emit()
 	var examiner: Dictionary = main.sim.view()["examiner"]
-	assert_has(_texts(main.notice_dialog), "%s visits on days 24 to 28." % examiner["name"])
+	assert_has(_texts(main.notice_dialog), "%s visits on days 22 to 28." % examiner["name"])
 	assert_true(_texts(main.notice_dialog).any(func(text: String) -> bool: return text.contains("Nominations close on day")))
 
 

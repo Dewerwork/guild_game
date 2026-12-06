@@ -40,7 +40,6 @@
       "Click the client at the counter and choose See client. Then click the question asking whether there is anything else."
     ]
   },
-  "draft": true,
   "task": "Ask the client what else he knows",
   "how": "Click the client at the counter and choose See client. Then click the question asking whether there is anything else.",
   "steps": [

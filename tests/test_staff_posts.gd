@@ -8,7 +8,7 @@ const H := preload("res://tests/helpers.gd")
 
 ## Who holds each post in the shipped data.
 const HOLDERS := {"infirmary_keeper": "margery_thole", "yard_master": "jory_brask", "d_bout_opponent": "jory_brask",
-	"examiner": "hugh_tallis", "warden": "hester_lune", "visiting_examiner": "thava_sorn"}
+	"examiner": "hugh_tallis", "warden": "mirabel_lune", "visiting_examiner": "thava_sorn"}
 
 
 func test_every_post_is_held_by_its_member_of_staff() -> void:
@@ -48,7 +48,7 @@ func test_each_mistake_has_its_own_message() -> void:
 	assert_has(_problems({"thava_sorn": []}),
 		"No member of staff holds the visiting_examiner post. Its holder: %s" % StaffPosts.POSTS["visiting_examiner"])
 	assert_has(_problems({"hugh_tallis": ["examiner", "warden"]}),
-		"The warden post is held by hester_lune and hugh_tallis; each post has one holder.")
+		"The warden post is held by hugh_tallis and mirabel_lune; each post has one holder.")
 	var unknown := _problems({"hugh_tallis": ["examiner", "cook"]})
 	assert_eq(unknown.size(), 1)
 	assert_string_starts_with(unknown[0], "Staff hugh_tallis holds an unknown post, cook; the posts are ")

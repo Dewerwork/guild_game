@@ -38,6 +38,5 @@
     "notice": "With two warnings standing, this is formal notice: one more and you are dismissed.",
     "dismissed": "You are dismissed from the desk.",
     "rank": "Your rank: {title}."
-  },
-  "draft": true
+  }
 }

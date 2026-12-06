@@ -38,7 +38,6 @@
       "Click the bottom right corner of the file to turn to its notes page. Click a ruled line, type what you were told, and press Esc."
     ]
   },
-  "draft": true,
   "steps": [
     {
       "task": "Open {name}'s file",
