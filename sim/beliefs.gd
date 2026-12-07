@@ -176,20 +176,23 @@ func latest(knower: String, event_id: int) -> Dictionary:
 ## Who this knower had it from, and who they had it from, back to someone
 ## who had it from nobody: someone who was there, hall news, the clerk, or
 ## the maker of an unreal event. Each teller's own belief is the newest
-## they held when they told it. A correction (correct) was the clerk's from
-## the file, so the chain ends at the clerk. Stops at a teller seen before,
-## or after most tellers, if given.
+## they held when they told it: come by before the row they told, so news
+## that came back to them later, even the same day, is not where they had
+## it. A correction (correct) was the clerk's from the file, so the chain
+## ends at the clerk. Stops at a teller seen before, or after most tellers,
+## if given.
 func chain(knower: String, event_id: int, most: int = -1) -> Array[String]:
 	var out: Array[String] = []
-	var row := latest(knower, event_id)
+	var at := int((_newest.get(event_id, NOTHING) as Dictionary).get(knower, -1))
 	var seen := {knower: true}
-	while not row.is_empty() and not str(row["from"]).is_empty() and out.size() != most:
+	while at >= 0 and not str(rows[at]["from"]).is_empty() and out.size() != most:
+		var row: Dictionary = rows[at]
 		var teller := str(row["from"])
 		out.append(teller)
 		if seen.has(teller) or bool(row.get("corrected", false)):
 			break
 		seen[teller] = true
-		row = _latest_by(teller, event_id, int(row["day"]))
+		at = _held_before(teller, event_id, at)
 	return out
 
 
@@ -242,18 +245,19 @@ func lied_to(knower: String, event_id: int) -> Dictionary:
 	return latest(knower, event_id) if held is bool and not held else {}
 
 
-## This knower's newest belief about the event held by this day, or {}.
-## Most often that is their newest of all.
-func _latest_by(knower: String, event_id: int, day: int) -> Dictionary:
-	var newest := latest(knower, event_id)
-	if newest.is_empty() or int(newest["day"]) <= day:
+## Where in rows this knower's newest belief about the event is, of those
+## come by before the row at before, or -1 for none. Most often that is
+## their newest of all.
+func _held_before(knower: String, event_id: int, before: int) -> int:
+	var newest := int((_newest.get(event_id, NOTHING) as Dictionary).get(knower, -1))
+	if newest < before:
 		return newest
 	var indexes: Array = _by_event.get(event_id, [])
 	for i: int in range(indexes.size() - 1, -1, -1):
-		var row: Dictionary = rows[indexes[i]]
-		if row["knower"] == knower and int(row["day"]) <= day:
-			return row
-	return {}
+		var at := int(indexes[i])
+		if at < before and rows[at]["knower"] == knower:
+			return at
+	return -1
 
 
 func _rows_at(indexes: Array) -> Array[Dictionary]:
