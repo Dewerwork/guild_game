@@ -47,6 +47,7 @@ const SETTINGS := {
 	"town.downtime": true,
 	"town.gossip": true,
 	"gossip.staff": true,
+	"town.week_end_talk_percent": 0,
 	"gossip.small_news.juice_below": 4,
 	"reputation.heard_by_closeness": true,
 	"calendar.months_in_campaign": 2,
@@ -83,6 +84,7 @@ static func settings_for(scale: bool) -> Dictionary:
 		return SETTINGS
 	var all := SETTINGS.duplicate()
 	all["calendar.months_in_campaign"] = ScaleWorld.MONTHS
+	all["career.warnings_to_dismiss"] = ScaleWorld.WARNINGS_TO_DISMISS
 	all["people"] = ScaleWorld.PEOPLE
 	return all
 

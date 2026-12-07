@@ -276,6 +276,43 @@ func test_nobody_tells_more_than_the_days_share_across_the_hall_the_posts_and_th
 	assert_true(places.has("town") and places.has("guild"), "tellers in the guild and the town: %s" % [places.keys()])
 
 
+## On the night a week ends, when the weekly drift runs, each group in town
+## falls into talk only town.week_end_talk_percent in 100 times
+## (TownTalk._quiet): at 0 a client's news goes nowhere in town that night,
+## and on any other night it goes as far as at 100.
+func test_on_the_night_a_week_ends_the_town_talks_less() -> void:
+	var told := {}
+	for day: int in [6, 7]:
+		for percent: int in [0, 100]:
+			var sim := _sim(ALWAYS.merged({"town.week_end_talk_percent": percent}))
+			sim.calendar.day = day
+			sim.telling = {}
+			var client := _client_with_workmates(sim)
+			assert_not_null(client, "a client in town who works beside others")
+			var event_id := sim._write_event("quest_returned", 3, {"a1": "member", client.id: "client"},
+				{"tier": "bad_failure", "tier_name": "Bad failure"}, [], "q1")
+			Downtime.evening(sim)
+			var heard := 0
+			for row: Dictionary in sim.beliefs.about(event_id):
+				if row["how"] == "gossip" and sim.town.has(str(row["knower"])):
+					heard += 1
+			told["day %d at %d" % [day, percent]] = heard
+	assert_false(_sim().calendar.is_week_end(), "day 1 is no week's end")
+	assert_gt(int(told["day 6 at 100"]), 0, "the client tells someone on an ordinary night: %s" % told)
+	assert_eq(told["day 6 at 0"], told["day 6 at 100"], "and the setting changes nothing that night")
+	assert_gt(int(told["day 7 at 100"]), 0, "at 100 the week's end is as any night: %s" % told)
+	assert_eq(told["day 7 at 0"], 0, "at 0 nobody in town talks on the night the week ends")
+
+
+## A client in town who works where others work by day, or null.
+func _client_with_workmates(sim: Simulation) -> Townsperson:
+	var at := TownTalk.by_day(sim)
+	for person: Townsperson in TownTalk.townsfolk(sim):
+		if person.roles.has("client") and (at.get(person.works_at, []) as Array).size() > 1:
+			return person
+	return null
+
+
 # --- Staff at their posts (10.6) -----------------------------------------------------------------
 
 

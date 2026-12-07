@@ -890,7 +890,7 @@
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
     "outcome_percent": 8, "effects_cap": 20,
     "debt_morale": -1, "debt_days": 14,
-    "gossip": true, "townsfolk_out_percent": 30
+    "gossip": true, "townsfolk_out_percent": 30, "week_end_talk_percent": 0
   },
   "onboarding": {
     "days": 7,
