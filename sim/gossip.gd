@@ -28,8 +28,6 @@ const FRIENDS: Array[String] = ["friends", "close_friends"]
 const CLOSE: Array[String] = ["friends", "close_friends", "rivals", "mentor", "kin", "like_kin"]
 ## Kinds of tie to a townsperson that do the same (Townsfolk.TIE_KINDS).
 const CLOSE_TIES: Array[String] = ["kin", "spouse", "sweetheart", "friend", "rival"]
-## The day a memory held up by its floor fades (fades_on): never.
-const NEVER := 1 << 30
 
 
 # --- The event as someone believes it --------------------------------------------
@@ -260,7 +258,7 @@ static func _ranked(sim: Simulation, teller: Person, listener: Person, bond_with
 ## enough to tell (told_below), of events there to tell that are told
 ## (EventLog.is_tellable), oldest first, each as {"at": its place among
 ## their memories, "id": the event's, "memory", "event", "fades": the first
-## day it is too weak to tell, or NEVER}; _score adds the parts of the score
+## day it is too weak to tell, or Memory.NEVER}; _score adds the parts of the score
 ## that are the news's alone as it first asks them. Every meeting asks this of everyone in it,
 ## so it is kept on them (Person.unfaded) from day to day: a memory fades
 ## steadily, and nothing makes one stronger again, so each is looked at
@@ -288,7 +286,7 @@ static func news_of(sim: Simulation, teller: Person) -> Array[Dictionary]:
 		var below := told_below(sim.tuning, memory, event)
 		if Memory.effective(memory, day) >= below:
 			teller.unfaded.append({"at": i, "id": int(event["id"]), "memory": memory, "event": event,
-				"fades": fades_on(memory, day, sim.tuning, below)})
+				"fades": Memory.fades_on(memory, day, below)})
 	teller.unfaded_seen = count
 	teller.unfaded_day = day
 	return teller.unfaded
@@ -314,35 +312,6 @@ static func told_below(tuning: Tuning, memory: Dictionary, event: Dictionary) ->
 		below = maxf(below, tuning.get_float("gossip.small_news.bad_told_at" if int(memory["valence"]) < 0
 			else "gossip.small_news.told_at"))
 	return below
-
-
-## The first day after this one on which the memory sits under below
-## (memory.faded_below if not given), or NEVER if its floor holds it there.
-## It is not under it on this day. As it fades steadily, the day is found by
-## halving between a day it was not and one it was, starting from the day
-## its strength halves down to below.
-static func fades_on(memory: Dictionary, day: int, tuning: Tuning, below: float = -1.0) -> int:
-	if below < 0.0:
-		below = tuning.get_float("memory.faded_below")
-	if float(memory["floor"]) >= below:
-		return NEVER
-	var gone := day + 1
-	if float(memory["strength"]) > below:
-		gone = maxi(gone, int(memory["learned"]) + ceili(float(maxi(1, int(memory["half_life"])))
-			* log(float(memory["strength"]) / below) / log(2.0)))
-	var held := day
-	while Memory.effective(memory, gone) >= below:
-		held = gone
-		gone += maxi(1, gone - day)
-	if gone - 1 > held and Memory.effective(memory, gone - 1) >= below:
-		held = gone - 1
-	while gone - held > 1:
-		var middle := (held + gone) >> 1
-		if Memory.effective(memory, middle) < below:
-			gone = middle
-		else:
-			held = middle
-	return gone
 
 
 ## Whether the clerk already has this rumour from this teller.

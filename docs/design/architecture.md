@@ -299,11 +299,11 @@ At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is
 
 | What | Budget | At the end of phase 5 | Before the town's pull request 0 | After it | Before the town's pull request 5 | After it |
 |---|---|---|---|---|---|---|
-| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms | 82.8 ms | **127.6 ms** |
-| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms | 251.4 ms | **326.3 ms** |
-| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most | 11.7 ms on average, 62.5 ms at most | 11.5 ms on average, 64.9 ms at most |
-| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s | 0.25 s | 0.46 s |
-| Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own | 157 MB, of it 103 MB | 295 MB, of it 241 MB |
+| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms | 82.8 ms | 87.5 ms |
+| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms | 251.4 ms | **284.1 ms** |
+| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most | 11.7 ms on average, 62.5 ms at most | 11.8 ms on average, 64.3 ms at most |
+| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s | 0.25 s | 0.33 s |
+| Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own | 157 MB, of it 103 MB | 226 MB, of it 172 MB |
 
 The two columns of the town's pull request 0 were measured on a slower machine than phase 5's, and the two of its pull request 5 together on one machine, which may be another: there, the code at the end of phase 5 takes 55.1 ms a night on average, 200.2 ms at worst and 11.6 ms a `view()`. Memory does not depend on the machine: it measures 136 MB there too. Save times vary by a third between runs.
 
@@ -318,11 +318,13 @@ The two columns of the town's pull request 0 were measured on a slower machine t
 - **Nothing in the game changed:** every trace is the same, and only the conversations digest was recorded again.
 - **Memory had 4 MB to spare** against the old limit of 150 MB, and the town's people would have crossed it. Against 300 MB it has 154 MB to spare. Moving beliefs and memories to packed columns behind their store (above) is still the answer if a benchmark ever calls for it.
 
-**What the town's pull request 5 found** (`town-build-brief.md` section 10), measured on one machine, before and after:
-- **The town passes news on:** 53,332 rumours over the year where there were 3,542, and 63,807 memories and 57,761 beliefs where there were 15,085 and 8,159. The evening step, where the town meets, is 64 ms of a night where it was 11.
-- **A night is over both limits.** Choosing what to tell was made cheaper with every trace unchanged (each person's news kept from day to day, `Beliefs` answering who knows what in one look-up), from 423 to 159 ms for the whole evening at day 41, but not enough. Fewer meetings, fewer tells for townspeople, or the packed columns above are the ways under; which is open.
-- **Memory is within, with 5 MB to spare,** and a save with 0.04 s. The town's later pull requests add more, so packed columns for beliefs and memories (above) will be needed soon.
-- **The random clerk at scale is now dismissed,** at day 140 here, as news of deaths reaches the whole guild and its view of the clerk falls. These figures are from the benchmark with dismissal turned off (`career.warnings_to_dismiss` 1000), so they cover the year.
+**What the town's pull request 5 did** (`town-build-brief.md` section 10), measured on one machine, before and after:
+- **The town passes news on:** 26,763 rumours over the year where the hall alone passed 3,542, and 37,945 memories and 30,249 beliefs where there were 15,085 and 8,159. As first built it passed 53,332, mostly small bad news second-hand; small news is now passed on only while fresh (`gossip.small_news`), which halved that. The evening step, where the town meets, is 31 ms of a night where it was 11.
+- **Speed, with every trace unchanged:** each person's news is kept from day to day, with the day each piece grows too weak to tell found once (`Memory.fades_on`); `Beliefs` answers who knows what, and everything a listener knows, in one look-up; the teller's part of the score is worked out only once something is left to weigh. At day 41 the evening went from 423 ms, as the town's talk was first written, to 159 with the first of these; with the rest, and small news passed on only while fresh, it is about 60 ms a night over days 41 to 50.
+- **Memory fading, the hot spot named above:** each morning everyone's morale settles by all their memories, and the town gives everyone more of them. The memories still pulling are now kept from day to day (`Memory.memory_pull`, `Person.pulling`), so settling spirits went from 10.8 ms a night to 2.5.
+- **A night on average is within,** at 87.5 ms. **At worst it is over,** at 284.1 ms, as it was before at 251.4: the worst nights are the ends of weeks, when the weekly drift (`_drift_relations`) looks at every pair of adventurers, about 100 ms of the night, and the town's evening comes on top. Looking at each pair's inputs in place instead of building its fingerprint was tried and was no faster.
+- **Memory and a save are within,** with 74 MB and 0.17 s to spare. The town's later pull requests add more, so packed columns for beliefs and memories (above) may still be needed.
+- **The random clerk at scale is no longer dismissed:** news of a stranger now counts at the share closeness left it in a view (`reputation.heard_by_closeness`), so news of deaths reaching the whole town no longer sinks the view of the clerk. The benchmark's campaign runs the whole year.
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 

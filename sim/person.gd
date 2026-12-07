@@ -95,6 +95,12 @@ var clerk_view_day: int = -1
 var unfaded: Array[Dictionary] = []
 var unfaded_seen: int = 0
 var unfaded_day: int = -1
+## The same for what pulls their morale (Memory.memory_pull): their memories
+## not faded on pulling_day, oldest first, each with the day it fades; and
+## how many memories they had then.
+var pulling: Array[Dictionary] = []
+var pulling_seen: int = 0
+var pulling_day: int = -1
 ## Their memories of something the clerk did that counts toward clerk_view:
 ## {"at": index in memories, "amount": its own or others value}.
 var clerk_memories: Array[Dictionary] = []
@@ -203,7 +209,7 @@ const PERSON_FIELD_KINDS := {
 	"now", "liking_start": "then",
 	"backstory": "content", "owed_back": "now", "clerk_view": "temporary", "clerk_view_day": "derived",
 	"clerk_memories": "derived", "debts": "now", "unfaded": "derived", "unfaded_seen": "derived",
-	"unfaded_day": "derived",
+	"unfaded_day": "derived", "pulling": "derived", "pulling_seen": "derived", "pulling_day": "derived",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
@@ -228,4 +234,7 @@ const PERSON_SAVE_SKIP := {
 	"unfaded": SaveState.DERIVED,
 	"unfaded_seen": SaveState.DERIVED,
 	"unfaded_day": SaveState.DERIVED,
+	"pulling": SaveState.DERIVED,
+	"pulling_seen": SaveState.DERIVED,
+	"pulling_day": SaveState.DERIVED,
 }

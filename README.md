@@ -59,7 +59,7 @@ paperwork on the desk below.
 | 40. The decisions of 3 December (pull request 0 of `docs/design/character-sheet-build-plan.md`) | **Done.** `docs/design/decisions-2026-12-03.md` section 3, applied. The visiting examiner stays seven days; her seats go by seniority with a completed quest worth 4, a year adventuring before joining 2 and a week in the guild 1; rent and food are 5 copper a week each; the oral exam table costs 50, the Long March route 30, the scrying mirror 150 and two more beds 80. The Warden is Mirabel Lune and the coworker at the other desk Fenn Odo, in ids, files and words; save format 10 renames them in an older save. Why Maren left Saltmarch is written: a secret on her sheet that she tells only with high trust, and Thava's question on her second visit, with what she does with the answer waiting for inquiries. Jory is the Silver Ledger's informer whenever it is drawn, and Hugh's Grey Book counts toward the clerk's promotions once the review reads it. Every draft mark in the content is cleared, since David approved it all; the only drafts are Maren's new secret and Thava's new Saltmarch beats, written for this. |
 | 41. Clients (pull request 3 of `docs/design/town-build-brief.md`) | **Done**, with the country clients, the greetings and the numbers in draft. Every quest but the seven whose client is passing through names its client by id: one of the thirteen town clients, or one of 28 new clients in the country, who live outside Thornwick and need no tie. Each reads at the desk exactly as before. With `clients.enabled`, the client learns how their job went the day the clerk does: they have a part in its coming home, or in its party being marked dead, and remember it. What they remember of the guild's work for them makes their view of the guild (`Repute`, begun here), never shown as a number. When their next job comes to the desk, the view moves their patience and the most they will pay, either way, after the desk has drawn them as ever, and they greet the clerk warmly, in a friendly way, coolly or warily. A client with no history is exactly as before. Seven of the tutorial week's curated jobs name their client by id too, since their words match the client's record, so those clients remember their tutorial jobs; the week's counter draws them as it always did. The other curated clients keep their blocks |
 | 42. Downtime (pull request 4 of `docs/design/town-build-brief.md`) | **Done**, with the activities, their numbers, the tastes, the outcomes and their lines in draft. With `town.downtime`, someone in town may go out for the day on a roll of their own, so everyone who stays in has the room they would have had; the roster says "out in town", and the clerk cannot talk to them until an order or a visit to the desk brings them back. Every evening, everyone here stays in and rests or goes out to one of fourteen activities at a place in Thornwick that offers it, drawn by their temperament, class, purse, spirits, kin and sweetheart in town, a recent loss, friends going the same way and their own tastes. Each has small effects as state (coin, morale, tiredness, a third of a day's training or rest, kit tended, a little liking for the company), and now and then an outcome the person remembers and may open with in the hall: a brawl, a turn at dice, a visit home, a good catch, a new taste, a hand lent. Debts from dice are paid at the week's end. With it off, every trace is as it was |
-| 43. Gossip in town (pull request 5 of `docs/design/town-build-brief.md`) | **Done**, with the words a tie is called by and the new rumour lines in draft; over the limits at scale, where the random clerk is now dismissed at day 112 (see "The town: gossip in town"). With `town.gossip`, townspeople are somewhere all day: at work by day, where they fall into talk in twos and threes, and at home or out at a place open of an evening, where everyone there, adventurers and townspeople, talks in groups as the hall seats tables. News crosses the guild's door both ways, so a job's outcome reaches people who were not its client, and a rumour told to the clerk names a townsperson source by the tie where there is one ("My uncle says..."). Something heard in town is one tell from a townsperson there. With `gossip.staff`, staff remember as anyone does and talk with whoever spends the day in their rooms: the Infirmarian with those in beds, the Yardmaster in the yard, the Warden in the Magic Room, the Examiner in the Testing Room. The two a day each hold across the hall, the posts and the town. With both off, every trace is as it was |
+| 43. Gossip in town (pull request 5 of `docs/design/town-build-brief.md`) | **Done**, with the words a tie is called by and the new rumour lines in draft; at scale a night is within its limit on average and over it at worst, at the end of a week, as before (`docs/design/architecture.md`, section 6). Small news is passed on only while fresh, and a stranger's news counts half in a view (see "The town: gossip in town"). With `town.gossip`, townspeople are somewhere all day: at work by day, where they fall into talk in twos and threes, and at home or out at a place open of an evening, where everyone there, adventurers and townspeople, talks in groups as the hall seats tables. News crosses the guild's door both ways, so a job's outcome reaches people who were not its client, and a rumour told to the clerk names a townsperson source by the tie where there is one ("My uncle says..."). Something heard in town is one tell from a townsperson there. With `gossip.staff`, staff remember as anyone does and talk with whoever spends the day in their rooms: the Infirmarian with those in beds, the Yardmaster in the yard, the Warden in the Magic Room, the Examiner in the Testing Room. The two a day each hold across the hall, the posts and the town. With both off, and `gossip.small_news` and `reputation.heard_by_closeness` off as in the tests' fixture, every trace is as it was |
 
 1717 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -4400,8 +4400,9 @@ open, decided as follows:
   News of juice under `juice_below` (4) is passed on only while it sits with
   the teller at `told_at` (25) or more, and small news they took badly at
   `bad_told_at` (35). Big news (a death, someone marked dead, a broken
-  promise) still travels while it is remembered at all. At scale this cuts
-  the rumours passed on by about two thirds (`Gossip.told_below`).
+  promise) still travels while it is remembered at all. Over the year at
+  scale this halves the rumours passed on, to about 80 a day
+  (`Gossip.told_below`).
 - **A stranger's news counts half in a view**
   (`reputation.heard_by_closeness`). Closeness scales a heard memory, by
   half for news of a stranger, but a view counts a memory by its strength
@@ -4411,17 +4412,21 @@ open, decided as follows:
   (`Repute`) count the memory at that share. What learning of it moves in
   trust and loyalty is unchanged. Without these two, news of deaths
   reached nearly the whole guild and the random clerk at scale was
-  dismissed at day 112.
+  dismissed at day 112; with them the clerk keeps the post all year, and
+  the reputation part of every month's review is fair.
 - **Speed.** Every meeting asks what each could tell the other, so the
   asking was made cheaper, with every trace unchanged. Each person's news
   is kept from day to day (`Gossip.news_of`, `Person.unfaded`), with the
-  day each piece grows too weak to tell found once (`Gossip.fades_on`).
+  day each piece grows too weak to tell found once (`Memory.fades_on`).
   What a listener believes is one look-up a piece of news
   (`Beliefs.known_by`), and most meetings are of people who know all the
   other has to say, so the teller's part of the score, and the bond it
   needs, is worked out only once something is left to weigh
   (`Gossip._ranked`). The chain of tellers is walked only as far as
-  `gossip.trace_links`. Figures are in `architecture.md`, section 6.
+  `gossip.trace_links`. The town leaves everyone with more memories, and
+  each morning their morale settles by all of them, so the memories still
+  pulling are kept the same way (`Memory.memory_pull`, `Person.pulling`).
+  Figures are in `architecture.md`, section 6.
 
 ### Onboarding: Wenna's last week
 

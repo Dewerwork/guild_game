@@ -35,6 +35,8 @@ extends RefCounted
 ## Backstory facts of these kinds, with a feeling, count as memories from
 ## before day 1. They never fade.
 const BACKSTORY_KINDS: Array[String] = ["formative", "loss"]
+## The day a memory held up by its floor fades (fades_on): never.
+const NEVER := 1 << 30
 
 
 ## How this person feels about the event: {"valence": int, "strength": int,
@@ -170,18 +172,74 @@ static func is_faded(memory: Dictionary, day: int, tuning: Tuning) -> bool:
 	return effective(memory, day) < tuning.get_float("memory.faded_below")
 
 
+## The first day after this one on which the memory sits under below, or
+## NEVER if its floor holds it there. It is not under it on this day. As it
+## fades steadily, the day is found by halving between a day it was not and
+## one it was, starting from the day its strength halves down to below.
+static func fades_on(memory: Dictionary, day: int, below: float) -> int:
+	if float(memory["floor"]) >= below:
+		return NEVER
+	var gone := day + 1
+	if float(memory["strength"]) > below:
+		gone = maxi(gone, int(memory["learned"]) + ceili(float(maxi(1, int(memory["half_life"])))
+			* log(float(memory["strength"]) / below) / log(2.0)))
+	var held := day
+	while effective(memory, gone) >= below:
+		held = gone
+		gone += maxi(1, gone - day)
+	if gone - 1 > held and effective(memory, gone - 1) >= below:
+		held = gone - 1
+	while gone - held > 1:
+		var middle := (held + gone) >> 1
+		if effective(memory, middle) < below:
+			gone = middle
+		else:
+			held = middle
+	return gone
+
+
 ## How far their unfaded memories pull where morale settles, before the cap.
+## Everyone's is asked each morning, so the memories that had not faded are
+## kept on them from day to day (Person.pulling), each with the day it fades
+## (fades_on): a memory fades steadily, and nothing makes one stronger again,
+## so each is looked at once, and dropped on the day it fades. One that is
+## let go sooner (Quash) has strength 0, and is passed over as faded.
 static func memory_pull(person: Person, day: int, tuning: Tuning) -> float:
 	var percent := tuning.get_float("memory.morale_pull_percent")
 	var faded_below := tuning.get_float("memory.faded_below")
 	var total := 0.0
-	for memory: Dictionary in person.memories:
+	for held: Dictionary in _pulling(person, day, faded_below):
+		var memory: Dictionary = held["memory"]
 		# Worked out once a memory: is_faded() would work it out again.
 		var strength := effective(memory, day)
 		if strength < faded_below:
 			continue
 		total += float(memory["valence"]) * strength * percent / 10000.0
 	return total
+
+
+## Their memories not faded on this day, oldest first, as {"memory", "fades"}
+## (memory_pull). Each memory is in it or has faded.
+static func _pulling(person: Person, day: int, faded_below: float) -> Array[Dictionary]:
+	var count := person.memories.size()
+	if person.pulling_day == day and person.pulling_seen == count:
+		return person.pulling
+	if day < person.pulling_day or person.pulling_seen > count:
+		person.pulling = []
+		person.pulling_seen = 0
+	elif person.pulling_day != day:
+		var still: Array[Dictionary] = []
+		for held: Dictionary in person.pulling:
+			if int(held["fades"]) > day:
+				still.append(held)
+		person.pulling = still
+	for i: int in range(person.pulling_seen, count):
+		var memory: Dictionary = person.memories[i]
+		if effective(memory, day) >= faded_below:
+			person.pulling.append({"memory": memory, "fades": fades_on(memory, day, faded_below)})
+	person.pulling_seen = count
+	person.pulling_day = day
+	return person.pulling
 
 
 ## How far their backstory pulls where morale settles: backstory events of

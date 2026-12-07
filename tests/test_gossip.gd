@@ -193,7 +193,7 @@ func test_nobody_tells_more_than_their_share_and_a_faded_memory_is_not_passed_on
 ## (Gossip.news_of): on every day it is exactly what a fresh look over all
 ## their memories finds, strong enough to tell and of something told, as new
 ## memories come; and each one is dropped on the first day it is too weak to
-## tell (Gossip.fades_on), with the bar for small news off and on.
+## tell (Memory.fades_on), with the bar for small news off and on.
 func test_the_news_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
 	for overrides: Dictionary in [{}, {"gossip.small_news.juice_below": 4}]:
 		_check_news_kept(_sim(overrides))
@@ -226,7 +226,7 @@ func _check_news_kept(sim: Simulation) -> void:
 			kept.append(int(news["at"]))
 			var below := Gossip.told_below(sim.tuning, news["memory"], news["event"])
 			var fades := int(news["fades"])
-			if fades == Gossip.NEVER:
+			if fades == Memory.NEVER:
 				if float(news["memory"]["floor"]) < below:
 					wrong.append("day %d: memory %d is never dropped, under its floor" % [day, int(news["at"])])
 			elif Memory.effective(news["memory"], fades) >= below or Memory.effective(news["memory"], fades - 1) < below:
