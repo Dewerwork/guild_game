@@ -902,7 +902,7 @@
     "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
     "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
-    "outcome_percent": 8, "effects_cap": 20,
+    "outcome_percent": 8, "effects_cap": 25,
     "debt_morale": -1, "debt_days": 14,
     "gossip": true, "townsfolk_out_percent": 30, "week_end_talk_percent": 0,
     "kin_visits": true, "kin_payment": 20

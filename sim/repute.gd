@@ -189,11 +189,20 @@ static func goes_back(sim: Simulation, def: Dictionary) -> bool:
 
 
 ## The day's slips (DeskVisits.receive_slips): with repute on and the town's
-## figure below repute.slips_below, one fewer, never under one.
+## figure kept at the last month's end below repute.slips_below, one fewer,
+## never under one. The month's summary words that figure, so the slips
+## follow the town's regard as the clerk last heard it; and the figure is not
+## worked out afresh each morning.
 static func slips(sim: Simulation, count: int) -> int:
-	if count > 1 and on(sim.tuning) and town(sim) < sim.tuning.get_int("repute.slips_below"):
+	if count > 1 and on(sim.tuning) and last_figure(sim) < sim.tuning.get_int("repute.slips_below"):
 		return count - 1
 	return count
+
+
+## The town's figure kept at the last month's end (month_end), or 0 before
+## the first.
+static func last_figure(sim: Simulation) -> int:
+	return int((sim.town_figures.back() as Dictionary)["figure"]) if not sim.town_figures.is_empty() else 0
 
 
 ## At each month's end, with repute on: the town's figure is kept for the

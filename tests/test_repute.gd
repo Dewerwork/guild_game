@@ -131,14 +131,23 @@ func test_country_clients_are_not_in_the_figure_but_sit_out_months_by_their_own_
 	assert_lt(_months_offered(sim, "q3").size(), MONTHS, "but their work goes elsewhere some months")
 
 
-func test_below_the_low_mark_one_slip_fewer_a_day_never_under_one() -> void:
+func test_below_the_low_mark_at_the_months_end_one_slip_fewer_a_day_never_under_one() -> void:
 	var sim := _sim()
 	assert_eq(Repute.slips(sim, 2), 2)
 	for i: int in range(10):
 		_went(sim, _townsfolk(sim), "disaster")
 	assert_lt(Repute.town(sim), sim.tuning.get_int("repute.slips_below"))
+	assert_eq(Repute.slips(sim, 2), 2, "not until the month's end, when the summary says so")
+	Repute.month_end(sim)
+	assert_eq(Repute.last_figure(sim), Repute.town(sim))
 	assert_eq(Repute.slips(sim, 2), 1, "one fewer")
 	assert_eq(Repute.slips(sim, 1), 1, "never under one")
+	for i: int in range(12):
+		_went(sim, _townsfolk(sim), "triumph")
+	assert_gte(Repute.town(sim), sim.tuning.get_int("repute.slips_below"))
+	assert_eq(Repute.slips(sim, 2), 1, "and until the next")
+	Repute.month_end(sim)
+	assert_eq(Repute.slips(sim, 2), 2, "when the town has come round")
 
 
 func test_traders_settle_toward_the_figure_by_the_step() -> void:
