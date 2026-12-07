@@ -1,0 +1,20 @@
+{
+  "id": "rent_owed",
+  "about": "The clerk ended a week in arrears for room and board (Simulation._living_week, Repute.rent_week, town-build-brief 13.2), written each such week with repute on: the landlady is owed. Facts: arrears, the copper owed. Draft.",
+  "parts": ["owed", "owes"],
+  "clerk_parts": ["owes"],
+  "cannot_open": ["owed"],
+  "witness_subject": "owed",
+  "tellable": true,
+  "juice": 2,
+  "gist": "the desk's clerk is behind with the rent to {people}",
+  "file": {
+    "subject": "owed",
+    "wording": "You ended the week behind with your room and board, owing {people}."
+  },
+  "appraisal": {
+    "owed": {"valence": -30, "strength": 40},
+    "heard_of": {"valence": -10, "strength": 20, "half_life_percent": 50}
+  },
+  "repute": {"part": "owed", "own": -2, "others": -1}
+}

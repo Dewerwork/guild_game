@@ -13,5 +13,6 @@
     "hit": {"valence": -50, "strength": 90},
     "saw": {"valence": -10, "strength": 45, "half_life_percent": 50},
     "heard_of": {"valence": -15, "strength": 35, "half_life_percent": 50}
-  }
+  },
+  "repute": {"part": "hit", "own": -2, "others": -1}
 }

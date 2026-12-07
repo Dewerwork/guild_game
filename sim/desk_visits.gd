@@ -35,7 +35,8 @@ static func close_desk(sim: Simulation) -> void:
 
 
 static func receive_slips(sim: Simulation) -> void:
-	var count := sim.rng.randi_range(sim.tuning.get_int("intake.min_slips_per_day"), sim.tuning.get_int("intake.max_slips_per_day"))
+	var count := Repute.slips(sim, sim.rng.randi_range(sim.tuning.get_int("intake.min_slips_per_day"),
+		sim.tuning.get_int("intake.max_slips_per_day")))
 	for i: int in range(count):
 		if sim.quest_pool.is_empty():
 			return

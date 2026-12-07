@@ -34,7 +34,8 @@ const TIP_LENGTH := 40
 ## The simulation's other classes the screen may name, what of them, and why.
 const OTHER_CLASSES := {
 	"GameData": [["load_default"], "Main loads the content and checks it at the start"],
-	"Rooms": [["NAMES"], "the rooms' names, which are words, not state"],
+	"Rooms": [["NAMES", "where_words"], "the rooms' names, and where someone is in words, which are words, not state"],
+	"Downtime": [["OUT"], "the word for the room of someone out in town for the day, not state"],
 	"Chemistry": [["pair_key"], "the F3 overlay reads pairs from debug_view"],
 	"SaveFile": [["PATH", "fingerprint", "pack", "unpack", "missing", "write", "read"], "Main writes and reads the save file"],
 }

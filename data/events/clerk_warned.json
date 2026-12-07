@@ -15,5 +15,6 @@
     "in_hall": {"valence": -10, "strength": 35},
     "heard_of": {"valence": -5, "strength": 30, "half_life_percent": 50}
   },
-  "reputation": {"moves": false, "own": 0, "others": -1}
+  "reputation": {"moves": false, "own": 0, "others": -1},
+  "repute": {"own": -3, "others": -2}
 }

@@ -20,8 +20,9 @@ static func week_figures(sim: Simulation, week_number: int) -> Dictionary:
 
 
 ## One month's figures: its weeks, their totals, how well the quests
-## debriefed that month were rated, and "review", its review in words, if it
-## has had one (Career.shown). month 0 means the current month. Each week's quota is
+## debriefed that month were rated, "review", its review in words, if it
+## has had one (Career.shown), and "repute", the town's regard at its end in
+## words, if kept (Repute.shown). month 0 means the current month. Each week's quota is
 ## the one at the rank the clerk held that month.
 static func month_figures(sim: Simulation, month_number: int = 0) -> Dictionary:
 	if month_number <= 0:
@@ -71,6 +72,9 @@ static func month_figures(sim: Simulation, month_number: int = 0) -> Dictionary:
 	var review := Career.shown(sim, month_number)
 	if not review.is_empty():
 		out["review"] = review
+	var town := Repute.shown(sim, month_number)
+	if not town.is_empty():
+		out["repute"] = town
 	return out
 
 
@@ -146,6 +150,9 @@ static func month_lines(month: Dictionary) -> Array[String]:
 	else:
 		lines.append("Rating accuracy: %d of %d exact (%d%%), %d within one rank" % [
 			accuracy["exact"], accuracy["rated"], accuracy["percent_exact"], accuracy["within_one"]])
+	var town: Dictionary = month.get("repute", {})
+	if not town.is_empty():
+		lines.append("%s: %s" % [town["name"], town["words"]])
 	var review: Dictionary = month.get("review", {})
 	if not review.is_empty():
 		lines.append("Review: %s" % review["result_words"])

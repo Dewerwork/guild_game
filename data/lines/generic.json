@@ -7357,6 +7357,41 @@
       "draft": true
     },
     {
+      "id": "generic.rumour.rent_owed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the clerk is behind with the rent to {about}. Not that it's my business."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rent_owed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The clerk owes me a week's room and board. I'd sooner not have to say it."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.opener.debt_unpaid_debtor.1",
       "kind": "opener",
       "when": [

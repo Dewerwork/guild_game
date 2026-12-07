@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now",
+	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -338,6 +338,8 @@ var clerk_rank: int = 0
 var good_reviews: int = 0
 var warnings: int = 0
 var reviews: Array[Dictionary] = []
+## The town's figure at each month's end, {"month", "figure"} (Repute.month_end).
+var town_figures: Array[Dictionary] = []
 ## Adventurer id -> the rank of the exam they came to the desk asking to sit.
 var request_exams: Dictionary = {}
 ## The visiting examiner's visits, by their first day, once announced:
@@ -1834,6 +1836,7 @@ func end_day() -> Dictionary:
 		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
 		Career.month_end(self)
+		Repute.month_end(self)
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end() or Career.dismissed(self):
 		_settle_away_runs(true)
@@ -3048,7 +3051,9 @@ func _start_month() -> void:
 	_log("Month %d begins." % calendar.month())
 
 
-## Puts every quest back in the pool, except those at the desk, on the board, or away.
+## Puts every quest back in the pool, except those at the desk, on the board,
+## or away, and those whose client takes their work elsewhere this month
+## (Repute.goes_back).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3057,7 +3062,7 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id):
+		if not in_play.has(def_id) and Repute.goes_back(self, def):
 			quest_pool.append(def_id)
 
 
@@ -10187,6 +10192,7 @@ func pay_living() -> Dictionary:
 
 ## At the end of the due day: anything unpaid is taken from the purse if it
 ## covers it; if not, the purse goes to nothing and the rest is owed (L7-1).
+## Still in arrears, the landlady remembers it (Repute.rent_week).
 func _living_week() -> void:
 	if not bool(tuning.value("living.enabled")) or living_paid_week >= calendar.week():
 		return
@@ -10195,12 +10201,13 @@ func _living_week() -> void:
 	if money.purse >= due:
 		money.purse -= due
 		_log("Your landlady took %d copper for the week's room and board." % due)
-		return
-	var short := due - money.purse
-	money.purse = 0
-	arrears += short
-	notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
-	_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	else:
+		var short := due - money.purse
+		money.purse = 0
+		arrears += short
+		notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
+		_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	Repute.rent_week(self)
 
 
 ## What the screen may show of the clerk's living costs: what is due, the
