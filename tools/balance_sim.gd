@@ -34,13 +34,16 @@ const BAND_WIDTH := 10
 ## members given "with" (the rest at 0), with the same rolls both times.
 ## "where": "road_asks" (the road asks for a tag the skill supports on the
 ## road), "road" (any quest with a distance), or "gap_softened" (a visible
-## tag nobody covers is one the skill softens).
+## tag nobody covers is one the skill softens). "alone": every other skill
+## that softens a tag this one softens is at 0 too, both times, so the check
+## shows this skill and not another doing the same (Perception softens Traps
+## as well, and most of the cast pool it to 3).
 const SKILL_CHECKS: Array[Dictionary] = [
 	{"label": "A Survival expert and a helper, on roads that ask for Wilderness", "kind": "fair", "skill": "survival",
 		"with": [3, 1], "where": "road_asks"},
 	{"label": "Someone at Athletics -2, on any road", "kind": "fair", "skill": "athletics", "with": [-2], "where": "road"},
-	{"label": "A Locks and devices expert, the tag left uncovered one it softens", "kind": "thin",
-		"skill": "locks_and_devices", "with": [3], "where": "gap_softened"},
+	{"label": "A Locks and devices expert, the tag left uncovered one it softens, nothing else softening it", "kind": "thin",
+		"skill": "locks_and_devices", "with": [3], "where": "gap_softened", "alone": true},
 ]
 const TIER_LABELS := {
 	"triumph": "Triumph", "clean_success": "Clean", "costly_success": "Costly", "retreat": "Retreat",
@@ -470,9 +473,12 @@ static func _run_check(party: Dictionary, index: int, rules: String, options: Di
 		sheets.append(adventurer.sheet)
 		trained.append(adventurer.trained_skills)
 	var given: Array = check["with"]
+	var quiet := _quieted(check, data)
 	for setting: String in ["none", "set"]:
 		for i: int in range(members.size()):
 			var scores: Dictionary = (sheets[i].get("field_skills", {}) as Dictionary).duplicate()
+			for skill_name: String in quiet:
+				scores[skill_name] = 0
 			scores[str(check["skill"])] = int(given[i]) if setting == "set" and i < given.size() else 0
 			members[i].sheet = sheets[i].duplicate()
 			members[i].sheet["field_skills"] = scores
@@ -484,6 +490,21 @@ static func _run_check(party: Dictionary, index: int, rules: String, options: Di
 		members[i].trained_skills = trained[i]
 	var parties_key := "%s|%d|parties" % [rules, index]
 	checks[parties_key] = int(checks.get(parties_key, 0)) + 1
+
+
+## The other field skills a check sets to 0 for everyone ("alone").
+static func _quieted(check: Dictionary, data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	if not bool(check.get("alone", false)):
+		return out
+	var softens: Array = FieldSkills.def_of(str(check["skill"]), data).get("softens", [])
+	for skill_name: String in FieldSkills.ALL:
+		if skill_name == str(check["skill"]):
+			continue
+		for tag: Variant in FieldSkills.def_of(skill_name, data).get("softens", []):
+			if softens.has(tag) and not out.has(skill_name):
+				out.append(skill_name)
+	return out
 
 
 ## A road the target in 6.4 counts: one or two days out, its danger at or

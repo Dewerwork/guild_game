@@ -336,3 +336,9 @@ func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -
 	assert_string_contains(report, "## Field skills: pooling")
 	assert_false(report.contains("## Field skills: layers"))
 	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func test_a_check_alone_quiets_every_other_skill_that_softens_the_same_tags() -> void:
+	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[2], _data), ["perception"] as Array[String],
+		"Perception softens Traps too")
+	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[0], _data), [] as Array[String], "a check not alone quiets nothing")
