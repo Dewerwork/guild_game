@@ -260,13 +260,15 @@ func selected_ids() -> Array[String]:
 	return _called.duplicate()
 
 
-## The kit they carry, one piece each at most.
+## The kit they carry, one piece each at most, lined up with selected_ids():
+## 0 for someone who carries nothing (B46). It ends with the last who
+## carries something.
 func selected_kit() -> Array[int]:
 	var out: Array[int] = []
 	for id: String in _called:
-		var uid := int(_kit_of.get(id, -1))
-		if uid >= 0:
-			out.append(uid)
+		out.append(maxi(0, int(_kit_of.get(id, 0))))
+	while not out.is_empty() and out[out.size() - 1] == 0:
+		out.pop_back()
 	return out
 
 

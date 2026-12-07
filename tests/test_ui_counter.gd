@@ -218,7 +218,7 @@ func test_kit_beside_each_name_goes_with_the_party_one_piece_each() -> void:
 	_pick_kit(form, "a1", shield)
 	assert_eq(form.selected_kit(), [shield] as Array[int], "one piece each: the shield replaces the draught")
 	_pick_kit(form, "a2", shield)
-	assert_eq(form.selected_kit(), [shield] as Array[int], "the shield moves to a2")
+	assert_eq(form.selected_kit(), [0, shield] as Array[int], "the shield moves to a2, and a1 carries nothing (B46)")
 	var a1_kit := form.find_child("Kit_a1", true, false) as Choices
 	assert_eq(int(a1_kit.get_item_metadata(a1_kit.selected)), -1, "a1 carries nothing now")
 	_press("Offer", form)

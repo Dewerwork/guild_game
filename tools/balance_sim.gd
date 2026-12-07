@@ -9,13 +9,14 @@ extends RefCounted
 ## chemistry comes only from the sheets (plus --cohesion), talents only from
 ## the sheets, and nobody is tired, hurt or misfiled beyond what the sheet says.
 
-## The rule switches the stages add, in order (resolution.layers in Q2, and
-## so on). A rule set turns every switch off, then its own on.
-const SWITCHES: Array[String] = []
+## The rule switches the stages add, in order (resolution.layers and the roll
+## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
+const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule this brief adds turned off. Each stage adds its own name here.
 const RULE_SETS := {
 	"today": [],
+	"layers": ["resolution.layers", "roll.max_drops_tier"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
@@ -385,6 +386,7 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 	var kit := kit_for(quest, members.size(), kit_choice, data)
 	var kind := str(party["kind"])
 	var prefix := "%s|%s|%s|%s|" % [rules, kit_choice, _number(cohesion), kind]
+	var easy := easy_road(quest, members, data)
 	for run_index: int in range(int(options["runs"])):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("%d|%s|%s|%d" % [int(options["seed"]), quest.id, kind, run_index]).hash()
@@ -395,17 +397,42 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 			"main_roll": main_roll, "rng": rng, "onboarding": null, "data": data,
 		})
 		var band := floori(float(result["fit"]["fit"]) / BAND_WIDTH) * BAND_WIDTH
-		_count(rows, prefix + "all", result)
-		_count(rows, prefix + str(band), result)
+		_count(rows, prefix + "all", result, easy)
+		_count(rows, prefix + str(band), result, easy)
 
 
-static func _count(rows: Dictionary, key: String, result: Dictionary) -> void:
+## A road the target in 6.4 counts: one or two days out, its danger at or
+## below the party's mean true rank.
+static func easy_road(quest: Quest, members: Array[Adventurer], data: GameData) -> bool:
+	if quest.distance_days < 1 or quest.distance_days > 2 or members.is_empty():
+		return false
+	var road := Roads.for_quest(quest, data)
+	var total := 0
+	for adventurer: Adventurer in members:
+		total += adventurer.true_rank
+	return int(road.get("danger_rank", 1)) * members.size() <= total
+
+
+## A row with nothing counted yet.
+static func empty_row() -> Dictionary:
+	return {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0, "days": 0, "home": 0,
+		"turned_back": 0, "work_failed": 0, "lost_home": 0, "easy": 0, "easy_turned": 0}
+
+
+static func _count(rows: Dictionary, key: String, result: Dictionary, easy: bool = false) -> void:
 	if not rows.has(key):
-		rows[key] = {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0,
-			"days": 0, "home": 0, "turned_back": 0}
+		rows[key] = empty_row()
 	var row: Dictionary = rows[key]
 	var tier: Dictionary = result["tier"]
+	var turned := not bool(result.get("reached_work", true))
 	row["n"] += 1
+	row["turned_back"] += 1 if turned else 0
+	for layer: Dictionary in result.get("layers", []):
+		if str(layer["layer"]) == LayerFit.MAIN and not bool(layer["tier"]["completed"]):
+			row["work_failed"] += 1
+	row["lost_home"] += 1 if bool(result.get("loot_lost", false)) else 0
+	row["easy"] += 1 if easy else 0
+	row["easy_turned"] += 1 if easy and turned else 0
 	row["completed"] += 1 if bool(tier["completed"]) else 0
 	row["tiers"][str(tier["id"])] = int(row["tiers"].get(str(tier["id"]), 0)) + 1
 	var hurt := false
@@ -446,7 +473,7 @@ static func report(results: Dictionary) -> String:
 		var made: Dictionary = results["parties"][kind]
 		out.append("| %s | %s | %d | %d |" % [kind, KIND_ABOUT[kind], int(made["made"]), int(made["made"]) - int(made["exact"])])
 	out.append("")
-	out.append("Hurt and Badly hurt are the share of dispatches where at least one member came home hurt (or badly hurt), and badly hurt. Deaths are per 100 dispatches. Days away count only parties that came home. Turned back on the road needs the layers (Q2).")
+	out.append("Hurt and Badly hurt are the share of dispatches where at least one member came home hurt (or badly hurt), and badly hurt. Deaths are per 100 dispatches. Days away count only parties that came home. Turned back on the road and loot lost on the way home happen only with the layers.")
 	out.append("")
 	var cohesion: Array = options["cohesion"]
 	var kits: Array = options["kits"]
@@ -454,6 +481,12 @@ static func report(results: Dictionary) -> String:
 		out.append("## Against today")
 		out.append("")
 		out.append_array(_against(results, rules, kits[0], cohesion[0]))
+		out.append("")
+		out.append("## Where it went wrong")
+		out.append("")
+		out.append("Share of dispatches that never reached the work, reached it and failed, or lost their loot on the way home (worse than a Retreat there).")
+		out.append("")
+		out.append_array(_where(results, rules, kits[0], cohesion[0]))
 		out.append("")
 		for rule: Variant in rules:
 			if str(rule) == "today":
@@ -514,7 +547,8 @@ static func command_line(options: Dictionary) -> String:
 
 
 const COLUMNS: Array[String] = ["Dispatches", "Completed", "Triumph", "Clean", "Costly", "Retreat", "Bad failure",
-	"Disaster", "Wipe-out", "Hurt", "Badly hurt", "Deaths per 100", "Days away", "Turned back on the road"]
+	"Disaster", "Wipe-out", "Hurt", "Badly hurt", "Deaths per 100", "Days away", "Turned back on the road",
+	"Loot lost on the way home"]
 
 
 static func _table(label: String, results: Dictionary, prefix: String, keys: Array, suffix: String) -> Array[String]:
@@ -536,8 +570,7 @@ static func _band_table(results: Dictionary, prefix: String) -> Array[String]:
 			if key.begins_with(prefix + kind + "|") and not key.ends_with("|all"):
 				var band := int(key.get_slice("|", 4))
 				if not bands.has(band):
-					bands[band] = {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0, "days": 0,
-						"home": 0, "turned_back": 0}
+					bands[band] = empty_row()
 				_add(bands[band], results["rows"][key])
 	var order: Array = bands.keys()
 	order.sort()
@@ -550,8 +583,9 @@ static func _band_table(results: Dictionary, prefix: String) -> Array[String]:
 
 
 static func _add(into: Dictionary, row: Dictionary) -> void:
-	for field: String in ["n", "completed", "hurt", "badly", "deaths", "days", "home", "turned_back"]:
-		into[field] += int(row[field])
+	for field: String in ["n", "completed", "hurt", "badly", "deaths", "days", "home", "turned_back", "work_failed",
+			"lost_home", "easy", "easy_turned"]:
+		into[field] += int(row.get(field, 0))
 	for tier: String in row["tiers"]:
 		into["tiers"][tier] = int(into["tiers"].get(tier, 0)) + int(row["tiers"][tier])
 
@@ -566,7 +600,8 @@ static func cells(row: Dictionary) -> Array[String]:
 	out.append(_percent(int(row["badly"]), n))
 	out.append("%.1f" % (100.0 * float(row["deaths"]) / float(n)))
 	out.append("%.1f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "n/a")
-	out.append("n/a")
+	out.append(_percent(int(row.get("turned_back", 0)), n))
+	out.append(_percent(int(row.get("lost_home", 0)), n))
 	return out
 
 
@@ -592,6 +627,24 @@ static func _against(results: Dictionary, rules: Array, kit: Variant, cohesion: 
 			if now.is_empty() or then.is_empty():
 				continue
 			out.append("| %s | %s | %s |" % [rule, kind, " | ".join(_changes(now, then))])
+	return out
+
+
+## Where each kind's trips went wrong, for each rule set with the layers.
+static func _where(results: Dictionary, rules: Array, kit: Variant, cohesion: Variant) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Rule set | Kind | Turned back on the road | Failed at the work | Loot lost on the way home |")
+	out.append("| --- | --- | --- | --- | --- |")
+	for rule: Variant in rules:
+		if str(rule) == "today":
+			continue
+		for kind: String in KINDS:
+			var row: Dictionary = results["rows"].get("%s|%s|%s|%s|all" % [rule, kit, _number(float(cohesion)), kind], {})
+			if row.is_empty():
+				continue
+			var n := maxi(1, int(row["n"]))
+			out.append("| %s | %s | %s | %s | %s |" % [rule, kind, _percent(int(row["turned_back"]), n),
+				_percent(int(row["work_failed"]), n), _percent(int(row["lost_home"]), n)])
 	return out
 
 
@@ -644,8 +697,12 @@ static func target_checks(results: Dictionary, rule: String, kit: Variant, cohes
 				2: met = float(a) >= float(b) - 1e-9
 				3: met = float(a) <= 1.5 * float(b) + 1e-9
 		out.append({"measure": check[0], "today": b, "now": a, "target": check[3], "met": met})
+	var fair: Dictionary = results["rows"].get("%s|%s|%s|fair|all" % [rule, kit, c], {})
+	var turned: Variant = null
+	if int(fair.get("easy", 0)) > 0:
+		turned = 100.0 * float(fair["easy_turned"]) / float(fair["easy"])
 	out.append({"measure": "Fair party on a 1 or 2 day road at or below its rank, turned back on the road",
-		"today": null, "now": null, "target": "8% or less", "met": null})
+		"today": null, "now": turned, "target": "8% or less", "met": null if turned == null else float(turned) <= 8.0 + 1e-9})
 	return out
 
 
@@ -688,7 +745,8 @@ static func csv(results: Dictionary) -> String:
 	var header: Array[String] = ["rules", "kit", "cohesion", "kind", "band", "dispatches", "completed"]
 	for tier: String in TIER_LABELS:
 		header.append(tier)
-	header.append_array(["hurt", "badly_hurt", "deaths_per_100", "days_away", "turned_back"])
+	header.append_array(["hurt", "badly_hurt", "deaths_per_100", "days_away", "turned_back", "work_failed", "loot_lost_home",
+		"easy_road_dispatches", "easy_road_turned_back"])
 	var out: Array[String] = [",".join(header)]
 	var keys: Array = results["rows"].keys()
 	keys.sort()
@@ -705,6 +763,10 @@ static func csv(results: Dictionary) -> String:
 		fields.append("%.4f" % (float(row["badly"]) / n))
 		fields.append("%.2f" % (100.0 * float(row["deaths"]) / n))
 		fields.append("%.2f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "")
-		fields.append("")
+		fields.append("%.4f" % (float(row["turned_back"]) / n))
+		fields.append("%.4f" % (float(row["work_failed"]) / n))
+		fields.append("%.4f" % (float(row["lost_home"]) / n))
+		fields.append(str(int(row["easy"])))
+		fields.append(str(int(row["easy_turned"])))
 		out.append(",".join(fields))
 	return "\n".join(out) + "\n"

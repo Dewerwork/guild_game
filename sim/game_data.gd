@@ -14,6 +14,8 @@ const QUESTS_DIR := "res://data/quests"
 const PLACES_DIR := "res://data/places"
 ## One townsperson per file (see Townsfolk).
 const TOWNSFOLK_DIR := "res://data/townsfolk"
+## One road per file: the ways out of town a quest's party takes (see Roads).
+const ROADS_DIR := "res://data/roads"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -161,13 +163,15 @@ var charter_names: Array[String] = []
 var places: Array[Dictionary] = []
 ## Every townsperson, from data/townsfolk/, in file-name order. See Townsfolk.
 var townsfolk: Array[Dictionary] = []
+## Every road, from data/roads/, in file-name order. See Roads.
+var roads: Array[Dictionary] = []
 ## The tutorial week's content, from data/onboarding/ (see Onboarding.read):
 ## {"start", "quests": {id: record}, "quest_order", "lessons", "fallbacks",
 ## "quarrel", "targets", "staff": [records], "files"}. Its quests never join
 ## the quest pool, and its staff are on the staff only while it runs.
 var onboarding: Dictionary = {}
 ## For each one-record-per-file folder read from disk ("quests", "cast",
-## "staff", "places", "townsfolk"): [file name, the id inside] for each file,
+## "staff", "places", "townsfolk", "roads"): [file name, the id inside] for each file,
 ## so validate() can check every file is named by its id.
 var record_files: Dictionary = {}
 
@@ -177,6 +181,7 @@ var _adventurers_by_id: Dictionary = {}
 var _staff_by_id: Dictionary = {}
 var _traders_by_id: Dictionary = {}
 var _places_by_id: Dictionary = {}
+var _roads_by_id: Dictionary = {}
 var _townsfolk_by_id: Dictionary = {}
 
 
@@ -306,7 +311,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
 	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
-			["townsfolk", TOWNSFOLK_DIR, data.townsfolk]]:
+			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -521,6 +526,7 @@ func _validate_items() -> Array[String]:
 		for tag: Variant in item.get("helps", []):
 			if not tags.has(str(tag)):
 				problems.append("Item %s helps with unknown tag %s." % [id, tag])
+		problems.append_array(Gear.validate_soak("Item %s" % id, item))
 	for tag: String in tags:
 		var table: Array = loot_tables.get(tag, [])
 		if table.is_empty():
@@ -870,6 +876,10 @@ func townsperson_def(id: String) -> Dictionary:
 	return _def_in(_townsfolk_by_id, townsfolk, id)
 
 
+func road_def(id: String) -> Dictionary:
+	return _def_in(_roads_by_id, roads, id)
+
+
 ## A kind of successor a member of staff can take on (RM-8), from the
 ## "successors" on their record: {"post", "room", "skills", "stands_in"}, or
 ## {} if no record has it.
@@ -945,6 +955,7 @@ func validate() -> Array[String]:
 	problems.append_array(ContentHooks.validate(self))
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
+	problems.append_array(Roads.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))
 	problems.append_array(TownMaker.validate(self))
@@ -1149,6 +1160,8 @@ func _validate_adventurers() -> Array[String]:
 				problems.append("Cast member %s has no sign-up %s lines." % [label, key])
 		problems.append_array(Growth.validate(label, adventurer, self))
 		for item: Variant in adventurer.get("inventory", []):
+			if item is Dictionary:
+				problems.append_array(Gear.validate_soak("Cast member %s's %s" % [label, item.get("item", "?")], item))
 			if not item is Dictionary or not (item as Dictionary).has("fix"):
 				continue
 			var fix: Variant = item["fix"]

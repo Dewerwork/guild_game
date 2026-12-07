@@ -1,0 +1,9 @@
+{
+  "id": "low_road",
+  "name": "the low road",
+  "danger_rank": "E",
+  "tags": ["wilderness"],
+  "encounters": [{"tag": "beasts", "weight": 2}, {"tag": "arcane", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

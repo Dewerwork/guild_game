@@ -183,7 +183,7 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 		assert_false(form.has("true_rank"), "%s: no true rank on the sign-up form" % applicant["name"])
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
-			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status",
+			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "where", "status",
 			"news", "known_return_day", "searching", "can_mark_dead"]))
 		var real := sim.find_party(int(party["id"]))
 		if party["known_return_day"] > 0:

@@ -155,6 +155,11 @@ static func tier_of(ob: Variant, quest: Quest, tier: Dictionary, fit: int) -> Di
 	return (ob as Onboarding).tier_for(quest, tier, fit) if ob != null else tier
 
 
+## True while nobody can die (week one), on every layer of a trip.
+static func no_deaths_now(ob: Variant) -> bool:
+	return ob != null and (ob as Onboarding).no_deaths()
+
+
 static func gentle(ob: Variant, quest: Quest) -> bool:
 	return ob != null and (ob as Onboarding).is_gentle(quest)
 
@@ -445,6 +450,8 @@ func _send_before(role: String, spec: Dictionary, members: Array[Adventurer]) ->
 		if not lighter.is_empty() and party.fates[member_id] != Outcome.FATE_NONE:
 			party.fates[member_id] = lighter
 	party.returns = true
+	if Resolver.layers_on(sim.tuning) and quest.distance_days > 0:
+		_smooth_road(party, quest)
 	sim.parties.append(party)
 	# The book and their memories know they were sent, on the day they left.
 	var today := sim.calendar.day
@@ -457,6 +464,26 @@ func _send_before(role: String, spec: Dictionary, members: Array[Adventurer]) ->
 	quest.status = Quest.Status.AWAY
 	quest.attempts += 1
 	return party
+
+
+## The guide's parties go out and come home by a Smooth road (B43): their
+## layers are written here, not drawn, and keep the scripted return day.
+func _smooth_road(party: Party, quest: Quest) -> void:
+	var smooth := {}
+	for tier: Variant in sim.tuning.get_list("tiers_travel"):
+		if bool((tier as Dictionary).get("reaches_work", false)) and int(tier.get("late_days", 0)) == 0 \
+				and int(tier.get("main_bonus", 0)) == 0:
+			smooth = tier
+			break
+	party.road_id = str(Roads.for_quest(quest, sim.data).get("id", ""))
+	var none := {}
+	for member_id: String in party.member_ids:
+		none[member_id] = Outcome.FATE_NONE
+	for layer_name: String in [LayerFit.TRAVEL, LayerFit.MAIN, LayerFit.RETURN]:
+		var main := layer_name == LayerFit.MAIN
+		party.layers.append({"layer": layer_name, "fit": party.fit if main else {}, "roll": party.roll if main else 0,
+			"margin": party.margin if main else 0, "tier": party.tier if main else smooth,
+			"harm": party.fates.duplicate() if main else none.duplicate(), "days": party.work_days if main else quest.distance_days})
 
 
 ## Everyone in the hall knows the guide is leaving at the week's end, so it

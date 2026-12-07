@@ -47,7 +47,7 @@
   "inventory": [
     {"item": "Militia longbow", "type": "Weapon, good", "effect": "None", "value": 40},
     {"item": "Quiver of his own arrows", "type": "Ammunition", "effect": "None", "value": 8},
-    {"item": "Sergeant's leather coat", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Sergeant's leather coat", "type": "Armour, basic", "effect": "None", "value": 25, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Knee wraps", "type": "Clothing", "effect": "None", "value": 2},
     {"item": "Bundle of Aldric's letters", "type": "Keepsake", "effect": "He has not read them since the last one came", "value": 0},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 30}

@@ -76,10 +76,16 @@ static func helps_with(item_id: String, demands: Array, data: GameData) -> bool:
 	return false
 
 
+## The soak the party's kit gives the party as a whole: the surgeon's kit and
+## the like. A shield soaks only for whoever carries it ("soak_for":
+## "wearer"), which Gear works out with layers on; with one roll for the
+## whole trip it soaks nothing, as before it had soak.
 static func soak(kit: Array, data: GameData) -> int:
 	var total := 0
 	for item_id: Variant in kit:
-		total += int(data.item_def(str(item_id)).get("soak", 0))
+		var item := data.item_def(str(item_id))
+		if str(item.get("soak_for", "")) != Gear.SOAK_FOR_WEARER:
+			total += int(item.get("soak", 0))
 	return total
 
 

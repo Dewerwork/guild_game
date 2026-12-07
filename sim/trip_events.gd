@@ -67,7 +67,7 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 	var facts := returned.duplicate(true)
 	facts.merge({
 		"tier": tier_id,
-		"tier_name": str(party.tier.get("name", "")),
+		"tier_name": party.outcome_name(),
 		"posted_rank": sim.data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
 		"true_rank": sim.data.rank_letter(quest.true_rank),
 		"tags": quest.visible_tags.duplicate(),

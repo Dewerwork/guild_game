@@ -142,7 +142,7 @@ His Medicine rating comes from lambing, not from people.
 | Rank | What changes |
 | --- | --- |
 | D | Beasts rises to 3. When someone asks what he is, he starts to say Druid. |
-| C | Wilderness rises to 3. Gains the talent Calm the Herd: once per quest, a fight with beasts becomes a stand-off, and nobody is hurt by it. |
+| C | Wilderness rises to 3. Gains the talent Calm the Herd: once on each leg of a quest (out, the job, home), a fight with beasts becomes a stand-off, and nobody is hurt by it. |
 
 ## Starting inventory
 

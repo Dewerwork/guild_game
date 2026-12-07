@@ -222,3 +222,63 @@ func test_a_week_that_met_its_quota_is_not_covered() -> void:
 	assert_true(week["quota_met"])
 	assert_false(week.has("covered_by_guide"))
 	assert_gte(int(week["completed"]), int(week["quota"]))
+
+
+## With layers on (quest resolution B43).
+const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true}
+
+
+func test_the_guides_parties_go_out_and_come_home_by_a_smooth_road() -> void:
+	var sim := O.tutorial(O.SEED, LAYERS)
+	var ob := O.ob(sim)
+	var off := O.tutorial()
+	assert_eq(ob.party_ids.size(), 2)
+	for role: String in ["party_a", "party_b"]:
+		var party := sim.find_party(int(ob.party_ids[role]))
+		var scripted := off.find_party(int(O.ob(off).party_ids[role]))
+		var quest: Quest = sim.quests[party.quest_id]
+		if quest.distance_days <= 0:
+			assert_eq(party.layers, [] as Array[Dictionary], "%s: a job in town has no road" % role)
+			continue
+		var names: Array = party.layers.map(func(layer: Dictionary) -> String: return str(layer["layer"]))
+		assert_eq(names, ["travel", "main", "return"], role)
+		for layer: Dictionary in [party.layers[0], party.layers[2]]:
+			assert_eq(str(layer["tier"]["id"]), "smooth", "%s's %s" % [role, layer["layer"]])
+		assert_true(party.reached_work)
+		assert_false(party.road_id.is_empty())
+		assert_eq(party.return_day, scripted.return_day, "%s keeps the scripted day" % role)
+
+
+func test_nobody_dies_on_any_layer_in_the_week() -> void:
+	var sim := O.tutorial(O.SEED, LAYERS)
+	var slip := _hard_slip(sim)
+	var party := _send_on_the_worst_roll(sim, slip)
+	if party == null:
+		pending("nobody at home would go on the hard slip")
+		return
+	assert_true(party.returns, "they come home")
+	for layer: Dictionary in party.layers:
+		assert_true(bool(layer["tier"]["returns"]), "%s: every layer brings them home" % layer["layer"])
+		assert_does_not_have((layer["harm"] as Dictionary).values(), Outcome.FATE_DEAD, str(layer["layer"]))
+	assert_does_not_have(party.fates.values(), Outcome.FATE_DEAD)
+	for road: String in ["travel", "return"]:
+		var worst := {}
+		worst[road] = 300
+		var again := O.tutorial(O.SEED, LAYERS)
+		var member_id := ""
+		for row: Dictionary in again.view()["hall"]:
+			if row["available"]:
+				member_id = str(row["id"])
+				break
+		H.force_layer_rolls(again, worst)
+		again.offers.clear()
+		var went := again.dispatch(slip, [member_id])
+		if not went["ok"]:
+			again.offer(slip, [member_id])
+			went = again.dispatch(slip, [member_id])
+		assert_true(bool(went["ok"]), str(went.get("error", "")))
+		var sent := again.find_party(int(went.get("party_id", 0)))
+		if sent == null:
+			return
+		assert_true(sent.returns, "the worst %s road brings them home in the week" % road)
+		assert_does_not_have(sent.fates.values(), Outcome.FATE_DEAD, road)

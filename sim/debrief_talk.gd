@@ -27,8 +27,9 @@ const LOOT_ARGUMENTS: Array[String] = ["worn", "guild", "pressure", "work", "hal
 
 const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
-		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase"],
+		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work"],
 	"private": ["outcome", "result", "pressed_on", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
+		"never_got_there", "lost_on_return", "hard_way_home",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
 		"walked_off"],
@@ -38,7 +39,7 @@ const SPEC := {
 		"pressed_on_name", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
 		"answerer_first", "subject_first", "get_on_report", "kit_report", "loot_report", "rumour",
-		"rumour_title", "goodbyes"],
+		"rumour_title", "goodbyes", "road_name"],
 	"public_lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words"],
 	"speakers": ["clerk", "lead", "answerer", "seller", "voice", "narrator"],
 	"end_reasons": ["filed", "day_over"],
@@ -343,7 +344,32 @@ func pred_haggle_phase(arg: Variant) -> bool:
 	return party.bargain != null and party.bargain.phase == str(arg)
 
 
+## Whether they reached the job at all. A party the road turned back can
+## tell nothing of it (B47), and has said so in its opening.
+func pred_saw_work(arg: Variant) -> bool:
+	return party.reached_work == bool(arg)
+
+
 # --- Conditions only their words may use ---------------------------------------------
+
+
+## The road turned them back before the work (quest resolution 7.5).
+func pred_never_got_there(arg: Variant) -> bool:
+	return (not party.reached_work) == bool(arg)
+
+
+## A retrieval job done, and the thing lost again on the way home (LAY-8).
+func pred_lost_on_return(arg: Variant) -> bool:
+	return bool(party.tier.get("lost_on_return", false)) == bool(arg)
+
+
+## The way home went worse than a costly success.
+func pred_hard_way_home(arg: Variant) -> bool:
+	var home := {}
+	for layer: Dictionary in party.layers:
+		if str(layer["layer"]) == LayerFit.RETURN:
+			home = layer["tier"]
+	return (not home.is_empty() and not bool(home.get("completed", true))) == bool(arg)
 
 
 ## {"outcome": tier id}
@@ -693,6 +719,13 @@ func lookup_fourth_member() -> String:
 
 func lookup_price_words() -> String:
 	return "%d copper" % price_now(party, _seller(), data)
+
+
+## The road they took, as a sentence starts it: "The Fenn road".
+func lookup_road_name() -> String:
+	var road := data.road_def(party.road_id)
+	var words := str(road.get("name", "the road"))
+	return words.substr(0, 1).to_upper() + words.substr(1)
 
 
 func lookup_pressed_on_name() -> String:

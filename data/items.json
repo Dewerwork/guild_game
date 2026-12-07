@@ -19,7 +19,8 @@
       "value": 50,
       "helps": ["heavy_combat"],
       "bonus": 5,
-      "soak": 0,
+      "soak": 1,
+      "soak_for": "wearer",
       "description": "Dented, heavy, and older than anyone in the hall. It has stopped worse than a cudgel."
     },
     {
@@ -55,7 +56,8 @@
       "value": 90,
       "helps": ["heavy_combat"],
       "bonus": 7,
-      "soak": 0,
+      "soak": 1,
+      "soak_for": "wearer",
       "description": "New oak and an iron rim. For standing in a doorway while someone hits you."
     },
     {

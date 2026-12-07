@@ -41,12 +41,12 @@
   },
   "milestones": {
     "D": "Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on.",
-    "C": "Negotiation rises to 2. Gains the talent Last Rites: once per quest on an undead quest, one ally avoids an injury."
+    "C": "Negotiation rises to 2. Gains the talent Last Rites: once on each leg of an undead quest (out, the job, home), one ally avoids an injury."
   },
   "milestone_effects": {"D": {"skills": {"undead": 3}}, "C": {"skills": {"negotiation": 2}, "talents": ["last_rites"]}},
   "inventory": [
     {"item": "Temple mace", "type": "Weapon, basic", "effect": "None", "value": 20},
-    {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Book of rites", "type": "Holy book", "effect": "None. She has annotated every page.", "value": 15},
     {"item": "Writing case", "type": "Tools", "effect": "Pens, ink, and a ledger she fills every night", "value": 8},
     {"item": "The archive keys", "type": "Keepsake", "effect": "Nobody asked her to hand them back", "value": 0},

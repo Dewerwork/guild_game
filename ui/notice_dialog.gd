@@ -33,6 +33,13 @@ func show_notice(notice: Dictionary) -> void:
 			_story(notice)
 		"back_from_dead":
 			_back_from_dead(notice)
+		"job_done_word":
+			# Word from a client on a job whose party never came home (LAY-9).
+			add_heading("Word from %s" % notice["client"])
+			body.add_child(UiKit.wrapped("The job on \"%s\" is done. Nobody has seen %s since." % [
+				notice["quest_title"], ", ".join(PackedStringArray(notice["names"]))], UiKit.INK))
+			if int(notice["payment"]) > 0:
+				body.add_child(UiKit.label("The client has paid %d copper." % int(notice["payment"]), UiKit.INK_FAINT))
 		"wedding":
 			_wedding(notice)
 		"rejoined":

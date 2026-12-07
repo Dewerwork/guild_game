@@ -1,0 +1,9 @@
+{
+  "id": "old_mine_track",
+  "name": "the old mine track",
+  "danger_rank": "C",
+  "tags": ["traps"],
+  "encounters": [{"tag": "traps", "weight": 2}, {"tag": "beasts", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

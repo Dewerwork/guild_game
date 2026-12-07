@@ -7,6 +7,9 @@ const FATE_NONE := "none"
 const FATE_HURT := "hurt"
 const FATE_BADLY_HURT := "badly_hurt"
 const FATE_DEAD := "dead"
+## What a tier's "harm" can be (roll_harm).
+const HARMS: Array[String] = ["none", "one_hurt", "one_badly_hurt", "one_badly_hurt_rest_hurt", "all_badly_hurt",
+	"some_die", "all_die"]
 
 
 static func margin(fit: int, roll: int) -> int:
@@ -16,12 +19,28 @@ static func margin(fit: int, roll: int) -> int:
 ## The first tier, best first, whose min_margin the margin reaches. The last
 ## tier has a null min_margin and catches everything below.
 static func tier_for_margin(value: int, tuning: Tuning) -> Dictionary:
-	var tiers := tuning.tiers()
+	return tier_in(tuning.tiers(), value)
+
+
+## The same, in any table of tiers laid out like the main one (tiers_travel).
+static func tier_in(tiers: Array, value: int) -> Dictionary:
 	for tier: Dictionary in tiers:
 		var min_margin: Variant = tier["min_margin"]
 		if min_margin == null or value >= int(min_margin):
 			return tier
 	return tiers[tiers.size() - 1]
+
+
+## A roll of 100 drops the tier one place (FIT-9), after the margin picked it,
+## when roll.max_drops_tier is on: a party can be as ready as it likes and
+## still have the worst luck. The last tier stays where it is. Only roll.max
+## itself: a roll past it, which only a test can force, is its margin alone.
+static func tier_after_roll(tiers: Array, value: int, roll: int, tuning: Tuning) -> Dictionary:
+	var tier := tier_in(tiers, value)
+	if roll != tuning.get_int("roll.max") or not bool(tuning.value("roll.max_drops_tier")):
+		return tier
+	var index := tiers.find(tier)
+	return tiers[mini(index + 1, tiers.size() - 1)]
 
 
 static func tier_by_id(id: String, tuning: Tuning) -> Dictionary:
@@ -69,6 +88,10 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 		"one_hurt":
 			fates[_pick_one(member_ids, rng, weights)] = FATE_HURT
 		"one_badly_hurt":
+			fates[_pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
+		"one_badly_hurt_rest_hurt":
+			for member_id: String in member_ids:
+				fates[member_id] = FATE_HURT
 			fates[_pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
 		"all_badly_hurt":
 			for member_id: String in member_ids:

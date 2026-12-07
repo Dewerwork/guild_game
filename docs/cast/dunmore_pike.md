@@ -145,7 +145,7 @@ None. His potential is D, the rank he already holds. He will not rank up.
 | Item | Type | Effect | Value |
 | --- | --- | --- | --- |
 | Garrison short sword | Weapon, good | None | 40 copper |
-| Dented round shield | Armour, basic | None | 25 copper |
+| Dented round shield | Shield | None | 25 copper |
 | Patched mail shirt | Armour, good | None | 60 copper |
 | Pension papers | Keepsake | He carries them everywhere, folded in oilcloth | None |
 | Pipe and tin | Habit | None | 3 copper |

@@ -64,13 +64,13 @@ paperwork on the desk below.
 | 45. The desk (pull request 7 of `docs/design/town-build-brief.md`) | **Done**, with what the family and the clerk say, and the rumours of the visit and the complaint, in draft. With `town.kin_visits`, when the clerk learns of a death (at the debrief, on marking a party dead, when someone sent after a party dies, or a death in town), a townsperson tied to the dead as kin or a spouse, or failing that a friend, comes to the desk the next morning and stands at the counter. The clerk tells it plainly, softens it ("It was quick. Nobody could have done more."), or tells it plainly and pays 20 copper for the burying, offered only while the desk can afford it; left unanswered all day, they go home. Each writes `kin_visit` and moves their view of the guild; told, they learn of the death from the clerk, in the clerk's version. Softening a death someone was blamed for is a lie: when someone who was there tells them how it was, or they already knew, the clerk is caught out. An overdue party's complaint names who made it, a member's kin or the client, and travels in talk (`complained_overdue`). With it off, every trace is as it was |
 | 46. The guild's standing (pull request 8 of `docs/design/town-build-brief.md`) | **Done**, with the summary's words and the rent's rumour lines in draft. With `repute.enabled`, every townsperson's view of the guild is moved by more of what they remember: being caught out by the clerk, a debt an adventurer left unpaid, a brawl an adventurer started, a hand lent, the clerk behind with the rent (`rent_owed`, each week in arrears, the landlady's), a member retiring into town life and the clerk's warning at the review. The town's figure is the average of the views of those living in town, its clients and tradespeople counting double; country clients are left out. At each month's refill a job goes back into the pool only by chance once its client's view is below -10, down to 25 in 100 at -50, so a client who has had enough takes the work elsewhere; while the figure at the last month's end is below -25, one slip fewer comes in a day; at each month's end each tradesperson's standing settles 5 points toward 35 plus the figure; and the month's summary says in words how the town regards the guild, in five bands, never the number. With it off, every trace is as it was |
 | 47. Quest resolution stage Q1: the balance tool (`docs/design/quest-resolution-build-brief.md`) | **Done.** Nothing in the game changes. Deciding how a dispatch turns out moves out of `Simulation` to `sim/resolver.gd`: `Resolver.resolve` takes everything it needs in one context and gives back the outcome, so it runs without a `Simulation`, and the fit preview goes the same way. 446 dispatches recorded on the code before the move (every tier, talents, soak, a trip penalty, pressing on, deaths, and the tutorial week's rails) come out the same, and both golden masters are unchanged. `tools/balance.gd` plays the starting six and the twelve cast against all 73 quests, a fair, a weak, a strong and a thin party for each, many times over, and reports how often each kind completes, comes home hurt or dies, by kind and by fit band, with lent kit and chemistry to compare and the brief's targets checked against today. `docs/balance/baseline.md` is today's rules. The brief's decisions B47 to B49 are recorded. |
+| 48. Quest resolution stage Q2: three layers and roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the roads, the road each quest takes and the soak of the cast's armour in draft. With `resolution.layers`, a quest with a distance resolves at dispatch in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm, and what each layer did carried into the next. Eight roads (`data/roads/`) each have a danger rank of their own, which costs a party short of it and is never shown; the slip and the dispatch form name the road and nothing more. A party turned back on the road never reaches the work: it comes home named by its road tier ("Turned back"), tells nothing of the job and brings nothing back, and the quest goes back on the board. A bad way home never undoes a job done, but loses the loot, and undoes a retrieval. Harm stacks from layer to layer, earlier harm costs a later layer's fit, and someone badly hurt is carried: no help, no say, but still counted. Fit has no ceiling, and a roll of 100 drops a tier in every table. Whatever a member carries from the armoury counts wherever its tag comes up, with no cap, a consumable where it first helps; armour and shields soak for their wearer once a trip. A party that did the job and was never seen again is reported done by the client three days after it was due, and the guild is paid. The tracking book says whether a party is on the road out, at the work or on the way home, from the expected dates. The balance tool's `layers` rule set, with `road.base` 105 and a Swift road out from a margin of 30 adding 10 at the work, meets every target in the brief's 6.4 (`docs/balance/q2-layers.md`). With it off, every trace is as it was |
 
-1802 tests pass headless. Every phase of `docs/design/full-build-plan.md`
-is now built.
-1815 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1890 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 is done, and Q2 (three layers and roads) is next.
+stage: Q1 and Q2 are done, and Q3 (pooling, field skills and attributes) is
+next.
 
 ## What you need
 
@@ -1082,7 +1082,8 @@ The old save fixtures (see "Saving") were written with the settings of their
 time, so a feature switched on in `Golden.SETTINGS` is switched off again in
 `Golden.old_save_settings()`, which their test plays on. Gossip was the first;
 honesty, with the game's own `temperament.honest_at`, the second; the
-career the third; the clients the fourth; downtime the fifth.
+career the third; the clients the fourth; downtime the fifth; quest
+resolution's layers and its roll of 100 the latest.
 
 ### The slow test: a full year at scale
 
@@ -1348,12 +1349,12 @@ script again. No code needs changing.
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits |
-| `roll` | The range of the outcome roll |
+| `roll` | The range of the outcome roll, and whether its top roll drops the tier one place in every table (`max_drops_tier`, off in the tests' fixture) |
 | `tiers` | Each outcome tier: its lowest margin, work and pay multipliers, harm, and lateness. Listed best first; the last tier catches everything below. |
 | `duration` | Fewest work days, and the extra day for coming back hurt |
 | `injury` | Days in town to heal from the general Hurt and Badly hurt |
 | `conditions` | Whether fates give named conditions (`named`) and whether people hide them (`hiding`, `hide_at`, `hide_pain_weight`), the chances of a loss, grave-cold and a hurt of the mind, and of dying of a grave condition left untreated |
-| `fatigue` | How much a day away (and, from R5, a day in the yard) tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, and what being worn out or exhausted does |
+| `fatigue` | How much a day away (and, from R5, a day in the yard) tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, what being worn out or exhausted does, and what a Hard going road adds to the one it tires (`hard_going`) |
 | `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
 | `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
 | `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
@@ -1365,7 +1366,7 @@ script again. No code needs changing.
 | `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
-| `overdue` | Days overdue before complaints start, and back pay for a party wrongly marked dead |
+| `overdue` | Days overdue before complaints start, back pay for a party wrongly marked dead, and the days after a party was due before the client sends word that a job was done by a party nobody has seen since (`job_done_word_days`) |
 | `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, and from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork |
 | `living` | The clerk's room (L7): whether room and board are charged (`enabled`, off in the tests' fixture), the rent and the food a week in copper, due on the week's last day, and the most furnishings a visiting tradesperson brings |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, and what an S petition needs |
@@ -1416,6 +1417,13 @@ script again. No code needs changing.
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
+| `resolution` | Quest resolution's switch: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture) |
+| `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain) |
+| `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
+| `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
+| `travel` | The days a Retreat on the way home adds (`return_retreat_days`, 2) |
+| `harm` | Harm across layers: the chance that someone badly hurt and harmed again dies (`stacked_death_percent`, 20), and what each member hurt (`carried_hurt`, -5) or badly hurt (`carried_badly_hurt`, -10) so far costs a later layer's fit |
+| `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
 `tiers` has a `loot` count.
@@ -1430,7 +1438,8 @@ The other data files hold content:
 | File | Holds |
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
-| `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them |
+| `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it) and `road_draft` (true while its road is a first guess) |
+| `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, kept for trouble on the road in a later stage), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
 | `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
@@ -1451,10 +1460,10 @@ The other data files hold content:
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
 | `data/dialog/kin.json` | Someone come about a death: who they are, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 69 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (42 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. A type may also have a `repute`, how it counts toward a townsperson's view of the guild (10 of them). Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 70 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (42 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. A type may also have a `repute`, how it counts toward a townsperson's view of the guild (10 of them). Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
-| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
+| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks, for the party or, with `"soak_for": "wearer"` (the shields), only for whoever carries it; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `docs/staff/*.md` | The five staff as design documents, from the Guild Staff doc (R8). A test checks each against its record: at a glance, temperament, attributes, field skills, regard, what moves them, and the arc's beats |
@@ -1506,7 +1515,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`). With more than one, the report opens with each against today, and whether it meets the brief's targets |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1515,14 +1524,19 @@ The same options always give the same report.
 | `--name baseline` | The report's file name, in place of the date and the rule sets |
 
 Each option may also be written `--runs=200`. `docs/balance/baseline.md` is
-today's rules, written with `--rules today --name baseline`.
+today's rules, written with `--rules today --name baseline`, and
+`docs/balance/q2-layers.md` the layers against today, with the values stage
+Q2 chose (`road.base` 105, and a Swift road from a margin of 30 adding 10 at
+the work), written with `--rules today,layers --kit none,best,full
+--cohesion 0,20,-20 --name q2-layers`.
 
 ## Project layout
 
 ```
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
 data/            JSON content and tuning numbers, including conditions.json and
-                 treatments.json, quests/ (one quest per file), staff/ (one
+                 treatments.json, quests/ (one quest per file), roads/ (one
+                 road per file), staff/ (one
                  record per member of staff), places/ and townsfolk/ (one place
                  and one townsperson per file), town/ (the households and names
                  the town is filled with) and reports/ (report templates, by kind
@@ -1649,7 +1663,17 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   fit.gd           The fit score
   outcome.gd       Tiers, work days, days away, and harm
   resolver.gd      How a dispatch turns out: one context in (the quest, the party, their
-                   kit, talents and chemistry, the roll), the outcome back, with no Simulation
+                   kit, talents and chemistry, the roll), the outcome back, with no Simulation;
+                   with resolution.layers, in three layers: the road out, the work, the road home
+  layer_fit.gd     Each layer's fit: the terms every layer shares, the road's own base and
+                   danger, what the party carries, and the harm taken so far
+  roads.gd         The road a quest's party takes, what its danger costs, and the checks on
+                   data/roads/ and the travel tiers
+  gear.gd          What carried things do in each layer: every bonus that meets the layer's
+                   tags, consumables spent, and armour and shields soaking for their wearer
+  journeys.gd      What the desk keeps of a trip in layers: who carries what, where a party
+                   is, the road a slip names, and the client's word of a job done by a party
+                   nobody has seen since
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1813,7 +1837,10 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  which tests cover which files) and test_times.json (each
                  script's time, to share them out between processes)
                  (test_no_widgets.gd), the resolver's fixed dispatches
-                 (resolver_cases.gd, for test_resolver.gd), and
+                 (resolver_cases.gd, for test_resolver.gd), the layers, roads,
+                 gear and the client's word (test_layers.gd, test_roads.gd,
+                 test_gear.gd, test_job_done_word.gd), the guard that keeps what
+                 the layers decide off the screen (test_resolution_hidden.gd), and
                  tests/fixtures/ (the brief's tuning, a small conversation
                  graph for the engine's tests, and what the resolver gave for
                  each fixed dispatch)
@@ -5113,6 +5140,45 @@ stage.
 - QR6. Hurt counts a dispatch where at least one member came home hurt or
   badly hurt. Days away count only parties that came home.
 
+Stage Q2, three layers and roads:
+
+- QR7. No save version is added. Every new field on a party has a default
+  that is what a trip of one roll would hold, and a quest's road fields come
+  from its file. A load takes each piece of an adventurer's own kit afresh
+  from their sheet (keeping only whether it was seen to), so the armour's
+  and shields' soak reaches a save made before it.
+- QR8. With the layers off nobody carries anything in particular: a party's
+  `carried` stays empty and the kit is the party's, as before, so a save
+  from before Q2 plays on exactly as a campaign played straight through.
+- QR9. The roll of 100 that drops a tier is `roll.max` itself. A forced roll
+  past it, which only a test can make, gives its margin and nothing more.
+- QR10. Swift's bonus at the work is its tier's own `main_bonus`, so any
+  road tier may carry one; there is no separate `travel.swift_bonus`.
+- QR11. Until stage Q3 weighs it by Constitution, Hard going tires one of
+  the living members, drawn evenly from the layer's own generator.
+- QR12. The way home uses the main tiers against the road's fit. A Retreat
+  there takes `travel.return_retreat_days` more; anything worse than a
+  Retreat loses the loot, and on a retrieval job (`retrieve`) undoes a job
+  done, which then counts as a Retreat.
+- QR13. Who carries what is the dispatch form's kit lined up with the party
+  (a 0 where someone carries nothing, trailing 0s trimmed), recorded so a
+  replay keeps it. With no pairing, as in the balance tool, the kit goes to
+  the members in order, one each.
+- QR14. Armour and shields soak before the party's own kit (the surgeon's
+  kit, a draught). A lent shield soaks for its carrier only, and counts
+  toward the same `armour.max_soak_per_member`; soak spent in one layer is
+  gone for the rest of the trip.
+- QR15. Word from the client comes `overdue.job_done_word_days` after the day
+  the slip said the party would be back, when the work was done and nobody
+  came home, the job was not a retrieval, and nobody else is out on it. It
+  pays as a debrief would, counts in the week it comes, and leaves the party
+  in the tracking book; if the work was done after the deadline, the job
+  has expired instead. It comes once.
+- QR16. The tracking book's "on the road out", "at the work" and "on the
+  way home" come from the day sent, the slip's distance and its work days.
+- QR17. A road names its danger as a rank letter and never shows it; the
+  slip and the dispatch form say only "By the Fenn road".
+
 ## Writing conversations
 
 Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
@@ -5297,7 +5363,7 @@ Ferrow's is the model. The JSON holds:
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
 | `field_skills` | All ten, rated 0 to 3; an expert's relieve hidden hazards (see `sim/field_skills.gd`) |
-| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}` |
+| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}`. Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
 | `last_words` | Optional: what they say if they die in a bed in the infirmary |

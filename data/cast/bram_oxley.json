@@ -42,13 +42,13 @@
   },
   "milestones": {
     "D": "Beasts rises to 3. When someone asks what he is, he starts to say Druid.",
-    "C": "Wilderness rises to 3. Gains the talent Calm the Herd: once per quest, a fight with beasts becomes a stand-off, and nobody is hurt by it."
+    "C": "Wilderness rises to 3. Gains the talent Calm the Herd: once on each leg of a quest (out, the job, home), a fight with beasts becomes a stand-off, and nobody is hurt by it."
   },
   "milestone_effects": {"D": {"skills": {"beasts": 3}}, "C": {"skills": {"wilderness": 3}, "talents": ["calm_the_herd"]}},
   "inventory": [
     {"item": "Shepherd's crook", "type": "Weapon, plain", "effect": "None. He fights with it, gently.", "value": 3},
     {"item": "Borrowed great axe", "type": "Weapon, heavy", "effect": "Takes 3 off his fit. The guild armoury lent it because he looks like an axe man. He hates it.", "value": 20, "fit": -3, "fix": {"called": "borrowed axe", "how": "back at the armoury", "cost": 0, "willing": {}, "accept": ["Oh, thank goodness. I never knew what to do with it."], "refuse": ["I'd better keep it. They lent it to me."]}},
-    {"item": "Sheepskin coat", "type": "Armour, basic", "effect": "None", "value": 12},
+    {"item": "Sheepskin coat", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Bag of salt and herbs", "type": "Supplies", "effect": "None. He uses it to settle frightened animals.", "value": 4},
     {"item": "Carved wooden ewe", "type": "Keepsake", "effect": "Carved from the gatepost of Tobiah's fold", "value": 0},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 6}
