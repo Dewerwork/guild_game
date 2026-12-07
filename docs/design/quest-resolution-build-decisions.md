@@ -87,7 +87,7 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 
 ## 17. Decisions this brief takes
 
-David answered B1 to B31 on 6 December 2026. All stand as written except B5, B16 and B17, which he changed and which are rewritten below, and B6, which he confirmed with a condition now in 5.8. B32 to B34 were added after his answers: B32 is still a proposal, B33 follows from his answer on B6, and B34 is rewritten from his answer on B16, with values still to approve. B35 to B42 are his answers, the same day, to the build session's questions. B43 to B46, and the rewritten B9, are that session's findings in the code, which he let stand.
+David answered B1 to B31 on 6 December 2026. All stand as written except B5, B16 and B17, which he changed and which are rewritten below, and B6, which he confirmed with a condition now in 5.8. B32 to B34 were added after his answers: B32 is still a proposal, B33 follows from his answer on B6, and B34 is rewritten from his answer on B16, with values still to approve. B35 to B42 are his answers, the same day, to the build session's questions. B43 to B46, and the rewritten B9, are that session's findings in the code, which he let stand. B47 to B49 are his answers to that session's three remaining questions: he took its suggestion each time.
 
 1. **B1. Roads are data now,** one record per file, read through `Roads.for_quest`. The regional map replaces the source with cells later (CHG-2). Quest resolution does not wait for the map.
 2. **B2. All three layers are decided at dispatch,** in secret and in order, as the single roll is today.
@@ -135,6 +135,9 @@ David answered B1 to B31 on 6 December 2026. All stand as written except B5, B16
 44. **B44. From Q2 the main layer's harm has a generator of its own,** so the main generator gives exactly one draw per dispatch.
 45. **B45. Each travel tier names the main tier it counts as** for memories, relations and debrief lines, until Q9: turned back as a retreat, ambushed as a bad failure, a road disaster as a disaster.
 46. **B46. `offer` and `dispatch` keep the member-to-item pairing,** so soak and curses land on the person the clerk handed the item to.
+47. **B47. A trip that ended on the road tells nothing of the job** (David). Its debrief gives no true rank, hidden hazards or party size, and the clerk's rating of the quest is not scored on it. Road tiers bring no loot. The screen names the road tier ("Turned back") in the debrief, the day log and the file history; B45's "counts as" tier works only behind the scenes. The main tier is named as today; the travel and return tiers of a trip that reached the work are never named, only told in words (Q9). The guard test (14.6) checks all of it.
+48. **B48. Being carried** (David, extending B38). A badly hurt member still counts in the party's mean rank, the item they were lent still counts (someone picks it up), their own armour still soaks for them, and they have no say in pushing on or turning back.
+49. **B49. Road layers are scored on the slip's distance,** not the days actually walked (David). The map's CHG-3 waits for the map. A fast party gets home sooner, but its road is no easier.
 
 ## 18. Pull requests
 

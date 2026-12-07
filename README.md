@@ -63,9 +63,14 @@ paperwork on the desk below.
 | 44. Advice (pull request 6 of `docs/design/town-build-brief.md`) | **Done**, with the clerk's words, their answers and what they say of how it turned out in draft. With `advice.enabled` (and `town.downtime`), a chat offers "Free time": ten choices, the same for everyone, to advise more resting, training, studying, visiting family, praying, mending gear, side work or hunting and fishing, or less drinking or gambling. For a week their own choice of an evening leans that way by how far they trust the clerk: not at all at trust 40 or below and twice as much at 100, more for the disciplined when it is something hard and for the undisciplined when it is something easy, and half as much against their own tastes or when pressed. The first time they do it in that week, or do it anyway, and something comes of it, good or bad, it is remembered (`took_advice`), moves their trust, and comes up when they next talk ("You did warn me about the gambling"). With it off, every trace is as it was |
 | 45. The desk (pull request 7 of `docs/design/town-build-brief.md`) | **Done**, with what the family and the clerk say, and the rumours of the visit and the complaint, in draft. With `town.kin_visits`, when the clerk learns of a death (at the debrief, on marking a party dead, when someone sent after a party dies, or a death in town), a townsperson tied to the dead as kin or a spouse, or failing that a friend, comes to the desk the next morning and stands at the counter. The clerk tells it plainly, softens it ("It was quick. Nobody could have done more."), or tells it plainly and pays 20 copper for the burying, offered only while the desk can afford it; left unanswered all day, they go home. Each writes `kin_visit` and moves their view of the guild; told, they learn of the death from the clerk, in the clerk's version. Softening a death someone was blamed for is a lie: when someone who was there tells them how it was, or they already knew, the clerk is caught out. An overdue party's complaint names who made it, a member's kin or the client, and travels in talk (`complained_overdue`). With it off, every trace is as it was |
 | 46. The guild's standing (pull request 8 of `docs/design/town-build-brief.md`) | **Done**, with the summary's words and the rent's rumour lines in draft. With `repute.enabled`, every townsperson's view of the guild is moved by more of what they remember: being caught out by the clerk, a debt an adventurer left unpaid, a brawl an adventurer started, a hand lent, the clerk behind with the rent (`rent_owed`, each week in arrears, the landlady's), a member retiring into town life and the clerk's warning at the review. The town's figure is the average of the views of those living in town, its clients and tradespeople counting double; country clients are left out. At each month's refill a job goes back into the pool only by chance once its client's view is below -10, down to 25 in 100 at -50, so a client who has had enough takes the work elsewhere; while the figure at the last month's end is below -25, one slip fewer comes in a day; at each month's end each tradesperson's standing settles 5 points toward 35 plus the figure; and the month's summary says in words how the town regards the guild, in five bands, never the number. With it off, every trace is as it was |
+| 47. Quest resolution stage Q1: the balance tool (`docs/design/quest-resolution-build-brief.md`) | **Done.** Nothing in the game changes. Deciding how a dispatch turns out moves out of `Simulation` to `sim/resolver.gd`: `Resolver.resolve` takes everything it needs in one context and gives back the outcome, so it runs without a `Simulation`, and the fit preview goes the same way. 446 dispatches recorded on the code before the move (every tier, talents, soak, a trip penalty, pressing on, deaths, and the tutorial week's rails) come out the same, and both golden masters are unchanged. `tools/balance.gd` plays the starting six and the twelve cast against all 73 quests, a fair, a weak, a strong and a thin party for each, many times over, and reports how often each kind completes, comes home hurt or dies, by kind and by fit band, with lent kit and chemistry to compare and the brief's targets checked against today. `docs/balance/baseline.md` is today's rules. The brief's decisions B47 to B49 are recorded. |
 
 1802 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
+1815 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+is now built. Quest resolution
+(`docs/design/quest-resolution-build-brief.md`) is being built stage by
+stage: Q1 is done, and Q2 (three layers and roads) is next.
 
 ## What you need
 
@@ -1107,6 +1112,22 @@ Record it again with:
 godot --headless -s tools/record_golden.gd --path . -- --scale
 ```
 
+### The resolver's cases
+
+`tests/test_resolver.gd` checks that deciding a dispatch gives what it gave
+before it moved out of `Simulation` (quest resolution stage Q1). It replays
+446 fixed dispatches (`tests/resolver_cases.gd`: parties, quests, kit, rolls
+and tired members, on two plain campaigns, the tutorial week, and one with
+courage pressing parties on) and compares each with
+`tests/fixtures/resolver_cases.json`. Like the golden master, it is a
+refactor's proof, and it uses the tests' fixed tuning. If you meant to
+change how a dispatch is decided, or changed the people, quests or items it
+uses, record it again in the same commit and say so:
+
+```bash
+godot --headless -s tools/record_resolver_cases.gd --path .
+```
+
 ### The screen keeps its view
 
 The screen asks the simulation for `view()` several times between actions,
@@ -1460,6 +1481,42 @@ The other data files hold content:
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
 
+### Weigh a change with the balance tool
+
+`tools/balance.gd` plays the starting six and the twelve cast against every
+quest (the board's and the tutorial week's) many times over, and reports how
+often each kind of party completes the job, comes home hurt or badly hurt,
+or dies. Each stage of quest resolution
+(`docs/design/quest-resolution-build-brief.md`) is tuned with it before it
+merges. It plays the game's own tuning, `data/tuning.json`, so run it again
+after changing a number there to see what the change does:
+
+```bash
+godot --headless -s tools/balance.gd --path . -- --rules today
+```
+
+It takes a few seconds and writes `docs/balance/<date>-<rule sets>.md`, with
+the same figures in a CSV beside it. For each quest it builds four parties
+from the roster by fixed rules: **fair** (their mean rank is the quest's,
+every visible tag is covered, and they are the slip's size), **weak** (one
+rank short), **strong** (one rank over) and **thin** (fair, but one tag
+uncovered). Nobody has relations, and chemistry and talents come only from
+the sheets, so the figures show the rules and not one campaign's history.
+The same options always give the same report.
+
+| Option | What it does |
+| --- | --- |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`). With more than one, the report opens with each against today, and whether it meets the brief's targets |
+| `--runs 200` | How many times each party goes out on each quest, each with its own roll |
+| `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
+| `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
+| `--cohesion 0,20,-20` | Chemistry added to every party, to compare |
+| `--seed 1` | The seed the runs' rolls come from |
+| `--name baseline` | The report's file name, in place of the date and the rule sets |
+
+Each option may also be written `--runs=200`. `docs/balance/baseline.md` is
+today's rules, written with `--rules today --name baseline`.
+
 ## Project layout
 
 ```
@@ -1591,6 +1648,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   search.gd        What a news run or rescue finds
   fit.gd           The fit score
   outcome.gd       Tiers, work days, days away, and harm
+  resolver.gd      How a dispatch turns out: one context in (the quest, the party, their
+                   kit, talents and chemistry, the roll), the outcome back, with no Simulation
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1753,7 +1812,14 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  graph for the engine's tests); modules.json (the module map:
                  which tests cover which files) and test_times.json (each
                  script's time, to share them out between processes)
+                 (test_no_widgets.gd), the resolver's fixed dispatches
+                 (resolver_cases.gd, for test_resolver.gd), and
+                 tests/fixtures/ (the brief's tuning, a small conversation
+                 graph for the engine's tests, and what the resolver gave for
+                 each fixed dispatch)
 docs/cast/       The cast's character sheets, as design documents
+docs/balance/    The balance tool's reports; baseline.md is today's rules. Its
+                 .gdignore keeps Godot from reading the CSVs as translations
 docs/design/     Build plans: full-build-plan.md (every phase still to build, in order,
                  written out in full: the one to build from), next-build-plan.md (the
                  order before it: rooms loose ends, the layout, then rooms stages 3 to
@@ -1781,6 +1847,9 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  in several processes), test_selection.gd (which tests a change
                  touches, from tests/modules.json) and gut_timing_hook.gd (times
                  each test script for run_tests.gd)
+                 can be followed), balance.gd with balance_sim.gd (the balance
+                 tool, and its workings) and record_resolver_cases.gd (records
+                 the resolver's fixed dispatches)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
                  (run with run_tests.gd --slow, or .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
@@ -5017,6 +5086,32 @@ have it as written. David can change any of them.
   form left out is put away first. A person only a sliver of whom shows
   past those in front is marked only when nothing better is. Her leaving
   lesson (`d7_leave`) says to end the day and marks the snuffer.
+
+### Quest resolution
+
+`docs/design/quest-resolution-build-brief.md` takes its decisions as B1 to
+B49 (`quest-resolution-build-decisions.md`). Where stage Q1 left a rule
+open, it is settled as follows, numbered QR so it is not mistaken for a
+stage.
+
+- QR1. Each of the balance tool's runs rolls from a generator of its own,
+  seeded from the tool's seed, the quest, the party's kind and the run's
+  number. Every rule set, kit and chemistry sees the same rolls, so the
+  figures compare like with like.
+- QR2. Of the parties that meet a kind's rules, the one whose ranks sit
+  closest together is chosen, then the first by id. When none meets them,
+  the nearest is played and counted under "Nearest": the fewest tags out of
+  place first, then the smallest rank gap.
+- QR3. An F quest has no weak party.
+- QR4. With `--ranks`, the lowest ranked are played a rank up first, and
+  the highest a rank down first.
+- QR5. "Best" kit is the gear or consumable with the largest bonus among
+  those that help with the quest's demands, its visible tags and hidden
+  hazards both, then the first by id. "Full" gives each member one, best
+  first, starting again from the best when there are more members than
+  items.
+- QR6. Hurt counts a dispatch where at least one member came home hurt or
+  badly hurt. Days away count only parties that came home.
 
 ## Writing conversations
 

@@ -1,0 +1,710 @@
+extends RefCounted
+## The balance tool's workings (quest resolution brief, section 6). Builds a
+## party of each kind for every quest from the roster, by fixed rules,
+## resolves each many times through Resolver with no Simulation, and writes
+## what happened as a report. tools/balance.gd runs it from the command line;
+## tests/test_balance_tool.gd checks it.
+##
+## Results show the rules, not one campaign's history: nobody has relations,
+## chemistry comes only from the sheets (plus --cohesion), talents only from
+## the sheets, and nobody is tired, hurt or misfiled beyond what the sheet says.
+
+## The rule switches the stages add, in order (resolution.layers in Q2, and
+## so on). A rule set turns every switch off, then its own on.
+const SWITCHES: Array[String] = []
+## Rule set -> the switches it turns on. "today" is the game as it is, with
+## every rule this brief adds turned off. Each stage adds its own name here.
+const RULE_SETS := {
+	"today": [],
+}
+const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
+const KIT_CHOICES: Array[String] = ["none", "best", "full"]
+const KIND_ABOUT := {
+	"fair": "mean rank equal to the quest's, every visible tag covered, the slip's size",
+	"weak": "as fair, one rank short",
+	"strong": "as fair, one rank over",
+	"thin": "as fair, but one visible tag uncovered",
+}
+const BAND_WIDTH := 10
+const TIER_LABELS := {
+	"triumph": "Triumph", "clean_success": "Clean", "costly_success": "Costly", "retreat": "Retreat",
+	"bad_failure": "Bad failure", "disaster": "Disaster", "wipe_out": "Wipe-out",
+}
+
+
+static func default_options() -> Dictionary:
+	return {"rules": ["today"], "runs": 200, "ranks": false, "kits": ["none"], "cohesion": [0.0], "seed": 1, "name": ""}
+
+
+## Reads the command line's options, as "--key value" or "--key=value":
+## --rules today,layers  --runs 200  --ranks  --kit none,best,full
+## --cohesion 0,20,-20  --seed 1  --name baseline. Returns the options, or
+## {"error": text}.
+static func parse_options(args: PackedStringArray) -> Dictionary:
+	var out := default_options()
+	var i := 0
+	while i < args.size():
+		var arg := args[i]
+		var key := arg.trim_prefix("--")
+		var value := ""
+		if key.contains("="):
+			value = key.get_slice("=", 1)
+			key = key.get_slice("=", 0)
+		elif key != "ranks" and i + 1 < args.size():
+			i += 1
+			value = args[i]
+		match key:
+			"rules":
+				out["rules"] = _list(value)
+				for rule: String in out["rules"]:
+					if not RULE_SETS.has(rule):
+						return {"error": "Unknown rule set %s. Known: %s." % [rule, ", ".join(RULE_SETS.keys())]}
+			"runs":
+				out["runs"] = maxi(1, int(value))
+			"ranks":
+				out["ranks"] = true
+			"kit":
+				out["kits"] = _list(value)
+				for kit: String in out["kits"]:
+					if not KIT_CHOICES.has(kit):
+						return {"error": "Unknown kit %s. Known: %s." % [kit, ", ".join(KIT_CHOICES)]}
+			"cohesion":
+				var values: Array[float] = []
+				for part: String in _list(value):
+					values.append(float(part))
+				out["cohesion"] = values
+			"seed":
+				out["seed"] = int(value)
+			"name":
+				out["name"] = value
+			_:
+				return {"error": "Unknown option %s." % arg}
+		i += 1
+	return out
+
+
+static func _list(value: String) -> Array[String]:
+	var out: Array[String] = []
+	for part: String in value.split(",", false):
+		out.append(part.strip_edges())
+	return out
+
+
+# --- The roster ---------------------------------------------------------------------
+
+
+## The starting six and the twelve cast, from their sheets, at their true
+## rank; with ranks, each also at one rank below and above, skills unchanged.
+## Each entry: {"person": id, "adventurer": Adventurer, "rank": int, "shift": -1, 0 or 1}.
+static func make_roster(data: GameData, ranks: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for def: Dictionary in data.adventurers:
+		for shift: int in ([-1, 0, 1] if ranks else [0]):
+			var adventurer := Adventurer.from_def(def, data)
+			var rank := adventurer.true_rank + shift
+			if rank < 1 or rank > data.ranks.size():
+				continue
+			adventurer.true_rank = rank
+			out.append({"person": adventurer.id, "adventurer": adventurer, "rank": rank, "shift": shift})
+	return out
+
+
+## Every quest the game has: the board's and the tutorial week's.
+static func all_quests(data: GameData) -> Array[Quest]:
+	var out: Array[Quest] = []
+	for def: Dictionary in data.quests:
+		out.append(Quest.from_def(def, data, 1))
+	var tutorial: Dictionary = data.onboarding.get("quests", {})
+	var ids: Array = tutorial.keys()
+	ids.sort()
+	for quest_id: Variant in ids:
+		out.append(Quest.from_def(tutorial[quest_id], data, 1))
+	return out
+
+
+# --- Building parties -----------------------------------------------------------------
+
+
+## The people the builder chooses among, with what it needs of each: their
+## tags as bits (data.tags order) and their true rank. One entry per person.
+static func make_people(roster: Array[Dictionary], data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in roster:
+		if int(entry["shift"]) != 0:
+			continue
+		var adventurer: Adventurer = entry["adventurer"]
+		var mask := 0
+		var skills := adventurer.effective_skills()
+		for i: int in range(data.tags.size()):
+			if int(skills.get(data.tags[i], 0)) >= 1:
+				mask |= 1 << i
+		out.append({"person": adventurer.id, "mask": mask, "rank": adventurer.true_rank})
+	return out
+
+
+## Every way of choosing `size` people, as index lists, in a fixed order.
+static func combinations(count: int, size: int) -> Array[Array]:
+	var out: Array[Array] = []
+	_combine(count, size, 0, [], out)
+	return out
+
+
+static func _combine(count: int, size: int, start: int, picked: Array, out: Array[Array]) -> void:
+	if picked.size() == size:
+		out.append(picked.duplicate())
+		return
+	for i: int in range(start, count - (size - picked.size()) + 1):
+		picked.append(i)
+		_combine(count, size, i + 1, picked, out)
+		picked.pop_back()
+
+
+## The target mean rank for a kind of party, or 0 if there is none (no
+## party is one rank short of F).
+static func target_rank(quest: Quest, kind: String, data: GameData) -> int:
+	var rank := quest.true_rank + (-1 if kind == "weak" else 1 if kind == "strong" else 0)
+	return rank if rank >= 1 and rank <= data.ranks.size() else 0
+
+
+## The party of one kind for a quest: {"kind", "members": Array[Adventurer],
+## "exact": bool (whether it meets the kind's rules, or is only the nearest
+## the roster can make), "uncovered": int}, or {} if the kind has no party.
+##
+## The rules: the slip's party size; for fair, weak and strong, every visible
+## tag covered; for thin, exactly one uncovered; and the mean true rank equal
+## to the quest's (one short for weak, one over for strong). With ranks, any
+## member may be played one rank below or above to get there. Among parties
+## that meet the rules equally well, the one whose ranks sit closest together
+## wins, then the first by id. cache keeps the combinations between calls.
+static func build_party(quest: Quest, kind: String, roster: Array[Dictionary], people: Array[Dictionary],
+		data: GameData, ranks: bool, cache: Dictionary = {}) -> Dictionary:
+	var target := target_rank(quest, kind, data)
+	if target == 0:
+		return {}
+	var size := mini(quest.party_size, people.size())
+	var wanted := 0
+	for tag: String in quest.visible_tags:
+		wanted |= 1 << data.tags.find(tag)
+	var tag_count := quest.visible_tags.size()
+	var best: Array = []
+	var best_score: Array = []
+	if not cache.has(size):
+		cache[size] = combinations(people.size(), size)
+	for picked: Array in cache[size]:
+		var mask := 0
+		var sum := 0
+		var low := 999
+		var high := 0
+		var names: Array[String] = []
+		for index: int in picked:
+			var person: Dictionary = people[index]
+			mask |= int(person["mask"])
+			sum += int(person["rank"])
+			low = mini(low, int(person["rank"]))
+			high = maxi(high, int(person["rank"]))
+			names.append(str(person["person"]))
+		var uncovered := tag_count - _bits(mask & wanted)
+		var shortfall := absi(uncovered - 1) if kind == "thin" else uncovered
+		var gap := target * size - sum
+		var distance := absi(gap)
+		if ranks:
+			var reach := _reach(picked, people, gap, data)
+			distance = absi(gap - reach)
+		var score := [shortfall, distance, high - low, ",".join(names)]
+		if best_score.is_empty() or _less(score, best_score):
+			best_score = score
+			best = picked
+	if best.is_empty():
+		return {}
+	var chosen: Array[Dictionary] = []
+	for index: int in best:
+		chosen.append(people[index])
+	var shifts := _shifts(chosen, target * size - _rank_sum(chosen), data) if ranks else {}
+	var members: Array[Adventurer] = []
+	for person: Dictionary in chosen:
+		members.append(_version(roster, str(person["person"]), int(shifts.get(person["person"], 0))))
+	return {
+		"kind": kind,
+		"members": members,
+		"exact": int(best_score[0]) == 0 and int(best_score[1]) == 0,
+		"uncovered": tag_count - _bits(_mask_of(chosen) & wanted),
+	}
+
+
+## How much of a rank gap playing members a rank up or down can close.
+static func _reach(picked: Array, people: Array[Dictionary], gap: int, data: GameData) -> int:
+	var room := 0
+	for index: int in picked:
+		var rank := int(people[index]["rank"])
+		if gap > 0 and rank < data.ranks.size():
+			room += 1
+		elif gap < 0 and rank > 1:
+			room -= 1
+	return clampi(gap, mini(0, room), maxi(0, room))
+
+
+## Who is played a rank up or down to close a gap: the lowest ranked first
+## when raising, the highest first when lowering, then by id.
+static func _shifts(chosen: Array[Dictionary], gap: int, data: GameData) -> Dictionary:
+	var order := chosen.duplicate()
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["rank"]) != int(b["rank"]):
+			return int(a["rank"]) < int(b["rank"]) if gap > 0 else int(a["rank"]) > int(b["rank"])
+		return str(a["person"]) < str(b["person"]))
+	var out := {}
+	for person: Dictionary in order:
+		if gap == 0:
+			break
+		var step := 1 if gap > 0 else -1
+		var rank := int(person["rank"]) + step
+		if rank < 1 or rank > data.ranks.size():
+			continue
+		out[person["person"]] = step
+		gap -= step
+	return out
+
+
+static func _version(roster: Array[Dictionary], person: String, shift: int) -> Adventurer:
+	for entry: Dictionary in roster:
+		if entry["person"] == person and int(entry["shift"]) == shift:
+			return entry["adventurer"]
+	return null
+
+
+static func _rank_sum(chosen: Array[Dictionary]) -> int:
+	var sum := 0
+	for person: Dictionary in chosen:
+		sum += int(person["rank"])
+	return sum
+
+
+static func _mask_of(chosen: Array[Dictionary]) -> int:
+	var mask := 0
+	for person: Dictionary in chosen:
+		mask |= int(person["mask"])
+	return mask
+
+
+static func _bits(value: int) -> int:
+	var count := 0
+	while value != 0:
+		count += value & 1
+		value >>= 1
+	return count
+
+
+static func _less(a: Array, b: Array) -> bool:
+	for i: int in range(a.size()):
+		if a[i] != b[i]:
+			return a[i] < b[i]
+	return false
+
+
+## The kit a party carries: none; the one armoury item that helps most with
+## the quest's real demands (best); or a helping item for every member,
+## the best first and round again (full). Only what the armoury lends: gear
+## and consumables.
+static func kit_for(quest: Quest, size: int, choice: String, data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	if choice == "none":
+		return out
+	var demands: Array = quest.visible_tags + quest.hidden_hazards
+	var helping: Array[Dictionary] = []
+	var ids: Array = data.items.keys()
+	ids.sort()
+	for item_id: Variant in ids:
+		var item := data.item_def(str(item_id))
+		if not ["gear", "consumable"].has(str(item.get("kind", ""))):
+			continue
+		if int(item.get("bonus", 0)) > 0 and Loot.helps_with(str(item_id), demands, data):
+			helping.append({"id": str(item_id), "bonus": int(item["bonus"])})
+	if helping.is_empty():
+		return out
+	helping.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["bonus"]) > int(b["bonus"]) if int(a["bonus"]) != int(b["bonus"]) else str(a["id"]) < str(b["id"]))
+	var count := 1 if choice == "best" else size
+	for i: int in range(count):
+		out.append(str(helping[i % helping.size()]["id"]))
+	return out
+
+
+# --- Running --------------------------------------------------------------------------
+
+
+## Runs every rule set, kit and chemistry the options ask for. Returns
+## {"options", "parties": {kind: {"made", "exact"}}, "quests": int,
+## "roster": int, "rows": {key: stats}}, where a key is
+## "rules|kit|cohesion|kind|band" and band is "all" or a fit band's floor.
+static func run(options: Dictionary, data: GameData) -> Dictionary:
+	var base_tuning := data.tuning
+	var roster := make_roster(data, bool(options["ranks"]))
+	var people := make_people(roster, data)
+	var quest_list := all_quests(data)
+	var parties: Array[Dictionary] = []
+	var made := {}
+	var cache := {}
+	for kind: String in KINDS:
+		made[kind] = {"made": 0, "exact": 0}
+	for quest: Quest in quest_list:
+		for kind: String in KINDS:
+			var party := build_party(quest, kind, roster, people, data, bool(options["ranks"]), cache)
+			if party.is_empty():
+				continue
+			party["quest"] = quest
+			parties.append(party)
+			made[kind]["made"] += 1
+			made[kind]["exact"] += 1 if bool(party["exact"]) else 0
+	var rows := {}
+	for rules: String in options["rules"]:
+		data.tuning = base_tuning.with_overrides(rule_overrides(rules))
+		for kit_choice: String in options["kits"]:
+			for cohesion: float in options["cohesion"]:
+				for party: Dictionary in parties:
+					_run_party(party, rules, kit_choice, cohesion, options, data, rows)
+	data.tuning = base_tuning
+	return {"options": options, "parties": made, "quests": quest_list.size(), "roster": roster.size(), "rows": rows}
+
+
+## The tuning a rule set plays with: every switch off, then its own on.
+static func rule_overrides(rules: String) -> Dictionary:
+	var out := {}
+	for switch: String in SWITCHES:
+		out[switch] = false
+	for switch: Variant in RULE_SETS[rules]:
+		out[str(switch)] = true
+	return out
+
+
+static func _run_party(party: Dictionary, rules: String, kit_choice: String, cohesion: float, options: Dictionary,
+		data: GameData, rows: Dictionary) -> void:
+	var quest: Quest = party["quest"]
+	var members: Array[Adventurer] = party["members"]
+	var talents := Talents.combine(members, data)
+	var extras := Resolver.party_extras(members, quest, talents, data)
+	extras["cohesion"] = float(extras["cohesion"]) + cohesion
+	var kit := kit_for(quest, members.size(), kit_choice, data)
+	var kind := str(party["kind"])
+	var prefix := "%s|%s|%s|%s|" % [rules, kit_choice, _number(cohesion), kind]
+	for run_index: int in range(int(options["runs"])):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("%d|%s|%s|%d" % [int(options["seed"]), quest.id, kind, run_index]).hash()
+		var main_roll := rng.randi_range(data.tuning.get_int("roll.min"), data.tuning.get_int("roll.max"))
+		var result := Resolver.resolve({
+			"quest": quest, "members": members, "kit": kit, "talents": talents, "extras": extras,
+			"rival_pairs": 0, "day": 1, "seed": int(options["seed"]), "party_id": run_index + 1,
+			"main_roll": main_roll, "rng": rng, "onboarding": null, "data": data,
+		})
+		var band := floori(float(result["fit"]["fit"]) / BAND_WIDTH) * BAND_WIDTH
+		_count(rows, prefix + "all", result)
+		_count(rows, prefix + str(band), result)
+
+
+static func _count(rows: Dictionary, key: String, result: Dictionary) -> void:
+	if not rows.has(key):
+		rows[key] = {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0,
+			"days": 0, "home": 0, "turned_back": 0}
+	var row: Dictionary = rows[key]
+	var tier: Dictionary = result["tier"]
+	row["n"] += 1
+	row["completed"] += 1 if bool(tier["completed"]) else 0
+	row["tiers"][str(tier["id"])] = int(row["tiers"].get(str(tier["id"]), 0)) + 1
+	var hurt := false
+	var badly := false
+	for fate: Variant in (result["fates"] as Dictionary).values():
+		hurt = hurt or fate == Outcome.FATE_HURT or fate == Outcome.FATE_BADLY_HURT
+		badly = badly or fate == Outcome.FATE_BADLY_HURT
+		row["deaths"] += 1 if fate == Outcome.FATE_DEAD else 0
+	row["hurt"] += 1 if hurt else 0
+	row["badly"] += 1 if badly else 0
+	if bool(result["returns"]):
+		row["home"] += 1
+		row["days"] += int(result["return_day"]) - 1
+
+
+# --- The report ------------------------------------------------------------------------
+
+
+## The report, in Markdown.
+static func report(results: Dictionary) -> String:
+	var options: Dictionary = results["options"]
+	var rules: Array = options["rules"]
+	var out: Array[String] = []
+	out.append("# Balance report: %s" % ", ".join(rules))
+	out.append("")
+	out.append("Written by `tools/balance.gd` with `%s`." % command_line(options))
+	out.append("")
+	out.append("Roster: %d adventurers (the starting six and the twelve cast, from their sheets) at their true rank%s. " % [
+		results["roster"], ", and each one rank below and above" if bool(options["ranks"]) else ""]
+		+ "No relations; chemistry and talents from the sheets only. Quests: %d (the board's and the tutorial week's). " % results["quests"]
+		+ "%d runs for each party, each with its own roll." % int(options["runs"]))
+	out.append("")
+	out.append("Parties, built by fixed rules for each quest. \"Nearest\" counts the parties that could not meet the rules exactly and are the closest the roster can make.")
+	out.append("")
+	out.append("| Kind | Rule | Parties | Nearest |")
+	out.append("| --- | --- | --- | --- |")
+	for kind: String in KINDS:
+		var made: Dictionary = results["parties"][kind]
+		out.append("| %s | %s | %d | %d |" % [kind, KIND_ABOUT[kind], int(made["made"]), int(made["made"]) - int(made["exact"])])
+	out.append("")
+	out.append("Hurt and Badly hurt are the share of dispatches where at least one member came home hurt (or badly hurt), and badly hurt. Deaths are per 100 dispatches. Days away count only parties that came home. Turned back on the road needs the layers (Q2).")
+	out.append("")
+	var cohesion: Array = options["cohesion"]
+	var kits: Array = options["kits"]
+	if rules.size() > 1:
+		out.append("## Against today")
+		out.append("")
+		out.append_array(_against(results, rules, kits[0], cohesion[0]))
+		out.append("")
+		for rule: Variant in rules:
+			if str(rule) == "today":
+				continue
+			out.append("### Targets: %s" % rule)
+			out.append("")
+			out.append("The brief's targets (section 6.4, B31): a rule set passes when it meets every one.")
+			out.append("")
+			out.append("| Measure | Today | Now | Target | Met |")
+			out.append("| --- | --- | --- | --- | --- |")
+			for check: Dictionary in target_checks(results, str(rule), kits[0], cohesion[0]):
+				var met: Variant = check["met"]
+				out.append("| %s | %s | %s | %s | %s |" % [check["measure"], _figure(check["today"]), _figure(check["now"]),
+					check["target"], "n/a" if met == null else ("yes" if bool(met) else "**no**")])
+			out.append("")
+	if kits.size() > 1:
+		out.append("## Kit")
+		out.append("")
+		out.append("What lent kit adds to a fair and a weak party (not gated).")
+		out.append("")
+		out.append_array(_compare(results, rules, "kit", kits, cohesion[0], kits[0]))
+		out.append("")
+	if cohesion.size() > 1:
+		out.append("## Chemistry")
+		out.append("")
+		out.append("What chemistry added to every party does (not gated). The fit term is held at plus or minus `fit.cohesion_limit`.")
+		out.append("")
+		out.append_array(_compare(results, rules, "cohesion", cohesion, kits[0], cohesion[0]))
+		out.append("")
+	for rule: String in rules:
+		for kit: Variant in kits:
+			for value: Variant in cohesion:
+				out.append("## %s, kit %s, chemistry %s" % [rule, kit, _number(float(value))])
+				out.append("")
+				out.append("### By party kind")
+				out.append("")
+				out.append_array(_table("Kind", results, "%s|%s|%s|" % [rule, kit, _number(float(value))], KINDS, "all"))
+				out.append("")
+				out.append("### By fit band, every kind")
+				out.append("")
+				out.append_array(_band_table(results, "%s|%s|%s|" % [rule, kit, _number(float(value))]))
+				out.append("")
+	return "\n".join(out)
+
+
+## The options as a command line that makes the same report.
+static func command_line(options: Dictionary) -> String:
+	var parts: Array[String] = ["--rules " + ",".join(options["rules"]), "--runs %d" % int(options["runs"]),
+		"--kit " + ",".join(options["kits"])]
+	var values: Array[String] = []
+	for value: Variant in options["cohesion"]:
+		values.append(_number(float(value)))
+	parts.append("--cohesion " + ",".join(values))
+	parts.append("--seed %d" % int(options["seed"]))
+	if bool(options["ranks"]):
+		parts.append("--ranks")
+	return "godot --headless -s tools/balance.gd --path . -- " + " ".join(parts)
+
+
+const COLUMNS: Array[String] = ["Dispatches", "Completed", "Triumph", "Clean", "Costly", "Retreat", "Bad failure",
+	"Disaster", "Wipe-out", "Hurt", "Badly hurt", "Deaths per 100", "Days away", "Turned back on the road"]
+
+
+static func _table(label: String, results: Dictionary, prefix: String, keys: Array, suffix: String) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| %s | %s |" % [label, " | ".join(COLUMNS)])
+	out.append("| --- |%s" % " --- |".repeat(COLUMNS.size()))
+	for key: Variant in keys:
+		var row: Dictionary = results["rows"].get(prefix + str(key) + "|" + suffix, {})
+		if row.is_empty():
+			continue
+		out.append("| %s | %s |" % [key, " | ".join(cells(row))])
+	return out
+
+
+static func _band_table(results: Dictionary, prefix: String) -> Array[String]:
+	var bands := {}
+	for kind: String in KINDS:
+		for key: String in results["rows"]:
+			if key.begins_with(prefix + kind + "|") and not key.ends_with("|all"):
+				var band := int(key.get_slice("|", 4))
+				if not bands.has(band):
+					bands[band] = {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0, "days": 0,
+						"home": 0, "turned_back": 0}
+				_add(bands[band], results["rows"][key])
+	var order: Array = bands.keys()
+	order.sort()
+	var out: Array[String] = []
+	out.append("| Fit | %s |" % " | ".join(COLUMNS))
+	out.append("| --- |%s" % " --- |".repeat(COLUMNS.size()))
+	for band: Variant in order:
+		out.append("| %d to %d | %s |" % [int(band), int(band) + BAND_WIDTH - 1, " | ".join(cells(bands[band]))])
+	return out
+
+
+static func _add(into: Dictionary, row: Dictionary) -> void:
+	for field: String in ["n", "completed", "hurt", "badly", "deaths", "days", "home", "turned_back"]:
+		into[field] += int(row[field])
+	for tier: String in row["tiers"]:
+		into["tiers"][tier] = int(into["tiers"].get(tier, 0)) + int(row["tiers"][tier])
+
+
+## A row's figures, in COLUMNS' order.
+static func cells(row: Dictionary) -> Array[String]:
+	var n := maxi(1, int(row["n"]))
+	var out: Array[String] = [str(int(row["n"])), _percent(int(row["completed"]), n)]
+	for tier: String in TIER_LABELS:
+		out.append(_percent(int(row["tiers"].get(tier, 0)), n))
+	out.append(_percent(int(row["hurt"]), n))
+	out.append(_percent(int(row["badly"]), n))
+	out.append("%.1f" % (100.0 * float(row["deaths"]) / float(n)))
+	out.append("%.1f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "n/a")
+	out.append("n/a")
+	return out
+
+
+static func _percent(count: int, n: int) -> String:
+	return "%.1f%%" % (100.0 * float(count) / float(n))
+
+
+static func _number(value: float) -> String:
+	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
+
+
+## Completed, deaths, hurt and days by kind for each rule set, against today.
+static func _against(results: Dictionary, rules: Array, kit: Variant, cohesion: Variant) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Rule set | Kind | Completed | Deaths per 100 | Hurt | Badly hurt | Days away |")
+	out.append("| --- | --- | --- | --- | --- | --- | --- |")
+	for rule: Variant in rules:
+		if str(rule) == "today":
+			continue
+		for kind: String in KINDS:
+			var now: Dictionary = results["rows"].get("%s|%s|%s|%s|all" % [rule, kit, _number(float(cohesion)), kind], {})
+			var then: Dictionary = results["rows"].get("today|%s|%s|%s|all" % [kit, _number(float(cohesion)), kind], {})
+			if now.is_empty() or then.is_empty():
+				continue
+			out.append("| %s | %s | %s |" % [rule, kind, " | ".join(_changes(now, then))])
+	return out
+
+
+## Fair and weak parties' completion and deaths for each value of one
+## option, against the first value.
+static func _compare(results: Dictionary, rules: Array, axis: String, values: Array, other: Variant,
+		first: Variant) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Rule set | %s | Kind | Completed | Deaths per 100 | Hurt | Badly hurt | Days away |" % axis.capitalize())
+	out.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+	for rule: Variant in rules:
+		for value: Variant in values:
+			for kind: String in ["fair", "weak"]:
+				var key := _key(rule, axis, value, other, kind)
+				var base := _key(rule, axis, first, other, kind)
+				var now: Dictionary = results["rows"].get(key, {})
+				var then: Dictionary = results["rows"].get(base, {})
+				if now.is_empty() or then.is_empty():
+					continue
+				var shown: Variant = _number(float(value)) if axis == "cohesion" else value
+				out.append("| %s | %s | %s | %s |" % [rule, shown, kind, " | ".join(_changes(now, then))])
+	return out
+
+
+## The brief's targets (section 6.4, B31) for one rule set against today:
+## [{"measure", "today", "now", "target", "met"}]. A figure is null, and met
+## is null, where the rule set has none yet (turned back needs the layers).
+static func target_checks(results: Dictionary, rule: String, kit: Variant, cohesion: Variant) -> Array[Dictionary]:
+	var c := _number(float(cohesion))
+	var now := func(kind: String, field: String) -> Variant:
+		return _rate(results["rows"].get("%s|%s|%s|%s|all" % [rule, kit, c, kind], {}), field)
+	var then := func(kind: String, field: String) -> Variant:
+		return _rate(results["rows"].get("today|%s|%s|%s|all" % [kit, c, kind], {}), field)
+	var out: Array[Dictionary] = []
+	var checks := [
+		["Fair party, completed", "fair", "completed", "within 5 points of today"],
+		["Fair party, deaths per 100 dispatches", "fair", "deaths", "no more than today plus 0.5"],
+		["Strong party, completed", "strong", "completed", "at least today's"],
+		["Weak party, deaths per 100 dispatches", "weak", "deaths", "no more than 1.5 times today"],
+	]
+	for i: int in range(checks.size()):
+		var check: Array = checks[i]
+		var a: Variant = now.call(check[1], check[2])
+		var b: Variant = then.call(check[1], check[2])
+		var met: Variant = null
+		if a != null and b != null:
+			match i:
+				0: met = absf(float(a) - float(b)) <= 5.0 + 1e-9
+				1: met = float(a) <= float(b) + 0.5 + 1e-9
+				2: met = float(a) >= float(b) - 1e-9
+				3: met = float(a) <= 1.5 * float(b) + 1e-9
+		out.append({"measure": check[0], "today": b, "now": a, "target": check[3], "met": met})
+	out.append({"measure": "Fair party on a 1 or 2 day road at or below its rank, turned back on the road",
+		"today": null, "now": null, "target": "8% or less", "met": null})
+	return out
+
+
+## A row's completed rate or deaths per 100, as a number out of 100, or null
+## with no row.
+static func _rate(row: Dictionary, field: String) -> Variant:
+	if row.is_empty():
+		return null
+	return 100.0 * float(row[field]) / float(maxi(1, int(row["n"])))
+
+
+static func _figure(value: Variant) -> String:
+	return "n/a" if value == null else "%.1f" % float(value)
+
+
+static func _key(rule: Variant, axis: String, value: Variant, other: Variant, kind: String) -> String:
+	if axis == "kit":
+		return "%s|%s|%s|%s|all" % [rule, value, _number(float(other)), kind]
+	return "%s|%s|%s|%s|all" % [rule, other, _number(float(value)), kind]
+
+
+static func _changes(now: Dictionary, then: Dictionary) -> Array[String]:
+	var figures := func(row: Dictionary) -> Array:
+		var n := float(maxi(1, int(row["n"])))
+		return [100.0 * float(row["completed"]) / n, 100.0 * float(row["deaths"]) / n,
+			100.0 * float(row["hurt"]) / n, 100.0 * float(row["badly"]) / n,
+			float(row["days"]) / float(maxi(1, int(row["home"])))]
+	var a: Array = figures.call(now)
+	var b: Array = figures.call(then)
+	var out: Array[String] = []
+	for i: int in range(a.size()):
+		var unit := "%" if i in [0, 2, 3] else ""
+		var change := float(a[i]) - float(b[i])
+		out.append("%.1f%s (%s%.1f)" % [float(a[i]), unit, "+" if change >= 0.0 else "", change])
+	return out
+
+
+## The same figures as CSV, one row per rule set, kit, chemistry, kind and band.
+static func csv(results: Dictionary) -> String:
+	var header: Array[String] = ["rules", "kit", "cohesion", "kind", "band", "dispatches", "completed"]
+	for tier: String in TIER_LABELS:
+		header.append(tier)
+	header.append_array(["hurt", "badly_hurt", "deaths_per_100", "days_away", "turned_back"])
+	var out: Array[String] = [",".join(header)]
+	var keys: Array = results["rows"].keys()
+	keys.sort()
+	for key: String in keys:
+		var row: Dictionary = results["rows"][key]
+		var n := float(maxi(1, int(row["n"])))
+		var fields: Array[String] = []
+		fields.assign(key.split("|"))
+		fields.append(str(int(row["n"])))
+		fields.append("%.4f" % (float(row["completed"]) / n))
+		for tier: String in TIER_LABELS:
+			fields.append("%.4f" % (float(row["tiers"].get(tier, 0)) / n))
+		fields.append("%.4f" % (float(row["hurt"]) / n))
+		fields.append("%.4f" % (float(row["badly"]) / n))
+		fields.append("%.2f" % (100.0 * float(row["deaths"]) / n))
+		fields.append("%.2f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "")
+		fields.append("")
+		out.append(",".join(fields))
+	return "\n".join(out) + "\n"
