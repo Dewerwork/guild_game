@@ -240,6 +240,7 @@
   "dreads": [],
   "seeks": ["traps"],
   "avoids": [],
+  "downtime": {"likes": ["gambling", "drinking"], "avoids": ["praying"]},
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

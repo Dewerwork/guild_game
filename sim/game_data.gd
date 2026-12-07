@@ -108,6 +108,9 @@ var talk_promises: Dictionary = {}
 ## data/town/names.json. See TownMaker.
 var town_households: Dictionary = {}
 var town_names: Dictionary = {}
+## What adventurers do with free time, from data/town/activities.json. See
+## Activities and Downtime.
+var town_activities: Dictionary = {}
 ## What the clerk can make up about someone, from data/talk/inventions.json,
 ## in the file's order. See Inventions.
 var inventions: Array[Dictionary] = []
@@ -282,7 +285,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
 			["talk_promises", "talk/promises.json"], ["town_households", "town/households.json"],
-			["town_names", "town/names.json"]]:
+			["town_names", "town/names.json"], ["town_activities", "town/activities.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
@@ -942,6 +945,7 @@ func validate() -> Array[String]:
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))
 	problems.append_array(TownMaker.validate(self))
+	problems.append_array(Activities.validate(self))
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
 	problems.append_array(Career.validate(self))

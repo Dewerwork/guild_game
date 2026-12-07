@@ -34,9 +34,9 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 ## registers first. end_day() runs the night and, after a week's last day,
 ## the week's end; then the calendar turns and the morning runs.
 const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
-	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
+	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up", &"_evening"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
-	&"_romance_week", &"_owed_back_week", &"_departures", &"_queue_week_summary"]
+	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
@@ -1388,8 +1388,8 @@ func talk(adventurer_id: String) -> Dictionary:
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_in_town():
-		return _refuse("Only someone in the hall can talk.")
+	if adventurer == null or not adventurer.is_in_town() or Downtime.is_out(adventurer):
+		return _refuse(Downtime.cannot_talk(adventurer))
 	adventurer.chats += 1
 	var key := chat_key(adventurer_id)
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
@@ -2906,6 +2906,15 @@ func _traders_pack_up() -> void:
 		_close_visit(trader)
 
 
+## The evening out, and debts at the week's end (Downtime).
+func _evening() -> void:
+	Downtime.evening(self)
+
+
+func _debts_week() -> void:
+	Downtime.debts_week(self)
+
+
 func _arrive_parties() -> void:
 	for party: Party in parties:
 		if party.state != Party.State.AWAY or not party.returns or party.return_day > calendar.day:
@@ -4086,12 +4095,14 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 ## Each morning everyone in town is somewhere for the day (RM-3, R3-1): in a
 ## bed, in the Infirmary; at an exam booked from an earlier day, in its room;
 ## everyone else in the hall, the yard or the Magic Room, by their own choice
-## (Rooms.choose). With rooms.daily_places off, everyone out of bed is in the
-## hall. Runs before hall life, which seats only those in the hall.
+## (Rooms.choose), or with downtime out in Thornwick (Downtime.room). With
+## rooms.daily_places off, everyone else is in the hall or, with downtime,
+## out. Runs before hall life, which seats only those in the hall.
 func _choose_rooms() -> void:
 	var daily := bool(tuning.value("rooms.daily_places"))
 	var keepers := {"yard": _keeper_id("yard"), "magic": _keeper_id("magic")}
 	for adventurer: Adventurer in adventurers:
+		adventurer.evening_at = ""
 		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
 			adventurer.room_today = ""
 		elif adventurer.in_bed:
@@ -4100,10 +4111,9 @@ func _choose_rooms() -> void:
 			adventurer.room_today = _exam_room_of(adventurer.id)
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
-		elif daily:
-			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers)
 		else:
-			adventurer.room_today = "hall"
+			var chosen := Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers) if daily else "hall"
+			adventurer.room_today = Downtime.room(self, adventurer, chosen)
 
 
 ## Where someone in town is now: their bed, an exam they are sitting, or the
@@ -5201,7 +5211,8 @@ func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary)
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
 	return {
-		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + _drilled_fit(members, quest),
+		"bonus": float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + Drills.map_fit(members, quest, calendar.day, tuning)
+			+ Downtime.tended_fit(members, calendar.day, tuning),
 		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
 		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
@@ -9373,19 +9384,6 @@ func _split_charters(member_ids: Array) -> void:
 			var adventurer := find_adventurer(member_id)
 			adventurer.morale = clampi(adventurer.morale + int(split["morale"]), 0, 100)
 		_log("Sent part of %s without the rest." % split["charter"])
-
-
-## The fit a recent Wrong Map adds on a long job (PTY-5, R6-3): for each
-## member who drilled it in the last drills.map_days days, fit.per_drilled_member
-## on a quest of drills.long_job_days work days or more.
-func _drilled_fit(members: Array[Adventurer], quest: Quest) -> float:
-	if quest.work_days < tuning.get_int("drills.long_job_days"):
-		return 0.0
-	var drilled := 0
-	for adventurer: Adventurer in members:
-		if adventurer.map_drilled_day > 0 and calendar.day - adventurer.map_drilled_day <= tuning.get_int("drills.map_days"):
-			drilled += 1
-	return float(drilled) * tuning.get_float("fit.per_drilled_member")
 
 
 ## What the screen may show of a drill or the party exam: the drill, the

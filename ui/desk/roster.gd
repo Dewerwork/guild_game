@@ -51,7 +51,7 @@ func show_roster(rows: Array, called: Array, most: int) -> void:
 		var about := "%s-rank %s" % [rank, row["class"]]
 		var where := str(row.get("room", "hall"))
 		if where != "hall":
-			about += ", in %s" % str(Rooms.NAMES.get(where, where))
+			about += ", " + Rooms.where_words(where)
 		if str(row.get("condition", "Healthy")) != "Healthy":
 			about += ", %s" % str(row["condition"]).to_lower()
 		var box := TickBox.new("", "Roster_%s" % id)
@@ -74,7 +74,9 @@ func show_roster(rows: Array, called: Array, most: int) -> void:
 		var full_name := UiKit.label(str(row["name"]), UiKit.INK, PRINT_SIZE)
 		full_name.add_theme_font_override("font", UiKit.bold_font())
 		who.add_child(full_name)
-		who.add_child(UiKit.label(about, UiKit.INK_FAINT, SMALL_PRINT))
+		var about_line := UiKit.label(about, UiKit.INK_FAINT, SMALL_PRINT)
+		about_line.name = "About_%s" % id
+		who.add_child(about_line)
 		if not why.is_empty():
 			var reason := UiKit.label(why, UiKit.INK_WARN, SMALL_PRINT)
 			reason.name = "Why_%s" % id

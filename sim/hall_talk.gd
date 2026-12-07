@@ -799,13 +799,28 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 		"item": str(event_facts.get("item", "")),
 		"title": str(event_facts.get("title", "")),
 	}
-	var other := sim.find_adventurer(subject) if not subject.is_empty() else null
+	# Something done in town (Downtime): where, and for a new taste, what.
+	if not data.place_def(str(event_facts.get("where", ""))).is_empty():
+		values["place"] = _place_words(str(event_facts["where"]))
+	if event_facts.has("taste"):
+		values["fact"] = str(Activities.def(data, str(event_facts["taste"])).get("name", event_facts["taste"]))
+	var other: Person = sim.find_adventurer(subject) if not subject.is_empty() else null
+	if other == null and sim.town.has(subject):
+		other = sim.town[subject]
 	if other != null:
 		facts["person"] = subject
 		facts["feeling"] = sim.feeling_toward(adventurer, other)
-		values["person"] = short_name(other.name)
+		# A townsperson with a title is named whole: "Constable Ferris".
+		var titled := other is Townsperson and Townsfolk.first_name(other.name) != other.name.get_slice(" ", 0)
+		values["person"] = other.name if titled else short_name(other.name)
 		people.append(subject)
 	return {"facts": facts, "values": values, "refs": {"events": [int(event["id"])], "people": people}}
+
+
+## A place's name as it reads inside a line: "the Barley Mow", "Anvil Row".
+func _place_words(place_id: String) -> String:
+	var name := str(data.place_def(place_id).get("name", place_id))
+	return "the" + name.substr(3) if name.begins_with("The ") else name
 
 
 ## What they let show about themselves: their condition, their spirits as

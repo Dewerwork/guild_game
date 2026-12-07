@@ -229,6 +229,7 @@
   "dreads": ["flying"],
   "seeks": ["heavy_combat"],
   "avoids": ["negotiation"],
+  "downtime": {"likes": ["training", "mending_gear"], "avoids": ["gambling"]},
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

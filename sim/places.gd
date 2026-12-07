@@ -5,17 +5,20 @@ extends RefCounted
 ## data/places/, named by its id:
 ##
 ##   {"id": "thornwick", "name": "Thornwick", "kind": "town", "in": "",
-##    "home": true, "meets": 3, "about": "..."}
+##    "home": true, "meets": 3, "offers": [], "about": "..."}
 ##
 ## "in" is the place it lies in, or "" for none. Exactly one place is home:
 ## the town the guild stands in. meets is how many people can fall into talk
-## there at once: its table size, from 2 to 6. Nothing in the game moves
-## people between places yet; quests and townsfolk already name them.
+## there at once: its table size, from 2 to 6. offers is the activities that
+## can be done there (Activities), checked against each activity's "at".
+## Adventurers go out to them (Downtime); quests and townsfolk name them.
 
 ## The kinds of place there are.
 const KINDS: Array[String] = ["town", "district", "building", "wild"]
 ## The fields every place has.
 const FIELDS: Array[String] = ["id", "name", "kind", "in", "home", "meets", "about"]
+## Fields a place may have: the activities it offers, checked by Activities.
+const OPTIONAL: Array[String] = ["offers"]
 ## The smallest and largest table a place can have.
 const MEETS_LEAST := 2
 const MEETS_MOST := 6
@@ -32,7 +35,7 @@ static func validate(data: GameData) -> Array[String]:
 			if not place.has(field):
 				problems.append("Place %s is missing %s." % [label, field])
 		for field: Variant in place:
-			if not FIELDS.has(str(field)):
+			if not FIELDS.has(str(field)) and not OPTIONAL.has(str(field)):
 				problems.append("Place %s has an unknown field, %s." % [label, field])
 		if seen.has(label):
 			problems.append("Place id %s is used twice." % label)

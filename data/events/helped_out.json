@@ -1,0 +1,16 @@
+{
+  "id": "helped_out",
+  "about": "A hand given in town, at side work or helping a tradesperson (Downtime, town-build-brief 9.5). The townsperson's view of the guild moves from pull request 8. Draft.",
+  "parts": ["helped", "was_helped"],
+  "other_side": {"helped": "was_helped", "was_helped": "helped"},
+  "cannot_open": ["was_helped"],
+  "witness_subject": "helped",
+  "tellable": true,
+  "juice": 1,
+  "gist": "{people} lent a hand in town",
+  "appraisal": {
+    "helped": {"valence": 40, "strength": 90},
+    "was_helped": {"valence": 50, "strength": 50},
+    "heard_of": {"valence": 15, "strength": 25, "half_life_percent": 50}
+  }
+}

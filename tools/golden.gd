@@ -44,6 +44,7 @@ const SETTINGS := {
 	"temperament.honest_at": 50,
 	"career.enabled": true,
 	"clients.enabled": true,
+	"town.downtime": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -83,8 +84,8 @@ static func settings_for(scale: bool) -> Dictionary:
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v10.save) were written with: these, before gossip, honesty, the
-## career and the clients, and with the examiner's visit, her seniority
+## save_v11.save) were written with: these, before gossip, honesty, the
+## career, the clients and downtime, and with the examiner's visit, her seniority
 ## weights and the clerk's rent and food as they were before 3 December. They
 ## are real saves from older versions, so they cannot be written again.
 static func old_save_settings() -> Dictionary:
@@ -94,6 +95,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("temperament.honest_at")
 	settings.erase("career.enabled")
 	settings.erase("clients.enabled")
+	settings.erase("town.downtime")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

@@ -1,0 +1,16 @@
+{
+  "id": "family_visit",
+  "about": "A visit home that went one way or the other (Downtime, town-build-brief 9.5): they made it up, or fell out. Draft.",
+  "parts": ["visitor", "visited"],
+  "other_side": {"visitor": "visited", "visited": "visitor"},
+  "cannot_open": ["visited"],
+  "witness_subject": "visitor",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} went to see family",
+  "appraisal": {
+    "visitor": {"by": "went", "made_up": {"valence": 50, "strength": 90}, "default": {"valence": -50, "strength": 90}},
+    "visited": {"by": "went", "made_up": {"valence": 40, "strength": 50}, "default": {"valence": -40, "strength": 50}},
+    "heard_of": {"valence": 0, "strength": 25, "half_life_percent": 50}
+  }
+}

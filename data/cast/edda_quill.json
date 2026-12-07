@@ -232,6 +232,7 @@
   "dreads": ["beasts"],
   "seeks": ["undead"],
   "avoids": ["wilderness"],
+  "downtime": {"likes": ["praying", "studying"], "avoids": ["drinking"]},
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

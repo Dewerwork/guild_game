@@ -1,0 +1,196 @@
+{
+  "about": "What adventurers do with free time (town design 3.2, town-build-brief 9.3). Draft numbers, decided with David on 4 December. See docs/content/activity.md.",
+  "activities": [
+    {
+      "id": "resting",
+      "name": "resting",
+      "about": "Staying in for the evening. Not drawn: it is what staying in is.",
+      "stay_in": true,
+      "at": ["guild_hall"],
+      "when": ["evening"],
+      "chosen": false,
+      "needs": {},
+      "weights": {"base": 0},
+      "effects": {"morale": 1, "fatigue": "rest", "rest": true},
+      "outcomes": [],
+      "advice": {"for": true, "against": false, "hard": false}
+    },
+    {
+      "id": "training",
+      "name": "training",
+      "at": ["garrison"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"well": true},
+      "weights": {"base": 10, "traits": {"discipline": 15, "ambition": 10}, "classes": {"martial": 10}, "low_morale": -10},
+      "effects": {"fatigue": "work", "train": "yard"},
+      "outcomes": [{"id": "taste", "event": "new_taste", "chance": 0.1}],
+      "advice": {"for": true, "against": false, "hard": true}
+    },
+    {
+      "id": "drinking",
+      "name": "drinking",
+      "at": ["barley_mow", "lower_quay"],
+      "when": ["evening"],
+      "chosen": true,
+      "needs": {"coin": 2},
+      "weights": {"base": 25, "traits": {"sociability": 15, "discipline": -15}, "low_morale": 15},
+      "effects": {"coin": -2, "morale": 1, "company": true},
+      "outcomes": [
+        {"id": "heard", "event": "heard_in_town", "chance": 2},
+        {"id": "brawl", "event": "town_brawl", "chance": 0.5, "condition": "bruised_ribs"},
+        {"id": "taste", "event": "new_taste", "chance": 0.1}
+      ],
+      "advice": {"for": false, "against": true, "hard": true}
+    },
+    {
+      "id": "gambling",
+      "name": "gambling",
+      "at": ["barley_mow", "lower_quay"],
+      "when": ["evening"],
+      "chosen": true,
+      "needs": {"coin": 5},
+      "weights": {"base": 8, "traits": {"courage": 10, "discipline": -15}, "full_purse": 10},
+      "effects": {"coin": -2, "morale": 1},
+      "outcomes": [
+        {"id": "dice", "event": "dice_turn", "chance": 2},
+        {"id": "brawl", "event": "town_brawl", "chance": 0.5, "condition": "bruised_ribs"}
+      ],
+      "advice": {"for": false, "against": true, "hard": true}
+    },
+    {
+      "id": "visiting_family",
+      "name": "visiting family",
+      "at": ["homes"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"kin_in_town": true},
+      "with": "kin",
+      "weights": {"base": 30, "traits": {"empathy": 10}, "low_morale": 10, "loss": 20},
+      "effects": {"morale": 2, "company": true},
+      "outcomes": [{"id": "visit", "event": "family_visit", "chance": 1.5}],
+      "advice": {"for": true, "against": false, "hard": false}
+    },
+    {
+      "id": "courting",
+      "name": "courting",
+      "at": ["homes", "barley_mow", "market_square"],
+      "when": ["evening"],
+      "chosen": true,
+      "needs": {"sweetheart": true},
+      "with": "sweetheart",
+      "weights": {"base": 35, "traits": {"sociability": 10}},
+      "effects": {"coin": -1, "morale": 2, "company": true},
+      "outcomes": [{"id": "taste", "event": "new_taste", "chance": 0.1}]
+    },
+    {
+      "id": "side_work",
+      "name": "side work",
+      "at": ["market_square", "lower_quay", "tanners_row", "tallow_mill"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"well": true},
+      "weights": {"base": 8, "traits": {"ambition": 10}, "thin_purse": 25, "debt": 30},
+      "effects": {"coin": 4, "fatigue": "work"},
+      "outcomes": [{"id": "helped", "event": "helped_out", "chance": 1}],
+      "advice": {"for": true, "against": false, "hard": true}
+    },
+    {
+      "id": "praying",
+      "name": "praying",
+      "at": ["temple"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {},
+      "weights": {"base": 6, "classes": {"Cleric": 20}, "low_morale": 15, "loss": 25},
+      "effects": {"morale": 1, "loss_morale": 2},
+      "outcomes": [{"id": "taste", "event": "new_taste", "chance": 0.1}],
+      "advice": {"for": true, "against": false, "hard": false}
+    },
+    {
+      "id": "shopping",
+      "name": "shopping",
+      "at": ["market_square"],
+      "when": ["day"],
+      "chosen": true,
+      "needs": {"coin": 5},
+      "weights": {"base": 10, "traits": {"sociability": 5}, "full_purse": 15},
+      "effects": {"coin": -4, "morale": 1},
+      "outcomes": [{"id": "taste", "event": "new_taste", "chance": 0.1}]
+    },
+    {
+      "id": "mending_gear",
+      "name": "mending gear",
+      "at": ["anvil_row"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"coin": 2},
+      "weights": {"base": 8, "traits": {"discipline": 15}, "flawed_kit": 10},
+      "effects": {"coin": -2, "tend_kit": true},
+      "outcomes": [],
+      "advice": {"for": true, "against": false, "hard": true}
+    },
+    {
+      "id": "hunting",
+      "name": "hunting or fishing",
+      "at": ["country_round"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"well": true},
+      "weights": {"base": 8, "traits": {"sociability": -10, "courage": 5}, "classes": {"Ranger": 20}},
+      "effects": {"coin": 2, "morale": 1, "fatigue": "work"},
+      "outcomes": [{"id": "catch", "event": "good_catch", "chance": 2}],
+      "advice": {"for": true, "against": false, "hard": false}
+    },
+    {
+      "id": "studying",
+      "name": "studying",
+      "at": ["reading_room"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {},
+      "weights": {"base": 6, "traits": {"ambition": 10, "discipline": 10}, "classes": {"caster": 20}},
+      "effects": {"fatigue": 1, "train": "magic"},
+      "outcomes": [{"id": "taste", "event": "new_taste", "chance": 0.1}],
+      "advice": {"for": true, "against": false, "hard": true}
+    },
+    {
+      "id": "helping_tradesperson",
+      "name": "helping a tradesperson",
+      "at": ["anvil_row", "market_square", "tallow_mill"],
+      "when": ["day"],
+      "chosen": true,
+      "needs": {"well": true},
+      "with": "worker",
+      "weights": {"base": 6, "traits": {"empathy": 10}, "thin_purse": 10},
+      "effects": {"coin": 2, "fatigue": 2, "company": true},
+      "outcomes": [
+        {"id": "helped", "event": "helped_out", "chance": 2},
+        {"id": "heard", "event": "heard_in_town", "chance": 1}
+      ]
+    },
+    {
+      "id": "brawling",
+      "name": "brawling",
+      "about": "Never chosen: only ever the outcome of drinking or gambling, the town_brawl event.",
+      "at": [],
+      "when": [],
+      "chosen": false,
+      "needs": {},
+      "weights": {"base": 0},
+      "effects": {},
+      "outcomes": []
+    },
+    {
+      "id": "mourning",
+      "name": "mourning",
+      "at": ["temple", "homes"],
+      "when": ["day", "evening"],
+      "chosen": true,
+      "needs": {"loss": true},
+      "weights": {"base": 30, "traits": {"empathy": 10}},
+      "effects": {"morale": 1, "company": true},
+      "outcomes": []
+    }
+  ]
+}

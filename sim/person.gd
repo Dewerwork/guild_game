@@ -95,6 +95,11 @@ var clerk_memories: Array[Dictionary] = []
 var relations: Dictionary = {}
 ## Id -> where their liking for that person started, for drift.
 var liking_start: Dictionary = {}
+## What they owe, oldest first: {"to": a person's id, "amount": copper,
+## "since": the day it began}, and "written": true once it has been unpaid
+## for town.debt_days. Hidden. Paid from coin at the week's end
+## (Downtime.debts_week).
+var debts: Array[Dictionary] = []
 
 ## The four spirits, in the order they are written everywhere.
 const SPIRITS: Array[String] = ["loyalty", "morale", "trust", "liking"]
@@ -189,7 +194,7 @@ const PERSON_FIELD_KINDS := {
 	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
 	"now", "liking_start": "then",
 	"backstory": "content", "owed_back": "now", "clerk_view": "temporary", "clerk_view_day": "derived",
-	"clerk_memories": "derived",
+	"clerk_memories": "derived", "debts": "now",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).

@@ -5,5 +5,6 @@
   "in": "thornwick",
   "home": false,
   "meets": 3,
+  "offers": ["side_work"],
   "about": "The tanneries and the weaving sheds downriver, where the smell keeps the rents low. The Kesh tannery is here."
 }

@@ -235,6 +235,7 @@
   "dreads": ["heavy_combat"],
   "seeks": ["beasts", "wilderness"],
   "avoids": [],
+  "downtime": {"likes": ["hunting"], "avoids": ["gambling"]},
   "appraisal": {
     "filed": {"filed": {"away": {"valence": 50, "strength": 60}, "back": {"valence": -30, "strength": 45}}}
   },

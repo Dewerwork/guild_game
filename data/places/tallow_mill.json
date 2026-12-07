@@ -5,5 +5,6 @@
   "in": "thornwick",
   "home": false,
   "meets": 3,
+  "offers": ["side_work", "helping_tradesperson"],
   "about": "The town's mill on the weir, with Mill Lane running up from it. Amos Weir is the miller. Not Ferrow's Mill, which is at Lower Wend."
 }
