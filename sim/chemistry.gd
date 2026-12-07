@@ -52,11 +52,18 @@ static func pair(a: Person, b: Person, combined: Dictionary, tuning: Tuning) -> 
 
 
 ## The average chemistry over every pair in the party. 0 for one person.
-static func party_cohesion(members: Array[Adventurer], combined: Dictionary, tuning: Tuning) -> float:
+## friction_cut: the share of each pair's dislike the party's Persuasion
+## talks away (quest resolution SKL-5): a pair below 0 keeps 1 - friction_cut
+## of it, never turning to liking; a cut below 0 makes it worse.
+static func party_cohesion(members: Array[Adventurer], combined: Dictionary, tuning: Tuning,
+		friction_cut: float = 0.0) -> float:
 	var total := 0.0
 	var pairs := 0
 	for i: int in range(members.size()):
 		for j: int in range(i + 1, members.size()):
-			total += pair(members[i], members[j], combined, tuning)
+			var chemistry := pair(members[i], members[j], combined, tuning)
+			if chemistry < 0.0 and friction_cut != 0.0:
+				chemistry *= maxf(0.0, 1.0 - friction_cut)
+			total += chemistry
 			pairs += 1
 	return total / float(pairs) if pairs > 0 else 0.0

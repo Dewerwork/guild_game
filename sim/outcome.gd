@@ -86,13 +86,13 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 		"none":
 			pass
 		"one_hurt":
-			fates[_pick_one(member_ids, rng, weights)] = FATE_HURT
+			fates[pick_one(member_ids, rng, weights)] = FATE_HURT
 		"one_badly_hurt":
-			fates[_pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
+			fates[pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
 		"one_badly_hurt_rest_hurt":
 			for member_id: String in member_ids:
 				fates[member_id] = FATE_HURT
-			fates[_pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
+			fates[pick_one(member_ids, rng, weights)] = FATE_BADLY_HURT
 		"all_badly_hurt":
 			for member_id: String in member_ids:
 				fates[member_id] = FATE_BADLY_HURT
@@ -118,7 +118,7 @@ static func roll_harm(member_ids: Array[String], tier: Dictionary, rng: RandomNu
 ## One member, by weight. With no weights, or all equal, every member is as
 ## likely as the next, drawn exactly as before weights existed. Either way it
 ## takes one draw from the generator, so the rolls after it do not move.
-static func _pick_one(member_ids: Array[String], rng: RandomNumberGenerator, weights: Dictionary) -> String:
+static func pick_one(member_ids: Array[String], rng: RandomNumberGenerator, weights: Dictionary) -> String:
 	var count := member_ids.size()
 	var even := true
 	var total := 0

@@ -1,8 +1,17 @@
 {
   "ranks": ["F", "E", "D", "C", "B", "A", "S"],
+  "casting": {
+    "Bard": "charisma",
+    "Cleric": "wisdom",
+    "Druid": "wisdom",
+    "Sorcerer": "charisma",
+    "Warlock": "charisma",
+    "Wizard": "intelligence"
+  },
   "tags": {
     "heavy_combat": {
       "label": "Heavy combat",
+      "attribute": "strength",
       "hazard_line": "Nobody told us it would come down to a stand-up fight.",
       "loot_from": "off the ones who stood and fought",
       "rumours": [
@@ -13,6 +22,7 @@
     },
     "wilderness": {
       "label": "Wilderness",
+      "attribute": "constitution",
       "hazard_line": "Nobody mentioned it was days of trackless country.",
       "loot_from": "from the wild country along the way",
       "rumours": [
@@ -23,6 +33,7 @@
     },
     "negotiation": {
       "label": "Negotiation",
+      "attribute": "charisma",
       "hazard_line": "Nobody said we would have to talk our way past anyone.",
       "loot_from": "as a gift, once the talking was done",
       "rumours": [
@@ -33,6 +44,7 @@
     },
     "arcane": {
       "label": "Arcane",
+      "attribute": "casting",
       "hazard_line": "Nobody warned us there was magic in it.",
       "loot_from": "from where the magic ran thickest",
       "rumours": [
@@ -43,6 +55,7 @@
     },
     "undead": {
       "label": "Undead",
+      "attribute": "wisdom",
       "hazard_line": "Nobody warned us the dead were walking.",
       "loot_from": "out of the barrow",
       "rumours": [
@@ -53,6 +66,7 @@
     },
     "beasts": {
       "label": "Beasts",
+      "attribute": "wisdom",
       "hazard_line": "Nobody mentioned the beasts.",
       "loot_from": "off the beasts we put down",
       "rumours": [
@@ -63,6 +77,7 @@
     },
     "traps": {
       "label": "Traps",
+      "attribute": "dexterity",
       "hazard_line": "Nobody warned us the place was trapped.",
       "loot_from": "out of the traps and the old works",
       "rumours": [
@@ -73,6 +88,7 @@
     },
     "flying": {
       "label": "Flying",
+      "attribute": "dexterity",
       "hazard_line": "Nobody said anything about things coming at us from the air.",
       "loot_from": "from the nests up high",
       "rumours": [

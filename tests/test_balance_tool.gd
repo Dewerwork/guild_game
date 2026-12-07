@@ -283,3 +283,56 @@ func test_the_layers_rule_set_turns_parties_back_on_the_road_and_today_never_doe
 	assert_string_contains(report, "## Where it went wrong")
 	assert_string_contains(report, "### Targets: layers")
 	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func _check_party(kind: String, quest_fields: Dictionary, members: Array) -> Dictionary:
+	var typed: Array[Adventurer] = []
+	for entry: Array in members:
+		typed.append(Adventurer.from_def(GameData._complete_sheet(H.adventurer(entry[0], entry[1], "D", entry[2]),
+			_data.classes), _data))
+	return {"kind": kind, "members": typed, "quest": Quest.from_def(H.quest("q1", quest_fields), _data, 1)}
+
+
+func test_each_field_skill_check_counts_the_quests_it_names() -> void:
+	var survival: Dictionary = Balance.SKILL_CHECKS[0]
+	var athletics: Dictionary = Balance.SKILL_CHECKS[1]
+	var locks: Dictionary = Balance.SKILL_CHECKS[2]
+	var fighter := [["a1", "Fighter", {}]]
+	assert_true(Balance.check_applies(survival, _check_party("fair", {"distance_days": 2, "road": "fenn_road"}, fighter), _data))
+	assert_false(Balance.check_applies(survival, _check_party("fair", {"distance_days": 1, "road": "north_road"}, fighter), _data),
+		"a road that asks for nothing Survival supports")
+	assert_false(Balance.check_applies(survival, _check_party("fair", {"distance_days": 0}, fighter), _data))
+	assert_true(Balance.check_applies(athletics, _check_party("fair", {"distance_days": 1, "road": "north_road"}, fighter), _data))
+	assert_false(Balance.check_applies(athletics, _check_party("fair", {"distance_days": 0}, fighter), _data))
+	assert_true(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["heavy_combat", "traps"]}, fighter), _data))
+	assert_false(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["heavy_combat", "arcane"]}, fighter), _data),
+		"nothing softens Arcane")
+	assert_false(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["traps"]},
+		[["a1", "Rogue", {"skills": {"traps": 2}}]]), _data), "Traps covered")
+
+
+func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--rules", "layers,pooling", "--runs", "12"]))
+	var data := GameData.load_default()
+	var before := JSON.stringify(data.adventurers)
+	var results := Balance.run(options, data)
+	assert_eq(JSON.stringify(data.adventurers), before, "every sheet as it was")
+	var checks: Dictionary = results["checks"]
+	for key: String in checks:
+		assert_true(key.begins_with("pooling|"), key)
+	for index: int in range(Balance.SKILL_CHECKS.size()):
+		var parties := int(checks.get("pooling|%d|parties" % index, 0))
+		assert_gt(parties, 0, str(Balance.SKILL_CHECKS[index]["label"]))
+		assert_eq(int(checks["pooling|%d|none" % index]["n"]), parties * 12)
+		assert_eq(int(checks["pooling|%d|set" % index]["n"]), parties * 12)
+	# The brief's 8.5, with the same rolls both ways.
+	assert_lt(int(checks["pooling|0|set"]["turned_back"]), int(checks["pooling|0|none"]["turned_back"]),
+		"a Survival expert and a helper are turned back less")
+	assert_gt(float(checks["pooling|1|set"]["days"]) / float(checks["pooling|1|set"]["home"]),
+		float(checks["pooling|1|none"]["days"]) / float(checks["pooling|1|none"]["home"]), "someone at Athletics -2 is home later")
+	assert_gt(int(checks["pooling|2|set"]["completed"]), int(checks["pooling|2|none"]["completed"]),
+		"a Locks and devices expert completes more with Traps uncovered")
+	var report := Balance.report(results)
+	assert_string_contains(report, "## Field skills: pooling")
+	assert_false(report.contains("## Field skills: layers"))
+	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")

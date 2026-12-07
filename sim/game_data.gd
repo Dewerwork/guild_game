@@ -60,8 +60,16 @@ var rumour_lines: Dictionary = {}
 ## Tag id -> where loot from that kind of job comes from, in a debriefing
 ## party's words: "The grave goods came out of the barrow."
 var loot_from: Dictionary = {}
+## Tag id -> the attribute a party brings to it in the work (quest resolution
+## ATR-4), or "casting": each member's casting attribute. "" for none.
+var tag_attributes: Dictionary = {}
+## Class name -> its casting attribute, for the classes that cast.
+var casting_attributes: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
+## Field skill id -> what it does on a quest, from field_skills.json (see
+## FieldSkills).
+var field_skills: Dictionary = {}
 var quests: Array[Dictionary] = []
 ## Every adventurer's sheet: the starting roster from adventurers.json, then
 ## the cast from data/cast/. Each has class_claimed, class_best, skills and
@@ -266,8 +274,11 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		data.tag_labels[tag] = str(info.get("label", tag))
 		data.hazard_lines[tag] = str(info.get("hazard_line", ""))
 		data.loot_from[tag] = str(info.get("loot_from", ""))
+		data.tag_attributes[tag] = str(info.get("attribute", ""))
 		var rumours: Variant = info.get("rumours", [])
 		data.rumour_lines[tag] = rumours if rumours is Array else []
+	var casting: Variant = classes_doc.get("casting", {})
+	data.casting_attributes = (casting as Dictionary).duplicate() if casting is Dictionary else {}
 	var class_doc: Dictionary = classes_doc.get("classes", {})
 	for cls: String in class_doc:
 		var covered: Array[String] = []
@@ -307,6 +318,9 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		for trader: Variant in traders_doc["traders"]:
 			data.traders.append(trader)
 	data._load_conditions(extras.get("conditions", read_json(DATA_DIR.path_join("conditions.json"))))
+	var skills_doc: Variant = extras.get("field_skills", read_json(DATA_DIR.path_join("field_skills.json")))
+	if skills_doc is Dictionary and (skills_doc as Dictionary).get("skills") is Dictionary:
+		data.field_skills = skills_doc["skills"]
 	var treatments_doc: Variant = extras.get("treatments", read_json(DATA_DIR.path_join("treatments.json")))
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
@@ -956,6 +970,8 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Roads.validate(self))
+	problems.append_array(FieldSkills.validate(self))
+	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))
 	problems.append_array(TownMaker.validate(self))

@@ -9,7 +9,11 @@ extends RefCounted
 ## the rolls that decide outcomes.
 
 
-static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData, seed_text: String) -> Array[String]:
+## extra_chance: the percent chance of one more piece when the tier completed
+## the job (Deception, quest resolution SKL-6), drawn after the rest from the
+## same generator, so the rest never change.
+static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData, seed_text: String,
+		extra_chance: int = 0) -> Array[String]:
 	var out: Array[String] = []
 	if survivors <= 0:
 		return out
@@ -26,14 +30,17 @@ static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData,
 	rng.seed = seed_text.hash()
 	for i: int in range(count):
 		out.append(pool[rng.randi_range(0, pool.size() - 1)])
+	if extra_chance > 0 and bool(tier.get("completed", false)) and rng.randi_range(1, 100) <= extra_chance:
+		out.append(pool[rng.randi_range(0, pool.size() - 1)])
 	out.sort()
 	return out
 
 
 ## The state of each piece a party brought back, in the order of roll()'s
 ## list: "worn", "sound" or "fine". Drawn from a generator of its own, so the
-## pieces themselves never change.
-static func roll_wear(count: int, tuning: Tuning, seed_text: String) -> Array[String]:
+## pieces themselves never change. better: each a step better (Deception at
+## its best on a triumph, SKL-6), worn to sound and sound to fine.
+static func roll_wear(count: int, tuning: Tuning, seed_text: String, better: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_text.hash()
@@ -42,11 +49,11 @@ static func roll_wear(count: int, tuning: Tuning, seed_text: String) -> Array[St
 	for i: int in range(count):
 		var draw := rng.randi_range(1, 100)
 		if draw <= worn:
-			out.append("worn")
+			out.append("sound" if better else "worn")
 		elif draw <= worn + fine:
 			out.append("fine")
 		else:
-			out.append("sound")
+			out.append("fine" if better else "sound")
 	return out
 
 

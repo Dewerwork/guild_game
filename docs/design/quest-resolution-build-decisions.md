@@ -40,18 +40,22 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | `roll.max_drops_tier` | true | false | Q2 |
 | `harm.stacked_death_percent` | 20 | same | Q2 |
 | `harm.carried_hurt`, `harm.carried_badly_hurt` | −5, −10 | same | Q2 |
-| The default attribute score, for a sheet with none | 10 | 12 | Q3 |
+| The default attribute score, for a sheet with none: Q3 names it `attributes.default_score` | 10 | 12 | Q3 |
 | `job_done_word_days` | 3 | same | Q2 |
 | `travel.swift_bonus` | 3; Q2 keeps it as Swift's own `main_bonus` in `tiers_travel` instead | same | Q2 |
 | `fatigue.hard_going` | 20 | same | Q2 |
 | `pool.min`, `pool.max` | −3, 3 | same | Q3 |
+| `pool.base_shift`, added by Q3: what pooling takes off every layer's fit, so the new terms do not lift every party | Q3 chose −7 | same | Q3 |
 | `sheet.field_min` | −3 | 0 | Q3 |
 | `fit.field_bonus_cap` | 3 | same | Q3 |
 | `fit.gap_softened_percent`, `fit.gap_softened_percent_at_3` | 40, 60 | same | Q3 |
-| `attribute.term_cap`, `attribute.layer_cap` | 4, 8 | same | Q3 |
+| `attribute.term_cap`, `attribute.layer_cap`: Q3 keeps them in the existing `attributes` section, as `attributes.term_cap` and `attributes.layer_cap` | 4, 8 | same | Q3 |
+| `harm.weight_per_con_point`, added by Q3: what each point of Constitution modifier takes off the weight of being the one hurt (ATR-6) | 10 | same | Q3 |
 | `road.survival_per_point`, `road.speed_per_athletics` | 3, 0.15 | same | Q3 |
 | `persuasion.friction_cut_per_point` | 0.333 | same | Q3 |
+| `persuasion.steadies_morale_at`, added by Q3: the pooled Persuasion that halves the low-morale penalty | 2 | same | Q3 |
 | `deception.loot_chance_per_point` | 10 | same | Q3 |
+| `deception.better_loot_at`, added by Q3: the pooled Deception from which a Triumph's loot is a step better | 3 | same | Q3 |
 | `lore.morale_per_point_per_road_layer` | 1 | same | Q3 |
 | `hazard.*` | requirements section 17 | same | Q4 |
 | `temperament.discipline_weight`, `.heroic_bonus`, `.heroic_courage`, `.heroic_empathy` | 0.25, 20, 75, 75 | same | Q4 |
@@ -68,6 +72,8 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 Only the switches, `roll.max_drops_tier`, `sheet.field_min` and the misfiled penalty differ between the two files; everything else, the end of the armoury cap included, sits behind a switch.
 
 Q2's values were chosen with the balance tool against the targets in the brief's 6.4 (`docs/balance/q2-layers.md`). With the draft's `road.base` of 95 a fair party was turned back on an easy road one time in nine, and the roll of 100 alone added 0.7 deaths per 100 fair dispatches, mostly a Retreat dropped to a Bad failure. A base of 105 keeps the road a real risk for a party short of its rank; a Swift road out, reached more often and worth more at the work, gives back what the roll of 100 takes.
+
+Q3's values were chosen the same way (`docs/balance/q3-pooling.md`). Pooling adds three terms to every layer: field skills raise a covered tag's strength and soften gaps at the work, Survival adds on the road, and attributes add on both. With nothing taken off, a fair party completed 87% of the time against today's 77%, outside the 5 points 6.4 allows, so `pool.base_shift` takes 7 off every layer's fit while pooling is on. From −7 to −9 every target is met; −7 leaves the most room on both a fair party's completion and its deaths, and a strong party still completes more often than today. Weighting harm by Constitution moves deaths by less than the runs' own spread (fair deaths 1.7 per 100 at a weight of 0, 5 and 10 a point at −8), so it stays at 10, where a member at +3 is hurt about half as often as one at −3.
 
 ## 16. Content to write
 

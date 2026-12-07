@@ -54,7 +54,10 @@
     "per_undisciplined_member_long_job": -5,
     "min": 5,
     "max": 95,
-    "max_armoury_bonus": 15
+    "max_armoury_bonus": 15,
+    "field_bonus_cap": 3,
+    "gap_softened_percent": 40,
+    "gap_softened_percent_at_3": 60
   },
   "roll": {
     "min": 1,
@@ -162,12 +165,23 @@
     }
   ],
   "resolution": {
-    "layers": true
+    "layers": true,
+    "pooling": true
+  },
+  "pool": {
+    "min": -3,
+    "max": 3,
+    "base_shift": -7
+  },
+  "sheet": {
+    "field_min": -3
   },
   "road": {
     "base": 105,
     "per_day": 5,
-    "per_rank_short": 10
+    "per_rank_short": 10,
+    "survival_per_point": 3,
+    "speed_per_athletics": 0.15
   },
   "roads": {
     "default_by_distance": ["north_road", "fenn_road", "hill_path"]
@@ -187,7 +201,19 @@
   "harm": {
     "stacked_death_percent": 20,
     "carried_hurt": -5,
-    "carried_badly_hurt": -10
+    "carried_badly_hurt": -10,
+    "weight_per_con_point": 10
+  },
+  "persuasion": {
+    "friction_cut_per_point": 0.333,
+    "steadies_morale_at": 2
+  },
+  "deception": {
+    "loot_chance_per_point": 10,
+    "better_loot_at": 3
+  },
+  "lore": {
+    "morale_per_point_per_road_layer": 1
   },
   "armour": {
     "max_soak_per_member": 2
@@ -322,6 +348,9 @@
   },
   "attributes": {
     "baseline": 12,
+    "default_score": 10,
+    "term_cap": 4,
+    "layer_cap": 8,
     "loot_percent_per_strength": 1,
     "fit_per_point": 1,
     "max_fit": 5,

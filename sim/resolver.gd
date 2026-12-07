@@ -163,15 +163,16 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		if not bool(travel_tier.get("reaches_work", true)):
 			out["reached_work"] = false
 			# Home the way they came, from wherever they turned (B39).
-			travel["days"] = maxi(1, quest.distance_days) + int(travel_tier["late_days"])
+			travel["days"] = maxi(1, road_days(quest.distance_days, travel, data)) + int(travel_tier["late_days"])
 			days += int(travel["days"])
 			out["fit"] = travel["fit"]
 			out["roll"] = travel["roll"]
 			out["margin"] = travel["margin"]
 			out["tier"] = _counted_as(travel_tier, tuning)
 			return _finish(out, ctx, state, members, day + days, bool(travel_tier["returns"]))
-		travel["days"] = quest.distance_days + int(travel_tier["late_days"])
+		travel["days"] = road_days(quest.distance_days, travel, data) + int(travel_tier["late_days"])
 		days += int(travel["days"])
+		_lore(travel, _with_a_say(ctx, state), data)
 
 	# The work.
 	var main := _main_layer(ctx, road, state, out)
@@ -187,7 +188,9 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		var home := _road_layer(LayerFit.RETURN, ctx, road, state, _generator(ctx, "return"), tuning.tiers())
 		layers.append(home)
 		var home_tier: Dictionary = home["tier"]
-		home["days"] = quest.distance_days + int(home_tier["late_days"])
+		home["days"] = road_days(quest.distance_days, home, data) + int(home_tier["late_days"])
+		if bool(home_tier["completed"]):
+			_lore(home, _with_a_say(ctx, state), data)
 		if str(home_tier["id"]) == RETREAT:
 			# The long way round.
 			home["days"] = int(home["days"]) + tuning.get_int("travel.return_retreat_days")
@@ -280,7 +283,7 @@ static func _layer_entry(layer_name: String, fit_terms: Dictionary, roll: int, m
 		"gear_used": gear_used,
 		"found": [],
 		"days": 0,
-		"skill_notes": [],
+		"skill_notes": (fit_terms.get("skill_notes", []) as Array).duplicate(true),
 	}
 
 
@@ -377,17 +380,48 @@ static func _counted_as(travel_tier: Dictionary, tuning: Tuning) -> Dictionary:
 
 
 ## Hard going wears one member out (fatigue.hard_going), drawn from the road's
-## generator. Weighted by Constitution once attributes count on the road (Q3).
+## generator. With pooling on, weighted as harm is, so a low Constitution
+## tires first (ATR-6).
 static func _tire_one(state: Dictionary, members: Array[Adventurer], rng: RandomNumberGenerator, tuning: Tuning) -> void:
 	var living: Array[String] = []
+	var living_members: Array[Adventurer] = []
 	for adventurer: Adventurer in members:
 		if state["fates"][adventurer.id] != Outcome.FATE_DEAD:
 			living.append(adventurer.id)
+			living_members.append(adventurer)
 	if living.is_empty():
 		return
-	var tired := living[rng.randi_range(0, living.size() - 1)]
+	var tired := living[rng.randi_range(0, living.size() - 1)] if not Pooling.on(tuning) \
+		else Outcome.pick_one(living, rng, harm_weights(living_members, tuning))
 	var fatigue: Dictionary = state["fatigue"]
 	fatigue[tired] = int(fatigue.get(tired, 0)) + tuning.get_int("fatigue.hard_going")
+
+
+## Days to walk a road one way (TIM-1, 5.6): the slip's distance, less
+## road.speed_per_athletics of it for each point of the layer's pooled
+## Athletics (more for a pool below 0), rounded, at least 1. With pooling
+## off, the distance.
+static func road_days(distance: int, layer: Dictionary, data: GameData) -> int:
+	var pools: Dictionary = (layer.get("fit", {}) as Dictionary).get("pools", {})
+	if pools.is_empty():
+		return distance
+	var faster := FieldSkills.amount("speed", pools, data)
+	return maxi(1, SimMath.round_half_up(float(distance) * (1.0 - faster)))
+
+
+## A road layer done (the road out reaching the work, the road home a
+## success): each member gains morale for the layer's pooled Lore (SKL-7),
+## applied at arrival. Writes "lore_morale" on the layer, and a note.
+static func _lore(layer: Dictionary, members: Array[Adventurer], data: GameData) -> void:
+	var pools: Dictionary = (layer["fit"] as Dictionary).get("pools", {})
+	var morale := SimMath.round_half_up(FieldSkills.amount("morale_per_road_layer", pools, data))
+	if morale == 0:
+		return
+	layer["lore_morale"] = morale
+	for skill_name: String in FieldSkills.ALL:
+		if FieldSkills.def_of(skill_name, data).has("morale_per_road_layer") and int(pools.get(skill_name, 0)) != 0:
+			(layer["skill_notes"] as Array).append({"skill": skill_name, "did": "morale", "tag": "",
+				"who": FieldSkills.who(members, skill_name, int(pools[skill_name]), data)})
 
 
 ## The members who have a say in pressing on: alive and on their feet (B48).
@@ -485,9 +519,17 @@ static func fit(ctx: Dictionary) -> Dictionary:
 ## chemistry, talents for this quest, attributes, flawed kit, and how ready it
 ## is for hidden hazards (the best of a talent or an expert's field skill for
 ## each tag, plus Wisdom). What the campaign decides, drills and rivals, is
-## the caller's to add as "bonus" (Simulation._fit_extras).
+## the caller's to add as "bonus" (Simulation._fit_extras). With pooling on,
+## the attributes are the work's (ATR-4; LayerFit works out each layer's
+## again from who is still on their feet), Persuasion eases the friction
+## (SKL-5) and no expert relieves a hazard (B12).
 static func party_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary, data: GameData) -> Dictionary:
 	var tuning := data.tuning
+	var attribute_fit := Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning)
+	var friction_cut := 0.0
+	if Pooling.on(tuning):
+		attribute_fit = Attributes.layer_fit(LayerFit.MAIN, members, quest.visible_tags, data)
+		friction_cut = FieldSkills.amount("friction", FieldSkills.pools(members, data), data)
 	var talent_relief: Dictionary = combined["hazard_relief"]
 	var field_relief := FieldSkills.relief(members, tuning)
 	var wisdom := Attributes.wisdom_relief(members, tuning)
@@ -501,9 +543,9 @@ static func party_extras(members: Array[Adventurer], quest: Quest, combined: Dic
 		kit += adventurer.kit_fit()
 	return {
 		"bonus": 0.0,
-		"cohesion": Chemistry.party_cohesion(members, combined, tuning),
+		"cohesion": Chemistry.party_cohesion(members, combined, tuning, friction_cut),
 		"talent_fit": Talents.fit_bonus(combined, quest.visible_tags, quest.work_days),
-		"attribute_fit": Attributes.fit_bonus(members, quest.visible_tags + quest.hidden_hazards, tuning),
+		"attribute_fit": attribute_fit,
 		"kit": float(kit),
 		"hazard_relief": relief,
 	}
@@ -541,12 +583,15 @@ static func fit_quest(quest: Quest) -> Dictionary:
 
 
 ## How likely each member is to be the one hurt when a tier hurts one: a
-## worn-out member weighs more.
+## worn-out member weighs more, and with pooling on a low Constitution too
+## (ATR-6): harm.weight_per_con_point less for each point of its modifier.
 static func harm_weights(members: Array[Adventurer], tuning: Tuning) -> Dictionary:
 	var out := {}
 	var extra := tuning.get_int("fatigue.worn_out_harm_percent")
+	var per_con := tuning.get_int("harm.weight_per_con_point") if Pooling.on(tuning) else 0
 	for adventurer: Adventurer in members:
-		out[adventurer.id] = 100 + (extra if adventurer.fatigue_band(tuning) >= 2 else 0)
+		var con := Attributes.modifier(adventurer.attribute("constitution", tuning))
+		out[adventurer.id] = maxi(1, 100 + (extra if adventurer.fatigue_band(tuning) >= 2 else 0) - per_con * con)
 	return out
 
 

@@ -65,12 +65,12 @@ paperwork on the desk below.
 | 46. The guild's standing (pull request 8 of `docs/design/town-build-brief.md`) | **Done**, with the summary's words and the rent's rumour lines in draft. With `repute.enabled`, every townsperson's view of the guild is moved by more of what they remember: being caught out by the clerk, a debt an adventurer left unpaid, a brawl an adventurer started, a hand lent, the clerk behind with the rent (`rent_owed`, each week in arrears, the landlady's), a member retiring into town life and the clerk's warning at the review. The town's figure is the average of the views of those living in town, its clients and tradespeople counting double; country clients are left out. At each month's refill a job goes back into the pool only by chance once its client's view is below -10, down to 25 in 100 at -50, so a client who has had enough takes the work elsewhere; while the figure at the last month's end is below -25, one slip fewer comes in a day; at each month's end each tradesperson's standing settles 5 points toward 35 plus the figure; and the month's summary says in words how the town regards the guild, in five bands, never the number. With it off, every trace is as it was |
 | 47. Quest resolution stage Q1: the balance tool (`docs/design/quest-resolution-build-brief.md`) | **Done.** Nothing in the game changes. Deciding how a dispatch turns out moves out of `Simulation` to `sim/resolver.gd`: `Resolver.resolve` takes everything it needs in one context and gives back the outcome, so it runs without a `Simulation`, and the fit preview goes the same way. 446 dispatches recorded on the code before the move (every tier, talents, soak, a trip penalty, pressing on, deaths, and the tutorial week's rails) come out the same, and both golden masters are unchanged. `tools/balance.gd` plays the starting six and the twelve cast against all 73 quests, a fair, a weak, a strong and a thin party for each, many times over, and reports how often each kind completes, comes home hurt or dies, by kind and by fit band, with lent kit and chemistry to compare and the brief's targets checked against today. `docs/balance/baseline.md` is today's rules. The brief's decisions B47 to B49 are recorded. |
 | 48. Quest resolution stage Q2: three layers and roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the roads, the road each quest takes and the soak of the cast's armour in draft. With `resolution.layers`, a quest with a distance resolves at dispatch in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm, and what each layer did carried into the next. Eight roads (`data/roads/`) each have a danger rank of their own, which costs a party short of it and is never shown; the slip and the dispatch form name the road and nothing more. A party turned back on the road never reaches the work: it comes home named by its road tier ("Turned back"), tells nothing of the job and brings nothing back, and the quest goes back on the board. A bad way home never undoes a job done, but loses the loot, and undoes a retrieval. Harm stacks from layer to layer, earlier harm costs a later layer's fit, and someone badly hurt is carried: no help, no say, but still counted. Fit has no ceiling, and a roll of 100 drops a tier in every table. Whatever a member carries from the armoury counts wherever its tag comes up, with no cap, a consumable where it first helps; armour and shields soak for their wearer once a trip. A party that did the job and was never seen again is reported done by the client three days after it was due, and the guild is paid. The tracking book says whether a party is on the road out, at the work or on the way home, from the expected dates. The balance tool's `layers` rule set, with `road.base` 105 and a Swift road out from a margin of 30 adding 10 at the work, meets every target in the brief's 6.4 (`docs/balance/q2-layers.md`). With it off, every trace is as it was |
+| 49. Quest resolution stage Q3: pooling, field skills and attributes (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the starting six's attributes, field skills and kit in draft. With `resolution.pooling` (and the layers), a party's field skills and attributes are pooled, the best member's rating plus half of everyone else's, held at plus or minus 3, from the members still on their feet, each member's rating lowered by their conditions. Ten field skills (`data/field_skills.json`) add to the strength of a tag the party covers, soften the cost of one it does not (never Arcane or Flying), and each has its own effect: Survival on the road, Athletics the pace each way (someone at -2 brings the party home later), Persuasion easing dislike and low spirits, Deception one more piece of loot and better wear on a Triumph, and Lore morale for each road done. Attributes count in every layer, Constitution and Wisdom on the road and each tag's own at the work (a caster's own for Arcane), held at 4 a term and 8 a layer, and a low Constitution is likelier to be the one hurt. The old expert relief and Intelligence and Dexterity bonus retire with pooling on. Field skills may be rated from -3, but the twelve cast are as written. The balance tool's `pooling` rule set, with `pool.base_shift` -7, meets every target in the brief's 6.4, and its field skill checks show a Survival expert and a helper turned back less, a party with someone at Athletics -2 home later, and a Locks and devices expert saving thin parties on an uncovered Traps tag (`docs/balance/q3-pooling.md`). With it off the rules are as they were, though the starting six's new scores and kit count either way |
 
 1890 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 and Q2 are done, and Q3 (pooling, field skills and attributes) is
-next.
+stage: Q1 to Q3 are done, and Q4 (hidden hazards and pushing on) is next.
 
 ## What you need
 
@@ -1348,7 +1348,7 @@ script again. No code needs changing.
 | `slot_costs` | Slots used by each stamped action |
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
-| `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits |
+| `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits. With pooling, the most a field skill adds to a covered tag's strength (`field_bonus_cap`, 3), and how much of an uncovered tag's cost a field skill pooled at 2 takes off (`gap_softened_percent`, 40) and at 3 (`gap_softened_percent_at_3`, 60) |
 | `roll` | The range of the outcome roll, and whether its top roll drops the tier one place in every table (`max_drops_tier`, off in the tests' fixture) |
 | `tiers` | Each outcome tier: its lowest margin, work and pay multipliers, harm, and lateness. Listed best first; the last tier catches everything below. |
 | `duration` | Fewest work days, and the extra day for coming back hurt |
@@ -1397,8 +1397,13 @@ script again. No code needs changing.
 | `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job, and the liking at or below which they refuse to go with someone |
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
-| `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers |
-| `field_skills` | The rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
+| `attributes` | The baseline score, and what each point above it does: Strength's loot, Dexterity's and Intelligence's fit (and its cap; retired with pooling), the Constitution that heals faster, Wisdom's hazard relief (and its cap), Charisma's pull on strangers. The score of an attribute a sheet leaves out (`default_score`, 10; 12 in the tests' fixture). With pooling, the most one pooled attribute adds to a layer's fit either way (`term_cap`, 4), and all of them together (`layer_cap`, 8) |
+| `field_skills` | Without pooling: the rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
+| `pool` | Pooling (`resolution.pooling`): the floor and ceiling of a pooled rating (`min`, -3; `max`, 3), and what pooling takes off every layer's fit (`base_shift`, -7), so the terms it adds do not lift every party |
+| `sheet` | The lowest a field skill may be rated on a sheet or brought to by conditions (`field_min`, -3; 0 in the tests' fixture) |
+| `persuasion` | How much of the dislike between two members each pooled point of Persuasion takes off (`friction_cut_per_point`, a third; never turning it to liking), and the pooled rating that halves what low spirits cost (`steadies_morale_at`, 2) |
+| `deception` | What each pooled point of Deception adds to the chance in 100 of one more piece of loot when the work succeeds (`loot_chance_per_point`, 10), and the pooled rating from which a Triumph's loot is a step better (`better_loot_at`, 3) |
+| `lore` | The morale each pooled point of Lore gives every member for each road layer done, at arrival (`morale_per_point_per_road_layer`, 1) |
 | `stories` | The most story beats that can happen in one morning |
 | `loot` | Extra loot for harder quests, what adventurers ask for it (a percentage of its value), how much more a grasping seller asks, how often a piece is worn or fine, and what each state is worth against a sound one |
 | `trade` | How often a tradesperson visits and how much they carry, what they pay and charge at standing 0 and 100, how bills, waiting, and being sent away move standing, the commission on a sale, and where each greeting begins |
@@ -1417,12 +1422,12 @@ script again. No code needs changing.
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
-| `resolution` | Quest resolution's switch: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture) |
-| `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain) |
+| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture) |
+| `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
 | `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
 | `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
 | `travel` | The days a Retreat on the way home adds (`return_retreat_days`, 2) |
-| `harm` | Harm across layers: the chance that someone badly hurt and harmed again dies (`stacked_death_percent`, 20), and what each member hurt (`carried_hurt`, -5) or badly hurt (`carried_badly_hurt`, -10) so far costs a later layer's fit |
+| `harm` | Harm across layers: the chance that someone badly hurt and harmed again dies (`stacked_death_percent`, 20), and what each member hurt (`carried_hurt`, -5) or badly hurt (`carried_badly_hurt`, -10) so far costs a later layer's fit. With pooling, what each point of Constitution modifier takes off the weight of 100 of being the one a tier hurts, or adds below 0 (`weight_per_con_point`, 10) |
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1437,13 +1442,14 @@ The other data files hold content:
 
 | File | Holds |
 | --- | --- |
-| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
+| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
+| `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (for a later stage, `any` for every tag), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`) or is `true` (`herbs`, `medicine`, `encounters`, for later stages). Checked by `FieldSkills.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it) and `road_draft` (true while its road is a first guess) |
 | `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, kept for trouble on the road in a later stage), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
 | `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
-| `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
+| `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts, and, in draft (`draft_fields`), their attributes, field skills and kit with armour. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
 | `data/dialog/quest_intake.json` | The conversation at the front desk |
@@ -1515,7 +1521,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, and `pooling` (stage Q3) pooling as well. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below) |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1528,7 +1534,18 @@ today's rules, written with `--rules today --name baseline`, and
 `docs/balance/q2-layers.md` the layers against today, with the values stage
 Q2 chose (`road.base` 105, and a Swift road from a margin of 30 adding 10 at
 the work), written with `--rules today,layers --kit none,best,full
---cohesion 0,20,-20 --name q2-layers`.
+--cohesion 0,20,-20 --name q2-layers`. `docs/balance/q3-pooling.md` adds
+pooling, with the value stage Q3 chose (`pool.base_shift` -7), written the
+same way with `--rules today,layers,pooling --name q3-pooling`.
+
+For each rule set with pooling, the report's "Field skills" section plays
+the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
+the same parties with the same rolls, once with one field skill at 0 for
+every member and once with the first members given it. A Survival expert
+and a helper (3 and 1) in fair parties on roads that ask for Wilderness;
+someone at Athletics -2 in fair parties on any road; and a Locks and devices
+expert (3) in thin parties whose uncovered tag is one Locks and devices
+softens.
 
 ## Project layout
 
@@ -1626,12 +1643,15 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   grief.gd         Grief after a death: who grieves, for how long, and who may leave
   promises.gd      The six promises: their terms, and what keeps or breaks each
   farewell.gd      Someone come to say goodbye: the reasons, the rolls, and the promise that fits
-  chemistry.gd     How well a pair, and a party, work together
+  chemistry.gd     How well a pair, and a party, work together; Persuasion's easing of dislike
   talents.gd       What a party's talents add up to
   work_request.gd  Someone asking for work at the desk, or to go out with someone, or not to
   growth.gd        Experience, rank-ups, attribute gains and milestones
-  attributes.gd    What the six attributes do
-  field_skills.gd  What an expert's field skills do
+  attributes.gd    What the six attributes do; on quests with pooling, the attribute each tag
+                   brings, each caster's own, and each layer's pooled modifiers
+  field_skills.gd  What field skills do: an expert's relief without pooling; with it, the
+                   table's coverage, softening, Survival, pace and the other effects, a
+                   member's rating less their conditions, and the checks on the table
   story.gd         A story beat: its schema, its checks, and the scene at the desk
   calendar.gd      Months, weeks, days, and time slots
   quest.gd         One quest, its client, its posting form, and its status
@@ -1672,8 +1692,10 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
   journeys.gd      What the desk keeps of a trip in layers: who carries what, where a party
-                   is, the road a slip names, and the client's word of a job done by a party
-                   nobody has seen since
+                   is, the road a slip names, the client's word of a job done by a party
+                   nobody has seen since, and what Deception and Lore bring home
+  pooling.gd       A party's rating in a field skill or an attribute: the highest member's
+                   plus half of everyone else's, held between a floor and a ceiling
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1839,7 +1861,9 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  (test_no_widgets.gd), the resolver's fixed dispatches
                  (resolver_cases.gd, for test_resolver.gd), the layers, roads,
                  gear and the client's word (test_layers.gd, test_roads.gd,
-                 test_gear.gd, test_job_done_word.gd), the guard that keeps what
+                 test_gear.gd, test_job_done_word.gd), pooling, field skills and
+                 attributes on quests (test_pooling.gd,
+                 test_field_skill_effects.gd, test_layer_attributes.gd), the guard that keeps what
                  the layers decide off the screen (test_resolution_hidden.gd), and
                  tests/fixtures/ (the brief's tuning, a small conversation
                  graph for the engine's tests, and what the resolver gave for
@@ -5179,6 +5203,53 @@ Stage Q2, three layers and roads:
 - QR17. A road names its danger as a rank letter and never shows it; the
   slip and the dispatch form say only "By the Fenn road".
 
+Stage Q3, pooling, field skills and attributes:
+
+- QR18. A member's field skill on a quest (POL-4) is their rating less, for
+  each condition, half the worst fall it gives an attribute the skill's
+  `lowered_by` names, rounded toward zero, held between `sheet.field_min`
+  and 3: a sprain's Dexterity -1 takes nothing, a broken leg's -3 a point
+  off Athletics. Strength or Dexterity lower Athletics; Dexterity Locks and
+  devices and Stealth; Wisdom Survival, Medicine, Animal handling and
+  Perception; Charisma Persuasion and Deception; Intelligence Lore. The
+  sheet's own rating, which the rest of the game reads, is left alone.
+- QR19. Only the members on their feet pool, in field skills and in
+  attributes: someone dead or badly hurt by an earlier layer adds nothing
+  (B38). For Arcane a caster brings the casting attribute of their true
+  class (`casting` in `data/classes.json`); anyone else brings nothing to
+  that term.
+- QR20. A pooled attribute is held at `attributes.term_cap` either way,
+  in place of `pool.min` and `pool.max`, which hold field skills.
+- QR21. A covered tag's bonus is the best pool among the skills that
+  support it in the layer, held at `fit.field_bonus_cap`; a negative pool
+  lowers the tag's strength but never below 1. Stealth supports Traps and
+  Beasts on the road only. A gap is softened by the best pool among the
+  skills that soften its tag.
+- QR22. Each way's days are the distance less `road.speed_per_athletics` of
+  it for each point of that layer's pooled Athletics (more for a pool below
+  0), rounded half up, at least a day. The slip's expected date does not
+  move (TIM-4); a party turned back comes home at the road out's pace.
+- QR23. Persuasion eases dislike once, in the party's chemistry, which
+  every layer reads. The low-morale cost is halved when the pooled rating
+  reaches `persuasion.steadies_morale_at`.
+- QR24. Deception reads the work's pools. Its extra piece is drawn after
+  the rest, with loot's own generator, when the work succeeded; from
+  `deception.better_loot_at`, a Triumph's loot is a step better (worn to
+  sound, sound to fine).
+- QR25. Lore's morale, rounded half up, is for the road out when the party
+  reached the work and for the road home when it was a success there, and
+  every member who comes home gains it at arrival, held 0 to 100.
+- QR26. With pooling, a member's weight of being the one a tier hurts (100,
+  more when worn out) also loses `harm.weight_per_con_point` for each point
+  of their Constitution modifier, and gains it for each point below 0, at
+  least 1. Hard going tires one member drawn by the same weights, in place
+  of QR11's even draw.
+- QR27. Pooling adds terms to every layer, so every layer's fit also takes
+  `pool.base_shift` (-7), chosen with the balance tool to meet 6.4.
+- QR28. The starting six's attributes, field skills and kit are drafts,
+  marked with `draft_fields` as other drafted fields are, so the game lists
+  them as warnings for review.
+
 ## Writing conversations
 
 Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
@@ -5360,9 +5431,9 @@ Ferrow's is the model. The JSON holds:
 | `kin`, `like_kin` | Optional: ids of family on the roster (written on both sheets), and of people they treat as family |
 | `exchanges` | Optional: what they say to a named person at a table, in the shape `data/lines/exchanges.json` uses, with `people` naming the pair (see `sim/exchange_bank.gd`) |
 | `talents` | Ids from `data/talents.json` |
-| `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance |
+| `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance. A score the sheet leaves out is `attributes.default_score` (10, a modifier of 0) |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
-| `field_skills` | All ten, rated 0 to 3; an expert's relieve hidden hazards (see `sim/field_skills.gd`) |
+| `field_skills` | All ten, rated `sheet.field_min` (-3) to 3; a missing one is 0. Without pooling an expert's relieve hidden hazards; with it, each is pooled with the party's and does what `data/field_skills.json` says. The twelve cast's ratings are as they were written, 0 to 3 (B35) |
 | `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}`. Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |

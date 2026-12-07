@@ -11,12 +11,13 @@ extends RefCounted
 
 ## The rule switches the stages add, in order (resolution.layers and the roll
 ## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
-const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier"]
+const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule this brief adds turned off. Each stage adds its own name here.
 const RULE_SETS := {
 	"today": [],
 	"layers": ["resolution.layers", "roll.max_drops_tier"],
+	"pooling": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
@@ -27,6 +28,20 @@ const KIND_ABOUT := {
 	"thin": "as fair, but one visible tag uncovered",
 }
 const BAND_WIDTH := 10
+## The field skill checks the brief's 8.5 reads in the report, for each rule
+## set with pooling: the parties of one kind on the quests a check counts,
+## played with the skill at 0 for every member and then with the first
+## members given "with" (the rest at 0), with the same rolls both times.
+## "where": "road_asks" (the road asks for a tag the skill supports on the
+## road), "road" (any quest with a distance), or "gap_softened" (a visible
+## tag nobody covers is one the skill softens).
+const SKILL_CHECKS: Array[Dictionary] = [
+	{"label": "A Survival expert and a helper, on roads that ask for Wilderness", "kind": "fair", "skill": "survival",
+		"with": [3, 1], "where": "road_asks"},
+	{"label": "Someone at Athletics -2, on any road", "kind": "fair", "skill": "athletics", "with": [-2], "where": "road"},
+	{"label": "A Locks and devices expert, the tag left uncovered one it softens", "kind": "thin",
+		"skill": "locks_and_devices", "with": [3], "where": "gap_softened"},
+]
 const TIER_LABELS := {
 	"triumph": "Triumph", "clean_success": "Clean", "costly_success": "Costly", "retreat": "Retreat",
 	"bad_failure": "Bad failure", "disaster": "Disaster", "wipe_out": "Wipe-out",
@@ -334,8 +349,10 @@ static func kit_for(quest: Quest, size: int, choice: String, data: GameData) -> 
 
 ## Runs every rule set, kit and chemistry the options ask for. Returns
 ## {"options", "parties": {kind: {"made", "exact"}}, "quests": int,
-## "roster": int, "rows": {key: stats}}, where a key is
-## "rules|kit|cohesion|kind|band" and band is "all" or a fit band's floor.
+## "roster": int, "rows": {key: stats}, "checks": {key: stats}}, where a
+## row's key is "rules|kit|cohesion|kind|band" and band is "all" or a fit
+## band's floor, and a check's is "rules|check|setting" (SKILL_CHECKS' index;
+## "none" or "set"), with "rules|check|parties" the parties it played.
 static func run(options: Dictionary, data: GameData) -> Dictionary:
 	var base_tuning := data.tuning
 	var roster := make_roster(data, bool(options["ranks"]))
@@ -356,14 +373,21 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 			made[kind]["made"] += 1
 			made[kind]["exact"] += 1 if bool(party["exact"]) else 0
 	var rows := {}
+	var checks := {}
 	for rules: String in options["rules"]:
 		data.tuning = base_tuning.with_overrides(rule_overrides(rules))
 		for kit_choice: String in options["kits"]:
 			for cohesion: float in options["cohesion"]:
 				for party: Dictionary in parties:
 					_run_party(party, rules, kit_choice, cohesion, options, data, rows)
+		if Pooling.on(data.tuning):
+			for index: int in range(SKILL_CHECKS.size()):
+				for party: Dictionary in parties:
+					if str(party["kind"]) == str(SKILL_CHECKS[index]["kind"]) and check_applies(SKILL_CHECKS[index], party, data):
+						_run_check(party, index, rules, options, data, checks)
 	data.tuning = base_tuning
-	return {"options": options, "parties": made, "quests": quest_list.size(), "roster": roster.size(), "rows": rows}
+	return {"options": options, "parties": made, "quests": quest_list.size(), "roster": roster.size(), "rows": rows,
+		"checks": checks}
 
 
 ## The tuning a rule set plays with: every switch off, then its own on.
@@ -376,8 +400,10 @@ static func rule_overrides(rules: String) -> Dictionary:
 	return out
 
 
+## Plays one party the options' number of runs. With check_key, every run
+## counts in that one row and nowhere else.
 static func _run_party(party: Dictionary, rules: String, kit_choice: String, cohesion: float, options: Dictionary,
-		data: GameData, rows: Dictionary) -> void:
+		data: GameData, rows: Dictionary, check_key: String = "") -> void:
 	var quest: Quest = party["quest"]
 	var members: Array[Adventurer] = party["members"]
 	var talents := Talents.combine(members, data)
@@ -396,9 +422,68 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 			"rival_pairs": 0, "day": 1, "seed": int(options["seed"]), "party_id": run_index + 1,
 			"main_roll": main_roll, "rng": rng, "onboarding": null, "data": data,
 		})
+		if not check_key.is_empty():
+			_count(rows, check_key, result, easy)
+			continue
 		var band := floori(float(result["fit"]["fit"]) / BAND_WIDTH) * BAND_WIDTH
 		_count(rows, prefix + "all", result, easy)
 		_count(rows, prefix + str(band), result, easy)
+
+
+## Whether a check counts this party's quest (SKILL_CHECKS' "where").
+static func check_applies(check: Dictionary, party: Dictionary, data: GameData) -> bool:
+	var quest: Quest = party["quest"]
+	var def := FieldSkills.def_of(str(check["skill"]), data)
+	match str(check["where"]):
+		"road":
+			return quest.distance_days > 0
+		"road_asks":
+			if quest.distance_days <= 0:
+				return false
+			var road := Roads.for_quest(quest, data)
+			for support: Dictionary in def.get("supports", []):
+				var layers: Array = support["layers"]
+				if ((road["tags_out"] as Array).has(support["tag"]) and layers.has(LayerFit.TRAVEL)) \
+						or ((road["tags_back"] as Array).has(support["tag"]) and layers.has(LayerFit.RETURN)):
+					return true
+			return false
+		"gap_softened":
+			var members: Array[Adventurer] = party["members"]
+			for tag: String in quest.visible_tags:
+				var covered := members.any(func(a: Adventurer) -> bool: return int(a.effective_skills().get(tag, 0)) >= 1)
+				if not covered and (def.get("softens", []) as Array).has(tag):
+					return true
+			return false
+	return false
+
+
+## Plays a party for a check twice, the skill at 0 for everyone and then set,
+## with the options' first kit and chemistry. Each member's sheet and training
+## are put back as they were.
+static func _run_check(party: Dictionary, index: int, rules: String, options: Dictionary, data: GameData,
+		checks: Dictionary) -> void:
+	var check: Dictionary = SKILL_CHECKS[index]
+	var members: Array[Adventurer] = party["members"]
+	var sheets: Array[Dictionary] = []
+	var trained: Array[Dictionary] = []
+	for adventurer: Adventurer in members:
+		sheets.append(adventurer.sheet)
+		trained.append(adventurer.trained_skills)
+	var given: Array = check["with"]
+	for setting: String in ["none", "set"]:
+		for i: int in range(members.size()):
+			var scores: Dictionary = (sheets[i].get("field_skills", {}) as Dictionary).duplicate()
+			scores[str(check["skill"])] = int(given[i]) if setting == "set" and i < given.size() else 0
+			members[i].sheet = sheets[i].duplicate()
+			members[i].sheet["field_skills"] = scores
+			members[i].trained_skills = {}
+		_run_party(party, rules, str(options["kits"][0]), float(options["cohesion"][0]), options, data, checks,
+			"%s|%d|%s" % [rules, index, setting])
+	for i: int in range(members.size()):
+		members[i].sheet = sheets[i]
+		members[i].trained_skills = trained[i]
+	var parties_key := "%s|%d|parties" % [rules, index]
+	checks[parties_key] = int(checks.get(parties_key, 0)) + 1
 
 
 ## A road the target in 6.4 counts: one or two days out, its danger at or
@@ -502,6 +587,16 @@ static func report(results: Dictionary) -> String:
 				out.append("| %s | %s | %s | %s | %s |" % [check["measure"], _figure(check["today"]), _figure(check["now"]),
 					check["target"], "n/a" if met == null else ("yes" if bool(met) else "**no**")])
 			out.append("")
+	for rule: Variant in rules:
+		if not _any_check(results, str(rule)):
+			continue
+		out.append("## Field skills: %s" % rule)
+		out.append("")
+		out.append("The brief's checks (8.5): the same parties and the same rolls, played with one field skill at 0 for every member and then with the first members given it (the rest at 0), with kit %s and chemistry %s." % [
+			kits[0], _number(float(cohesion[0]))])
+		out.append("")
+		out.append_array(_checks_table(results, str(rule)))
+		out.append("")
 	if kits.size() > 1:
 		out.append("## Kit")
 		out.append("")
@@ -611,6 +706,37 @@ static func _percent(count: int, n: int) -> String:
 
 static func _number(value: float) -> String:
 	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
+
+
+static func _any_check(results: Dictionary, rule: String) -> bool:
+	for index: int in range(SKILL_CHECKS.size()):
+		if results.get("checks", {}).has("%s|%d|parties" % [rule, index]):
+			return true
+	return false
+
+
+## Each check's two settings, side by side.
+static func _checks_table(results: Dictionary, rule: String) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Check | Kind | Parties | Skill | Dispatches | Completed | Turned back | Deaths per 100 | Days away |")
+	out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+	for index: int in range(SKILL_CHECKS.size()):
+		var check: Dictionary = SKILL_CHECKS[index]
+		var parties := int(results["checks"].get("%s|%d|parties" % [rule, index], 0))
+		if parties == 0:
+			out.append("| %s | %s | 0 | | | | | | |" % [check["label"], check["kind"]])
+			continue
+		for setting: String in ["none", "set"]:
+			var row: Dictionary = results["checks"]["%s|%d|%s" % [rule, index, setting]]
+			var n := maxi(1, int(row["n"]))
+			var given: Array = check["with"]
+			var words := "0 for all" if setting == "none" else " and ".join(given.map(func(v: Variant) -> String: return str(v)))
+			out.append("| %s | %s | %s | %s | %d | %s | %s | %.1f | %s |" % [
+				check["label"] if setting == "none" else "", check["kind"] if setting == "none" else "",
+				str(parties) if setting == "none" else "", words, int(row["n"]), _percent(int(row["completed"]), n),
+				_percent(int(row["turned_back"]), n), 100.0 * float(row["deaths"]) / float(n),
+				"%.1f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "n/a"])
+	return out
 
 
 ## Completed, deaths, hurt and days by kind for each rule set, against today.

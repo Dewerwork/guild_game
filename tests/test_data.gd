@@ -209,8 +209,13 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	var warnings := data.warnings()
 	for line: String in warnings:
 		gut.p(line)
-	assert_false(warnings.any(func(line: String) -> bool: return line.begins_with("Draft:")),
-		"everything drafted was approved on 3 December")
+	# The starting six's sheets wait for David (quest resolution B36): their
+	# attributes, field skills and kit, and nothing else.
+	var drafts := warnings.filter(func(line: String) -> bool: return line.begins_with("Draft:"))
+	assert_eq(drafts.size(), 18, str(drafts))
+	for line: String in drafts:
+		assert_true(["attributes", "field_skills", "inventory"].has(line.get_slice(" ", 2)), line)
+		assert_true(["a01", "a02", "a03", "a04", "a05", "a06"].has(line.get_slice(" ", 1)), "%s is one of the six" % line)
 	# A field drafted again is listed, and is still no problem.
 	var hob: Dictionary = data.adventurer_def("hob_garrity")
 	var knees: Dictionary = (hob["conditions"] as Array)[0]

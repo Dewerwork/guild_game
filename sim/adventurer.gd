@@ -471,10 +471,10 @@ func regard_for(staff_id: String) -> int:
 	return 50
 
 
-## An attribute score, or attributes.baseline for anyone whose sheet has
-## none, less what their conditions take off it.
+## An attribute score, or attributes.default_score for anyone whose sheet
+## has none, less what their conditions take off it.
 func attribute(name_of: String, tuning: Tuning) -> int:
-	var score := int(attributes.get(name_of, tuning.get_int("attributes.baseline")))
+	var score := int(attributes.get(name_of, tuning.get_int("attributes.default_score")))
 	for cond: Dictionary in conditions:
 		score += Conditions.attribute_of(cond, name_of)
 	return score
@@ -505,18 +505,39 @@ func kit_soak() -> Dictionary:
 
 ## Each piece's content from the sheet again, after a load: the sheet may
 ## have changed since it was saved (a soak, a new type, B41). Only whether a
-## piece has been seen to is their own.
+## piece has been seen to is their own. A piece the sheet has gained since
+## (the starting six's kit, quest resolution B36) is added, not yet seen to.
 func refresh_kit() -> void:
 	var on_sheet := {}
 	for entry: Variant in sheet.get("inventory", []):
 		if entry is Dictionary:
 			on_sheet[str((entry as Dictionary).get("item", ""))] = entry
+	var held := {}
 	for i: int in range(kit.size()):
+		held[str(kit[i].get("item", ""))] = true
 		var entry: Variant = on_sheet.get(str(kit[i].get("item", "")))
 		if entry is Dictionary:
 			var copy: Dictionary = (entry as Dictionary).duplicate(true)
 			copy["fixed"] = bool(kit[i].get("fixed", false))
 			kit[i] = copy
+	for item_name: Variant in on_sheet:
+		if not held.has(item_name):
+			var copy: Dictionary = (on_sheet[item_name] as Dictionary).duplicate(true)
+			copy["fixed"] = false
+			kit.append(copy)
+
+
+## After a load: any attribute the sheet has gained since it was saved (the
+## starting six's, quest resolution B36) at the sheet's score. Scores they
+## had are theirs.
+func refresh_attributes() -> void:
+	var scores: Variant = sheet.get("attributes", {})
+	if not scores is Dictionary:
+		return
+	for attribute_name: Variant in scores:
+		if not attributes.has(str(attribute_name)):
+			var entry: Variant = scores[attribute_name]
+			attributes[str(attribute_name)] = int((entry as Dictionary).get("score", 0)) if entry is Dictionary else int(entry)
 
 
 ## Filed in a class that does not suit them.

@@ -99,6 +99,34 @@ static func where(party: Party, quest: Quest, day: int, tuning: Tuning) -> Strin
 	return "on the way home"
 
 
+## What the party's Deception did for their loot (SKL-6), from the work's
+## pooled rating: {"chance": percent of one more piece, when the work
+## succeeded, "better": a step better wear on a triumph's}. Nothing for a
+## trip of one roll, or without pooling.
+static func deception(party: Party, data: GameData) -> Dictionary:
+	var out := {"chance": 0, "better": false}
+	for layer: Dictionary in party.layers:
+		if str(layer["layer"]) != LayerFit.MAIN:
+			continue
+		var pools: Dictionary = (layer["fit"] as Dictionary).get("pools", {})
+		if pools.is_empty() or not bool(party.tier.get("completed", false)):
+			return out
+		out["chance"] = SimMath.round_half_up(FieldSkills.amount("loot", pools, data))
+		var best: Dictionary = data.tuning.tiers()[0]
+		out["better"] = str(party.tier.get("id", "")) == str(best["id"]) \
+			and FieldSkills.best_with("loot", pools, data) >= data.tuning.get_int("deception.better_loot_at")
+	return out
+
+
+## The morale each member brings home from the party's Lore (SKL-7): what
+## each road layer they finished gave.
+static func lore_morale(party: Party) -> int:
+	var total := 0
+	for layer: Dictionary in party.layers:
+		total += int(layer.get("lore_morale", 0))
+	return total
+
+
 ## The road a slip names, with nothing of its danger: "By the Fenn road", or
 ## "" for a job in town or a trip of one roll.
 static func road_words(quest: Quest, data: GameData) -> String:
