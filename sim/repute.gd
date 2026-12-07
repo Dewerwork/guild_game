@@ -11,8 +11,9 @@ extends RefCounted
 ## else who knows of it ("others"), by its facts (EventLog.repute_of). A
 ## townsperson's view sums the entries over the events they remember, each
 ## scaled by how strongly the memory sits with them now over how strongly it
-## did when formed, so it fades with the memory. Each event counts once, by
-## the memory of it that counts most. The total is capped at repute.cap
+## did when formed, so it fades with the memory, and news of someone they
+## hardly know by the share closeness left of it, as Reputation does. Each
+## event counts once, by the memory of it that counts most. The total is capped at repute.cap
 ## either way.
 ##
 ## In code it is the guild's repute, neither standing (a tradesperson's, in
@@ -73,6 +74,8 @@ static func worked_out(person: Townsperson, day: int, cap: int) -> int:
 		if strength <= 0:
 			continue
 		var counts := float(entry["amount"]) * Memory.effective(memory, day) / float(strength)
+		if memory.has("counts_percent"):
+			counts *= float(memory["counts_percent"]) / 100.0
 		var event_id := int(memory["event"])
 		if absf(counts) > absf(float(by_event.get(event_id, 0.0))):
 			by_event[event_id] = counts

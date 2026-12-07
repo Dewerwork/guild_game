@@ -47,6 +47,8 @@ const SETTINGS := {
 	"town.downtime": true,
 	"town.gossip": true,
 	"gossip.staff": true,
+	"gossip.small_news.juice_below": 4,
+	"reputation.heard_by_closeness": true,
 	"calendar.months_in_campaign": 2,
 }
 

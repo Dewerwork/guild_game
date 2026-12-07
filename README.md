@@ -1269,8 +1269,8 @@ script again. No code needs changing.
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
 | `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
-| `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), whether staff remember and talk at their posts (`staff`, off in the tests' fixture), how many a person tells a day across the hall, the posts and the town, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
-| `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
+| `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), whether staff remember and talk at their posts (`staff`, off in the tests' fixture), how many a person tells a day across the hall, the posts and the town, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), how strongly small news must sit with someone for them to pass it on (`small_news`: the juice under which news is small, the strength it needs, and the strength small bad news needs; off in the tests' fixture), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
+| `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`), and whether news of someone they hardly know counts in a view by the share closeness left of it, as the town's view of the guild does too (`heard_by_closeness`, off in the tests' fixture) |
 | `repute` | The guild's repute: how far a townsperson's view of the guild can go either way (`cap`) |
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is |
@@ -4394,27 +4394,34 @@ open, decided as follows:
 - **A made-up story drifts as any rumour does**, in its soft facts, as
   `gossip-lies-standing.md` section 2.3 says. `test_beliefs.gd` asked that
   none did, which held only while none happened to be retold.
-- **Speed.** Over the year at scale the town passes on about 159 rumours a
-  day, where the hall alone passed 10.5, and each is chosen, told,
-  remembered and felt.
-  Choosing was made cheaper without changing anything the game does (every
-  trace is the same): each person's news is kept from day to day with the
-  day each piece fades (`Gossip.news_of`, `Person.unfaded`), whether
-  someone knows something is one look-up (`Beliefs`), the chain of tellers
-  is walked only as far as `gossip.trace_links`, and being close to home
-  is asked once a subject. It is still over the limits: see
-  `docs/design/architecture.md`, "Budgets".
-- **The view of the clerk at scale.** News of deaths now reaches nearly the
-  whole guild, and what people hear of the clerk is mostly bad (a death on
-  a job -2, a warning -1, a kept promise +1), so the guild's view falls. By
-  the end of month 4 of the year at scale it is -8.3 on average, where it
-  is -1.7 with the town's talk off, and the random clerk is dismissed at
-  day 112, where before it ran the year. A stranger's news is half as
-  strong in the memory but counts in full in the view (`Reputation`), as a
-  memory counts by its strength now over its strength when formed. Whether
-  to leave this, count news in the view by its strength when formed, or
-  retune the review is still open, so the year at scale guards four months
-  for now.
+- **Small news is passed on while it is fresh** (`gossip.small_news`).
+  Measured at scale, most of what the town passed on was small bad news
+  (someone hurt, a job gone badly, a brawl), second-hand and weakly held.
+  News of juice under `juice_below` (4) is passed on only while it sits with
+  the teller at `told_at` (25) or more, and small news they took badly at
+  `bad_told_at` (35). Big news (a death, someone marked dead, a broken
+  promise) still travels while it is remembered at all. At scale this cuts
+  the rumours passed on by about two thirds (`Gossip.told_below`).
+- **A stranger's news counts half in a view**
+  (`reputation.heard_by_closeness`). Closeness scales a heard memory, by
+  half for news of a stranger, but a view counts a memory by its strength
+  now over its strength when formed, so the halving did not reach it. The
+  share closeness left is kept on the memory (`counts_percent`), and the
+  view of the clerk (`Reputation`) and the town's view of the guild
+  (`Repute`) count the memory at that share. What learning of it moves in
+  trust and loyalty is unchanged. Without these two, news of deaths
+  reached nearly the whole guild and the random clerk at scale was
+  dismissed at day 112.
+- **Speed.** Every meeting asks what each could tell the other, so the
+  asking was made cheaper, with every trace unchanged. Each person's news
+  is kept from day to day (`Gossip.news_of`, `Person.unfaded`), with the
+  day each piece grows too weak to tell found once (`Gossip.fades_on`).
+  What a listener believes is one look-up a piece of news
+  (`Beliefs.known_by`), and most meetings are of people who know all the
+  other has to say, so the teller's part of the score, and the bond it
+  needs, is worked out only once something is left to weigh
+  (`Gossip._ranked`). The chain of tellers is walked only as far as
+  `gossip.trace_links`. Figures are in `architecture.md`, section 6.
 
 ### Onboarding: Wenna's last week
 

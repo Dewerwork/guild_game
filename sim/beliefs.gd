@@ -40,10 +40,12 @@ const MARKS: Array[String] = ["disbelieved", "dropped", "urged", "urged_told", "
 
 ## What kind of thing each variable is (FieldKinds).
 const FIELD_KINDS := {
-	"rows": "then", "unreal": "then", "_by_knower": "derived", "_by_event": "derived", "_newest": "derived",
+	"rows": "then", "unreal": "then", "_by_knower": "derived", "_by_event": "derived", "_newest": "derived", "_known": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERIVED, "_newest": SaveState.DERIVED}
+const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERIVED, "_newest": SaveState.DERIVED, "_known": SaveState.DERIVED}
+## What known_by gives for someone who knows nothing.
+const NOTHING := {}
 
 ## Every belief, in the order it was come by. Read these through the
 ## questions below; add to them only through add().
@@ -64,6 +66,9 @@ var _by_event: Dictionary = {}
 ## someone knows something, and what they believe now, is one look-up: the
 ## town's talk asks it of every memory at every meeting.
 var _newest: Dictionary = {}
+## Knower -> {event id: true} for everything they hold a belief about, so a
+## meeting can pass over what the listener knows with one look-up an item.
+var _known: Dictionary = {}
 
 
 ## Adds a belief about an event (the Journal's, or an unreal one) and
@@ -162,7 +167,8 @@ func about(event_id: int) -> Array[Dictionary]:
 
 ## This knower's newest belief about this event, or {}.
 func latest(knower: String, event_id: int) -> Dictionary:
-	var at: Variant = (_newest.get(event_id, {}) as Dictionary).get(knower)
+	var by_knower: Variant = _newest.get(event_id)
+	var at: Variant = (by_knower as Dictionary).get(knower) if by_knower != null else null
 	return rows[at] if at != null else {}
 
 
@@ -215,7 +221,15 @@ func is_quashed(knower: String, event_id: int) -> bool:
 ## Whether this knower has a belief about this event. Someone who was there
 ## knows it without one: ask the Journal for that.
 func knows(knower: String, event_id: int) -> bool:
-	return (_newest.get(event_id, {}) as Dictionary).has(knower)
+	var by_knower: Variant = _newest.get(event_id)
+	return by_knower != null and (by_knower as Dictionary).has(knower)
+
+
+## Every event this knower holds a belief about, as {event id: true}. Read
+## it, never change it.
+func known_by(knower: String) -> Dictionary:
+	var found: Variant = _known.get(knower)
+	return found if found != null else NOTHING
 
 
 ## This knower's newest belief about the event held by this day, or {}.
@@ -248,12 +262,16 @@ func _index(at: int) -> void:
 	if not _newest.has(int(row["event"])):
 		_newest[int(row["event"])] = {}
 	(_newest[int(row["event"])] as Dictionary)[str(row["knower"])] = at
+	if not _known.has(str(row["knower"])):
+		_known[str(row["knower"])] = {}
+	(_known[str(row["knower"])] as Dictionary)[int(row["event"])] = true
 
 
 func load_extra(_saved: Dictionary) -> void:
 	_by_knower.clear()
 	_by_event.clear()
 	_newest.clear()
+	_known.clear()
 	for at: int in range(rows.size()):
 		_index(at)
 

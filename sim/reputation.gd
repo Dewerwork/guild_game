@@ -10,7 +10,8 @@ extends RefCounted
 ## (EventLog.reputation_of). A person's view sums the entries over the
 ## events they remember, each scaled by how strongly the memory sits with
 ## them now over how strongly it did when formed, so it fades with the
-## memory. A heard memory was formed from the event as they believed it, so
+## memory; and news of someone they hardly know by the share closeness left
+## of it (Memory, "counts_percent"), so a stranger's news counts half. A heard memory was formed from the event as they believed it, so
 ## a false story counts as it is believed until it is disbelieved, when its
 ## memory lets go (Quash). The total is capped at reputation.cap either way.
 ##
@@ -105,6 +106,8 @@ static func worked_out(person: Person, day: int, cap: int) -> int:
 		if strength <= 0:
 			continue
 		var counts := float(entry["amount"]) * Memory.effective(memory, day) / float(strength)
+		if memory.has("counts_percent"):
+			counts *= float(memory["counts_percent"]) / 100.0
 		var event_id := int(memory["event"])
 		if absf(counts) > absf(float(by_event.get(event_id, 0.0))):
 			by_event[event_id] = counts

@@ -8,7 +8,10 @@ extends RefCounted
 ##    "learned": day, "valence": -100 to 100, "strength": 0 to 100,
 ##    "floor": the least it fades to, "half_life": days}
 ## and, for something the clerk did that they learned of, "moved": what it
-## moved in their trust and loyalty (Reputation); for news they were told,
+## moved in their trust and loyalty (Reputation); for news they were told of
+## someone they like less than fully, with reputation.heard_by_closeness,
+## "counts_percent": the share of it that counts in their views (Reputation,
+## Repute), as closeness scaled it in the forming; for news they were told,
 ## "felt": other person id -> what it moved in how they feel about them
 ## (Gossip). Both are kept so that disbelieving it undoes exactly that.
 ## Whether they have told the clerk of it is the clerk's knowledge
@@ -35,8 +38,9 @@ const BACKSTORY_KINDS: Array[String] = ["formative", "loss"]
 
 
 ## How this person feels about the event: {"valence": int, "strength": int,
-## "half_life_percent": int}. closeness is how much they like whoever the
-## event is about, or null when it is about nobody else.
+## "half_life_percent": int}, and "closeness_percent" where closeness scaled
+## it. closeness is how much they like whoever the event is about, or null
+## when it is about nobody else.
 static func appraise(person: Person, event: Dictionary, part: String, rules: Dictionary,
 		tuning: Tuning, closeness: Variant = null) -> Dictionary:
 	var type := str(event["type"])
@@ -73,13 +77,15 @@ static func appraise(person: Person, event: Dictionary, part: String, rules: Dic
 				valence += float(change.get("valence", 0))
 				strength += float(change.get("strength", 0))
 
-	if closeness != null:
-		var close: Dictionary = rules.get("closeness", {})
-		var percent := float(close.get("at_zero_percent", 100)) + float(closeness) * float(close.get("percent_per_point", 0))
-		percent = clampf(percent, float(close.get("least_percent", 100)), float(close.get("most_percent", 100)))
-		valence *= percent / 100.0
-		strength *= percent / 100.0
-	return _clamped(valence, strength, int(entry.get("half_life_percent", 100)))
+	if closeness == null:
+		return _clamped(valence, strength, int(entry.get("half_life_percent", 100)))
+	var close: Dictionary = rules.get("closeness", {})
+	var percent := float(close.get("at_zero_percent", 100)) + float(closeness) * float(close.get("percent_per_point", 0))
+	percent = clampf(percent, float(close.get("least_percent", 100)), float(close.get("most_percent", 100)))
+	# As valence *= percent / 100.0 did, to the last bit.
+	var out := _clamped(valence * (percent / 100.0), strength * (percent / 100.0), int(entry.get("half_life_percent", 100)))
+	out["closeness_percent"] = percent
+	return out
 
 
 ## How the event feels, before anyone's temperament or tastes, to whoever
@@ -142,6 +148,11 @@ static func form(person: Person, event: Dictionary, part: String, day: int, rule
 		"half_life": half_life(int(event["size"]), float(felt["valence"]), person.holds_on, tuning,
 			int(felt["half_life_percent"])),
 	}
+	# News of someone they hardly know counts for less in their view of the
+	# clerk and of the guild, as it sits less strongly with them.
+	if str(memory["via"]) == "heard" and float(felt.get("closeness_percent", 100.0)) < 100.0 \
+			and bool(tuning.value("reputation.heard_by_closeness")):
+		memory["counts_percent"] = roundi(float(felt["closeness_percent"]))
 	person.memories.append(memory)
 	Reputation.on_formed(person, memory, event, tuning)
 	Repute.on_formed(person, memory, event)

@@ -191,11 +191,15 @@ func test_nobody_tells_more_than_their_share_and_a_faded_memory_is_not_passed_on
 
 ## What each person has to pass on is kept from day to day
 ## (Gossip.news_of): on every day it is exactly what a fresh look over all
-## their memories finds, unfaded and of something told, as new memories
-## come; and each one fades on the first day Memory.is_faded says it has
-## (Gossip.fades_on).
+## their memories finds, strong enough to tell and of something told, as new
+## memories come; and each one is dropped on the first day it is too weak to
+## tell (Gossip.fades_on), with the bar for small news off and on.
 func test_the_news_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
-	var sim := _sim()
+	for overrides: Dictionary in [{}, {"gossip.small_news.juice_below": 4}]:
+		_check_news_kept(_sim(overrides))
+
+
+func _check_news_kept(sim: Simulation) -> void:
 	var a3 := sim.find_adventurer("a3")
 	var rng := _rng(5)
 	var start := sim.calendar.day
@@ -209,20 +213,24 @@ func test_the_news_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
 				memory["half_life"] = rng.randi_range(1, 30)
 				memory["floor"] = 20 if rng.randi_range(1, 6) == 1 else rng.randi_range(0, 10)
 				memory["learned"] = day + rng.randi_range(-4, 4)
+				memory["valence"] = rng.randi_range(-20, 20)
 		var fresh: Array[int] = []
 		for at: int in range(a3.memories.size()):
 			var memory: Dictionary = a3.memories[at]
-			if not Memory.is_faded(memory, day, sim.tuning) and EventLog.is_tellable(str(Gossip.event_of(sim, int(memory["event"]))["type"])):
+			var event := Gossip.event_of(sim, int(memory["event"]))
+			if EventLog.is_tellable(str(event["type"])) \
+					and Memory.effective(memory, day) >= Gossip.told_below(sim.tuning, memory, event):
 				fresh.append(at)
 		var kept: Array[int] = []
 		for news: Dictionary in Gossip.news_of(sim, a3):
 			kept.append(int(news["at"]))
+			var below := Gossip.told_below(sim.tuning, news["memory"], news["event"])
 			var fades := int(news["fades"])
 			if fades == Gossip.NEVER:
-				if float(news["memory"]["floor"]) < sim.tuning.get_float("memory.faded_below"):
-					wrong.append("day %d: memory %d never fades below its floor" % [day, int(news["at"])])
-			elif not Memory.is_faded(news["memory"], fades, sim.tuning) or Memory.is_faded(news["memory"], fades - 1, sim.tuning):
-				wrong.append("day %d: memory %d does not fade on day %d" % [day, int(news["at"]), fades])
+				if float(news["memory"]["floor"]) < below:
+					wrong.append("day %d: memory %d is never dropped, under its floor" % [day, int(news["at"])])
+			elif Memory.effective(news["memory"], fades) >= below or Memory.effective(news["memory"], fades - 1) < below:
+				wrong.append("day %d: memory %d is not dropped on day %d" % [day, int(news["at"]), fades])
 		if kept != fresh:
 			wrong.append("day %d: kept %s, a fresh look finds %s" % [day, kept, fresh])
 	assert_eq(wrong, [] as Array[String])
@@ -231,6 +239,44 @@ func test_the_news_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
 	Gossip.forget_news(a3)
 	sim.calendar.day = start + 5
 	assert_gt(Gossip.news_of(sim, a3).size(), 0, "looked at afresh, as on an earlier day")
+
+
+## Small news (juice under gossip.small_news.juice_below) is passed on only
+## while it sits with the teller at gossip.small_news.told_at, and if they
+## took it badly at gossip.small_news.bad_told_at; big news while it is
+## remembered at all (memory.faded_below).
+func test_small_news_is_passed_on_while_fresh_and_small_bad_news_while_fresher() -> void:
+	var sim := _sim({"gossip.small_news.juice_below": 4})
+	var tuning := sim.tuning
+	var bad := tuning.get_float("gossip.small_news.bad_told_at")
+	var small := tuning.get_float("gossip.small_news.told_at")
+	assert_gt(bad, small, "bad news is held to the higher bar")
+	assert_gt(small, tuning.get_float("memory.faded_below"))
+	var hurt := _hurt(sim)
+	var died := sim.events.find(sim._write_event("died", 5, {"a1": "died", "a2": "saw"}, {}, ["a2"], "q1"))
+	assert_lt(EventLog.juice("hurt"), 4)
+	assert_gte(EventLog.juice("died"), 4)
+	var cases := [
+		[hurt, -10, bad, "small news taken badly"],
+		[hurt, 10, small, "small news taken well"],
+		[died, -30, tuning.get_float("memory.faded_below"), "big news"],
+	]
+	for row: Array in cases:
+		var memory := {"valence": row[1], "strength": 50, "floor": 0, "half_life": 10, "learned": 0}
+		assert_eq(Gossip.told_below(tuning, memory, row[0]), float(row[2]), str(row[3]))
+	assert_eq(Gossip.told_below(_sim().tuning, {"valence": -10}, hurt),
+		tuning.get_float("memory.faded_below"), "with the bar off, only fading counts")
+	# A teller who holds small bad news just under the bar does not pass it
+	# on; just over it, they do.
+	for strength: int in [int(bad) - 1, int(bad) + 1]:
+		var told := _sim({"gossip.small_news.juice_below": 4})
+		var memory := _memory_of(told.find_adventurer("a2"), _hurt(told))
+		memory["strength"] = strength
+		memory["floor"] = 0
+		memory["learned"] = told.calendar.day
+		assert_lt(int(memory["valence"]), 0, "seeing someone hurt is bad news")
+		Gossip.at_table(told, told.find_adventurer("a2"), told.find_adventurer("a3"), _rng(), Gossip.new_day({}))
+		assert_eq(told.beliefs.of("a3").size(), 1 if strength > bad else 0, "held at %d" % strength)
 
 
 func test_the_score_follows_bond_temper_juice_and_freshness() -> void:

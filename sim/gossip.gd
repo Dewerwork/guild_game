@@ -72,9 +72,11 @@ static func closeness(sim: Simulation, person: Person, event: Dictionary) -> Var
 	if str(event["type"]) == "relation_changed":
 		return null
 	var best: Variant = null
+	var staff_too := TownTalk.staff_on(sim.tuning)
 	for other_id: String in EventLog.subjects_of(event):
-		var other := People.find_rememberer(sim, other_id) if other_id != person.id else null
-		if other == null:
+		# People.find_rememberer, asking whether staff gossip once.
+		var other := People.find(sim, other_id) if other_id != person.id else null
+		if other == null or (other is Staff and not staff_too):
 			continue
 		var feeling := sim.feeling_toward(person, other)
 		if best == null or feeling > float(best):
@@ -131,7 +133,7 @@ static func _tell(sim: Simulation, teller: Person, listener: Person, rng: Random
 	var left := tells_left(sim, teller, today)
 	if left <= 0:
 		return passed
-	var ranked := tellable(sim, teller, listener, bond(sim, teller, listener))
+	var ranked := _ranked(sim, teller, listener, null)
 	for i: int in range(mini(left, ranked.size())):
 		if rng.randi_range(1, 100) > int(ranked[i]["score"]):
 			continue
@@ -148,7 +150,7 @@ static func tell_one(sim: Simulation, teller: Person, listener: Person, rng: Ran
 		today: Dictionary) -> Dictionary:
 	if tells_left(sim, teller, today) <= 0:
 		return {}
-	var ranked := tellable(sim, teller, listener, bond(sim, teller, listener))
+	var ranked := _ranked(sim, teller, listener, null)
 	return _pass_on(sim, teller, listener, ranked[0]["memory"], rng, today) if not ranked.is_empty() else {}
 
 
@@ -190,8 +192,8 @@ static func bond(sim: Simulation, teller: Person, listener: Person) -> float:
 		* sim.tuning.get_float("relations.liking_per_chemistry")))
 
 
-## What this teller could tell this listener, best first: their unfaded
-## memories of tellable events the listener does not know, each as
+## What this teller could tell this listener, best first: their news
+## (news_of) that the listener does not know, each as
 ## {"memory", "score"}. listener null is the clerk, who knows only what the
 ## teller has told them before. bond is how close the teller is to them.
 ## Someone in a true event knows it; someone named in one that never
@@ -201,18 +203,39 @@ static func bond(sim: Simulation, teller: Person, listener: Person) -> float:
 ## clerk's face only by someone who trusts the clerk at least
 ## reputation.say_trust_at, or who is undisciplined.
 static func tellable(sim: Simulation, teller: Person, listener: Person, bond: float) -> Array[Dictionary]:
+	return _ranked(sim, teller, listener, bond)
+
+
+## Whether the teller has anything they would tell the listener, past the
+## score or not (tellable).
+static func has_news_for(sim: Simulation, teller: Person, listener: Person) -> bool:
+	return not _ranked(sim, teller, listener, null).is_empty()
+
+
+## tellable, with the bond (null: bond()) and the teller's part of the score
+## worked out only once something is left to weigh: most meetings are of
+## people who know all the other has to say.
+static func _ranked(sim: Simulation, teller: Person, listener: Person, bond_with: Variant) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var all_news := news_of(sim, teller)
+	if all_news.is_empty():
+		return out
 	var told_clerk := sim.knowledge.told_by(teller.id) if listener == null else {}
 	var to_the_face := listener == null and (teller.trust >= sim.tuning.get_int("reputation.say_trust_at")
 		or teller.temperament("discipline", sim.tuning) < sim.tuning.get_int("temperament.undisciplined_at"))
-	var terms := _teller_terms(sim, teller, bond)
-	for news: Dictionary in news_of(sim, teller):
+	var known := sim.beliefs.known_by(listener.id) if listener != null else Beliefs.NOTHING
+	var listener_id := listener.id if listener != null else ""
+	var terms: Dictionary = {}
+	for news: Dictionary in all_news:
+		var event_id: int = news["id"]
+		# Nobody is told what they already believe: most of it, at a meeting.
+		if known.has(event_id):
+			continue
 		var memory: Dictionary = news["memory"]
 		var event: Dictionary = news["event"]
-		var event_id := int(event["id"])
-		# Nobody is told what they were in, saw, or already believe.
-		if listener != null and (sim.beliefs.knows(listener.id, event_id) or (not Beliefs.is_unreal(event_id) \
-				and ((event["people"] as Dictionary).has(listener.id) or (event["witnesses"] as Array).has(listener.id)))):
+		# Nor what they were in or saw.
+		if listener != null and ((not Beliefs.is_unreal(event_id) \
+				and ((event["people"] as Dictionary).has(listener_id) or (event["witnesses"] as Array).has(listener_id)))):
 			continue
 		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)
 				or (not to_the_face and (event["people"] as Dictionary).has(EventLog.CLERK))):
@@ -220,24 +243,28 @@ static func tellable(sim: Simulation, teller: Person, listener: Person, bond: fl
 		if is_heard(memory) and (sim.beliefs.is_quashed(teller.id, event_id)
 				or (listener == null and sim.beliefs.latest(teller.id, event_id).has("urged"))):
 			continue
+		if terms.is_empty():
+			terms = _teller_terms(sim, teller, float(bond_with) if bond_with != null else bond(sim, teller, listener))
 		var score := _score(sim, teller, news, terms, listener)
 		if score > 0:
 			out.append({"memory": memory, "score": score, "at": int(news["at"])})
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		if int(x["score"]) != int(y["score"]):
-			return int(x["score"]) > int(y["score"])
-		return int(x["at"]) < int(y["at"]))
+	if out.size() > 1:
+		out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+			if int(x["score"]) != int(y["score"]):
+				return int(x["score"]) > int(y["score"])
+			return int(x["at"]) < int(y["at"]))
 	return out
 
 
-## What the teller has to pass on today: their memories not yet faded, of
-## events there to tell that are told (EventLog.is_tellable), oldest first,
-## each as {"at": its place among their memories, "memory", "event",
-## "fades": the first day it has faded, or NEVER}; _score adds the parts of
-## the score that are the news's alone as it first asks them. Every meeting
-## asks this of everyone in it, so it is kept on them (Person.unfaded) from
-## day to day: a memory fades steadily, and nothing makes one stronger
-## again, so each is looked at once, and dropped on the day it fades.
+## What the teller has to pass on today: their memories still strong
+## enough to tell (told_below), of events there to tell that are told
+## (EventLog.is_tellable), oldest first, each as {"at": its place among
+## their memories, "id": the event's, "memory", "event", "fades": the first
+## day it is too weak to tell, or NEVER}; _score adds the parts of the score
+## that are the news's alone as it first asks them. Every meeting asks this of everyone in it,
+## so it is kept on them (Person.unfaded) from day to day: a memory fades
+## steadily, and nothing makes one stronger again, so each is looked at
+## once, and dropped on the day it is too weak to tell.
 static func news_of(sim: Simulation, teller: Person) -> Array[Dictionary]:
 	var day := sim.calendar.day
 	var count := teller.memories.size()
@@ -256,8 +283,12 @@ static func news_of(sim: Simulation, teller: Person) -> Array[Dictionary]:
 		if Memory.is_faded(memory, day, sim.tuning):
 			continue
 		var event := event_of(sim, int(memory["event"]))
-		if not event.is_empty() and EventLog.is_tellable(str(event["type"])):
-			teller.unfaded.append({"at": i, "memory": memory, "event": event, "fades": fades_on(memory, day, sim.tuning)})
+		if event.is_empty() or not EventLog.is_tellable(str(event["type"])):
+			continue
+		var below := told_below(sim.tuning, memory, event)
+		if Memory.effective(memory, day) >= below:
+			teller.unfaded.append({"at": i, "id": int(event["id"]), "memory": memory, "event": event,
+				"fades": fades_on(memory, day, sim.tuning, below)})
 	teller.unfaded_seen = count
 	teller.unfaded_day = day
 	return teller.unfaded
@@ -271,13 +302,28 @@ static func forget_news(teller: Person) -> void:
 	teller.unfaded_day = -1
 
 
-## The first day after this one on which the memory has faded
-## (Memory.is_faded), or NEVER if its floor holds it. It has not faded on
-## this day. As it fades steadily, the day is found by halving between a
-## day it had not faded and one it had, starting from the day its strength
-## halves down to memory.faded_below.
-static func fades_on(memory: Dictionary, day: int, tuning: Tuning) -> int:
+## How strongly a memory must sit with someone for them to pass it on:
+## memory.faded_below, or for small news, of an event of juice under
+## gossip.small_news.juice_below, gossip.small_news.told_at, and
+## gossip.small_news.bad_told_at if they took it badly, if those are more.
+## Small news is passed on while it is fresh, small misfortunes only while
+## very fresh, and big news while it is remembered at all.
+static func told_below(tuning: Tuning, memory: Dictionary, event: Dictionary) -> float:
 	var below := tuning.get_float("memory.faded_below")
+	if EventLog.juice(str(event["type"])) < tuning.get_int("gossip.small_news.juice_below"):
+		below = maxf(below, tuning.get_float("gossip.small_news.bad_told_at" if int(memory["valence"]) < 0
+			else "gossip.small_news.told_at"))
+	return below
+
+
+## The first day after this one on which the memory sits under below
+## (memory.faded_below if not given), or NEVER if its floor holds it there.
+## It is not under it on this day. As it fades steadily, the day is found by
+## halving between a day it was not and one it was, starting from the day
+## its strength halves down to below.
+static func fades_on(memory: Dictionary, day: int, tuning: Tuning, below: float = -1.0) -> int:
+	if below < 0.0:
+		below = tuning.get_float("memory.faded_below")
 	if float(memory["floor"]) >= below:
 		return NEVER
 	var gone := day + 1
@@ -285,14 +331,14 @@ static func fades_on(memory: Dictionary, day: int, tuning: Tuning) -> int:
 		gone = maxi(gone, int(memory["learned"]) + ceili(float(maxi(1, int(memory["half_life"])))
 			* log(float(memory["strength"]) / below) / log(2.0)))
 	var held := day
-	while not Memory.is_faded(memory, gone, tuning):
+	while Memory.effective(memory, gone) >= below:
 		held = gone
 		gone += maxi(1, gone - day)
-	if gone - 1 > held and not Memory.is_faded(memory, gone - 1, tuning):
+	if gone - 1 > held and Memory.effective(memory, gone - 1) >= below:
 		held = gone - 1
 	while gone - held > 1:
 		var middle := (held + gone) >> 1
-		if Memory.is_faded(memory, middle, tuning):
+		if Memory.effective(memory, middle) < below:
 			gone = middle
 		else:
 			held = middle
@@ -574,8 +620,10 @@ static func feel(sim: Simulation, listener: Person, event: Dictionary, today: Di
 			if rule.has(field):
 				deltas[field] = roundi(float(rule[field]) * percent / 100.0)
 		for id: Variant in event["people"]:
+			if str(event["people"][id]) != str(rule["to"]):
+				continue
 			var to := People.find_rememberer(sim, str(id))
-			if str(event["people"][id]) != str(rule["to"]) or to == null or not to.alive or to == listener \
+			if to == null or not to.alive or to == listener \
 					or not listener.relations.has(to.id) or not sim._rule_fits(rule, listener, to):
 				continue
 			var applied := sim.relations.change(listener, to, deltas, sim.tuning)

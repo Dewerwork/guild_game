@@ -74,6 +74,9 @@ static func tended_fit(members: Array[Adventurer], day: int, tuning: Tuning) -> 
 const PULLS: Array[String] = ["friends", "close_friends", "like_kin", "kin"]
 ## Ties to a townsperson that are kin in town.
 const KIN: Array[String] = ["kin", "spouse"]
+## The events a loss is mourned for (_mourns): the one it happened to has the
+## part of the type's name.
+const MOURNED: Array[String] = ["died", "marked_dead"]
 
 
 ## One evening's draws, and what it looks up once: who is tied to whom in
@@ -179,13 +182,16 @@ static func _tonight(sim: Simulation, here: Array[Adventurer]) -> Tonight:
 				if not night.ties.has(to):
 					night.ties[to] = [] as Array[Dictionary]
 				(night.ties[to] as Array).append({"person": person, "kind": str(tie.get("kind", ""))})
+	# here is in id order, so each pair's key (Chemistry.pair_key) is a|b.
+	var pairs := sim.relations.pairs
 	for i: int in here.size():
 		for j: int in range(i + 1, here.size()):
 			var a := here[i].id
 			var b := here[j].id
-			var pair := sim.relations.pair_of(a, b)
-			if pair.is_empty():
+			var found: Variant = pairs.get(a + "|" + b)
+			if not found is Dictionary or (found as Dictionary).is_empty():
 				continue
+			var pair: Dictionary = found
 			if not str(pair.get("romance", "")).is_empty():
 				night.partners[a] = b
 				night.partners[b] = a
@@ -313,12 +319,15 @@ static func _mourns(sim: Simulation, adventurer: Adventurer) -> bool:
 		if int(memory.get("learned", 0)) < since:
 			return false
 		var event := sim.events.find(int(memory["event"]))
-		if event.is_empty() or not ["died", "marked_dead"].has(str(event["type"])):
+		if event.is_empty() or not MOURNED.has(str(event["type"])):
 			continue
+		var type := str(event["type"])
+		# Only the one it happened to is looked up, not everyone there.
 		for id: Variant in event["people"]:
-			var part := str(event["people"][id])
+			if str(event["people"][id]) != type:
+				continue
 			var lost := People.find(sim, str(id))
-			if part == str(event["type"]) and lost != null and lost != adventurer and sim.feeling_toward(adventurer, lost) > 0.0:
+			if lost != null and lost != adventurer and sim.feeling_toward(adventurer, lost) > 0.0:
 				return true
 	return false
 
@@ -526,8 +535,7 @@ static func _heard(night: Tonight, choice: Dictionary) -> void:
 	var today := TownTalk.telling(sim)
 	var tellers: Array[Person] = []
 	for person: Person in night.at.get(str(choice["place"]), []):
-		if Gossip.tells_left(sim, person, today) > 0 and not Gossip.tellable(sim, person, adventurer,
-				Gossip.bond(sim, person, adventurer)).is_empty():
+		if Gossip.tells_left(sim, person, today) > 0 and Gossip.has_news_for(sim, person, adventurer):
 			tellers.append(person)
 	if tellers.is_empty():
 		return
