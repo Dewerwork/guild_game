@@ -297,15 +297,15 @@ The everyday golden master and the full year at scale are identical before and a
 
 At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is crossed.
 
-| What | Budget | At the end of phase 5 | Before the town's pull request 0 | After it |
-|---|---|---|---|---|
-| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms |
-| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms |
-| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most |
-| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s |
-| Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own |
+| What | Budget | At the end of phase 5 | Before the town's pull request 0 | After it | Before the town's pull request 5 | After it |
+|---|---|---|---|---|---|---|
+| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms | 82.8 ms | **127.6 ms** |
+| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms | 251.4 ms | **326.3 ms** |
+| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most | 11.7 ms on average, 62.5 ms at most | 11.5 ms on average, 64.9 ms at most |
+| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s | 0.25 s | 0.46 s |
+| Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own | 157 MB, of it 103 MB | 295 MB, of it 241 MB |
 
-The last two columns were measured on a slower machine than phase 5's: there, the code at the end of phase 5 takes 55.1 ms a night on average, 200.2 ms at worst and 11.6 ms a `view()`. Memory does not depend on the machine: it measures 136 MB there too. Save times vary by a third between runs.
+The two columns of the town's pull request 0 were measured on a slower machine than phase 5's, and the two of its pull request 5 together on one machine, which may be another: there, the code at the end of phase 5 takes 55.1 ms a night on average, 200.2 ms at worst and 11.6 ms a `view()`. Memory does not depend on the machine: it measures 136 MB there too. Save times vary by a third between runs.
 
 **The memory budget was doubled** to 300 MB on 4 December 2026, after pull request 0 had brought the year at scale under the old 150. The town adds 40 to 60 people, and with 4 MB to spare the old limit would have forced packed columns for beliefs and memories before the town was built.
 
@@ -317,6 +317,12 @@ The last two columns were measured on a slower machine than phase 5's: there, th
 - **Speed:** the hall's row for each person passes by a memory too weak to be what they open with before asking anything else of it; the clerk's hall index is kept until an entry is added or the day turns; a file's yard log is built once; and the weekly drift leaves a feeling already home as it is.
 - **Nothing in the game changed:** every trace is the same, and only the conversations digest was recorded again.
 - **Memory had 4 MB to spare** against the old limit of 150 MB, and the town's people would have crossed it. Against 300 MB it has 154 MB to spare. Moving beliefs and memories to packed columns behind their store (above) is still the answer if a benchmark ever calls for it.
+
+**What the town's pull request 5 found** (`town-build-brief.md` section 10), measured on one machine, before and after:
+- **The town passes news on:** 53,332 rumours over the year where there were 3,542, and 63,807 memories and 57,761 beliefs where there were 15,085 and 8,159. The evening step, where the town meets, is 64 ms of a night where it was 11.
+- **A night is over both limits.** Choosing what to tell was made cheaper with every trace unchanged (each person's news kept from day to day, `Beliefs` answering who knows what in one look-up), from 423 to 159 ms for the whole evening at day 41, but not enough. Fewer meetings, fewer tells for townspeople, or the packed columns above are the ways under; which is open.
+- **Memory is within, with 5 MB to spare,** and a save with 0.04 s. The town's later pull requests add more, so packed columns for beliefs and memories (above) will be needed soon.
+- **The random clerk at scale is now dismissed,** at day 140 here, as news of deaths reaches the whole guild and its view of the clerk falls. These figures are from the benchmark with dismissal turned off (`career.warnings_to_dismiss` 1000), so they cover the year.
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 

@@ -4390,12 +4390,13 @@ open, decided as follows:
   under its own name, and only with `town.gossip`). Section 6.5 left it
   unsaved, as nothing read it after the hall; the evening now does, and a
   game saved during the day would otherwise give everyone their two tells
-  again (`test_save_load.gd`).
+  again (`test_town_gossip.gd`).
 - **A made-up story drifts as any rumour does**, in its soft facts, as
   `gossip-lies-standing.md` section 2.3 says. `test_beliefs.gd` asked that
   none did, which held only while none happened to be retold.
-- **Speed.** The town passes on about 224 rumours a day at scale, where the
-  hall alone passed 12, and each is chosen, told, remembered and felt.
+- **Speed.** Over the year at scale the town passes on about 159 rumours a
+  day, where the hall alone passed 10.5, and each is chosen, told,
+  remembered and felt.
   Choosing was made cheaper without changing anything the game does (every
   trace is the same): each person's news is kept from day to day with the
   day each piece fades (`Gossip.news_of`, `Person.unfaded`), whether
