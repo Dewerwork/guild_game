@@ -108,7 +108,7 @@ Brave, proud, exacting, and fair. She speaks briskly, expects to be listened to,
 Everything else is 0.
 
 - **Mentor.** Anyone who quests with her learns from it, so her partners grow faster.
-- **Hold the line.** Once per quest she stands her ground in a rout, and her party comes home in better order.
+- **Hold the line.** Once on each leg of a quest (out, the job, home) she stands her ground in a rout, and her party comes home in better order.
 
 ### Attributes and growth
 

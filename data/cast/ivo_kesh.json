@@ -48,7 +48,7 @@
   "milestone_effects": {"E": {"skills": {"traps": 2}, "temperament": {"honesty": 55}}, "D": {"skills": {"negotiation": 2}, "talents": ["inside_man"]}},
   "inventory": [
     {"item": "Long knife", "type": "Weapon, basic", "effect": "None", "value": 8},
-    {"item": "Kesh leather jerkin", "type": "Armour, basic", "effect": "None", "value": 20},
+    {"item": "Kesh leather jerkin", "type": "Armour, basic", "effect": "None", "value": 20, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Spare lockpicks", "type": "Tools", "effect": "None. Linna has his good set.", "value": 4},
     {"item": "Loaded dice", "type": "Curio", "effect": "None. Do not play him.", "value": 1},
     {"item": "A bottle from the alderman's cellar", "type": "Keepsake", "effect": "Unopened, for when he has earned it", "value": 30},

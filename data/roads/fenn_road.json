@@ -1,0 +1,9 @@
+{
+  "id": "fenn_road",
+  "name": "the Fenn road",
+  "danger_rank": "E",
+  "tags": ["wilderness"],
+  "encounters": [{"tag": "beasts", "weight": 3}, {"tag": "heavy_combat", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

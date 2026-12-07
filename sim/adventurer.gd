@@ -428,8 +428,10 @@ func effective_skills() -> Dictionary:
 
 
 ## What their conditions and fatigue take off a party's fit.
-func condition_fit(tuning: Tuning) -> float:
-	var total := float(tuning.get_int("fatigue.fit.%d" % fatigue_band(tuning)))
+## extra_fatigue: fatigue gained since they set out, on a hard road (quest
+## resolution 5.5), which counts in the layers after it.
+func condition_fit(tuning: Tuning, extra_fatigue: int = 0) -> float:
+	var total := float(tuning.get_int("fatigue.fit.%d" % fatigue_band_of(fatigue + extra_fatigue, tuning)))
 	for cond: Dictionary in conditions:
 		total += Conditions.fit_of(cond)
 	return total
@@ -437,9 +439,14 @@ func condition_fit(tuning: Tuning) -> float:
 
 ## 0 rested, 1 tired, 2 worn out, 3 exhausted.
 func fatigue_band(tuning: Tuning) -> int:
+	return fatigue_band_of(fatigue, tuning)
+
+
+## The band a fatigue of this much is in.
+static func fatigue_band_of(value: int, tuning: Tuning) -> int:
 	var band := 0
 	for i: int in range(3):
-		if fatigue >= tuning.get_int("fatigue.bands.%d" % i):
+		if value >= tuning.get_int("fatigue.bands.%d" % i):
 			band = i + 1
 	return band
 
@@ -480,6 +487,36 @@ func kit_fit() -> int:
 		if not item.get("fixed", false):
 			total += int(item.get("fit", 0))
 	return total
+
+
+## What the armour and shields they own soak for them on a trip (quest
+## resolution 5.8): {"any": points, "badly_hurt": points that only turn badly
+## hurt into hurt}.
+func kit_soak() -> Dictionary:
+	var out := {"any": 0, "badly_hurt": 0}
+	for item: Dictionary in kit:
+		var points := int(item.get("soak", 0))
+		if points <= 0:
+			continue
+		var bucket := "badly_hurt" if str(item.get("soak_only", "")) == Gear.SOAK_ONLY_BADLY_HURT else "any"
+		out[bucket] = int(out[bucket]) + points
+	return out
+
+
+## Each piece's content from the sheet again, after a load: the sheet may
+## have changed since it was saved (a soak, a new type, B41). Only whether a
+## piece has been seen to is their own.
+func refresh_kit() -> void:
+	var on_sheet := {}
+	for entry: Variant in sheet.get("inventory", []):
+		if entry is Dictionary:
+			on_sheet[str((entry as Dictionary).get("item", ""))] = entry
+	for i: int in range(kit.size()):
+		var entry: Variant = on_sheet.get(str(kit[i].get("item", "")))
+		if entry is Dictionary:
+			var copy: Dictionary = (entry as Dictionary).duplicate(true)
+			copy["fixed"] = bool(kit[i].get("fixed", false))
+			kit[i] = copy
 
 
 ## Filed in a class that does not suit them.

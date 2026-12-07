@@ -69,7 +69,8 @@ static func fill(paper: Paper, slip: Dictionary, today: int, grey: bool = false)
 	paper.add_block(Paper.field("Tags", UiKit.wrapped(", ".join(PackedStringArray(slip["visible_tags"])), UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("For", UiKit.wrapped(str(slip["client_name"]), UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("Party", UiKit.label("%d recommended" % int(slip["recommended_party_size"]), UiKit.INK, Paper.SMALL_PRINT)))
-	paper.add_block(Paper.field("Travel", UiKit.wrapped("%s each way, %s of work, back in about %s" % [
+	paper.add_block(Paper.field("Travel", UiKit.wrapped("%s%s each way, %s of work, back in about %s" % [
+		"%s, " % slip["road"] if not str(slip.get("road", "")).is_empty() else "",
 		UiKit.days(int(slip["distance_days"])), UiKit.days(int(slip["work_days"])), UiKit.days(int(slip["trip_days"]))],
 		UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("Client's estimate", UiKit.label("%s-rank" % slip["claimed_rank"], UiKit.INK, Paper.SMALL_PRINT)))

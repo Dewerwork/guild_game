@@ -1,0 +1,9 @@
+{
+  "id": "toll_road",
+  "name": "the toll road",
+  "danger_rank": "D",
+  "tags": ["negotiation", "heavy_combat"],
+  "encounters": [{"tag": "heavy_combat", "weight": 2}, {"tag": "negotiation", "weight": 2}],
+  "raised_by": [],
+  "draft": true
+}

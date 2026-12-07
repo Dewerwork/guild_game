@@ -10,6 +10,7 @@ const RESULT_LINES := {
 	"back_on_board": "The client still wants it done. The quest is back on the board.",
 	"failed": "The deadline has passed, so the client has given up on the guild.",
 	"written_off": "You had already marked us dead, so this job was settled without us.",
+	"word_came": "The client sent word the job was done, so the guild has been paid.",
 }
 
 
@@ -31,7 +32,7 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"party_id": party.id,
 		"quest_id": quest.id,
 		"quest_title": quest.title,
-		"outcome": str(party.tier["name"]),
+		"outcome": party.outcome_name(),
 		"text": "",
 		"claimed_rank": data.rank_letter(quest.claimed_rank),
 		"injuries": (outcome["injuries"] as Array).duplicate(true),

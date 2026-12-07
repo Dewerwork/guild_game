@@ -38,7 +38,7 @@ const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", 
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
 	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
-	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
+	&"_deliver_test_reports", &"_arrive_parties", &"_word_from_clients", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
 	&"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
@@ -57,7 +57,7 @@ const FIELD_KINDS := {
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
 	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
 	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
-	"talk_traces": "meta", "line_log": "meta", "forced_rolls": "meta", "_adventurer_index": "derived",
+	"talk_traces": "meta", "line_log": "meta", "forced_rolls": "meta", "forced_layer_rolls": "meta", "_adventurer_index": "derived",
 	"_party_index": "derived", "_run_index": "derived", "_trader_index": "derived", "cache_views": "meta",
 	"_view_revision": "derived", "_cached_view": "derived", "_cached_revision": "derived", "measuring": "meta",
 	"step_times": "meta", "staff": "holds", "town": "holds", "beds": "now", "inquiry_record": "then", "hidden_at_debrief": "then",
@@ -86,6 +86,7 @@ const SAVE_SKIP := {
 	"talk_traces": SaveState.NOT_STATE,
 	"line_log": SaveState.NOT_STATE,
 	"forced_rolls": "a test hook",
+	"forced_layer_rolls": "a test hook",
 	"_adventurer_index": SaveState.DERIVED,
 	"_party_index": SaveState.DERIVED,
 	"_run_index": SaveState.DERIVED,
@@ -291,6 +292,8 @@ var talk_traces: Dictionary = {}
 var line_log: Array[Dictionary] = []
 ## Test hook: rolls queued here are used, in order, before the generator.
 var forced_rolls: Array[int] = []
+## Test hook: {"travel": n, "return": n}, one for each party sent, used in order.
+var forced_layer_rolls: Array[Dictionary] = []
 ## Ids to the adventurer, party, run and trader they name, for the find_
 ## functions (see _indexed). Derived from the lists, so never saved.
 var _adventurer_index: Dictionary = {}
@@ -740,8 +743,9 @@ func set_file(adventurer_id: String, field: String, value: Variant) -> Dictionar
 ## gear is lent and comes back with the party, consumables are used up.
 func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
 	var ids := _unique_ids(member_ids)
-	var uids := _unique_uids(kit_uids)
-	_record("dispatch", [quest_id, ids.duplicate(), uids.duplicate()])
+	var pairing := Journeys.pairing(member_ids, kit_uids)
+	var uids := Journeys.kit_uids(kit_uids)
+	_record("dispatch", [quest_id, ids.duplicate(), Journeys.lined_up(ids, pairing)])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	# From the board or the desk (L4-1).
@@ -773,9 +777,9 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		return _refuse(NO_SLOTS)
 	offers.erase(quest_id)
 
-	var party := _resolve_party(quest, members, kit_items)
+	var party := _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
 	parties.append(party)
-	_curse_carriers(members, uids)
+	_curse_carriers(pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)
 	_note_above_file(party, quest, members)
@@ -847,8 +851,8 @@ func move_item(uid: int, room: String) -> Dictionary:
 ## Someone who asked for this quest today agrees unasked (DSP-4).
 func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
 	var ids := _unique_ids(member_ids)
-	var uids := _unique_uids(kit_uids)
-	_record("offer", [quest_id, ids.duplicate(), uids.duplicate()])
+	var uids := Journeys.kit_uids(kit_uids)
+	_record("offer", [quest_id, ids.duplicate(), Journeys.lined_up(ids, Journeys.pairing(member_ids, kit_uids))])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	if not board.has(quest_id) and not desk_slips.has(quest_id):
@@ -976,7 +980,7 @@ func debrief(party_id: int) -> Dictionary:
 		_note_warnings_ignored(party, quest)
 
 	if party.quest_settled:
-		outcome["result"] = "written_off"
+		outcome["result"] = Journeys.settled_result(party)
 	elif completed and not late:
 		var payment := Money.client_payment(quest.agreed_reward, {"pay_multiplier": _pay_multiplier(party)})
 		var fee := Money.guild_fee(payment, tuning)
@@ -1003,8 +1007,9 @@ func debrief(party_id: int) -> Dictionary:
 			quest.status = Quest.Status.POSTED
 			board.append(quest.id)
 			outcome["result"] = "back_on_board"
-	quest.debriefed = true
-	quest.debriefed_day = calendar.day
+	# A party the road turned back never saw the job, so tells nothing of it (B47).
+	quest.debriefed = quest.debriefed or party.reached_work
+	quest.debriefed_day = calendar.day if party.reached_work else quest.debriefed_day
 
 	var survivors: Array[Adventurer] = []
 	for member_id: String in party.member_ids:
@@ -1024,7 +1029,7 @@ func debrief(party_id: int) -> Dictionary:
 		adventurer.history.append({
 			"day": calendar.day,
 			"quest": quest.title,
-			"outcome": str(party.tier["name"]),
+			"outcome": party.outcome_name(),
 			"condition": _admit_injuries(adventurer, party, outcome),
 		})
 	outcome["rescued"] = _names_of(party.rescued_ids)
@@ -1059,7 +1064,7 @@ func debrief(party_id: int) -> Dictionary:
 	var seller := DebriefTalk.most(survivors, "ambition", tuning)
 	party.lead_id = lead.id if lead != null else ""
 	party.seller_id = seller.id if seller != null else ""
-	if not party.quest_settled:
+	if not party.quest_settled and not party.loot_lost:
 		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id])
 	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id])
 	party.loot_said = DebriefTalk.claimed_wear(party.loot_wear, seller, tuning)
@@ -1074,7 +1079,7 @@ func debrief(party_id: int) -> Dictionary:
 	conversations[key] = minutes_talk
 	minutes_talk.start(_debrief_context(party, minutes_talk))
 	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
-	_log("Debriefed the party back from \"%s\": %s." % [quest.title, str(party.tier["name"]).to_lower()])
+	_log("Debriefed the party back from \"%s\": %s." % [quest.title, party.outcome_name().to_lower()])
 	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
 
 
@@ -1272,7 +1277,7 @@ func _debrief_search(party: Party) -> Dictionary:
 ## friends' injuries, and any hidden hazard they dread.
 func _pay_and_react(party: Party, quest: Quest, outcome: Dictionary) -> void:
 	var survivors := party.survivor_ids()
-	if survivors.is_empty() or outcome["result"] == "written_off":
+	if survivors.is_empty() or ["written_off", "word_came"].has(outcome["result"]):
 		return
 	var share := 0
 	if outcome["result"] == "completed":
@@ -2062,6 +2067,7 @@ func _build_view() -> Dictionary:
 				"members": _names_of(party.member_ids),
 				"left_day": party.depart_day,
 				"expected_return_day": party.expected_return_day,
+				"where": Journeys.where(party, quests[party.quest_id], calendar.day, tuning),
 				"status": party.status_name(calendar.day),
 				"news": party.news,
 				"known_return_day": party.known_return_day,
@@ -2760,6 +2766,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		"client_name": quest.client_name,
 		"recommended_party_size": quest.recommended_party_size,
 		"distance_days": quest.distance_days,
+		"road": Journeys.road_words(quest, data),
 		"work_days": quest.work_days,
 		"reward": quest.agreed_reward,
 		"notes": quest.notes.duplicate(),
@@ -2811,7 +2818,8 @@ func debug_fit_preview(quest_id: String, member_ids: Array, kit_uids: Array = []
 		var entry := find_stored(int(uid))
 		if not entry.is_empty():
 			lent.append(str(entry["item"]))
-	return Resolver.fit({"quest": quest, "members": members, "kit": lent, "extras": extras, "data": data})
+	return Resolver.fit({"quest": quest, "members": members, "kit": lent, "extras": extras, "data": data,
+		"carried": Journeys.carried_items(self, Journeys.pairing(member_ids, kit_uids))})
 
 
 ## The complete state, as plain data, for checking that two runs match.
@@ -2947,7 +2955,8 @@ func _arrive_parties() -> void:
 			var adventurer := find_adventurer(member_id)
 			adventurer.place = Adventurer.Place.WAITING_DEBRIEF
 			adventurer.returned_day = calendar.day
-			adventurer.fatigue = mini(100, adventurer.fatigue + days_out * tuning.get_int("fatigue.per_quest_day"))
+			adventurer.fatigue = mini(100, adventurer.fatigue + days_out * tuning.get_int("fatigue.per_quest_day")
+				+ int(party.road_fatigue.get(member_id, 0)))
 			# A hardy constitution, and a medic in the party, each take a day off healing.
 			var sooner := (1 if Attributes.is_hardy(adventurer, tuning) else 0) + (1 if medic else 0)
 			for cond: Dictionary in _conditions_from_fate(adventurer, party.fates[member_id], trip, party):
@@ -2996,6 +3005,11 @@ func _arrive_parties() -> void:
 			_log("%s came back from going after the party on \"%s\", and wait in the hall to report." % [names, _quest_title(party)])
 		else:
 			_log("%s came back from \"%s\" and wait in the hall for a debrief." % [names, _quest_title(party)])
+
+
+## Word from clients on jobs done by parties that never came back (LAY-9).
+func _word_from_clients() -> void:
+	Journeys.word_from_clients(self)
 
 
 ## Each morning in town, except the day they come back: conditions heal and
@@ -4990,7 +5004,7 @@ func quested_with(adventurer_id: String) -> Array:
 	return out
 
 
-func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = []) -> Party:
+func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {}) -> Party:
 	var party := Party.new()
 	party.id = _next_party_id
 	_next_party_id += 1
@@ -4998,10 +5012,12 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 	for adventurer: Adventurer in members:
 		party.member_ids.append(adventurer.id)
 	party.kit = kit.duplicate()
+	party.carried = carried
 	party.depart_day = calendar.day
 	party.talents = Talents.combine(members, data)
 	var ctx := _resolve_context(quest, members, kit, party.talents, party.id)
 	ctx["main_roll"] = _next_roll()
+	Journeys.add_context(self, ctx, party)
 	var result := Resolver.resolve(ctx)
 	party.fit = result["fit"]
 	party.roll = int(result["roll"])
@@ -5015,6 +5031,7 @@ func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String]
 	party.returns = bool(result["returns"])
 	party.return_day = int(result["return_day"])
 	party.expected_return_day = int(result["expected_return_day"])
+	Journeys.copy_result(self, party, quest, result)
 	return party
 
 
@@ -5356,7 +5373,7 @@ func _conditions_from_fate(adventurer: Adventurer, fate: String, quest: Quest, p
 			return _harm_conditions(adventurer, fate, [], source, null)
 		var picker := RandomNumberGenerator.new()
 		picker.seed = ("%d|conditions:%d:%s" % [rng_seed, party.id, adventurer.id]).hash()
-		gained = _harm_conditions(adventurer, fate, quest.visible_tags + quest.hidden_hazards, source, picker)
+		gained = _harm_conditions(adventurer, fate, Journeys.harm_tags(party, adventurer.id, quest), source, picker)
 	if named and adventurer.fatigue >= 100 and not data.condition_def("exhaustion").is_empty():
 		gained.append(adventurer.add_condition(data.condition_def("exhaustion"), "body", calendar.day, source))
 	for cond: Dictionary in gained:
@@ -9687,15 +9704,15 @@ func _appraisal_words(item: Dictionary) -> String:
 
 
 ## Anyone carrying a cursed thing out takes a curse with them, unknown to
-## all (R7.3).
-func _curse_carriers(members: Array[Adventurer], uids: Array[int]) -> void:
-	for i: int in range(uids.size()):
-		var entry := find_stored(uids[i])
+## all (R7.3). pairing: member id -> uid (B46).
+func _curse_carriers(pairing: Dictionary) -> void:
+	for member_id: Variant in pairing:
+		var entry := find_stored(int(pairing[member_id]))
 		var item := data.item_def(str(entry.get("item", "")))
-		if not bool(item.get("cursed", false)) or members.is_empty():
+		if not bool(item.get("cursed", false)):
 			continue
-		var carrier: Adventurer = members[mini(i, members.size() - 1)]
-		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % uids[i])
+		var carrier := find_adventurer(str(member_id))
+		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % int(pairing[member_id]))
 		knowledge.unfile_condition(cond)
 		cond["hidden"] = true
 		cond["aware"] = false

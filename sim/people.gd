@@ -49,9 +49,12 @@ static func settle(sim: Simulation, adventurer: Adventurer) -> void:
 	sim.events.add_backstory(adventurer)
 
 
-## After a load: what is built again from the rest. Their backstory, and
-## what counts toward their view of the clerk (Reputation).
+## After a load: what is built again from the rest. Their kit's content
+## (from their sheets), their backstory, and what counts toward their view of
+## the clerk (Reputation).
 static func after_load(sim: Simulation) -> void:
+	for adventurer: Adventurer in sim.adventurers:
+		adventurer.refresh_kit()
 	rebuild_backstory(sim)
 	Reputation.rebuild(sim)
 	Repute.rebuild(sim)

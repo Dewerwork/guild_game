@@ -168,8 +168,11 @@ func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
 	for quest: Dictionary in data.quests:
 		var client: Dictionary = quest["client"] if quest["client"] is Dictionary else Quest.client_block(data, str(quest["client"]))
 		assert_ne(str(client.get("name", "")), "", "%s has a client" % quest["id"])
+		var hazards: Array = (quest["hidden_hazards"] as Array).duplicate()
+		for entry: Variant in quest.get("road_hazards", []):
+			hazards.append(str(entry["tag"]))
 		for tag: Variant in quest.get("rumours", {}):
-			assert_has(quest["hidden_hazards"], tag, "%s's own rumour is about its hidden hazard" % quest["id"])
+			assert_has(hazards, tag, "%s's own rumour is about a hazard of its own, at the work or on the road" % quest["id"])
 	for tag: String in data.tags:
 		assert_eq((data.rumour_lines[tag] as Array).size(), 3, "%s has three rumours" % tag)
 

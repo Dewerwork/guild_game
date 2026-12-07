@@ -1,0 +1,9 @@
+{
+  "id": "north_road",
+  "name": "the north road",
+  "danger_rank": "F",
+  "tags": [],
+  "encounters": [{"tag": "heavy_combat", "weight": 2}, {"tag": "negotiation", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

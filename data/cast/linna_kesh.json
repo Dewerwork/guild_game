@@ -49,7 +49,7 @@
   "milestone_effects": {"D": {"skills": {"arcane": 3}}, "C": {"skills": {"traps": 2}, "talents": ["counter_ward"]}, "B": {"temperament": {"ambition": 85}}},
   "inventory": [
     {"item": "Ash staff", "type": "Focus, basic", "effect": "None", "value": 10},
-    {"item": "Tannery leather coat", "type": "Armour, basic", "effect": "None", "value": 25},
+    {"item": "Tannery leather coat", "type": "Armour, basic", "effect": "None", "value": 25, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Spellbook", "type": "Spellbook", "effect": "None. Half of it is in her own shorthand.", "value": 40},
     {"item": "Ivo's lockpicks", "type": "Tools", "effect": "None. She keeps them so he cannot use them.", "value": 5},
     {"item": "Master Hale's reference", "type": "Keepsake", "effect": "Proof of three years' study, read until the folds wore through", "value": 0},

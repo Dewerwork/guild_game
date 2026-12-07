@@ -499,6 +499,8 @@ static func slip_facts(slip: Dictionary, today: int) -> Array[String]:
 	lines.append("For %s  ·  Party of %d recommended  ·  %s each way  ·  %s of work" % [
 		slip["client_name"], slip["recommended_party_size"], days(int(slip["distance_days"])), days(int(slip["work_days"]))])
 	lines.append("Client's estimate %s  ·  Tags: %s" % [slip["claimed_rank"], ", ".join(PackedStringArray(slip["visible_tags"]))])
+	if not str(slip.get("road", "")).is_empty():
+		lines.append(str(slip["road"]))
 	lines.append("Fee %d copper  ·  %s  ·  Back in about %s" % [
 		slip["reward"], deadline_text(slip, today), days(int(slip["trip_days"]))])
 	return lines

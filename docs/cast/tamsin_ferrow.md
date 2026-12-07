@@ -145,7 +145,7 @@ Her Locks and devices rating comes from mill machinery, not locks.
 | Rank | What changes |
 | --- | --- |
 | E | Heavy combat rises to 2. She stops apologising in debriefs. |
-| D | Gains the talent Shoulder to the Door: once per quest she holds a choke point, and one ally avoids an injury. |
+| D | Gains the talent Shoulder to the Door: once on each leg of a quest (out, the job, home) she holds a choke point, and one ally avoids an injury. |
 | C | Beasts rises to 2. She starts asking for quests herself, and her Ambition rises to 60. |
 | B | Heavy combat rises to 3. Newcomers begin asking to quest with her. |
 

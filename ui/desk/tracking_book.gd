@@ -206,8 +206,9 @@ func _entry(party: Dictionary, holder: Control) -> Control:
 			what = "News run after the party on “%s”" % party["quest_title"]
 		"rescue":
 			what = "Rescue for the party on “%s”" % party["quest_title"]
-	var facts := UiKit.wrapped("%s  ·  left day %d  ·  expected day %d" % [
-		what, party["left_day"], party["expected_return_day"]], UiKit.INK_FAINT, SMALL_PRINT)
+	var facts := UiKit.wrapped("%s  ·  left day %d  ·  expected day %d%s" % [
+		what, party["left_day"], party["expected_return_day"],
+		"  ·  %s" % party["where"] if not str(party.get("where", "")).is_empty() else ""], UiKit.INK_FAINT, SMALL_PRINT)
 	bottom.add_child(facts)
 	# The drawer's stamps, pressed anywhere on the entry. Each mark has its own
 	# place: Missing at the left, Deceased at the right, both inside the page.

@@ -56,6 +56,9 @@ const HIDDEN := {
 		"soaked": "amount",
 		"return_day": "amount",
 		"returns": "flag",
+		"reached_work": "flag",
+		"loot_lost": "flag",
+		"word_day": "amount",
 	},
 	"Staff": {
 		"loyalty": "percent",

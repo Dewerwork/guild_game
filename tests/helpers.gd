@@ -124,6 +124,50 @@ static func force_margin(sim: Simulation, quest_id: String, member_ids: Array, m
 	sim.forced_rolls.append(roll)
 
 
+## Queues the rolls for the next party sent (quest resolution 5.7):
+## {"travel": n, "main": n, "return": n}, any of them. The main roll goes on
+## forced_rolls, as force_margin's does; the road's on forced_layer_rolls.
+static func force_layer_rolls(sim: Simulation, rolls: Dictionary) -> void:
+	var road := {}
+	for key: Variant in rolls:
+		if str(key) == "main":
+			sim.forced_rolls.append(int(rolls[key]))
+		else:
+			road[str(key)] = int(rolls[key])
+	sim.forced_layer_rolls.append(road)
+
+
+## Forces each layer's margin for the party about to be sent on quest_id:
+## {"travel": m, "main": m, "return": m}, any of them, with layers on. Each
+## layer's fit is worked out as the resolver will: exactly, when the road out
+## is Swift or Smooth (Hard going tires someone) and nobody is hurt before the
+## way home; otherwise the later margins are near what was asked.
+static func force_margins(sim: Simulation, quest_id: String, member_ids: Array, margins: Dictionary,
+		kit_uids: Array = []) -> void:
+	var quest: Quest = sim.quests[quest_id]
+	var members: Array[Adventurer] = []
+	for member_id: Variant in member_ids:
+		members.append(sim.find_adventurer(str(member_id)))
+	var kit: Array[String] = []
+	for uid: int in Journeys.kit_uids(kit_uids):
+		kit.append(str(sim.find_stored(uid)["item"]))
+	var ctx := sim._resolve_context(quest, members, kit, Talents.combine(members, sim.data), 0)
+	var road := Roads.for_quest(quest, sim.data)
+	var so_far := {"carried": Journeys.carried_items(sim, Journeys.pairing(member_ids, kit_uids)), "spent": {},
+		"fates": {}, "fatigue": {}, "main_bonus": 0}
+	var rolls := {}
+	if margins.has("travel") and not road.is_empty():
+		rolls["travel"] = int(LayerFit.breakdown(LayerFit.TRAVEL, ctx, road, so_far)["fit"]) - int(margins["travel"])
+		var tier := Outcome.tier_in(sim.tuning.get_list("tiers_travel"), int(margins["travel"]))
+		so_far["main_bonus"] = int(tier.get("main_bonus", 0))
+	if margins.has("main"):
+		rolls["main"] = int(LayerFit.breakdown(LayerFit.MAIN, ctx, road, so_far)["fit"]) - int(margins["main"])
+	so_far["main_bonus"] = 0
+	if margins.has("return") and not road.is_empty():
+		rolls["return"] = int(LayerFit.breakdown(LayerFit.RETURN, ctx, road, so_far)["fit"]) - int(margins["return"])
+	force_layer_rolls(sim, rolls)
+
+
 ## A sim with one quest and the given adventurers. The quest's slip arrives on day 1.
 static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, overrides: Dictionary = {},
 		extras: Dictionary = {}) -> Simulation:

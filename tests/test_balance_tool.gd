@@ -240,3 +240,46 @@ func test_the_targets_are_the_briefs() -> void:
 func test_godot_leaves_the_reports_alone() -> void:
 	# Godot would read the reports' CSVs as translation tables.
 	assert_true(FileAccess.file_exists("res://docs/balance/.gdignore"))
+
+
+func test_the_turned_back_target_counts_fair_parties_on_easy_roads() -> void:
+	var rows := {}
+	for rule: String in ["today", "new"]:
+		rows["%s|none|0|fair|all" % rule] = _row(100, 75, 2)
+	rows["new|none|0|fair|all"]["easy"] = 50
+	rows["new|none|0|fair|all"]["easy_turned"] = 4
+	var check: Dictionary = Balance.target_checks({"rows": rows}, "new", "none", 0.0)[4]
+	assert_almost_eq(float(check["now"]), 8.0, 0.001)
+	assert_true(bool(check["met"]), "8% is within the target")
+	rows["new|none|0|fair|all"]["easy_turned"] = 5
+	assert_false(bool(Balance.target_checks({"rows": rows}, "new", "none", 0.0)[4]["met"]))
+
+
+func test_an_easy_road_is_one_or_two_days_and_no_worse_than_the_party() -> void:
+	var data := GameData.load_default()
+	var members: Array[Adventurer] = [Adventurer.from_def(data.adventurer_def("hob_garrity"), data)]
+	var near := Quest.from_def(H.quest("q1", {"distance_days": 1, "road": "north_road"}), data, 1)
+	var far := Quest.from_def(H.quest("q1", {"distance_days": 3, "road": "north_road"}), data, 1)
+	var town := Quest.from_def(H.quest("q1", {"distance_days": 0}), data, 1)
+	assert_true(Balance.easy_road(near, members, data), "the north road is F")
+	assert_false(Balance.easy_road(far, members, data), "three days is not near")
+	assert_false(Balance.easy_road(town, members, data), "a town job has no road")
+	members[0].true_rank = 1
+	var mine := Quest.from_def(H.quest("q1", {"distance_days": 2, "road": "old_mine_track"}), data, 1)
+	assert_false(Balance.easy_road(mine, members, data), "the C track is worse than an F party")
+
+
+func test_the_layers_rule_set_turns_parties_back_on_the_road_and_today_never_does() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--rules", "today,layers", "--runs", "2"]))
+	var data := GameData.load_default()
+	var results := Balance.run(options, data)
+	var turned := {"today": 0, "layers": 0}
+	for key: String in results["rows"]:
+		if key.ends_with("|all"):
+			turned[key.get_slice("|", 0)] += int(results["rows"][key]["turned_back"])
+	assert_eq(turned["today"], 0)
+	assert_gt(turned["layers"], 0)
+	var report := Balance.report(results)
+	assert_string_contains(report, "## Where it went wrong")
+	assert_string_contains(report, "### Targets: layers")
+	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")

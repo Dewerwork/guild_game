@@ -34,15 +34,15 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | --- | --- | --- | --- |
 | `resolution.layers` | true | false | Q2 |
 | `resolution.pooling`, `resolution.hazards`, `resolution.return`, `resolution.medicine` | true | false | Q3 to Q6 |
-| `road.base`, `road.per_day`, `road.per_rank_short` | 95, 5, 10 (Q1 sets) | same | Q2 |
+| `road.base`, `road.per_day`, `road.per_rank_short` | 95, 5, 10 (Q1 sets); Q2 chose 105, 5, 10 | same | Q2 |
 | `roads.default_by_distance` | three road ids | same | Q2 |
-| `tiers_travel` | 7.4 | same | Q2 |
+| `tiers_travel` | 7.4; Q2 chose Swift from a margin of 30, adding 10 at the work | same | Q2 |
 | `roll.max_drops_tier` | true | false | Q2 |
 | `harm.stacked_death_percent` | 20 | same | Q2 |
 | `harm.carried_hurt`, `harm.carried_badly_hurt` | −5, −10 | same | Q2 |
 | The default attribute score, for a sheet with none | 10 | 12 | Q3 |
 | `job_done_word_days` | 3 | same | Q2 |
-| `travel.swift_bonus` | 3 | same | Q2 |
+| `travel.swift_bonus` | 3; Q2 keeps it as Swift's own `main_bonus` in `tiers_travel` instead | same | Q2 |
 | `fatigue.hard_going` | 20 | same | Q2 |
 | `pool.min`, `pool.max` | −3, 3 | same | Q3 |
 | `sheet.field_min` | −3 | 0 | Q3 |
@@ -66,6 +66,8 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | `gear.covers_visible_tags` | false | false | Q4 |
 
 Only the switches, `roll.max_drops_tier`, `sheet.field_min` and the misfiled penalty differ between the two files; everything else, the end of the armoury cap included, sits behind a switch.
+
+Q2's values were chosen with the balance tool against the targets in the brief's 6.4 (`docs/balance/q2-layers.md`). With the draft's `road.base` of 95 a fair party was turned back on an easy road one time in nine, and the roll of 100 alone added 0.7 deaths per 100 fair dispatches, mostly a Retreat dropped to a Bad failure. A base of 105 keeps the road a real risk for a party short of its rank; a Swift road out, reached more often and worth more at the work, gives back what the roll of 100 takes.
 
 ## 16. Content to write
 

@@ -45,8 +45,8 @@
   "milestone_effects": {},
   "inventory": [
     {"item": "Garrison short sword", "type": "Weapon, good", "effect": "None", "value": 40},
-    {"item": "Dented round shield", "type": "Armour, basic", "effect": "None", "value": 25},
-    {"item": "Patched mail shirt", "type": "Armour, good", "effect": "None", "value": 60},
+    {"item": "Dented round shield", "type": "Shield", "effect": "None", "value": 25, "soak": 1},
+    {"item": "Patched mail shirt", "type": "Armour, good", "effect": "None", "value": 60, "soak": 1},
     {"item": "Pension papers", "type": "Keepsake", "effect": "He carries them everywhere, folded in oilcloth", "value": 0},
     {"item": "Pipe and tin", "type": "Habit", "effect": "None", "value": 3},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 28}

@@ -1,0 +1,31 @@
+{
+  "id": "job_done_word",
+  "about": "Word from a client that the job a party went on is done, though the party has not come home (quest resolution LAY-9). Written the morning the word comes.",
+  "tellable": false,
+  "parts": [
+    "not_seen_since",
+    "got_word",
+    "in_hall"
+  ],
+  "clerk_parts": [
+    "got_word"
+  ],
+  "unremembered_parts": [
+    "not_seen_since"
+  ],
+  "cannot_open": [
+    "in_hall"
+  ],
+  "witness_subject": "not_seen_since",
+  "file": {
+    "subject": "not_seen_since",
+    "wording": "Word from the client on \"{quest}\": the job's done. Nobody has seen {people} since."
+  },
+  "appraisal": {
+    "in_hall": {
+      "valence": -20,
+      "strength": 40,
+      "half_life_percent": 50
+    }
+  }
+}

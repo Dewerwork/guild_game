@@ -58,7 +58,8 @@
   },
   "roll": {
     "min": 1,
-    "max": 100
+    "max": 100,
+    "max_drops_tier": false
   },
   "tiers": [
     {
@@ -160,6 +161,37 @@
       "loot": 0
     }
   ],
+  "resolution": {
+    "layers": false
+  },
+  "road": {
+    "base": 105,
+    "per_day": 5,
+    "per_rank_short": 10
+  },
+  "roads": {
+    "default_by_distance": ["north_road", "fenn_road", "hill_path"]
+  },
+  "tiers_travel": [
+    {"id": "swift", "name": "Swift", "min_margin": 30, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "", "main_bonus": 10, "returns": true},
+    {"id": "smooth", "name": "Smooth", "min_margin": 15, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "", "main_bonus": 0, "returns": true},
+    {"id": "hard_going", "name": "Hard going", "min_margin": 0, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 1, "hard_going": true, "counts_as": "", "main_bonus": 0, "returns": true},
+    {"id": "turned_back", "name": "Turned back", "min_margin": -25, "reaches_work": false, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "retreat", "main_bonus": 0, "returns": true},
+    {"id": "turned_back_hurt", "name": "Turned back hurt", "min_margin": -45, "reaches_work": false, "harm": "one_hurt", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "retreat", "main_bonus": 0, "returns": true},
+    {"id": "ambushed", "name": "Ambushed", "min_margin": -65, "reaches_work": false, "harm": "one_badly_hurt_rest_hurt", "death_chance_percent": 0, "late_days": 3, "hard_going": false, "counts_as": "bad_failure", "main_bonus": 0, "returns": true},
+    {"id": "road_disaster", "name": "Disaster on the road", "min_margin": null, "reaches_work": false, "harm": "all_badly_hurt", "death_chance_percent": 25, "late_days": 0, "hard_going": false, "counts_as": "disaster", "main_bonus": 0, "returns": true}
+  ],
+  "travel": {
+    "return_retreat_days": 2
+  },
+  "harm": {
+    "stacked_death_percent": 20,
+    "carried_hurt": -5,
+    "carried_badly_hurt": -10
+  },
+  "armour": {
+    "max_soak_per_member": 2
+  },
   "duration": {
     "min_work_days": 1,
     "injury_extra_days": 1
@@ -170,7 +202,8 @@
   },
   "overdue": {
     "complaint_after_days": 3,
-    "back_pay": 50
+    "back_pay": 50,
+    "job_done_word_days": 3
   },
   "money": {
     "font_cost": 25,
@@ -441,7 +474,8 @@
     ],
     "worn_out_harm_percent": 0,
     "exhausted_morale": 0,
-    "exhausted_refusal_morale": 0
+    "exhausted_refusal_morale": 0,
+    "hard_going": 20
   },
   "infirmary": {
     "beds": 4,

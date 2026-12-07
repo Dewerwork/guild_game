@@ -45,6 +45,29 @@ var pressed_on_by: String = ""
 ## id, "life": true if it saved a life}. Recorded as the harm is drawn.
 var spared: Array[Dictionary] = []
 
+# --- The road (quest resolution, Q2) ------------------------------------------------
+## Each layer of the trip they reached, in order, as Resolver gave it: the
+## road out, the work, the road home. Empty for a trip of one roll.
+var layers: Array[Dictionary] = []
+## The road taken, a road id, or "" for none.
+var road_id: String = ""
+## Member id -> the item id they carry from the armoury (B46).
+var carried: Dictionary = {}
+## False if the road turned them back before the work (B47).
+var reached_work: bool = true
+## True if the way home went badly enough that the loot was lost.
+var loot_lost: bool = false
+## Member id -> the tags of the layer where their worst harm happened, for the
+## conditions they bring home.
+var harm_tags: Dictionary = {}
+## Member id -> fatigue gained on a hard road, added when they are home.
+var road_fatigue: Dictionary = {}
+## The day word comes from the client that the job is done, for a party that
+## did it and never came home (LAY-9), or 0.
+var word_day: int = 0
+## True once that word has come and the quest has been paid for.
+var word_paid: bool = false
+
 # --- Kit and loot ------------------------------------------------------------------
 ## Item ids of everything the party carried: gear lent and consumables handed out.
 var kit: Array[String] = []
@@ -118,6 +141,12 @@ var cleared_ids: Array[String] = []
 var above_file_by: Dictionary = {}
 
 
+## The outcome's name for the screen: the road tier's for a trip that ended on
+## the road ("Turned back"), the main tier's otherwise (B47).
+func outcome_name() -> String:
+	return str(tier.get("road_tier_name", tier.get("name", "")))
+
+
 func survivor_ids() -> Array[String]:
 	var out: Array[String] = []
 	for member_id: String in member_ids:
@@ -165,6 +194,8 @@ const FIELD_KINDS := {
 	"said_bands": "clerk", "debrief_notes": "clerk", "finding": "then", "news": "clerk", "known_dead_ids": "clerk",
 	"known_return_day": "clerk", "confirmed_lost": "clerk", "searched": "clerk", "rescued_ids": "then",
 	"overruled_ids": "clerk", "overrule_fit": "then", "cleared_ids": "clerk", "above_file_by": "then",
+	"layers": "then", "road_id": "now", "carried": "now", "reached_work": "then", "loot_lost": "then",
+	"harm_tags": "then", "road_fatigue": "then", "word_day": "now", "word_paid": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

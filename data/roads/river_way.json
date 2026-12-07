@@ -1,0 +1,9 @@
+{
+  "id": "river_way",
+  "name": "the river way",
+  "danger_rank": "F",
+  "tags": [],
+  "encounters": [{"tag": "beasts", "weight": 2}, {"tag": "negotiation", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

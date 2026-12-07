@@ -180,6 +180,8 @@ static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 				str(finding.get("rescue", "")) if not str(finding.get("rescue", "")).is_empty() else "none"])
 		lines.append("    roll %d, margin %+d: %s, %s%s" % [
 			party["roll"], party["margin"], party["tier"], when, ", marked dead" if party["marked_dead"] else ""])
+		for layer: Variant in party.get("layers", []):
+			lines.append("    " + str(layer))
 		var fates: Array[String] = []
 		for member_id: Variant in party["fates"]:
 			fates.append("%s %s" % [names.get(member_id, member_id), str(party["fates"][member_id]).replace("_", " ")])

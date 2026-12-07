@@ -13,8 +13,16 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## townsperson who is a client, or for a client passing through, the block
 ## {"name", "about"}), the client's rumours (tag -> line), and the place it is set, the cause
 ## behind it, the season it comes in and the threat it belongs to, each "" for
-## none. Nothing reads the last four yet.
-const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat"]
+## none. Nothing reads the last four yet. Then the road (quest resolution
+## 5.3): the road taken there and back (a road id, which a quest with a
+## distance may leave out for the default), road_tags and return_tags (to
+## override the road's own tags one way), road_hazards ([{"tag", "layer":
+## "travel" | "return"}]), retrieve (true when the job is to bring something
+## back, LAY-8) and road_draft (true while the road chosen awaits David).
+const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat", "road", "road_tags",
+	"return_tags", "road_hazards", "retrieve", "road_draft"]
+## Where a road hazard can wait.
+const ROAD_LAYERS: Array[String] = ["travel", "return"]
 
 ## This run of the quest: its file id in month 1, then "<file id>-m<month>".
 var id: String = ""
@@ -30,6 +38,16 @@ var hidden_hazards: Array[String] = []
 var party_size: int = 0
 var distance_days: int = 0
 var work_days: int = 0
+## The road there and back, a road id, or "" for the default by distance (Roads).
+var road: String = ""
+## What the quest file says in place of the road's own tags: "road_tags" for
+## the way out, "return_tags" for the way home, each only if given.
+var road_tag_overrides: Dictionary = {}
+## Hazards on the road, hidden like the rest: [{"tag", "layer": "travel" | "return"}].
+## With layers off they are counted with hidden_hazards (from_def), as before roads.
+var road_hazards: Array[Dictionary] = []
+## The job is to bring something back: it is done only if the way home goes well (LAY-8).
+var retrieve: bool = false
 ## What the client means to pay at their own estimate of the rank: their opening offer.
 var reward: int = 0
 ## Days from arrival to the deadline, or -1 for no deadline.
@@ -113,6 +131,22 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	quest.party_size = int(def["party_size"])
 	quest.distance_days = int(def["distance_days"])
 	quest.work_days = int(def["work_days"])
+	quest.road = str(def.get("road", ""))
+	for key: String in ["road_tags", "return_tags"]:
+		if def.get(key) is Array:
+			var tags: Array[String] = []
+			tags.assign(def[key])
+			quest.road_tag_overrides[key] = tags
+	for entry: Variant in def.get("road_hazards", []):
+		if entry is Dictionary:
+			quest.road_hazards.append({"tag": str(entry.get("tag", "")), "layer": str(entry.get("layer", "travel"))})
+	quest.retrieve = bool(def.get("retrieve", false))
+	# With one roll for the whole trip, a hazard on the road is met like any
+	# other hidden one, as it was before roads.
+	if not Resolver.layers_on(data.tuning):
+		for entry: Dictionary in quest.road_hazards:
+			if not quest.hidden_hazards.has(str(entry["tag"])):
+				quest.hidden_hazards.append(str(entry["tag"]))
 	quest.reward = int(def["reward"])
 	var deadline: Variant = def.get("deadline_days")
 	quest.deadline_days = -1 if deadline == null else int(deadline)
@@ -166,6 +200,7 @@ const FIELD_KINDS := {
 	"id": "meta", "def_id": "meta", "title": "content", "client_text": "content", "claimed_rank": "content",
 	"true_rank": "content", "visible_tags": "content", "hidden_hazards": "content", "party_size": "content",
 	"distance_days": "content", "work_days": "content", "reward": "content", "deadline_days": "content",
+	"road": "content", "road_tag_overrides": "content", "road_hazards": "content", "retrieve": "content",
 	"arrived_day": "then", "status": "now", "player_rating": "clerk", "debriefed": "clerk", "debriefed_day": "then",
 	"hazards_reported": "clerk", "told": "clerk", "attempts": "derived", "client_name": "content",
 	"client_id": "content", "client_about": "content", "rumour_lines": "content", "form_open": "temporary", "recommended_party_size": "clerk",
@@ -193,6 +228,10 @@ const SAVE_SKIP := {
 	"work_days": SaveState.FROM_DATA,
 	"reward": SaveState.FROM_DATA,
 	"deadline_days": SaveState.FROM_DATA,
+	"road": SaveState.FROM_DATA,
+	"road_tag_overrides": SaveState.FROM_DATA,
+	"road_hazards": SaveState.FROM_DATA,
+	"retrieve": SaveState.FROM_DATA,
 	"client_id": SaveState.FROM_DATA,
 	"client_name": SaveState.FROM_DATA,
 	"client_about": SaveState.FROM_DATA,
@@ -241,6 +280,7 @@ static func validate(data: GameData) -> Array[String]:
 		for tag: Variant in quest.get("hidden_hazards", []):
 			if (quest.get("visible_tags", []) as Array).has(tag):
 				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
+		problems.append_array(_validate_road(quest, label, data))
 		var client: Variant = quest.get("client")
 		if client is String:
 			var record := data.townsperson_def(str(client))
@@ -258,4 +298,38 @@ static func validate(data: GameData) -> Array[String]:
 					problems.append("Quest %s has a rumour about unknown tag %s." % [label, tag])
 				elif (quest.get("visible_tags", []) as Array).has(tag):
 					problems.append("Quest %s has a rumour about %s, which the slip already shows." % [label, tag])
+	return problems
+
+
+## The road fields: a road that exists, known tags, and road hazards on the
+## way out or the way home.
+static func _validate_road(quest: Dictionary, label: String, data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var road_id := str(quest.get("road", ""))
+	if not road_id.is_empty() and data.road_def(road_id).is_empty():
+		problems.append("Quest %s takes the road %s, which is not a road in data/roads/." % [label, road_id])
+	for field: String in ["road_tags", "return_tags"]:
+		if not quest.has(field):
+			continue
+		if not quest[field] is Array:
+			problems.append("Quest %s: %s must be a list of tags." % [label, field])
+			continue
+		for tag: Variant in quest[field]:
+			if not data.tags.has(str(tag)):
+				problems.append("Quest %s lists unknown tag %s in %s." % [label, tag, field])
+	var hazards: Variant = quest.get("road_hazards", [])
+	if not hazards is Array:
+		problems.append("Quest %s: road_hazards must be a list of {\"tag\", \"layer\"}." % label)
+		return problems
+	for entry: Variant in hazards:
+		if not entry is Dictionary:
+			problems.append("Quest %s: each road hazard needs a tag and a layer." % label)
+			continue
+		if not data.tags.has(str(entry.get("tag", ""))):
+			problems.append("Quest %s has a road hazard with unknown tag %s." % [label, entry.get("tag", "")])
+		if not ROAD_LAYERS.has(str(entry.get("layer", ""))):
+			problems.append("Quest %s has a road hazard on layer %s; it must be travel or return." % [label, entry.get("layer", "")])
+	for field: String in ["retrieve", "road_draft"]:
+		if quest.has(field) and not quest[field] is bool:
+			problems.append("Quest %s: %s must be true or false." % [label, field])
 	return problems

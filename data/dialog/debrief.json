@@ -7,6 +7,8 @@
       "say": [
         {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
+          {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
           {"when": [{"outcome": "triumph"}], "text": ["Smoothest job we've had. We were done ahead of time.", "Couldn't have gone better. Done early, and nobody so much as scratched."]},
           {"when": [{"outcome": "clean_success"}], "text": ["Job's done, near enough the way the slip told it.", "It's done. No great surprises."]},
           {"when": [{"outcome": "costly_success"}], "text": ["We got it done, but it took longer than it should have, and it cost us.", "It's done. Don't ask what it cost."]},
@@ -14,6 +16,9 @@
           {"when": [{"outcome": "bad_failure"}], "text": ["It went badly. We were lucky to get out at all.", "It went wrong from the start. We got out, just."]},
           {"when": [{"outcome": "disaster"}], "text": ["It was a slaughter. We're what's left.", "Don't. Just don't. We're what's left."]},
           {"text": ["None of us should have come back from that."]}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"lost_on_return": false}, {"hard_way_home": true}], "text": ["And the way home was worse than the job.", "Getting home was the hard part."]}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"pressed_on": true}], "text": "We'd have turned back, but {pressed_on_name} wouldn't hear of it."}
@@ -30,7 +35,8 @@
           {"when": [{"result": "late"}], "text": "We were back after the deadline, so the client paid nothing."},
           {"when": [{"result": "back_on_board"}], "text": "The client still wants it done, mind."},
           {"when": [{"result": "failed"}], "text": "And the deadline's gone. The client's given up on us."},
-          {"when": [{"result": "written_off"}], "text": "You'd already marked us dead, so the job was settled without us."}
+          {"when": [{"result": "written_off"}], "text": "You'd already marked us dead, so the job was settled without us."},
+          {"when": [{"result": "word_came"}], "text": "The client sent word the job was done, so the guild's been paid."}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"has_share": true}], "text": "That comes to {share} copper each for us."}
@@ -49,7 +55,7 @@
     },
     "hub": {
       "choices": [
-        {"id": "about_job", "text": "Tell me about the job itself.", "requires": [{"unasked_in": "job"}], "next": "job"},
+        {"id": "about_job", "text": "Tell me about the job itself.", "requires": [{"unasked_in": "job"}, {"saw_work": true}], "next": "job"},
         {"id": "about_party", "text": "How did the party do?", "requires": [{"unasked_in": "party"}], "next": "party"},
         {"id": "about_loot", "text": "About what you brought back.", "requires": [{"loot_open": true}], "next": "loot"},
         {"id": "goodbye", "text": "That's all. Get some rest.", "next": "goodbye"}

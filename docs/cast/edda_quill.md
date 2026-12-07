@@ -140,7 +140,7 @@ Her Locks and devices rating comes from eighteen years of stiff archive cabinets
 | Rank | What changes |
 | --- | --- |
 | D | Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on. |
-| C | Negotiation rises to 2. Gains the talent Last Rites: once per quest on an undead quest, one ally avoids an injury. |
+| C | Negotiation rises to 2. Gains the talent Last Rites: once on each leg of an undead quest (out, the job, home), one ally avoids an injury. |
 
 ## Starting inventory
 

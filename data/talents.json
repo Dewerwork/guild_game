@@ -134,14 +134,14 @@
     },
     "hold_the_line": {
       "label": "Hold the line",
-      "text": "Once per quest she stands her ground in a rout: one fewer of her party dies, and comes home badly hurt instead.",
+      "text": "Once on each leg of a quest (out, the job, home) she stands her ground in a rout: one fewer of her party dies, and comes home badly hurt instead.",
       "effects": {
         "prevents_one_death": true
       }
     },
     "shoulder_to_the_door": {
       "label": "Shoulder to the Door",
-      "text": "Once per quest she holds a choke point, and one ally avoids an injury.",
+      "text": "Once on each leg of a quest (out, the job, home) she holds a choke point, and one ally avoids an injury.",
       "effects": {
         "prevents_one_injury": true
       }
@@ -212,7 +212,7 @@
     },
     "calm_the_herd": {
       "label": "Calm the Herd",
-      "text": "Once per quest, a fight with beasts becomes a stand-off, and one ally is spared an injury.",
+      "text": "Once on each leg of a quest (out, the job, home), a fight with beasts becomes a stand-off, and one ally is spared an injury.",
       "effects": {
         "prevents_one_injury": {
           "tags": [
@@ -223,7 +223,7 @@
     },
     "last_rites": {
       "label": "Last Rites",
-      "text": "Once per quest on an undead quest, one ally avoids an injury.",
+      "text": "Once on each leg of an undead quest (out, the job, home), one ally avoids an injury.",
       "effects": {
         "prevents_one_injury": {
           "tags": [
