@@ -48,7 +48,7 @@
       "about": "Quests at the desk, dispatch, outcomes, kit, trade, money, the clerk's career and the summaries",
       "sources": ["sim/quest.gd", "sim/party.gd", "sim/outcome.gd", "sim/fit.gd", "sim/growth.gd", "sim/talents.gd",
         "sim/loot.gd", "sim/market.gd", "sim/money.gd", "sim/search.gd", "sim/trip_events.gd", "sim/career.gd",
-        "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd",
+        "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd", "sim/resolver.gd",
         "data/quests/*", "data/classes.json", "data/items.json", "data/traders.json", "data/talents.json"],
       "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living"],
@@ -57,7 +57,8 @@
         "slip", "intake", "pin", "post", "reward", "rank"],
       "tests": ["test_quests.gd", "test_offer.gd", "test_pinning.gd", "test_fit.gd", "test_outcome.gd", "test_duration.gd",
         "test_growth.gd", "test_talents.gd", "test_kit.gd", "test_trade.gd", "test_money.gd", "test_missing.gd",
-        "test_search.gd", "test_career.gd", "test_summary.gd", "test_calendar.gd", "test_living.gd", "test_debrief_sheet.gd"]
+        "test_search.gd", "test_career.gd", "test_summary.gd", "test_calendar.gd", "test_living.gd", "test_debrief_sheet.gd",
+        "test_resolver.gd", "test_balance_tool.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
@@ -221,6 +222,6 @@
   "tuning_files": ["tests/fixtures/tuning_brief.json", "data/tuning.json"],
   "run_everything": ["addons/*", "project.godot", ".gutconfig.json", "sim/tuning.gd", "tests/helpers.gd"],
   "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json",
-    "tools/bench.gd", "tools/record_golden.gd", "tools/relation_report.gd", "tools/screenshot.gd",
+    "tools/bench.gd", "tools/record_golden.gd", "tools/balance.gd", "tools/record_resolver_cases.gd", "tools/relation_report.gd", "tools/screenshot.gd",
     "ui/fonts/*.txt"]
 }
