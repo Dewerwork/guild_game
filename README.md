@@ -4367,6 +4367,10 @@ open, decided as follows:
   never leads back through someone who heard it after seeing it. It is the
   one thing here that changes a campaign with downtime off: the year at
   scale, from day 193.
+- **Nobody goes out by day in the tutorial week** (`Onboarding.keeps_in`),
+  whose lessons send the clerk to people in the hall by name. Found at the
+  final full run: since pull request 4, someone following the marks could
+  not finish the first day's lessons.
 
 ### The town: gossip in town
 
@@ -4417,7 +4421,11 @@ open, decided as follows:
   `bad_told_at` (35). Big news (a death, someone marked dead, a broken
   promise) still travels while it is remembered at all. Over the year at
   scale this halves the rumours passed on, to about 80 a day
-  (`Gossip.told_below`).
+  (`Gossip.told_below`). The tutorial's wrong story is staged only on
+  someone who would still tell it, and its lesson opens only while there
+  is such a person to point at (`Lessons._rumour_wrong`), so it never
+  opens with nobody marked. In the followed week of seed 1234 nobody still
+  tells it by day 6, and the optional lesson does not come.
 - **A stranger's news counts half in a view**
   (`reputation.heard_by_closeness`). Closeness scales a heard memory, by
   half for news of a stranger, but a view counts a memory by its strength

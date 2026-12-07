@@ -8,7 +8,7 @@ const DIR := "res://docs/content"
 ## second list means any others are allowed (the large sheets).
 var _kinds := {
 	"quest": [Quest.FIELDS, Quest.OTHER_FIELDS],
-	"place": [Places.FIELDS, [] as Array[String]],
+	"place": [Places.FIELDS, Places.OPTIONAL],
 	"townsperson": [Townsfolk.FIELDS, Townsfolk.OPTIONAL],
 	"event": [["id", "parts"] as Array[String], EventLog.RECORD_KEYS],
 	"staff": [Staff.FIELDS, [] as Array[String]],
@@ -35,7 +35,7 @@ func test_each_blank_record_has_its_kinds_fields() -> void:
 		var others: Array = _kinds[kind][1]
 		for field: Variant in needed:
 			assert_true(blank.has(field), "%s.md has %s" % [kind, field])
-		if kind == "place" or not others.is_empty():
+		if not others.is_empty():
 			for field: Variant in blank:
 				assert_true(needed.has(field) or others.has(field), "%s.md's %s is a field the game knows" % [kind, field])
 

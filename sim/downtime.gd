@@ -28,9 +28,10 @@ static func room(sim: Simulation, adventurer: Adventurer, chosen: String) -> Str
 
 ## Whether they go out for the day, on their own generator: town.out_percent
 ## in 100, more with a full purse or low morale. Never anyone who cannot sit
-## in the hall (badly hurt, or resting on orders).
+## in the hall (badly hurt, or resting on orders), nor anyone in the tutorial
+## week, whose lessons name the people to find there.
 static func goes_out(sim: Simulation, adventurer: Adventurer) -> bool:
-	if not on(sim.tuning) or not adventurer.can_sit():
+	if not on(sim.tuning) or not adventurer.can_sit() or Onboarding.keeps_in(sim.onboarding):
 		return false
 	var tuning := sim.tuning
 	var chance := tuning.get_int("town.out_percent")
