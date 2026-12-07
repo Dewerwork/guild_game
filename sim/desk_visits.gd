@@ -8,6 +8,32 @@ extends RefCounted
 ## there and call in here.
 
 
+## The desk's morning, in this order (each can draw on what the ones before
+## it did): those still waiting since yesterday tire, new slips come in
+## (unless the guide took them), applicants due today arrive, slips past
+## their deadline lapse, then the family of anyone whose death the clerk
+## learned of yesterday (KinVisits), anyone saying goodbye, and anyone
+## asking for work.
+static func open_desk(sim: Simulation) -> void:
+	tire_clients(sim)
+	tire_applicants(sim)
+	if not Onboarding.took_slips(sim.onboarding):
+		receive_slips(sim)
+	receive_applicants(sim)
+	expire_quests(sim)
+	KinVisits.receive(sim)
+	receive_farewells(sim)
+	receive_requests(sim)
+
+
+## The desk at the day's end: complaints about parties overdue, then anyone
+## still waiting for an answer goes home without one.
+static func close_desk(sim: Simulation) -> void:
+	count_complaints(sim)
+	ignore_requests(sim)
+	KinVisits.send_home(sim)
+
+
 static func receive_slips(sim: Simulation) -> void:
 	var count := sim.rng.randi_range(sim.tuning.get_int("intake.min_slips_per_day"), sim.tuning.get_int("intake.max_slips_per_day"))
 	for i: int in range(count):
@@ -98,17 +124,42 @@ static func tire_clients(sim: Simulation) -> void:
 
 
 ## At the end of each day, every party more than the allowed days overdue and
-## not marked missing draws a complaint.
+## not marked missing draws a complaint. With town.kin_visits, whoever made
+## it is named (complainant), and a complaint someone made is written as
+## complained_overdue, so it travels in talk.
 static func count_complaints(sim: Simulation) -> void:
 	var limit := sim.tuning.get_int("overdue.complaint_after_days")
 	for party: Party in sim.parties:
 		if not party.in_tracking_book() or party.marked_missing or party.searched:
 			continue
 		var overdue := party.days_overdue(sim.calendar.day)
-		if overdue > limit:
-			sim._current_week().complaints += 1
+		if overdue <= limit:
+			continue
+		sim._current_week().complaints += 1
+		var by := complainant(sim, party) if KinVisits.on(sim.tuning) else null
+		if by == null:
 			sim._carried_log.append("Overnight, a family complained that the party sent to \"%s\" is %d days overdue." % [
 				sim._quest_title(party), overdue])
+			continue
+		sim._write_event("complained_overdue", 2, {by.id: "complained"}, {"overdue": overdue}, [], party.quest_id)
+		sim._carried_log.append("Overnight, %s complained that the party sent to \"%s\" is %d days overdue." % [
+			by.name, sim._quest_title(party), overdue])
+
+
+## Who complains of an overdue party: kin of one of its members, alive and in
+## town (KinVisits.TIES' first kinds), else the quest's client if they live
+## in town, else nobody (null).
+static func complainant(sim: Simulation, party: Party) -> Townsperson:
+	var ids := sim.town.keys()
+	ids.sort()
+	for member_id: String in party.member_ids:
+		for id: Variant in ids:
+			var person: Townsperson = sim.town[id]
+			if person.alive and person.reach == "town" and not KinVisits.tie_to(person, member_id, KinVisits.TIES[0]).is_empty():
+				return person
+	var quest: Quest = sim.quests.get(party.quest_id)
+	var client: Townsperson = sim.town.get(quest.client_id) if quest != null else null
+	return client if client != null and client.alive and client.reach == "town" else null
 
 
 ## Each morning a few adventurers in town may come to the desk asking for

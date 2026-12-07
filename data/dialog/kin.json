@@ -1,0 +1,100 @@
+{
+  "start": "came",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "came": {
+      "say": [
+        {
+          "speaker": "visitor",
+          "text": [
+            "I'm {visitor}. I'm here about {dead}, {tie}. Word came the guild had news, and I'd sooner hear it from you than from the street.",
+            "My name's {visitor}. I've come about {dead}, {tie}. Tell me what happened.",
+            "{visitor}. It's about {dead}, {tie}. They're saying things in the street. I want it from you."
+          ]
+        }
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {
+          "id": "plain",
+          "text": "I won't dress it up. {telling}",
+          "effects": [{"answer": "plain"}],
+          "next": "plain"
+        },
+        {
+          "id": "soften",
+          "text": "It was quick. Nobody could have done more.",
+          "effects": [{"answer": "soften"}],
+          "next": "soft"
+        },
+        {
+          "id": "pay",
+          "text": "I won't dress it up. {telling} The guild will see to the burying.",
+          "requires": [{"can_pay": true}],
+          "effects": [{"answer": "pay"}],
+          "next": "paid"
+        }
+      ]
+    },
+    "plain": {
+      "say": [
+        {
+          "speaker": "visitor",
+          "one_of": [
+            {
+              "when": [{"blamed": true}],
+              "text": [
+                "{blamed_name}. I'll remember that name.",
+                "So someone could have turned back, and didn't. Thank you for telling me straight."
+              ]
+            },
+            {
+              "text": [
+                "Thank you for not dressing it up.",
+                "I see. Better from you than from the street."
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "end:done"
+    },
+    "soft": {
+      "say": [
+        {
+          "speaker": "visitor",
+          "text": [
+            "Quick. That's something, at least.",
+            "Thank you. I needed to hear that."
+          ]
+        }
+      ],
+      "next": "end:done"
+    },
+    "paid": {
+      "say": [
+        {
+          "speaker": "visitor",
+          "one_of": [
+            {
+              "when": [{"blamed": true}],
+              "text": [
+                "{blamed_name}. I'll remember that name. And thank you, for the burying."
+              ]
+            },
+            {
+              "text": [
+                "The burying too? That's good of the guild. Thank you.",
+                "I didn't know how we'd manage the burying. Thank you."
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "end:done"
+    }
+  }
+}

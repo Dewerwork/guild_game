@@ -74,6 +74,14 @@ func play_day(sim: Simulation) -> void:
 	for request: Dictionary in sim.view()["requests"]:
 		_answer_request(sim, str(request["id"]))
 
+	# Anyone come about a death is told plainly, gently, or with the burying
+	# paid for, at random, or now and then left to wait all day.
+	for visit: Dictionary in sim.view().get("kin", []):
+		var kin_key := Simulation.kin_key(str(visit["id"]))
+		var answers: Array = sim.conversation_view(kin_key)["choices"]
+		if not answers.is_empty() and rng.randf() < 0.85:
+			sim.choose(kin_key, str(answers[rng.randi_range(0, answers.size() - 1)]["id"]))
+
 	# Anyone wanting a word gets an answer, picked at random.
 	for story: Dictionary in sim.view()["stories"]:
 		var key := Simulation.story_key(str(story["id"]))

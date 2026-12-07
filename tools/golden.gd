@@ -48,6 +48,7 @@ const SETTINGS := {
 	"town.gossip": true,
 	"gossip.staff": true,
 	"advice.enabled": true,
+	"town.kin_visits": true,
 	"town.week_end_talk_percent": 0,
 	"gossip.small_news.juice_below": 4,
 	"reputation.heard_by_closeness": true,
@@ -91,8 +92,9 @@ static func settings_for(scale: bool) -> Dictionary:
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v12.save) were written with: these, before gossip, honesty, the
-## career, the clients, downtime, the town's talk and advice, and with the
+## save_v13.save) were written with: these, before gossip, honesty, the
+## career, the clients, downtime, the town's talk, advice and the family at
+## the desk, and with the
 ## examiner's visit, her seniority weights and the clerk's rent and food as
 ## they were before 3 December. They are real saves from older versions, so
 ## they cannot be written again.
@@ -107,6 +109,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("town.gossip")
 	settings.erase("gossip.staff")
 	settings.erase("advice.enabled")
+	settings.erase("town.kin_visits")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
