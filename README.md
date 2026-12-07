@@ -64,7 +64,7 @@ paperwork on the desk below.
 | 45. The desk (pull request 7 of `docs/design/town-build-brief.md`) | **Done**, with what the family and the clerk say, and the rumours of the visit and the complaint, in draft. With `town.kin_visits`, when the clerk learns of a death (at the debrief, on marking a party dead, when someone sent after a party dies, or a death in town), a townsperson tied to the dead as kin or a spouse, or failing that a friend, comes to the desk the next morning and stands at the counter. The clerk tells it plainly, softens it ("It was quick. Nobody could have done more."), or tells it plainly and pays 20 copper for the burying, offered only while the desk can afford it; left unanswered all day, they go home. Each writes `kin_visit` and moves their view of the guild; told, they learn of the death from the clerk, in the clerk's version. Softening a death someone was blamed for is a lie: when someone who was there tells them how it was, or they already knew, the clerk is caught out. An overdue party's complaint names who made it, a member's kin or the client, and travels in talk (`complained_overdue`). With it off, every trace is as it was |
 | 46. The guild's standing (pull request 8 of `docs/design/town-build-brief.md`) | **Done**, with the summary's words and the rent's rumour lines in draft. With `repute.enabled`, every townsperson's view of the guild is moved by more of what they remember: being caught out by the clerk, a debt an adventurer left unpaid, a brawl an adventurer started, a hand lent, the clerk behind with the rent (`rent_owed`, each week in arrears, the landlady's), a member retiring into town life and the clerk's warning at the review. The town's figure is the average of the views of those living in town, its clients and tradespeople counting double; country clients are left out. At each month's refill a job goes back into the pool only by chance once its client's view is below -10, down to 25 in 100 at -50, so a client who has had enough takes the work elsewhere; while the figure at the last month's end is below -25, one slip fewer comes in a day; at each month's end each tradesperson's standing settles 5 points toward 35 plus the figure; and the month's summary says in words how the town regards the guild, in five bands, never the number. With it off, every trace is as it was |
 
-1717 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1802 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
 
 ## What you need
@@ -914,34 +914,138 @@ Settings come from `.gutconfig.json`, which points GUT at the `tests/` folder.
 ### From the command line
 
 Run these from the project folder, the one containing `project.godot`.
-Import the project first, so Godot knows about every script. Do this again
-whenever scripts have been added or renamed (after a `git pull`, say):
+
+**While you work, run the tests your change touches:**
+
+```bash
+godot --headless -s tools/run_tests.gd --path .
+```
+
+It compares your branch with the default branch, from where the branch left
+it, counting uncommitted and untracked files too. It works out which tests
+those changes touch (see "Which tests a change runs", below) and runs them in
+several Godot processes at once, as many as the machine has processors, up to
+eight. A change to one part of the game usually runs 30 to 60 of the 177
+scripts, in one to three minutes on four processors; a whole feature, which
+touches the simulation, the tuning and the screens at once, runs more of
+them. To see what it would run, and why, without running anything:
+
+```bash
+godot --headless -s tools/run_tests.gd --path . -- --list
+```
+
+| Option | What it does |
+| --- | --- |
+| `--list` | Says what would run, and why each script was picked, and runs nothing |
+| `--since=REF` | Compares with `REF` instead: `--since=HEAD` for uncommitted work only |
+| `--module=town,saves` | Runs these modules (the table below) |
+| `--file=test_repute.gd` | Runs these scripts |
+| `--all` | Runs every script in `tests/` |
+| `--slow` | Also runs the slow test (below) when the change touches it, or always with `--all` |
+| `--jobs=N` | Runs N processes at once |
+| `--record-times` | Keeps each script's time in `tests/test_times.json`, which shares the scripts out evenly between processes. Do it now and then with `--all` |
+| `--import` | Imports the project first. It does this by itself when a script declares a class Godot has not seen, or a new picture, font or sound has not been imported |
+
+**Read the summary at the end.** It gives the totals, then a `FAILED` line for
+every failing test with what it expected, a `DID NOT RUN` line for every script
+that was meant to run and did not, and a `PROBLEM` line for a process that
+ended without its results. A test script that does not parse is skipped by
+GUT with only a warning, so GUT alone would still say every test passed; the
+runner names it and quotes the parse error. The exit code is 1 if anything is
+wrong. Each process's whole output is in `tests/results/shard_N.log`.
+
+**Before a pull request**, run the same with `--slow`. The tests a pull
+request's changes touch must pass; that is the check for a pull request.
+Run every test, the slow one too, when a change restructures the simulation,
+when the runner says it is running every test anyway, and with the last pull
+request of a build plan:
+
+```bash
+godot --headless -s tools/run_tests.gd --path . -- --all --slow
+```
+
+On four processors every script in `tests/` ran in 7 minutes this way, where
+it takes 31 minutes in one process. The slow test adds a minute or two, as it
+runs beside the others.
+
+GUT's own command still runs every test in one process. Import the project
+first, so Godot knows about every script, whenever scripts have been added or
+renamed (after a `git pull`, say):
 
 ```bash
 godot --headless --import --path .
 ```
 
-Then run every test:
-
 ```bash
 godot --headless -d -s addons/gut/gut_cmdln.gd --path .
 ```
 
-**Read the output; do not rely on the exit code alone.** GUT exits with code 0
-even when it found no tests at all. The end of the output should look like this:
+Read its output too: GUT exits with code 0 even when it found no tests at all,
+or skipped a script that does not parse. The end should look like this:
 
 ```
 Totals
 ------
-Scripts              147
-Tests               1543
-Passing Tests       1543
+Scripts             177
+Tests              1802
+Passing Tests      1802
 ...
 ---- All tests passed! ----
 ```
 
 Check that the number of tests is what you expect, that nothing is listed as
 failing, and that no `ERROR` or `WARNING` lines appear above the results.
+Do not run it with `-d` from another program: with the debugger on and no
+terminal to type into, a script error stops GUT before it reports, and it
+still exits with 0.
+
+### Which tests a change runs
+
+`tests/modules.json` splits the tests into modules, and says which files
+belong to each. `tools/test_selection.gd` reads it. A change to a file runs:
+
+- the tests of every module whose `sources` include the file;
+- the tests that name the file, or name a helper or tool that does
+  (`preload("res://...")`), and tests that name its class;
+- for a test script, the script itself and the tests that preload it;
+- for a tuning file (`data/tuning.json`, `tests/fixtures/tuning_brief.json`),
+  the modules whose `tuning` lists a section whose numbers changed;
+- for a hub, a file too central to map whole (`sim/simulation.gd`,
+  `sim/game_data.gd`, `sim/save_file.gd`, `sim/adventurer.gd`), the modules
+  whose `keywords` or classes appear in the changed lines or the functions
+  they are in. A change to `simulation.gd` inside the downtime runs `town`;
+- every test, when the map has no place for a file, a hub's changed lines
+  name no module, or a tuning section is in no module. The runner says which.
+
+Some modules also have `catch_all` globs: any change to the simulation or the
+content runs `golden`, any change to a script in `sim/` or `ui/` runs
+`guards`, and any change to `ui/` runs `ui_smoke`. Documents run nothing,
+unless a test reads them (`test_cast_data.gd` reads `docs/cast/`).
+
+| Module | Its tests |
+| --- | --- |
+| `guards` | Checks that read the code: loops of declarations, the size of Simulation, content ids in code |
+| `golden` | The golden master, the snapshot, the view cache, random campaigns |
+| `saves` | Saving and loading, the old save files, replays |
+| `slow` | The full year at scale (only with `--slow`) |
+| `content` | The content in `data/` loads and holds together |
+| `quests` | Quests, dispatch, outcomes, kit, trade, money, the clerk's career, the summaries |
+| `conversation` | The dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines |
+| `people` | Feelings, relations, memory, temperament, romance, the hall's life, stories, honesty |
+| `town` | Townspeople, downtime, gossip, kin at the desk, advice, clients, the guild's standing |
+| `infirmary` | Conditions, injuries, the infirmary, fatigue |
+| `rooms` | Training, drills, exams, tests, the magic room, wards, fixtures |
+| `onboarding` | Wenna's last week, and its screens |
+| `ui_smoke` | A week played through the screen, for any change to `ui/` |
+| `ui_core`, `ui_paper`, `ui_desk`, `ui_talk`, `ui_hall`, `ui_rooms` | The screen, by the part of `ui/` each covers |
+| `test_runner` | The map itself: `test_modules.gd` |
+
+A new test script or source file needs a place in the map: put a test in a
+module's `tests`, and any other file in a module's `sources`. A new tuning
+section goes in the `tuning` of every module whose tests read it.
+`tests/test_modules.gd` fails until everything has a place, and until then
+the runner runs every test whenever that file changes. Keep scratch files out
+of the project folder for the same reason.
 
 ### The golden master
 
@@ -983,8 +1087,15 @@ clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
 than a year can give), so it is always a whole year: the random player's
 clerk is careless, and whether they would last is chance, moved by any
 change to the game. The benchmark at scale plays the same world. It
-takes minutes, so it is not in the everyday suite. Run it before merging
-anything that restructures the simulation:
+takes minutes, so it is not in the everyday suite. `tools/run_tests.gd`
+runs it with `--slow` when a change touches the simulation or the content.
+Run it before merging anything that restructures the simulation:
+
+```bash
+godot --headless -s tools/run_tests.gd --path . -- --module=slow
+```
+
+or with GUT's own command:
 
 ```bash
 godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
@@ -1636,9 +1747,12 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  every paper at its fullest, nothing off its page or cut short),
                  the test that a week played through the screen never shows a
                  text box, scroll bar, drop-down or check box
-                 (test_no_widgets.gd), and
+                 (test_no_widgets.gd), the test that the module map places every
+                 file (test_modules.gd), and
                  tests/fixtures/ (the brief's tuning, and a small conversation
-                 graph for the engine's tests)
+                 graph for the engine's tests); modules.json (the module map:
+                 which tests cover which files) and test_times.json (each
+                 script's time, to share them out between processes)
 docs/cast/       The cast's character sheets, as design documents
 docs/design/     Build plans: full-build-plan.md (every phase still to build, in order,
                  written out in full: the one to build from), next-build-plan.md (the
@@ -1663,11 +1777,15 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  week's tests and screenshot.gd --tutorial) and mark_follower.gd
                  (a player who knows nothing but the screen: it clicks what is
                  marked and presses the key an arrow shows, to prove the week
-                 can be followed)
+                 can be followed); run_tests.gd (runs the tests a change touches,
+                 in several processes), test_selection.gd (which tests a change
+                 touches, from tests/modules.json) and gut_timing_hook.gd (times
+                 each test script for run_tests.gd)
 tests_slow/      The slow tests, outside the everyday suite: the full year at scale
-                 (run with .gutconfig_slow.json)
+                 (run with run_tests.gd --slow, or .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
+CLAUDE.md        Notes for Claude: which tests to run when
 ```
 
 The `.uid` file next to each script is Godot's id for that script. Keep them
