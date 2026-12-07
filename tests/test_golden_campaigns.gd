@@ -76,6 +76,28 @@ func test_the_campaigns_use_every_room() -> void:
 	assert_gt(yard_lines, 0, "no campaign trained anyone, so the golden master cannot guard training")
 
 
+func test_the_campaigns_go_out_into_town_and_something_comes_of_it() -> void:
+	var outcomes := 0
+	for played: Dictionary in _played:
+		for event: Dictionary in (played["sim"] as Simulation).events.events:
+			if Activities.OUTCOME_EVENTS.has(str(event["type"])):
+				outcomes += 1
+	assert_gt(outcomes, 0, "nothing came of an evening out, so the golden master cannot guard downtime")
+	assert_true(_someone_went_out(), "nobody went out by day, so the golden master cannot guard it")
+
+
+## Replays the first campaign until someone is out in Thornwick for the day.
+func _someone_went_out() -> bool:
+	var recorded: Dictionary = _played[0]["recorded"]
+	var sim := Simulation.new(Golden.data_for(recorded), int(recorded["sim_seed"]))
+	for action: Dictionary in (_played[0]["sim"] as Simulation).action_log:
+		sim.apply_action(action)
+		for adventurer: Adventurer in sim.adventurers:
+			if Downtime.is_out(adventurer):
+				return true
+	return false
+
+
 func test_the_campaigns_pass_news_on_and_some_of_it_drifts() -> void:
 	var rumours := 0
 	var drifted := 0

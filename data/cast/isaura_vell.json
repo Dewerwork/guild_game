@@ -224,6 +224,7 @@
   "dreads": [],
   "seeks": ["arcane"],
   "avoids": ["beasts"],
+  "downtime": {"likes": ["studying"], "avoids": ["gambling"]},
   "masks_morale": false,
   "collegium": true,
   "wild_magic": true,

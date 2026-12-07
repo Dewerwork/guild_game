@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 11
+const VERSION := 12
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -92,7 +92,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
 	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
-		9: _from_9, 10: _from_10}
+		9: _from_9, 10: _from_10, 11: _from_11}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -291,6 +291,22 @@ static func _from_10(saved: Dictionary) -> Dictionary:
 	var quests: Dictionary = (saved["game"] as Dictionary).get("quests", {})
 	for key: Variant in quests:
 		(quests[key] as Dictionary)["client_greeting"] = ""
+	return saved
+
+
+## Version 11 had no downtime (town-build-brief 9.8): nobody had a third of
+## a day's training or rest put by, tended their kit or owed anyone in town.
+## Tastes are left out, so each keeps those on their sheet, as an adventurer
+## in a new campaign does.
+static func _from_11(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	for adventurer: Dictionary in game.get("adventurers", []):
+		adventurer["town_thirds"] = {}
+		adventurer["kit_tended_day"] = 0
+		adventurer["debts"] = []
+	for group: String in ["staff", "town"]:
+		for record: Variant in (game.get(group, {}) as Dictionary).values():
+			(record as Dictionary)["debts"] = []
 	return saved
 
 

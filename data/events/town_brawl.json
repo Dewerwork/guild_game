@@ -1,0 +1,17 @@
+{
+  "id": "town_brawl",
+  "about": "A fight on an evening out, drinking or at dice (Downtime, town-build-brief 9.5). The one drinking started it; another there was hit. Draft.",
+  "parts": ["started", "hit", "saw"],
+  "other_side": {"started": "hit", "hit": "started"},
+  "witness_subject": "started",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} got into a fight in town",
+  "soft_facts": ["blame"],
+  "appraisal": {
+    "started": {"valence": -30, "strength": 90},
+    "hit": {"valence": -50, "strength": 90},
+    "saw": {"valence": -10, "strength": 45, "half_life_percent": 50},
+    "heard_of": {"valence": -15, "strength": 35, "half_life_percent": 50}
+  }
+}

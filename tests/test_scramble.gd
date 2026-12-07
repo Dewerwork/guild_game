@@ -79,6 +79,9 @@ func _other(sim: Simulation, how: String, was: Variant) -> Variant:
 			return int(was) + _rng.randi_range(1, 9)
 		"flag":
 			return not bool(was)
+		"debts":
+			var owed: Array[Dictionary] = [{"to": "someone", "amount": _rng.randi_range(1, 9), "since": 1}]
+			return owed
 		"word":
 			return "%s_x" % was
 		"ratings":

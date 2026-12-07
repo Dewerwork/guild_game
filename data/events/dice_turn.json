@@ -1,0 +1,16 @@
+{
+  "id": "dice_turn",
+  "about": "A big turn at dice on an evening out (Downtime, town-build-brief 9.5): won or lost, against a townsperson there. A loss beyond their purse is a debt. Draft.",
+  "parts": ["gambler", "against"],
+  "other_side": {"gambler": "against", "against": "gambler"},
+  "cannot_open": ["against"],
+  "witness_subject": "gambler",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} {result} at dice",
+  "appraisal": {
+    "gambler": {"by": "result", "won": {"valence": 50, "strength": 90}, "default": {"valence": -50, "strength": 90}},
+    "against": {"by": "result", "won": {"valence": -20, "strength": 30}, "default": {"valence": 20, "strength": 30}},
+    "heard_of": {"valence": 0, "strength": 25, "half_life_percent": 50}
+  }
+}

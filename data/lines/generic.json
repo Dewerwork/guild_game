@@ -5993,6 +5993,832 @@
         "({name}'s eyes go to the door and back.)",
         "({name} smiles, and the smile doesn't stay.)"
       ]
+    },
+    {
+      "id": "generic.opener.town_brawl_started.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        }
+      ],
+      "text": [
+        "There was a bit of a scrap at {place} last night. My doing, mostly.",
+        "I got into a fight at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_started.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I made a fool of myself at {place} last night. Started a fight, and I'm not proud of it.",
+        "My head's sore and so is my pride. I started a fight at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_started.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Had a set-to at {place} last night. Felt good, if I'm honest.",
+        "Somebody needed putting in their place at {place} last night. I obliged."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        }
+      ],
+      "text": [
+        "I caught a fist at {place} last night. {person} threw it.",
+        "{person} went for me at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} took a swing at me at {place} last night, for nothing at all.",
+        "I'm sore all down one side. {person} went for me at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} swung at me last night and mostly missed. I'll live.",
+        "{person} went for me at {place} last night. I gave as good as I got."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "You should have seen it at {place} last night. {person} started a fight.",
+        "There was a fight at {place} last night. {person} started it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "There was an ugly fight at {place} last night. {person} started it.",
+        "{person} started a fight at {place} last night. I didn't like the look of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_started.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        }
+      ],
+      "text": [
+        "{person} and I came to blows in town. I started it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_hit.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        }
+      ],
+      "text": [
+        "{person} went for me in town once. I've not forgotten."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_saw.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw {person} start a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} got into a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} took on half the inn, and lost."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} started a fight in town. I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I got into a fight in town. I'm not proud of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        }
+      ],
+      "text": [
+        "I went to the dice at {place} last night.",
+        "There was a game at {place} last night, and I was in it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I lost at dice last night, at {place}. More than I had on me.",
+        "The dice went against me at {place} last night. I'd rather not say how far."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I won at dice last night, at {place}! Won properly, for once.",
+        "The dice loved me at {place} last night. You should have seen their faces."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had a big night at the dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} bet the boots off their feet at dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} had a big night at the dice. I saw it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I had a big night at the dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        }
+      ],
+      "text": [
+        "I went home to see {person}.",
+        "I spent some time with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I went to see {person}, and we had words. I wish I hadn't gone.",
+        "Home was no comfort. {person} and I fell out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I went home to see {person}. We've patched things up.",
+        "{person} and I talked properly for once. It did me good."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} had a proper to-do with their family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.good_catch_landed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "role": "landed"
+        }
+      ],
+      "text": [
+        "I had a good day out in the country. Sold what I caught for a bit of coin.",
+        "The river was kind to me. I came home with something to sell."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} came back from the country with a good catch."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back with enough to feed the hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} came back from the country with a good catch."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I had a good catch out in the country."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.heard_in_town_listened.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "heard_in_town"
+        },
+        {
+          "role": "listened"
+        }
+      ],
+      "text": [
+        "I heard something in town you might want to know.",
+        "There's talk in town. I heard it from {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        }
+      ],
+      "text": [
+        "I've been thinking about how I spend my evenings.",
+        "I've been minding what I do with my free time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've had enough of {fact}. I'll not be doing that again.",
+        "No more {fact} for me. I've had my fill."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've taken to {fact}, of all things. Who'd have thought it?",
+        "I find I like {fact}. Funny, the things you come to."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.helped_out_helped.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "role": "helped"
+        }
+      ],
+      "text": [
+        "I lent {person} a hand in town. It felt good to be useful.",
+        "{person} needed a hand in town, so I gave one."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.helped_out_helped.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "role": "helped"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I lent {person} a hand. Thankless work, as it turned out.",
+        "I helped {person} in town and got no thanks for it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has been lending a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} has half the town owing them favours."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} lent a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I lent a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.debt_unpaid_debtor.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "debt_unpaid"
+        },
+        {
+          "role": "debtor"
+        }
+      ],
+      "text": [
+        "I owe {person} money, and I can't pay it.",
+        "There's money I owe {person}. It's been weighing on me."
+      ],
+      "draft": true
     }
   ]
 }

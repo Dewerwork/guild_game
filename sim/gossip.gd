@@ -173,8 +173,9 @@ static func tellable(sim: Simulation, teller: Person, listener: Person, bond: fl
 		if event.is_empty() or not EventLog.is_tellable(type) or Memory.is_faded(memory, day, sim.tuning):
 			continue
 		var event_id := int(event["id"])
-		if listener != null and (sim.beliefs.knows(listener.id, event_id) \
-				or (not Beliefs.is_unreal(event_id) and (event["people"] as Dictionary).has(listener.id))):
+		# Nobody is told what they were in, saw, or already believe.
+		if listener != null and (sim.beliefs.knows(listener.id, event_id) or (not Beliefs.is_unreal(event_id) \
+				and ((event["people"] as Dictionary).has(listener.id) or (event["witnesses"] as Array).has(listener.id)))):
 			continue
 		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)
 				or (not to_the_face and (event["people"] as Dictionary).has(EventLog.CLERK))):

@@ -266,3 +266,16 @@ static func _top(members: Array, score: Callable) -> Adventurer:
 			best = adventurer
 			best_score = value
 	return best
+
+
+## The fit a recent Wrong Map adds on a long job (PTY-5, R6-3): for each
+## member who drilled it in the last drills.map_days days, fit.per_drilled_member
+## on a quest of drills.long_job_days work days or more.
+static func map_fit(members: Array[Adventurer], quest: Quest, day: int, tuning: Tuning) -> float:
+	if quest.work_days < tuning.get_int("drills.long_job_days"):
+		return 0.0
+	var drilled := 0
+	for adventurer: Adventurer in members:
+		if adventurer.map_drilled_day > 0 and day - adventurer.map_drilled_day <= tuning.get_int("drills.map_days"):
+			drilled += 1
+	return float(drilled) * tuning.get_float("fit.per_drilled_member")

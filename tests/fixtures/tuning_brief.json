@@ -43,6 +43,7 @@
     "per_member_over": 0,
     "per_hurt_member": -5,
     "per_drilled_member": 2,
+    "per_tended_member": 1,
     "per_hidden_hazard": -10,
     "per_extra_skill_point": 0,
     "per_misfiled_member": 0,
@@ -877,7 +878,15 @@
   },
   "town": {
     "size": 50, "temperament_spread": 15,
-    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4}
+    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4},
+    "downtime": false,
+    "out_percent": 15, "out_full_purse": 5, "out_low_morale": 5, "full_purse": 30, "thin_purse": 10,
+    "evening_out_percent": 60, "evening_sociable": 10, "evening_tired": 20, "evening_hurt": 20,
+    "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
+    "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
+    "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
+    "outcome_percent": 8, "effects_cap": 20,
+    "debt_morale": -1, "debt_days": 14
   },
   "onboarding": {
     "days": 7,

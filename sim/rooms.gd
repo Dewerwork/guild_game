@@ -6,7 +6,9 @@ extends RefCounted
 ## downtime until conversation stage 5 (R3-1). Every draw is from a
 ## generator of its own, keyed by person and day, never the main one.
 ##
-## Rooms are "hall", "yard", "magic", "infirmary", "testing" and "cellar".
+## Rooms are "hall", "yard", "magic", "infirmary", "testing" and "cellar",
+## and "out" for someone out in Thornwick for the day (Downtime), which is in
+## neither DAY_ROOMS nor LOOKABLE.
 ## The screen's door names ("training_yard", "magic_room", "testing_room")
 ## are accepted as well.
 
@@ -17,7 +19,7 @@ const DAY_ROOMS: Array[String] = ["hall", "yard", "magic"]
 const LOOKABLE: Array[String] = ["yard", "magic", "infirmary", "testing", "cellar"]
 const ALIASES := {"training_yard": "yard", "magic_room": "magic", "testing_room": "testing"}
 const NAMES := {"hall": "the hall", "yard": "the yard", "magic": "the Magic Room", "infirmary": "the Infirmary",
-	"testing": "the Testing Room", "cellar": "the Cellar"}
+	"testing": "the Testing Room", "cellar": "the Cellar", "out": "out in town"}
 const CASTERS: Array[String] = ["Sorcerer", "Warlock", "Wizard", "Cleric", "Druid", "Bard"]
 ## The post whose holder keeps each room, whose regard counts when someone
 ## is sent there or chooses where to spend the day (see StaffPosts).
@@ -32,6 +34,13 @@ const DOING := {
 	"cellar": ["sitting an exam"],
 	"hall": [""],
 }
+
+
+## Where someone is, as words after their name: "in the yard", or "out in
+## town" for someone out for the day (Downtime).
+static func where_words(room: String) -> String:
+	var name_of := str(NAMES.get(room, room))
+	return name_of if room == "out" else "in " + name_of
 
 
 static func canonical(room: String) -> String:

@@ -232,6 +232,7 @@
   "dreads": [],
   "seeks": ["wilderness", "beasts"],
   "avoids": [],
+  "downtime": {"likes": ["hunting"], "avoids": ["shopping"]},
   "masks_morale": false,
   "never_refuses": false,
   "trip_penalty": {"from_distance": 3, "extra_days": 1, "comes_back": "hurt"},

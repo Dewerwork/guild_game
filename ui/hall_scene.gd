@@ -303,11 +303,11 @@ func show_view(view: Dictionary) -> void:
 		elif _spot_of.has(id) and int(_spot_of[id]) < SPOTS.size():
 			_spot_of.erase(id)
 
-	# Anyone gone from town walks out of the door; anyone gone to a room for
-	# the day, out by the hallway (HAL-8).
+	# Anyone gone from town, or out in Thornwick for the day, walks out of the
+	# door; anyone gone to a room for the day, out by the hallway (HAL-8).
 	for id: String in _people.keys():
 		if not in_town.has(id):
-			if in_rooms.has(id):
+			if in_rooms.has(id) and str(in_rooms[id].get("room", "")) != Downtime.OUT:
 				_via_hallway[id] = true
 				_to_room[id] = true
 			_send_out(_people[id])
@@ -351,8 +351,9 @@ func show_view(view: Dictionary) -> void:
 			# Already here when the hall first shows.
 			person.place_at(target, target_scale)
 			layer.add_child(person)
-		elif arriving and str(adventurer.get("room", "hall")) != "hall":
-			# Up the hallway from a room, to the counter (CTR-11).
+		elif arriving and not str(adventurer.get("room", "hall")) in ["hall", Downtime.OUT]:
+			# Up the hallway from a room, to the counter (CTR-11). Someone
+			# back from Thornwick comes in at the door.
 			_walk_in(person, target, target_scale, layer, HALLWAY_SPOT, HallPerson.NEAR)
 		elif arriving:
 			_walk_in(person, target, target_scale, layer)
