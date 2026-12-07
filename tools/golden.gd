@@ -45,6 +45,8 @@ const SETTINGS := {
 	"career.enabled": true,
 	"clients.enabled": true,
 	"town.downtime": true,
+	"town.gossip": true,
+	"gossip.staff": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -96,6 +98,8 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("career.enabled")
 	settings.erase("clients.enabled")
 	settings.erase("town.downtime")
+	settings.erase("town.gossip")
+	settings.erase("gossip.staff")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

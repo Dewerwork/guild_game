@@ -1,11 +1,11 @@
 {
   "id": "heard_in_town",
-  "about": "Something heard from a townsperson on an evening out or at work in town (town-build-brief 9.5). It waits for gossip in town (pull request 5, section 10.5): nothing writes it yet. Draft.",
+  "about": "Something heard from a townsperson on an evening out or at work in town (town-build-brief 9.5 and 10.5): one tell from a townsperson there, with gossip in town on. Draft.",
   "parts": ["listened", "told"],
   "other_side": {"listened": "told", "told": "listened"},
   "cannot_open": ["told"],
   "appraisal": {
-    "listened": {"valence": 10, "strength": 45},
+    "listened": {"valence": 10, "strength": 90},
     "told": {"valence": 0, "strength": 20}
   }
 }

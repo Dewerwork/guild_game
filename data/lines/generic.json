@@ -3387,6 +3387,25 @@
       ]
     },
     {
+      "id": "generic.rumour.died.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} had it before any of us: {about} is dead."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.died.heard_drifted",
       "kind": "rumour",
       "when": [
@@ -3436,6 +3455,25 @@
       "text": [
         "{source} says the desk has marked {about} dead."
       ]
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} came looking for me. The whole town's saying the desk has marked {about} dead."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.marked_dead.heard_drifted",
@@ -3507,6 +3545,25 @@
       ]
     },
     {
+      "id": "generic.rumour.came_back.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} swears {about} walked back in after being given up. The town talks of nothing else."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.came_back.heard_drifted",
       "kind": "rumour",
       "when": [
@@ -3574,6 +3631,25 @@
       "text": [
         "{source} says {about} are married now."
       ]
+    },
+    {
+      "id": "generic.rumour.married.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says {about} are married, and the town's still talking about it."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.married.heard_drifted",
@@ -3645,6 +3721,25 @@
       ]
     },
     {
+      "id": "generic.rumour.broke_up.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says it's over for {about}. Half the town knew before the hall did."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.broke_up.heard_drifted",
       "kind": "rumour",
       "when": [
@@ -3712,6 +3807,25 @@
       "text": [
         "{source} says {about} should have been back from \"{quest}\" by now."
       ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} keeps asking me why {about} isn't back from \"{quest}\" yet. The town's started to wonder."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.party_overdue.seen",
@@ -3823,6 +3937,25 @@
       "text": [
         "{source} says {about} has left the guild. They {reason}, apparently."
       ]
+    },
+    {
+      "id": "generic.rumour.left_guild.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} heard in town that {about} has left the guild. They {reason}, so it's said."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.left_guild.heard_drifted",
@@ -4203,6 +4336,25 @@
       ]
     },
     {
+      "id": "generic.rumour.hurt.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}. It's all round the town."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.hurt.heard_drifted",
       "kind": "rumour",
       "when": [
@@ -4477,6 +4629,25 @@
       "text": [
         "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
       ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says the whole town knows how \"{quest}\" went for {about}. {tier}, they're saying."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.quest_returned.heard_drifted",
@@ -6209,6 +6380,25 @@
       ],
       "text": [
         "{source} says {about} got into a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} heard all about {about} and that fight in town. Wasn't pleased, either."
       ],
       "draft": true
     },

@@ -189,6 +189,50 @@ func test_nobody_tells_more_than_their_share_and_a_faded_memory_is_not_passed_on
 	assert_eq(faded.beliefs.of("a3").size(), 0)
 
 
+## What each person has to pass on is kept from day to day
+## (Gossip.news_of): on every day it is exactly what a fresh look over all
+## their memories finds, unfaded and of something told, as new memories
+## come; and each one fades on the first day Memory.is_faded says it has
+## (Gossip.fades_on).
+func test_the_news_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
+	var sim := _sim()
+	var a3 := sim.find_adventurer("a3")
+	var rng := _rng(5)
+	var start := sim.calendar.day
+	var wrong: Array[String] = []
+	for day: int in range(start, start + 120):
+		sim.calendar.day = day
+		if day - start < 30 and (day - start) % 3 == 0:
+			for i: int in 3:
+				var memory := _told(sim, "a2", "a3", _hurt(sim, "Badly hurt" if i == 0 else "Hurt"))
+				memory["strength"] = rng.randi_range(0, 100)
+				memory["half_life"] = rng.randi_range(1, 30)
+				memory["floor"] = 20 if rng.randi_range(1, 6) == 1 else rng.randi_range(0, 10)
+				memory["learned"] = day + rng.randi_range(-4, 4)
+		var fresh: Array[int] = []
+		for at: int in range(a3.memories.size()):
+			var memory: Dictionary = a3.memories[at]
+			if not Memory.is_faded(memory, day, sim.tuning) and EventLog.is_tellable(str(Gossip.event_of(sim, int(memory["event"]))["type"])):
+				fresh.append(at)
+		var kept: Array[int] = []
+		for news: Dictionary in Gossip.news_of(sim, a3):
+			kept.append(int(news["at"]))
+			var fades := int(news["fades"])
+			if fades == Gossip.NEVER:
+				if float(news["memory"]["floor"]) < sim.tuning.get_float("memory.faded_below"):
+					wrong.append("day %d: memory %d never fades below its floor" % [day, int(news["at"])])
+			elif not Memory.is_faded(news["memory"], fades, sim.tuning) or Memory.is_faded(news["memory"], fades - 1, sim.tuning):
+				wrong.append("day %d: memory %d does not fade on day %d" % [day, int(news["at"]), fades])
+		if kept != fresh:
+			wrong.append("day %d: kept %s, a fresh look finds %s" % [day, kept, fresh])
+	assert_eq(wrong, [] as Array[String])
+	assert_gt(a3.memories.size(), 20)
+	assert_true(Gossip.news_of(sim, a3).size() < a3.memories.size(), "by the end some have faded")
+	Gossip.forget_news(a3)
+	sim.calendar.day = start + 5
+	assert_gt(Gossip.news_of(sim, a3).size(), 0, "looked at afresh, as on an earlier day")
+
+
 func test_the_score_follows_bond_temper_juice_and_freshness() -> void:
 	var sim := _sim({"gossip.base_percent": 10, "gossip.score.cap": 85, "gossip.score.discreet": 20}, [
 		H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"), H.adventurer("a3", "Rogue", "D"),

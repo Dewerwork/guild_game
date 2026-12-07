@@ -10,7 +10,8 @@
     {
       "to": "dunmore_pike",
       "kind": "kin",
-      "words": "his younger brother"
+      "words": "his younger brother",
+      "called": "my brother"
     }
   ],
   "temperament": {
@@ -27,5 +28,6 @@
   "reach": "town",
   "household": "none",
   "about": "Dunmore's elder brother, who kept the family forge on Anvil Row and thinks guild work is beneath a Pike.",
-  "gender": "man"
+  "gender": "man",
+  "draft": true
 }

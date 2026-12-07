@@ -3,7 +3,8 @@ extends RefCounted
 ## How someone says a rumour: a line of the kind "rumour" from the line bank,
 ## chosen by the event's type, how the speaker feels about it, whether they
 ## were there (first_hand), whether their version has changed in the telling
-## (drifted), and whether it is about themselves (about_self).
+## (drifted), whether it is about themselves (about_self), and whether they
+## had it from someone tied to them, named by the tie (source_tied).
 ##
 ## It is given the event as the speaker believes it (Gossip.believed or
 ## Gossip.as_told) and nothing else, so it cannot say the truth by mistake.
@@ -40,6 +41,7 @@ static func info(sim: Simulation, speaker: Person, believed: Dictionary, valence
 		"role": role if first_hand else EventLog.HEARD_PART,
 		"days_since": sim.calendar.day - int(believed["day"]),
 		"urged": urged,
+		"source_tied": not tie_words(sim, source_id, speaker).is_empty(),
 	}
 	if facts_in.has("reason"):
 		facts["reason"] = str(facts_in["reason"])
@@ -52,7 +54,7 @@ static func info(sim: Simulation, speaker: Person, believed: Dictionary, valence
 	var reasons: Dictionary = ((sim.data.talk_topics.get("topics", {}) as Dictionary).get("talk", {}) as Dictionary).get("reasons", {})
 	var values := {
 		"about": _names(sim, others),
-		"source": source_name(sim, source_id),
+		"source": source_name(sim, source_id, speaker),
 		"blamed": _names(sim, [blamed] as Array[String]) if not blamed.is_empty() else "",
 		"reason": str(reasons.get(str(facts_in.get("reason", "")), REASON_DEFAULT)),
 		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "",
@@ -89,7 +91,7 @@ static func say(sim: Simulation, speaker: Person, believed: Dictionary, valence:
 static func _names(sim: Simulation, ids: Array[String]) -> String:
 	var found: Array[String] = []
 	for id: String in ids:
-		var person := People.find_not_staff(sim, id)
+		var person := People.find_rememberer(sim, id)
 		if person != null:
 			found.append(HallTalk.short_name(person.name))
 	if found.size() <= 1:
@@ -97,11 +99,28 @@ static func _names(sim: Simulation, ids: Array[String]) -> String:
 	return "%s and %s" % [", ".join(PackedStringArray(found.slice(0, found.size() - 1))), found[found.size() - 1]]
 
 
-## Whom a rumour was had from, by name: "the desk" for the clerk, "" for nobody.
-static func source_name(sim: Simulation, source_id: String) -> String:
+## Whom a rumour was had from, by name: "the desk" for the clerk, "" for
+## nobody. A townsperson tied to the speaker is named as the speaker calls
+## them (tie_words): "my mother" (town-build-brief 10.4).
+static func source_name(sim: Simulation, source_id: String, speaker: Person = null) -> String:
 	if source_id == EventLog.CLERK:
 		return CLERK_NAME
+	var tied := tie_words(sim, source_id, speaker)
+	if not tied.is_empty():
+		return tied
 	return _names(sim, [source_id] as Array[String]) if not source_id.is_empty() else ""
+
+
+## What the speaker calls the source, if the source is a townsperson tied to
+## them whose tie says so ("called": "my mother"), or "".
+static func tie_words(sim: Simulation, source_id: String, speaker: Person) -> String:
+	var source: Townsperson = sim.town.get(source_id)
+	if source == null or speaker == null:
+		return ""
+	for tie: Dictionary in source.ties:
+		if str(tie.get("to", "")) == speaker.id:
+			return str(tie.get("called", ""))
+	return ""
 
 
 ## Something the clerk made up, passed on in its template's retold words (or,
@@ -116,7 +135,7 @@ static func invention_values(sim: Simulation, event: Dictionary, source_id: Stri
 	var with := str(event.get("with", ""))
 	return {
 		"about": _names(sim, [str(event["about"])] as Array[String]),
-		"person": _names(sim, [with] as Array[String]) if People.find_not_staff(sim, with) != null else "",
+		"person": _names(sim, [with] as Array[String]) if People.find_rememberer(sim, with) != null else "",
 		"quest": sim.quest_title(str(event["quest"])),
 		"source": source_name(sim, source_id),
 	}

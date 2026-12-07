@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ##   {"id": "...", "name": "...", "people": "Human", "age": 40,
 ##    "work": "goatherd", "lives_at": "", "works_at": "",
-##    "ties": [{"to": "<who>", "kind": "kin", "words": "his uncle"}],
+##    "ties": [{"to": "<who>", "kind": "kin", "words": "his nephew", "called": "my uncle"}],
 ##    "temperament": {"courage": 50, ...}, "roles": ["family"],
 ##    "reach": "town", "about": "..."}
 ##
@@ -30,7 +30,9 @@ const FIELDS: Array[String] = ["id", "name", "people", "age", "work", "lives_at"
 const OPTIONAL: Array[String] = ["gender", "drawn_to", "trader", "household", "client", "draft"]
 ## The fields a client block may have.
 const CLIENT_FIELDS: Array[String] = ["name", "about", "greetings"]
-## The fields every tie has.
+## The fields every tie has. A tie may also say how the one it is to speaks
+## of them ("called": "my mother"), for a rumour they had from them
+## (RumourWords.source_name).
 const TIE_FIELDS: Array[String] = ["to", "kind", "words"]
 ## The kinds of tie there are, each with its starting liking
 ## (town.tie_liking.*). A creditor tie is to the one they owe.
@@ -204,6 +206,10 @@ static func _tie_problems(data: GameData, person: Dictionary, label: String) -> 
 		var to := str((tie as Dictionary).get("to", ""))
 		if to.is_empty():
 			continue
+		var called: Variant = (tie as Dictionary).get("called", "my")
+		if not called is String or not (called as String).begins_with("my"):
+			problems.append("Townsperson %s's tie to %s has called \"%s\": how %s speaks of them, such as \"my mother\"." \
+				% [label, to, str(called), to])
 		if to == label:
 			problems.append("Townsperson %s is tied to themselves." % label)
 		elif not is_known_person(data, to):

@@ -836,6 +836,7 @@
   },
   "gossip": {
     "enabled": true,
+    "staff": true,
     "tells_per_day": 2,
     "base_percent": 10,
     "exchange_juice_at": 4,
@@ -886,7 +887,8 @@
     "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
     "outcome_percent": 8, "effects_cap": 20,
-    "debt_morale": -1, "debt_days": 14
+    "debt_morale": -1, "debt_days": 14,
+    "gossip": true, "townsfolk_out_percent": 30
   },
   "onboarding": {
     "days": 7,

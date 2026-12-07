@@ -87,6 +87,14 @@ var holds_on: int = 100
 var clerk_view: int = 0
 ## The day clerk_view was worked out, or -1 when it must be worked out again.
 var clerk_view_day: int = -1
+## Their news worth passing on (Gossip.news_of), kept from day to day:
+## their memories of something told that had not faded on unfaded_day,
+## oldest first, each with the day it fades; and how many memories they
+## had then. A memory once faded stays faded, as nothing makes one
+## stronger again, so only newer ones are looked at again.
+var unfaded: Array[Dictionary] = []
+var unfaded_seen: int = 0
+var unfaded_day: int = -1
 ## Their memories of something the clerk did that counts toward clerk_view:
 ## {"at": index in memories, "amount": its own or others value}.
 var clerk_memories: Array[Dictionary] = []
@@ -194,7 +202,8 @@ const PERSON_FIELD_KINDS := {
 	"fired_once": "then", "memories": "then", "pending_memories": "temporary", "holds_on": "content", "relations":
 	"now", "liking_start": "then",
 	"backstory": "content", "owed_back": "now", "clerk_view": "temporary", "clerk_view_day": "derived",
-	"clerk_memories": "derived", "debts": "now",
+	"clerk_memories": "derived", "debts": "now", "unfaded": "derived", "unfaded_seen": "derived",
+	"unfaded_day": "derived",
 }
 ## Variables here whose records mix two kinds, and what they mix. They are
 ## split when knowledge is built (architecture, phase 5).
@@ -216,4 +225,7 @@ const PERSON_SAVE_SKIP := {
 	"clerk_view": "today's view, worked out again from clerk_memories on the first read of a day (Reputation.of)",
 	"clerk_view_day": SaveState.DERIVED,
 	"clerk_memories": SaveState.DERIVED,
+	"unfaded": SaveState.DERIVED,
+	"unfaded_seen": SaveState.DERIVED,
+	"unfaded_day": SaveState.DERIVED,
 }

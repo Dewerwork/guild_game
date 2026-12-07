@@ -57,7 +57,7 @@ A backstory fact on an adventurer's sheet names a written townsperson by their i
 | `work` | yes | What they do, in a word or two |
 | `lives_at` | yes | A place id, or `""` |
 | `works_at` | yes | A place id, or `""` |
-| `ties` | yes | At least one, except for a client in the country, who may have none (`[]`): `to` is the id of an adventurer, member of staff, trader or townsperson; `kind` is one of `kin`, `spouse`, `sweetheart`, `friend`, `workmate`, `employer`, `creditor` (to the one they owe) or `rival`; `words` say who `to` is to them, such as "his uncle". A tie gives both sides a starting liking by its kind (`town.tie_liking`) |
+| `ties` | yes | At least one, except for a client in the country, who may have none (`[]`): `to` is the id of an adventurer, member of staff, trader or townsperson; `kind` is one of `kin`, `spouse`, `sweetheart`, `friend`, `workmate`, `employer`, `creditor` (to the one they owe) or `rival`; `words` say who `to` is to them, such as "his nephew"; and, if `to` is an adventurer, `called` may say how `to` speaks of them, starting "my", such as "my uncle": a rumour `to` had from them names them so ("My uncle says..."). Leave it out where the name reads better, as for a rival. A tie gives both sides a starting liking by its kind (`town.tie_liking`) |
 | `temperament` | yes | The six traits, each 0 to 100 |
 | `roles` | yes | What they are to the guild: any of `client`, `tradesperson`, `landlord`, `family`. Most have one; it may be empty |
 | `reach` | yes | `town`, or `country` for a client who lives outside Thornwick (`lives_at` a place outside it, or `""`) |
@@ -73,4 +73,4 @@ No two people who can be a rumour's source share a first name: adventurers, staf
 
 ## What checks it
 
-- `Townsfolk.validate` (`sim/townsfolk.gd`), for example: `Townsperson ada is tied to hal_dry, who is nobody the game knows.`, or `Mags Dray and Mags Reedy share the first name Mags, and a rumour names its source by first name alone.`
+- `Townsfolk.validate` (`sim/townsfolk.gd`), for example: `Townsperson ada is tied to hal_dry, who is nobody the game knows.`, `Mags Dray and Mags Reedy share the first name Mags, and a rumour names its source by first name alone.`, or `Townsperson gil_kesh's tie to ivo has called "father": how ivo speaks of them, such as "my mother".`

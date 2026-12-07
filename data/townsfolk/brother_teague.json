@@ -10,7 +10,8 @@
     {
       "to": "hal_dray",
       "kind": "friend",
-      "words": "his old pupil"
+      "words": "his old pupil",
+      "called": "my old teacher"
     }
   ],
   "temperament": {
@@ -27,5 +28,6 @@
   "reach": "town",
   "household": "neighbours",
   "about": "Hal's old teacher. Once something in a temple in the south; taught the dock boys the staff, and to breathe. Still sits on the quay every morning, breathing.",
-  "gender": "man"
+  "gender": "man",
+  "draft": true
 }

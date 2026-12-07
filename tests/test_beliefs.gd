@@ -91,7 +91,8 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 				continue
 			if Beliefs.is_unreal(int(row["event"])):
 				assert_eq(row["how"], "gossip", "something made up only travels as gossip")
-				assert_eq(row["changes"], {}, "and it is told as it was made up")
+				# From there it travels and drifts like any other rumour, in its
+				# soft facts only (gossip-lies-standing.md 2.3), as checked below.
 			var type := str(event["type"])
 			counts[row["how"]] = int(counts[row["how"]]) + 1
 			assert_gte(int(row["day"]), int(event["day"]), "nobody knows of it before it happens")
