@@ -299,10 +299,10 @@ At 100 people (`tools/bench.gd -- --scale`). Speed work is done only when one is
 
 | What | Budget | At the end of phase 5 | Before the town's pull request 0 | After it | Before the town's pull request 5 | After it | Before the town's pull request 8 | After it |
 |---|---|---|---|---|---|---|---|---|
-| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms | 82.8 ms | 87.5 ms | **102.8 ms** | **118.5 ms** |
-| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms | 251.4 ms | **284.1 ms** | **263.9 ms** | **258.3 ms** |
-| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most | 11.7 ms on average, 62.5 ms at most | 11.8 ms on average, 64.3 ms at most | 12.6 ms on average, 61.5 ms at most | 15.2 ms on average, 42.9 ms at most |
-| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s | 0.25 s | 0.33 s | 0.33 s | 0.33 s |
+| A night, on average | Under 100 ms | 36.8 ms | 78.3 ms | 73.4 ms | 82.8 ms | 87.5 ms | 92.5 ms | **104.1 ms** |
+| A night, at worst | Under 250 ms | 132.7 ms | 266.5 ms | 213.0 ms | 251.4 ms | **284.1 ms** | 234.6 ms | 247.9 ms |
+| `view()`, rebuilt | Under 16 ms (one frame) | 6.6 ms on average, 17.0 ms at most | 16.5 ms on average, 66.1 ms at most | 11.5 ms on average, 56.7 ms at most | 11.7 ms on average, 62.5 ms at most | 11.8 ms on average, 64.3 ms at most | 10.8 ms on average, 73.9 ms at most | 14.0 ms on average, 48.3 ms at most |
+| Save | Under 0.5 s | 0.17 s | 0.21 s | 0.26 s | 0.25 s | 0.33 s | 0.28 s | 0.40 s |
 | Memory after a year | Under 300 MB (150 MB until 4 December 2026) | 136 MB | 189 MB | 146 MB, of it 96 MB the simulation's own | 157 MB, of it 103 MB | 226 MB, of it 172 MB | 214 MB, of it 160 MB | 222 MB, of it 167 MB |
 
 The two columns of the town's pull request 0 were measured on a slower machine than phase 5's, and the two of its pull request 5 together on one machine, which may be another: there, the code at the end of phase 5 takes 55.1 ms a night on average, 200.2 ms at worst and 11.6 ms a `view()`. Memory does not depend on the machine: it measures 136 MB there too. Save times vary by a third between runs.
@@ -329,11 +329,10 @@ The two columns of the town's pull request 0 were measured on a slower machine t
 - **The random clerk at scale is no longer dismissed:** news of a stranger now counts at the share closeness left it in a view (`reputation.heard_by_closeness`), so news of deaths reaching the whole town no longer sinks the view of the clerk. The benchmark's campaign runs the whole year.
 
 **What the town's pull request 8 did** (`town-build-brief.md` section 13), measured on one machine, before and after, one run straight after the other:
-- **The town's figure is worked out each morning,** for the slips (`Repute.slips`): the desk's morning (`_open_desk`) takes 11.1 ms a day, where it was under 0.7. At day 150 of the year at scale the figure takes 22 ms: 4,554 memories across 157 townspeople, each looked at afresh. There is no exact shortcut: every memory's floor is 0, so each fades a little every day and none settles, and stepping through an entry alone costs about 0.85 microseconds. The other morning steps take under 0.5 ms between them.
-- **The campaign plays differently:** clients take their work elsewhere, the clerk owes the rent, and the town's talk carries both. Over the year there are 12,633 actions where there were 11,445, 3,192 events where there were 2,752, and 130 runs where there were 105. The rest of the night's growth comes with them.
-- **A night on average is over,** at 118.5 ms, and was over before it on this run, at 102.8. **At worst it is over,** at 258.3 ms, as it was before at 263.9. **`view()` is within,** at 15.2 ms on average.
-- **Memory and a save are within,** with 78 MB and 0.17 s to spare.
-- **Reading the figure kept at the last month's end** (`Simulation.town_figures`) for the slips, instead of working it out each morning, would take back the 11 ms. A month's slips would then follow the town's regard as the month's summary words it.
+- **The town's figure was first worked out each morning,** for the slips: in a first pair of runs the desk's morning (`_open_desk`) took 11.1 ms a day, where it took under 0.7. At day 150 of the year at scale the figure takes 22 ms: 4,554 memories across 157 townspeople, each looked at afresh. There is no exact shortcut: every memory's floor is 0, so each fades a little every day and none settles, and stepping through an entry alone costs about 0.85 microseconds. **The slips now read the figure kept at the last month's end** (`Repute.last_figure`), so it is worked out once a month, and the desk's morning is back under 0.7 ms a day. Neither the golden campaigns nor the year at scale play differently for it.
+- **The campaign plays differently:** clients take their work elsewhere, the clerk owes the rent, and the town's talk carries both. Over the year there are 12,633 actions where there were 11,445, 3,192 events where there were 2,752, 493 parties sent where there were 434, and 130 runs where there were 105. The evening (37.6 ms a day, where it was 32.8) and the hall (31.7, where it was 29.1) carry more of them, and with them most of the night's growth.
+- **A night on average is over,** at 104.1 ms, where it was 92.5. **At worst it is within,** at 247.9 ms, where it was 234.6. **`view()` is within,** at 14.0 ms on average. The first pair of runs, on a slower spell of the machine, had the base at 102.8 ms on average and 263.9 at worst.
+- **Memory and a save are within,** with 78 MB and 0.10 s to spare.
 
 The tightest limit is test time. Three golden campaigns of a full year at 100 ms a day would take about 100 s, so golden campaigns stay at two months, and one long run at scale sits in a separate, slower test.
 
