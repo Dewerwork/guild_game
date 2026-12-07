@@ -239,6 +239,9 @@ var grieving_bereaved: bool = false
 var away_since: int = 0
 ## Promises the clerk has made them, open: {"kind", "person", "tag", "until", "made", "words", "event"} (Promises).
 var promises: Array[Dictionary] = []
+## The clerk's advice on how to spend their free time, while it holds:
+## {"activity", "against", "until", "made", "approach", "done"} (Advice), or {}.
+var advice: Dictionary = {}
 ## A fund their story has given them, or closed: replaces the sheet's.
 var fund_override: Dictionary = {}
 ## The share of their pay sent toward their fund, if their story changed it, or -1.
@@ -590,7 +593,7 @@ const FIELD_KINDS := {
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",
 	"completed_quests": "derived", "last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now",
 	"left_reason": "then", "grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now",
-	"away_since": "then", "promises": "now", "fund_override": "now", "sends_home_override": "now",
+	"away_since": "then", "promises": "now", "advice": "now", "fund_override": "now", "sends_home_override": "now",
 	"story_beat": "temporary", "story_branch": "temporary", "story_pick": "temporary",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split

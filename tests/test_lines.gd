@@ -122,14 +122,17 @@ func test_validation_catches_lines_that_cannot_work() -> void:
 		assert_true(problems.any(func(p: String) -> bool: return p.contains(id)), "%s is caught: %s" % [id, problems])
 
 
+## Everything drafted before 3 December was approved then; the town's new
+## lines wait for review as drafts (town-build-brief, section 19).
 func test_drafts_are_counted_not_failed() -> void:
 	var data := H.content_data()
-	assert_eq(LineBank.new(data).draft_count(), 0, "everything drafted was approved on 3 December")
+	var drafted := LineBank.new(data).draft_count()
 	var lines: Array = (data.lines_generic["lines"] as Array).duplicate(true)
+	assert_false(bool((lines[0] as Dictionary).get("draft", false)), "approved on 3 December")
 	(lines[0] as Dictionary)["draft"] = true
 	data.lines_generic = {"lines": lines}
 	var bank := LineBank.new(data)
-	assert_eq(bank.draft_count(), 1, "a line drafted again is counted")
+	assert_eq(bank.draft_count(), drafted + 1, "a line drafted again is counted")
 	assert_eq_deep(bank.validate(data), [])
 
 

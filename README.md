@@ -60,6 +60,7 @@ paperwork on the desk below.
 | 41. Clients (pull request 3 of `docs/design/town-build-brief.md`) | **Done**, with the country clients, the greetings and the numbers in draft. Every quest but the seven whose client is passing through names its client by id: one of the thirteen town clients, or one of 28 new clients in the country, who live outside Thornwick and need no tie. Each reads at the desk exactly as before. With `clients.enabled`, the client learns how their job went the day the clerk does: they have a part in its coming home, or in its party being marked dead, and remember it. What they remember of the guild's work for them makes their view of the guild (`Repute`, begun here), never shown as a number. When their next job comes to the desk, the view moves their patience and the most they will pay, either way, after the desk has drawn them as ever, and they greet the clerk warmly, in a friendly way, coolly or warily. A client with no history is exactly as before. Seven of the tutorial week's curated jobs name their client by id too, since their words match the client's record, so those clients remember their tutorial jobs; the week's counter draws them as it always did. The other curated clients keep their blocks |
 | 42. Downtime (pull request 4 of `docs/design/town-build-brief.md`) | **Done**, with the activities, their numbers, the tastes, the outcomes and their lines in draft. With `town.downtime`, someone in town may go out for the day on a roll of their own, so everyone who stays in has the room they would have had; the roster says "out in town", and the clerk cannot talk to them until an order or a visit to the desk brings them back. Every evening, everyone here stays in and rests or goes out to one of fourteen activities at a place in Thornwick that offers it, drawn by their temperament, class, purse, spirits, kin and sweetheart in town, a recent loss, friends going the same way and their own tastes. Each has small effects as state (coin, morale, tiredness, a third of a day's training or rest, kit tended, a little liking for the company), and now and then an outcome the person remembers and may open with in the hall: a brawl, a turn at dice, a visit home, a good catch, a new taste, a hand lent. Debts from dice are paid at the week's end. With it off, every trace is as it was |
 | 43. Gossip in town (pull request 5 of `docs/design/town-build-brief.md`) | **Done**, with the words a tie is called by and the new rumour lines in draft; at scale the worst nights were the ends of weeks, over their limit as on the base, and the town is now quiet at a week's end: played side by side, the worst night came to 223 ms, under its limit of 250 (the benchmark after it ran on a slow spell of the machine: `docs/design/architecture.md`, section 6). Small news is passed on only while fresh, and a stranger's news counts half in a view (see "The town: gossip in town"). With `town.gossip`, townspeople are somewhere all day: at work by day, where they fall into talk in twos and threes, and at home or out at a place open of an evening, where everyone there, adventurers and townspeople, talks in groups as the hall seats tables. News crosses the guild's door both ways, so a job's outcome reaches people who were not its client, and a rumour told to the clerk names a townsperson source by the tie where there is one ("My uncle says..."). Something heard in town is one tell from a townsperson there. With `gossip.staff`, staff remember as anyone does and talk with whoever spends the day in their rooms: the Infirmarian with those in beds, the Yardmaster in the yard, the Warden in the Magic Room, the Examiner in the Testing Room. The two a day each hold across the hall, the posts and the town. With both off, and `gossip.small_news` and `reputation.heard_by_closeness` off as in the tests' fixture, every trace is as it was |
+| 44. Advice (pull request 6 of `docs/design/town-build-brief.md`) | **Done**, with the clerk's words, their answers and what they say of how it turned out in draft. With `advice.enabled` (and `town.downtime`), a chat offers "Free time": ten choices, the same for everyone, to advise more resting, training, studying, visiting family, praying, mending gear, side work or hunting and fishing, or less drinking or gambling. For a week their own choice of an evening leans that way by how far they trust the clerk: not at all at trust 40 or below and twice as much at 100, more for the disciplined when it is something hard and for the undisciplined when it is something easy, and half as much against their own tastes or when pressed. The first time they do it in that week, or do it anyway, and something comes of it, good or bad, it is remembered (`took_advice`), moves their trust, and comes up when they next talk ("You did warn me about the gambling"). With it off, every trace is as it was |
 
 1717 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built.
@@ -1257,6 +1258,7 @@ script again. No code needs changing.
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty at which someone counts as honest (`honest_at`): they own up to a hidden hazard and never lie |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
 | `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
+| `advice` | The clerk's advice on how someone spends their free time (`enabled`, off in the tests' fixture; it needs `town.downtime`): the days it holds (`days`, 7), the trust at or below which it moves nothing (`trust_floor`, 40), the trust it earns when it went well and costs when it went badly (`went_well_trust`, 2; `went_badly_trust`, -3), what a warning borne out earns (`warned_trust`, 1), and the liking pressing it costs (`pressed_liking`, -1) |
 | `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job, and the liking at or below which they refuse to go with someone |
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
@@ -4443,6 +4445,49 @@ open, decided as follows:
   each morning their morale settles by all of them, so the memories still
   pulling are kept the same way (`Memory.memory_pull`, `Person.pulling`).
   Figures are in `architecture.md`, section 6.
+
+### The town: advice
+
+Pull request 6 of `docs/design/town-build-brief.md` (section 11) left these
+open, decided as follows:
+
+- **The words for each choice** are in the topic's record in
+  `data/talk/topics.json`: "More resting", "Less drinking" (`choices`). The
+  clerk says one of `ask` to advise something and one of `ask_against` to
+  warn against it, by approach, with the activity's name. `Advice.validate`
+  checks them with the rest of the data.
+- **Advice needs `town.downtime`.** Without an evening there is nothing to
+  choose, so the chat offers none.
+- **Advice holds for `advice.days` evenings,** the evening of the day it is
+  given and the six after (`until` is the last day it holds), and is let go
+  at the end of its last evening. How far it moves them is worked out each
+  time they choose, from their trust and tastes as they are then. Their
+  answer in the chat says whether, as things stand, it moves them at all.
+- **Judged once.** The first time they do it within its days, the advice
+  is judged by what came of that day or evening, even when nothing did.
+  After that it still leans their choice until its days are done, but is
+  not judged again.
+- **What went well or badly** (`Advice.WENT`): a good catch, a win at dice,
+  a making-up, help given and a taste taken up went well; a brawl, started
+  or hit in, a loss at dice and a falling-out went badly. Something heard in
+  town, and coming to avoid something, are neither. When one evening brings
+  both, it went badly.
+- **Warned off something, done anyway, and it went well:** `took_advice` is
+  written, so they can say so ("So much for keeping off the gambling"), but
+  no trust moves, as the brief names none. Each `took_advice` carries
+  `proved`, right or wrong, whether the advice was borne out, and its
+  `reputation` entry goes by it: right counts 3 for the one advised and 1
+  for anyone who hears of it, wrong -3 and -1.
+- **Pressing** costs `advice.pressed_liking` on top of what the pressing
+  approach costs anyway.
+- **The clerk learns how it went only when told.** `took_advice` is written
+  with the clerk not knowing, as every outcome in town is, and is strong
+  enough to open a chat with (60, or 70 when it went badly).
+- **Nothing on the screen shows advice standing.** The clerk can give it
+  again, and new advice replaces old.
+- **Save format version 13** gives everyone empty advice. Its version 12
+  fixture (`tests/fixtures/save_v12.save`) was written by the game before
+  this change, as the older ones were.
 
 ### Onboarding: Wenna's last week
 

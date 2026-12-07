@@ -3372,6 +3372,113 @@
       ]
     },
     {
+      "id": "generic.answer.advice.for.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": false
+        },
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "You may be right. I'll give {activity} a go.",
+        "All right. I'll try it. For you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.for.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": false
+        },
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "Maybe. We'll see.",
+        "It's my own time, you know. But I'll think on it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.against.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": true
+        },
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "Fair enough. I'll keep off the {activity}.",
+        "You're right. I've been overdoing it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.against.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": true
+        },
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "It's my own time, and my own coin.",
+        "I'll do as I please of an evening, thanks."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.pressed.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "If you say so.",
+        "Fine. Since you put it like that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.pressed.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "You can order me onto a job. Not how I spend my evenings."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.rumour.died.heard",
       "kind": "rumour",
       "when": [
@@ -6990,6 +7097,188 @@
       ],
       "text": [
         "I lent a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        }
+      ],
+      "text": [
+        "About your advice on {activity}.",
+        "I've been thinking about what you said, about {activity}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": false
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You told me to try {activity}. You were right, as it happens.",
+        "I took your advice about {activity}. I'm glad I did."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": false
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You told me to try {activity}. Well, I did. I hope you're pleased.",
+        "I took your advice about {activity}. I wish I hadn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": true
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You did warn me about the {activity}. I should have listened.",
+        "Go easy on the {activity}, you said. I didn't. You were right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.5",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": true
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You told me to keep off the {activity}. I didn't, and it turned out fine.",
+        "So much for keeping off the {activity}. It went well, as it happens."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had the desk's advice on how to spend an evening."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk is telling {about} how to live now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk told {about} how to spend their evenings. I saw how it went."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk gave me some advice about my evenings. I'll say this: it was a change."
       ],
       "draft": true
     },
