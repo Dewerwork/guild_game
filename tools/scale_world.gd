@@ -13,6 +13,11 @@ const H := preload("res://tests/helpers.gd")
 ## How many people the world holds in all, the starting roster included.
 const PEOPLE := 100
 const MONTHS := 12
+## The warnings that dismiss the clerk here: more than a year's reviews can
+## give, so the year at scale is always a whole year. The random player's
+## clerk is careless, and whether they last the year is chance: any change
+## to the game moves every review after it.
+const WARNINGS_TO_DISMISS := MONTHS + 1
 const TEMPERAMENT: Array[String] = ["courage", "honesty", "ambition", "discipline", "empathy", "sociability"]
 
 
@@ -21,6 +26,7 @@ const TEMPERAMENT: Array[String] = ["courage", "honesty", "ambition", "disciplin
 static func data(settings: Dictionary, months: int = MONTHS) -> GameData:
 	var all := settings.duplicate()
 	all["calendar.months_in_campaign"] = months
+	all["career.warnings_to_dismiss"] = WARNINGS_TO_DISMISS
 	var out := H.content_data(all)
 	var templates: Array = (GameData.read_json("res://data/adventurers.json") as Dictionary).get("adventurers", [])
 	var picker := RandomNumberGenerator.new()

@@ -47,6 +47,8 @@ const SETTINGS := {
 	"town.downtime": true,
 	"town.gossip": true,
 	"gossip.staff": true,
+	"advice.enabled": true,
+	"town.week_end_talk_percent": 0,
 	"gossip.small_news.juice_below": 4,
 	"reputation.heard_by_closeness": true,
 	"calendar.months_in_campaign": 2,
@@ -83,15 +85,17 @@ static func settings_for(scale: bool) -> Dictionary:
 		return SETTINGS
 	var all := SETTINGS.duplicate()
 	all["calendar.months_in_campaign"] = ScaleWorld.MONTHS
+	all["career.warnings_to_dismiss"] = ScaleWorld.WARNINGS_TO_DISMISS
 	all["people"] = ScaleWorld.PEOPLE
 	return all
 
 
 ## The settings the save fixtures (tests/fixtures/save_v1.save to
-## save_v11.save) were written with: these, before gossip, honesty, the
-## career, the clients and downtime, and with the examiner's visit, her seniority
-## weights and the clerk's rent and food as they were before 3 December. They
-## are real saves from older versions, so they cannot be written again.
+## save_v12.save) were written with: these, before gossip, honesty, the
+## career, the clients, downtime, the town's talk and advice, and with the
+## examiner's visit, her seniority weights and the clerk's rent and food as
+## they were before 3 December. They are real saves from older versions, so
+## they cannot be written again.
 static func old_save_settings() -> Dictionary:
 	var settings := SETTINGS.duplicate()
 	settings["gossip.enabled"] = false
@@ -102,6 +106,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("town.downtime")
 	settings.erase("town.gossip")
 	settings.erase("gossip.staff")
+	settings.erase("advice.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

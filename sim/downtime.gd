@@ -118,7 +118,8 @@ class Tonight:
 ## there, then go home or out, and everyone at a place falls into talk.
 ##
 ## Returns what each did, by day and then of an evening: {"who", "activity",
-## "place", "with", "time", "coin", "morale"}, the last two what it moved.
+## "place", "with", "time", "coin", "morale"}, the last two what it moved,
+## with "events", the outcome events they had a part in, where there were any.
 static func evening(sim: Simulation) -> Array[Dictionary]:
 	var done: Array[Dictionary] = []
 	if not on(sim.tuning):
@@ -156,6 +157,7 @@ static func evening(sim: Simulation) -> Array[Dictionary]:
 	_spend(night, evenings)
 	if night.talk:
 		TownTalk.meet_of_an_evening(sim, night.at, here, night.roll)
+	Advice.lapse(sim)
 	done.append_array(days)
 	done.append_array(evenings)
 	return done
@@ -249,8 +251,8 @@ static func _choose(night: Tonight, chosen: Array[Dictionary], adventurer: Adven
 
 
 ## Its weight for them (Activities.weight), with their tastes
-## (town.taste_lean either way) and town.friend_pull if a friend has already
-## chosen it (pulled: activity id -> true).
+## (town.taste_lean either way), town.friend_pull if a friend has already
+## chosen it (pulled: activity id -> true), and the clerk's advice (Advice).
 static func _weight(night: Tonight, adventurer: Adventurer, record: Dictionary, pulled: Dictionary) -> int:
 	var tuning := night.sim.tuning
 	var id := str(record["id"])
@@ -261,7 +263,7 @@ static func _weight(night: Tonight, adventurer: Adventurer, record: Dictionary, 
 		total -= tuning.get_int("town.taste_lean")
 	if pulled.has(id):
 		total += tuning.get_int("town.friend_pull")
-	return maxi(1, total)
+	return Advice.weigh(night.sim, adventurer, id, maxi(1, total))
 
 
 static func _pick(roll: RandomNumberGenerator, weights: Array[int]) -> int:
@@ -363,8 +365,9 @@ static func _with(night: Tonight, adventurer: Adventurer, record: Dictionary, pl
 	return people[night.roll.randi_range(0, people.size() - 1)] if not people.is_empty() else null
 
 
-## Everyone's effects, in order, then everyone's outcomes. Each choice
-## keeps the coin and morale they moved.
+## Everyone's effects, in order, then everyone's outcomes, then any advice
+## they had on it is judged (Advice). Each choice keeps the coin and morale
+## they moved, and the outcome events they had a part in ("events").
 static func _spend(night: Tonight, choices: Array[Dictionary]) -> void:
 	for choice: Dictionary in choices:
 		choice["coin"] = choice["who"].coin
@@ -376,6 +379,7 @@ static func _spend(night: Tonight, choices: Array[Dictionary]) -> void:
 	for choice: Dictionary in choices:
 		choice["coin"] = choice["who"].coin - int(choice["coin"])
 		choice["morale"] = choice["who"].morale - int(choice["morale"])
+	Advice.judge(night.sim, choices)
 
 
 ## What it does every time (town-build-brief 9.4), small and as state.
@@ -454,43 +458,55 @@ static func _company(night: Tonight, choice: Dictionary, choices: Array[Dictiona
 
 
 ## Each of its outcomes rolls town.outcome_percent times its chance, on the
-## evening's generator.
+## evening's generator. Each event written is noted on the choice.
 static func _outcomes(night: Tonight, choice: Dictionary, choices: Array[Dictionary]) -> void:
 	for outcome: Dictionary in choice["activity"].get("outcomes", []):
 		if night.roll.randf() * 100.0 >= night.sim.tuning.get_float("town.outcome_percent") * float(outcome["chance"]):
 			continue
+		var event_id := 0
 		match str(outcome["event"]):
 			"town_brawl":
-				_brawl(night, choice, choices, str(outcome.get("condition", "")))
+				event_id = _brawl(night, choice, choices, str(outcome.get("condition", "")))
 			"dice_turn":
-				_dice(night, choice)
+				event_id = _dice(night, choice)
 			"heard_in_town":
-				_heard(night, choice)
+				event_id = _heard(night, choice)
 			"family_visit":
-				_family_visit(night, choice)
+				event_id = _family_visit(night, choice)
 			"good_catch":
-				_good_catch(night, choice)
+				event_id = _good_catch(night, choice)
 			"new_taste":
-				_new_taste(night, choice)
+				event_id = _new_taste(night, choice)
 			"helped_out":
-				_helped_out(night, choice)
+				event_id = _helped_out(night, choice)
+		_noted(choice, event_id)
+
+
+## Notes an outcome event on the choice of someone who had a part in it.
+static func _noted(choice: Dictionary, event_id: int) -> void:
+	if event_id > 0:
+		if not choice.has("events"):
+			choice["events"] = []
+		(choice["events"] as Array).append(event_id)
 
 
 # --- Outcomes (town-build-brief 9.5) --------------------------------------------------
 # Each is an event the clerk does not know of, with the place as the fact
-# "where". Only a brawl has witnesses: everyone else there. Something heard
-# in town comes only with town.gossip (TownTalk).
+# "where", and returns its id, or 0 when nothing came of it. Only a brawl has
+# witnesses: everyone else there. Something heard in town comes only with
+# town.gossip (TownTalk).
 
 
 ## A fight: another there was hit, an adventurer or someone who works
 ## there. An adventurer hit takes the outcome's light hurt; feelings both
-## ways fall by town.brawl_liking, where they are kept.
-static func _brawl(night: Tonight, choice: Dictionary, choices: Array[Dictionary], hurt: String) -> void:
+## ways fall by town.brawl_liking, where they are kept. It is noted on the
+## choice of an adventurer hit, too.
+static func _brawl(night: Tonight, choice: Dictionary, choices: Array[Dictionary], hurt: String) -> int:
 	var sim := night.sim
 	var adventurer: Adventurer = choice["who"]
 	var there := _there(night, choice, choices)
 	if there.is_empty():
-		return
+		return 0
 	var hit: Person = there[night.roll.randi_range(0, there.size() - 1)]
 	var saw: Array = []
 	for person: Person in there:
@@ -504,6 +520,10 @@ static func _brawl(night: Tonight, choice: Dictionary, choices: Array[Dictionary
 	var fall := {"liking": sim.tuning.get_int("town.brawl_liking")}
 	sim.relations.change(adventurer, hit, fall, sim.tuning)
 	sim.relations.change(hit, adventurer, fall, sim.tuning)
+	for other: Dictionary in choices:
+		if other["who"] == hit:
+			_noted(other, event_id)
+	return event_id
 
 
 ## Everyone else at the place: adventurers there at the same time, in id
@@ -527,9 +547,9 @@ static func _worker(night: Tonight, place: String) -> Townsperson:
 ## Something heard in town (town-build-brief 10.5), with town.gossip: a
 ## townsperson there with a tell left today, and something to tell them,
 ## drawn, tells them the best of it, past the score (Gossip.tell_one).
-static func _heard(night: Tonight, choice: Dictionary) -> void:
+static func _heard(night: Tonight, choice: Dictionary) -> int:
 	if not night.talk:
-		return
+		return 0
 	var sim := night.sim
 	var adventurer: Adventurer = choice["who"]
 	var today := TownTalk.telling(sim)
@@ -538,42 +558,42 @@ static func _heard(night: Tonight, choice: Dictionary) -> void:
 		if Gossip.tells_left(sim, person, today) > 0 and Gossip.has_news_for(sim, person, adventurer):
 			tellers.append(person)
 	if tellers.is_empty():
-		return
+		return 0
 	var teller := tellers[night.roll.randi_range(0, tellers.size() - 1)]
 	if Gossip.tell_one(sim, teller, adventurer, night.roll, today).is_empty():
-		return
-	sim._write_event("heard_in_town", 1, {adventurer.id: "listened", teller.id: "told"}, {"where": choice["place"]},
+		return 0
+	return sim._write_event("heard_in_town", 1, {adventurer.id: "listened", teller.id: "told"}, {"where": choice["place"]},
 		[], "", false)
 
 
 ## A big turn at dice against someone who works there: town.dice_stake won
 ## or lost at even odds. What a loss leaves unpaid is a debt to them.
-static func _dice(night: Tonight, choice: Dictionary) -> void:
+static func _dice(night: Tonight, choice: Dictionary) -> int:
 	var sim := night.sim
 	var adventurer: Adventurer = choice["who"]
 	var against := _worker(night, str(choice["place"]))
 	if against == null:
-		return
+		return 0
 	var won := night.roll.randi_range(0, 1) == 1
 	var stake := sim.tuning.get_int("town.dice_stake")
 	var paid := mini(adventurer.coin, stake)
 	adventurer.coin += stake if won else -paid
 	if not won and paid < stake:
 		adventurer.debts.append({"to": against.id, "amount": stake - paid, "since": sim.calendar.day})
-	sim._write_event("dice_turn", 1, {adventurer.id: "gambler", against.id: "against"},
+	return sim._write_event("dice_turn", 1, {adventurer.id: "gambler", against.id: "against"},
 		{"where": choice["place"], "result": "won" if won else "lost"}, [], "", false)
 
 
 ## A visit that went one way or the other: made up, with a chance in 100 of
 ## the visitor's liking for them, else a falling out. Feelings both ways
 ## move by town.family_feeling, and morale by town.family_morale.
-static func _family_visit(night: Tonight, choice: Dictionary) -> void:
+static func _family_visit(night: Tonight, choice: Dictionary) -> int:
 	var sim := night.sim
 	var tuning := sim.tuning
 	var adventurer: Adventurer = choice["who"]
 	var visited: Person = choice["with"]
 	if visited == null:
-		return
+		return 0
 	var liking := roundi(sim.feeling_toward(adventurer, visited) * tuning.get_float("relations.liking_per_chemistry"))
 	var way := 1 if night.roll.randi_range(1, 100) <= liking else -1
 	var feeling := {"liking": way * tuning.get_int("town.family_feeling")}
@@ -581,40 +601,40 @@ static func _family_visit(night: Tonight, choice: Dictionary) -> void:
 	sim.relations.change(visited, adventurer, feeling, tuning)
 	for person: Person in [adventurer, visited]:
 		person.shift({"morale": way * tuning.get_int("town.family_morale")})
-	sim._write_event("family_visit", 1, {adventurer.id: "visitor", visited.id: "visited"},
+	return sim._write_event("family_visit", 1, {adventurer.id: "visitor", visited.id: "visited"},
 		{"where": choice["place"], "went": "made_up" if way > 0 else "fell_out"}, [], "", false)
 
 
 ## Something to sell: town.catch_coin.
-static func _good_catch(night: Tonight, choice: Dictionary) -> void:
+static func _good_catch(night: Tonight, choice: Dictionary) -> int:
 	var adventurer: Adventurer = choice["who"]
 	adventurer.coin += night.sim.tuning.get_int("town.catch_coin")
-	night.sim._write_event("good_catch", 1, {adventurer.id: "landed"}, {"where": choice["place"]}, [], "", false)
+	return night.sim._write_event("good_catch", 1, {adventurer.id: "landed"}, {"where": choice["place"]}, [], "", false)
 
 
 ## Coming to like the activity, or to avoid it, at even odds: never one
 ## they already like or avoid.
-static func _new_taste(night: Tonight, choice: Dictionary) -> void:
+static func _new_taste(night: Tonight, choice: Dictionary) -> int:
 	var adventurer: Adventurer = choice["who"]
 	var id := str(choice["activity"]["id"])
 	for key: String in ["likes", "avoids"]:
 		if (adventurer.downtime_tastes.get(key, []) as Array).has(id):
-			return
+			return 0
 	var result := "likes" if night.roll.randi_range(0, 1) == 0 else "avoids"
 	if not adventurer.downtime_tastes.has(result):
 		adventurer.downtime_tastes[result] = []
 	(adventurer.downtime_tastes[result] as Array).append(id)
-	night.sim._write_event("new_taste", 1, {adventurer.id: "took_to"}, {"where": choice["place"], "taste": id, "result": result},
+	return night.sim._write_event("new_taste", 1, {adventurer.id: "took_to"}, {"where": choice["place"], "taste": id, "result": result},
 		[], "", false)
 
 
 ## A hand given to whom they worked with, or to someone who works there.
-static func _helped_out(night: Tonight, choice: Dictionary) -> void:
+static func _helped_out(night: Tonight, choice: Dictionary) -> int:
 	var adventurer: Adventurer = choice["who"]
 	var helped: Person = choice["with"] if choice["with"] is Townsperson else _worker(night, str(choice["place"]))
 	if helped == null:
-		return
-	night.sim._write_event("helped_out", 1, {adventurer.id: "helped", helped.id: "was_helped"}, {"where": choice["place"]},
+		return 0
+	return night.sim._write_event("helped_out", 1, {adventurer.id: "helped", helped.id: "was_helped"}, {"where": choice["place"]},
 		[], "", false)
 
 

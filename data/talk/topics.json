@@ -6,6 +6,7 @@
     "People",
     "Business",
     "Promises",
+    "Free time",
     "Gossip"
   ],
   "topics": {
@@ -133,6 +134,44 @@
         ],
         "pressing": [
           "You have my word on it."
+        ]
+      }
+    },
+    "advice": {
+      "heading": "Free time",
+      "label": "How you spend your time",
+      "about": "Advice on how to spend free time (Advice, town-build-brief 11). Each choice is an activity whose record may be advised: \"for\" names a choice to do more of it, \"against\" one to do less, with {activity} the activity's name. The clerk says one of \"ask\" to advise it and one of \"ask_against\" to warn against it. Draft.",
+      "cost": 1,
+      "choices": {
+        "for": "More {activity}",
+        "against": "Less {activity}"
+      },
+      "ask": {
+        "warm": [
+          "Have you thought of {activity} this week? It might do you good.",
+          "I wonder if a little {activity} wouldn't do you good, of an evening."
+        ],
+        "businesslike": [
+          "My advice, for what it's worth: try {activity} this week.",
+          "I'd put some time into {activity} this week, if I were you."
+        ],
+        "pressing": [
+          "You're to try {activity} this week. I mean it.",
+          "Spend this week on {activity}. That's not a suggestion."
+        ]
+      },
+      "ask_against": {
+        "warm": [
+          "Go easy on the {activity} this week, would you?",
+          "I'd keep off the {activity} for a while, if I were you."
+        ],
+        "businesslike": [
+          "My advice: keep off the {activity} this week.",
+          "Less {activity} this week, I think. For your own sake."
+        ],
+        "pressing": [
+          "No {activity} this week. I mean it.",
+          "Stay away from the {activity}. I won't ask twice."
         ]
       }
     },

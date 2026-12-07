@@ -724,6 +724,15 @@
     "broken_trust": -12,
     "broken_liking": -5
   },
+  "advice": {
+    "enabled": true,
+    "days": 7,
+    "trust_floor": 40,
+    "went_well_trust": 2,
+    "went_badly_trust": -3,
+    "warned_trust": 1,
+    "pressed_liking": -1
+  },
   "farewell": {
     "trust_at": 65,
     "liking_at": 65,
@@ -890,7 +899,7 @@
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
     "outcome_percent": 8, "effects_cap": 20,
     "debt_morale": -1, "debt_days": 14,
-    "gossip": true, "townsfolk_out_percent": 30
+    "gossip": true, "townsfolk_out_percent": 30, "week_end_talk_percent": 0
   },
   "onboarding": {
     "days": 7,

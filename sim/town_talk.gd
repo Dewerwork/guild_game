@@ -17,6 +17,10 @@ extends RefCounted
 ## posts and the town. No exchange is drawn: in town a pair only gossips.
 ## The town's draws are on the evening's generator, the posts' on their own,
 ## "%d|posts:%d" (day).
+##
+## On the night a week ends the town talks less (_quiet): the week's end is
+## the heaviest night already, with the weekly drift of every pair's
+## feelings and kind.
 
 ## The rooms a member of staff keeps, and so talks in (Simulation._keeper_of).
 const POSTS: Array[String] = ["infirmary", "yard", "magic", "testing"]
@@ -136,10 +140,12 @@ static func _put(at: Dictionary, place: String, person: Person) -> void:
 ## By day, the townspeople at each place meet in twos and threes. at is
 ## by_day's. Places in the content's order.
 static func meet_by_day(sim: Simulation, at: Dictionary, roll: RandomNumberGenerator) -> void:
+	var quiet := _quiet(sim, "day")
 	for place: Dictionary in sim.data.places:
 		var there: Array = at.get(str(place["id"]), [])
 		for group: Array in twos_and_threes(_shuffled(there, roll)):
-			_talk(sim, group, roll)
+			if _talks(sim, quiet):
+				_talk(sim, group, roll)
 
 
 ## Of an evening, everyone at each place, the adventurers there (evening_at)
@@ -147,6 +153,7 @@ static func meet_by_day(sim: Simulation, at: Dictionary, roll: RandomNumberGener
 ## falls into groups of the place's meets. Places in the content's order.
 static func meet_of_an_evening(sim: Simulation, at: Dictionary, adventurers: Array[Adventurer],
 		roll: RandomNumberGenerator) -> void:
+	var quiet := _quiet(sim, "evening")
 	for place: Dictionary in sim.data.places:
 		var id := str(place["id"])
 		var there: Array[Person] = []
@@ -158,7 +165,26 @@ static func meet_of_an_evening(sim: Simulation, at: Dictionary, adventurers: Arr
 		var size := maxi(2, int(place.get("meets", 2)))
 		var shuffled := _shuffled(there, roll)
 		for start: int in range(0, shuffled.size(), size):
-			_talk(sim, shuffled.slice(start, start + size), roll)
+			if _talks(sim, quiet):
+				_talk(sim, shuffled.slice(start, start + size), roll)
+
+
+## On the night a week ends (Calendar.is_week_end, the night the weekly
+## drift runs), each group, by day and of an evening, falls into talk only
+## town.week_end_talk_percent in 100 times. The draw is on a generator of
+## its own, "%d|week_end:%d:%s" (day, "day" or "evening"); this is it, or
+## null on any other night, or when every group talks (100).
+static func _quiet(sim: Simulation, part: String) -> RandomNumberGenerator:
+	if not sim.calendar.is_week_end() or sim.tuning.get_int("town.week_end_talk_percent") >= 100:
+		return null
+	var quiet := RandomNumberGenerator.new()
+	quiet.seed = ("%d|week_end:%d:%s" % [sim.rng_seed, sim.calendar.day, part]).hash()
+	return quiet
+
+
+## Whether the next group falls into talk (_quiet).
+static func _talks(sim: Simulation, quiet: RandomNumberGenerator) -> bool:
+	return quiet == null or quiet.randi_range(1, 100) <= sim.tuning.get_int("town.week_end_talk_percent")
 
 
 ## Splits people into groups of three, and of two where three will not go:
