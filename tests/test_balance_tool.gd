@@ -235,3 +235,8 @@ func test_the_targets_are_the_briefs() -> void:
 	assert_eq_deep(met, [true, false, false, true, null])
 	assert_almost_eq(float(checks[0]["today"]), 75.0, 0.001)
 	assert_almost_eq(float(checks[0]["now"]), 70.0, 0.001)
+
+
+func test_godot_leaves_the_reports_alone() -> void:
+	# Godot would read the reports' CSVs as translation tables.
+	assert_true(FileAccess.file_exists("res://docs/balance/.gdignore"))
