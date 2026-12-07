@@ -157,7 +157,7 @@ static func form(person: Person, event: Dictionary, part: String, day: int, rule
 		memory["counts_percent"] = roundi(float(felt["closeness_percent"]))
 	person.memories.append(memory)
 	Reputation.on_formed(person, memory, event, tuning)
-	Repute.on_formed(person, memory, event)
+	Repute.on_formed(person, memory, event, tuning)
 	return memory
 
 

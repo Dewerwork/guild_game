@@ -933,8 +933,16 @@ static func _holder(ob: Onboarding, role_name: String, wrong_only: bool = true) 
 
 
 ## Whether someone in town has the story of the party in a role wrong in a
-## way the file shows, whether or not the clerk has heard it yet.
+## way the file shows, whether or not the clerk has heard it yet, and the
+## lesson has someone to point at (_holder): someone who would still tell it,
+## as small news is told only while fresh (Gossip.told_below).
 static func _rumour_wrong(ob: Onboarding, role_name: String) -> bool:
+	return _anyone_wrong(ob, role_name) and not _holder(ob, role_name).is_empty()
+
+
+## Whether anyone in town has the story of the party in a role wrong in a
+## way the file shows, told or not.
+static func _anyone_wrong(ob: Onboarding, role_name: String) -> bool:
 	var party := ob.party_of(role_name)
 	if party == null:
 		return false

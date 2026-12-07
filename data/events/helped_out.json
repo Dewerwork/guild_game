@@ -12,5 +12,6 @@
     "helped": {"valence": 40, "strength": 90},
     "was_helped": {"valence": 50, "strength": 50},
     "heard_of": {"valence": 15, "strength": 25, "half_life_percent": 50}
-  }
+  },
+  "repute": {"part": "was_helped", "own": 1, "others": 0}
 }

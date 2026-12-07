@@ -185,6 +185,7 @@ func test_every_name_a_conversation_may_use_has_its_method() -> void:
 		"trade_talk": TradeTalk.new(data, Market.Trader.new(), null),
 		"farewell": Farewell.new(data, Adventurer.new(), null, data.tuning, "loyalty", "", ""),
 		"staff_talk": StaffTalk.new(Simulation.new(data, 1), Staff.from_def(data.staff_def("margery_thole")), null),
+		"kin": KinTalk.new({}, null, "", "", "", "", "", false),
 	}
 	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
 	for graph_name: String in contexts:

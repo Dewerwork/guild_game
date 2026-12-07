@@ -30,6 +30,7 @@ const DIALOG_FILES := {
 	"trade_talk": "res://data/dialog/trade_talk.json",
 	"farewell": "res://data/dialog/farewell.json",
 	"staff_talk": "res://data/dialog/staff_talk.json",
+	"kin": "res://data/dialog/kin.json",
 }
 ## The growth speeds a sheet may give.
 const GROWTH_SPEEDS: Array[String] = ["slow", "steady", "fast"]
@@ -468,6 +469,8 @@ static func dialog_spec(graph_name: String) -> Dictionary:
 			return Farewell.SPEC
 		"staff_talk":
 			return StaffTalk.SPEC
+		"kin":
+			return KinTalk.SPEC
 	return {}
 
 
@@ -950,6 +953,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_record_files())
 	problems.append_array(Exams.validate(self))
 	problems.append_array(Career.validate(self))
+	problems.append_array(Repute.validate(self))
 	problems.append_array(AttributeTests.validate(self))
 	problems.append_array(_validate_drills())
 	problems.append_array(_validate_desks())

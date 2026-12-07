@@ -39,8 +39,8 @@ func _init() -> void:
 
 ## The options for a clicked person, from the public view only. kind is
 ## "adventurer" (in the hall, or at the counter asking for work or a word),
-## "party" (a returned party's bubble), "client", "applicant" or "trader";
-## or a slip: "desk_slip" (in the slip tray), "board_slip" (pinned) or
+## "party" (a returned party's bubble), "client", "applicant", "trader" or
+## "kin" (someone come about a death, by the dead's id); or a slip: "desk_slip" (in the slip tray), "board_slip" (pinned) or
 ## "lapsed_slip" (grey on the board). A view carrying "calling" ({"quest",
 ## "called"}, from the screen: a dispatch form is out) adds Call over or Send
 ## back on adventurers.
@@ -117,6 +117,9 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 		"trader":
 			out.append(_option("trade", "Trade", "Trade_%s" % id))
 			out.append(_option("send_away", "Send away", "SendAway_%s" % id))
+		"kin":
+			# Someone come about a death (KinVisits): id is the dead's.
+			out.append(_option("hear_kin", "Hear them out", "HearKin_%s" % id))
 		"desk_slip":
 			# A posted slip in the slip tray (L4).
 			out.append(_option("pick_up", "Take in hand", "PickUp_%s" % id))

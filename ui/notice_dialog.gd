@@ -173,6 +173,9 @@ func _month(month: Dictionary) -> void:
 				accuracy["rated"], accuracy["exact"], accuracy["percent_exact"], accuracy["within_one"]]))
 	body.add_child(UiKit.label("At month end the desk budget is %d copper and your purse holds %d copper." % [
 		month["desk_budget"], month["purse"]], UiKit.INK_FAINT))
+	var town: Dictionary = month.get("repute", {})
+	if not town.is_empty():
+		body.add_child(UiKit.label("%s: %s" % [town["name"], town["words"]], UiKit.INK))
 	_review(month.get("review", {}))
 
 

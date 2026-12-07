@@ -18,5 +18,6 @@
     "retired": {"valence": 40, "strength": 60},
     "spouse": {"valence": 30, "strength": 50},
     "heard_of": {"valence": 10, "strength": 30, "half_life_percent": 50}
-  }
+  },
+  "repute": {"own": 0, "others": 1}
 }

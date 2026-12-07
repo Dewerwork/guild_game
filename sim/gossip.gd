@@ -165,6 +165,7 @@ static func _pass_on(sim: Simulation, teller: Person, listener: Person, memory: 
 	var tells: Dictionary = today["tells"]
 	var event := event_of(sim, int(memory["event"]))
 	var changes := drift(sim, teller, memory, event, rng)
+	var lie := sim.beliefs.lied_to(listener.id, int(event["id"]))
 	if not sim.beliefs.tell(teller.id, listener.id, event, sim.calendar.day, changes, truth_of(event, changes)):
 		return {}
 	tells[teller.id] = int(tells.get(teller.id, 0)) + 1
@@ -174,6 +175,8 @@ static func _pass_on(sim: Simulation, teller: Person, listener: Person, memory: 
 	if urged:
 		sim.beliefs.mark(teller.id, int(event["id"]), "urged_told", sim.calendar.day)
 	hear(sim, teller, listener, event, today, rng)
+	if not lie.is_empty():
+		lie_undone(sim, listener, event, lie["changes"], changes, rng)
 	return {"event": int(event["id"]), "teller": teller.id, "listener": listener.id, "changes": changes,
 		"first_hand": not is_heard(memory), "source": str(own.get("from", "")), "urged": urged,
 		"valence": int(memory["valence"]), "juice": EventLog.juice(str(event["type"]))}
@@ -227,7 +230,10 @@ static func _ranked(sim: Simulation, teller: Person, listener: Person, bond_with
 	for news: Dictionary in all_news:
 		var event_id: int = news["id"]
 		# Nobody is told what they already believe: most of it, at a meeting.
-		if known.has(event_id):
+		# Only a lie the clerk told them (false) is told again, by someone
+		# who was there (KinVisits).
+		var held: Variant = known.get(event_id)
+		if held != null and (held or is_heard(news["memory"])):
 			continue
 		var memory: Dictionary = news["memory"]
 		var event: Dictionary = news["event"]
@@ -714,14 +720,39 @@ static func told_by_clerk(sim: Simulation, listener: Person, event: Dictionary, 
 	return check_caught(sim, listener, event, changes, chain, rng)
 
 
+## The clerk tells the listener of an event face to face, in a version of
+## the clerk's choosing (KinVisits): their belief, from the clerk, come by
+## how ("told", or "lie" for a version the clerk knew to be otherwise), and
+## their heard memory. Someone who was there is told nothing new. Returns
+## whether they were told.
+static func told_at_desk(sim: Simulation, listener: Person, event: Dictionary, changes: Dictionary, how: String) -> bool:
+	if (event["people"] as Dictionary).has(listener.id):
+		return false
+	sim.beliefs.add(listener.id, event, how, EventLog.CLERK, sim.calendar.day, changes, truth_of(event, changes))
+	_take_in(sim, listener, event, {})
+	return true
+
+
+## Someone the clerk lied to (Beliefs.lied_to) who hears it as it was, in a
+## fact the lie changed, catches the clerk out (write_caught): told it in
+## town by someone who was there (_pass_on), or holding it already when the
+## lie was told (KinVisits). lie and heard are the changes in each version.
+## Returns the clerk_caught event's id, or 0.
+static func lie_undone(sim: Simulation, listener: Person, event: Dictionary, lie: Dictionary, heard: Dictionary,
+		rng: RandomNumberGenerator) -> int:
+	var truth := truth_of(event, lie)
+	for fact: Variant in lie:
+		if lie[fact] != truth[fact] and heard.get(fact, truth[fact]) == truth[fact]:
+			return write_caught(sim, listener, event, rng)
+	return 0
+
+
 ## Whether news reaching the listener catches the clerk out (design 2.5):
 ## the chain of tellers (Beliefs.chain) leads back to the clerk within
 ## gossip.trace_links, everyone before the clerk in it still on the roster,
 ## on the staff or alive in town (a chain may pass through townspeople,
-## town-build-brief 10.3); and the listener knows better (knows_better). Once per rumour
-## and catcher. Writes clerk_caught, counts a mark against the clerk, and
-## charges its costs to the catcher and to whom it was about. Returns the
-## clerk_caught event's id, or 0.
+## town-build-brief 10.3); and the listener knows better (knows_better).
+## Then write_caught. Returns the clerk_caught event's id, or 0.
 static func check_caught(sim: Simulation, listener: Person, event: Dictionary, changes: Dictionary,
 		chain: Array[String], rng: RandomNumberGenerator) -> int:
 	var at := chain.find(EventLog.CLERK)
@@ -734,6 +765,14 @@ static func check_caught(sim: Simulation, listener: Person, event: Dictionary, c
 			return 0
 	if not knows_better(sim, listener.id, event, changes):
 		return 0
+	return write_caught(sim, listener, event, rng)
+
+
+## The listener has caught the clerk out over this news: once per rumour and
+## catcher, writes clerk_caught, counts a mark against the clerk, and charges
+## its costs to the catcher and to whom it was about. Returns the
+## clerk_caught event's id, or 0.
+static func write_caught(sim: Simulation, listener: Person, event: Dictionary, rng: RandomNumberGenerator) -> int:
 	var event_id := int(event["id"])
 	for caught: Dictionary in sim.events.with(listener.id, CAUGHT):
 		if int((caught["facts"] as Dictionary).get("rumour", 0)) == event_id:

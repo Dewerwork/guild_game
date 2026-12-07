@@ -140,6 +140,12 @@ static func laid_out(simulation: Simulation) -> Onboarding:
 	return ob
 
 
+## Whether everyone stays in by day (Downtime.goes_out): through the week,
+## whose lessons send the clerk to people in the hall by name.
+static func keeps_in(ob: Variant) -> bool:
+	return ob != null and (ob as Onboarding).runs_schedule()
+
+
 ## Whether nobody can die today.
 static func spares(ob: Variant) -> bool:
 	return ob != null and (ob as Onboarding).no_deaths()
@@ -984,11 +990,13 @@ func stage_wrong_story() -> void:
 	if party == null or Lessons.holds(self, {"kind": "rumour_wrong", "arg": about}) or Lessons.holds(self, {"kind": "corrected"}):
 		return
 	# Whoever would tell it first when asked what the talk is, so the lesson
-	# is one ask, not a string of them; or else anyone who has it.
+	# is one ask, not a string of them; or else anyone who would tell it at
+	# all (Lessons._holder): small news stale to them is not passed on.
 	var pick: Dictionary = {}
 	for row: Dictionary in sim.beliefs.rows:
 		var knower := sim.find_adventurer(str(row["knower"]))
-		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip" or row.has("corrected"):
+		if knower == null or not knower.is_in_town() or str(row["how"]) != "gossip" or row.has("corrected") \
+				or Reputation.band(sim, knower) == "cold":
 			continue
 		var event := Gossip.event_of(sim, int(row["event"]))
 		if event.is_empty() or str(event.get("quest", "")) != party.quest_id or sim.beliefs.is_quashed(knower.id, int(event["id"])):
@@ -997,7 +1005,10 @@ func stage_wrong_story() -> void:
 		if wrong.is_empty():
 			continue
 		var told := Gossip.tellable(sim, knower, null, float(knower.trust + knower.liking) / 2.0)
-		var first := not told.is_empty() and int(told[0]["memory"]["event"]) == int(event["id"])
+		var at := told.find_custom(func(news: Dictionary) -> bool: return int(news["memory"]["event"]) == int(event["id"]))
+		if at < 0:
+			continue
+		var first := at == 0
 		if pick.is_empty() or (first and not bool(pick["first"])):
 			pick = {"knower": knower.id, "event": event, "from": str(row["from"]), "wrong": wrong, "first": first}
 	if not pick.is_empty():

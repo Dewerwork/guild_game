@@ -1,0 +1,11 @@
+{
+  "about": "The town's regard for the guild on the month's summary (Repute.shown, town-build-brief 13.5): words for each band of the town's figure, never the number. Draft.",
+  "name": "The town",
+  "bands": {
+    "high": "The town speaks well of the guild.",
+    "good": "The guild has a good name in town.",
+    "fair": "The town has no strong word for the guild either way.",
+    "poor": "There is grumbling in town about the guild.",
+    "low": "Work is going elsewhere. The town has turned against the guild."
+  }
+}

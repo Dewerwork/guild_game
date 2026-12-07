@@ -3,7 +3,10 @@
     "granted": "the desk said yes",
     "refused_with_reason": "the desk said no, with a reason",
     "refused_no_reason": "the desk said no",
-    "ignored": "nobody answered"
+    "ignored": "nobody answered",
+    "plain": "you told it plainly",
+    "soften": "you softened it",
+    "pay": "you told it plainly, and the guild paid for the burying"
   },
   "client_greetings": {
     "warm": [
@@ -7279,6 +7282,112 @@
       ],
       "text": [
         "The desk gave me some advice about my evenings. I'll say this: it was a change."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.kin_visit.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "kin_visit"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went to the guild to hear how a death came about.",
+        "{source} says {about} has been to the guild about someone who died."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.kin_visit.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "kin_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I went to the guild to hear how it happened. I'll not forget how they were with me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.complained_overdue.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "complained_overdue"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has been at the guild about a party that should be back by now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.complained_overdue.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "complained_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I told the guild their party's overdue. Someone has to keep at them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rent_owed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the clerk is behind with the rent to {about}. Not that it's my business."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rent_owed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The clerk owes me a week's room and board. I'd sooner not have to say it."
       ],
       "draft": true
     },

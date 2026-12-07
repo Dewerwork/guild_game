@@ -33,15 +33,14 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 ## before it did), so it is written out in full rather than left to whoever
 ## registers first. end_day() runs the night and, after a week's last day,
 ## the week's end; then the calendar turns and the morning runs.
-const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
-	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up", &"_evening"]
+const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_close_desk", &"_close_debriefs",
+	&"_traders_pack_up", &"_evening"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
 	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
-	&"_tire_clients", &"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests",
-	&"_receive_farewells", &"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+	&"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
@@ -68,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta",
+	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -127,7 +126,7 @@ const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", 
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
-	"staff_key"]
+	"staff_key", "kin_key"]
 ## and, for the F3 overlay only, the truth.
 const SCREEN_DEBUG: Array[String] = ["debug_view", "debug_fit_preview"]
 
@@ -253,6 +252,8 @@ var request_people: Dictionary = {}
 ## next morning (Farewell), and then for the farewell at the desk.
 var farewells_pending: Dictionary = {}
 var farewell_reasons: Dictionary = {}
+## Dead id -> whoever comes to the desk about the death (KinVisits).
+var kin_visits: Dictionary = {}
 ## Adventurer id -> {"day", "reason", "tag", "person"}: the last refusal the
 ## clerk saw on the dispatch form. What the clerk saw, so a promise can follow it.
 var refusals_seen: Dictionary = {}
@@ -337,6 +338,8 @@ var clerk_rank: int = 0
 var good_reviews: int = 0
 var warnings: int = 0
 var reviews: Array[Dictionary] = []
+## The town's figure at each month's end, {"month", "figure"} (Repute.month_end).
+var town_figures: Array[Dictionary] = []
 ## Adventurer id -> the rank of the exam they came to the desk asking to sit.
 var request_exams: Dictionary = {}
 ## The visiting examiner's visits, by their first day, once announced:
@@ -1012,7 +1015,7 @@ func debrief(party_id: int) -> Dictionary:
 			if adventurer.on_roster:
 				adventurer.on_roster = false
 				week.deaths += 1
-				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+				KinVisits.death_seen(self, adventurer)
 			if party.cleared_ids.has(member_id):
 				_tell(_infirmary_keeper(), "cleared_then_died")
 			continue
@@ -1224,7 +1227,7 @@ func _debrief_search(party: Party) -> Dictionary:
 			if adventurer.on_roster:
 				adventurer.on_roster = false
 				week.deaths += 1
-				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+				KinVisits.death_seen(self, adventurer)
 			continue
 		adventurer.place = Adventurer.Place.IN_TOWN
 		adventurer.history.append({
@@ -1519,6 +1522,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 			extra["dispatch_quest"] = granted
 	elif ctx is Farewell:
 		DeskVisits.settle_request(self, (ctx as Farewell).adventurer)
+	elif ctx is KinTalk:
+		KinVisits.settle(self, key.trim_prefix("kin:"))
 	elif ctx is HallTalk:
 		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
@@ -1799,7 +1804,7 @@ func mark_dead(party_id: int) -> Dictionary:
 		if adventurer.on_roster:
 			adventurer.on_roster = false
 			week.deaths += 1
-			deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+			KinVisits.death_seen(self, adventurer)
 	Grief.on_deaths(self, party.member_ids)
 	var quest: Quest = quests[party.quest_id]
 	if party.is_search():
@@ -1831,6 +1836,7 @@ func end_day() -> Dictionary:
 		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
 		Career.month_end(self)
+		Repute.month_end(self)
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end() or Career.dismissed(self):
 		_settle_away_runs(true)
@@ -1928,6 +1934,10 @@ static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
 
 
+static func kin_key(dead_id: String) -> String:
+	return "kin:" + dead_id
+
+
 static func trade_key(trader_id: String) -> String:
 	return "trade:%s" % trader_id
 
@@ -1964,6 +1974,7 @@ func view() -> Dictionary:
 		_add_time(&"view: in all", started)
 	else:
 		out = _build_view()
+	KinVisits.into_view(self, out)
 	if cache_views:
 		# Every caller gets this same view until the game changes, so in a
 		# debug build it is frozen: code that edits a view it was given fails
@@ -3010,43 +3021,13 @@ func _heal_injuries() -> void:
 	_update_holds()
 
 
-## The clock's steps at the desk, each in DeskVisits (sim/desk_visits.gd).
-func _tire_clients() -> void:
-	DeskVisits.tire_clients(self)
+## The clock's steps at the desk, in DeskVisits (sim/desk_visits.gd).
+func _open_desk() -> void:
+	DeskVisits.open_desk(self)
 
 
-func _tire_applicants() -> void:
-	DeskVisits.tire_applicants(self)
-
-
-func _receive_slips() -> void:
-	if Onboarding.took_slips(onboarding):
-		return
-	DeskVisits.receive_slips(self)
-
-
-func _receive_applicants() -> void:
-	DeskVisits.receive_applicants(self)
-
-
-func _expire_quests() -> void:
-	DeskVisits.expire_quests(self)
-
-
-func _receive_farewells() -> void:
-	DeskVisits.receive_farewells(self)
-
-
-func _receive_requests() -> void:
-	DeskVisits.receive_requests(self)
-
-
-func _count_complaints() -> void:
-	DeskVisits.count_complaints(self)
-
-
-func _ignore_requests() -> void:
-	DeskVisits.ignore_requests(self)
+func _close_desk() -> void:
+	DeskVisits.close_desk(self)
 
 
 ## Each morning, spirits drift back toward where they settle now (where they
@@ -3070,7 +3051,9 @@ func _start_month() -> void:
 	_log("Month %d begins." % calendar.month())
 
 
-## Puts every quest back in the pool, except those at the desk, on the board, or away.
+## Puts every quest back in the pool, except those at the desk, on the board,
+## or away, and those whose client takes their work elsewhere this month
+## (Repute.goes_back).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3079,7 +3062,7 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id):
+		if not in_play.has(def_id) and Repute.goes_back(self, def):
 			quest_pool.append(def_id)
 
 
@@ -4843,6 +4826,8 @@ func _context_for(key: String) -> Object:
 		if asking == null:
 			return null
 		return DeskVisits.request_context(self, asking, conversation)
+	if key.begins_with("kin:"):
+		return KinVisits.context(self, key.trim_prefix("kin:"), conversation)
 	if key.begins_with("debrief:"):
 		var party := find_party(int(key.trim_prefix("debrief:")))
 		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
@@ -5677,7 +5662,7 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", 
 	if adventurer.on_roster:
 		adventurer.on_roster = false
 		_current_week().deaths += 1
-		deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+		KinVisits.death_seen(self, adventurer)
 	if exam.is_empty():
 		deaths_in_town += 1
 	requests.erase(adventurer.id)
@@ -10207,6 +10192,7 @@ func pay_living() -> Dictionary:
 
 ## At the end of the due day: anything unpaid is taken from the purse if it
 ## covers it; if not, the purse goes to nothing and the rest is owed (L7-1).
+## Still in arrears, the landlady remembers it (Repute.rent_week).
 func _living_week() -> void:
 	if not bool(tuning.value("living.enabled")) or living_paid_week >= calendar.week():
 		return
@@ -10215,12 +10201,13 @@ func _living_week() -> void:
 	if money.purse >= due:
 		money.purse -= due
 		_log("Your landlady took %d copper for the week's room and board." % due)
-		return
-	var short := due - money.purse
-	money.purse = 0
-	arrears += short
-	notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
-	_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	else:
+		var short := due - money.purse
+		money.purse = 0
+		arrears += short
+		notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
+		_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	Repute.rent_week(self)
 
 
 ## What the screen may show of the clerk's living costs: what is due, the

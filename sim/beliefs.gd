@@ -31,7 +31,8 @@ extends RefCounted
 
 ## The ways a belief is come by: news the whole hall had, something the
 ## clerk was told, a rumour passed from one person to another (Gossip), and
-## the liar's own row for a lie they tell (Honesty.keep_lie).
+## a lie: the liar's own row for a lie they tell (Honesty.keep_lie), or,
+## from the clerk, a version the clerk told knowing better (KinVisits).
 const HOWS: Array[String] = ["hearsay", "told", "gossip", "lie"]
 ## Unreal events take ids from here up, which the Journal never reaches.
 const UNREAL_FROM := 1000000000
@@ -175,8 +176,9 @@ func latest(knower: String, event_id: int) -> Dictionary:
 ## Who this knower had it from, and who they had it from, back to someone
 ## who had it from nobody: someone who was there, hall news, the clerk, or
 ## the maker of an unreal event. Each teller's own belief is the newest
-## they held when they told it. Stops at a teller seen before, or after
-## most tellers, if given.
+## they held when they told it. A correction (correct) was the clerk's from
+## the file, so the chain ends at the clerk. Stops at a teller seen before,
+## or after most tellers, if given.
 func chain(knower: String, event_id: int, most: int = -1) -> Array[String]:
 	var out: Array[String] = []
 	var row := latest(knower, event_id)
@@ -184,7 +186,7 @@ func chain(knower: String, event_id: int, most: int = -1) -> Array[String]:
 	while not row.is_empty() and not str(row["from"]).is_empty() and out.size() != most:
 		var teller := str(row["from"])
 		out.append(teller)
-		if seen.has(teller):
+		if seen.has(teller) or bool(row.get("corrected", false)):
 			break
 		seen[teller] = true
 		row = _latest_by(teller, event_id, int(row["day"]))
@@ -225,11 +227,19 @@ func knows(knower: String, event_id: int) -> bool:
 	return by_knower != null and (by_knower as Dictionary).has(knower)
 
 
-## Every event this knower holds a belief about, as {event id: true}. Read
-## it, never change it.
+## Every event this knower holds a belief about, as {event id: true}, or
+## false where their newest is a lie told them (lied_to). Read it, never
+## change it.
 func known_by(knower: String) -> Dictionary:
 	var found: Variant = _known.get(knower)
 	return found if found != null else NOTHING
+
+
+## This knower's newest belief about this event if it is a lie someone told
+## them ("lie", from someone), or {}.
+func lied_to(knower: String, event_id: int) -> Dictionary:
+	var held: Variant = known_by(knower).get(event_id)
+	return latest(knower, event_id) if held is bool and not held else {}
 
 
 ## This knower's newest belief about the event held by this day, or {}.
@@ -264,7 +274,7 @@ func _index(at: int) -> void:
 	(_newest[int(row["event"])] as Dictionary)[str(row["knower"])] = at
 	if not _known.has(str(row["knower"])):
 		_known[str(row["knower"])] = {}
-	(_known[str(row["knower"])] as Dictionary)[int(row["event"])] = true
+	(_known[str(row["knower"])] as Dictionary)[int(row["event"])] = row["how"] != "lie" or str(row["from"]).is_empty()
 
 
 func load_extra(_saved: Dictionary) -> void:

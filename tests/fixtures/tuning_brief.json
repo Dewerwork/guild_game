@@ -881,7 +881,12 @@
     "heard_by_closeness": false
   },
   "repute": {
-    "cap": 50
+    "enabled": false,
+    "cap": 50, "client_weight": 2,
+    "refill_full_at": -10, "refill_least": 25,
+    "slips_below": -25,
+    "trader_step": 5, "trader_home": 35,
+    "high_from": 25, "good_from": 10, "fair_from": -10, "poor_from": -25
   },
   "clients": {
     "enabled": false,
@@ -897,9 +902,10 @@
     "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
     "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
-    "outcome_percent": 8, "effects_cap": 20,
+    "outcome_percent": 8, "effects_cap": 25,
     "debt_morale": -1, "debt_days": 14,
-    "gossip": false, "townsfolk_out_percent": 30, "week_end_talk_percent": 100
+    "gossip": false, "townsfolk_out_percent": 30, "week_end_talk_percent": 100,
+    "kin_visits": false, "kin_payment": 20
   },
   "onboarding": {
     "days": 7,

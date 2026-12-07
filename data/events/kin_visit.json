@@ -1,0 +1,41 @@
+{
+  "id": "kin_visit",
+  "about": "Family or a friend came to the desk about a death the clerk had learned of (KinVisits, town-build-brief 12). Facts: dead, the id of whom they came about, and answer: plain (told as the clerk has it), soften (told kindly, without the blame), pay (told plainly, and the guild paid for the burying) or ignored (nobody answered them all day). Draft.",
+  "parts": ["kin", "received"],
+  "clerk_parts": ["received"],
+  "cannot_open": ["kin"],
+  "witness_subject": "kin",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} came to the desk about a death",
+  "file": {
+    "subject": "kin",
+    "wording": "Someone came to the desk about a death in the guild, and {answer}."
+  },
+  "appraisal": {
+    "kin": {
+      "by": "answer",
+      "plain": {"valence": -20, "strength": 60},
+      "soften": {"valence": -10, "strength": 50},
+      "pay": {"valence": 15, "strength": 60},
+      "ignored": {"valence": -60, "strength": 70},
+      "default": {"valence": -20, "strength": 60}
+    },
+    "heard_of": {"valence": -5, "strength": 25, "half_life_percent": 50}
+  },
+  "reputation": {
+    "by": "answer",
+    "pay": {"own": 0, "others": 1},
+    "ignored": {"own": 0, "others": -1},
+    "default": {"own": 0, "others": 0}
+  },
+  "repute": {
+    "part": "kin",
+    "by": "answer",
+    "plain": {"own": -2, "others": -1},
+    "soften": {"own": -1, "others": 0},
+    "pay": {"own": 2, "others": 1},
+    "ignored": {"own": -3, "others": -1},
+    "default": {"own": 0, "others": 0}
+  }
+}
