@@ -1,0 +1,226 @@
+{
+  "about": [
+    "The test suite's modules, for tools/run_tests.gd: each says which tests cover which files.",
+    "A change to a file runs the tests of every module whose sources match it (see tools/test_selection.gd).",
+    "sources: globs, where * also crosses folders. tests: file names in tests/, or a path from the project folder.",
+    "tuning: the sections of the tuning files whose numbers these tests depend on.",
+    "keywords: words that, in a changed line of a hub, mean this module. Each source's class_name counts too.",
+    "catch_all: globs that also pick the module, but are no file's place in the map (test_modules.gd wants one).",
+    "hubs: files too central to map whole; their changed lines pick the modules by keyword.",
+    "run_everything: a change to these runs every test. ignore: these run nothing (tests that name them still run)."
+  ],
+  "modules": {
+    "guards": {
+      "about": "Checks that read the source itself: declaration loops, the size of Simulation, content ids, the module map",
+      "catch_all": ["sim/*.gd", "ui/*.gd"],
+      "tests": ["test_declaration_loops.gd", "test_simulation_size.gd", "test_no_content_ids.gd", "test_ui_allowlist.gd",
+        "test_field_kinds.gd", "test_event_types.gd", "test_modules.gd"]
+    },
+    "golden": {
+      "about": "Whole campaigns with every feature on: the golden master, the snapshot, the view cache, random play",
+      "sources": ["tools/golden.gd", "tools/random_player.gd", "tests/fixtures/golden_campaigns.json"],
+      "catch_all": ["sim/*", "data/*"],
+      "tests": ["test_golden_campaigns.gd", "test_snapshot_complete.gd", "test_view_cache.gd", "test_behaviour.gd",
+        "test_campaign.gd", "test_acceptance.gd", "test_acceptance_stage2.gd"]
+    },
+    "slow": {
+      "about": "The full year at scale (about 4 minutes): runs only with --slow",
+      "sources": ["tools/scale_world.gd", "tests/fixtures/golden_year_at_scale.json", ".gutconfig_slow.json"],
+      "catch_all": ["sim/*", "data/*", "tools/golden.gd", "tools/random_player.gd"],
+      "tests": ["tests_slow/test_golden_year_at_scale.gd"]
+    },
+    "content": {
+      "about": "The content in data/: every record loads and holds together",
+      "sources": ["sim/content_hooks.gd", "sim/line_bank.gd", "tools/line_report.gd", "tests/fixtures/portraits/*"],
+      "catch_all": ["data/*", "art/*"],
+      "tests": ["test_data.gd", "test_cast_data.gd", "test_staff_data.gd", "test_places.gd", "test_townsfolk.gd",
+        "test_event_types.gd", "test_class_roles.gd", "test_lines.gd", "test_portraits.gd", "test_content_templates.gd"]
+    },
+    "saves": {
+      "about": "Saving and loading, old save files, replays",
+      "sources": ["sim/save_file.gd", "sim/save_state.gd", "sim/field_kinds.gd", "sim/week_stats.gd", "tools/golden.gd",
+        "tests/fixtures/save_*", "data/renamed.json"],
+      "keywords": ["save", "snapshot", "restore", "renamed"],
+      "tests": ["test_save_load.gd", "test_save_file.gd", "test_scramble.gd", "test_tallies.gd", "test_snapshot_complete.gd",
+        "test_field_kinds.gd", "test_ui_save.gd", "test_onboarding_save.gd"]
+    },
+    "quests": {
+      "about": "Quests at the desk, dispatch, outcomes, kit, trade, money, the clerk's career and the summaries",
+      "sources": ["sim/quest.gd", "sim/party.gd", "sim/outcome.gd", "sim/fit.gd", "sim/growth.gd", "sim/talents.gd",
+        "sim/loot.gd", "sim/market.gd", "sim/money.gd", "sim/search.gd", "sim/trip_events.gd", "sim/career.gd",
+        "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd",
+        "data/quests/*", "data/classes.json", "data/items.json", "data/traders.json", "data/talents.json"],
+      "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
+        "coin", "growth", "loot", "trade", "search", "career", "clerk", "living"],
+      "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
+        "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
+        "slip", "intake", "pin", "post", "reward", "rank"],
+      "tests": ["test_quests.gd", "test_offer.gd", "test_pinning.gd", "test_fit.gd", "test_outcome.gd", "test_duration.gd",
+        "test_growth.gd", "test_talents.gd", "test_kit.gd", "test_trade.gd", "test_money.gd", "test_missing.gd",
+        "test_search.gd", "test_career.gd", "test_summary.gd", "test_calendar.gd", "test_living.gd", "test_debrief_sheet.gd"]
+    },
+    "conversation": {
+      "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
+      "sources": ["sim/conversation.gd", "sim/dialog_script.gd", "sim/hall_talk.gd", "sim/debrief_talk.gd",
+        "sim/interview.gd", "sim/sign_up.gd", "sim/work_request.gd", "sim/finished_talks.gd", "sim/bargain.gd",
+        "sim/trade_talk.gd", "sim/exchange_bank.gd", "sim/clerk_knowledge.gd", "sim/journal_lookups.gd",
+        "sim/farewell.gd", "sim/line_bank.gd", "data/dialog/*", "data/talk/*", "data/lines/*"],
+      "tuning": ["interview", "haggle", "sign_up", "work_requests", "bargain", "loot_bargain", "trade_bargain",
+        "debrief_talk", "talk", "farewell", "promise", "clerk"],
+      "keywords": ["talk", "chat", "conversation", "dialog", "debrief", "interview", "sign_up", "applicant", "haggle",
+        "bargain", "ask", "choose", "choice", "recall", "overhear", "line", "topic", "patience", "transcript", "farewell",
+        "clerk_knowledge", "journal", "notes", "file"],
+      "tests": ["test_dialog.gd", "test_talk.gd", "test_debrief_talk.gd", "test_debrief_sheet.gd", "test_interview.gd",
+        "test_sign_up.gd", "test_work_requests.gd", "test_finished_talks.gd", "test_recall.gd", "test_haggle.gd",
+        "test_trade_haggle.gd", "test_bargain.gd", "test_promises.gd", "test_overheard.gd", "test_files.gd",
+        "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd"]
+    },
+    "people": {
+      "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",
+      "sources": ["sim/adventurer.gd", "sim/person.gd", "sim/people.gd", "sim/relations.gd", "sim/chemistry.gd",
+        "sim/memory.gd", "sim/reactions.gd", "sim/romance.gd", "sim/grief.gd", "sim/hall_life.gd", "sim/story.gd",
+        "sim/staff.gd", "sim/staff_story.gd", "sim/staff_reactions.gd", "sim/staff_posts.gd", "sim/staff_talk.gd",
+        "sim/honesty.gd", "sim/contradictions.gd", "sim/beliefs.gd", "sim/event_log.gd", "sim/promises.gd",
+        "data/cast/*", "data/staff/*", "data/memory/*", "data/relations/*", "data/events/*", "data/adventurers.json"],
+      "tuning": ["loyalty", "morale", "chemistry", "temperament", "refusal", "stories", "memory", "bond", "relations",
+        "compatibility", "romance", "hall", "feud", "mentor", "rivals", "mediate", "grief", "leave", "promise", "honesty"],
+      "keywords": ["person", "people", "adventurer", "staff", "relation", "feeling", "trust", "liking", "bond", "memory",
+        "remember", "event", "reaction", "temperament", "chemistry", "romance", "courting", "grief", "feud", "mentor",
+        "rival", "mediate", "morale", "loyalty", "leave", "departure", "story", "beat", "honesty", "lie", "belief",
+        "promise", "hall_life"],
+      "tests": ["test_person.gd", "test_people.gd", "test_relations.gd", "test_bond.gd", "test_memory.gd",
+        "test_reactions.gd", "test_temperament.gd", "test_chemistry.gd", "test_romance.gd", "test_hall_life.gd",
+        "test_departures.gd", "test_backstory.gd", "test_story.gd", "test_staff_story.gd", "test_staff_reactions.gd",
+        "test_staff_posts.gd", "test_staff_talk.gd", "test_honesty.gd", "test_beliefs.gd", "test_event_log.gd",
+        "test_promises.gd", "test_farewell.gd"]
+    },
+    "town": {
+      "about": "Thornwick: townspeople and places, downtime, gossip, kin at the desk, advice, clients, the guild's standing",
+      "sources": ["sim/town_maker.gd", "sim/townsperson.gd", "sim/townsfolk.gd", "sim/places.gd", "sim/town_talk.gd",
+        "sim/downtime.gd", "sim/activities.gd", "sim/advice.gd", "sim/kin_visits.gd", "sim/kin_talk.gd",
+        "sim/clients.gd", "sim/repute.gd", "sim/reputation.gd", "sim/gossip.gd", "sim/inventions.gd", "sim/quash.gd",
+        "sim/rumour_words.gd", "sim/beliefs.gd", "data/townsfolk/*", "data/places/*", "data/town/*"],
+      "tuning": ["gossip", "reputation", "repute", "clients", "town", "advice", "living"],
+      "keywords": ["town", "townsperson", "townsfolk", "place", "downtime", "activity", "advice", "kin", "kin_visit",
+        "client", "repute", "reputation", "standing", "gossip", "rumour", "news", "invention", "quash", "tell", "heard",
+        "rent", "landlady", "tradesperson"],
+      "tests": ["test_gossip.gd", "test_clerk_gossip.gd", "test_town_gossip.gd", "test_town_maker.gd",
+        "test_downtime.gd", "test_kin_visits.gd", "test_advice.gd", "test_clients.gd", "test_repute.gd",
+        "test_reputation.gd", "test_places.gd", "test_townsfolk.gd", "test_beliefs.gd"]
+    },
+    "infirmary": {
+      "about": "Conditions, injuries, the infirmary, fatigue, hiding an injury, signing someone fit",
+      "sources": ["sim/conditions.gd", "sim/overrules.gd", "data/conditions.json", "data/treatments.json"],
+      "tuning": ["injury", "conditions", "fatigue", "infirmary"],
+      "keywords": ["condition", "injury", "injured", "infirmary", "treat", "treatment", "heal", "wound", "illness",
+        "fatigue", "tired", "rest", "hide", "hiding", "overrule", "sign_fit", "unwell", "bed"],
+      "tests": ["test_conditions.gd", "test_infirmary.gd", "test_infirmary_events.gd", "test_injuries.gd",
+        "test_room_injuries.gd", "test_hiding.gd", "test_fatigue.gd", "test_inquiry_record.gd"]
+    },
+    "rooms": {
+      "about": "The guild's rooms: training, drills, exams and the examiner, tests, the magic room, wards, fixtures",
+      "sources": ["sim/rooms.gd", "sim/requests.gd", "sim/drills.gd", "sim/exams.gd", "sim/test_run.gd",
+        "sim/attribute_tests.gd", "sim/attributes.gd", "sim/field_skills.gd", "sim/bias.gd", "sim/class_roles.gd",
+        "data/exams.json", "data/drills.json", "data/tests.json", "data/charter_names.json", "data/class_roles.json",
+        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*"],
+      "tuning": ["attributes", "field_skills", "requests", "exams", "examiner", "desks", "rooms", "watch", "tests",
+        "training", "drills", "charters", "magic", "wards"],
+      "keywords": ["room", "yard", "train", "training", "drill", "exam", "examiner", "certify", "nominate", "petition",
+        "test_run", "attribute", "field_skill", "bias", "charter", "magic", "ward", "warden", "appraise", "fixture",
+        "furnishing", "watch", "report", "send_to_room", "request"],
+      "tests": ["test_rooms.gd", "test_send_to_room.gd", "test_watch.gd", "test_training.gd", "test_drills.gd",
+        "test_charters.gd", "test_exams.gd", "test_examiner.gd", "test_certification.gd", "test_test_run.gd",
+        "test_attribute_tests.gd", "test_attributes.gd", "test_catches.gd", "test_bias.gd", "test_reports.gd",
+        "test_magic_room.gd", "test_wards.gd", "test_appraisal.gd", "test_fixtures.gd", "test_furnishings.gd",
+        "test_item_rooms.gd", "test_requests.gd"]
+    },
+    "onboarding": {
+      "about": "Wenna's last week: the tutorial's lessons, rails, guard and its screens",
+      "sources": ["sim/onboarding.gd", "sim/lessons.gd", "sim/staff_posts.gd", "data/onboarding/*", "ui/onboarding/*",
+        "tools/tutorial_clerk.gd", "tools/mark_follower.gd", "tools/play_month.gd"],
+      "tuning": ["onboarding"],
+      "keywords": ["onboarding", "tutorial", "lesson", "wenna", "guide", "crib", "mark"],
+      "tests": ["test_onboarding_exam.gd", "test_onboarding_guard.gd", "test_onboarding_quarrel.gd",
+        "test_onboarding_rails.gd", "test_onboarding_random.gd", "test_onboarding_rumour.gd", "test_onboarding_save.gd",
+        "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
+        "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
+    },
+    "ui_smoke": {
+      "about": "A week played through the screen with nothing but tags and buttons: runs for any change to ui/",
+      "sources": ["ui/main.tscn"],
+      "catch_all": ["ui/*"],
+      "tests": ["test_no_widgets.gd"]
+    },
+    "ui_core": {
+      "about": "The screen as a whole: Main, the layout, the picture, the views and their manager, settings, saving",
+      "sources": ["ui/main.gd", "ui/main.tscn", "ui/layout.gd", "ui/picture.gd", "ui/ui_kit.gd", "ui/window_fit.gd",
+        "ui/settings.gd", "ui/hands.gd", "ui/file_dialog.gd", "ui/notice_dialog.gd", "ui/staff_names.gd",
+        "ui/debug_overlay.gd", "ui/debug_text.gd", "ui/views/view.gd", "ui/views/view_manager.gd", "ui/views/moves.gd",
+        "ui/art/palette.gd", "ui/art/pixel.gd", "ui/art/ui_art.gd", "ui/fonts/*", "sim/debug_view.gd",
+        "sim/visibility.gd"],
+      "tuning": ["calendar", "slot_costs", "intake"],
+      "keywords": ["view", "notice", "screen", "debug"],
+      "tests": ["test_ui.gd", "test_layout.gd", "test_picture.gd", "test_views.gd", "test_window_fit.gd",
+        "test_settings.gd", "test_ui_save.gd", "test_play_faults.gd", "test_no_widgets.gd"]
+    },
+    "ui_paper": {
+      "about": "Paper on the screen: pages, fields, tick boxes and choices, stamps, and every paper fitting its page",
+      "sources": ["ui/paper/*", "ui/art/paper_art.gd", "ui/option_tags.gd", "ui/stamp_hand.gd", "ui/stamp_mark.gd",
+        "ui/fonts/*"],
+      "keywords": ["paper", "page", "form", "field"],
+      "tests": ["test_paper.gd", "test_fields.gd", "test_paper_fit.gd", "test_option_tags.gd", "test_fix_p.gd",
+        "test_fix_d.gd", "test_stamping.gd"]
+    },
+    "ui_desk": {
+      "about": "The desk and its papers, the shelf, the store, the board, the counter",
+      "sources": ["ui/desk/*", "ui/views/desk_view.gd", "ui/views/desk_top_view.gd", "ui/views/shelf_view.gd",
+        "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
+        "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
+        "ui/debrief_dialog.gd"],
+      "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks"],
+      "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
+      "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
+        "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd"]
+    },
+    "ui_talk": {
+      "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",
+      "sources": ["ui/talk/*", "ui/views/talk_view.gd", "ui/bubbles.gd", "ui/bargain_box.gd", "ui/haggle_bar.gd",
+        "ui/interview_dialog.gd", "ui/sign_up_dialog.gd", "ui/art/talk_art.gd", "ui/art/portraits.gd", "art/*"],
+      "tuning": ["interview", "haggle", "bargain", "loot_bargain", "trade_bargain", "debrief_talk", "talk", "sign_up",
+        "work_requests", "refusal"],
+      "keywords": ["bubble", "portrait", "conversation_view", "talk_view"],
+      "tests": ["test_talk_view.gd", "test_ui_talk.gd", "test_ui_talk_leaves.gd", "test_bubbles.gd",
+        "test_overheard_bubbles.gd", "test_counter.gd", "test_ui_counter.gd", "test_fix_p.gd"]
+    },
+    "ui_hall": {
+      "about": "The hall and the hallway: figures, tables, own rooms",
+      "sources": ["ui/hall_scene.gd", "ui/hall_person.gd", "ui/views/hallway_view.gd", "ui/views/own_room_view.gd",
+        "ui/art/hall_art.gd", "ui/art/hallway_art.gd", "ui/art/figures.gd"],
+      "tuning": ["hall", "gossip", "chemistry", "relations", "romance", "feud", "morale"],
+      "keywords": ["hall", "hallway", "figure", "seat", "table", "own_room"],
+      "tests": ["test_hall.gd", "test_hallway.gd", "test_own_room.gd", "test_overheard_bubbles.gd", "test_fix_s.gd"]
+    },
+    "ui_rooms": {
+      "about": "The rooms on the screen: the yard, testing room, magic room, infirmary, exams and drills",
+      "sources": ["ui/views/room_view.gd", "ui/views/rooms/*", "ui/art/room_art.gd"],
+      "tuning": ["rooms", "exams", "examiner", "drills", "training", "tests", "charters", "magic", "wards", "infirmary",
+        "conditions", "fatigue", "injury", "watch", "attributes", "field_skills"],
+      "keywords": ["room_view", "infirmary_view", "yard", "exam_scene"],
+      "tests": ["test_room_view.gd", "test_room_views.gd", "test_ui_drills.gd", "test_ui_exams.gd",
+        "test_ui_infirmary.gd", "test_ui_magic_room.gd", "test_ui_staff.gd", "test_ui_tests.gd", "test_ui_training.gd",
+        "test_fix_s.gd"]
+    },
+    "test_runner": {
+      "about": "This tooling: the module map, the selection and the runner. Its test also checks every new file has a place in the map",
+      "sources": ["tools/run_tests.gd", "tools/test_selection.gd", "tools/gut_timing_hook.gd", "tests/modules.json"],
+      "catch_all": ["sim/*", "ui/*", "tools/*", "data/*", "art/*", "tests/*", "tests_slow/*"],
+      "tests": ["test_modules.gd"]
+    }
+  },
+  "hubs": ["sim/simulation.gd", "sim/game_data.gd", "sim/save_file.gd", "sim/adventurer.gd"],
+  "tuning_files": ["tests/fixtures/tuning_brief.json", "data/tuning.json"],
+  "run_everything": ["addons/*", "project.godot", ".gutconfig.json", "sim/tuning.gd", "tests/helpers.gd"],
+  "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json",
+    "tools/bench.gd", "tools/record_golden.gd", "tools/relation_report.gd", "tools/screenshot.gd",
+    "ui/fonts/*.txt"]
+}
