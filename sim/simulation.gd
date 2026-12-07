@@ -39,9 +39,9 @@ const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_tr
 	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
-	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
-	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
-	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
+	&"_tire_clients", &"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests",
+	&"_receive_farewells", &"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
@@ -97,7 +97,7 @@ const SAVE_SKIP := {
 	"_cached_revision": "a cache of view(), not the game's state",
 	"measuring": "measurement only, for tools/bench.gd",
 	"step_times": "measurement only, for tools/bench.gd",
-	"telling": "made each morning before the hall, and read nowhere after it",
+	"telling": "made each morning before the hall; what the evening reads of it is saved by TownTalk.saved",
 	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
@@ -238,7 +238,7 @@ var hall_exchanges: Array[Dictionary] = []
 ## The day's telling (Gossip.new_day): how many rumours each person has told
 ## today, which pairs have had the lift of sharing, and time together. Made
 ## each morning before the hall, so the day's share of tells holds for all
-## the day's telling. Not saved: nothing reads it once the hall is decided.
+## the day's telling. Saved apart (TownTalk.saved), as the town reads it.
 var telling: Dictionary = {}
 ## What two people say when overheard. See ExchangeBank.
 var exchange_bank: ExchangeBank
@@ -2809,13 +2809,14 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## The tutorial week is saved only in a campaign that has one.
+## The tutorial week and the day's telling, each saved only where it is used.
 func save_extra() -> Dictionary:
-	return Onboarding.saved(onboarding)
+	return Onboarding.saved(onboarding).merged(TownTalk.saved(self))
 
 
 func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
+	TownTalk.loaded(self, saved)
 
 
 func _run_snapshots() -> Array[Dictionary]:
@@ -2913,6 +2914,11 @@ func _evening() -> void:
 
 func _debts_week() -> void:
 	Downtime.debts_week(self)
+
+
+## Staff talk with whoever spends the day in their rooms (TownTalk.at_posts).
+func _gossip_at_posts() -> void:
+	TownTalk.at_posts(self)
 
 
 func _arrive_parties() -> void:
@@ -4701,10 +4707,10 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		if not EventLog.file_of(type).has("wording"):
 			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
 		knowledge.add_event(calendar.day, event, ClerkKnowledge.describe(event, data.lines_generic, _name_map(), _quest_titles(), data))
-	# Anyone but staff remembers it (town-build-brief, rule 3); only an
-	# adventurer is ever away, and remembers it when back.
+	# Anyone but staff remembers it, and staff too with gossip.staff (People.
+	# find_rememberer); only an adventurer is ever away, and remembers it back.
 	for person_id: String in EventLog.rememberers(event):
-		var person := People.find_not_staff(self, person_id)
+		var person := People.find_rememberer(self, person_id)
 		if person == null or not person.alive:
 			continue
 		if person is Adventurer and (person as Adventurer).place == Adventurer.Place.AWAY:
@@ -4738,7 +4744,7 @@ func _closeness(person: Person, event: Dictionary) -> Variant:
 		return null
 	var best: Variant = null
 	for other_id: String in EventLog.subjects_for(event, person.id):
-		var other := People.find_not_staff(self, other_id)
+		var other := People.find_rememberer(self, other_id)
 		if other == null:
 			continue
 		var feeling := _feeling_toward(person, other)

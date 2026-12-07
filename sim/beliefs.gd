@@ -40,10 +40,12 @@ const MARKS: Array[String] = ["disbelieved", "dropped", "urged", "urged_told", "
 
 ## What kind of thing each variable is (FieldKinds).
 const FIELD_KINDS := {
-	"rows": "then", "unreal": "then", "_by_knower": "derived", "_by_event": "derived",
+	"rows": "then", "unreal": "then", "_by_knower": "derived", "_by_event": "derived", "_newest": "derived", "_known": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERIVED}
+const SAVE_SKIP := {"_by_knower": SaveState.DERIVED, "_by_event": SaveState.DERIVED, "_newest": SaveState.DERIVED, "_known": SaveState.DERIVED}
+## What known_by gives for someone who knows nothing.
+const NOTHING := {}
 
 ## Every belief, in the order it was come by. Read these through the
 ## questions below; add to them only through add().
@@ -60,6 +62,13 @@ var unreal: Array[Dictionary] = []
 ## as rows are added and built again after a load.
 var _by_knower: Dictionary = {}
 var _by_event: Dictionary = {}
+## Event id -> {knower: the index of their newest row about it}, so whether
+## someone knows something, and what they believe now, is one look-up: the
+## town's talk asks it of every memory at every meeting.
+var _newest: Dictionary = {}
+## Knower -> {event id: true} for everything they hold a belief about, so a
+## meeting can pass over what the listener knows with one look-up an item.
+var _known: Dictionary = {}
 
 
 ## Adds a belief about an event (the Journal's, or an unreal one) and
@@ -158,22 +167,21 @@ func about(event_id: int) -> Array[Dictionary]:
 
 ## This knower's newest belief about this event, or {}.
 func latest(knower: String, event_id: int) -> Dictionary:
-	var indexes: Array = _by_event.get(event_id, [])
-	for i: int in range(indexes.size() - 1, -1, -1):
-		if rows[indexes[i]]["knower"] == knower:
-			return rows[indexes[i]]
-	return {}
+	var by_knower: Variant = _newest.get(event_id)
+	var at: Variant = (by_knower as Dictionary).get(knower) if by_knower != null else null
+	return rows[at] if at != null else {}
 
 
 ## Who this knower had it from, and who they had it from, back to someone
 ## who had it from nobody: someone who was there, hall news, the clerk, or
 ## the maker of an unreal event. Each teller's own belief is the newest
-## they held when they told it. Stops at a teller seen before.
-func chain(knower: String, event_id: int) -> Array[String]:
+## they held when they told it. Stops at a teller seen before, or after
+## most tellers, if given.
+func chain(knower: String, event_id: int, most: int = -1) -> Array[String]:
 	var out: Array[String] = []
 	var row := latest(knower, event_id)
 	var seen := {knower: true}
-	while not row.is_empty() and not str(row["from"]).is_empty():
+	while not row.is_empty() and not str(row["from"]).is_empty() and out.size() != most:
 		var teller := str(row["from"])
 		out.append(teller)
 		if seen.has(teller):
@@ -213,14 +221,23 @@ func is_quashed(knower: String, event_id: int) -> bool:
 ## Whether this knower has a belief about this event. Someone who was there
 ## knows it without one: ask the Journal for that.
 func knows(knower: String, event_id: int) -> bool:
-	for at: int in _by_event.get(event_id, []):
-		if rows[at]["knower"] == knower:
-			return true
-	return false
+	var by_knower: Variant = _newest.get(event_id)
+	return by_knower != null and (by_knower as Dictionary).has(knower)
+
+
+## Every event this knower holds a belief about, as {event id: true}. Read
+## it, never change it.
+func known_by(knower: String) -> Dictionary:
+	var found: Variant = _known.get(knower)
+	return found if found != null else NOTHING
 
 
 ## This knower's newest belief about the event held by this day, or {}.
+## Most often that is their newest of all.
 func _latest_by(knower: String, event_id: int, day: int) -> Dictionary:
+	var newest := latest(knower, event_id)
+	if newest.is_empty() or int(newest["day"]) <= day:
+		return newest
 	var indexes: Array = _by_event.get(event_id, [])
 	for i: int in range(indexes.size() - 1, -1, -1):
 		var row: Dictionary = rows[indexes[i]]
@@ -242,11 +259,19 @@ func _index(at: int) -> void:
 		if not (pair[0] as Dictionary).has(pair[1]):
 			(pair[0] as Dictionary)[pair[1]] = []
 		((pair[0] as Dictionary)[pair[1]] as Array).append(at)
+	if not _newest.has(int(row["event"])):
+		_newest[int(row["event"])] = {}
+	(_newest[int(row["event"])] as Dictionary)[str(row["knower"])] = at
+	if not _known.has(str(row["knower"])):
+		_known[str(row["knower"])] = {}
+	(_known[str(row["knower"])] as Dictionary)[int(row["event"])] = true
 
 
 func load_extra(_saved: Dictionary) -> void:
 	_by_knower.clear()
 	_by_event.clear()
+	_newest.clear()
+	_known.clear()
 	for at: int in range(rows.size()):
 		_index(at)
 

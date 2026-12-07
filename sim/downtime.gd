@@ -74,6 +74,9 @@ static func tended_fit(members: Array[Adventurer], day: int, tuning: Tuning) -> 
 const PULLS: Array[String] = ["friends", "close_friends", "like_kin", "kin"]
 ## Ties to a townsperson that are kin in town.
 const KIN: Array[String] = ["kin", "spouse"]
+## The events a loss is mourned for (_mourns): the one it happened to has the
+## part of the type's name.
+const MOURNED: Array[String] = ["died", "marked_dead"]
 
 
 ## One evening's draws, and what it looks up once: who is tied to whom in
@@ -100,13 +103,19 @@ class Tonight:
 	var states := {}
 	## Ids of everyone going out this evening.
 	var going := {}
+	## With town.gossip (TownTalk.on): place id -> [Townsperson] there now,
+	## by day and then of an evening.
+	var talk := false
+	var at := {}
 
 
 ## The evening (town-build-brief 9.2), the last of the night's steps, on
 ## the evening's own generator, for everyone here in id order. Anyone still
 ## out has the day's activity first. Then each stays in or goes out, and
 ## those out draw what they do and where; each then has its effects, and
-## after them its outcomes. evening_at holds where they spent it.
+## after them its outcomes. evening_at holds where they spent it. With
+## town.gossip (TownTalk), townspeople are at work for the day and meet
+## there, then go home or out, and everyone at a place falls into talk.
 ##
 ## Returns what each did, by day and then of an evening: {"who", "activity",
 ## "place", "with", "time", "coin", "morale"}, the last two what it moved.
@@ -118,15 +127,18 @@ static func evening(sim: Simulation) -> Array[Dictionary]:
 	for adventurer: Adventurer in sim.adventurers:
 		if adventurer.on_roster and adventurer.can_sit() and not adventurer.in_bed:
 			here.append(adventurer)
-	if here.is_empty():
-		return done
 	here.sort_custom(func(a: Adventurer, b: Adventurer) -> bool: return a.id < b.id)
 	var night := _tonight(sim, here)
+	if night.talk:
+		night.at = TownTalk.by_day(sim)
 	var days: Array[Dictionary] = []
 	for adventurer: Adventurer in here:
 		if is_out(adventurer):
 			_choose(night, days, adventurer, "day")
 	_spend(night, days)
+	if night.talk:
+		TownTalk.meet_by_day(sim, night.at, night.roll)
+		night.at = TownTalk.of_an_evening(sim, night.roll)
 	night.states.clear()
 	night.picked.clear()
 	for adventurer: Adventurer in here:
@@ -142,6 +154,8 @@ static func evening(sim: Simulation) -> Array[Dictionary]:
 			evenings.append(choice)
 		adventurer.evening_at = str(choice.get("place", ""))
 	_spend(night, evenings)
+	if night.talk:
+		TownTalk.meet_of_an_evening(sim, night.at, here, night.roll)
 	done.append_array(days)
 	done.append_array(evenings)
 	return done
@@ -154,6 +168,7 @@ static func _tonight(sim: Simulation, here: Array[Adventurer]) -> Tonight:
 	var night := Tonight.new()
 	night.sim = sim
 	night.roll.seed = ("%d|evening:%d" % [sim.rng_seed, sim.calendar.day]).hash()
+	night.talk = TownTalk.on(sim.tuning)
 	for person: Townsperson in sim.town.values():
 		if not person.alive or person.reach != "town":
 			continue
@@ -167,13 +182,16 @@ static func _tonight(sim: Simulation, here: Array[Adventurer]) -> Tonight:
 				if not night.ties.has(to):
 					night.ties[to] = [] as Array[Dictionary]
 				(night.ties[to] as Array).append({"person": person, "kind": str(tie.get("kind", ""))})
+	# here is in id order, so each pair's key (Chemistry.pair_key) is a|b.
+	var pairs := sim.relations.pairs
 	for i: int in here.size():
 		for j: int in range(i + 1, here.size()):
 			var a := here[i].id
 			var b := here[j].id
-			var pair := sim.relations.pair_of(a, b)
-			if pair.is_empty():
+			var found: Variant = pairs.get(a + "|" + b)
+			if not found is Dictionary or (found as Dictionary).is_empty():
 				continue
+			var pair: Dictionary = found
 			if not str(pair.get("romance", "")).is_empty():
 				night.partners[a] = b
 				night.partners[b] = a
@@ -301,12 +319,15 @@ static func _mourns(sim: Simulation, adventurer: Adventurer) -> bool:
 		if int(memory.get("learned", 0)) < since:
 			return false
 		var event := sim.events.find(int(memory["event"]))
-		if event.is_empty() or not ["died", "marked_dead"].has(str(event["type"])):
+		if event.is_empty() or not MOURNED.has(str(event["type"])):
 			continue
+		var type := str(event["type"])
+		# Only the one it happened to is looked up, not everyone there.
 		for id: Variant in event["people"]:
-			var part := str(event["people"][id])
+			if str(event["people"][id]) != type:
+				continue
 			var lost := People.find(sim, str(id))
-			if part == str(event["type"]) and lost != null and lost != adventurer and sim.feeling_toward(adventurer, lost) > 0.0:
+			if lost != null and lost != adventurer and sim.feeling_toward(adventurer, lost) > 0.0:
 				return true
 	return false
 
@@ -443,6 +464,8 @@ static func _outcomes(night: Tonight, choice: Dictionary, choices: Array[Diction
 				_brawl(night, choice, choices, str(outcome.get("condition", "")))
 			"dice_turn":
 				_dice(night, choice)
+			"heard_in_town":
+				_heard(night, choice)
 			"family_visit":
 				_family_visit(night, choice)
 			"good_catch":
@@ -455,7 +478,8 @@ static func _outcomes(night: Tonight, choice: Dictionary, choices: Array[Diction
 
 # --- Outcomes (town-build-brief 9.5) --------------------------------------------------
 # Each is an event the clerk does not know of, with the place as the fact
-# "where". Only a brawl has witnesses: everyone else there.
+# "where". Only a brawl has witnesses: everyone else there. Something heard
+# in town comes only with town.gossip (TownTalk).
 
 
 ## A fight: another there was hit, an adventurer or someone who works
@@ -483,13 +507,14 @@ static func _brawl(night: Tonight, choice: Dictionary, choices: Array[Dictionary
 
 
 ## Everyone else at the place: adventurers there at the same time, in id
-## order, then those who work there.
+## order, then the townspeople there, by id: with town.gossip, whoever is
+## there now (Townsperson.where); without it, those who work there.
 static func _there(night: Tonight, choice: Dictionary, choices: Array[Dictionary]) -> Array[Person]:
 	var out: Array[Person] = []
 	for other: Dictionary in choices:
 		if other["who"] != choice["who"] and other["place"] == choice["place"]:
 			out.append(other["who"])
-	out.append_array(night.workers.get(str(choice["place"]), []))
+	out.append_array((night.at if night.talk else night.workers).get(str(choice["place"]), []))
 	return out
 
 
@@ -497,6 +522,28 @@ static func _there(night: Tonight, choice: Dictionary, choices: Array[Dictionary
 static func _worker(night: Tonight, place: String) -> Townsperson:
 	var workers: Array = night.workers.get(place, [])
 	return workers[night.roll.randi_range(0, workers.size() - 1)] if not workers.is_empty() else null
+
+
+## Something heard in town (town-build-brief 10.5), with town.gossip: a
+## townsperson there with a tell left today, and something to tell them,
+## drawn, tells them the best of it, past the score (Gossip.tell_one).
+static func _heard(night: Tonight, choice: Dictionary) -> void:
+	if not night.talk:
+		return
+	var sim := night.sim
+	var adventurer: Adventurer = choice["who"]
+	var today := TownTalk.telling(sim)
+	var tellers: Array[Person] = []
+	for person: Person in night.at.get(str(choice["place"]), []):
+		if Gossip.tells_left(sim, person, today) > 0 and Gossip.has_news_for(sim, person, adventurer):
+			tellers.append(person)
+	if tellers.is_empty():
+		return
+	var teller := tellers[night.roll.randi_range(0, tellers.size() - 1)]
+	if Gossip.tell_one(sim, teller, adventurer, night.roll, today).is_empty():
+		return
+	sim._write_event("heard_in_town", 1, {adventurer.id: "listened", teller.id: "told"}, {"where": choice["place"]},
+		[], "", false)
 
 
 ## A big turn at dice against someone who works there: town.dice_stake won

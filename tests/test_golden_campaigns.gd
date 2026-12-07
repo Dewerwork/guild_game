@@ -98,6 +98,27 @@ func _someone_went_out() -> bool:
 	return false
 
 
+## News crosses the guild's door both ways, and staff pass it on at their
+## posts (town-build-brief 10), so the checks on every rumour below cover
+## the town and the posts too.
+func test_the_campaigns_carry_news_across_the_door_and_through_the_posts() -> void:
+	var seen := {}
+	for played: Dictionary in _played:
+		var sim: Simulation = played["sim"]
+		for row: Dictionary in sim.beliefs.rows:
+			if row["how"] != "gossip":
+				continue
+			var from := People.find(sim, str(row["from"]))
+			var to := People.find(sim, str(row["knower"]))
+			if from is Townsperson and to is Adventurer:
+				seen["into the guild"] = true
+			if from is Adventurer and to is Townsperson:
+				seen["into the town"] = true
+			if from is Staff or to is Staff:
+				seen["at a post"] = true
+	assert_eq(seen.keys().size(), 3, "news went %s; the golden master must see all three" % [seen.keys()])
+
+
 func test_the_campaigns_pass_news_on_and_some_of_it_drifts() -> void:
 	var rumours := 0
 	var drifted := 0

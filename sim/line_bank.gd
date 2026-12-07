@@ -61,8 +61,9 @@ const CONDITIONS: Array[String] = [
 	"where",
 	# A rumour (RumourWords): whether the speaker was there, whether their
 	# version changed in the telling, whether it is about themselves, and
-	# whether anyone is blamed in it.
-	"first_hand", "drifted", "about_self", "blamed",
+	# whether anyone is blamed in it, and whether they had it from someone
+	# tied to them, named by the tie ("my mother says").
+	"first_hand", "drifted", "about_self", "blamed", "source_tied",
 	# A rumour they pass on though the clerk asked them to drop it (Quash).
 	"urged",
 	# How they hold the clerk (Reputation.band): warm, wary or cold.
@@ -210,7 +211,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
-				"about_self", "blamed", "urged", "romance_denied":
+				"about_self", "blamed", "urged", "romance_denied", "source_tied":
 			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))

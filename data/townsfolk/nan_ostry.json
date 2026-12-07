@@ -10,7 +10,8 @@
     {
       "to": "hob_garrity",
       "kind": "kin",
-      "words": "her cousin, who lodges in her back room"
+      "words": "her cousin, who lodges in her back room",
+      "called": "my cousin"
     }
   ],
   "temperament": {
@@ -27,5 +28,6 @@
   "reach": "town",
   "household": "neighbours",
   "about": "Hob's cousin. Lets him have her back room and keeps telling him to rest.",
-  "gender": "woman"
+  "gender": "woman",
+  "draft": true
 }

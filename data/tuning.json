@@ -836,6 +836,7 @@
   },
   "gossip": {
     "enabled": true,
+    "staff": true,
     "tells_per_day": 2,
     "base_percent": 10,
     "exchange_juice_at": 4,
@@ -854,6 +855,7 @@
     "drop_liking_at": 50,
     "offered": 10,
     "trace_links": 3,
+    "small_news": {"juice_below": 4, "told_at": 25, "bad_told_at": 35},
     "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
       "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
   },
@@ -866,7 +868,8 @@
     "contradiction_stake": 10, "named_source_trust": 3
   },
   "reputation": {
-    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60
+    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60,
+    "heard_by_closeness": true
   },
   "repute": {
     "cap": 50
@@ -886,7 +889,8 @@
     "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
     "outcome_percent": 8, "effects_cap": 20,
-    "debt_morale": -1, "debt_days": 14
+    "debt_morale": -1, "debt_days": 14,
+    "gossip": true, "townsfolk_out_percent": 30
   },
   "onboarding": {
     "days": 7,
