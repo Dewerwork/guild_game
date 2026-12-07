@@ -1,0 +1,18 @@
+{
+  "id": "complained_overdue",
+  "about": "Someone in town complained to the guild overnight that a party is overdue (DeskVisits.count_complaints, town-build-brief 12.4): kin of one of its members, else the quest's client. Facts: overdue, the days past due. Draft.",
+  "parts": ["complained"],
+  "cannot_open": ["complained"],
+  "witness_subject": "complained",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} complained to the guild that the party on \"{quest}\" is overdue",
+  "file": {
+    "subject": "complained",
+    "wording": "A complaint came in overnight: the party sent to \"{quest}\" is overdue."
+  },
+  "appraisal": {
+    "complained": {"valence": -30, "strength": 50},
+    "heard_of": {"valence": -10, "strength": 25, "half_life_percent": 50}
+  }
+}

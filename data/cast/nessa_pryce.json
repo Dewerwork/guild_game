@@ -222,6 +222,7 @@
   "dreads": [],
   "seeks": ["undead"],
   "avoids": ["negotiation"],
+  "downtime": {"likes": ["studying"], "avoids": ["drinking"]},
   "masks_morale": false,
   "refuses_font": {"unless_trust_at": 70, "words": "No. Not the basin. Whatever's in me isn't for her to look at."},
   "conditions": [{"id": "bargain_mark", "place": "body", "hidden": true}],

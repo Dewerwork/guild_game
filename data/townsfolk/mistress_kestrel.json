@@ -1,0 +1,28 @@
+{
+  "id": "mistress_kestrel",
+  "name": "Mistress Kestrel",
+  "people": "Human",
+  "age": 49,
+  "work": "mine owner",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 45,
+    "ambition": 75,
+    "discipline": 60,
+    "empathy": 35,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "owner of the Kestrel mine"
+  },
+  "about": "Owns the Kestrel mine, and wants the dragon out before it grows.",
+  "gender": "woman",
+  "draft": true
+}

@@ -15,7 +15,7 @@ extends RefCounted
 ## Class -> {field: how the test may change it}: "percent" 0 to 100, "rank" a
 ## rank's number, "class" a class name, "ratings" tag -> 0 to 3, "scores"
 ## each score 3 to 20, "tags" some tags, "amount" a small number, "flag"
-## true or false.
+## true or false, "debts" a debt owed.
 const HIDDEN := {
 	"Adventurer": {
 		"class_best": "class",
@@ -37,6 +37,8 @@ const HIDDEN := {
 		"patience_left": "amount",
 		"applicant_patience": "amount",
 		"clerk_view": "amount",
+		"debts": "debts",
+		"kit_tended_day": "amount",
 	},
 	## While nobody has debriefed it.
 	"Quest": {
@@ -71,6 +73,8 @@ const HIDDEN := {
 		"coin": "amount",
 		"where": "word",
 		"clerk_view": "amount",
+		"guild_view": "amount",
+		"debts": "debts",
 	},
 	## While a haggle is on.
 	"Bargain": {

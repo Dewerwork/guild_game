@@ -1,0 +1,28 @@
+{
+  "id": "ysolde_barr",
+  "name": "Captain Ysolde Barr",
+  "people": "Human",
+  "age": 40,
+  "work": "captain of the watch",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 75,
+    "honesty": 60,
+    "ambition": 60,
+    "discipline": 75,
+    "empathy": 40,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of the border watch"
+  },
+  "about": "Captain of the border watch. Wants the necromancer burned out, and says so.",
+  "gender": "woman",
+  "draft": true
+}

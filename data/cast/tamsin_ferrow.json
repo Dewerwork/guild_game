@@ -229,6 +229,7 @@
   "dreads": ["undead"],
   "seeks": ["beasts"],
   "avoids": [],
+  "downtime": {"likes": ["visiting_family", "helping_tradesperson"], "avoids": []},
   "appraisal": {
     "pay_carried_home": {"sender": {"valence": 45, "strength": 45}}
   },

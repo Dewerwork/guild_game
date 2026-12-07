@@ -5,5 +5,6 @@
   "in": "thornwick",
   "home": false,
   "meets": 4,
+  "offers": ["drinking", "gambling", "side_work"],
   "about": "Cranes, warehouses and the fish stalls of the Lower Quay. Side work for anyone with a strong back."
 }

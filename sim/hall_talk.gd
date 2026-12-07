@@ -123,6 +123,14 @@ func topic_choices() -> Array[Dictionary]:
 	for offer: Dictionary in sim.promise_offers(adventurer):
 		out.append({"id": "promise:%s:%s" % [offer["kind"], offer["arg"]], "text": str(offer["label"]),
 			"heading": str(promise_def.get("heading", "Promises")), "topic": true, "more": false})
+	# Advice on how they spend their free time (Advice): the same for everyone.
+	if Advice.on(sim.tuning):
+		var advice_def: Dictionary = topics.get("advice", {})
+		for choice: Dictionary in Advice.choices(data):
+			var words := str((advice_def.get("choices", {}) as Dictionary).get("against" if choice["against"] else "for", "{activity}"))
+			out.append({"id": Advice.topic_id(choice["activity"], choice["against"]),
+				"text": words.replace("{activity}", str(Activities.def(data, choice["activity"])["name"])),
+				"heading": str(advice_def.get("heading", "")), "topic": true, "more": false})
 	if bool(sim.tuning.value("honesty.enabled")):
 		Contradictions.choices(self, out, topics)
 	if bool(sim.tuning.value("gossip.enabled")):
@@ -223,6 +231,12 @@ func clerk_line(topic_id: String, approach: String) -> String:
 		return Contradictions.clerk_line(self, topic_id, approach)
 	if topic == "promise":
 		return sim.promise_clerk_words(adventurer, subject, topic_id.get_slice(":", 2))
+	if topic == "advice":
+		if topic_id.get_slice(":", 2) == "against":
+			var warnings: Array = (def.get("ask_against", {}) as Dictionary).get(approach, [])
+			if not warnings.is_empty():
+				text = str(warnings[conversation.rng.randi_range(0, warnings.size() - 1)])
+		return text.replace("{activity}", str(Activities.def(data, subject).get("name", subject)))
 	if topic == "invent":
 		var parts := topic_id.split(":", true, 3)
 		return Inventions.words(Inventions.find(data, parts[1]), "told", RumourWords.invention_values(sim,
@@ -268,6 +282,8 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _patch(subject, approach)
 		"promise":
 			out = _promise(subject, topic_id.get_slice(":", 2), approach)
+		"advice":
+			out = _advice(subject, topic_id.get_slice(":", 2) == "against", approach)
 		"pass":
 			out = _pass(int(subject), approach)
 		"invent":
@@ -513,6 +529,18 @@ func _promise(kind: String, arg: String, approach: String) -> Array[Dictionary]:
 	if other != null:
 		refs["people"] = [other.id]
 	return _one(_line("answer", "promise", approach, facts, values, refs))
+
+
+## The clerk advises them how to spend their free time (Advice), and they
+## say whether they mean to take it: heeded when it moves them at all.
+func _advice(activity: String, against: bool, approach: String) -> Array[Dictionary]:
+	if Advice.give(sim, adventurer, activity, against, approach).is_empty():
+		var none: Array[Dictionary] = []
+		return none
+	var facts := _self_facts()
+	facts["against"] = against
+	facts["heeded"] = Advice.factor(sim, adventurer) > 1.0
+	return _one(_line("answer", "advice", approach, facts, {"activity": str(Activities.def(data, activity)["name"])}, {}))
 
 
 ## The clerk asks them to make it up with someone. The simulation rolls it,
@@ -799,13 +827,33 @@ func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 		"item": str(event_facts.get("item", "")),
 		"title": str(event_facts.get("title", "")),
 	}
-	var other := sim.find_adventurer(subject) if not subject.is_empty() else null
+	# Something done in town (Downtime): where, and for a new taste, what.
+	if not data.place_def(str(event_facts.get("where", ""))).is_empty():
+		values["place"] = _place_words(str(event_facts["where"]))
+	if event_facts.has("taste"):
+		values["fact"] = str(Activities.def(data, str(event_facts["taste"])).get("name", event_facts["taste"]))
+	# Advice that turned out one way or the other (Advice): on what, and
+	# whether it was to do less of it.
+	if event_facts.has("activity"):
+		values["activity"] = str(Activities.def(data, str(event_facts["activity"])).get("name", event_facts["activity"]))
+		facts["against"] = bool(event_facts.get("against", false))
+	var other: Person = sim.find_adventurer(subject) if not subject.is_empty() else null
+	if other == null and sim.town.has(subject):
+		other = sim.town[subject]
 	if other != null:
 		facts["person"] = subject
 		facts["feeling"] = sim.feeling_toward(adventurer, other)
-		values["person"] = short_name(other.name)
+		# A townsperson with a title is named whole: "Constable Ferris".
+		var titled := other is Townsperson and Townsfolk.first_name(other.name) != other.name.get_slice(" ", 0)
+		values["person"] = other.name if titled else short_name(other.name)
 		people.append(subject)
 	return {"facts": facts, "values": values, "refs": {"events": [int(event["id"])], "people": people}}
+
+
+## A place's name as it reads inside a line: "the Barley Mow", "Anvil Row".
+func _place_words(place_id: String) -> String:
+	var name := str(data.place_def(place_id).get("name", place_id))
+	return "the" + name.substr(3) if name.begins_with("The ") else name
 
 
 ## What they let show about themselves: their condition, their spirits as

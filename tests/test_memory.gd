@@ -121,6 +121,39 @@ func test_fresh_memories_pull_where_morale_settles_and_the_pull_fades() -> void:
 	assert_eq(Memory.resting_point(adventurer, 1, tuning), 45, "never more than memory.morale_pull_cap")
 
 
+## What pulls their morale is kept from day to day (Memory.memory_pull): on
+## every day it is exactly what a fresh look over all their memories gives,
+## as new memories come, old ones fade and one is let go (Quash).
+func test_the_pull_kept_from_day_to_day_is_what_a_fresh_look_finds() -> void:
+	var tuning := H.brief_tuning()
+	var adventurer := Adventurer.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var percent := tuning.get_float("memory.morale_pull_percent")
+	var below := tuning.get_float("memory.faded_below")
+	var wrong: Array[String] = []
+	for day: int in range(1, 121):
+		if day < 40 and day % 2 == 1:
+			for i: int in 3:
+				adventurer.memories.append(_memory(rng.randi_range(-100, 100), rng.randi_range(0, 100),
+					day + rng.randi_range(-4, 0), rng.randi_range(1, 30),
+					20 if rng.randi_range(1, 6) == 1 else rng.randi_range(0, 10)))
+		if day == 20:
+			adventurer.memories[4]["strength"] = 0
+			adventurer.memories[4]["floor"] = 0
+		var fresh := 0.0
+		for memory: Dictionary in adventurer.memories:
+			var strength := Memory.effective(memory, day)
+			if strength >= below:
+				fresh += float(memory["valence"]) * strength * percent / 10000.0
+		var kept := Memory.memory_pull(adventurer, day, tuning)
+		if kept != fresh:
+			wrong.append("day %d: kept %f, a fresh look gives %f" % [day, kept, fresh])
+	assert_eq(wrong, [] as Array[String])
+	assert_gt(adventurer.memories.size(), 50)
+	assert_lt(adventurer.pulling.size(), adventurer.memories.size(), "by the end some have faded")
+
+
 func test_morale_recovers_more_slowly_with_a_fresh_bad_memory_then_settles_back() -> void:
 	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D", {"morale": 60})])
 	var adventurer := sim.find_adventurer("a1")

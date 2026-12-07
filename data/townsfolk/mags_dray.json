@@ -10,7 +10,8 @@
     {
       "to": "hal_dray",
       "kind": "kin",
-      "words": "her son"
+      "words": "her son",
+      "called": "my mother"
     }
   ],
   "temperament": {
@@ -27,5 +28,6 @@
   "reach": "town",
   "household": "none",
   "about": "Hal's mother. Keeps a fish stall on the Lower Quay and thinks the guild is a waste of a good pair of legs.",
-  "gender": "woman"
+  "gender": "woman",
+  "draft": true
 }

@@ -33,15 +33,14 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 ## before it did), so it is written out in full rather than left to whoever
 ## registers first. end_day() runs the night and, after a week's last day,
 ## the week's end; then the calendar turns and the morning runs.
-const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_count_complaints",
-	&"_ignore_requests", &"_close_debriefs", &"_traders_pack_up"]
+const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_close_desk", &"_close_debriefs",
+	&"_traders_pack_up", &"_evening"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
-	&"_romance_week", &"_owed_back_week", &"_departures", &"_queue_week_summary"]
+	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
-	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_romance_day", &"_tire_clients",
-	&"_tire_applicants", &"_receive_slips", &"_receive_applicants", &"_expire_quests", &"_receive_farewells",
-	&"_receive_requests", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
+	&"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
@@ -68,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta",
+	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -97,7 +96,7 @@ const SAVE_SKIP := {
 	"_cached_revision": "a cache of view(), not the game's state",
 	"measuring": "measurement only, for tools/bench.gd",
 	"step_times": "measurement only, for tools/bench.gd",
-	"telling": "made each morning before the hall, and read nowhere after it",
+	"telling": "made each morning before the hall; what the evening reads of it is saved by TownTalk.saved",
 	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
@@ -127,7 +126,7 @@ const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", 
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
-	"staff_key"]
+	"staff_key", "kin_key"]
 ## and, for the F3 overlay only, the truth.
 const SCREEN_DEBUG: Array[String] = ["debug_view", "debug_fit_preview"]
 
@@ -238,7 +237,7 @@ var hall_exchanges: Array[Dictionary] = []
 ## The day's telling (Gossip.new_day): how many rumours each person has told
 ## today, which pairs have had the lift of sharing, and time together. Made
 ## each morning before the hall, so the day's share of tells holds for all
-## the day's telling. Not saved: nothing reads it once the hall is decided.
+## the day's telling. Saved apart (TownTalk.saved), as the town reads it.
 var telling: Dictionary = {}
 ## What two people say when overheard. See ExchangeBank.
 var exchange_bank: ExchangeBank
@@ -253,6 +252,8 @@ var request_people: Dictionary = {}
 ## next morning (Farewell), and then for the farewell at the desk.
 var farewells_pending: Dictionary = {}
 var farewell_reasons: Dictionary = {}
+## Dead id -> whoever comes to the desk about the death (KinVisits).
+var kin_visits: Dictionary = {}
 ## Adventurer id -> {"day", "reason", "tag", "person"}: the last refusal the
 ## clerk saw on the dispatch form. What the clerk saw, so a promise can follow it.
 var refusals_seen: Dictionary = {}
@@ -337,6 +338,8 @@ var clerk_rank: int = 0
 var good_reviews: int = 0
 var warnings: int = 0
 var reviews: Array[Dictionary] = []
+## The town's figure at each month's end, {"month", "figure"} (Repute.month_end).
+var town_figures: Array[Dictionary] = []
 ## Adventurer id -> the rank of the exam they came to the desk asking to sit.
 var request_exams: Dictionary = {}
 ## The visiting examiner's visits, by their first day, once announced:
@@ -411,6 +414,8 @@ static func from_save(game_data: GameData, saved: Dictionary) -> Simulation:
 	})
 	if not saved.has("town"):
 		TownMaker.make(sim)  # saved before the town (SaveFile, version 8): the town a new campaign has
+	else:
+		TownMaker.gain_written(sim)
 	People.after_load(sim)
 	return sim
 
@@ -1010,7 +1015,7 @@ func debrief(party_id: int) -> Dictionary:
 			if adventurer.on_roster:
 				adventurer.on_roster = false
 				week.deaths += 1
-				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+				KinVisits.death_seen(self, adventurer)
 			if party.cleared_ids.has(member_id):
 				_tell(_infirmary_keeper(), "cleared_then_died")
 			continue
@@ -1222,7 +1227,7 @@ func _debrief_search(party: Party) -> Dictionary:
 			if adventurer.on_roster:
 				adventurer.on_roster = false
 				week.deaths += 1
-				deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+				KinVisits.death_seen(self, adventurer)
 			continue
 		adventurer.place = Adventurer.Place.IN_TOWN
 		adventurer.history.append({
@@ -1386,8 +1391,8 @@ func talk(adventurer_id: String) -> Dictionary:
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not adventurer.is_in_town():
-		return _refuse("Only someone in the hall can talk.")
+	if adventurer == null or not adventurer.is_in_town() or Downtime.is_out(adventurer):
+		return _refuse(Downtime.cannot_talk(adventurer))
 	adventurer.chats += 1
 	var key := chat_key(adventurer_id)
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
@@ -1517,6 +1522,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 			extra["dispatch_quest"] = granted
 	elif ctx is Farewell:
 		DeskVisits.settle_request(self, (ctx as Farewell).adventurer)
+	elif ctx is KinTalk:
+		KinVisits.settle(self, key.trim_prefix("kin:"))
 	elif ctx is HallTalk:
 		_settle_chat((ctx as HallTalk).adventurer)
 	elif ctx is Story:
@@ -1787,6 +1794,7 @@ func mark_dead(party_id: int) -> Dictionary:
 	for member_id: String in party.member_ids:
 		people[member_id] = "marked_dead"
 	people[EventLog.CLERK] = "marked_them"
+	Clients.join(self, people, party.quest_id)
 	var hall := _in_hall(people)
 	for adventurer_id: String in hall:
 		people[adventurer_id] = "in_hall"
@@ -1796,7 +1804,7 @@ func mark_dead(party_id: int) -> Dictionary:
 		if adventurer.on_roster:
 			adventurer.on_roster = false
 			week.deaths += 1
-			deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+			KinVisits.death_seen(self, adventurer)
 	Grief.on_deaths(self, party.member_ids)
 	var quest: Quest = quests[party.quest_id]
 	if party.is_search():
@@ -1828,6 +1836,7 @@ func end_day() -> Dictionary:
 		_run_steps(WEEK_END_STEPS)
 	if calendar.is_month_end():
 		Career.month_end(self)
+		Repute.month_end(self)
 		notices.append({"type": "month_summary", "summary": month_summary(calendar.month())})
 	if calendar.is_campaign_end() or Career.dismissed(self):
 		_settle_away_runs(true)
@@ -1925,6 +1934,10 @@ static func request_key(adventurer_id: String) -> String:
 	return "request:" + adventurer_id
 
 
+static func kin_key(dead_id: String) -> String:
+	return "kin:" + dead_id
+
+
 static func trade_key(trader_id: String) -> String:
 	return "trade:%s" % trader_id
 
@@ -1961,6 +1974,7 @@ func view() -> Dictionary:
 		_add_time(&"view: in all", started)
 	else:
 		out = _build_view()
+	KinVisits.into_view(self, out)
 	if cache_views:
 		# Every caller gets this same view until the game changes, so in a
 		# debug build it is frozen: code that edits a view it was given fails
@@ -2805,13 +2819,14 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## The tutorial week is saved only in a campaign that has one.
+## The tutorial week and the day's telling, each saved only where it is used.
 func save_extra() -> Dictionary:
-	return Onboarding.saved(onboarding)
+	return Onboarding.saved(onboarding).merged(TownTalk.saved(self))
 
 
 func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
+	TownTalk.loaded(self, saved)
 
 
 func _run_snapshots() -> Array[Dictionary]:
@@ -2900,6 +2915,20 @@ func _traders_pack_up() -> void:
 			trader.standing = clampi(trader.standing + tuning.get_int("trade.standing_left_waiting"), 0, 100)
 			_carried_log.append("%s waited at the desk all day and left without a deal." % trader.name)
 		_close_visit(trader)
+
+
+## The evening out, and debts at the week's end (Downtime).
+func _evening() -> void:
+	Downtime.evening(self)
+
+
+func _debts_week() -> void:
+	Downtime.debts_week(self)
+
+
+## Staff talk with whoever spends the day in their rooms (TownTalk.at_posts).
+func _gossip_at_posts() -> void:
+	TownTalk.at_posts(self)
 
 
 func _arrive_parties() -> void:
@@ -2991,43 +3020,13 @@ func _heal_injuries() -> void:
 	_update_holds()
 
 
-## The clock's steps at the desk, each in DeskVisits (sim/desk_visits.gd).
-func _tire_clients() -> void:
-	DeskVisits.tire_clients(self)
+## The clock's steps at the desk, in DeskVisits (sim/desk_visits.gd).
+func _open_desk() -> void:
+	DeskVisits.open_desk(self)
 
 
-func _tire_applicants() -> void:
-	DeskVisits.tire_applicants(self)
-
-
-func _receive_slips() -> void:
-	if Onboarding.took_slips(onboarding):
-		return
-	DeskVisits.receive_slips(self)
-
-
-func _receive_applicants() -> void:
-	DeskVisits.receive_applicants(self)
-
-
-func _expire_quests() -> void:
-	DeskVisits.expire_quests(self)
-
-
-func _receive_farewells() -> void:
-	DeskVisits.receive_farewells(self)
-
-
-func _receive_requests() -> void:
-	DeskVisits.receive_requests(self)
-
-
-func _count_complaints() -> void:
-	DeskVisits.count_complaints(self)
-
-
-func _ignore_requests() -> void:
-	DeskVisits.ignore_requests(self)
+func _close_desk() -> void:
+	DeskVisits.close_desk(self)
 
 
 ## Each morning, spirits drift back toward where they settle now (where they
@@ -3051,7 +3050,9 @@ func _start_month() -> void:
 	_log("Month %d begins." % calendar.month())
 
 
-## Puts every quest back in the pool, except those at the desk, on the board, or away.
+## Puts every quest back in the pool, except those at the desk, on the board,
+## or away, and those whose client takes their work elsewhere this month
+## (Repute.goes_back).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3060,7 +3061,7 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id):
+		if not in_play.has(def_id) and Repute.goes_back(self, def):
 			quest_pool.append(def_id)
 
 
@@ -4082,12 +4083,14 @@ func _in_kind(adventurer: Adventurer, kind: String) -> bool:
 ## Each morning everyone in town is somewhere for the day (RM-3, R3-1): in a
 ## bed, in the Infirmary; at an exam booked from an earlier day, in its room;
 ## everyone else in the hall, the yard or the Magic Room, by their own choice
-## (Rooms.choose). With rooms.daily_places off, everyone out of bed is in the
-## hall. Runs before hall life, which seats only those in the hall.
+## (Rooms.choose), or with downtime out in Thornwick (Downtime.room). With
+## rooms.daily_places off, everyone else is in the hall or, with downtime,
+## out. Runs before hall life, which seats only those in the hall.
 func _choose_rooms() -> void:
 	var daily := bool(tuning.value("rooms.daily_places"))
 	var keepers := {"yard": _keeper_id("yard"), "magic": _keeper_id("magic")}
 	for adventurer: Adventurer in adventurers:
+		adventurer.evening_at = ""
 		if not adventurer.is_in_town() or adventurer.place != Adventurer.Place.IN_TOWN:
 			adventurer.room_today = ""
 		elif adventurer.in_bed:
@@ -4096,10 +4099,9 @@ func _choose_rooms() -> void:
 			adventurer.room_today = _exam_room_of(adventurer.id)
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
-		elif daily:
-			adventurer.room_today = Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers)
 		else:
-			adventurer.room_today = "hall"
+			var chosen := Rooms.choose(adventurer, rng_seed, calendar.day, tuning, keepers) if daily else "hall"
+			adventurer.room_today = Downtime.room(self, adventurer, chosen)
 
 
 ## Where someone in town is now: their bed, an exam they are sitting, or the
@@ -4687,10 +4689,10 @@ func _write_event(type: String, size: int, people: Dictionary, facts: Dictionary
 		if not EventLog.file_of(type).has("wording"):
 			push_error("The clerk learned of a %s, and its record in data/events/ has no file wording." % type)
 		knowledge.add_event(calendar.day, event, ClerkKnowledge.describe(event, data.lines_generic, _name_map(), _quest_titles(), data))
-	# Anyone but staff remembers it (town-build-brief, rule 3); only an
-	# adventurer is ever away, and remembers it when back.
+	# Anyone but staff remembers it, and staff too with gossip.staff (People.
+	# find_rememberer); only an adventurer is ever away, and remembers it back.
 	for person_id: String in EventLog.rememberers(event):
-		var person := People.find_not_staff(self, person_id)
+		var person := People.find_rememberer(self, person_id)
 		if person == null or not person.alive:
 			continue
 		if person is Adventurer and (person as Adventurer).place == Adventurer.Place.AWAY:
@@ -4724,7 +4726,7 @@ func _closeness(person: Person, event: Dictionary) -> Variant:
 		return null
 	var best: Variant = null
 	for other_id: String in EventLog.subjects_for(event, person.id):
-		var other := People.find_not_staff(self, other_id)
+		var other := People.find_rememberer(self, other_id)
 		if other == null:
 			continue
 		var feeling := _feeling_toward(person, other)
@@ -4823,6 +4825,8 @@ func _context_for(key: String) -> Object:
 		if asking == null:
 			return null
 		return DeskVisits.request_context(self, asking, conversation)
+	if key.begins_with("kin:"):
+		return KinVisits.context(self, key.trim_prefix("kin:"), conversation)
 	if key.begins_with("debrief:"):
 		var party := find_party(int(key.trim_prefix("debrief:")))
 		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:
@@ -5108,10 +5112,12 @@ func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) ->
 
 
 ## What the party brings as a whole (Resolver.party_extras), with what the
-## campaign adds: rivals who push each other, and a map drill on a long job.
+## campaign adds: rivals who push each other, a map drill on a long job, and
+## kit mended in town before it.
 func _fit_extras(members: Array[Adventurer], quest: Quest, combined: Dictionary) -> Dictionary:
 	var extras := Resolver.party_extras(members, quest, combined, data)
-	extras["bonus"] = float(_rival_pairs(members)) * tuning.get_float("rivals.fit") + _drilled_fit(members, quest)
+	extras["bonus"] = float(_rival_pairs(members)) * tuning.get_float("rivals.fit") \
+		+ Drills.map_fit(members, quest, calendar.day, tuning) + Downtime.tended_fit(members, calendar.day, tuning)
 	return extras
 
 
@@ -5539,7 +5545,7 @@ func _die_in_town(adventurer: Adventurer, cause: Dictionary, exam: String = "", 
 	if adventurer.on_roster:
 		adventurer.on_roster = false
 		_current_week().deaths += 1
-		deaths_seen.append({"day": calendar.day, "id": adventurer.id})
+		KinVisits.death_seen(self, adventurer)
 	if exam.is_empty():
 		deaths_in_town += 1
 	requests.erase(adventurer.id)
@@ -9254,19 +9260,6 @@ func _split_charters(member_ids: Array) -> void:
 		_log("Sent part of %s without the rest." % split["charter"])
 
 
-## The fit a recent Wrong Map adds on a long job (PTY-5, R6-3): for each
-## member who drilled it in the last drills.map_days days, fit.per_drilled_member
-## on a quest of drills.long_job_days work days or more.
-func _drilled_fit(members: Array[Adventurer], quest: Quest) -> float:
-	if quest.work_days < tuning.get_int("drills.long_job_days"):
-		return 0.0
-	var drilled := 0
-	for adventurer: Adventurer in members:
-		if adventurer.map_drilled_day > 0 and calendar.day - adventurer.map_drilled_day <= tuning.get_int("drills.map_days"):
-			drilled += 1
-	return float(drilled) * tuning.get_float("fit.per_drilled_member")
-
-
 ## What the screen may show of a drill or the party exam: the drill, the
 ## party, the beats as they went (what was seen, in words), the twists that
 ## may be set off, and the report once it is over.
@@ -10082,6 +10075,7 @@ func pay_living() -> Dictionary:
 
 ## At the end of the due day: anything unpaid is taken from the purse if it
 ## covers it; if not, the purse goes to nothing and the rest is owed (L7-1).
+## Still in arrears, the landlady remembers it (Repute.rent_week).
 func _living_week() -> void:
 	if not bool(tuning.value("living.enabled")) or living_paid_week >= calendar.week():
 		return
@@ -10090,12 +10084,13 @@ func _living_week() -> void:
 	if money.purse >= due:
 		money.purse -= due
 		_log("Your landlady took %d copper for the week's room and board." % due)
-		return
-	var short := due - money.purse
-	money.purse = 0
-	arrears += short
-	notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
-	_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	else:
+		var short := due - money.purse
+		money.purse = 0
+		arrears += short
+		notices.append({"type": "arrears", "short": short, "arrears": arrears, "week": calendar.week()})
+		_log("Your purse could not cover the week's room and board: %d copper owed." % arrears)
+	Repute.rent_week(self)
 
 
 ## What the screen may show of the clerk's living costs: what is due, the

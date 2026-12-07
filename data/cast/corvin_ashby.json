@@ -250,6 +250,7 @@
   "dreads": ["heavy_combat"],
   "seeks": ["negotiation"],
   "avoids": ["wilderness"],
+  "downtime": {"likes": ["drinking", "gambling"], "avoids": ["training"]},
   "masks_morale": false,
   "never_refuses": false,
   "sends_home_percent": 50,

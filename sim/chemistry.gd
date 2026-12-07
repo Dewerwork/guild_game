@@ -24,13 +24,15 @@ static func feeling(a: Person, b: Person, tuning: Tuning) -> float:
 
 
 ## Where a's feeling for b starts: the sheet's chemistry number, or, for a
-## stranger, both people's sociability and b's Charisma.
+## stranger, both people's sociability and b's Charisma. A townsperson has
+## no attributes, so their Charisma counts 0 (town-build-brief 10.3).
 static func starting_feeling(a: Person, b: Person, tuning: Tuning) -> float:
 	var chemistry: Variant = a.sheet.get("chemistry", {})
 	if chemistry is Dictionary and (chemistry as Dictionary).has(b.id):
 		return float(chemistry[b.id])
 	var social := float(a.temperament("sociability", tuning) + b.temperament("sociability", tuning)) / 2.0
-	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + Attributes.charisma_pull(b, tuning)
+	var pull := Attributes.charisma_pull(b, tuning) if b is Adventurer else 0.0
+	return (social - 50.0) / tuning.get_float("chemistry.stranger_divisor") + pull
 
 
 ## What a's talents add to working with b, by b's temperament.

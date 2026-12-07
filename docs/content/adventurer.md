@@ -80,6 +80,7 @@ Someone who comes to the desk to sign up. The blank below has the fields every s
 | `sign_up` | yes | `pitch`, `experience`, `motivation` and `limits` lines for the desk |
 | `reactions` | yes | How events move them |
 | `chemistry` | yes | Id -> how they take to someone, to start |
+| `downtime` | no | `{"likes": [...], "avoids": [...]}`: activity ids from `data/town/activities.json` (see [activity.md](activity.md)), how they like to spend free time in town and what they would rather not |
 
 ## What checks it
 

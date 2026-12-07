@@ -1,0 +1,28 @@
+{
+  "id": "agatha_penn",
+  "name": "Agatha Penn",
+  "people": "Human",
+  "age": 61,
+  "work": "sheep farmer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 50,
+    "honesty": 60,
+    "ambition": 40,
+    "discipline": 60,
+    "empathy": 55,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "sheep farmer at Coldwater"
+  },
+  "about": "Farms sheep at Coldwater, and watches the smoke on the hills.",
+  "gender": "woman",
+  "draft": true
+}

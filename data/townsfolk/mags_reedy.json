@@ -1,0 +1,28 @@
+{
+  "id": "mags_reedy",
+  "name": "Mags Reedy",
+  "people": "Human",
+  "age": 55,
+  "work": "ferrywoman",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 60,
+    "honesty": 55,
+    "ambition": 40,
+    "discipline": 55,
+    "empathy": 50,
+    "sociability": 60
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "ferrywoman at Marsh End"
+  },
+  "about": "Poles the ferry at Marsh End and has seen the wisps herself.",
+  "gender": "woman",
+  "draft": true
+}

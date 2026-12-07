@@ -1,0 +1,28 @@
+{
+  "id": "brother_tomas",
+  "name": "Brother Tomas",
+  "people": "Human",
+  "age": 36,
+  "work": "the bishop's secretary",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 40,
+    "honesty": 60,
+    "ambition": 60,
+    "discipline": 70,
+    "empathy": 45,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "secretary to the bishop"
+  },
+  "about": "Secretary to the bishop. Writes the letters other people have to carry.",
+  "gender": "man",
+  "draft": true
+}

@@ -1,7 +1,7 @@
 {
   "id": "q042",
   "title": "The Vault beneath the Exchange",
-  "client": {"name": "Aurelian Gold", "about": "banker of the Exchange"},
+  "client": "aurelian_gold",
   "client_text": "There is a vault beneath the Exchange that nobody has opened in a century. The bank owns it now and wants it opened, with whatever wards and traps are left inside disarmed.",
   "claimed_rank": "C",
   "true_rank": "C",

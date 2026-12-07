@@ -36,6 +36,14 @@ var made: Dictionary = {}
 ## Where they are now: a place id. Nothing moves them yet; the town's pull
 ## request 4 does.
 var where: String = ""
+## Their view of the guild (Repute), -repute.cap to +repute.cap, as worked
+## out on guild_view_day. Hidden: the clerk hears it only in a greeting.
+var guild_view: int = 0
+## The day guild_view was worked out, or -1 when it must be worked out again.
+var guild_view_day: int = -1
+## Their memories of something the guild had a hand in that counts toward
+## guild_view: [{"at": index in memories, "amount": n}] (Repute.on_formed).
+var guild_memories: Array[Dictionary] = []
 
 
 ## A written townsperson, from their record in data/townsfolk/.
@@ -80,6 +88,7 @@ static func from_save(data: GameData, saved: Dictionary, key: Variant) -> Townsp
 const FIELD_KINDS := {
 	"work": "content", "lives_at": "content", "works_at": "content", "ties": "content", "roles": "content",
 	"reach": "content", "trader_id": "content", "made": "now", "where": "now",
+	"guild_view": "temporary", "guild_view_day": "derived", "guild_memories": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {
@@ -90,4 +99,7 @@ const SAVE_SKIP := {
 	"roles": "from their record: in data/townsfolk/, or for a made person their saved made",
 	"reach": "from their record: in data/townsfolk/, or for a made person their saved made",
 	"trader_id": "from their record: in data/townsfolk/, or for a made person their saved made",
+	"guild_view": "today's view, worked out again from guild_memories on the first read of a day (Repute.of)",
+	"guild_view_day": SaveState.DERIVED,
+	"guild_memories": SaveState.DERIVED,
 }

@@ -86,12 +86,13 @@ static func kind_of(lie: Dictionary) -> String:
 	return kind if Honesty.KINDS.has(kind) else "deed"
 
 
-## Everyone but the liar and the clerk in what the lie stands for: the
-## other one of a romance, or the rest of a party.
+## Everyone but the liar, the clerk and the job's client in what the lie
+## stands for: the other one of a romance, or the rest of a party.
 static func people_in(sim: Simulation, lie: Dictionary, liar_id: String) -> Array:
 	var out: Array = []
-	for id: Variant in sim.events.find(int(lie.get("stands_for", 0))).get("people", {}):
-		if str(id) != liar_id and str(id) != EventLog.CLERK:
+	var people: Dictionary = sim.events.find(int(lie.get("stands_for", 0))).get("people", {})
+	for id: Variant in people:
+		if str(id) != liar_id and str(id) != EventLog.CLERK and str(people[id]) != Clients.PART:
 			out.append(str(id))
 	return out
 

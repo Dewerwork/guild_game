@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 10
+const VERSION := 15
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -92,7 +92,7 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
 	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
-		9: _from_9}
+		9: _from_9, 10: _from_10, 11: _from_11, 12: _from_12, 13: _from_13, 14: _from_14}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -283,6 +283,50 @@ static func _renamed_text(text: String, pairs: Array, kept: Array) -> String:
 	for i: int in kept.size():
 		out = out.replace("\u0001%d\u0001" % i, str(kept[i]))
 	return out
+
+
+## Version 10 had no clients as people: nobody at the desk greeted the clerk
+## by how their last job went.
+static func _from_10(saved: Dictionary) -> Dictionary:
+	var quests: Dictionary = (saved["game"] as Dictionary).get("quests", {})
+	for key: Variant in quests:
+		(quests[key] as Dictionary)["client_greeting"] = ""
+	return saved
+
+
+## Version 11 had no downtime (town-build-brief 9.8): nobody had a third of
+## a day's training or rest put by, tended their kit or owed anyone in town.
+## Tastes are left out, so each keeps those on their sheet, as an adventurer
+## in a new campaign does.
+static func _from_11(saved: Dictionary) -> Dictionary:
+	var game: Dictionary = saved["game"]
+	for adventurer: Dictionary in game.get("adventurers", []):
+		adventurer["town_thirds"] = {}
+		adventurer["kit_tended_day"] = 0
+		adventurer["debts"] = []
+	for group: String in ["staff", "town"]:
+		for record: Variant in (game.get(group, {}) as Dictionary).values():
+			(record as Dictionary)["debts"] = []
+	return saved
+
+
+## Version 12 had no advice (town-build-brief 11): nobody holds any.
+static func _from_12(saved: Dictionary) -> Dictionary:
+	for adventurer: Dictionary in (saved["game"] as Dictionary).get("adventurers", []):
+		adventurer["advice"] = {}
+	return saved
+
+
+## Version 13 had nobody come to the desk about a death (town-build-brief 12).
+static func _from_13(saved: Dictionary) -> Dictionary:
+	(saved["game"] as Dictionary)["kin_visits"] = {}
+	return saved
+
+
+## Version 14 kept no town's figure at a month's end (town-build-brief 13.5).
+static func _from_14(saved: Dictionary) -> Dictionary:
+	(saved["game"] as Dictionary)["town_figures"] = []
+	return saved
 
 
 ## Runs a save through each step from one version to another.

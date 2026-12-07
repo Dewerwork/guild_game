@@ -235,6 +235,7 @@
   "dreads": [],
   "seeks": ["heavy_combat"],
   "avoids": [],
+  "downtime": {"likes": ["training", "side_work"], "avoids": ["studying"]},
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

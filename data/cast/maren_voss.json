@@ -238,6 +238,7 @@
   "dreads": [],
   "seeks": ["undead", "heavy_combat"],
   "avoids": [],
+  "downtime": {"likes": ["training", "praying"], "avoids": []},
   "masks_morale": false,
   "never_refuses": false,
   "chemistry": {

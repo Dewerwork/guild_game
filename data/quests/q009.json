@@ -1,7 +1,7 @@
 {
   "id": "q009",
   "title": "Wasps in the Bell Tower",
-  "client": {"name": "Brother Cuthbert", "about": "curate of St Bride's"},
+  "client": "brother_cuthbert",
   "client_text": "There is a wasps' nest in the bell tower the size of a barrel. The sexton went up with a smoking pot and came down the outside of the tower.",
   "claimed_rank": "F",
   "true_rank": "E",

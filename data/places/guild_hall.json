@@ -5,5 +5,6 @@
   "in": "thornwick",
   "home": false,
   "meets": 6,
+  "offers": ["resting"],
   "about": "The guild: the hall, the yard and the rooms, as they are."
 }

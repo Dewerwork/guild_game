@@ -1,7 +1,7 @@
 {
   "id": "q037",
   "title": "The Basilisk Trail",
-  "client": {"name": "Salter Bramwell", "about": "salt merchant"},
+  "client": "salter_bramwell",
   "client_text": "A basilisk has been seen on the old salt road. There are stone sheep all along the verge. Follow the trail to its den and end it.",
   "claimed_rank": "D",
   "true_rank": "D",

@@ -64,5 +64,6 @@
     "by": "kind",
     "favourable": {"own": -2, "others": -2},
     "default": {"own": -6, "others": -2}
-  }
+  },
+  "repute": {"part": "caught_them", "own": -4, "others": -1}
 }

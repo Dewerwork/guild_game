@@ -1,0 +1,15 @@
+{
+  "id": "took_advice",
+  "about": "How the clerk's advice on spending free time turned out (Advice, town-build-brief 11.3): the first time they did the activity within the advice's days, or did it anyway, and something came of it. Facts: activity, against (true for advice to do less of it), went (well or badly) and proved (right or wrong: whether the advice was borne out). Draft.",
+  "parts": ["advised", "advised_them"],
+  "witness_subject": "advised",
+  "clerk_parts": ["advised_them"],
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} had the desk's advice on how to spend an evening",
+  "appraisal": {
+    "advised": {"by": "went", "well": {"valence": 50, "strength": 60}, "default": {"valence": -50, "strength": 70}},
+    "heard_of": {"valence": 0, "strength": 20, "half_life_percent": 50}
+  },
+  "reputation": {"by": "proved", "right": {"own": 3, "others": 1}, "default": {"own": -3, "others": -1}}
+}

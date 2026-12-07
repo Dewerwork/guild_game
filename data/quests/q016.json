@@ -1,7 +1,7 @@
 {
   "id": "q016",
   "title": "Lights on Wardens' Cairn",
-  "client": {"name": "Bess Arden", "about": "farmer's wife from Wardens' End"},
+  "client": "bess_arden",
   "client_text": "Lights on the old cairn every night this month. My husband swears the dead are walking. Mind, the lights only come out when the Tavish lad is out courting.",
   "claimed_rank": "E",
   "true_rank": "F",

@@ -105,12 +105,14 @@ static func disbelieve(sim: Simulation, person: Adventurer, event_id: int) -> vo
 ## Their heard memory of it lets go: it no longer pulls on them or counts
 ## toward their view of the clerk, and what it moved in how they feel about
 ## its people (Gossip.unfeel) and in their trust and loyalty
-## (Reputation.undo) is taken back.
+## (Reputation.undo) is taken back. What they have to pass on today is
+## worked out again (Gossip.news_of).
 static func _let_go(sim: Simulation, person: Adventurer, event_id: int) -> void:
 	for memory: Dictionary in person.memories:
 		if int(memory["event"]) == event_id and Gossip.is_heard(memory):
 			memory["strength"] = 0
 			memory["floor"] = 0
+			Gossip.forget_news(person)
 			Gossip.unfeel(sim, person, memory)
 			Reputation.undo(person, memory)
 	person.clerk_view_day = -1

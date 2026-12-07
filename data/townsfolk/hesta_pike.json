@@ -10,7 +10,8 @@
     {
       "to": "dunmore_pike",
       "kind": "kin",
-      "words": "her uncle"
+      "words": "her uncle",
+      "called": "my niece"
     },
     {
       "to": "brannoc_pike",
@@ -32,5 +33,6 @@
   "reach": "town",
   "household": "none",
   "about": "Dunmore's niece. Brings him pies, tells him he is not old, and was the one who sent him to the guild.",
-  "gender": "woman"
+  "gender": "woman",
+  "draft": true
 }

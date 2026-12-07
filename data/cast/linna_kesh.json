@@ -230,6 +230,7 @@
   "dreads": [],
   "seeks": ["arcane", "traps"],
   "avoids": [],
+  "downtime": {"likes": ["studying"], "avoids": ["gambling"]},
   "masks_morale": false,
   "never_refuses": false,
   "leaves_with": "ivo_kesh",

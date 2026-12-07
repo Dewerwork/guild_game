@@ -43,6 +43,7 @@
     "per_member_over": 0,
     "per_hurt_member": -5,
     "per_drilled_member": 2,
+    "per_tended_member": 1,
     "per_hidden_hazard": -10,
     "per_extra_skill_point": 0,
     "per_misfiled_member": 0,
@@ -723,6 +724,15 @@
     "broken_trust": -12,
     "broken_liking": -5
   },
+  "advice": {
+    "enabled": false,
+    "days": 7,
+    "trust_floor": 40,
+    "went_well_trust": 2,
+    "went_badly_trust": -3,
+    "warned_trust": 1,
+    "pressed_liking": -1
+  },
   "farewell": {
     "trust_at": 65,
     "liking_at": 65,
@@ -835,6 +845,7 @@
   },
   "gossip": {
     "enabled": false,
+    "staff": false,
     "tells_per_day": 2,
     "base_percent": 10,
     "exchange_juice_at": 4,
@@ -853,6 +864,7 @@
     "drop_liking_at": 50,
     "offered": 10,
     "trace_links": 3,
+    "small_news": {"juice_below": 0, "told_at": 25, "bad_told_at": 35},
     "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
       "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
   },
@@ -865,11 +877,35 @@
     "contradiction_stake": 10, "named_source_trust": 3
   },
   "reputation": {
-    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60
+    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60,
+    "heard_by_closeness": false
+  },
+  "repute": {
+    "enabled": false,
+    "cap": 50, "client_weight": 2,
+    "refill_full_at": -10, "refill_least": 25,
+    "slips_below": -25,
+    "trader_step": 5, "trader_home": 35,
+    "high_from": 25, "good_from": 10, "fair_from": -10, "poor_from": -25
+  },
+  "clients": {
+    "enabled": false,
+    "patience_percent": 25, "ceiling_percent": 25,
+    "warm_from": 8, "friendly_from": 0, "cool_from": -4
   },
   "town": {
     "size": 50, "temperament_spread": 15,
-    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4}
+    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4},
+    "downtime": false,
+    "out_percent": 15, "out_full_purse": 5, "out_low_morale": 5, "full_purse": 30, "thin_purse": 10,
+    "evening_out_percent": 60, "evening_sociable": 10, "evening_tired": 20, "evening_hurt": 20,
+    "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
+    "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
+    "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
+    "outcome_percent": 8, "effects_cap": 25,
+    "debt_morale": -1, "debt_days": 14,
+    "gossip": false, "townsfolk_out_percent": 30, "week_end_talk_percent": 100,
+    "kin_visits": false, "kin_payment": 20
   },
   "onboarding": {
     "days": 7,

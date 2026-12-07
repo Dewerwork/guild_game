@@ -1899,6 +1899,8 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 			pull_file(id)
 		"answer", "hear":
 			_on_answer_request(id)
+		"hear_kin":
+			_on_hear_kin(id)
 		"debrief":
 			_on_debrief(int(id))
 		"see_client":
@@ -2171,6 +2173,16 @@ func _on_answer_request(adventurer_id: String) -> void:
 	_on_talk(adventurer_id)
 
 
+## Someone come about a death walks over to the counter, and what they came
+## to hear is on the notepad.
+func _on_hear_kin(dead_id: String) -> void:
+	for row: Dictionary in sim.view().get("kin", []):
+		if str(row["id"]) == dead_id:
+			_begin_counter("kin", dead_id, Simulation.kin_key(dead_id), str(row["name"]))
+			refresh()
+			return
+
+
 ## Talk: they walk over to the counter, and the chat starts on the notepad.
 func _on_talk(adventurer_id: String) -> void:
 	var result := sim.talk(adventurer_id)
@@ -2425,7 +2437,8 @@ func _on_choose(key: String, choice_id: String) -> void:
 		result = sim.ask(key, choice_id, question_sheet.approach)
 	else:
 		result = sim.choose(key, choice_id)
-	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:"):
+	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:") \
+			or key.begins_with("kin:"):
 		if not result["ok"]:
 			say(str(result["error"]))
 		refresh()
@@ -3227,6 +3240,8 @@ func _ring_for_newcomers(view: Dictionary) -> void:
 		now["asking:%s" % row["id"]] = true
 	for row: Dictionary in view.get("traders", []):
 		now["trader:%s" % row["id"]] = true
+	for row: Dictionary in view.get("kin", []):
+		now["kin:%s" % row["id"]] = true
 	for row: Dictionary in view["waiting_debrief"]:
 		now["party:%s" % row["id"]] = true
 	var newcomer := now.keys().any(func(key: String) -> bool: return not _at_counter.has(key))
@@ -3964,6 +3979,12 @@ func _people_at_counter(kind: String, id: String, title: String, members: Array)
 			out.append(_person(id, title, figure, str(file.get("condition", "Healthy")) if not file.is_empty() else "Healthy"))
 		"staff":
 			out.append(_person(id, title, StaffNames.figure_of(id), "Healthy"))
+		"kin":
+			var visitor := id
+			for row: Dictionary in sim.view().get("kin", []):
+				if str(row["id"]) == id:
+					visitor = str(row["visitor"])
+			out.append(_person(id, title, Figures.townsfolk_for(visitor), "Healthy"))
 		_:
 			out.append(_person(id, title, Figures.townsfolk_for(id), "Healthy"))
 	if out.is_empty():

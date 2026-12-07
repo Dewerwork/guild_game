@@ -91,7 +91,8 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 				continue
 			if Beliefs.is_unreal(int(row["event"])):
 				assert_eq(row["how"], "gossip", "something made up only travels as gossip")
-				assert_eq(row["changes"], {}, "and it is told as it was made up")
+				# From there it travels and drifts like any other rumour, in its
+				# soft facts only (gossip-lies-standing.md 2.3), as checked below.
 			var type := str(event["type"])
 			counts[row["how"]] = int(counts[row["how"]]) + 1
 			assert_gte(int(row["day"]), int(event["day"]), "nobody knows of it before it happens")
@@ -105,6 +106,10 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 				assert_eq((row["changes"] as Dictionary).keys(), (row["truth"] as Dictionary).keys())
 				for fact: String in row["changes"]:
 					assert_true(EventLog.is_soft(type, fact), "%s is soft" % fact)
+				continue
+			if str(row["from"]) == EventLog.CLERK:
+				_check_desk(sim, row, type)
+				counts["desk"] = int(counts.get("desk", 0)) + 1
 				continue
 			assert_eq(str(row["knower"]), EventLog.CLERK)
 			assert_eq(type, "quest_returned")
@@ -122,6 +127,22 @@ func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 					assert_true(sim.beliefs.knows(str(id), int(event["id"])))
 	assert_gt(int(counts["hearsay"]), 0, "the campaigns have hall news")
 	assert_gt(int(counts["lie"]), 0, "and a lie")
+	assert_gt(int(counts.get("desk", 0)), 0, "and a death told at the desk")
+
+
+## Told at the desk after a death (KinVisits.hear): someone from the town,
+## told of a died or marked_dead in the clerk's version, with the blame left
+## out where the clerk softened it.
+func _check_desk(sim: Simulation, row: Dictionary, type: String) -> void:
+	assert_true(sim.town.has(str(row["knower"])), "the desk tells someone from the town")
+	assert_has(["died", "marked_dead"], type, "of a death")
+	assert_has(["told", "lie"], str(row["how"]))
+	assert_eq((row["changes"] as Dictionary).keys(), (row["truth"] as Dictionary).keys())
+	for fact: String in row["changes"]:
+		assert_true(EventLog.is_soft(type, fact), "%s is soft" % fact)
+	if row["how"] == "lie" and (row["changes"] as Dictionary).has(KinVisits.BLAME):
+		assert_eq(str(row["changes"][KinVisits.BLAME]), "", "softened, nobody is blamed")
+		assert_ne(str(row["truth"][KinVisits.BLAME]), "", "where somebody was")
 
 
 ## A lie (Honesty.keep_lie) as the liar holds it, or as whoever they told it

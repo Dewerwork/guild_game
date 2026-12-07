@@ -26,6 +26,8 @@ const CAUGHT := "clerk_caught"
 const FRIENDS: Array[String] = ["friends", "close_friends"]
 ## Kinds of pair that make news about someone close to home for the listener.
 const CLOSE: Array[String] = ["friends", "close_friends", "rivals", "mentor", "kin", "like_kin"]
+## Kinds of tie to a townsperson that do the same (Townsfolk.TIE_KINDS).
+const CLOSE_TIES: Array[String] = ["kin", "spouse", "sweetheart", "friend", "rival"]
 
 
 # --- The event as someone believes it --------------------------------------------
@@ -68,9 +70,11 @@ static func closeness(sim: Simulation, person: Person, event: Dictionary) -> Var
 	if str(event["type"]) == "relation_changed":
 		return null
 	var best: Variant = null
+	var staff_too := TownTalk.staff_on(sim.tuning)
 	for other_id: String in EventLog.subjects_of(event):
-		var other := People.find_not_staff(sim, other_id) if other_id != person.id else null
-		if other == null:
+		# People.find_rememberer, asking whether staff gossip once.
+		var other := People.find(sim, other_id) if other_id != person.id else null
+		if other == null or (other is Staff and not staff_too):
 			continue
 		var feeling := sim.feeling_toward(person, other)
 		if best == null or feeling > float(best):
@@ -124,34 +128,73 @@ static func meet(sim: Simulation, a: Person, b: Person, rng: RandomNumberGenerat
 static func _tell(sim: Simulation, teller: Person, listener: Person, rng: RandomNumberGenerator,
 		today: Dictionary) -> Array[Dictionary]:
 	var passed: Array[Dictionary] = []
-	var tells: Dictionary = today["tells"]
-	var left := sim.tuning.get_int("gossip.tells_per_day") - int(tells.get(teller.id, 0))
+	var left := tells_left(sim, teller, today)
 	if left <= 0:
 		return passed
-	var ranked := tellable(sim, teller, listener, float(_liking(teller, listener.id)))
+	var ranked := _ranked(sim, teller, listener, null)
 	for i: int in range(mini(left, ranked.size())):
-		var memory: Dictionary = ranked[i]["memory"]
 		if rng.randi_range(1, 100) > int(ranked[i]["score"]):
 			continue
-		var event := event_of(sim, int(memory["event"]))
-		var changes := drift(sim, teller, memory, event, rng)
-		if not sim.beliefs.tell(teller.id, listener.id, event, sim.calendar.day, changes, truth_of(event, changes)):
-			continue
-		tells[teller.id] = int(tells.get(teller.id, 0)) + 1
-		var own := sim.beliefs.latest(teller.id, int(event["id"])) if is_heard(memory) else {}
-		# Asked by the clerk to drop it, they pass it on once more, and say so.
-		var urged := own.has("urged") and not own.has("urged_told")
-		if urged:
-			sim.beliefs.mark(teller.id, int(event["id"]), "urged_told", sim.calendar.day)
-		hear(sim, teller, listener, event, today, rng)
-		passed.append({"event": int(event["id"]), "teller": teller.id, "listener": listener.id, "changes": changes,
-			"first_hand": not is_heard(memory), "source": str(own.get("from", "")), "urged": urged,
-			"valence": int(memory["valence"]), "juice": EventLog.juice(str(event["type"]))})
+		var told := _pass_on(sim, teller, listener, ranked[i]["memory"], rng, today)
+		if not told.is_empty():
+			passed.append(told)
 	return passed
 
 
-## What this teller could tell this listener, best first: their unfaded
-## memories of tellable events the listener does not know, each as
+## The teller passes on the best they have for the listener, past the
+## score, if they have a tell left today: something heard in town
+## (town-build-brief 10.5). Returns what passed, as _tell does, or {}.
+static func tell_one(sim: Simulation, teller: Person, listener: Person, rng: RandomNumberGenerator,
+		today: Dictionary) -> Dictionary:
+	if tells_left(sim, teller, today) <= 0:
+		return {}
+	var ranked := _ranked(sim, teller, listener, null)
+	return _pass_on(sim, teller, listener, ranked[0]["memory"], rng, today) if not ranked.is_empty() else {}
+
+
+## How many more rumours they may pass on today (gossip.tells_per_day).
+static func tells_left(sim: Simulation, teller: Person, today: Dictionary) -> int:
+	return sim.tuning.get_int("gossip.tells_per_day") - int((today["tells"] as Dictionary).get(teller.id, 0))
+
+
+## One memory passed on: the teller's version, drifted; the listener's
+## belief and what hearing it does; the day's count. Returns what passed,
+## or {} if the listener would not take it.
+static func _pass_on(sim: Simulation, teller: Person, listener: Person, memory: Dictionary, rng: RandomNumberGenerator,
+		today: Dictionary) -> Dictionary:
+	var tells: Dictionary = today["tells"]
+	var event := event_of(sim, int(memory["event"]))
+	var changes := drift(sim, teller, memory, event, rng)
+	var lie := sim.beliefs.lied_to(listener.id, int(event["id"]))
+	if not sim.beliefs.tell(teller.id, listener.id, event, sim.calendar.day, changes, truth_of(event, changes)):
+		return {}
+	tells[teller.id] = int(tells.get(teller.id, 0)) + 1
+	var own := sim.beliefs.latest(teller.id, int(event["id"])) if is_heard(memory) else {}
+	# Asked by the clerk to drop it, they pass it on once more, and say so.
+	var urged := own.has("urged") and not own.has("urged_told")
+	if urged:
+		sim.beliefs.mark(teller.id, int(event["id"]), "urged_told", sim.calendar.day)
+	hear(sim, teller, listener, event, today, rng)
+	if not lie.is_empty():
+		lie_undone(sim, listener, event, lie["changes"], changes, rng)
+	return {"event": int(event["id"]), "teller": teller.id, "listener": listener.id, "changes": changes,
+		"first_hand": not is_heard(memory), "source": str(own.get("from", "")), "urged": urged,
+		"valence": int(memory["valence"]), "juice": EventLog.juice(str(event["type"]))}
+
+
+## How close the teller is to the listener: their liking, where they have
+## feelings for them; otherwise a stranger's (town-build-brief 10.3), as
+## their feelings would start (Chemistry.starting_feeling). On the roster
+## everyone has feelings for everyone, so in the hall it is always liking.
+static func bond(sim: Simulation, teller: Person, listener: Person) -> float:
+	if teller.relations.has(listener.id):
+		return float(_liking(teller, listener.id))
+	return float(roundi(Chemistry.starting_feeling(teller, listener, sim.tuning)
+		* sim.tuning.get_float("relations.liking_per_chemistry")))
+
+
+## What this teller could tell this listener, best first: their news
+## (news_of) that the listener does not know, each as
 ## {"memory", "score"}. listener null is the clerk, who knows only what the
 ## teller has told them before. bond is how close the teller is to them.
 ## Someone in a true event knows it; someone named in one that never
@@ -161,20 +204,42 @@ static func _tell(sim: Simulation, teller: Person, listener: Person, rng: Random
 ## clerk's face only by someone who trusts the clerk at least
 ## reputation.say_trust_at, or who is undisciplined.
 static func tellable(sim: Simulation, teller: Person, listener: Person, bond: float) -> Array[Dictionary]:
+	return _ranked(sim, teller, listener, bond)
+
+
+## Whether the teller has anything they would tell the listener, past the
+## score or not (tellable).
+static func has_news_for(sim: Simulation, teller: Person, listener: Person) -> bool:
+	return not _ranked(sim, teller, listener, null).is_empty()
+
+
+## tellable, with the bond (null: bond()) and the teller's part of the score
+## worked out only once something is left to weigh: most meetings are of
+## people who know all the other has to say.
+static func _ranked(sim: Simulation, teller: Person, listener: Person, bond_with: Variant) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var day := sim.calendar.day
+	var all_news := news_of(sim, teller)
+	if all_news.is_empty():
+		return out
 	var told_clerk := sim.knowledge.told_by(teller.id) if listener == null else {}
 	var to_the_face := listener == null and (teller.trust >= sim.tuning.get_int("reputation.say_trust_at")
 		or teller.temperament("discipline", sim.tuning) < sim.tuning.get_int("temperament.undisciplined_at"))
-	for i: int in range(teller.memories.size()):
-		var memory: Dictionary = teller.memories[i]
-		var event := event_of(sim, int(memory["event"]))
-		var type := str(event.get("type", ""))
-		if event.is_empty() or not EventLog.is_tellable(type) or Memory.is_faded(memory, day, sim.tuning):
+	var known := sim.beliefs.known_by(listener.id) if listener != null else Beliefs.NOTHING
+	var listener_id := listener.id if listener != null else ""
+	var terms: Dictionary = {}
+	for news: Dictionary in all_news:
+		var event_id: int = news["id"]
+		# Nobody is told what they already believe: most of it, at a meeting.
+		# Only a lie the clerk told them (false) is told again, by someone
+		# who was there (KinVisits).
+		var held: Variant = known.get(event_id)
+		if held != null and (held or is_heard(news["memory"])):
 			continue
-		var event_id := int(event["id"])
-		if listener != null and (sim.beliefs.knows(listener.id, event_id) \
-				or (not Beliefs.is_unreal(event_id) and (event["people"] as Dictionary).has(listener.id))):
+		var memory: Dictionary = news["memory"]
+		var event: Dictionary = news["event"]
+		# Nor what they were in or saw.
+		if listener != null and ((not Beliefs.is_unreal(event_id) \
+				and ((event["people"] as Dictionary).has(listener_id) or (event["witnesses"] as Array).has(listener_id)))):
 			continue
 		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)
 				or (not to_the_face and (event["people"] as Dictionary).has(EventLog.CLERK))):
@@ -182,14 +247,77 @@ static func tellable(sim: Simulation, teller: Person, listener: Person, bond: fl
 		if is_heard(memory) and (sim.beliefs.is_quashed(teller.id, event_id)
 				or (listener == null and sim.beliefs.latest(teller.id, event_id).has("urged"))):
 			continue
-		var score := score_of(sim, teller, memory, event, bond, listener)
+		if terms.is_empty():
+			terms = _teller_terms(sim, teller, float(bond_with) if bond_with != null else bond(sim, teller, listener))
+		var score := _score(sim, teller, news, terms, listener)
 		if score > 0:
-			out.append({"memory": memory, "score": score, "at": i})
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		if int(x["score"]) != int(y["score"]):
-			return int(x["score"]) > int(y["score"])
-		return int(x["at"]) < int(y["at"]))
+			out.append({"memory": memory, "score": score, "at": int(news["at"])})
+	if out.size() > 1:
+		out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+			if int(x["score"]) != int(y["score"]):
+				return int(x["score"]) > int(y["score"])
+			return int(x["at"]) < int(y["at"]))
 	return out
+
+
+## What the teller has to pass on today: their memories still strong
+## enough to tell (told_below), of events there to tell that are told
+## (EventLog.is_tellable), oldest first, each as {"at": its place among
+## their memories, "id": the event's, "memory", "event", "fades": the first
+## day it is too weak to tell, or Memory.NEVER}; _score adds the parts of the score
+## that are the news's alone as it first asks them. Every meeting asks this of everyone in it,
+## so it is kept on them (Person.unfaded) from day to day: a memory fades
+## steadily, and nothing makes one stronger again, so each is looked at
+## once, and dropped on the day it is too weak to tell.
+static func news_of(sim: Simulation, teller: Person) -> Array[Dictionary]:
+	var day := sim.calendar.day
+	var count := teller.memories.size()
+	if teller.unfaded_day == day and teller.unfaded_seen == count:
+		return teller.unfaded
+	if day < teller.unfaded_day or teller.unfaded_seen > count:
+		forget_news(teller)
+	if teller.unfaded_day != day:
+		var still: Array[Dictionary] = []
+		for news: Dictionary in teller.unfaded:
+			if int(news["fades"]) > day:
+				still.append(news)
+		teller.unfaded = still
+	for i: int in range(teller.unfaded_seen, count):
+		var memory: Dictionary = teller.memories[i]
+		if Memory.is_faded(memory, day, sim.tuning):
+			continue
+		var event := event_of(sim, int(memory["event"]))
+		if event.is_empty() or not EventLog.is_tellable(str(event["type"])):
+			continue
+		var below := told_below(sim.tuning, memory, event)
+		if Memory.effective(memory, day) >= below:
+			teller.unfaded.append({"at": i, "id": int(event["id"]), "memory": memory, "event": event,
+				"fades": Memory.fades_on(memory, day, below)})
+	teller.unfaded_seen = count
+	teller.unfaded_day = day
+	return teller.unfaded
+
+
+## Their news is looked at afresh when next asked (news_of): a memory of
+## theirs has changed where it stands (Quash lets one go).
+static func forget_news(teller: Person) -> void:
+	teller.unfaded = []
+	teller.unfaded_seen = 0
+	teller.unfaded_day = -1
+
+
+## How strongly a memory must sit with someone for them to pass it on:
+## memory.faded_below, or for small news, of an event of juice under
+## gossip.small_news.juice_below, gossip.small_news.told_at, and
+## gossip.small_news.bad_told_at if they took it badly, if those are more.
+## Small news is passed on while it is fresh, small misfortunes only while
+## very fresh, and big news while it is remembered at all.
+static func told_below(tuning: Tuning, memory: Dictionary, event: Dictionary) -> float:
+	var below := tuning.get_float("memory.faded_below")
+	if EventLog.juice(str(event["type"])) < tuning.get_int("gossip.small_news.juice_below"):
+		below = maxf(below, tuning.get_float("gossip.small_news.bad_told_at" if int(memory["valence"]) < 0
+			else "gossip.small_news.told_at"))
+	return below
 
 
 ## Whether the clerk already has this rumour from this teller.
@@ -208,53 +336,141 @@ static func _clerk_heard_from(sim: Simulation, teller_id: String, event_id: int)
 ## the clerk to drop it, they are all the keener to say it, once.
 static func score_of(sim: Simulation, teller: Person, memory: Dictionary, event: Dictionary, bond: float,
 		listener: Person) -> int:
+	return _score(sim, teller, {"memory": memory, "event": event}, _teller_terms(sim, teller, bond), listener)
+
+
+## The parts of the score that are the teller's and the bond's, the same for
+## everything they might say to this listener; and, filled in as asked,
+## whether each subject is close to the listener's home.
+static func _teller_terms(sim: Simulation, teller: Person, bond: float) -> Dictionary:
 	var tuning := sim.tuning
-	var type := str(event["type"])
+	return {
+		"bond": clampf(bond, 0.0, 100.0) / 100.0 * tuning.get_float("gossip.score.bond"),
+		"sociable": float(teller.temperament("sociability", tuning)) / 100.0 * tuning.get_float("gossip.score.sociable"),
+		"discreet": float(teller.temperament("discipline", tuning)) / 100.0 * tuning.get_float("gossip.score.discreet"),
+		"close": {},
+	}
+
+
+## score_of for one piece of news (news_of), with the teller's terms. The
+## points are added in the order score_of has always added them. The parts
+## that are the news's alone are kept on it for the next listener.
+static func _score(sim: Simulation, teller: Person, news: Dictionary, terms: Dictionary, listener: Person) -> int:
+	var tuning := sim.tuning
+	var memory: Dictionary = news["memory"]
+	var event: Dictionary = news["event"]
+	_news_terms(sim, news)
 	var own: Dictionary = sim.beliefs.latest(teller.id, int(event["id"])) if is_heard(memory) else {}
 	var changes: Dictionary = own.get("changes", {})
 	var size := int(changes.get("size", event["size"]))
-	var subjects := EventLog.subjects_of(event)
+	var subjects: Array[String] = news["subjects"]
 	if listener != null and subjects.has(listener.id) and int(memory["valence"]) < 0 \
 			and not FRIENDS.has(sim.relations.kind_of(teller.id, listener.id)):
 		return 0
 	if own.has("urged") and not own.has("urged_told"):
 		return tuning.get_int("gossip.score.cap")
 	var points := tuning.get_float("gossip.base_percent")
-	points += clampf(bond, 0.0, 100.0) / 100.0 * tuning.get_float("gossip.score.bond")
-	points += float(teller.temperament("sociability", tuning)) / 100.0 * tuning.get_float("gossip.score.sociable")
-	points -= float(teller.temperament("discipline", tuning)) / 100.0 * tuning.get_float("gossip.score.discreet")
-	points += float(EventLog.juice(type)) * tuning.get_float("gossip.score.juice_per_point")
+	points += float(terms["bond"])
+	points += float(terms["sociable"])
+	points -= float(terms["discreet"])
+	points += float(news["juice"])
 	points += float(size) * tuning.get_float("gossip.score.size_per_point")
+	points += float(news["fresh"])
+	var cap := tuning.get_int("gossip.score.cap")
+	var close := tuning.get_float("gossip.score.close_to_home")
+	# Already at the cap, being close to home can raise it no further.
+	if listener != null and not (close >= 0.0 and roundi(points) >= cap) \
+			and _close_to_home(sim, teller, listener, subjects, terms["close"]):
+		points += close
+	return clampi(roundi(points), 0, cap)
+
+
+## The news's own parts of the score, put on it as first asked: whom it is
+## about (EventLog.subjects_of) and its juice, and how fresh the memory is,
+## for the day it was asked.
+static func _news_terms(sim: Simulation, news: Dictionary) -> void:
+	var tuning := sim.tuning
+	var memory: Dictionary = news["memory"]
+	if not news.has("subjects"):
+		var event: Dictionary = news["event"]
+		news["subjects"] = EventLog.subjects_of(event)
+		news["juice"] = float(EventLog.juice(str(event["type"]))) * tuning.get_float("gossip.score.juice_per_point")
+	if int(news.get("fresh_on", -1)) == sim.calendar.day:
+		return
+	var fresh := 0.0
 	if int(memory["strength"]) > 0:
-		points += clampf(Memory.effective(memory, sim.calendar.day) / float(memory["strength"]), 0.0, 1.0) \
+		fresh = clampf(Memory.effective(memory, sim.calendar.day) / float(memory["strength"]), 0.0, 1.0) \
 			* tuning.get_float("gossip.score.fresh")
-	if listener != null and _close_to_home(sim, teller, listener, subjects):
-		points += tuning.get_float("gossip.score.close_to_home")
-	return clampi(roundi(points), 0, tuning.get_int("gossip.score.cap"))
+	news["fresh"] = fresh
+	news["fresh_on"] = sim.calendar.day
 
 
 ## It is about someone both know, or about the listener's friend, rival,
-## mentor, kin or partner.
-static func _close_to_home(sim: Simulation, teller: Person, listener: Person, subjects: Array[String]) -> bool:
+## mentor, kin or partner: by their pair, or by a tie of those kinds
+## (CLOSE_TIES) with a townsperson.
+## known, if given, keeps each subject's answer for this teller and listener.
+static func _close_to_home(sim: Simulation, teller: Person, listener: Person, subjects: Array[String],
+		known: Variant = null) -> bool:
+	var asked: Dictionary = known if known is Dictionary else {}
 	for subject: String in subjects:
-		if subject == teller.id or subject == listener.id:
-			continue
-		if _knows(sim, teller.id, subject) and _knows(sim, listener.id, subject):
-			return true
-		var pair := sim.relations.pair_of(listener.id, subject)
-		if CLOSE.has(str(pair.get("kind", "none"))) or not str(pair.get("romance", "")).is_empty():
+		if not asked.has(subject):
+			asked[subject] = _close_subject(sim, teller, listener, subject)
+		if asked[subject]:
 			return true
 	return false
 
 
+## One subject, for _close_to_home. The listener's pair and tie with them
+## are looked up once, and serve both their closeness and whether the
+## listener knows them (_knows); the teller is asked only if they do.
+static func _close_subject(sim: Simulation, teller: Person, listener: Person, subject: String) -> bool:
+	if subject == teller.id or subject == listener.id:
+		return false
+	var pair := sim.relations.pair_of(listener.id, subject)
+	var kind := str(pair.get("kind", "none"))
+	var romance := not str(pair.get("romance", "")).is_empty()
+	if CLOSE.has(kind) or romance:
+		return true
+	var tie := tie_kind(sim, listener.id, subject)
+	if CLOSE_TIES.has(tie):
+		return true
+	var listener_knows := kind != "none" or int(sim.quests_together.get(Chemistry.pair_key(listener.id, subject), 0)) > 0 \
+		or ((sim.town.has(listener.id) or sim.town.has(subject)) and (not tie.is_empty() or _kin(sim, listener.id, subject)))
+	return listener_knows and _knows(sim, teller.id, subject)
+
+
 ## Someone knows another when they have been on a job together or are
 ## anything to each other. Everyone on the roster has feelings toward
-## everyone else, so that alone is not knowing them.
+## everyone else, so that alone is not knowing them. A townsperson knows
+## those they are tied to, either way, and their kin (town-build-brief 10.3).
 static func _knows(sim: Simulation, id: String, other_id: String) -> bool:
 	if int(sim.quests_together.get(Chemistry.pair_key(id, other_id), 0)) > 0:
 		return true
 	var pair := sim.relations.pair_of(id, other_id)
-	return str(pair.get("kind", "none")) != "none" or not str(pair.get("romance", "")).is_empty()
+	if str(pair.get("kind", "none")) != "none" or not str(pair.get("romance", "")).is_empty():
+		return true
+	if not sim.town.has(id) and not sim.town.has(other_id):
+		return false
+	return not tie_kind(sim, id, other_id).is_empty() or _kin(sim, id, other_id)
+
+
+static func _kin(sim: Simulation, id: String, other_id: String) -> bool:
+	var a := People.find(sim, id)
+	var b := People.find(sim, other_id)
+	return a != null and b != null and Relations.is_kin(a, b)
+
+
+## The kind of tie between two people, either way (Townsfolk.TIE_KINDS), or
+## "" for none. Ties are a townsperson's, so at least one must be.
+static func tie_kind(sim: Simulation, id: String, other_id: String) -> String:
+	for ends: Array in [[id, other_id], [other_id, id]]:
+		var person: Townsperson = sim.town.get(ends[0])
+		if person == null:
+			continue
+		for tie: Dictionary in person.ties:
+			if str(tie.get("to", "")) == ends[1]:
+				return str(tie.get("kind", ""))
+	return ""
 
 
 # --- How it changes in the telling ---------------------------------------------------
@@ -338,7 +554,8 @@ static func hear(sim: Simulation, teller: Person, listener: Person, event: Dicti
 			sim.relations.change(sides[0], sides[1], {"liking": tuning.get_int("gossip.share_liking")}, tuning)
 	_take_in(sim, listener, event, today)
 	var row := sim.beliefs.latest(listener.id, int(event["id"]))
-	check_caught(sim, listener, event, row.get("changes", {}), sim.beliefs.chain(listener.id, int(event["id"])), rng)
+	check_caught(sim, listener, event, row.get("changes", {}),
+		sim.beliefs.chain(listener.id, int(event["id"]), sim.tuning.get_int("gossip.trace_links")), rng)
 	if str(event["type"]) == CAUGHT:
 		caught_costs(sim, listener, event, rng)
 
@@ -378,8 +595,10 @@ static func feel(sim: Simulation, listener: Person, event: Dictionary, today: Di
 			if rule.has(field):
 				deltas[field] = roundi(float(rule[field]) * percent / 100.0)
 		for id: Variant in event["people"]:
-			var to := People.find_not_staff(sim, str(id))
-			if str(event["people"][id]) != str(rule["to"]) or to == null or not to.alive or to == listener \
+			if str(event["people"][id]) != str(rule["to"]):
+				continue
+			var to := People.find_rememberer(sim, str(id))
+			if to == null or not to.alive or to == listener \
 					or not listener.relations.has(to.id) or not sim._rule_fits(rule, listener, to):
 				continue
 			var applied := sim.relations.change(listener, to, deltas, sim.tuning)
@@ -406,7 +625,7 @@ static func unfeel(sim: Simulation, listener: Person, memory: Dictionary) -> voi
 	if not felt is Dictionary:
 		return
 	for id: Variant in felt:
-		var to := People.find_not_staff(sim, str(id))
+		var to := People.find_rememberer(sim, str(id))
 		if to == null or not listener.relations.has(to.id):
 			continue
 		var back := {}
@@ -429,14 +648,14 @@ static func exchange_values(sim: Simulation, exchange: Dictionary, rng: RandomNu
 	var rumour: Dictionary = exchange.get("rumour", {})
 	if rumour.is_empty():
 		return {}
-	var teller := People.find_not_staff(sim, str(rumour["teller"]))
+	var teller := People.find_rememberer(sim, str(rumour["teller"]))
 	var event := event_of(sim, int(rumour["event"]))
 	if teller == null or event.is_empty():
 		return {}
 	var said := RumourWords.say(sim, teller, as_told(event, rumour["changes"]), int(rumour["valence"]),
 		str(rumour["source"]), bool(rumour["first_hand"]), rng, bool(rumour.get("urged", false)))
 	exchange["rumour_words"] = str(said.get("text", ""))
-	return {"rumour": exchange["rumour_words"], "source": RumourWords.source_name(sim, str(rumour["source"]))}
+	return {"rumour": exchange["rumour_words"], "source": RumourWords.source_name(sim, str(rumour["source"]), teller)}
 
 
 ## The clerk overheard a gossip exchange: they hold the rumour as the
@@ -501,13 +720,39 @@ static func told_by_clerk(sim: Simulation, listener: Person, event: Dictionary, 
 	return check_caught(sim, listener, event, changes, chain, rng)
 
 
+## The clerk tells the listener of an event face to face, in a version of
+## the clerk's choosing (KinVisits): their belief, from the clerk, come by
+## how ("told", or "lie" for a version the clerk knew to be otherwise), and
+## their heard memory. Someone who was there is told nothing new. Returns
+## whether they were told.
+static func told_at_desk(sim: Simulation, listener: Person, event: Dictionary, changes: Dictionary, how: String) -> bool:
+	if (event["people"] as Dictionary).has(listener.id):
+		return false
+	sim.beliefs.add(listener.id, event, how, EventLog.CLERK, sim.calendar.day, changes, truth_of(event, changes))
+	_take_in(sim, listener, event, {})
+	return true
+
+
+## Someone the clerk lied to (Beliefs.lied_to) who hears it as it was, in a
+## fact the lie changed, catches the clerk out (write_caught): told it in
+## town by someone who was there (_pass_on), or holding it already when the
+## lie was told (KinVisits). lie and heard are the changes in each version.
+## Returns the clerk_caught event's id, or 0.
+static func lie_undone(sim: Simulation, listener: Person, event: Dictionary, lie: Dictionary, heard: Dictionary,
+		rng: RandomNumberGenerator) -> int:
+	var truth := truth_of(event, lie)
+	for fact: Variant in lie:
+		if lie[fact] != truth[fact] and heard.get(fact, truth[fact]) == truth[fact]:
+			return write_caught(sim, listener, event, rng)
+	return 0
+
+
 ## Whether news reaching the listener catches the clerk out (design 2.5):
 ## the chain of tellers (Beliefs.chain) leads back to the clerk within
 ## gossip.trace_links, everyone before the clerk in it still on the roster,
-## on the staff or in town; and the listener knows better (knows_better). Once per rumour
-## and catcher. Writes clerk_caught, counts a mark against the clerk, and
-## charges its costs to the catcher and to whom it was about. Returns the
-## clerk_caught event's id, or 0.
+## on the staff or alive in town (a chain may pass through townspeople,
+## town-build-brief 10.3); and the listener knows better (knows_better).
+## Then write_caught. Returns the clerk_caught event's id, or 0.
 static func check_caught(sim: Simulation, listener: Person, event: Dictionary, changes: Dictionary,
 		chain: Array[String], rng: RandomNumberGenerator) -> int:
 	var at := chain.find(EventLog.CLERK)
@@ -515,24 +760,33 @@ static func check_caught(sim: Simulation, listener: Person, event: Dictionary, c
 		return 0
 	for i: int in range(at):
 		var teller := People.find(sim, chain[i])
-		if teller == null or (teller is Adventurer and not (teller as Adventurer).on_roster):
+		if teller == null or (teller is Adventurer and not (teller as Adventurer).on_roster) \
+				or (teller is Townsperson and not teller.alive):
 			return 0
 	if not knows_better(sim, listener.id, event, changes):
 		return 0
+	return write_caught(sim, listener, event, rng)
+
+
+## The listener has caught the clerk out over this news: once per rumour and
+## catcher, writes clerk_caught, counts a mark against the clerk, and charges
+## its costs to the catcher and to whom it was about. Returns the
+## clerk_caught event's id, or 0.
+static func write_caught(sim: Simulation, listener: Person, event: Dictionary, rng: RandomNumberGenerator) -> int:
 	var event_id := int(event["id"])
 	for caught: Dictionary in sim.events.with(listener.id, CAUGHT):
 		if int((caught["facts"] as Dictionary).get("rumour", 0)) == event_id:
 			return 0
 	var about := about_of(event)
 	var people := {listener.id: "caught_them", EventLog.CLERK: "caught"}
-	if not about.is_empty() and People.find_not_staff(sim, about) != null:
+	if not about.is_empty() and People.find_rememberer(sim, about) != null:
 		people[about] = "about"
 	var kind := kind_of(sim, event)
 	var caught_id := sim._write_event(CAUGHT, 3, people, {"kind": kind, "rumour": event_id, "about": about})
 	sim.marks_against += 1
 	var caught := sim.events.find(caught_id)
 	for id: Variant in people:
-		var person := People.find_not_staff(sim, str(id))
+		var person := People.find_rememberer(sim, str(id))
 		if person != null and person.alive:
 			caught_costs(sim, person, caught, rng)
 	return caught_id

@@ -1,0 +1,13 @@
+{
+  "id": "good_catch",
+  "about": "A good day's hunting or fishing, with something to sell (Downtime, town-build-brief 9.5). Draft.",
+  "parts": ["landed"],
+  "witness_subject": "landed",
+  "tellable": true,
+  "juice": 1,
+  "gist": "{people} brought home a good catch",
+  "appraisal": {
+    "landed": {"valence": 50, "strength": 50},
+    "heard_of": {"valence": 10, "strength": 20, "half_life_percent": 50}
+  }
+}

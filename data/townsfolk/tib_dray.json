@@ -10,7 +10,8 @@
     {
       "to": "hal_dray",
       "kind": "kin",
-      "words": "her brother"
+      "words": "her brother",
+      "called": "my sister"
     },
     {
       "to": "mags_dray",
@@ -32,5 +33,6 @@
   "reach": "town",
   "household": "none",
   "about": "Hal's elder sister of the two. Works the stall with her mother and says little to strangers.",
-  "gender": "woman"
+  "gender": "woman",
+  "draft": true
 }

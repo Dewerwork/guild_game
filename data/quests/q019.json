@@ -1,7 +1,7 @@
 {
   "id": "q019",
   "title": "The Bishop's Letter",
-  "client": {"name": "Brother Tomas", "about": "secretary to the bishop"},
+  "client": "brother_tomas",
   "client_text": "Carry a letter to the abbey at Corrow and wait for the reply. The road runs along the gull cliffs, and the last courier came back without his satchel or his nerve.",
   "claimed_rank": "E",
   "true_rank": "D",

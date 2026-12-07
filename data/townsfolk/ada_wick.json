@@ -1,0 +1,28 @@
+{
+  "id": "ada_wick",
+  "name": "Ada Wick",
+  "people": "Human",
+  "age": 52,
+  "work": "smallholder",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 50,
+    "honesty": 60,
+    "ambition": 40,
+    "discipline": 60,
+    "empathy": 50,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "smallholder on the Brindle road"
+  },
+  "about": "Keeps hens and a few rows of beans on the Brindle road. Counts every egg.",
+  "gender": "woman",
+  "draft": true
+}

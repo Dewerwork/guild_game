@@ -20,7 +20,8 @@
     {
       "to": "dunmore_pike",
       "kind": "kin",
-      "words": "her husband's brother"
+      "words": "her husband's brother",
+      "called": "my brother's wife"
     }
   ],
   "temperament": {
@@ -37,6 +38,10 @@
   ],
   "reach": "town",
   "household": "none",
+  "client": {
+    "about": "keeper of the Pike orchard"
+  },
   "about": "Brannoc's wife and Hesta's mother. Keeps the Pike orchard outside the walls, and believes her son about the feathers.",
-  "gender": "woman"
+  "gender": "woman",
+  "draft": true
 }

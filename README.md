@@ -57,9 +57,15 @@ paperwork on the desk below.
 | 38. Townspeople and places (pull request 2 of `docs/design/town-build-brief.md`) | **Done.** Thornwick has twelve places and fifty people: the 28 written in `data/townsfolk/` (the families of the cast, the thirteen town clients, five tradespeople and the landlady), and more the town maker makes around them on a campaign's own seed, so that every adventurer has someone in town and the people the quests mention are there. Everyone is tied to someone the game knows, and a tie gives both sides a starting feeling by its kind. The town is saved, and an older save gains the town a new campaign on its seed would have. Backstory facts name a townsperson by id, so the clerk's recall of a told fact links it with others that name the same person, as it does for an adventurer. Nothing in the town moves yet, and nothing else on screen changes but four names in the content (old Mossop, Rafe Ferrow, Brother Cuthbert and Elspeth Pike) |
 | 39. Onboarding: Wenna's last week (`docs/design/onboarding-build-brief.md`) | **Done.** A new campaign begins with the outgoing clerk's last week: Wenna Coll stands at the desk end of the counter for seven days, teaches the desk one thing at a time, and leaves at the last candle of day 7 with her crib book in your drawer. The week has its own start state (ten silver, two of her parties already out, the starting six as her caseload), 25 curated town jobs that arrive on a schedule, a guard that makes sure no candle of days 2 to 7 lacks stamped work, a staged quarrel, and rails: nobody dies, a fair match on a curated job comes home clean, and nobody leaves the guild. 63 lessons are records in `data/onboarding/lessons/`, each offered when its trigger holds and done when the clerk does the thing (early or late); the longer ones are written as steps, one click or one paper at a time. The week starts itself with a letter of appointment and a talk with her, every morning opens with her, a note in her hand on screen says what to do now and how with the controls written out, and the next thing to click is ringed in chalk, with an arrow and its key when the thing is in another view. Sit still and she says how; nothing is dropped in the full mode; nothing is ever locked. A player who knows nothing but the screen (`tools/mark_follower.gd`) plays the whole week by clicking only what is marked, and every essential lesson ends done. She asks first whether you have worked a desk: every lesson, the essentials only, or none. Two new requests end in a stamp: a day in the yard, and feeling unwell. With the tutorial off (the `game/tutorial` setting, or a campaign begun before it) the game is exactly as it was: the golden master is unchanged. |
 | 40. The decisions of 3 December (pull request 0 of `docs/design/character-sheet-build-plan.md`) | **Done.** `docs/design/decisions-2026-12-03.md` section 3, applied. The visiting examiner stays seven days; her seats go by seniority with a completed quest worth 4, a year adventuring before joining 2 and a week in the guild 1; rent and food are 5 copper a week each; the oral exam table costs 50, the Long March route 30, the scrying mirror 150 and two more beds 80. The Warden is Mirabel Lune and the coworker at the other desk Fenn Odo, in ids, files and words; save format 10 renames them in an older save. Why Maren left Saltmarch is written: a secret on her sheet that she tells only with high trust, and Thava's question on her second visit, with what she does with the answer waiting for inquiries. Jory is the Silver Ledger's informer whenever it is drawn, and Hugh's Grey Book counts toward the clerk's promotions once the review reads it. Every draft mark in the content is cleared, since David approved it all; the only drafts are Maren's new secret and Thava's new Saltmarch beats, written for this. |
-| 41. Quest resolution stage Q1: the balance tool (`docs/design/quest-resolution-build-brief.md`) | **Done.** Nothing in the game changes. Deciding how a dispatch turns out moves out of `Simulation` to `sim/resolver.gd`: `Resolver.resolve` takes everything it needs in one context and gives back the outcome, so it runs without a `Simulation`, and the fit preview goes the same way. 446 dispatches recorded on the code before the move (every tier, talents, soak, a trip penalty, pressing on, deaths, and the tutorial week's rails) come out the same, and both golden masters are unchanged. `tools/balance.gd` plays the starting six and the twelve cast against all 73 quests, a fair, a weak, a strong and a thin party for each, many times over, and reports how often each kind completes, comes home hurt or dies, by kind and by fit band, with lent kit and chemistry to compare and the brief's targets checked against today. `docs/balance/baseline.md` is today's rules. The brief's decisions B47 to B49 are recorded. |
+| 41. Clients (pull request 3 of `docs/design/town-build-brief.md`) | **Done**, with the country clients, the greetings and the numbers in draft. Every quest but the seven whose client is passing through names its client by id: one of the thirteen town clients, or one of 28 new clients in the country, who live outside Thornwick and need no tie. Each reads at the desk exactly as before. With `clients.enabled`, the client learns how their job went the day the clerk does: they have a part in its coming home, or in its party being marked dead, and remember it. What they remember of the guild's work for them makes their view of the guild (`Repute`, begun here), never shown as a number. When their next job comes to the desk, the view moves their patience and the most they will pay, either way, after the desk has drawn them as ever, and they greet the clerk warmly, in a friendly way, coolly or warily. A client with no history is exactly as before. Seven of the tutorial week's curated jobs name their client by id too, since their words match the client's record, so those clients remember their tutorial jobs; the week's counter draws them as it always did. The other curated clients keep their blocks |
+| 42. Downtime (pull request 4 of `docs/design/town-build-brief.md`) | **Done**, with the activities, their numbers, the tastes, the outcomes and their lines in draft. With `town.downtime`, someone in town may go out for the day on a roll of their own, so everyone who stays in has the room they would have had; the roster says "out in town", and the clerk cannot talk to them until an order or a visit to the desk brings them back. Every evening, everyone here stays in and rests or goes out to one of fourteen activities at a place in Thornwick that offers it, drawn by their temperament, class, purse, spirits, kin and sweetheart in town, a recent loss, friends going the same way and their own tastes. Each has small effects as state (coin, morale, tiredness, a third of a day's training or rest, kit tended, a little liking for the company), and now and then an outcome the person remembers and may open with in the hall: a brawl, a turn at dice, a visit home, a good catch, a new taste, a hand lent. Debts from dice are paid at the week's end. With it off, every trace is as it was |
+| 43. Gossip in town (pull request 5 of `docs/design/town-build-brief.md`) | **Done**, with the words a tie is called by and the new rumour lines in draft; at scale the worst nights were the ends of weeks, over their limit as on the base, and the town is now quiet at a week's end: played side by side, the worst night came to 223 ms, under its limit of 250 (the benchmark after it ran on a slow spell of the machine: `docs/design/architecture.md`, section 6). Small news is passed on only while fresh, and a stranger's news counts half in a view (see "The town: gossip in town"). With `town.gossip`, townspeople are somewhere all day: at work by day, where they fall into talk in twos and threes, and at home or out at a place open of an evening, where everyone there, adventurers and townspeople, talks in groups as the hall seats tables. News crosses the guild's door both ways, so a job's outcome reaches people who were not its client, and a rumour told to the clerk names a townsperson source by the tie where there is one ("My uncle says..."). Something heard in town is one tell from a townsperson there. With `gossip.staff`, staff remember as anyone does and talk with whoever spends the day in their rooms: the Infirmarian with those in beds, the Yardmaster in the yard, the Warden in the Magic Room, the Examiner in the Testing Room. The two a day each hold across the hall, the posts and the town. With both off, and `gossip.small_news` and `reputation.heard_by_closeness` off as in the tests' fixture, every trace is as it was |
+| 44. Advice (pull request 6 of `docs/design/town-build-brief.md`) | **Done**, with the clerk's words, their answers and what they say of how it turned out in draft. With `advice.enabled` (and `town.downtime`), a chat offers "Free time": ten choices, the same for everyone, to advise more resting, training, studying, visiting family, praying, mending gear, side work or hunting and fishing, or less drinking or gambling. For a week their own choice of an evening leans that way by how far they trust the clerk: not at all at trust 40 or below and twice as much at 100, more for the disciplined when it is something hard and for the undisciplined when it is something easy, and half as much against their own tastes or when pressed. The first time they do it in that week, or do it anyway, and something comes of it, good or bad, it is remembered (`took_advice`), moves their trust, and comes up when they next talk ("You did warn me about the gambling"). With it off, every trace is as it was |
+| 45. The desk (pull request 7 of `docs/design/town-build-brief.md`) | **Done**, with what the family and the clerk say, and the rumours of the visit and the complaint, in draft. With `town.kin_visits`, when the clerk learns of a death (at the debrief, on marking a party dead, when someone sent after a party dies, or a death in town), a townsperson tied to the dead as kin or a spouse, or failing that a friend, comes to the desk the next morning and stands at the counter. The clerk tells it plainly, softens it ("It was quick. Nobody could have done more."), or tells it plainly and pays 20 copper for the burying, offered only while the desk can afford it; left unanswered all day, they go home. Each writes `kin_visit` and moves their view of the guild; told, they learn of the death from the clerk, in the clerk's version. Softening a death someone was blamed for is a lie: when someone who was there tells them how it was, or they already knew, the clerk is caught out. An overdue party's complaint names who made it, a member's kin or the client, and travels in talk (`complained_overdue`). With it off, every trace is as it was |
+| 46. The guild's standing (pull request 8 of `docs/design/town-build-brief.md`) | **Done**, with the summary's words and the rent's rumour lines in draft. With `repute.enabled`, every townsperson's view of the guild is moved by more of what they remember: being caught out by the clerk, a debt an adventurer left unpaid, a brawl an adventurer started, a hand lent, the clerk behind with the rent (`rent_owed`, each week in arrears, the landlady's), a member retiring into town life and the clerk's warning at the review. The town's figure is the average of the views of those living in town, its clients and tradespeople counting double; country clients are left out. At each month's refill a job goes back into the pool only by chance once its client's view is below -10, down to 25 in 100 at -50, so a client who has had enough takes the work elsewhere; while the figure at the last month's end is below -25, one slip fewer comes in a day; at each month's end each tradesperson's standing settles 5 points toward 35 plus the figure; and the month's summary says in words how the town regards the guild, in five bands, never the number. With it off, every trace is as it was |
+| 47. Quest resolution stage Q1: the balance tool (`docs/design/quest-resolution-build-brief.md`) | **Done.** Nothing in the game changes. Deciding how a dispatch turns out moves out of `Simulation` to `sim/resolver.gd`: `Resolver.resolve` takes everything it needs in one context and gives back the outcome, so it runs without a `Simulation`, and the fit preview goes the same way. 446 dispatches recorded on the code before the move (every tier, talents, soak, a trip penalty, pressing on, deaths, and the tutorial week's rails) come out the same, and both golden masters are unchanged. `tools/balance.gd` plays the starting six and the twelve cast against all 73 quests, a fair, a weak, a strong and a thin party for each, many times over, and reports how often each kind completes, comes home hurt or dies, by kind and by fit band, with lent kit and chemistry to compare and the brief's targets checked against today. `docs/balance/baseline.md` is today's rules. The brief's decisions B47 to B49 are recorded. |
 
-1731 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1743 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
 stage: Q1 is done, and Q2 (three layers and roads) is next.
@@ -970,12 +976,16 @@ The old save fixtures (see "Saving") were written with the settings of their
 time, so a feature switched on in `Golden.SETTINGS` is switched off again in
 `Golden.old_save_settings()`, which their test plays on. Gossip was the first;
 honesty, with the game's own `temperament.honest_at`, the second; the
-career the third.
+career the third; the clients the fourth; downtime the fifth.
 
 ### The slow test: a full year at scale
 
 `tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
-about 100 people (`tools/scale_world.gd`, version 1's planned scale). It
+about 100 people (`tools/scale_world.gd`, version 1's planned scale). Its
+clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
+than a year can give), so it is always a whole year: the random player's
+clerk is careless, and whether they would last is chance, moved by any
+change to the game. The benchmark at scale plays the same world. It
 takes minutes, so it is not in the everyday suite. Run it before merging
 anything that restructures the simulation:
 
@@ -1043,7 +1053,7 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 10. The step from version 1 drops four copies of history that
+  is at version 12. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
@@ -1055,8 +1065,11 @@ says why not, so a new variable is saved the day it is added.
   from 9 renames the Warden, Hester Lune, to Mirabel Lune, and the coworker
   Odo Fenn to Fenn Odo (the decisions of 3 December), in ids and in words
   already written, keeping the client Hester Pike's name. The old and new
-  names are in `data/renamed.json`, not in the code.
-  `tests/fixtures/save_v1.save` to `save_v9.save` are real
+  names are in `data/renamed.json`, not in the code. The step from 10 gives
+  every quest no greeting from its client. The step from 11 gives everyone
+  no thirds of training or rest put by, no tended kit and no debts; an
+  adventurer keeps the downtime tastes on their sheet, as in a new campaign.
+  `tests/fixtures/save_v1.save` to `save_v11.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
   (`Golden.old_save_settings()`, which also keeps the examiner's visit,
@@ -1221,7 +1234,7 @@ script again. No code needs changing.
 | `slot_costs` | Slots used by each stamped action |
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
-| `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, and high or low morale), and the 5 to 95 limits |
+| `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits |
 | `roll` | The range of the outcome roll |
 | `tiers` | Each outcome tier: its lowest margin, work and pay multipliers, harm, and lateness. Listed best first; the last tier catches everything below. |
 | `duration` | Fewest work days, and the extra day for coming back hurt |
@@ -1266,6 +1279,7 @@ script again. No code needs changing.
 | `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty at which someone counts as honest (`honest_at`): they own up to a hidden hazard and never lie |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
 | `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
+| `advice` | The clerk's advice on how someone spends their free time (`enabled`, off in the tests' fixture; it needs `town.downtime`): the days it holds (`days`, 7), the trust at or below which it moves nothing (`trust_floor`, 40), the trust it earns when it went well and costs when it went badly (`went_well_trust`, 2; `went_badly_trust`, -3), what a warning borne out earns (`warned_trust`, 1), and the liking pressing it costs (`pressed_liking`, -1) |
 | `farewell` | The trust or liking that brings someone to say goodbye before leaving, the chance that asking them to stay works, the chance a promise does, and the loyalty they settle at when they stay |
 | `refusal` | The spirits, dread, rank gap and courage that make someone refuse a job, and the liking at or below which they refuse to go with someone |
 | `growth` | Experience for a completed or failed job, how much a job above their rank counts, each growth speed, and the experience to reach each next rank |
@@ -1282,9 +1296,11 @@ script again. No code needs changing.
 | `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
 | `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
-| `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), how many a person tells a day, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
-| `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), and the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`) |
-| `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`) |
+| `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), whether staff remember and talk at their posts (`staff`, off in the tests' fixture), how many a person tells a day across the hall, the posts and the town, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), how strongly small news must sit with someone for them to pass it on (`small_news`: the juice under which news is small, the strength it needs, and the strength small bad news needs; off in the tests' fixture), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
+| `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`), and whether news of someone they hardly know counts in a view by the share closeness left of it, as the town's view of the guild does too (`heard_by_closeness`, off in the tests' fixture) |
+| `repute` | The guild's repute: how far a townsperson's view of the guild, and the town's figure, can go either way (`cap`). Its standing (`enabled`, off in the tests' fixture): how much a town client or tradesperson counts in the town's figure (`client_weight`); the view from which a job always goes back into the pool at the month's refill (`refill_full_at`), and its chance in 100 at the bottom (`refill_least`); the figure at a month's end below which one slip fewer comes a day through the next month (`slips_below`); how far a tradesperson's standing settles each month (`trader_step`) toward where (`trader_home`, plus the figure); and the figures from which the month's summary words the town's regard as high (`high_from`), good (`good_from`), fair (`fair_from`) and poor (`poor_from`), and below which as low |
+| `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
+| `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 
@@ -1301,10 +1317,10 @@ The other data files hold content:
 | File | Holds |
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, and three rumours a client may pass on), and the 12 classes |
-| `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them |
-| `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`). Checked by `Places.validate`; nothing moves people between them yet |
-| `data/townsfolk/` | The town's 28 written people who are neither adventurers nor staff, one file each named by its id: each tied to someone the game knows, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
-| `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md` |
+| `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them |
+| `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
+| `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
+| `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
 | `data/adventurers.json` | The six adventurers on the roster from day 1: greetings, goodbyes, and their backstory facts. Also the lines anyone says when their sheet has none of its own (`injury_lines`, `default_voice`), and how anyone takes what happens to them (`default_reactions`) |
 | `data/cast/*.json` | The twelve characters who come to the desk to sign up, one full character sheet each |
 | `data/talents.json` | What each talent does, as effects the game knows (see below) |
@@ -1315,13 +1331,14 @@ The other data files hold content:
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
-| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file |
+| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file, and how a client with a history greets the clerk, by band (`client_greetings`), checked by `Clients.validate` |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/inventions.json` | What the clerk can make up about someone: eight templates, four unkind and four favourable, each a tellable event type with the part whom it is about plays, the other person's part or the job it needs, its facts, its label, its gist, and the clerk's words for telling it and others' for passing it on (see `sim/inventions.gd`) |
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
 | `data/dialog/farewell.json` | Someone come to say goodbye: why, and the clerk's three answers |
+| `data/dialog/kin.json` | Someone come about a death: who they are, and the clerk's three answers |
 | `data/dialog/staff_talk.json` | Talking to a member of staff (R8): a waiting scene and its answers, how the room is, what they can be asked, goodbye |
-| `data/events/` | The 54 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (30 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. Checked by `EventLog.validate`; see `docs/content/event.md` |
+| `data/events/` | The 69 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (42 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. A type may also have a `repute`, how it counts toward a townsperson's view of the guild (10 of them). Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
 | `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
@@ -1336,7 +1353,7 @@ The other data files hold content:
 | `data/staff/*.json` | The staff: Sister Thole, for exams Hugh Tallis, Jory Brask and Thava Sorn, and Mirabel Lune, the Warden, who keeps the Magic Room. From R8 each is a full sheet, mirroring its document: at a glance, description, history, temperament, attributes, field skills (and fighting or arcane skills), belongings, what moves them (each row with the move the code fires), regard for the cast and the staff, voice, hidden factors, and the arc as beats with their conditions, scenes, choices and effects; what they can be asked in talk; and, for Hugh, Lark Penhallow's record |
 | `data/staff/wenna_coll.json` | Wenna Coll, the outgoing clerk: a member of staff who holds the post `outgoing_clerk`, with her voice, her first question as a scene, and her farewell. She is in a campaign only when it begins with the tutorial |
 | `data/onboarding/start.json` | The tutorial week's start state: the two parties already out and what each is on, the day the staged quarrel breaks, and the rest of what `Onboarding.lay_out` reads |
-| `data/onboarding/quests/` | The week's 25 curated quests, one per file: the scheduled town jobs (each with the day it arrives and how) and the fallbacks' walk-in jobs |
+| `data/onboarding/quests/` | The week's 25 curated quests, one per file: the scheduled town jobs (each with the day it arrives and how) and the fallbacks' walk-in jobs. A client is a town client's id where the words match their record, as in `data/quests/`, or a block |
 | `data/onboarding/lessons/` | The 59 lessons, one per file (`docs/content/lesson.md`) |
 | `data/onboarding/fallbacks/` | The eleven fallbacks the candle guard draws on (`docs/content/fallback.md`) |
 | `data/onboarding/quarrel.json`, `targets.json` | The staged quarrel's sides and lines; and every key a lesson may point at |
@@ -1346,6 +1363,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7) |
+| `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
 | `docs/design/*.md` | The next build plan and step A's brief, the rooms build plan, and the conversation system's requirements and the build brief for its first stage |
@@ -1406,7 +1424,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   interview.gd     The front desk: the client's beliefs, the posting form, the price, haggling
   sign_up.gd       The sign-up desk: the applicant's words and the sign-up form
   desk_visits.gd   Who comes to the desk each morning (clients, applicants, requests and
-                   farewells), who tires of waiting overnight, and settling each visit
+                   farewells), who tires of waiting overnight, settling each visit, and
+                   who complains of a party overdue
+  kin_visits.gd    The family at the desk after a death: who comes, what they are told,
+                   and what each answer does
+  kin_talk.gd      Someone come about a death: runs data/dialog/kin.json
   onboarding.gd    Wenna's last week: the start state, the schedule of curated jobs, the
                    candle guard and its fallbacks, the staged quarrel, the rails (nobody
                    dies, fair matches come home clean), her leaving, and onboarding_view()
@@ -1445,6 +1467,17 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    promotions, warnings and dismissal, and its words
   reputation.gd    Each person's view of the clerk: what counts, how it fades, what learning
                    of it moves, and the warm, wary or cold it is heard as
+  repute.gd        Each townsperson's view of the guild, totalled over what they remember of
+                   its work, fading as the memory does; the town's figure, and what it does
+                   to the refill, the slips, tradespeople and the month's summary
+  clients.gd       Clients as people: the client hearing how their job went, their view of
+                   the guild moving them at the desk, and how they greet the clerk
+  downtime.gd      Going out by day, the evening (stay in or go out, what and where), its
+                   small effects and rare outcomes, and debts at the week's end
+  town_talk.gd     Gossip beyond the hall: where townspeople are by day and of an
+                   evening, who meets whom there, and staff talking at their posts
+  activities.gd    The activities' records: looking them up, weighing one for someone, and
+                   checking them and the places' offers
   rumour_words.gd  How someone says a rumour, worded only from the event as they believe it
   person.gd        What everyone has: identity, spirits, temperament, flags, tastes, bonds,
                    memories, conditions and coin. Adventurer and Staff extend it
@@ -4345,6 +4378,304 @@ Decided while building it, where the brief was silent:
   order a room talk needs lies beside the sheet, as at the desk); and
   people in the hall are drawn from their sprites, not from the portraits.
 
+### The town: downtime
+
+Pull request 4 of `docs/design/town-build-brief.md` (section 9) left these
+open, decided as follows:
+
+- **Tastes lean by `town.taste_lean`** (20): an activity they like adds it,
+  one they avoid takes it off, and every weight is still at least 1.
+- **A third of training counts only toward the room they train in**, and
+  only with training on: training toward the yard, studying toward the Magic
+  Room. A third of rest counts only for someone with something that heals,
+  so it is not banked against a later hurt. A third third heals a day of
+  everything that heals, as the morning does.
+- **A day out has its outcomes as well as its effects**, rolled in the
+  evening step before anyone's evening is drawn.
+- **Staying in is resting at the guild hall**, so `evening_at` is the guild
+  hall's place for everyone who stays in, and "" only for someone not here.
+- **Whom an activity is done with** is the record's `with`: kin in town,
+  a sweetheart, or someone who works where it is done. Others there doing
+  the same are company too.
+- **People at a place** are the adventurers there at the same time and the
+  townspeople who work there; nothing yet moves townspeople about
+  (pull request 5).
+- **Only a brawl has witnesses**: the type with a part for those who saw.
+  The other outcomes are between the people in them.
+- **Dice are played against someone who works there**, and a loss beyond
+  the purse is a debt to them. With nobody working there, there is no game.
+- **Only an adventurer who is hit takes a hurt**: a townsperson's hurts
+  would never heal, as nothing heals them yet.
+- **Facts are `result`** (won or lost, where the brief wrote `won`) **and
+  `went`** (made_up or fell_out), as the existing types name theirs. A new
+  taste is at even odds liked or avoided, and never one they already have.
+- **A visit home goes well** with a chance in 100 of the visitor's liking
+  for them; both sides' morale moves by `town.family_morale` (2).
+- **An outcome is strong enough to tell.** Most name someone else, and a
+  memory of someone else is scaled by how close they are (`closeness` in
+  `data/memory/appraisal.json`), so a stranger halves it: the part it
+  happened to starts at 90, which a stranger brings to 45.
+- **A townsperson's Charisma counts 0** when someone warms to them as a
+  stranger, as section 10.3 has it, since outcomes are the first events a
+  townsperson is in that can ask.
+- **"Out in town"** is what the roster says, as code may not name a place.
+- **Going out by day is a second roll with daily places off too.** The
+  brief put it in the daily-places branch only, for anyone not in bed, at
+  an exam or training; with `rooms.daily_places` off, as in the tests'
+  fixture, that is everyone else in the hall, so they roll the same way.
+  The golden master, which has daily places off, can then guard it.
+- **Nobody is told a rumour of what they saw.** Gossip already passed over
+  anyone in the event; a witness is passed over too, so a chain of tellers
+  never leads back through someone who heard it after seeing it. It is the
+  one thing here that changes a campaign with downtime off: the year at
+  scale, from day 193.
+- **`town.effects_cap` is 25**, not the brief's 20. With the town's later
+  pull requests on, the golden campaign's one adventurer who likes a drink
+  spends exactly 20 copper in a month (`test_downtime`). Nothing in play
+  reads the cap; only that test does.
+- **Nobody goes out by day in the tutorial week** (`Onboarding.keeps_in`),
+  whose lessons send the clerk to people in the hall by name. Found at the
+  final full run: since pull request 4, someone following the marks could
+  not finish the first day's lessons.
+
+### The town: gossip in town
+
+Pull request 5 of `docs/design/town-build-brief.md` (section 10) left these
+open, decided as follows:
+
+- **A tie has `called`** for how the one it is to speaks of the
+  townsperson ("my uncle"). A tie's `words` run the other way, who that one
+  is to the townsperson ("his nephew"), so they cannot make "My uncle
+  says". Ten ties to the cast have one, in draft; where the name reads
+  better, as for a rival, there is none. A rumour line asks for it with
+  `source_tied`, and ten new lines do, one each for ten kinds of news.
+- **Those who stay in meet at the guild hall** of an evening, in its groups
+  of six, as everyone at a place meets. No townsperson spends an evening
+  there.
+- **A townsperson's evening out** is to a place offering something chosen
+  of an evening, but not the wild and not the guild hall, drawn evenly. The
+  chance is `town.townsfolk_out_percent` (30), moved by sociability by
+  `town.evening_sociable` as an adventurer's is.
+- **By day only townspeople meet**, at work. An adventurer out for the day
+  meets the town of an evening, and through something heard in town.
+- **Something heard in town** is strength 90 for the one who listened, as
+  every outcome's first part is, so a stranger's news is still strong enough
+  to tell.
+- **Close to home** counts a tie of kin, spouse, sweetheart, friend or rival
+  (`Gossip.CLOSE_TIES`) as it counts the same kinds of pair; and a
+  townsperson knows (`Gossip._knows`) anyone tied to them, either way, and
+  their kin.
+- **The posts draw on a generator of their own**, `"%d|posts:%d"` (the seed,
+  the day), so the staff's talk never moves the evening's draws.
+- **Mostly big news crosses between strangers.** A memory of someone else is
+  scaled by closeness, which halves it for a stranger, and one under
+  `memory.faded_below` (15) is never told. So the town passes on a death,
+  someone badly hurt or a bad failure, and lets a small hurt go.
+- **The day's telling is saved** while the town talks (`TownTalk.saved`,
+  under its own name, and only with `town.gossip`). Section 6.5 left it
+  unsaved, as nothing read it after the hall; the evening now does, and a
+  game saved during the day would otherwise give everyone their two tells
+  again (`test_town_gossip.gd`).
+- **A made-up story drifts as any rumour does**, in its soft facts, as
+  `gossip-lies-standing.md` section 2.3 says. `test_beliefs.gd` asked that
+  none did, which held only while none happened to be retold.
+- **Small news is passed on while it is fresh** (`gossip.small_news`).
+  Measured at scale, most of what the town passed on was small bad news
+  (someone hurt, a job gone badly, a brawl), second-hand and weakly held.
+  News of juice under `juice_below` (4) is passed on only while it sits with
+  the teller at `told_at` (25) or more, and small news they took badly at
+  `bad_told_at` (35). Big news (a death, someone marked dead, a broken
+  promise) still travels while it is remembered at all. Over the year at
+  scale this halves the rumours passed on, to about 80 a day
+  (`Gossip.told_below`). The tutorial's wrong story is staged only on
+  someone who would still tell it, and its lesson opens only while there
+  is such a person to point at (`Lessons._rumour_wrong`), so it never
+  opens with nobody marked. In the followed week of seed 1234 nobody still
+  tells it by day 6, and the optional lesson does not come.
+- **A stranger's news counts half in a view**
+  (`reputation.heard_by_closeness`). Closeness scales a heard memory, by
+  half for news of a stranger, but a view counts a memory by its strength
+  now over its strength when formed, so the halving did not reach it. The
+  share closeness left is kept on the memory (`counts_percent`), and the
+  view of the clerk (`Reputation`) and the town's view of the guild
+  (`Repute`) count the memory at that share. What learning of it moves in
+  trust and loyalty is unchanged. Without these two, news of deaths
+  reached nearly the whole guild and the random clerk at scale was
+  dismissed at day 112; with them the clerk keeps the post all year, and
+  the reputation part of every month's review is fair.
+- **The town is quiet at a week's end** (`town.week_end_talk_percent`,
+  0). The night a week ends is the heaviest already: the weekly drift
+  looks again at every pair of adventurers' feelings and kind. That night
+  each group in town, by day and of an evening, falls into talk only this
+  many in 100 times, drawn on a generator of its own
+  (`"%d|week_end:%d:%s"`, the day and "day" or "evening"): at 0, nobody in
+  town talks. The hall's own talk in the morning, the posts and something
+  heard in town are as on any day, and news held back is passed on the
+  next day: over the year at scale about as many rumours are passed on. Played
+  side by side at scale, at 100, 25 and 0, a week's end took 202, 173 and
+  154 ms on average, and 294, 264 and 223 ms at worst, so 25 was not
+  enough to bring the worst night under its limit.
+- **Speed.** Every meeting asks what each could tell the other, so the
+  asking was made cheaper, with every trace unchanged. Each person's news
+  is kept from day to day (`Gossip.news_of`, `Person.unfaded`), with the
+  day each piece grows too weak to tell found once (`Memory.fades_on`).
+  What a listener believes is one look-up a piece of news
+  (`Beliefs.known_by`), and most meetings are of people who know all the
+  other has to say, so the teller's part of the score, and the bond it
+  needs, is worked out only once something is left to weigh
+  (`Gossip._ranked`). The chain of tellers is walked only as far as
+  `gossip.trace_links`. The town leaves everyone with more memories, and
+  each morning their morale settles by all of them, so the memories still
+  pulling are kept the same way (`Memory.memory_pull`, `Person.pulling`).
+  Figures are in `architecture.md`, section 6.
+
+### The town: advice
+
+Pull request 6 of `docs/design/town-build-brief.md` (section 11) left these
+open, decided as follows:
+
+- **The words for each choice** are in the topic's record in
+  `data/talk/topics.json`: "More resting", "Less drinking" (`choices`). The
+  clerk says one of `ask` to advise something and one of `ask_against` to
+  warn against it, by approach, with the activity's name. `Advice.validate`
+  checks them with the rest of the data.
+- **Advice needs `town.downtime`.** Without an evening there is nothing to
+  choose, so the chat offers none.
+- **Advice holds for `advice.days` evenings,** the evening of the day it is
+  given and the six after (`until` is the last day it holds), and is let go
+  at the end of its last evening. How far it moves them is worked out each
+  time they choose, from their trust and tastes as they are then. Their
+  answer in the chat says whether, as things stand, it moves them at all.
+- **Judged once.** The first time they do it within its days, the advice
+  is judged by what came of that day or evening, even when nothing did.
+  After that it still leans their choice until its days are done, but is
+  not judged again.
+- **What went well or badly** (`Advice.WENT`): a good catch, a win at dice,
+  a making-up, help given and a taste taken up went well; a brawl, started
+  or hit in, a loss at dice and a falling-out went badly. Something heard in
+  town, and coming to avoid something, are neither. When one evening brings
+  both, it went badly.
+- **Warned off something, done anyway, and it went well:** `took_advice` is
+  written, so they can say so ("So much for keeping off the gambling"), but
+  no trust moves, as the brief names none. Each `took_advice` carries
+  `proved`, right or wrong, whether the advice was borne out, and its
+  `reputation` entry goes by it: right counts 3 for the one advised and 1
+  for anyone who hears of it, wrong -3 and -1.
+- **Pressing** costs `advice.pressed_liking` on top of what the pressing
+  approach costs anyway.
+- **The clerk learns how it went only when told.** `took_advice` is written
+  with the clerk not knowing, as every outcome in town is, and is strong
+  enough to open a chat with (60, or 70 when it went badly).
+- **Nothing on the screen shows advice standing.** The clerk can give it
+  again, and new advice replaces old.
+- **Save format version 13** gives everyone empty advice. Its version 12
+  fixture (`tests/fixtures/save_v12.save`) was written by the game before
+  this change, as the older ones were.
+
+### The town: the desk
+
+Pull request 7 of `docs/design/town-build-brief.md` (section 12) left these
+open, decided as follows:
+
+- **The ways a death is seen** are the four places `deaths_seen` is added
+  to: a party's debrief, marking a party dead, the debrief of someone sent
+  after a party who died on the way (a search that finds the lost confirms
+  them, and they are seen when marked dead, which can then be done at
+  once), and a death in town. `KinVisits.death_seen` adds the entry and
+  finds the visitor then; they come the next morning, the first of the
+  desk's visits.
+- **Who comes:** a living townsperson in town (not the country) tied to
+  the dead as kin or a spouse; failing that, as a friend; the first by id.
+  One visit a death. Someone who has died by the morning does not come.
+- **What they say of the dead** is their tie's words as their own ("his
+  mother" is "my mother"); a tie with no words says "my kin", "my spouse"
+  or "my friend".
+- **What the clerk tells** is the newest `died` or `marked_dead` the dead
+  played that part in, as the clerk has it (`Gossip.clerk_changes`).
+  Plainly, the clerk's words say how they died and, where the clerk's
+  version names someone, who would not turn back. The player sees those
+  words on the choice before saying them.
+- **The visit's own event** has the visitor and the clerk only; the dead
+  are a fact (`dead`), as the brief says. Its `repute` entry is the brief's
+  table now, as `marked_dead`'s was in pull request 3, so the answer moves
+  the visitor's view at once; `clerk_caught`'s comes with pull request 8.
+  The clerk's file says "Someone came to the desk about a death in the
+  guild, and you softened it", worded by the answer.
+- **The lie.** Softening a death the clerk's version blames someone for
+  gives the visitor a belief from the clerk with `how` "lie", no blame, and
+  the truth beside it. Nobody is told what they already believe, except
+  this: someone who was there (a first-hand memory) still tells someone
+  holding such a lie (`Beliefs.known_by` marks it false). Hearing it with
+  the blame as it truly is catches the clerk out (`Gossip.lie_undone`,
+  which writes `clerk_caught` as `check_caught` does), and so does
+  softening it for someone who already knew. Softening a death nobody was
+  blamed for is only kindness, `how` "told", and cannot be found out.
+- **Unanswered** at the day's end they go home with nothing learned, and
+  the morning log says so.
+- **The overdue complaint** is named only with visits on: kin or a spouse
+  of a member, alive and in town, the first by member and then by id; else
+  the quest's client if they live in town; else the line is as it was and
+  no event is written.
+- **The visit is on the screen** as a townsperson at the counter, "Come
+  about Hal", and its tag hears them out. With visits off the view has no
+  `kin` list at all, so every view is as it was.
+- **Save format version 14** has nobody waiting. Its version 13 fixture
+  (`tests/fixtures/save_v13.save`) was written by the game before this
+  change, as the older ones were.
+- **The random player** answers someone at the desk 85 times in 100, with
+  one of the answers on offer at random, and otherwise leaves them waiting
+  all day. It draws for them only when the view has a `kin` list, so with
+  visits off (as in the old saves' settings) it draws as it always did.
+
+### The town: the guild's standing
+
+Pull request 8 of `docs/design/town-build-brief.md` (section 13) left these
+open, decided as follows:
+
+- **The switch.** With `repute.enabled` off, only the types that counted
+  before it count toward a view (`Repute.ALWAYS`: `quest_returned`,
+  `marked_dead` and `kin_visit`), the refill puts every job back, the
+  slips are as many, no rent is owed and no figure is kept, so every trace
+  is as it was.
+- **Retiring** writes `retired` (`Romance.retire`), not `left_guild`, which
+  never has the reason "retired". The brief's row is on `retired`.
+- **A repute with no part.** `retired` and `clerk_warned` have nobody in
+  the town in them, so their entries name no part and everyone who hears
+  of them counts at `others` (+1 and -2).
+- **The rent.** `rent_owed` is written at a week's end, after the week's
+  rent is taken, while the clerk is in arrears, once a week. The landlady
+  is owed (`owed`) and the clerk owes (`owes`); she is the living
+  townsperson with the role `landlord`, the first by id: Prue Hatchard. It
+  is tellable, so the town hears of it.
+- **The town's figure** is worked out when asked for (`Repute.town`), from
+  each townsperson's view that day, rounded to a whole number. Nobody in
+  town gives 0.
+- **The refill's line** runs straight from 100 in 100 at -10 to 25 at -50,
+  as the brief says, so a view of -30 gives 62.5, not the design's 50. The
+  client's view is read on the month's first morning. A job whose client
+  has died is judged by their view as any other.
+- **Slips.** The day's count is drawn as before, then one fewer if it is
+  two or more and the figure kept at the last month's end is below -25
+  (`Repute.last_figure`); none fewer in the first month. So the slips
+  follow the town's regard as the month's summary last worded it: its
+  "low" band starts where the slips fall. Working the figure out afresh
+  each morning, as first built, cost 11 ms a night at scale.
+- **Tradespeople** settle at each month's end, after the review and before
+  the month's summary, toward 35 plus the figure, kept within 0 to 100.
+- **The month's summary** says one of five lines from
+  `data/reports/repute.json`, by bands from the tuning (`repute.high_from`
+  25, `good_from` 10, `fair_from` -10, `poor_from` -25; new keys, not in the
+  brief's list). The figure at each month's end is kept
+  (`Simulation.town_figures`, kind `then`), so a month's summary read later
+  says what it said then. Save format version 15 keeps none from before;
+  its version 14 fixture (`tests/fixtures/save_v14.save`) was written by
+  the game before this change.
+- **Hidden.** `guild_view` was already in `Visibility.HIDDEN`. The figures
+  kept live on `Simulation`, which `Visibility` does not cover; only their
+  band's words reach the screen.
+- **The review** does not gain a fifth part, the design's default (its
+  section 8.4).
+
 ### Onboarding: Wenna's last week
 
 `docs/design/onboarding-build-brief.md` takes fourteen decisions of its own
@@ -4744,7 +5075,9 @@ them) and in each sheet's `lines` (theirs alone):
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
   `{until}` (the day a promise runs to), `{title}` (the exam an event happened
-  in, or the clerk's new rank).
+  in, or the clerk's new rank). For something done in town, `{place}` is the
+  place's name ("the Barley Mow"), `{person}` may be a townsperson, and
+  `{fact}` is the activity a new taste is for.
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
@@ -4777,11 +5110,13 @@ are of kind `rumour`, with no topic, in `generic.json` or a sheet's `lines`:
 
 - Conditions of their own: `first_hand` (they were there), `drifted` (their
   version has changed in the telling), `about_self` (the news is about
-  them) and `blamed` (someone is blamed). The memory conditions work too:
+  them), `blamed` (someone is blamed) and `source_tied` (they had it from a
+  townsperson whose tie to them has `called`, so `{source}` is "my
+  mother"). The memory conditions work too:
   `event_type`, `valence_at_least` and `valence_at_most`, `role` (their part,
   or `heard_of` for news they were told), `tier`, `where`, `days_since_at_most`.
 - Placeholders of their own: `{about}` (whom it is about, not the speaker),
-  `{source}` (whom they had it from), `{blamed}`, and `{reason}` (the words
+  `{source}` (whom they had it from: their name, or the tie's `called`), `{blamed}`, and `{reason}` (the words
   for a soft reason, from the `talk` topic in `data/talk/topics.json`).
 - A rumour line is filled only from the event as the speaker believes it, so
   it can say something untrue. Write it so that it may be: "The way {source}
@@ -4821,6 +5156,7 @@ Ferrow's is the model. The JSON holds:
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |
 | `seeks`, `avoids` | Tags of work they look for, and would rather not do |
+| `downtime` | Optional: `{"likes": [...], "avoids": [...]}`, activity ids from `data/town/activities.json`: how they like to spend free time in town, and what they would rather not. Each leans its weight by `town.taste_lean`; a new taste may join them in play |
 | `trust`, `liking` | Optional: where their bond with the clerk starts (otherwise `bond.trust_start`, and `bond.liking_start` nudged by sociability) |
 | `lines` | Their own lines for chats in the hall (see "Writing lines") |
 | `appraisal` | Optional: how they feel about an event their own way, as in an event type's `appraisal` (`data/events/`), by type: `{"filed": {"filed": {"away": {"valence": 50, "strength": 60}}}}` |

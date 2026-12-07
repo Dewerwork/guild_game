@@ -154,6 +154,18 @@ var training_progress: Dictionary = {}
 var trained_skills: Dictionary = {}
 ## The day they last drilled the Wrong Map (R6; PTY-5), or 0.
 var map_drilled_day: int = 0
+## Downtime (town-build-brief section 9). What they like to do with free
+## time and what they avoid: {"likes": [activity ids], "avoids": [...]},
+## from the sheet's "downtime" and any new taste since.
+var downtime_tastes: Dictionary = {}
+## Thirds of a day's training or rest an evening has added: "train" ->
+## 0 to 2, "rest" -> 0 to 2. A third third counts as a whole day.
+var town_thirds: Dictionary = {}
+## The day they last mended their gear, or 0 (Downtime.tended_fit).
+var kit_tended_day: int = 0
+## The place they spent this evening at, or "", for the rest of the night's
+## steps; cleared each morning.
+var evening_at: String = ""
 ## What the Font showed of them (R7): {"source", "class", "spark"}, or {}.
 var font_found: Dictionary = {}
 
@@ -227,6 +239,9 @@ var grieving_bereaved: bool = false
 var away_since: int = 0
 ## Promises the clerk has made them, open: {"kind", "person", "tag", "until", "made", "words", "event"} (Promises).
 var promises: Array[Dictionary] = []
+## The clerk's advice on how to spend their free time, while it holds:
+## {"activity", "against", "until", "made", "approach", "done"} (Advice), or {}.
+var advice: Dictionary = {}
 ## A fund their story has given them, or closed: replaces the sheet's.
 var fund_override: Dictionary = {}
 ## The share of their pay sent toward their fund, if their story changed it, or -1.
@@ -270,6 +285,10 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	adventurer.liking = clampi(int(def.get("liking", data.tuning.get_int("bond.liking_start")
 		+ roundi(float(social - 50) / data.tuning.get_float("bond.liking_per_sociability")))), 0, 100)
 	adventurer.masks_morale = bool(def.get("masks_morale", false))
+	var tastes: Variant = def.get("downtime", {})
+	if tastes is Dictionary:
+		adventurer.downtime_tastes = {"likes": (tastes as Dictionary).get("likes", []).duplicate(),
+			"avoids": (tastes as Dictionary).get("avoids", []).duplicate()}
 	if adventurer.arrives_day > 0:
 		adventurer.place = Place.APPLYING
 		adventurer.on_roster = false
@@ -565,7 +584,8 @@ const FIELD_KINDS := {
 	"signed_fit": "clerk", "in_bed": "now", "bed_payer": "now", "cleared_by_staff": "clerk", "reports": "clerk",
 	"sat_with_day": "then", "room_today": "temporary", "readings": "clerk", "warnings": "clerk", "reads_known": "clerk",
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
-	"trained_skills": "now", "map_drilled_day": "then", "font_found": "clerk", "masks_morale": "now",
+	"trained_skills": "now", "map_drilled_day": "then", "downtime_tastes": "now", "town_thirds": "now",
+	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
 	"heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
@@ -573,7 +593,7 @@ const FIELD_KINDS := {
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",
 	"completed_quests": "derived", "last_debrief": "then", "resting_until": "now", "resting": "now", "retired": "now",
 	"left_reason": "then", "grieving_until": "now", "grieving_for": "now", "grieving_bereaved": "now",
-	"away_since": "then", "promises": "now", "fund_override": "now", "sends_home_override": "now",
+	"away_since": "then", "promises": "now", "advice": "now", "fund_override": "now", "sends_home_override": "now",
 	"story_beat": "temporary", "story_branch": "temporary", "story_pick": "temporary",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
@@ -593,6 +613,7 @@ const SAVE_SKIP := {
 	"growth_speed": SaveState.FROM_DATA,
 	"condition": SaveState.COMPUTED,
 	"heal_days_left": SaveState.COMPUTED,
+	"evening_at": "where they spent the evening, for the night's steps only; cleared each morning",
 }
 
 

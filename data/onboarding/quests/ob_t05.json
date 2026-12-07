@@ -1,10 +1,7 @@
 {
   "id": "ob_t05",
   "title": "Casks up from the Lower Quay",
-  "client": {
-    "name": "Cedric Vane",
-    "about": "wine merchant"
-  },
+  "client": "cedric_vane",
   "client_text": "I've forty casks on the Lower Quay and the quay lads want a toll I never agreed to. It's a job for one, I'd have thought. Someone to stand by while my man loads.",
   "claimed_rank": "F",
   "true_rank": "F",

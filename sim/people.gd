@@ -19,13 +19,21 @@ static func find(sim: Simulation, id: String) -> Person:
 
 
 ## The person with this id, or null, never a member of staff: an
-## adventurer or a townsperson. Gossip, the memories events leave and the
-## town reach these. Staff stay as they are
-## (town-build-brief, rule 3), so a look-up widened from adventurers to
-## people uses this, not find.
+## adventurer or a townsperson. Staff stay out of town (town-build-brief,
+## rule 3), so a look-up widened from adventurers to people uses this or
+## find_rememberer, never find by accident.
 static func find_not_staff(sim: Simulation, id: String) -> Person:
 	var person := find(sim, id)
 	return null if person is Staff else person
+
+
+## The person with this id, or null, among those who remember and pass on
+## news: everyone but staff, and staff too with gossip.staff on, who then
+## gossip at their posts (town-build-brief 10.6). Memories, gossip's
+## closeness and feelings, the names in a rumour and the costs of being
+## caught look people up with this.
+static func find_rememberer(sim: Simulation, id: String) -> Person:
+	return find(sim, id) if TownTalk.staff_on(sim.tuning) else find_not_staff(sim, id)
 
 
 ## Their name, or the id itself for nobody the game knows.
@@ -46,6 +54,7 @@ static func settle(sim: Simulation, adventurer: Adventurer) -> void:
 static func after_load(sim: Simulation) -> void:
 	rebuild_backstory(sim)
 	Reputation.rebuild(sim)
+	Repute.rebuild(sim)
 
 
 ## Everyone's backstory, built again from the content.

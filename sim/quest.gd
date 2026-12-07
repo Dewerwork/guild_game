@@ -9,8 +9,9 @@ const STATUS_NAMES: Array[String] = ["At the desk", "Posted", "Away", "Completed
 ## The fields every quest file has.
 const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "true_rank", "visible_tags",
 	"hidden_hazards", "party_size", "distance_days", "work_days", "reward", "deadline_days"]
-## The other fields a quest file may have: its client ({"name", "about"}),
-## the client's rumours (tag -> line), and the place it is set, the cause
+## The other fields a quest file may have: its client (the id of a
+## townsperson who is a client, or for a client passing through, the block
+## {"name", "about"}), the client's rumours (tag -> line), and the place it is set, the cause
 ## behind it, the season it comes in and the threat it belongs to, each "" for
 ## none. Nothing reads the last four yet.
 const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat"]
@@ -50,6 +51,8 @@ var told: Array[String] = []
 var attempts: int = 0
 
 # --- The client ---------------------------------------------------------------
+## The townsperson who posts it, or "" for a client passing through.
+var client_id: String = ""
 var client_name: String = ""
 ## Their trade or place, such as "goatherd, Upper Hennet".
 var client_about: String = ""
@@ -73,6 +76,10 @@ var last_ask: int = 0
 var haggle_result: String = ""
 ## The most rank steps above the client's estimate already argued over.
 var argued_steps: int = 0
+
+## How the client greeted the clerk, by their view of the guild when they
+## came in (Clients.at_intake), or "" for a client with no history with it.
+var client_greeting: String = ""
 
 # --- Hidden: the client's purse, temper and beliefs ------------------------------
 ## The most they will pay, as a percent of their opening at the rated rank.
@@ -111,6 +118,9 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	quest.deadline_days = -1 if deadline == null else int(deadline)
 	quest.arrived_day = day
 	var client: Variant = def.get("client", {})
+	if client is String:
+		quest.client_id = str(client)
+		client = client_block(data, quest.client_id)
 	if client is Dictionary:
 		quest.client_name = str((client as Dictionary).get("name", ""))
 		quest.client_about = str((client as Dictionary).get("about", ""))
@@ -120,6 +130,17 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	if rumours is Dictionary:
 		quest.rumour_lines = rumours
 	return quest
+
+
+## How the desk knows a client who is a townsperson: {"name", "about"}, from
+## the client block on their record (the name, if it gives none, is theirs).
+## {} for nobody.
+static func client_block(data: GameData, person_id: String) -> Dictionary:
+	var record := data.townsperson_def(person_id)
+	if record.is_empty():
+		return {}
+	var block: Dictionary = record.get("client", {})
+	return {"name": str(block.get("name", record.get("name", ""))), "about": str(block.get("about", ""))}
 
 
 func has_deadline() -> bool:
@@ -147,11 +168,11 @@ const FIELD_KINDS := {
 	"distance_days": "content", "work_days": "content", "reward": "content", "deadline_days": "content",
 	"arrived_day": "then", "status": "now", "player_rating": "clerk", "debriefed": "clerk", "debriefed_day": "then",
 	"hazards_reported": "clerk", "told": "clerk", "attempts": "derived", "client_name": "content",
-	"client_about": "content", "rumour_lines": "content", "form_open": "temporary", "recommended_party_size": "clerk",
+	"client_id": "content", "client_about": "content", "rumour_lines": "content", "form_open": "temporary", "recommended_party_size": "clerk",
 	"agreed_reward": "now", "notes": "clerk", "fee_open": "temporary", "offer_percent": "temporary",
 	"last_ask": "temporary", "haggle_result": "temporary", "argued_steps": "temporary", "ceiling_percent": "now",
 	"client_patience": "temporary", "belief_rumour": "now", "belief_rumour_tag": "now", "belief_difficulty": "now",
-	"belief_party": "now",
+	"belief_party": "now", "client_greeting": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -172,6 +193,7 @@ const SAVE_SKIP := {
 	"work_days": SaveState.FROM_DATA,
 	"reward": SaveState.FROM_DATA,
 	"deadline_days": SaveState.FROM_DATA,
+	"client_id": SaveState.FROM_DATA,
 	"client_name": SaveState.FROM_DATA,
 	"client_about": SaveState.FROM_DATA,
 	"rumour_lines": SaveState.FROM_DATA,
@@ -220,9 +242,13 @@ static func validate(data: GameData) -> Array[String]:
 			if (quest.get("visible_tags", []) as Array).has(tag):
 				problems.append("Quest %s lists %s as both visible and hidden." % [label, tag])
 		var client: Variant = quest.get("client")
-		if not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
+		if client is String:
+			var record := data.townsperson_def(str(client))
+			if record.is_empty() or not (record.get("roles", []) as Array).has("client"):
+				problems.append("Quest %s is posted by %s, who is no townsperson with the role client." % [label, client])
+		elif not client is Dictionary or str((client as Dictionary).get("name", "")).is_empty() \
 				or str((client as Dictionary).get("about", "")).is_empty():
-			problems.append("Quest %s needs a client with a name and an about." % label)
+			problems.append("Quest %s needs a client: the id of a townsperson who is a client, or, for a client passing through, a name and an about." % label)
 		var rumours: Variant = quest.get("rumours", {})
 		if not rumours is Dictionary:
 			problems.append("Quest %s: rumours must be an object of tag -> line." % label)

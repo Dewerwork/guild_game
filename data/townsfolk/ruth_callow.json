@@ -26,6 +26,9 @@
   ],
   "reach": "town",
   "household": "married",
+  "client": {
+    "about": "the miller's daughter"
+  },
   "about": "The miller's daughter, married and living up Mill Lane. Keeps the mill's books and does not believe it was rats.",
   "gender": "woman"
 }

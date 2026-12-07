@@ -41,7 +41,8 @@ A kind of thing that can happen and be remembered: someone was hurt, a party cam
     {"about": "", "from": "", "to": "", "liking": 0, "trust": 0, "respect": 0}
   ],
   "tastes": "visible",
-  "reputation": {"own": 0, "others": 0}
+  "reputation": {"own": 0, "others": 0},
+  "repute": {"part": "", "own": 0, "others": 0}
 }
 ```
 
@@ -76,6 +77,7 @@ Only `id` and `parts` are required. Leave out any other field the type does not 
 | `relations` | What the event does to how people feel about each other, as rules applied in the order written. See below. |
 | `tastes` | Whether a person's tastes colour the memory: `"visible"` for the tags the clerk could see on the quest, `"all"` for every tag it had. |
 | `reputation` | How the event counts toward a person's view of the clerk: `own` for whoever it happened to (any part but `saw`, `in_hall` and `heard_of`), `others` for anyone who saw it, was in the hall for it, or was told of it, as `{"own": -8, "others": -3}`. Only on a type the clerk has a part in. Each counts as strongly as the memory still sits with them, and each event once. Learning of it as one of the others also moves trust by `others` and loyalty by `reputation.loyalty_percent` of that, unless `"moves": false`. To split by one of the event's facts, write `{"by": "direction", "below": {"own": -4, "others": -1}, "default": {"own": 0, "others": 0}}`; a split needs a `default`. Leave it out for a type that says nothing of the clerk. |
+| `repute` | How the event counts toward a townsperson's view of the guild (`Repute`), written as `reputation` is: `part` names the part that counts it as their own, such as `client`; `own` is for whoever played that part, and `others` for anyone else who knows of it. It needs no part for the clerk, and has no `moves`. Leave `part` out where nobody in the town plays a part in it, such as `clerk_warned`: then everyone who knows of it counts it at `others`. With `repute.enabled` off, only `quest_returned`, `marked_dead` and `kin_visit` count (`Repute.ALWAYS`). Only townspeople keep it, and nothing shows it but the words they use: a client greets the clerk by it and is more or less patient and open-handed at the desk. For example, `quest_returned` has `{"part": "client", "by": "tier", "triumph": {"own": 4, "others": 1}, ..., "default": {"own": 0, "others": 0}}`. Leave it out for a type the town does not judge the guild by. |
 
 ## Blanks in the file wording
 

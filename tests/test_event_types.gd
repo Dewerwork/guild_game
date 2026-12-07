@@ -28,8 +28,8 @@ func test_the_real_records_are_valid_and_fill_the_tables() -> void:
 	var files: Array = []
 	var records := GameData.read_records(EventLog.DIR, files)
 	assert_eq(EventLog.validate(records, files), [] as Array[String])
-	assert_eq(records.size(), 57)
-	assert_eq(EventLog.TYPES.size(), 57)
+	assert_eq(records.size(), 69)
+	assert_eq(EventLog.TYPES.size(), 69)
 	assert_eq(EventLog.TYPES["took_the_blow"], ["shielded", "spared"])
 	assert_has(EventLog.CLERK_PARTS, "debriefed")
 	assert_eq(EventLog.UNREMEMBERED_PARTS, ["died", "denied"] as Array[String])
@@ -95,7 +95,7 @@ func test_each_mistake_in_a_record_has_its_own_message() -> void:
 		"%s: other_side pairs hurt with healer, and both must be its parts." % where)
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["tastes"] = "some"), "%s: tastes must be \"visible\" or \"all\"." % where)
 	assert_has(_problems("hurt", func(r: Dictionary) -> void: r["clerk_parts"] = ["saw"]),
-		"The part saw is the clerk's in hurt but not in died, hall_exchange, overrule_went_badly, sat_with; a part's name means the same in every event type.")
+		"The part saw is the clerk's in hurt but not in died, hall_exchange, overrule_went_badly, sat_with, town_brawl; a part's name means the same in every event type.")
 
 
 func test_each_mistake_in_an_appraisal_has_its_own_message() -> void:

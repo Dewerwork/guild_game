@@ -21,7 +21,7 @@ const DIR := "res://data/events"
 ## What a record may say. See docs/content/event.md.
 const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
 	"witness_subject", "other_side", "reported", "cannot_open", "soft_facts", "hidden_facts", "file", "appraisal",
-	"relations", "tastes", "tellable", "juice", "scales", "reasons", "gist", "reputation"]
+	"relations", "tastes", "tellable", "juice", "scales", "reasons", "gist", "reputation", "repute"]
 ## The blanks a tellable type's gist may use (RumourWords.gist): the people
 ## it is about, the other side of it, and these facts as they are believed.
 const GIST_BLANKS: Array[String] = ["people", "other", "quest", "condition", "tier", "rank", "result", "title", "class",
@@ -141,7 +141,26 @@ static func juice(type: String) -> int:
 ## (Reputation): {"own": for whoever it happened to, "others": for anyone
 ## else who knows of it}, by the event's facts. {} when the type has none.
 static func reputation_of(type: String, facts: Dictionary) -> Dictionary:
-	var entry: Variant = record(type).get("reputation")
+	return _view_entry(record(type).get("reputation"), facts)
+
+
+## How something the guild had a hand in counts toward a townsperson's view
+## of the guild (Repute): {"own": for whoever played the entry's part,
+## "others": for anyone else who knows of it}, by the event's facts. {} when
+## the type has none.
+static func repute_of(type: String, facts: Dictionary) -> Dictionary:
+	return _view_entry(record(type).get("repute"), facts)
+
+
+## The part a type's repute entry counts as its own, or "" when it names
+## none (everyone counts at "others").
+static func repute_part(type: String) -> String:
+	var entry: Variant = record(type).get("repute")
+	return str((entry as Dictionary).get("part", "")) if entry is Dictionary else ""
+
+
+## A reputation or repute entry's {"own", "others"} pair for these facts.
+static func _view_entry(entry: Variant, facts: Dictionary) -> Dictionary:
 	if not entry is Dictionary:
 		return {}
 	if not (entry as Dictionary).has("by"):
@@ -268,7 +287,8 @@ static func validate(records: Array, files: Array = []) -> Array[String]:
 		problems.append_array(_part_problems(where, record, parts))
 		problems.append_array(_appraisal_problems(where, record, parts))
 		problems.append_array(_file_problems(where, record, parts))
-		problems.append_array(_reputation_problems(where, record))
+		problems.append_array(_view_entry_problems(where, record, "reputation", parts))
+		problems.append_array(_view_entry_problems(where, record, "repute", parts))
 		if (record as Dictionary).has("tastes") and not ["visible", "all"].has(str(record["tastes"])):
 			problems.append("%s: tastes must be \"visible\" or \"all\"." % where)
 		if (record as Dictionary).has("relations"):
@@ -371,40 +391,47 @@ static func _gossip_problems(where: String, record: Dictionary, parts: Array) ->
 	return problems
 
 
-## A reputation entry: only on a type where the clerk has a part, as
-## {"own": n, "others": n}, or split by a fact with a default, each value an
-## {"own", "others"} pair; "moves" may be false.
-static func _reputation_problems(where: String, record: Dictionary) -> Array[String]:
-	if not record.has("reputation"):
+## A reputation or repute entry, as {"own": n, "others": n}, or split by a
+## fact with a default, each value an {"own", "others"} pair. A reputation
+## (the clerk's, Reputation) is only on a type where the clerk has a part, and
+## may say "moves": false. A repute (the guild's, Repute) names in "part" the
+## part it counts as its own; with none, everyone who knows of it counts at
+## "others".
+static func _view_entry_problems(where: String, record: Dictionary, name: String, parts: Array) -> Array[String]:
+	if not record.has(name):
 		return []
-	var entry: Variant = record["reputation"]
+	var entry: Variant = record[name]
 	if not entry is Dictionary:
-		return ["%s: reputation must be an object: {\"own\": n, \"others\": n}, or split by a fact." % where]
+		return ["%s: %s must be an object: {\"own\": n, \"others\": n}, or split by a fact." % [where, name]]
 	var problems: Array[String] = []
-	var clerk_parts: Variant = record.get("clerk_parts", [])
-	if not clerk_parts is Array or (clerk_parts as Array).is_empty():
-		problems.append("%s has a reputation but the clerk has no part in it." % where)
-	if (entry as Dictionary).has("moves") and not entry["moves"] is bool:
-		problems.append("%s: reputation's moves must be true or false." % where)
+	var extra := "moves" if name == "reputation" else "part"
+	if name == "reputation":
+		var clerk_parts: Variant = record.get("clerk_parts", [])
+		if not clerk_parts is Array or (clerk_parts as Array).is_empty():
+			problems.append("%s has a reputation but the clerk has no part in it." % where)
+		if (entry as Dictionary).has("moves") and not entry["moves"] is bool:
+			problems.append("%s: reputation's moves must be true or false." % where)
+	elif (entry as Dictionary).has("part") and (not entry["part"] is String or not parts.has(entry["part"])):
+		problems.append("%s: repute names the part it counts as its own in part, one of the type's parts." % where)
 	var pairs := {}
 	if (entry as Dictionary).has("by"):
 		if not entry["by"] is String or (entry["by"] as String).is_empty():
-			problems.append("%s: reputation splits by a fact, named in by." % where)
+			problems.append("%s: %s splits by a fact, named in by." % [where, name])
 		if not (entry as Dictionary).has("default"):
-			problems.append("%s: reputation splits by %s but has no default." % [where, entry["by"]])
+			problems.append("%s: %s splits by %s but has no default." % [where, name, entry["by"]])
 		for key: Variant in entry:
-			if not ["by", "moves"].has(str(key)):
+			if not ["by", extra].has(str(key)):
 				pairs[str(key)] = entry[key]
 	else:
 		pairs[""] = entry
 	for key: String in pairs:
 		var pair: Variant = pairs[key]
-		var label := "reputation" if key.is_empty() else "reputation for %s" % key
+		var label := name if key.is_empty() else "%s for %s" % [name, key]
 		if not pair is Dictionary:
 			problems.append("%s: %s must be {\"own\": n, \"others\": n}." % [where, label])
 			continue
 		for field: Variant in pair:
-			if key.is_empty() and str(field) == "moves":
+			if key.is_empty() and str(field) == extra:
 				continue
 			if not ["own", "others"].has(str(field)):
 				problems.append("%s: %s has an unknown field, %s; it has own and others." % [where, label, field])

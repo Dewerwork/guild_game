@@ -1,10 +1,7 @@
 {
   "id": "ob_fb_q02",
   "title": "A Cat in the Chapel Bell",
-  "client": {
-    "name": "Brother Cuthbert",
-    "about": "curate of St Bride's"
-  },
+  "client": "brother_cuthbert",
   "client_text": "A cat has got up into the bell at St Bride's and we cannot ring for it. It will not come to milk. It will not come to prayer.",
   "claimed_rank": "F",
   "true_rank": "F",

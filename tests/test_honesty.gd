@@ -415,10 +415,11 @@ func test_over_a_campaign_a_mark_falls_only_on_a_lie_the_clerk_can_read() -> voi
 	settings.merge(ON, true)
 	# Only two of the cast fall below the game's honest_at, and at the draft
 	# lie gap someone who trusts the clerk as most do dodges. Here half the
-	# cast are not honest, and any of them who will not tell, lies.
+	# cast are not honest, and any of them who will not tell, lies. Two
+	# months: in the first, hardly anyone is asked what they would lie about.
 	settings["temperament.honest_at"] = 80
 	settings["honesty.lie_gap"] = 0
-	settings["calendar.months_in_campaign"] = 1
+	settings["calendar.months_in_campaign"] = 2
 	var lies := 0
 	var marks := 0
 	for rank: int in range(6):

@@ -90,6 +90,36 @@ func test_learning_of_it_moves_trust_and_loyalty_once() -> void:
 	assert_eq(_view(sim, "a2"), -3, "hearing it twice is not two broken promises")
 
 
+## With reputation.heard_by_closeness, news of someone they hardly know
+## counts in their views by the share closeness left of it (Memory,
+## "counts_percent"): a stranger's at half, a friend's in full. The town's
+## view of the guild (Repute) reads it the same way. What learning of it
+## moves in trust and loyalty is as before.
+func test_a_strangers_news_counts_half_in_the_view() -> void:
+	for on: bool in [false, true]:
+		var sim := _sim({"reputation.heard_by_closeness": on})
+		var a2 := sim.find_adventurer("a2")
+		var a3 := sim.find_adventurer("a3")
+		a2.relations["a1"]["liking"] = 0
+		a3.relations["a1"]["liking"] = 4 * sim.tuning.get_int("relations.liking_per_chemistry")
+		var event := _promise(sim, "a1")
+		var before := _spirits(sim, "a2")
+		_hear(sim, "a4", "a2", event)
+		_hear(sim, "a4", "a3", event)
+		var heard: Dictionary = a2.memories[a2.memories.size() - 1]
+		assert_eq(int(heard.get("counts_percent", 100)), 50 if on else 100, "closeness halves a stranger's news")
+		assert_eq(_view(sim, "a2"), -2 if on else -3, "half of a broken promise's -3, rounded away from nought")
+		assert_false((a3.memories[a3.memories.size() - 1] as Dictionary).has("counts_percent"), "a friend's is not cut")
+		assert_eq(_view(sim, "a3"), -3)
+		assert_eq(_moved(sim, "a2", before), [-3, -2], "trust and loyalty move as before")
+	var townsperson := Townsperson.new()
+	townsperson.memories.append({"event": 1, "strength": 40, "floor": 0, "half_life": 10, "learned": 0})
+	townsperson.memories.append({"event": 2, "strength": 20, "floor": 0, "half_life": 10, "learned": 0, "counts_percent": 50})
+	townsperson.guild_memories.append({"at": 0, "amount": -4})
+	townsperson.guild_memories.append({"at": 1, "amount": -4})
+	assert_eq(Repute.worked_out(townsperson, 0, 50), -6, "the town's view of the guild reads it the same way")
+
+
 func test_nothing_moves_with_gossip_off() -> void:
 	var sim := _sim({"gossip.enabled": false})
 	var event := _promise(sim, "a1")

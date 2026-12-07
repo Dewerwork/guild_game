@@ -31,6 +31,8 @@ const TOPICS: Array[String] = [
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
+	# The clerk's advice on how they spend their free time (Advice).
+	"advice",
 	# The clerk passes on news (pass) or makes it up (invent): new to them,
 	# already known, something they were at, or something they know is false.
 	"pass.new", "pass.knew", "pass.there", "pass.false",
@@ -61,21 +63,25 @@ const CONDITIONS: Array[String] = [
 	"where",
 	# A rumour (RumourWords): whether the speaker was there, whether their
 	# version changed in the telling, whether it is about themselves, and
-	# whether anyone is blamed in it.
-	"first_hand", "drifted", "about_self", "blamed",
+	# whether anyone is blamed in it, and whether they had it from someone
+	# tied to them, named by the tie ("my mother says").
+	"first_hand", "drifted", "about_self", "blamed", "source_tied",
 	# A rumour they pass on though the clerk asked them to drop it (Quash).
 	"urged",
 	# How they hold the clerk (Reputation.band): warm, wary or cold.
 	"clerk_view",
+	# The clerk's advice (Advice): whether it was to do less of something,
+	# and whether they mean to take it.
+	"against", "heeded",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason"]
+	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
 	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
-	"reason": "had their reasons",
+	"reason": "had their reasons", "activity": "that",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -210,7 +216,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
-				"about_self", "blamed", "urged", "romance_denied":
+				"about_self", "blamed", "urged", "romance_denied", "source_tied", "against", "heeded":
 			return facts.has(name) and bool(facts[name]) == bool(arg)
 		"tag":
 			return _one_of(arg).any(func(tag: String) -> bool: return (facts.get("tags", []) as Array).has(tag))
@@ -466,6 +472,9 @@ static func coverage_probes() -> Array[Dictionary]:
 		add.call("wont_go", "", {"reason": reason, "person": "x"})
 	for kind: String in Promises.KINDS:
 		add.call("answer", "promise", {"promise_kind": kind, "person": "x"})
+	for against: bool in [false, true]:
+		for heeded: bool in [false, true]:
+			add.call("answer", "advice", {"against": against, "heeded": heeded})
 	# What they make of the clerk's news, and of the clerk's quashing it.
 	for band: String in VALENCE_BANDS:
 		add.call("answer", "pass.new", {"event_type": "hurt", "valence": VALENCE_BANDS[band]})

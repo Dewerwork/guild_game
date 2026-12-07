@@ -115,7 +115,8 @@ func _names() -> Dictionary:
 		if returning is Dictionary and (returning as Dictionary).has("name"):
 			names[str(returning["name"])] = true
 	for quest: Dictionary in _data.quests:
-		names[str((quest.get("client", {}) as Dictionary).get("name", ""))] = true
+		if quest.get("client") is Dictionary:
+			names[str((quest["client"] as Dictionary).get("name", ""))] = true
 	for place: Dictionary in _data.places:
 		names[str(place["name"])] = true
 	for person: Dictionary in _data.townsfolk:

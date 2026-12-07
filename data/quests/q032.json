@@ -1,7 +1,7 @@
 {
   "id": "q032",
   "title": "The Sealed Library",
-  "client": {"name": "Magister Quell", "about": "of the college"},
+  "client": "ambrose_quell",
   "client_text": "The college wants its old library unsealed. The wards were set by a master who died in a temper. We have tried twice, and the second team are still recovering.",
   "claimed_rank": "D",
   "true_rank": "C",

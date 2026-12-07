@@ -5,5 +5,6 @@
   "in": "thornwick",
   "home": false,
   "meets": 2,
+  "offers": ["praying", "mourning"],
   "about": "The temple, its chapel of St Bride's with the bell tower, and the almshouse behind it, where Brother Anselm lives."
 }

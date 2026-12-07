@@ -1,0 +1,8 @@
+{
+  "id": "new_taste",
+  "about": "Coming to like, or to avoid, a way of spending free time (Downtime, town-build-brief 9.5). The fact taste is the activity; result is likes or avoids. Draft.",
+  "parts": ["took_to"],
+  "appraisal": {
+    "took_to": {"by": "result", "likes": {"valence": 40, "strength": 50}, "default": {"valence": -30, "strength": 50}}
+  }
+}

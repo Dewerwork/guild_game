@@ -893,3 +893,24 @@ func test_an_ending_shows_the_scene_then_says_where_they_went_once() -> void:
 	assert_has(shown, "Left the guild")
 	assert_false(shown.any(func(t: String) -> bool: return t.contains("Tamsin Ferrow Tamsin")), "her name once")
 	assert_null(main.hall.person_for("tamsin_ferrow"), "she has gone from the hall")
+
+
+## Someone out in Thornwick for the day is not in the hall, and the roster
+## says where they are, so the clerk is never left looking for them
+## (town-build-brief 9.1).
+func test_someone_out_in_thornwick_is_not_in_the_hall_and_the_roster_says_so() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")], {"town.downtime": true})
+	H.post(sim, "q1", "D", 2)
+	main.use_simulation(sim)
+	sim.find_adventurer("a1").room_today = Downtime.OUT
+	sim.changed()
+	main.refresh()
+	assert_null(main.hall.person_for("a1"), "they are not in the hall")
+	assert_not_null(main.hall.person_for("a2"), "the other is")
+	main._on_dispatch_requested("q1")
+	await wait_process_frames(2)
+	var out_line := _find("About_a1", main.roster) as Label
+	assert_not_null(out_line, "their line on the roster")
+	if out_line != null:
+		assert_string_contains(out_line.text, "out in town")
+	assert_false((_find("About_a2", main.roster) as Label).text.contains("out in town"), "the other is in the hall")
