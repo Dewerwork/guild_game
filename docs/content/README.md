@@ -17,6 +17,7 @@ record and a field list for each kind.
 | A lesson of the tutorial week | [lesson.md](lesson.md) | `data/onboarding/lessons/` |
 | A fallback of the tutorial week | [fallback.md](fallback.md) | `data/onboarding/fallbacks/` |
 | A road | [road.md](road.md) | `data/roads/` |
+| The region map (made in the Region Map Maker, not by hand) | [region-map.md](region-map.md) | `data/region/map.json` |
 | Something that follows a party home | [return_trouble.md](return_trouble.md) | `data/return_trouble.json` |
 | A monster remedy | [remedy.md](remedy.md) | `data/remedies/` |
 | The villain | [villain.md](villain.md) | `data/villains/` |

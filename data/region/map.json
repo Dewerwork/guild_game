@@ -1,0 +1,3705 @@
+{
+ "format": "guild-region-map",
+ "version": 2,
+ "size": 64,
+ "cell_days": 0.25,
+ "seed": "thornwick",
+ "highlands": "none",
+ "main_river": false,
+ "params": {
+  "mount": 6,
+  "hill": 12,
+  "forest": 41,
+  "deep": 45,
+  "marsh": 6,
+  "lake": 2,
+  "farm": 1.5,
+  "tribs": 3,
+  "ruins": 10,
+  "scale": 1
+ },
+ "guild": {
+  "x": 32,
+  "y": 32
+ },
+ "terrain_keys": {
+  "p": "plains",
+  "a": "farmland",
+  "f": "forest",
+  "d": "deep_forest",
+  "h": "hills",
+  "m": "mountains",
+  "s": "marsh",
+  "r": "river",
+  "l": "lake",
+  "u": "ruins"
+ },
+ "rows": [
+  "fddssssssssflllpppppppppppppppppfffffddddsssddffffffffpffddddhhh",
+  "fddsssssssdfrppppppppppppppppppppffffdddsssssdfddffffppffffdddhd",
+  "dddsssssdddfrppppppppppuppppppppppfffdddsssssdddddfdffffdfffdddh",
+  "ddddsdsdddfrrpppppppppppppppppppppfffddddssssdddddffffffdffddddh",
+  "dddddddddffrfpppppppphhppppppppppppfdddddsssddsdddfffffdufdddddd",
+  "dddddddddffrfpppppphhhhhhppppppppppfddddddsdddddddfffffddfffdddd",
+  "dddddddddffrfhhhhphhhhmmhhpppppppppffddddddddddddddffffdffffdddd",
+  "ddddddddffrrhhhhhhhhmmmhhhhppppppppffddddddddddddddfdffffffffddd",
+  "dddddddddfrhhhmmmhhhmmmmhhhfpppppppffdddddddddddddddddddfppfffdd",
+  "ddddddddddrhhhmmmmmmmmmmmmhhhppppppfffdddddddddddddddddffppppfff",
+  "ddddddddddrdhmmmmmmmmmmmmhhhfpppppffffdddddddddduddddddfffppffff",
+  "ddddddddddrhhmmmmmmmmhhhhhhffppppfffffdddddddddddddddddfffffffff",
+  "ddddddddddrhhmmmmmmmmhhhhffffpppppffffddddddddddddddddfffffpffff",
+  "ddddddddhdrhmmmmhhmhhhhffffppppppppfffddddsdddddddddddfffppfpfff",
+  "dddddddhhprphmmmhhhhdddfffpppppppppfffdddssdddddffddddffppppphhf",
+  "dddddddhhprphmmhhdhhddffffpppppppppffddddssdddddfffdffffhpphhhhd",
+  "ddddddddddrhhhhhhdddddfffpppppppphhffdddddddddddfffffffhhhupphhd",
+  "ddddddddddrdhhhhhddddhfffppppppphhhhhdddddddddddffffpphhhhhphhhd",
+  "dddddddddrrddhhhhfhhhhhhpppppppppphhhdddddddddddffffphhhhhhhhhhf",
+  "sdssssssrrddddhdhhhhhhhhppppppppppphffdddddddddddfffhhmmhhhhhhhf",
+  "ssssssssrsdddffffhhhhhhppppppppppppfffddddddddddffddhmmmmmmhhhhf",
+  "ssssssssrsdfffffhhhmmhhppppppppppupfffffddduddhdddhhhmmmmmmmmmhd",
+  "ssssssffrfffffffhmmmhhppppppppppppffffffffffhhhhhhhhhmmmmmmmmhhd",
+  "lllllllllfffffffhmmhhhpppppppppppfffffffffhfhhhmhhhhmmmmmmmmmhhd",
+  "llllllllllfppfppphhmhhhppppppppppfffffpppppfhhhhhhhhmmmmmmmmmmhd",
+  "llllllllllrrppppppphmhhhpppppppppffrrrrrrrrrrhhhhhhhmmmmmmmmmhhd",
+  "llllllllllprrpppffffhhhppppppppprrrrpppppppfrrhhdddhrrrrmmmmmhdd",
+  "llllllllllpprpppfffffhhppppppappraaapppffppfhrrrrrrrrmmmmmmhhhdd",
+  "lllllllllppprrrpfffffhhpppppaaarraaffffffppfphhffddhhhmmmmmhhddd",
+  "lllllfflrpppprrrrpfffhhfffrrrrrrapppffffpppphhhffddhhhhmmmmhhfdd",
+  "llllssfrrrrrrppprppffsrrrrrpaaaaaaaaapfffppphhhffdddhhhhhhhhddfd",
+  "sllssdpppppppppprrpfssrfffpaaaaaaaaappfffppphhhffddddhhhhhhdddfd",
+  "sssssdfppfppppppprrrrrrpfffaaaaaaaappfffffhhhffffdddddddddddddfd",
+  "ssssddfffffpppppppffffpppfffaaaaaaappffffhhhhffffffffdddddddddff",
+  "ddddddfffffpppppppffffpppffffaahaappfffffhhhffffddffffddddffffdf",
+  "dddddddffffppppppppffpppppffffpppppfffffffhfffffddffffdddffffddd",
+  "dhhhddddfffppppppppffpppppffpffpffffsffffffffffffffffuffffffdsss",
+  "hhhhhhdhfffpppppppppppppppppfffffffssfffffffffffffffffffffpfdsss",
+  "mmmmmhhhhffppppppppppppppppppppffffssfffdddddfffdfffffffffpffdss",
+  "mmmmmmhhhhphhhpppppppppphhppppppffffsussdddddssssddffffffffpffds",
+  "mmmmmmmhhhpapappppppppphhhppppppffffssssdddddssssssfsffffffffffs",
+  "mmmmmmmmhhhpapppppppppphhhhpppppppfffddddddddssssssdddfffffffffs",
+  "mmmmmmmmhhfpfpppppppppphhhhhhhpppffffddddddddsssssfffffffffffffs",
+  "mmmmmmmmhhfffhppppppppphhhhhhhhppfffdddddddddsssssffffffffffppfs",
+  "hmmmmmmmhhfffpppppppppppphhhhhppppffdddddddddddssssfffffffffppfd",
+  "hhmhhmmhhppfpppppppppppppppphpphhpfffdddddddddfsffffffffffffffdd",
+  "hhhhhhhhppppppppppppppppppppppphhhfffffdddddddffffpppppppfffuffd",
+  "dhhhhhhffpppppppppppppppppppppppphppfffddddddffffppppppppppppfff",
+  "dhhhhfhffhpppppfffffffpppppppppppppffffddddfdfffffppppaplllppfff",
+  "fhhhhfpphhhhhphfffffffpppppppppppppffffdddddffffffpppaapllllpppf",
+  "fhhhhpppphhhhpfffffffffppppppppppppfffsssddddfssfpppaapaplpppppf",
+  "hhhhhhpphhhhhrpfffffffppppppppppppppfsssssddsssffppppaaapllpppff",
+  "hhmmhhhhhhhhhrrppppffpppppppppppppppfsssssssssffpppppaapprpfffff",
+  "hmmmmmhhhhuhhhrrrrrrppppppppppppppppfssssssssssfppppppppprpfffff",
+  "hhmmmmmhmhhhhphpppprrrrppplpppppppppfssssssssssffppppppprrpfffff",
+  "hmmmmmmmmhhhhppppppppprrrrllpppppppffssssssssssfffpppppprppffdff",
+  "hmmmmmmmmhhhhppppppppppppppppppppppfdssssssssssdffppppprrpppfddd",
+  "hmmmmmmmmhhhhppppppppppppppppffpppppfssssssssssdfppppprrppppfddd",
+  "hhmmmmmmhhhppppppppppppppppppffpppppfssssssssdffpppppprpppffffdd",
+  "hhhmmmhhhhhpppppppppppppppppfffppppppfssssssffpppppppprppffdffdd",
+  "fhhhhhhhhhpppppppppppppffppfffppppppppsllsfsfppppppprrrppffdffdd",
+  "ffppphhhhhppppfppppppppfffffffpppppppffllffffppppprrrppppffddddd",
+  "fppppphhhpppppfppppppppffddffppppppppfffllsffpppffrfpppppfffdddd",
+  "ffppppppppppppffppppppfffddffppppppppfffflsfppppfflffppppfffdddd"
+ ],
+ "edited_rows": [
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000001000000000000000000000000000000000000000000000000000",
+  "0000000000001000000000000000000000000000000000000000000000000000",
+  "0000000000011000000000000000000000000000000000000000000000000000",
+  "0000000000010000000000000000000000000000000000000000000000000000",
+  "0000000000010000000000000000000000000000000000000000000000000000",
+  "0000000000010000000000000000000000000000000000000000000000000000",
+  "0000000000110000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000001110000000000000000000000000000000000000000000000000000",
+  "0000000001110000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000000100000000000000000000000000000000000000000000000000000",
+  "0000000001100000000000000000000000000000000000000000000000000000",
+  "0000000011000000000000000000000000000000000000000000000000000000",
+  "0000000010000000000000000000000000000000000000000000000000000000",
+  "0000000010000000000000000000000000000000000000000000000000000000",
+  "0000000010000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000011111000",
+  "0000000000000000000000000000010100000000000000000000000000000000",
+  "0000000000000000000000000000111100011100000000000000000000000000",
+  "0000000010000100000000000000000001111110000000000000000000000100",
+  "0000000111111000000001000000000000000000000000000000000000000010",
+  "0000000000000000000011000000000000001100000000000000000000000010",
+  "0000000000000000000000000000000000011000000000000000000000000010",
+  "0000000000000000000000000000000000111000000000000000000000000011",
+  "0000000000000000000000000000011101110000000000000000000000000001",
+  "0000000000000000000000000000001111100000000000000000000000000000",
+  "0000000000000000000000000000000100000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000001100000000000000000000000000000000000000",
+  "0000000000010100000000011100000000000000000000000000000000000000",
+  "0000000000001000000000011110000000000000000000000000000000000000",
+  "0000000000000000000000011111110000000000000000000000000000000000",
+  "0000000000000000000000011111111000000000000000000000000000000000",
+  "0000000000000000000000000111110000000000000000000000000000000000",
+  "0000000000000000000000000000100110000000000000000000000000000000",
+  "0000000000000000000000000000000111000000000000000000000000000000",
+  "0000000000000000000000000000000001000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000001011100000",
+  "0000000000000000000000000000000000000000000000000000011011110000",
+  "0000000000000000000000000000000000000000000000000000110101000000",
+  "0000000000000000000000000000000000000000000000000000011101100000",
+  "0000000000000000000000000000000000000000000000000000011001000000",
+  "0000000000000000000000000000000000000000000000000000000001000000",
+  "0000000000000000000000000010000000000000000000000000000011000000",
+  "0000000000000000000000000001000000000000000000000000000010000000",
+  "0000000000000000000000000000000000000000000000000000000110000000",
+  "0000000000000000000000000000000000000000000000000000001100000000",
+  "0000000000000000000000000000000000000000000000000000001000000000",
+  "0000000000000000000000000000000000000000000000000000001000000000",
+  "0000000000000000000000000000000000000000000000000000111000000000",
+  "0000000000000000000000000000000000000000000000000011100000000000",
+  "0000000000000000000000000000000000000000000000000010000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000"
+ ],
+ "survey_keys": {
+  "c": "charted",
+  "s": "sketchy",
+  "b": "blank"
+ },
+ "survey_rows": [
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbsbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbsssssssssssbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbsssssssssssssssssbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbsssssssssssssssssssbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssscssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssssscccccccssssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbssssssssssssscccccccccsssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbsssssssssssscccccccccccccssssssssssssbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssscccccccccccssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbssssssssssssscccccccccsssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbsssssssssssssscccccccssssssssssssssbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssscssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssssbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssssbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssssbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssssbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssssbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbsssssssssssssssssssssssbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbsssssssssssssssssssbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbsssssssssssssssssbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbsssssssssssbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbsbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ ],
+ "areas": [
+  {
+   "id": "thornwood",
+   "name": "the Thornwood",
+   "kind": "forest",
+   "danger": "C",
+   "notes": "Elf country under the border treaty (q045). Garrick walked it alone for ten days; Coldwater sits on its edge.",
+   "survey_text": "Old forest held by the elves under the border treaty. Do not enter without leave.",
+   "key": "0"
+  },
+  {
+   "id": "gloamwood",
+   "name": "the Gloamwood",
+   "kind": "forest",
+   "danger": "C",
+   "notes": "Deep forest. Corvin says he led a party out of it when the guide lost his nerve.",
+   "survey_text": "Deep, dark forest north-east of town. Few paths.",
+   "key": "1"
+  },
+  {
+   "id": "crays_fen",
+   "name": "Cray's Fen",
+   "kind": "fen",
+   "danger": "C",
+   "notes": "Reed beds deep in the Gloamwood; the Lady under the Fen (Nessa).",
+   "survey_text": "Reed beds deep in the Gloamwood.",
+   "key": "2"
+  },
+  {
+   "id": "sallow_fen",
+   "name": "Sallow Fen",
+   "kind": "fen",
+   "danger": "D",
+   "notes": "The witch of Sallow Fen (q030); the wisps on the marsh path (q020).",
+   "survey_text": "Wide fen south of town. Keep to the marsh path.",
+   "key": "3"
+  },
+  {
+   "id": "ashen_wood",
+   "name": "Ashen Wood",
+   "kind": "wood",
+   "danger": "E",
+   "notes": "A boar with tusks like sickles (q018).",
+   "survey_text": "Woodland north-west of town, worked by charcoal burners.",
+   "key": "4"
+  },
+  {
+   "id": "hollin_moor",
+   "name": "Hollin Moor",
+   "kind": "moor",
+   "danger": "D",
+   "notes": "Nessa sat up three nights by a whispering barrow here.",
+   "survey_text": "Rough moor round Hollin. Old barrows.",
+   "key": "5"
+  },
+  {
+   "id": "moor_at_highmoor",
+   "name": "the moor at Highmoor",
+   "kind": "moor",
+   "danger": "D",
+   "notes": "Raiders come out of it fast and at night, with howling before each attack (q031).",
+   "survey_text": "Open moor above the hill farms of Highmoor.",
+   "key": "6"
+  },
+  {
+   "id": "brindle_tops",
+   "name": "the Brindle tops",
+   "kind": "hills",
+   "danger": "F",
+   "notes": "Bram kept old Tobiah Marle's flock up here for seven years.",
+   "survey_text": "High sheep grazing west of Brindle.",
+   "key": "7"
+  },
+  {
+   "id": "coldwater_hills",
+   "name": "the Coldwater hills",
+   "kind": "hills",
+   "danger": "C",
+   "notes": "Something with wings, and a week of smoke (q047).",
+   "survey_text": "Hills north of Coldwater, with iron workings.",
+   "key": "8"
+  },
+  {
+   "id": "gull_cliffs",
+   "name": "the gull cliffs",
+   "kind": "coast",
+   "danger": "E",
+   "notes": "The road to Corrow runs along them (q019).",
+   "survey_text": "Cliffs above the western shore, with the road to Corrow.",
+   "key": "9"
+  },
+  {
+   "id": "northern_march",
+   "name": "the northern march",
+   "kind": "march",
+   "danger": "C",
+   "notes": "The old border country; Harrow Fort was given up when the militia stood down.",
+   "survey_text": "The old border country along the north edge of the region.",
+   "key": "a"
+  },
+  {
+   "id": "westdowns",
+   "name": "the Westdowns",
+   "kind": "downs",
+   "danger": "F",
+   "notes": "Open grazing; the drove road comes out here every week.",
+   "survey_text": "Open grassland south-west of town. Drovers' country.",
+   "key": "b"
+  },
+  {
+   "id": "river_ash",
+   "name": "the river Ash",
+   "kind": "river",
+   "danger": "F",
+   "notes": "Runs through Thornwick past the docks and the Lower Quay.",
+   "survey_text": "The river that runs through Thornwick, past the docks and the Lower Quay.",
+   "key": "c"
+  },
+  {
+   "id": "lonely_musclewood_woodland",
+   "name": "Lonely Musclewood Woodland",
+   "kind": "wood",
+   "danger": "E",
+   "notes": "",
+   "survey_text": "A small wood close to town.",
+   "key": "d"
+  },
+  {
+   "id": "bren_ferry",
+   "name": "Bren Ferry",
+   "kind": "wood",
+   "danger": "F",
+   "notes": "",
+   "survey_text": "Woods by the old Bren ferry crossing.",
+   "key": "e"
+  },
+  {
+   "id": "lunennora_wood",
+   "name": "Lunennora Wood",
+   "kind": "wood",
+   "danger": "F",
+   "notes": "",
+   "survey_text": "Woodland south of town, round the old quarry.",
+   "key": "f"
+  },
+  {
+   "id": "huge_covert",
+   "name": "Huge Covert",
+   "kind": "wood",
+   "danger": "F",
+   "notes": "",
+   "survey_text": "Thick covert east of town. Game is plentiful.",
+   "key": "g"
+  },
+  {
+   "id": "charmed_wastes",
+   "name": "Charmed Wastes",
+   "kind": "hills",
+   "danger": "F",
+   "notes": "",
+   "survey_text": "Bare hills east of town, round Gallows Hill. Little grows.",
+   "key": "h"
+  },
+  {
+   "id": "suftham_marsh",
+   "name": "Suftham Marsh",
+   "kind": "marsh",
+   "danger": "F",
+   "notes": "",
+   "survey_text": "A marsh south of town, with old ruins in it.",
+   "key": "i"
+  },
+  {
+   "id": "questfields",
+   "name": "Questfields",
+   "kind": "marsh",
+   "danger": "E",
+   "notes": "",
+   "survey_text": "Wet ground east of town.",
+   "key": "j"
+  },
+  {
+   "id": "dark_forest",
+   "name": "Dark Forest",
+   "kind": "forest",
+   "danger": "D",
+   "notes": "",
+   "survey_text": "Dense forest south-east of town.",
+   "key": "k"
+  }
+ ],
+ "area_rows": [
+  ".00............aaaaaaaaaaaaaaaaaaaaaa111122211..................",
+  ".00.......0..aaaaaaaaaaaaaaaaaaaaaaaa111222221.11...............",
+  "000.....000..aaaaaaaaaaaaaaaaaaaaaaaa1112222211111..............",
+  "0000.0.000...........................1111222211111..............",
+  "000000000...........................1111122211.111..............",
+  "000000000...........................11111121111111..............",
+  "000000000............................11111111111111.............",
+  "00000000.............................11111111111111.1...........",
+  "000000000............................1111111111111111111........",
+  "0000000000............................11111111111111111.........",
+  "0000000000............................1111111111.111111.........",
+  "0000000000............................11111111111111111.........",
+  "0000000000............................1111111111111111..........",
+  "00000000.0......88.88.................1111.11111111111..........",
+  "0000000.....8...8888..................111..11111..1111..........",
+  "0000000.....8..88.88.................1111..11111...1............",
+  "0000000000.8888885...................11111111111................",
+  "0000000000..88855555.................11111111111................",
+  "000000000....885555587...............11111111111................",
+  ".0............5555555777..............11111111111...............",
+  ".............4444555777...............1111111111................",
+  "...........44444555..77.................111.11.111..............",
+  ".........4444444....77..........................................",
+  ".........4444444...777..........................................",
+  "..........4..4......777.........................................",
+  "..........cc.........777...........cccccccccc...................",
+  "...........cc........7..........cccc........cc......cccc........",
+  "............c...................c......dd...hccc.cccc...........",
+  "............ccc................cc..dddddd....hhgg...............",
+  ".............cccc.........cccccc....dddd....hhhgg...............",
+  "................c.....ccccc...........ddd...hhhgg...............",
+  "................cc....ceee............ddd...hhhgg...............",
+  ".................cccccc.eee..........dddd.hhhgggg...............",
+  ".........................eee.............hhhhgggg...............",
+  ".........................eeee.......fgggghhhgggg................",
+  "..........................eeee.....ffggggghggggg................",
+  ".999......................ee.ff.ffffiggggggggggg................",
+  "999999.9....................fffffffiiggggggggggg................",
+  "999999999......................ffffiigggkkkkkggg................",
+  "999999999.........b.............ffffiiiikkkkkjjjj...............",
+  "...............bbbbbbb..........ffffiiiikkkkkjjjjjj.............",
+  "..............bbbbbbbbb..............kkkkkkkkjjjjjj.............",
+  ".............6bbbbbbbbb..............kkkkkkkkjjjjj..............",
+  "...........66666bbbbbbb.............kkkkkkkkkjjjjj..............",
+  "..........6666666bbbbbbbb...........kkkkkkkkkkkjjjj.............",
+  "..........6666666bbbbbbbb............kkkkkkkkk.j................",
+  ".........666666666bbbbbbbb.............kkkkkkk..................",
+  "..........6666666bbbbbbbb..............kkkkkk...................",
+  "..........6666666.....bbb..............kkkk.k...................",
+  "...........66666......bbb..............kkkkk....................",
+  ".............6.........b..............333kkkk.33................",
+  ".....................................33333kk333.................",
+  ".....................................333333333..................",
+  ".....................................3333333333.................",
+  ".....................................3333333333.................",
+  ".....................................3333333333.................",
+  ".....................................3333333333.................",
+  ".....................................3333333333.................",
+  ".....................................33333333...................",
+  "......................................333333....................",
+  "......................................3..3.3....................",
+  "................................................................",
+  "................................................................",
+  "................................................................"
+ ],
+ "places": [
+  {
+   "id": "wellspring",
+   "name": "Wellspring",
+   "kind": "village",
+   "x": 23,
+   "y": 34,
+   "notes": "",
+   "survey_text": "A village round a spring that has never been known to fail, on the river way.",
+   "tags": []
+  },
+  {
+   "id": "kell",
+   "name": "Kell",
+   "kind": "village",
+   "x": 42,
+   "y": 30,
+   "notes": "",
+   "survey_text": "A market village on the toll road. The caravans stop here to water.",
+   "tags": []
+  },
+  {
+   "id": "sallow",
+   "name": "Sallow",
+   "kind": "village",
+   "x": 27,
+   "y": 54,
+   "notes": "",
+   "survey_text": "A village on a small lake south of town, with an alehouse.",
+   "tags": []
+  },
+  {
+   "id": "brindle",
+   "name": "Brindle",
+   "kind": "village",
+   "x": 31,
+   "y": 23,
+   "notes": "",
+   "survey_text": "A sheep village on the north road. Fair held every autumn.",
+   "tags": []
+  },
+  {
+   "id": "coldwater",
+   "name": "Coldwater",
+   "kind": "hamlet",
+   "x": 12,
+   "y": 24,
+   "notes": "",
+   "survey_text": "A hamlet of charcoal burners and fisherfolk between the Thornwood and the great lake.",
+   "tags": []
+  },
+  {
+   "id": "silverkeep",
+   "name": "Silverkeep",
+   "kind": "town",
+   "x": 54,
+   "y": 50,
+   "notes": "",
+   "survey_text": "A walled market town in the south-east, on its own lake.",
+   "tags": []
+  },
+  {
+   "id": "openshaws_ranch",
+   "name": "Openshaw's Ranch",
+   "kind": "farm",
+   "x": 26,
+   "y": 40,
+   "notes": "",
+   "survey_text": "The Openshaw family's horse and cattle ranch.",
+   "tags": []
+  },
+  {
+   "id": "lewes",
+   "name": "Lewes",
+   "kind": "farm",
+   "x": 12,
+   "y": 40,
+   "notes": "",
+   "survey_text": "An outlying farm in the western hills.",
+   "tags": []
+  },
+  {
+   "id": "briar_glen_co_lead_mine",
+   "name": "Briar Glen Co. Lead Mine",
+   "kind": "mine",
+   "x": 53,
+   "y": 28,
+   "notes": "",
+   "survey_text": "Lead workings of the Briar Glen Company.",
+   "tags": []
+  },
+  {
+   "id": "briar_glen_co_copper_mine",
+   "name": "Briar Glen Co. Copper Mine",
+   "kind": "mine",
+   "x": 55,
+   "y": 30,
+   "notes": "",
+   "survey_text": "Copper workings of the Briar Glen Company.",
+   "tags": []
+  },
+  {
+   "id": "wintervale_iron_mine",
+   "name": "Wintervale Iron Mine",
+   "kind": "mine",
+   "x": 19,
+   "y": 13,
+   "notes": "",
+   "survey_text": "Iron workings in the Coldwater hills.",
+   "tags": []
+  },
+  {
+   "id": "ashington_watch",
+   "name": "Ashington Watch",
+   "kind": "tower",
+   "x": 19,
+   "y": 22,
+   "notes": "",
+   "survey_text": "A stone watchtower on the heights west of Brindle.",
+   "tags": []
+  },
+  {
+   "id": "farmborough_watch",
+   "name": "Farmborough Watch",
+   "kind": "tower",
+   "x": 22,
+   "y": 7,
+   "notes": "",
+   "survey_text": "A watchtower on the mountains' northern shoulder.",
+   "tags": []
+  },
+  {
+   "id": "backton_tower",
+   "name": "Backton Tower",
+   "kind": "tower",
+   "x": 6,
+   "y": 48,
+   "notes": "",
+   "survey_text": "A tower guarding the approach to the south-western hills.",
+   "tags": []
+  },
+  {
+   "id": "sky_watch",
+   "name": "Sky Watch",
+   "kind": "tower",
+   "x": 5,
+   "y": 56,
+   "notes": "",
+   "survey_text": "A watchtower high in the south-western mountains.",
+   "tags": []
+  },
+  {
+   "id": "bellbroke_citadel",
+   "name": "Bellbroke Citadel",
+   "kind": "tower",
+   "x": 60,
+   "y": 43,
+   "notes": "",
+   "survey_text": "A walled citadel on the eastern plain.",
+   "tags": []
+  },
+  {
+   "id": "day_break_farm",
+   "name": "Day Break Farm",
+   "kind": "farm",
+   "x": 33,
+   "y": 30,
+   "notes": "",
+   "survey_text": "A farm on the north road, just outside the town.",
+   "tags": []
+  },
+  {
+   "id": "crown_meadow_farm",
+   "name": "Crown Meadow Farm",
+   "kind": "farm",
+   "x": 29,
+   "y": 33,
+   "notes": "",
+   "survey_text": "A farm in the meadows west of town.",
+   "tags": []
+  },
+  {
+   "id": "morning_glory_ranch",
+   "name": "Morning Glory Ranch",
+   "kind": "farm",
+   "x": 33,
+   "y": 33,
+   "notes": "",
+   "survey_text": "A ranch just south-east of town.",
+   "tags": []
+  },
+  {
+   "id": "dogwood_pastures",
+   "name": "Dogwood Pastures",
+   "kind": "farm",
+   "x": 34,
+   "y": 27,
+   "notes": "",
+   "survey_text": "Grazing land north of town, along Dog Wood Way.",
+   "tags": []
+  },
+  {
+   "id": "forgotten_rook",
+   "name": "Forgotten Rook",
+   "kind": "cave",
+   "x": 34,
+   "y": 37,
+   "notes": "",
+   "survey_text": "A cave in the wood south of town, much used by rooks.",
+   "tags": []
+  },
+  {
+   "id": "gothdas_rest",
+   "name": "Gothda's Rest",
+   "kind": "shrine",
+   "x": 35,
+   "y": 32,
+   "notes": "",
+   "survey_text": "A roadside shrine on the barrow road, where travellers stop to rest.",
+   "tags": []
+  },
+  {
+   "id": "unearned_peace",
+   "name": "Unearned Peace",
+   "kind": "abbey",
+   "x": 35,
+   "y": 34,
+   "notes": "",
+   "survey_text": "A small abbey a short walk from town.",
+   "tags": []
+  },
+  {
+   "id": "south_watch",
+   "name": "South Watch",
+   "kind": "tower",
+   "x": 31,
+   "y": 36,
+   "notes": "",
+   "survey_text": "The watchtower on the south side of town.",
+   "tags": []
+  },
+  {
+   "id": "river_watch",
+   "name": "River Watch",
+   "kind": "tower",
+   "x": 36,
+   "y": 26,
+   "notes": "",
+   "survey_text": "A watchtower over the river north-east of town.",
+   "tags": []
+  },
+  {
+   "id": "hennet_bridge",
+   "name": "the Hennet bridge",
+   "kind": "bridge",
+   "x": 31,
+   "y": 29,
+   "notes": "The toll squabble between two families (q002).",
+   "survey_text": "A stone bridge over the Ash at Hennet. A toll is taken.",
+   "tags": []
+  },
+  {
+   "id": "hennet",
+   "name": "Hennet",
+   "kind": "village",
+   "x": 29,
+   "y": 28,
+   "notes": "",
+   "survey_text": "A carters' village at the Hennet bridge.",
+   "tags": []
+  },
+  {
+   "id": "upper_hennet",
+   "name": "Upper Hennet",
+   "kind": "hamlet",
+   "x": 28,
+   "y": 26,
+   "notes": "",
+   "survey_text": "Goat farms on the slope above Hennet.",
+   "tags": []
+  },
+  {
+   "id": "westcombe",
+   "name": "Westcombe",
+   "kind": "village",
+   "x": 28,
+   "y": 17,
+   "notes": "Farms, a house full of children, and the scarecrow that wanders (q010).",
+   "survey_text": "A farming village in the combe off the north road.",
+   "tags": []
+  },
+  {
+   "id": "pellow",
+   "name": "Pellow",
+   "kind": "village",
+   "x": 31,
+   "y": 11,
+   "notes": "A parish with an old tithe barn; its new graves dig themselves up (q022).",
+   "survey_text": "A parish village on the north road, with an old tithe barn.",
+   "tags": []
+  },
+  {
+   "id": "wardens_end",
+   "name": "Wardens' End",
+   "kind": "hamlet",
+   "x": 26,
+   "y": 9,
+   "notes": "A farming hamlet under Wardens' Cairn (q016).",
+   "survey_text": "A farming hamlet below Wardens' Cairn.",
+   "tags": []
+  },
+  {
+   "id": "hollin",
+   "name": "Hollin",
+   "kind": "village",
+   "x": 17,
+   "y": 19,
+   "notes": "Home of Mother Ilse, the herb-woman. Edda ended a forty-year quarrel over a grave plot here.",
+   "survey_text": "A village on the edge of Hollin Moor. Herbs may be had here.",
+   "tags": []
+  },
+  {
+   "id": "wendle",
+   "name": "Wendle",
+   "kind": "hamlet",
+   "x": 26,
+   "y": 36,
+   "notes": "A walk out of town. Corporal Hay's mother lives here; Dunmore visits every month.",
+   "survey_text": "A hamlet in the woods, a walk out of town.",
+   "tags": []
+  },
+  {
+   "id": "gull_cove",
+   "name": "Gull Cove",
+   "kind": "village",
+   "x": 10,
+   "y": 27,
+   "notes": "A harbour on the great lake with a harbourmaster, and smugglers (q025).",
+   "survey_text": "A harbour on the great lake, with a harbourmaster.",
+   "tags": []
+  },
+  {
+   "id": "highmoor",
+   "name": "Highmoor",
+   "kind": "village",
+   "x": 13,
+   "y": 46,
+   "notes": "Hill farms; raiders out of the moor have burned two of them (q031).",
+   "survey_text": "Hill farms at the edge of the moor.",
+   "tags": []
+  },
+  {
+   "id": "lower_wend",
+   "name": "Lower Wend",
+   "kind": "village",
+   "x": 16,
+   "y": 52,
+   "notes": "Ferrow's Mill stands here on the Wend; Tamsin's family home, about six days' walk south-west of Thornwick.",
+   "survey_text": "A mill village on the Wend, in the south-west.",
+   "tags": []
+  },
+  {
+   "id": "crays_fen",
+   "name": "Cray's Fen",
+   "kind": "village",
+   "x": 43,
+   "y": 5,
+   "notes": "Reed cutters, and the Lady under the Fen (Nessa).",
+   "survey_text": "Reed cutters' village in the fen within the Gloamwood. Hard to reach.",
+   "tags": []
+  },
+  {
+   "id": "marsh_end",
+   "name": "Marsh End",
+   "kind": "hamlet",
+   "x": 36,
+   "y": 51,
+   "notes": "A ferry at the edge of Sallow Fen; Mags Reedy has seen the wisps (q020).",
+   "survey_text": "A ferry and a few houses where the low road meets Sallow Fen.",
+   "tags": []
+  },
+  {
+   "id": "kestrel_mine",
+   "name": "the Kestrel mine",
+   "kind": "mine",
+   "x": 51,
+   "y": 23,
+   "notes": "A young dragon has nested in it (q044).",
+   "survey_text": "The Kestrel family's mine, up the old mine track.",
+   "tags": []
+  },
+  {
+   "id": "ashwell_mine",
+   "name": "the Ashwell mine",
+   "kind": "mine",
+   "x": 16,
+   "y": 10,
+   "notes": "Flooded galleries where three of Hugh's adventurers died.",
+   "survey_text": "A mine in the mountains, said to be wet in its lower galleries.",
+   "tags": []
+  },
+  {
+   "id": "harrow_fort",
+   "name": "Harrow Fort",
+   "kind": "fort",
+   "x": 22,
+   "y": 1,
+   "notes": "Hob's old border fort on the northern march, now given up.",
+   "survey_text": "A border fort on the northern march.",
+   "tags": []
+  },
+  {
+   "id": "brack_ford",
+   "name": "Brack Ford",
+   "kind": "fort",
+   "x": 12,
+   "y": 4,
+   "notes": "A gate held through two sieges (Dunmore, Margery).",
+   "survey_text": "A fortified gate at the ford, on the old border.",
+   "tags": []
+  },
+  {
+   "id": "barrow_on_gallows_hill",
+   "name": "the barrow on Gallows Hill",
+   "kind": "tomb",
+   "x": 43,
+   "y": 33,
+   "notes": "Something lives in it and has started coming out at night (q033).",
+   "survey_text": "An ancient barrow on the crown of Gallows Hill.",
+   "tags": []
+  },
+  {
+   "id": "lord_fennicks_tomb",
+   "name": "Lord Fennick's tomb",
+   "kind": "tomb",
+   "x": 44,
+   "y": 41,
+   "notes": "Full of old traps and, they say, some silver (q023).",
+   "survey_text": "The tomb of Lord Fennick, sealed since the plague years.",
+   "tags": []
+  },
+  {
+   "id": "st_aldos",
+   "name": "St Aldo's",
+   "kind": "abbey",
+   "x": 48,
+   "y": 37,
+   "notes": "Ghouls in the low crypt, and the old monks' traps still work (q027).",
+   "survey_text": "A monastery on the barrow road, with crypts beneath.",
+   "tags": []
+  },
+  {
+   "id": "ruined_abbey",
+   "name": "the ruined abbey",
+   "kind": "abbey",
+   "x": 50,
+   "y": 45,
+   "notes": "The Pale Mother's choir sings here every night (q048).",
+   "survey_text": "A ruined abbey on the barrow road. A few brothers still keep it.",
+   "tags": []
+  },
+  {
+   "id": "lake_priory",
+   "name": "the lake priory",
+   "kind": "abbey",
+   "x": 37,
+   "y": 60,
+   "notes": "Its brothers want their relics back from the drowned chapel (q036).",
+   "survey_text": "A priory on the shore of the southern lake.",
+   "tags": []
+  },
+  {
+   "id": "drowned_chapel",
+   "name": "the drowned chapel",
+   "kind": "chapel",
+   "x": 39,
+   "y": 61,
+   "notes": "Under the lake; its roof shows when the water drops in autumn (q036).",
+   "survey_text": "A chapel lost when the lake rose. Its roof shows in dry autumns.",
+   "tags": []
+  },
+  {
+   "id": "old_signal_tower",
+   "name": "the old signal tower",
+   "kind": "tower",
+   "x": 57,
+   "y": 46,
+   "notes": "A necromancer has taken it; the dead of three villages are missing (q040).",
+   "survey_text": "An old signal tower on the ridge, no longer kept.",
+   "tags": []
+  },
+  {
+   "id": "glass_monastery",
+   "name": "the Glass Monastery",
+   "kind": "abbey",
+   "x": 1,
+   "y": 46,
+   "notes": "Over the high pass (q028).",
+   "survey_text": "A monastery beyond the high pass, known for its glass.",
+   "tags": []
+  },
+  {
+   "id": "abbey_at_corrow",
+   "name": "the abbey at Corrow",
+   "kind": "abbey",
+   "x": 3,
+   "y": 37,
+   "notes": "Along the gull cliffs; where the bishop's letter goes (q019).",
+   "survey_text": "The abbey at Corrow, on the gull cliffs.",
+   "tags": []
+  },
+  {
+   "id": "hill_shrine",
+   "name": "the hill shrine",
+   "kind": "shrine",
+   "x": 9,
+   "y": 40,
+   "notes": "Its roof came down after a storm; the old warding mechanism may still work (q017).",
+   "survey_text": "A shrine in the western hills, served by the hill parishes.",
+   "tags": []
+  },
+  {
+   "id": "holloway_house",
+   "name": "Holloway House",
+   "kind": "manor",
+   "x": 35,
+   "y": 8,
+   "notes": "The lady has not been seen by daylight in a year (q043).",
+   "survey_text": "The house of the Holloway family, in the woods off the north road.",
+   "tags": []
+  },
+  {
+   "id": "lady_ambrys_house",
+   "name": "Lady Ambry's house",
+   "kind": "manor",
+   "x": 28,
+   "y": 5,
+   "notes": "Her steward keeps losing hats to the polite bandit of the north road (q013).",
+   "survey_text": "The seat of Lady Ambry, near the head of the north road.",
+   "tags": []
+  },
+  {
+   "id": "lord_ashcombes_house",
+   "name": "Lord Ashcombe's house",
+   "kind": "manor",
+   "x": 35,
+   "y": 21,
+   "notes": "The masquerade and the letters in a hand nobody knows (q038).",
+   "survey_text": "Lord Ashcombe's house, in the woods north of town.",
+   "tags": []
+  },
+  {
+   "id": "smugglers_cove",
+   "name": "the smugglers' cove",
+   "kind": "cove",
+   "x": 9,
+   "y": 28,
+   "notes": "Strung with tripwires; the reeve looks the other way (q025).",
+   "survey_text": "A sheltered cove on the great lake, below Gull Cove.",
+   "tags": []
+  },
+  {
+   "id": "border_office",
+   "name": "the border office",
+   "kind": "fort",
+   "x": 12,
+   "y": 18,
+   "notes": "Marshal Teague keeps the Thornwood treaty here (q045).",
+   "survey_text": "The border office on the edge of the Thornwood, where the treaty is kept.",
+   "tags": []
+  },
+  {
+   "id": "old_quarry_and_proving_ground",
+   "name": "the old quarry and proving ground",
+   "kind": "camp",
+   "x": 30,
+   "y": 36,
+   "notes": "Where Thava Sorn runs the exams, just outside Thornwick.",
+   "survey_text": "The old quarry, and the guild's proving ground beside it.",
+   "tags": []
+  },
+  {
+   "id": "calder_crag",
+   "name": "Calder Crag",
+   "kind": "crag",
+   "x": 4,
+   "y": 53,
+   "notes": "An old griffin nest, empty for years, mostly (q024).",
+   "survey_text": "A high crag in the south-western mountains. Griffins once nested here.",
+   "tags": []
+  },
+  {
+   "id": "wardens_cairn",
+   "name": "Wardens' Cairn",
+   "kind": "cairn",
+   "x": 24,
+   "y": 6,
+   "notes": "Lights on it every night this month (q016).",
+   "survey_text": "A great cairn on the hills above Wardens' End.",
+   "tags": []
+  },
+  {
+   "id": "mossback_hollow",
+   "name": "Mossback Hollow",
+   "kind": "landmark",
+   "x": 14,
+   "y": 21,
+   "notes": "Greyleaf grows here; the charcoal burners stopped going (q005).",
+   "survey_text": "A damp hollow in Ashen Wood where greyleaf grows.",
+   "tags": []
+  },
+  {
+   "id": "high_pass",
+   "name": "the high pass",
+   "kind": "pass",
+   "x": 4,
+   "y": 45,
+   "notes": "A manticore has closed it; the drovers cannot cross (q041).",
+   "survey_text": "The pass over the south-western mountains. Drovers use it.",
+   "tags": []
+  },
+  {
+   "id": "high_pasture",
+   "name": "the high pasture",
+   "kind": "landmark",
+   "x": 10,
+   "y": 50,
+   "notes": "The wyvern calf takes sheep from here (q029).",
+   "survey_text": "Summer grazing high in the western hills.",
+   "tags": []
+  },
+  {
+   "id": "the_city",
+   "name": "to the city",
+   "kind": "exit",
+   "x": 32,
+   "y": 0,
+   "notes": "Where the fletcher in q024 buys griffin feathers.",
+   "survey_text": "The north road goes on to the city.",
+   "tags": []
+  },
+  {
+   "id": "carrow",
+   "name": "to Carrow",
+   "kind": "exit",
+   "x": 63,
+   "y": 14,
+   "notes": "The seat of the regional Chapter; the visiting examiner rides in this way.",
+   "survey_text": "The toll road goes on to Carrow, seat of the regional Chapter.",
+   "tags": []
+  },
+  {
+   "id": "saltmarch",
+   "name": "to Saltmarch",
+   "kind": "exit",
+   "x": 0,
+   "y": 35,
+   "notes": "The coast. Maren, Corvin and Edda came from the Saltmarch hall.",
+   "survey_text": "The old salt road goes on to Saltmarch and the coast.",
+   "tags": []
+  },
+  {
+   "id": "the_western_forests",
+   "name": "to the western forests",
+   "kind": "exit",
+   "x": 0,
+   "y": 12,
+   "notes": "Isaura's home, beyond the Thornwood.",
+   "survey_text": "Beyond the Thornwood lie the western forests.",
+   "tags": []
+  },
+  {
+   "id": "the_three_sisters_hills",
+   "name": "to the Three Sisters hills",
+   "kind": "exit",
+   "x": 54,
+   "y": 63,
+   "notes": "Mirabel's gnome warren.",
+   "survey_text": "The Kell road goes on south to the Three Sisters hills.",
+   "tags": []
+  },
+  {
+   "id": "black_bridge",
+   "name": "the Black Bridge",
+   "kind": "bridge",
+   "x": 44,
+   "y": 26,
+   "notes": "Two troll clans both claim its toll (q034).",
+   "survey_text": "A bridge of black stone on the toll road. A toll is taken.",
+   "tags": []
+  },
+  {
+   "id": "fallow_ford",
+   "name": "Fallow Ford",
+   "kind": "hamlet",
+   "x": 57,
+   "y": 56,
+   "notes": "Shepherds paying an ogre's toll a sheep at a time (q026).",
+   "survey_text": "A shepherds' hamlet at the ford on the Kell road.",
+   "tags": []
+  },
+  {
+   "id": "cairn_on_the_old_salt_road",
+   "name": "the cairn on the old salt road",
+   "kind": "cairn",
+   "x": 16,
+   "y": 32,
+   "notes": "Lights on the road after dusk (tutorial).",
+   "survey_text": "A waymark cairn beside the old salt road.",
+   "tags": []
+  },
+  {
+   "id": "fielddale_camp",
+   "name": "Fielddale Camp",
+   "kind": "camp",
+   "x": 35,
+   "y": 29,
+   "notes": "Camp for farm hands and seasonal workers",
+   "survey_text": "A camp for farm hands and seasonal workers.",
+   "tags": []
+  },
+  {
+   "id": "old_normaks_hill",
+   "name": "Old Normak's Hill",
+   "kind": "landmark",
+   "x": 31,
+   "y": 34,
+   "notes": "",
+   "survey_text": "A round hill just south-west of town, with a view of the whole valley.",
+   "tags": []
+  },
+  {
+   "id": "eastern_watch",
+   "name": "Eastern Watch",
+   "kind": "tower",
+   "x": 26,
+   "y": 31,
+   "notes": "",
+   "survey_text": "A watchtower on the river way, just west of the town.",
+   "tags": []
+  },
+  {
+   "id": "west_watch",
+   "name": "West Watch",
+   "kind": "tower",
+   "x": 34,
+   "y": 34,
+   "notes": "",
+   "survey_text": "A watchtower east of the town.",
+   "tags": []
+  },
+  {
+   "id": "hennet_watch",
+   "name": "Hennet Watch",
+   "kind": "tower",
+   "x": 29,
+   "y": 30,
+   "notes": "",
+   "survey_text": "A watchtower near Hennet.",
+   "tags": []
+  },
+  {
+   "id": "newtons_barrow",
+   "name": "Newton's Barrow",
+   "kind": "tomb",
+   "x": 36,
+   "y": 31,
+   "notes": "",
+   "survey_text": "A low grassy barrow beside the barrow road, opened long ago.",
+   "tags": []
+  },
+  {
+   "id": "waywards_lee",
+   "name": "Wayward's Lee",
+   "kind": "cave",
+   "x": 30,
+   "y": 35,
+   "notes": "",
+   "survey_text": "A shallow cave in the lee of a bank. Drovers shelter here.",
+   "tags": []
+  },
+  {
+   "id": "travelers_departure",
+   "name": "Traveler's Departure",
+   "kind": "cairn",
+   "x": 30,
+   "y": 32,
+   "notes": "",
+   "survey_text": "A cairn at the edge of town. Those leaving add a stone for luck.",
+   "tags": []
+  },
+  {
+   "id": "ashcombes_folly",
+   "name": "Ashcombe's Folly",
+   "kind": "ruin",
+   "x": 33,
+   "y": 21,
+   "notes": "",
+   "survey_text": "A tower begun by an earlier Lord Ashcombe and never finished.",
+   "tags": []
+  },
+  {
+   "id": "farmers_joy",
+   "name": "Farmer's Joy",
+   "kind": "cairn",
+   "x": 34,
+   "y": 29,
+   "notes": "",
+   "survey_text": "A boundary cairn among the farms north-east of town.",
+   "tags": []
+  },
+  {
+   "id": "steves_place",
+   "name": "Steve's Place",
+   "kind": "farm",
+   "x": 34,
+   "y": 31,
+   "notes": "",
+   "survey_text": "A smallholding a short walk from town.",
+   "tags": []
+  },
+  {
+   "id": "marshle_conquest",
+   "name": "Marshle Conquest",
+   "kind": "ruin",
+   "x": 37,
+   "y": 39,
+   "notes": "",
+   "survey_text": "Ruins half sunk in Suftham Marsh.",
+   "tags": []
+  },
+  {
+   "id": "totally_not_a_goblin_hideout",
+   "name": "Totally Not A Goblin Hideout",
+   "kind": "cave",
+   "x": 40,
+   "y": 41,
+   "notes": "",
+   "survey_text": "A cave in the Dark Forest. Locals give it a wide berth.",
+   "tags": []
+  },
+  {
+   "id": "floodles_tree",
+   "name": "Floodles Tree",
+   "kind": "landmark",
+   "x": 32,
+   "y": 5,
+   "notes": "",
+   "survey_text": "A great lone tree beside the north road, far out toward the march.",
+   "tags": []
+  },
+  {
+   "id": "broken_statue",
+   "name": "Broken Statue",
+   "kind": "landmark",
+   "x": 25,
+   "y": 23,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "A broken statue beside the Brindle road. Nobody remembers whose.",
+   "tags": []
+  },
+  {
+   "id": "that_one_funny_looking_tree",
+   "name": "That one funny looking tree",
+   "kind": "landmark",
+   "x": 28,
+   "y": 47,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "An oddly twisted tree beside the low road. Hard to miss.",
+   "tags": []
+  },
+  {
+   "id": "keiths_contribution",
+   "name": "Keith's Contribution",
+   "kind": "cairn",
+   "x": 54,
+   "y": 17,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "A large cairn in the hills beside the toll road.",
+   "tags": []
+  },
+  {
+   "id": "road_marker_2",
+   "name": "Road marker 2",
+   "kind": "landmark",
+   "x": 50,
+   "y": 20,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "A waymark stone on the toll road where it runs through the forest.",
+   "tags": []
+  },
+  {
+   "id": "road_marker_b",
+   "name": "Road Marker B",
+   "kind": "landmark",
+   "x": 9,
+   "y": 32,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "A waymark stone on the old salt road, in the woods west of the river.",
+   "tags": []
+  },
+  {
+   "id": "road_marker_1",
+   "name": "Road Marker 1",
+   "kind": "landmark",
+   "x": 21,
+   "y": 48,
+   "notes": "Added as a landmark so lost parties have something to recognise along the road.",
+   "survey_text": "A waymark stone on the drove road, in the woods.",
+   "tags": []
+  }
+ ],
+ "ways": [
+  {
+   "id": "north_road",
+   "name": "the north road",
+   "kind": "road",
+   "about": "The quiet road north (F). A polite bandit takes hats (q013).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     32,
+     31
+    ],
+    [
+     31,
+     30
+    ],
+    [
+     31,
+     29
+    ],
+    [
+     31,
+     28
+    ],
+    [
+     31,
+     27
+    ],
+    [
+     31,
+     26
+    ],
+    [
+     31,
+     25
+    ],
+    [
+     31,
+     24
+    ],
+    [
+     31,
+     23
+    ],
+    [
+     31,
+     22
+    ],
+    [
+     31,
+     21
+    ],
+    [
+     31,
+     20
+    ],
+    [
+     30,
+     19
+    ],
+    [
+     29,
+     18
+    ],
+    [
+     28,
+     17
+    ],
+    [
+     28,
+     16
+    ],
+    [
+     28,
+     15
+    ],
+    [
+     28,
+     14
+    ],
+    [
+     29,
+     13
+    ],
+    [
+     30,
+     12
+    ],
+    [
+     31,
+     11
+    ],
+    [
+     31,
+     10
+    ],
+    [
+     31,
+     9
+    ],
+    [
+     31,
+     8
+    ],
+    [
+     31,
+     7
+    ],
+    [
+     31,
+     6
+    ],
+    [
+     31,
+     5
+    ],
+    [
+     31,
+     4
+    ],
+    [
+     31,
+     3
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     1
+    ],
+    [
+     32,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "hennet_road",
+   "name": "the Hennet road",
+   "kind": "road",
+   "about": "Out to Hennet and the goats of Upper Hennet.",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     32,
+     31
+    ],
+    [
+     31,
+     30
+    ],
+    [
+     31,
+     29
+    ],
+    [
+     30,
+     28
+    ],
+    [
+     29,
+     28
+    ],
+    [
+     29,
+     27
+    ],
+    [
+     28,
+     26
+    ]
+   ]
+  },
+  {
+   "id": "brindle_road",
+   "name": "the Brindle road",
+   "kind": "road",
+   "about": "Ada Wick keeps hens along it (q003).",
+   "cells": [
+    [
+     31,
+     23
+    ],
+    [
+     30,
+     22
+    ],
+    [
+     29,
+     22
+    ],
+    [
+     28,
+     22
+    ],
+    [
+     27,
+     22
+    ],
+    [
+     26,
+     22
+    ],
+    [
+     25,
+     22
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     20,
+     22
+    ],
+    [
+     19,
+     22
+    ]
+   ]
+  },
+  {
+   "id": "river_way",
+   "name": "the river way",
+   "kind": "road",
+   "about": "Along the river Ash to the great lake (F).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     23,
+     34
+    ],
+    [
+     22,
+     34
+    ],
+    [
+     21,
+     35
+    ],
+    [
+     20,
+     35
+    ],
+    [
+     19,
+     35
+    ],
+    [
+     18,
+     35
+    ],
+    [
+     17,
+     34
+    ],
+    [
+     16,
+     33
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     14,
+     31
+    ],
+    [
+     13,
+     30
+    ],
+    [
+     12,
+     29
+    ],
+    [
+     11,
+     28
+    ],
+    [
+     10,
+     27
+    ]
+   ]
+  },
+  {
+   "id": "fenn_road",
+   "name": "the Fenn road",
+   "kind": "road",
+   "about": "Toward the Thornwood (E).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     32,
+     31
+    ],
+    [
+     31,
+     30
+    ],
+    [
+     31,
+     29
+    ],
+    [
+     31,
+     28
+    ],
+    [
+     31,
+     27
+    ],
+    [
+     31,
+     26
+    ],
+    [
+     31,
+     25
+    ],
+    [
+     31,
+     24
+    ],
+    [
+     31,
+     23
+    ],
+    [
+     30,
+     22
+    ],
+    [
+     29,
+     22
+    ],
+    [
+     28,
+     22
+    ],
+    [
+     27,
+     22
+    ],
+    [
+     26,
+     22
+    ],
+    [
+     25,
+     22
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     20,
+     22
+    ],
+    [
+     19,
+     22
+    ],
+    [
+     18,
+     21
+    ],
+    [
+     17,
+     21
+    ],
+    [
+     16,
+     21
+    ],
+    [
+     15,
+     21
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     17,
+     19
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     13,
+     18
+    ],
+    [
+     12,
+     18
+    ]
+   ]
+  },
+  {
+   "id": "low_road",
+   "name": "the low road",
+   "kind": "path",
+   "about": "South into the wet country (E).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     24,
+     34
+    ],
+    [
+     25,
+     35
+    ],
+    [
+     26,
+     36
+    ],
+    [
+     26,
+     37
+    ],
+    [
+     26,
+     38
+    ],
+    [
+     26,
+     39
+    ],
+    [
+     26,
+     40
+    ],
+    [
+     27,
+     41
+    ],
+    [
+     27,
+     42
+    ],
+    [
+     27,
+     43
+    ],
+    [
+     27,
+     44
+    ],
+    [
+     27,
+     45
+    ],
+    [
+     27,
+     46
+    ],
+    [
+     27,
+     47
+    ],
+    [
+     27,
+     48
+    ],
+    [
+     27,
+     49
+    ],
+    [
+     27,
+     50
+    ],
+    [
+     27,
+     51
+    ],
+    [
+     27,
+     52
+    ],
+    [
+     27,
+     53
+    ],
+    [
+     27,
+     54
+    ],
+    [
+     28,
+     54
+    ],
+    [
+     29,
+     54
+    ],
+    [
+     30,
+     54
+    ],
+    [
+     31,
+     54
+    ],
+    [
+     32,
+     54
+    ],
+    [
+     33,
+     53
+    ],
+    [
+     34,
+     52
+    ],
+    [
+     35,
+     51
+    ],
+    [
+     36,
+     51
+    ]
+   ]
+  },
+  {
+   "id": "marsh_path",
+   "name": "the marsh path",
+   "kind": "trail",
+   "about": "Through Sallow Fen; wisps lead travellers off it (q020).",
+   "cells": [
+    [
+     36,
+     51
+    ],
+    [
+     35,
+     51
+    ],
+    [
+     34,
+     52
+    ],
+    [
+     33,
+     53
+    ],
+    [
+     32,
+     54
+    ],
+    [
+     32,
+     55
+    ],
+    [
+     33,
+     56
+    ],
+    [
+     34,
+     57
+    ],
+    [
+     35,
+     58
+    ],
+    [
+     36,
+     59
+    ],
+    [
+     37,
+     60
+    ]
+   ]
+  },
+  {
+   "id": "barrow_road",
+   "name": "the barrow road",
+   "kind": "road",
+   "about": "The road of old graves (D).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     33,
+     32
+    ],
+    [
+     34,
+     32
+    ],
+    [
+     35,
+     32
+    ],
+    [
+     36,
+     33
+    ],
+    [
+     37,
+     33
+    ],
+    [
+     38,
+     33
+    ],
+    [
+     39,
+     33
+    ],
+    [
+     40,
+     33
+    ],
+    [
+     41,
+     33
+    ],
+    [
+     42,
+     33
+    ],
+    [
+     43,
+     33
+    ],
+    [
+     44,
+     34
+    ],
+    [
+     45,
+     35
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     47,
+     36
+    ],
+    [
+     48,
+     37
+    ],
+    [
+     49,
+     37
+    ],
+    [
+     50,
+     38
+    ],
+    [
+     51,
+     39
+    ],
+    [
+     51,
+     40
+    ],
+    [
+     51,
+     41
+    ],
+    [
+     51,
+     42
+    ],
+    [
+     51,
+     43
+    ],
+    [
+     51,
+     44
+    ],
+    [
+     50,
+     45
+    ],
+    [
+     51,
+     46
+    ],
+    [
+     52,
+     46
+    ],
+    [
+     53,
+     46
+    ],
+    [
+     54,
+     46
+    ],
+    [
+     55,
+     46
+    ],
+    [
+     56,
+     46
+    ],
+    [
+     57,
+     46
+    ]
+   ]
+  },
+  {
+   "id": "toll_road",
+   "name": "the toll road",
+   "kind": "road",
+   "about": "The caravan road east (D); the Toll Road League.",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     33,
+     32
+    ],
+    [
+     34,
+     32
+    ],
+    [
+     35,
+     32
+    ],
+    [
+     36,
+     33
+    ],
+    [
+     37,
+     33
+    ],
+    [
+     38,
+     33
+    ],
+    [
+     39,
+     33
+    ],
+    [
+     40,
+     33
+    ],
+    [
+     41,
+     33
+    ],
+    [
+     41,
+     32
+    ],
+    [
+     41,
+     31
+    ],
+    [
+     42,
+     30
+    ],
+    [
+     43,
+     29
+    ],
+    [
+     44,
+     28
+    ],
+    [
+     44,
+     27
+    ],
+    [
+     44,
+     26
+    ],
+    [
+     45,
+     25
+    ],
+    [
+     45,
+     24
+    ],
+    [
+     46,
+     23
+    ],
+    [
+     47,
+     22
+    ],
+    [
+     48,
+     21
+    ],
+    [
+     49,
+     20
+    ],
+    [
+     50,
+     19
+    ],
+    [
+     51,
+     19
+    ],
+    [
+     52,
+     18
+    ],
+    [
+     53,
+     17
+    ],
+    [
+     54,
+     16
+    ],
+    [
+     55,
+     15
+    ],
+    [
+     56,
+     14
+    ],
+    [
+     57,
+     14
+    ],
+    [
+     58,
+     14
+    ],
+    [
+     59,
+     14
+    ],
+    [
+     60,
+     14
+    ],
+    [
+     61,
+     14
+    ],
+    [
+     62,
+     14
+    ],
+    [
+     63,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "kell_road",
+   "name": "the Kell road",
+   "kind": "road",
+   "about": "South from Kell; a hill giant blocks it with a boulder (q039).",
+   "cells": [
+    [
+     42,
+     30
+    ],
+    [
+     41,
+     31
+    ],
+    [
+     41,
+     32
+    ],
+    [
+     42,
+     33
+    ],
+    [
+     43,
+     33
+    ],
+    [
+     44,
+     34
+    ],
+    [
+     45,
+     35
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     47,
+     36
+    ],
+    [
+     48,
+     37
+    ],
+    [
+     49,
+     37
+    ],
+    [
+     50,
+     38
+    ],
+    [
+     51,
+     39
+    ],
+    [
+     51,
+     40
+    ],
+    [
+     51,
+     41
+    ],
+    [
+     51,
+     42
+    ],
+    [
+     51,
+     43
+    ],
+    [
+     51,
+     44
+    ],
+    [
+     50,
+     45
+    ],
+    [
+     51,
+     46
+    ],
+    [
+     52,
+     46
+    ],
+    [
+     53,
+     46
+    ],
+    [
+     54,
+     46
+    ],
+    [
+     54,
+     47
+    ],
+    [
+     54,
+     48
+    ],
+    [
+     54,
+     49
+    ],
+    [
+     54,
+     50
+    ],
+    [
+     54,
+     51
+    ],
+    [
+     54,
+     52
+    ],
+    [
+     54,
+     53
+    ],
+    [
+     54,
+     54
+    ],
+    [
+     55,
+     55
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     56,
+     57
+    ],
+    [
+     56,
+     58
+    ],
+    [
+     56,
+     59
+    ],
+    [
+     56,
+     60
+    ],
+    [
+     56,
+     61
+    ],
+    [
+     55,
+     62
+    ],
+    [
+     54,
+     63
+    ]
+   ]
+  },
+  {
+   "id": "old_mine_track",
+   "name": "the old mine track",
+   "kind": "trail",
+   "about": "Up to the Kestrel mine (C).",
+   "cells": [
+    [
+     42,
+     30
+    ],
+    [
+     43,
+     29
+    ],
+    [
+     44,
+     28
+    ],
+    [
+     44,
+     27
+    ],
+    [
+     44,
+     26
+    ],
+    [
+     45,
+     25
+    ],
+    [
+     45,
+     24
+    ],
+    [
+     46,
+     23
+    ],
+    [
+     47,
+     22
+    ],
+    [
+     48,
+     21
+    ],
+    [
+     49,
+     22
+    ],
+    [
+     50,
+     22
+    ],
+    [
+     51,
+     23
+    ]
+   ]
+  },
+  {
+   "id": "old_salt_road",
+   "name": "the old salt road",
+   "kind": "road",
+   "about": "Salt carts from Saltmarch; stone sheep along the verge (q037).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     23,
+     34
+    ],
+    [
+     22,
+     34
+    ],
+    [
+     21,
+     35
+    ],
+    [
+     20,
+     35
+    ],
+    [
+     19,
+     35
+    ],
+    [
+     18,
+     35
+    ],
+    [
+     17,
+     34
+    ],
+    [
+     16,
+     33
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     14,
+     31
+    ],
+    [
+     13,
+     30
+    ],
+    [
+     12,
+     31
+    ],
+    [
+     11,
+     31
+    ],
+    [
+     10,
+     31
+    ],
+    [
+     9,
+     31
+    ],
+    [
+     8,
+     31
+    ],
+    [
+     7,
+     32
+    ],
+    [
+     6,
+     33
+    ],
+    [
+     5,
+     34
+    ],
+    [
+     4,
+     35
+    ],
+    [
+     3,
+     36
+    ],
+    [
+     2,
+     36
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     0,
+     35
+    ]
+   ]
+  },
+  {
+   "id": "drove_road",
+   "name": "the drove road",
+   "kind": "path",
+   "about": "Out to the Westdowns every week.",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     24,
+     34
+    ],
+    [
+     25,
+     35
+    ],
+    [
+     26,
+     36
+    ],
+    [
+     26,
+     37
+    ],
+    [
+     26,
+     38
+    ],
+    [
+     26,
+     39
+    ],
+    [
+     26,
+     40
+    ],
+    [
+     27,
+     41
+    ],
+    [
+     27,
+     42
+    ],
+    [
+     27,
+     43
+    ],
+    [
+     27,
+     44
+    ],
+    [
+     27,
+     45
+    ],
+    [
+     27,
+     46
+    ],
+    [
+     27,
+     47
+    ],
+    [
+     26,
+     47
+    ],
+    [
+     25,
+     47
+    ],
+    [
+     24,
+     47
+    ],
+    [
+     23,
+     47
+    ],
+    [
+     22,
+     47
+    ],
+    [
+     21,
+     47
+    ],
+    [
+     20,
+     47
+    ],
+    [
+     19,
+     47
+    ],
+    [
+     18,
+     48
+    ]
+   ]
+  },
+  {
+   "id": "hill_path",
+   "name": "the hill path",
+   "kind": "path",
+   "about": "Up into the south-western hills (D).",
+   "cells": [
+    [
+     32,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     24,
+     34
+    ],
+    [
+     25,
+     35
+    ],
+    [
+     26,
+     36
+    ],
+    [
+     26,
+     37
+    ],
+    [
+     26,
+     38
+    ],
+    [
+     26,
+     39
+    ],
+    [
+     26,
+     40
+    ],
+    [
+     27,
+     41
+    ],
+    [
+     27,
+     42
+    ],
+    [
+     27,
+     43
+    ],
+    [
+     27,
+     44
+    ],
+    [
+     27,
+     45
+    ],
+    [
+     27,
+     46
+    ],
+    [
+     26,
+     47
+    ],
+    [
+     25,
+     47
+    ],
+    [
+     24,
+     47
+    ],
+    [
+     23,
+     47
+    ],
+    [
+     22,
+     47
+    ],
+    [
+     21,
+     47
+    ],
+    [
+     20,
+     47
+    ],
+    [
+     19,
+     47
+    ],
+    [
+     18,
+     48
+    ],
+    [
+     17,
+     47
+    ],
+    [
+     16,
+     47
+    ],
+    [
+     15,
+     47
+    ],
+    [
+     14,
+     47
+    ],
+    [
+     13,
+     46
+    ],
+    [
+     12,
+     46
+    ],
+    [
+     11,
+     46
+    ],
+    [
+     10,
+     46
+    ],
+    [
+     9,
+     46
+    ],
+    [
+     8,
+     46
+    ],
+    [
+     7,
+     46
+    ],
+    [
+     6,
+     46
+    ],
+    [
+     5,
+     46
+    ],
+    [
+     4,
+     45
+    ],
+    [
+     3,
+     45
+    ],
+    [
+     2,
+     46
+    ],
+    [
+     1,
+     46
+    ]
+   ]
+  },
+  {
+   "id": "dog_wood_way",
+   "name": "Dog Wood Way",
+   "kind": "path",
+   "about": "",
+   "cells": [
+    [
+     34,
+     27
+    ],
+    [
+     33,
+     28
+    ],
+    [
+     32,
+     29
+    ]
+   ]
+  },
+  {
+   "id": "way_to_forgotten_rook",
+   "name": "the way to Forgotten Rook",
+   "kind": "trail",
+   "about": "Added to reach Forgotten Rook. Rename as you like.",
+   "cells": [
+    [
+     36,
+     33
+    ],
+    [
+     35,
+     34
+    ],
+    [
+     34,
+     35
+    ],
+    [
+     34,
+     36
+    ],
+    [
+     34,
+     37
+    ]
+   ]
+  },
+  {
+   "id": "way_to_wardens_end",
+   "name": "the way to Wardens' End",
+   "kind": "path",
+   "about": "Added to reach Wardens' End. Rename as you like.",
+   "cells": [
+    [
+     29,
+     13
+    ],
+    [
+     29,
+     12
+    ],
+    [
+     28,
+     11
+    ],
+    [
+     27,
+     10
+    ],
+    [
+     26,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "way_to_farmborough_watch",
+   "name": "the way to Farmborough Watch",
+   "kind": "trail",
+   "about": "Added to reach Farmborough Watch. Rename as you like.",
+   "cells": [
+    [
+     26,
+     9
+    ],
+    [
+     25,
+     8
+    ],
+    [
+     24,
+     8
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     22,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "way_to_lower_wend",
+   "name": "the way to Lower Wend",
+   "kind": "path",
+   "about": "Added to reach Lower Wend. Rename as you like.",
+   "cells": [
+    [
+     18,
+     48
+    ],
+    [
+     18,
+     49
+    ],
+    [
+     18,
+     50
+    ],
+    [
+     17,
+     51
+    ],
+    [
+     16,
+     52
+    ]
+   ]
+  },
+  {
+   "id": "way_to_lord_fennicks_tomb",
+   "name": "the way to Lord Fennick's tomb",
+   "kind": "trail",
+   "about": "Added to reach Lord Fennick's tomb. Rename as you like.",
+   "cells": [
+    [
+     46,
+     36
+    ],
+    [
+     46,
+     37
+    ],
+    [
+     45,
+     38
+    ],
+    [
+     44,
+     39
+    ],
+    [
+     44,
+     40
+    ],
+    [
+     44,
+     41
+    ]
+   ]
+  },
+  {
+   "id": "way_to_holloway_house",
+   "name": "the way to Holloway House",
+   "kind": "path",
+   "about": "Added to reach Holloway House. Rename as you like.",
+   "cells": [
+    [
+     31,
+     8
+    ],
+    [
+     32,
+     8
+    ],
+    [
+     33,
+     8
+    ],
+    [
+     34,
+     8
+    ],
+    [
+     35,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "way_to_lord_ashcombes_house",
+   "name": "the way to Lord Ashcombe's house",
+   "kind": "path",
+   "about": "Added to reach Lord Ashcombe's house. Rename as you like.",
+   "cells": [
+    [
+     31,
+     22
+    ],
+    [
+     32,
+     22
+    ],
+    [
+     33,
+     22
+    ],
+    [
+     34,
+     21
+    ],
+    [
+     35,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "way_to_the_old_quarry_and_proving_ground",
+   "name": "the way to the old quarry and proving ground",
+   "kind": "trail",
+   "about": "Added to reach the old quarry and proving ground. Rename as you like.",
+   "cells": [
+    [
+     29,
+     32
+    ],
+    [
+     29,
+     33
+    ],
+    [
+     29,
+     34
+    ],
+    [
+     30,
+     35
+    ],
+    [
+     30,
+     36
+    ]
+   ]
+  },
+  {
+   "id": "way_to_the_high_pasture",
+   "name": "the way to the high pasture",
+   "kind": "trail",
+   "about": "Added to reach the high pasture. Rename as you like.",
+   "cells": [
+    [
+     8,
+     46
+    ],
+    [
+     9,
+     47
+    ],
+    [
+     10,
+     48
+    ],
+    [
+     10,
+     49
+    ],
+    [
+     10,
+     50
+    ]
+   ]
+  },
+  {
+   "id": "way_to_briar_glen_co_lead_mine",
+   "name": "the way to Briar Glen Co. Lead Mine",
+   "kind": "trail",
+   "about": "Added to reach Briar Glen Co. Lead Mine. Rename as you like.",
+   "cells": [
+    [
+     51,
+     23
+    ],
+    [
+     51,
+     24
+    ],
+    [
+     51,
+     25
+    ],
+    [
+     51,
+     26
+    ],
+    [
+     51,
+     27
+    ],
+    [
+     52,
+     28
+    ],
+    [
+     53,
+     28
+    ]
+   ]
+  },
+  {
+   "id": "way_to_wintervale_iron_mine",
+   "name": "the way to Wintervale Iron Mine",
+   "kind": "trail",
+   "about": "Added to reach Wintervale Iron Mine. Rename as you like.",
+   "cells": [
+    [
+     15,
+     18
+    ],
+    [
+     15,
+     17
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     17,
+     15
+    ],
+    [
+     18,
+     14
+    ],
+    [
+     19,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "way_to_the_hill_shrine",
+   "name": "the way to the hill shrine",
+   "kind": "trail",
+   "about": "Added to reach the hill shrine. Rename as you like.",
+   "cells": [
+    [
+     11,
+     46
+    ],
+    [
+     11,
+     45
+    ],
+    [
+     11,
+     44
+    ],
+    [
+     11,
+     43
+    ],
+    [
+     11,
+     42
+    ],
+    [
+     11,
+     41
+    ],
+    [
+     10,
+     40
+    ],
+    [
+     9,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "way_to_sky_watch",
+   "name": "the way to Sky Watch",
+   "kind": "trail",
+   "about": "Added to reach Sky Watch. Rename as you like.",
+   "cells": [
+    [
+     10,
+     50
+    ],
+    [
+     10,
+     51
+    ],
+    [
+     9,
+     52
+    ],
+    [
+     8,
+     53
+    ],
+    [
+     7,
+     54
+    ],
+    [
+     6,
+     55
+    ],
+    [
+     5,
+     56
+    ]
+   ]
+  },
+  {
+   "id": "way_to_harrow_fort",
+   "name": "the way to Harrow Fort",
+   "kind": "path",
+   "about": "Added to reach Harrow Fort. Rename as you like.",
+   "cells": [
+    [
+     23,
+     7
+    ],
+    [
+     24,
+     6
+    ],
+    [
+     24,
+     5
+    ],
+    [
+     24,
+     4
+    ],
+    [
+     23,
+     3
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     22,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "way_to_crays_fen",
+   "name": "the way to Cray's Fen",
+   "kind": "path",
+   "about": "Added to reach Cray's Fen. Rename as you like.",
+   "cells": [
+    [
+     35,
+     8
+    ],
+    [
+     36,
+     7
+    ],
+    [
+     37,
+     7
+    ],
+    [
+     38,
+     7
+    ],
+    [
+     39,
+     7
+    ],
+    [
+     40,
+     7
+    ],
+    [
+     41,
+     7
+    ],
+    [
+     42,
+     6
+    ],
+    [
+     43,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "way_to_brack_ford",
+   "name": "the way to Brack Ford",
+   "kind": "path",
+   "about": "Added to reach Brack Ford. Rename as you like.",
+   "cells": [
+    [
+     22,
+     2
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     12,
+     4
+    ]
+   ]
+  }
+ ],
+ "crossings": [
+  {
+   "x": 44,
+   "y": 26,
+   "kind": "bridge",
+   "ways": [
+    "toll_road",
+    "old_mine_track"
+   ]
+  },
+  {
+   "x": 51,
+   "y": 27,
+   "kind": "ford",
+   "ways": [
+    "way_to_briar_glen_co_lead_mine"
+   ]
+  },
+  {
+   "x": 31,
+   "y": 28,
+   "kind": "bridge",
+   "ways": [
+    "north_road",
+    "fenn_road"
+   ]
+  },
+  {
+   "x": 31,
+   "y": 29,
+   "kind": "bridge",
+   "ways": [
+    "north_road",
+    "hennet_road",
+    "fenn_road"
+   ]
+  },
+  {
+   "x": 56,
+   "y": 56,
+   "kind": "ford",
+   "ways": [
+    "kell_road"
+   ]
+  }
+ ]
+}
