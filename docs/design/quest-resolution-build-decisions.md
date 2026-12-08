@@ -88,6 +88,8 @@ Q6's values are the brief's (`docs/balance/q6-medicine.md`): with medicine on ev
 
 Q7 adds no rule that moves a dispatch, so it has no balance report: the road the resolver reads is the one it read before unless something has raised it, and nothing raises a road yet. The client's road question costs a question's patience, and the draws for what a client or tradesperson has heard come from generators of their own.
 
+Q8's values are the brief's (`docs/balance/q8-misfiled.md`, against medicine and today). The tool plays single dispatches, so it sees only the fit penalty going, not the halved growth between them. Three of the cast are misfiled as they come (Bram, Hal and Isaura), and every party that takes one of them gains back 5. A fair party completes 81.5% against medicine's 81.0% and today's 77.2%, with deaths unchanged at 1.0 per 100; a strong party 91.5% against 90.3%; a weak party 72.4% against 71.4%. Every target in 6.4 still holds, a fair party's completion 4.3 points over today's against the 5 allowed. The medicine rows match Q6's report exactly, so nothing else moved. The fit penalty is turned off with `resolution.misfiled` rather than by setting `fit.per_misfiled_member` to 0 as the brief says, so `today` keeps it (QR61).
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
