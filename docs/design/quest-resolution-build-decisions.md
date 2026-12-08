@@ -90,6 +90,8 @@ Q7 adds no rule that moves a dispatch, so it has no balance report: the road the
 
 Q8's values are the brief's (`docs/balance/q8-misfiled.md`, against medicine and today). The tool plays single dispatches, so it sees only the fit penalty going, not the halved growth between them. Three of the cast are misfiled as they come (Bram, Hal and Isaura), and every party that takes one of them gains back 5. A fair party completes 81.5% against medicine's 81.0% and today's 77.2%, with deaths unchanged at 1.0 per 100; a strong party 91.5% against 90.3%; a weak party 72.4% against 71.4%. Every target in 6.4 still holds, a fair party's completion 4.3 points over today's against the 5 allowed. The medicine rows match Q6's report exactly, so nothing else moved. The fit penalty is turned off with `resolution.misfiled` rather than by setting `fit.per_misfiled_member` to 0 as the brief says, so `today` keeps it (QR61).
 
+Q9 adds words only, so it adds no switch; the balance tool's `all` rule set turns every switch on, the game as this brief leaves it. Its report (`docs/balance/q9-all.md`, against today, written with `--rules today,all --runs 200 --kit none,best,full --cohesion 0,20,-20 --seed 1`) meets every target in 6.4: a fair party completes 81.5% against today's 77.2%, with 1.0 deaths per 100 against 1.3; a strong party 91.5% against 88.9%; a weak party loses 1.3 per 100 against 6.3; and a fair party on a short road at or below its rank is turned back on 0.9% of dispatches against the 8% allowed. Every row of `all` matches Q8's `misfiled` exactly, so the words move no draw.
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
