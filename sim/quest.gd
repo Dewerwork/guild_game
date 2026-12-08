@@ -12,16 +12,23 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## The other fields a quest file may have: its client (the id of a
 ## townsperson who is a client, or for a client passing through, the block
 ## {"name", "about"}), the client's rumours (tag -> line), and the place it is set, the cause
-## behind it, the season it comes in and the threat it belongs to, each "" for
-## none. Nothing reads the last four yet. Then the road (quest resolution
+## behind it and the season it comes in, each "" for none. Nothing reads the
+## last three yet. (The old "threat" is retired: quests made from plots are
+## given their plot, beat and slip by the game, never in a file; see RETIRED.) Then the road (quest resolution
 ## 5.3): the road taken there and back (a road id, which a quest with a
 ## distance may leave out for the default), road_tags and return_tags (to
 ## override the road's own tags one way), road_hazards ([{"tag", "layer":
 ## "travel" | "return"}]), retrieve (true when the job is to bring something
 ## back, LAY-8) and road_draft (true while the road chosen awaits David).
 ## Last, at_risk: true when someone's life hangs on the job (TMP-4).
-const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat", "road", "road_tags",
+const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "road", "road_tags",
 	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk"]
+## Fields a quest file once had, each with what to do instead (plot build
+## brief 9.2, NAM-3).
+const RETIRED := {"threat": "Quests made from plots are given their plot, beat and slip by the game."}
+## Fields the game sets on quests made from plot slips (P3), never written in
+## a quest file.
+const SET_BY_GAME: Array[String] = ["plot", "beat", "slip"]
 ## Where a road hazard can wait.
 const ROAD_LAYERS: Array[String] = ["travel", "return"]
 
@@ -264,7 +271,11 @@ static func validate(data: GameData) -> Array[String]:
 			problems.append("Quest id %s is used twice." % label)
 		seen_ids[label] = true
 		for field: Variant in quest:
-			if not FIELDS.has(str(field)) and not OTHER_FIELDS.has(str(field)):
+			if RETIRED.has(str(field)):
+				problems.append("Quest %s has a %s field, which is retired; take it out. %s" % [label, field, RETIRED[field]])
+			elif SET_BY_GAME.has(str(field)):
+				problems.append("Quest %s names a %s; plot, beat and slip are set by the game on quests made from plot slips, and never written in a quest file." % [label, field])
+			elif not FIELDS.has(str(field)) and not OTHER_FIELDS.has(str(field)):
 				problems.append("Quest %s has an unknown field, %s." % [label, field])
 		var place := str(quest.get("place", ""))
 		if not place.is_empty() and data.place_def(place).is_empty():
@@ -273,10 +284,8 @@ static func validate(data: GameData) -> Array[String]:
 		if not season.is_empty() and not Calendar.SEASONS.has(season):
 			problems.append("Quest %s has season %s; a season is one of %s, or \"\" for any." % [label, season,
 				", ".join(Calendar.SEASONS)])
-		for field: String in ["cause", "threat"]:
-			if not str(quest.get(field, "")).is_empty():
-				problems.append("Quest %s names a %s, %s, but there are no %ss yet: leave it \"\"." % [label, field,
-					quest[field], field])
+		if not str(quest.get("cause", "")).is_empty():
+			problems.append("Quest %s names a cause, %s, but there are no causes yet: leave it \"\"." % [label, quest["cause"]])
 		for field: String in ["claimed_rank", "true_rank"]:
 			if not data.ranks.has(str(quest.get(field, ""))):
 				problems.append("Quest %s has an unknown %s." % [label, field])

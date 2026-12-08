@@ -103,24 +103,26 @@ func test_a_debrief_reveals_the_true_rank_and_hidden_hazard() -> void:
 	assert_eq(PackedStringArray(slip["hidden_hazards"]), PackedStringArray(["Undead"]))
 
 
-func test_every_quest_file_has_where_why_when_and_threat_and_all_are_valid() -> void:
+func test_every_quest_file_has_where_why_and_when_and_all_are_valid() -> void:
 	var data := GameData.load_default()
 	assert_eq(data.quests.size(), 48)
 	for quest: Dictionary in data.quests:
-		for field: String in ["place", "cause", "season", "threat"]:
+		for field: String in ["place", "cause", "season"]:
 			assert_true(quest.has(field), "%s has %s" % [quest["id"], field])
+		assert_false(quest.has("threat"), "%s has no threat: threats are plots now (NAM-3)" % quest["id"])
 	assert_eq(Quest.validate(data), [] as Array[String])
 
 
-func test_a_quests_place_season_cause_and_threat_are_checked() -> void:
+func test_a_quests_place_season_and_cause_are_checked_and_threat_is_retired() -> void:
 	var odd := H.quest("q9", {"client": {"name": "A client", "about": "from the mill"}, "place": "moon",
-		"season": "monsoon", "cause": "drought", "threat": "the_waking", "colour": "red"})
+		"season": "monsoon", "cause": "drought", "threat": "the_waking", "colour": "red", "plot": "barrow_rising"})
 	var problems := Quest.validate(H.custom_data([odd], []))
 	assert_has(problems, "Quest q9 is set at moon, which is not a place.")
 	assert_has(problems, "Quest q9 has season monsoon; a season is one of spring, summer, autumn, winter, or \"\" for any.")
 	assert_has(problems, "Quest q9 names a cause, drought, but there are no causes yet: leave it \"\".")
-	assert_has(problems, "Quest q9 names a threat, the_waking, but there are no threats yet: leave it \"\".")
+	assert_has(problems, "Quest q9 has a threat field, which is retired; take it out. Quests made from plots are given their plot, beat and slip by the game.")
+	assert_has(problems, "Quest q9 names a plot; plot, beat and slip are set by the game on quests made from plot slips, and never written in a quest file.")
 	assert_has(problems, "Quest q9 has an unknown field, colour.")
 	var good := H.quest("q8", {"client": {"name": "A client", "about": "from the mill"}, "place": "thornwick",
-		"season": "autumn", "cause": "", "threat": ""})
+		"season": "autumn", "cause": ""})
 	assert_eq(Quest.validate(H.custom_data([good], [])), [] as Array[String])

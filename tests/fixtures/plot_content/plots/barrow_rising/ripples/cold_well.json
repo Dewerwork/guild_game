@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "cold_well",
+  "route": "dead_livestock",
+  "progress": [0, 100],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {"to": "hall", "tags": [], "place": "", "road": "", "client": ""},
+  "fact": "sour_well_water",
+  "track_nudge": {},
+  "surfaces": {
+    "gossip": {
+      "faint": "Someone says the milk's been turning early out past the mill.",
+      "clear": "A drover says three cows died by the Fenn well, and the water's gone cold and sour.",
+      "plain": "The wells by the dead cattle have gone sour and cold; something under them is drawing the life out."
+    }
+  },
+  "draft": true,
+  "writer": {}
+}

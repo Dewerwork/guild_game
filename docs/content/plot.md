@@ -1,0 +1,99 @@
+# A plot
+
+One of the villain's schemes, running underneath the ordinary job: what the villain needs (its tracks), the ways it can get it (routes), how far along it is (stages), and when it starts. Its beats, ripples and finale are files of their own in the same folder.
+
+**Where it goes:** a folder per plot, `data/plots/<id>/`, named by the plot's id, holding:
+
+```
+plot.json            this page
+facts.json           this page, below
+beats/<id>.json      one beat each: beat.md
+ripples/<id>.json    one ripple each: ripple.md
+finale.json          finale.md
+```
+
+Nothing else goes in the folder. The workbench exports it; [writing-a-plot.md](writing-a-plot.md) says how a plot plays.
+
+## Blank record
+
+```json
+{
+  "format": 1,
+  "id": "",
+  "name": "",
+  "start": {"after": "", "gap_days": 0, "requires": [], "excludes": [], "answers_lessons": [], "modifiers": []},
+  "deadline_day": 0,
+  "tracks": [],
+  "stages": [],
+  "tells": [],
+  "agents": [],
+  "draft": true,
+  "writer": {"purpose": "", "notes": "", "plan": ""}
+}
+```
+
+A track, a route, a stage and a start modifier:
+
+```json
+{"id": "", "name": "", "threshold": 1, "routes": []}
+{"id": "", "name": "", "blocked_by": [], "growth": 0, "fallback": false}
+{"id": "", "name": "", "from_pct": 0, "ripple_cap": 1, "world": "", "effects": [], "hall_mood": []}
+{"result": "", "flags": [], "awareness_at_least": 0, "days": 0, "worse_percent": 0}
+```
+
+## Fields
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `format` | yes | `1`. A file of a newer format leaves the whole plot out until the game is updated |
+| `id` | yes | The folder's name |
+| `name` | yes | What the writer calls it. Never shown to the clerk |
+| `start.after` | yes | The plot this one follows, or `""`. Exactly one plot, the first, follows none; the hunt (see [villain.md](villain.md)) follows none either |
+| `start.gap_days` | yes | Days between the end of the plot before and this one's start |
+| `start.requires`, `start.excludes` | yes | World flags that must all be set, and none of which may be, for this plot to start. The first plot requires nothing |
+| `start.answers_lessons` | yes | Villain lesson ids this plot answers |
+| `start.modifiers` | yes | Each waits for the `result` of the plot before, for `flags` all set, and for awareness of at least `awareness_at_least` (a percentage), all that it names; when they hold, `days` is added to the gap (below 0 is sooner) and the plot starts `worse_percent` further on. Each needs at least one thing to wait for |
+| `deadline_day` | yes | The plot day after which every track turns to its fallback route; `0` for none |
+| `tracks` | yes | What the villain needs, each with a `threshold` (from 1) and its `routes` in order |
+| `routes` | yes | Each route is `blocked_by` any of its flags; the first route not blocked is the one the villain is using. `growth` is added to the track each week the route is in use. Exactly one route of a track is the `fallback`: the last, blocked by nothing, with a way to fill (its own growth, or a beat or ripple on it that adds to the track) |
+| `stages` | yes | In order, the first from 0, each `from_pct` (a percentage of progress) later than the last. `ripple_cap` is for ripples (stage P5); `world` is prose for the writer and the inspector; `effects` and `hall_mood` wait for world effects |
+| `tells` | yes | Fact ids (this plot's or the villain's) that are this plot's signature signs |
+| `agents` | yes | The villain's agents this plot uses |
+| `draft` | no | `true` while the plot awaits approval |
+| `writer` | no | The workbench's notes. The rules never read it |
+
+## facts.json
+
+```json
+{"format": 1, "plot": "", "facts": [], "draft": true}
+```
+
+`plot` is the folder's plot id. `facts` are the plot-scope facts.
+
+### A fact
+
+```json
+{"id": "", "text": "", "kind": "supporting", "lands": "notes", "place": "", "stale_after": "", "warns_days": 0, "writer": {"unlocks": ""}}
+```
+
+| Field | What it is |
+| --- | --- |
+| `id` | Unique across the plot (its facts.json and every beat's facts) and its villain (with the agents'). A plot's content may name any of them |
+| `text` | The fact, as the clerk would write it down |
+| `kind` | `key`, `supporting` or `thread`. A key fact needs at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple or an agent caught, each counted once |
+| `lands` | `notes`, `map` or `both`. `map` and `both` need a `place` |
+| `place` | A place id from `data/places/`, or `""` |
+| `stale_after` | A flag; once set, the fact is marked stale. Or `""` |
+| `warns_days` | For a fact that warns of the finale night, the days' warning it gives; 0 for none |
+| `writer.unlocks` | The workbench's note of what the fact opens up |
+
+## What checks it
+
+`PlotChecks` (`sim/plot_checks.gd`) and `PlotContent.read` (`sim/plot_content.gd`), called by `GameData.validate`, for example:
+
+- `data/plots/barrow_rising/ has no finale.json; every plot folder holds plot.json, facts.json and finale.json.`
+- `Plot barrow_rising, track risen_dead has 2 fallback routes; it needs exactly one.`
+- `Plot barrow_rising: route hollin_dead is blocked by the flag hollin_graves_salted, which nothing sets; a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson.`
+- `Plot barrow_rising: stage the_rising starts at 40, no later than the stage before it; each stage starts later than the last.`
+- `Plots barrow_rising and cold_harvest both start the game (no start.after); only one may.`
+- `Plot barrow_rising: the key fact cold_marks can be found only one way (beat drowned_bell, slip drowned_bell, the interview); a key fact needs at least two.`

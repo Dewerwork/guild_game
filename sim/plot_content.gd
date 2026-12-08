@@ -1,0 +1,377 @@
+class_name PlotContent
+extends RefCounted
+## The villain and the plots (plot build brief, stage P1), read from
+## data/villains/ (one villain, one file) and data/plots/<id>/, each plot a
+## folder of:
+##
+##   plot.json            the plot: start, deadline, tracks, routes, stages, tells, agents
+##   facts.json           plot-scope facts: {"format", "plot", "facts", "draft"}
+##   beats/<id>.json      one beat each, with its own facts and its slips or visit
+##   ripples/<id>.json    one ripple each
+##   finale.json          the finale: {"format", "plot", "parts", "waves", "helpers", "results"}
+##
+## A loaded plot is its plot.json record with "facts" (facts.json's list),
+## "facts_file" (facts.json itself), "beats", "ripples" (each in file-name
+## order) and "finale" added (LOADED_KEYS). Plots are
+## kept in id order. Every record is made read-only once loaded: a running
+## plot keeps its state in PlotWorld (P2), never in its content.
+##
+## SHAPES says what each record holds, field by field, in the order the
+## workbench writes them (EXP-4); PlotChecks checks records against it and
+## docs/content/ shows them. Every file carries "format" (EXP-3); every
+## record may carry "writer" (the workbench's notes, never read by the rules;
+## EXP-5) and each file "draft" (true while it awaits David).
+
+const VILLAINS_DIR := "res://data/villains"
+const PLOTS_DIR := "res://data/plots"
+## The format of the files this game reads (EXP-3).
+const FORMAT := 1
+## The files in every plot folder, beside its beats/ and ripples/ folders.
+const PLOT_FILES: Array[String] = ["plot.json", "facts.json", "finale.json"]
+const PLOT_FOLDERS: Array[String] = ["beats", "ripples"]
+## The eight bands of a slip, in order (RES-1, RES-2).
+const BANDS: Array[String] = ["disrupted", "costly_disrupted", "hollow", "costly_hollow", "repelled", "loud_failure",
+	"turned_back", "ignored"]
+## Where a ripple can surface (RIP-5), and what each must attach to (RIP-4).
+const SURFACES := {"debrief_line": "quest", "interview_question": "quest", "loot": "quest", "gossip": "hall",
+	"notice": "morning"}
+## Fields a file may have beside its shape, and a record anywhere.
+const FILE_EXTRAS: Array[String] = ["draft", "writer"]
+const RECORD_EXTRAS: Array[String] = ["writer"]
+
+## Each record's fields, in order, and what each holds:
+##   id       lower case letters, digits and underscores, not empty
+##   ref      an id, or "" for none
+##   refs     a list of ids
+##   name     words, not empty;  text: words, or ""
+##   texts    a list of lines
+##   int, int0, int1    a whole number; from 0; from 1
+##   pct      a whole number from 0 to 100;  change: from -100 to 100
+##   bool, rank (a rank letter), range ([first, last], whole numbers from 0)
+##   changes  {track id: a whole number}
+##   lines    {tag: a line} (a slip's rumours)
+##   list     a list, reserved for a later stage
+##   content  words, or an object, not empty (a ripple's clarity)
+##   client   a townsperson's id, or {"name", "about"}
+##   enum:a|b one of these words ("" among them when it may be empty)
+##   shape:x  an object of shape x;  list:x  a list of them;  map:x  {key: x}
+##   bands    all eight bands, each of shape band
+##   surfaces {surface: clarity}, at least one
+##   visit    an object of shape visit, or {} for none
+const SHAPES := {
+	"villain": {"format": "int1", "id": "id", "name": "name", "short_name": "name", "figure": "name",
+		"facts": "list:fact", "agents": "list:agent", "awareness": "shape:awareness",
+		"villain_lessons": "list:villain_lesson", "hunt": "shape:hunt"},
+	"agent": {"id": "id", "name": "name", "short_name": "name", "figure": "name", "facts": "list:fact",
+		"if_caught": "shape:if_caught", "returns": "bool"},
+	"if_caught": {"facts": "refs", "scene": "list:line"},
+	"awareness": {"reactions": "list:reaction"},
+	"reaction": {"level": "pct", "text": "name"},
+	"villain_lesson": {"id": "id", "after_results": "refs", "requires": "refs", "excludes": "refs", "sets": "refs",
+		"text": "text"},
+	"hunt": {"needs": "refs", "plot": "ref"},
+	"fact": {"id": "id", "text": "name", "kind": "enum:key|supporting|thread", "lands": "enum:map|notes|both",
+		"place": "ref", "stale_after": "ref", "warns_days": "int0"},
+	"plot": {"format": "int1", "id": "id", "name": "name", "start": "shape:start", "deadline_day": "int0",
+		"tracks": "list:track", "stages": "list:stage", "tells": "refs", "agents": "refs"},
+	"start": {"after": "ref", "gap_days": "int0", "requires": "refs", "excludes": "refs", "answers_lessons": "refs",
+		"modifiers": "list:modifier"},
+	"modifier": {"result": "ref", "flags": "refs", "awareness_at_least": "pct", "days": "int", "worse_percent": "pct"},
+	"track": {"id": "id", "name": "name", "threshold": "int1", "routes": "list:route"},
+	"route": {"id": "id", "name": "name", "blocked_by": "refs", "growth": "int0", "fallback": "bool"},
+	"stage": {"id": "id", "name": "name", "from_pct": "pct", "ripple_cap": "int0", "world": "text", "effects": "list",
+		"hall_mood": "texts"},
+	"facts_file": {"format": "int1", "plot": "id", "facts": "list:fact"},
+	"beat": {"format": "int1", "id": "id", "kind": "enum:quest|visit", "entry": "enum:posted|observed|ripple|",
+		"appear": "shape:appear", "window_days": "int0", "route": "ref", "variant_group": "ref", "priority": "int",
+		"requires": "refs", "excludes": "refs", "facts": "list:fact", "slips": "list:slip", "visit": "visit"},
+	"appear": {"days": "range", "after_flag": "ref", "at_progress_pct": "pct"},
+	"slip": {"id": "id", "client": "client", "title": "name", "client_text": "text", "claimed_rank": "rank",
+		"party_asked": "int1", "place": "ref", "place_text": "text", "reward": "int0", "deadline_days": "int0",
+		"distance_days": "int0", "rumours": "lines", "truth": "shape:truth", "disruption": "shape:disruption",
+		"interview": "shape:interview", "recon": "shape:recon", "observations": "list:observation", "bands": "bands"},
+	"truth": {"rank": "rank", "tags": "refs", "visible_tags": "refs", "road": "ref", "return_tags": "refs",
+		"retrieve": "bool", "work_days": "int1", "party_min": "int1", "party_max": "int1", "hazards": "list:hazard"},
+	"hazard": {"tag": "id", "layer": "enum:main|travel|return", "revealed_by": "ref"},
+	"disruption": {"facts": "refs", "tags": "refs", "item": "text", "hint": "text"},
+	"interview": {"patience": "int0", "questions": "list:question"},
+	"question": {"id": "id", "topic": "text", "prompt": "name", "cost": "int0", "after_mode": "enum:any|all",
+		"after_nodes": "refs", "after_facts": "refs", "answer": "text", "warm": "text", "pressing": "text",
+		"reveals": "ref", "conf": "enum:hearsay|likely|reported|confirmed|", "lie": "bool", "truth": "text",
+		"truth_fact": "ref", "gives_pressing": "bool", "gives_fact": "ref"},
+	"recon": {"exposure": "pct", "exposed_flags": "refs", "days": "shape:recon_days", "checks": "list:recon_check"},
+	"recon_days": {"scout": "int0", "watch": "int0", "ask_around": "int0", "sample": "int0", "follow": "int0"},
+	"recon_check": {"type": "enum:scout|watch|ask_around|sample|follow", "fact": "id", "skill": "id", "level": "int0"},
+	"observation": {"fact": "id", "skill": "id", "level": "int0", "mode": "enum:volunteered|asked", "topic": "text",
+		"line": "name", "bold": "text", "cautious": "text", "chatty": "text", "reserved": "text"},
+	"band": {"travel": "text", "main": "text", "return": "text", "flags": "refs", "tracks": "changes",
+		"awareness": "change", "standing": "list", "world": "text", "effects": "list", "aftermath": "text",
+		"loot": "list:loot"},
+	"loot": {"id": "id", "name": "name", "kind": "enum:normal|evidence|plot", "fact": "ref", "value": "int0"},
+	"visit": {"visitor": "id", "when": "shape:when", "scene": "list:line", "exit": "shape:exit"},
+	"when": {"awareness_at_least": "pct", "flags": "refs"},
+	"line": {"id": "id", "speaker": "enum:visitor|clerk|narration", "text": "name", "choices": "list:choice",
+		"next": "ref"},
+	"choice": {"text": "name", "reveals": "ref", "flags": "refs", "next": "ref"},
+	"exit": {"text": "name", "let_go": "shape:let_go", "chase": "shape:chase"},
+	"let_go": {"text": "name", "flags": "refs"},
+	"chase": {"tests": "list:chase_test", "flags": "refs", "results": "list:chase_result"},
+	"chase_test": {"skill": "id", "level": "int0"},
+	"chase_result": {"min_margin": "int", "text": "name", "harm": "enum:hurt|badly_hurt|dead|", "fact": "ref",
+		"item": "text", "flags": "refs", "tracks": "changes", "agent_status": "enum:caught|dead|gone|"},
+	"ripple": {"format": "int1", "id": "id", "route": "id", "progress": "range", "requires": "refs",
+		"excludes": "refs", "weight": "int1", "max_times": "int0", "cooldown_days": "int0", "attach": "shape:attach",
+		"fact": "id", "track_nudge": "changes", "surfaces": "surfaces"},
+	"attach": {"to": "enum:quest|hall|morning", "tags": "refs", "place": "ref", "road": "ref", "client": "ref"},
+	"clarity": {"faint": "content", "clear": "content", "plain": "content"},
+	"finale": {"format": "int1", "plot": "id", "parts": "list:part", "waves": "list:wave", "helpers": "list",
+		"results": "list:result"},
+	"part": {"id": "id", "name": "name", "track": "id", "wave": "id", "place": "id", "rank": "rank",
+		"tags": "refs", "hazards": "list:part_hazard", "revealed_by": "refs", "removed_by": "refs",
+		"weakened_by": "refs", "by_route": "map:route_shape", "results": "shape:part_results"},
+	"part_hazard": {"tag": "id", "revealed_by": "ref"},
+	"route_shape": {"rank_shift": "int", "add_tags": "refs", "remove_tags": "refs"},
+	"part_results": {"won": "text", "costly": "text", "lost": "text", "disaster": "text"},
+	"wave": {"id": "id", "name": "name", "text": "text"},
+	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "text", "flags": "refs",
+		"awareness": "change"},
+}
+## What each shape is called in a message when it is one of a list.
+const LABELS := {
+	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "villain_lesson": "villain lesson",
+	"modifier": "start modifier", "track": "track", "route": "route", "stage": "stage", "slip": "slip",
+	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
+	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
+	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
+	"result": "result",
+}
+## The keys a loaded plot gains beside its plot.json fields.
+const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "finale"]
+## The shape of each file.
+const FILE_SHAPES := {"villain": "villain", "plot.json": "plot", "facts.json": "facts_file", "finale.json": "finale",
+	"beats": "beat", "ripples": "ripple"}
+
+
+## Reads the villain and the plots: {"villains", "plots", "problems"}.
+## problems is what reading found (a file that is not JSON, a format this
+## game does not read, a file not named by its id, a plot folder missing a
+## file); GameData.validate reports them.
+static func read(villain_dir: String = VILLAINS_DIR, plot_dir: String = PLOTS_DIR) -> Dictionary:
+	var problems: Array[String] = []
+	var villains: Array[Dictionary] = []
+	var too_new := false
+	for file_name: String in _json_files(villain_dir):
+		var path := villain_dir.path_join(file_name)
+		var record: Variant = _read_object(path, problems)
+		if record == null:
+			continue
+		var format := _format_problem(path, record, problems)
+		if format == "newer":
+			too_new = true
+			continue
+		_named_by_id(path, file_name, record, "villain", problems)
+		villains.append(record)
+	var plots: Array[Dictionary] = []
+	var folders: Array = Array(DirAccess.get_directories_at(plot_dir)) if DirAccess.dir_exists_absolute(plot_dir) else []
+	folders.sort()
+	for folder: String in folders:
+		var plot := _read_plot(plot_dir.path_join(folder), folder, problems)
+		if not plot.is_empty():
+			plots.append(plot)
+	if too_new and not plots.is_empty():
+		problems.append("The villain's file is newer than this game reads, so every plot is left out until the game is updated.")
+		plots.clear()
+	plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("id", "")) < str(b.get("id", "")))
+	return {"villains": freeze(villains), "plots": freeze(plots), "problems": problems}
+
+
+## Makes a value read-only all the way down, and returns it.
+static func freeze(value: Variant) -> Variant:
+	if value is Dictionary:
+		for key: Variant in value:
+			freeze(value[key])
+		(value as Dictionary).make_read_only()
+	elif value is Array:
+		for item: Variant in value:
+			freeze(item)
+		(value as Array).make_read_only()
+	return value
+
+
+## The plot in one folder, with its parts under it, or {} if it cannot be
+## played (a file missing, unreadable, or of a newer format).
+static func _read_plot(folder_path: String, folder: String, problems: Array[String]) -> Dictionary:
+	var where := "data/plots/%s/" % folder if folder_path.begins_with(PLOTS_DIR) else folder_path + "/"
+	var whole := true
+	var parts := {}
+	for file_name: String in DirAccess.get_files_at(folder_path):
+		if not PLOT_FILES.has(file_name):
+			problems.append("%s%s is not a plot file; a plot folder holds plot.json, facts.json, finale.json, beats/ and ripples/." % [where, file_name])
+	for sub: String in DirAccess.get_directories_at(folder_path):
+		if not PLOT_FOLDERS.has(sub):
+			problems.append("%s%s/ is not a plot folder; a plot folder holds plot.json, facts.json, finale.json, beats/ and ripples/." % [where, sub])
+	for file_name: String in PLOT_FILES:
+		var path := folder_path.path_join(file_name)
+		if not FileAccess.file_exists(path):
+			problems.append("%s has no %s; every plot folder holds plot.json, facts.json and finale.json." % [where, file_name])
+			whole = false
+			continue
+		var record: Variant = _read_object(path, problems, where + file_name)
+		if record == null or _format_problem(where + file_name, record, problems, folder) != "":
+			whole = false
+			continue
+		parts[file_name] = record
+	for sub: String in PLOT_FOLDERS:
+		parts[sub] = []
+		for file_name: String in _json_files(folder_path.path_join(sub)):
+			var label := "%s%s/%s" % [where, sub, file_name]
+			var record: Variant = _read_object(folder_path.path_join(sub).path_join(file_name), problems, label)
+			if record == null or _format_problem(label, record, problems, folder) != "":
+				whole = false
+				continue
+			_named_by_id(label, file_name, record, sub.trim_suffix("s"), problems)
+			(parts[sub] as Array).append(record)
+	if not whole:
+		return {}
+	var plot: Dictionary = (parts["plot.json"] as Dictionary).duplicate()
+	if str(plot.get("id", "")) != folder:
+		problems.append("%splot.json holds the plot \"%s\"; name the folder by the plot's id (data/plots/%s/)." % [where,
+			plot.get("id", ""), plot.get("id", "")])
+	for file_name: String in ["facts.json", "finale.json"]:
+		var named := str((parts[file_name] as Dictionary).get("plot", ""))
+		if named != str(plot.get("id", "")):
+			problems.append("%s%s says it belongs to the plot \"%s\"; it sits in %s's folder." % [where, file_name, named,
+				plot.get("id", "")])
+	var facts: Variant = (parts["facts.json"] as Dictionary).get("facts", [])
+	plot["facts"] = facts if facts is Array else []
+	plot["facts_file"] = parts["facts.json"]
+	plot["beats"] = parts["beats"]
+	plot["ripples"] = parts["ripples"]
+	plot["finale"] = parts["finale.json"]
+	return plot
+
+
+## "" when the file's format is one this game reads; "missing" or "newer"
+## when not, with the problem added.
+static func _format_problem(label: String, record: Dictionary, problems: Array[String], plot: String = "") -> String:
+	var format: Variant = record.get("format")
+	if not (format is float or format is int) or not is_equal_approx(float(format), roundf(float(format))) or float(format) < 1:
+		problems.append("%s has no \"format\"; every villain and plot file carries \"format\": %d." % [_short(label), FORMAT])
+		return "missing"
+	if int(format) > FORMAT:
+		if plot.is_empty():
+			problems.append("%s is format %d, and this game reads format %d." % [_short(label), int(format), FORMAT])
+		else:
+			problems.append("%s is format %d, and this game reads format %d; the plot %s is left out until the game is updated." % [
+				_short(label), int(format), FORMAT, plot])
+		return "newer"
+	return ""
+
+
+static func _named_by_id(label: String, file_name: String, record: Dictionary, kind: String,
+		problems: Array[String]) -> void:
+	var id := str(record.get("id", ""))
+	if file_name.get_basename() != id:
+		problems.append("%s holds the %s \"%s\"; name each file by the id inside it (%s.json)." % [_short(label), kind, id, id])
+
+
+## A file's JSON object, or null with a problem.
+static func _read_object(path: String, problems: Array[String], label: String = "") -> Variant:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		problems.append("%s is not a JSON object; export it again or mend it by hand." % _short(label if not label.is_empty() else path))
+		return null
+	return json.data
+
+
+static func _json_files(dir: String) -> Array:
+	if not DirAccess.dir_exists_absolute(dir):
+		return []
+	var out: Array = []
+	for file_name: String in DirAccess.get_files_at(dir):
+		if file_name.ends_with(".json"):
+			out.append(file_name)
+	out.sort()
+	return out
+
+
+static func _short(path: String) -> String:
+	return path.trim_prefix("res://")
+
+
+# ---------------------------------------------------------------------------
+# Lookups
+
+
+## The plot with this id, or {}.
+static func plot(data: GameData, id: String) -> Dictionary:
+	for one: Dictionary in data.plots:
+		if str(one.get("id", "")) == id:
+			return one
+	return {}
+
+
+## The villain, or {} if there is none.
+static func villain(data: GameData) -> Dictionary:
+	return data.villains[0] if not data.villains.is_empty() else {}
+
+
+## The plot that starts the game: the one with no start.after that is not
+## the hunt. "" if there is none, or more than one (PlotChecks says so).
+static func first_plot(data: GameData) -> String:
+	var hunt := str(villain(data).get("hunt", {}).get("plot", "")) if villain(data).get("hunt") is Dictionary else ""
+	var found: Array[String] = []
+	for one: Dictionary in data.plots:
+		var start: Variant = one.get("start", {})
+		if start is Dictionary and str((start as Dictionary).get("after", "")).is_empty() and str(one.get("id", "")) != hunt:
+			found.append(str(one.get("id", "")))
+	return found[0] if found.size() == 1 else ""
+
+
+## Every fact a plot's content may name: its own, its beats', the villain's
+## and the villain's agents' (PB4). fact id -> fact.
+static func facts_in_scope(data: GameData, plot_record: Dictionary) -> Dictionary:
+	var out := {}
+	var lists: Array = [plot_record.get("facts", [])]
+	for beat: Variant in plot_record.get("beats", []):
+		if beat is Dictionary:
+			lists.append((beat as Dictionary).get("facts", []))
+	var the_villain := villain(data)
+	lists.append(the_villain.get("facts", []))
+	for agent: Variant in the_villain.get("agents", []):
+		if agent is Dictionary:
+			lists.append((agent as Dictionary).get("facts", []))
+	for list: Variant in lists:
+		if not list is Array:
+			continue
+		for fact: Variant in list:
+			if fact is Dictionary and not out.has(str((fact as Dictionary).get("id", ""))):
+				out[str(fact["id"])] = fact
+	return out
+
+
+## A plot's track with this id, or {}.
+static func track(plot_record: Dictionary, id: String) -> Dictionary:
+	for one: Variant in plot_record.get("tracks", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == id:
+			return one
+	return {}
+
+
+## The track a route belongs to, or "".
+static func track_of_route(plot_record: Dictionary, route: String) -> String:
+	for one: Variant in plot_record.get("tracks", []):
+		if not one is Dictionary:
+			continue
+		for each: Variant in (one as Dictionary).get("routes", []):
+			if each is Dictionary and str((each as Dictionary).get("id", "")) == route:
+				return str(one.get("id", ""))
+	return ""
+
+
+## A plot's beat with this id, or {}.
+static func beat(plot_record: Dictionary, id: String) -> Dictionary:
+	for one: Variant in plot_record.get("beats", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == id:
+			return one
+	return {}

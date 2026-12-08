@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "quiet_stranger",
+  "kind": "visit",
+  "entry": "",
+  "appear": {"days": [20, 24], "after_flag": "", "at_progress_pct": 0},
+  "window_days": 0,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [],
+  "visit": {
+    "visitor": "absalom_grieve",
+    "when": {"awareness_at_least": 0, "flags": []},
+    "scene": [
+      {
+        "id": "door",
+        "speaker": "narration",
+        "choices": [],
+        "next": "counter",
+        "text": "A thin man in good black comes in out of the rain and waits his turn."
+      },
+      {
+        "id": "counter",
+        "speaker": "visitor",
+        "next": "",
+        "text": "\"I'm told you send folk out to Hollin. A sad place. I paid for masses there once.\"",
+        "choices": [
+          {
+            "text": "Ask why he paid.",
+            "reveals": "stranger_paid_masses",
+            "flags": ["grieve_was_asked"],
+            "next": "why"
+          },
+          {"text": "Thank him and say good day.", "reveals": "", "flags": [], "next": ""}
+        ]
+      },
+      {
+        "id": "why",
+        "speaker": "visitor",
+        "choices": [],
+        "next": "",
+        "text": "\"For the plague dead. Someone ought to remember them.\""
+      }
+    ],
+    "exit": {
+      "text": "He tips his hat and goes out into the rain.",
+      "let_go": {"text": "You let him go.", "flags": ["grieve_let_go"]},
+      "chase": {
+        "tests": [{"skill": "athletics", "level": 2}],
+        "flags": ["grieve_followed"],
+        "results": [
+          {
+            "min_margin": 2,
+            "text": "You catch him at the corner; ash smears his glove in a spread hand.",
+            "harm": "",
+            "fact": "hand_sigil",
+            "item": "",
+            "flags": [],
+            "tracks": {},
+            "agent_status": ""
+          },
+          {
+            "min_margin": 0,
+            "text": "He is gone into the market crowd.",
+            "harm": "",
+            "fact": "",
+            "item": "",
+            "flags": [],
+            "tracks": {},
+            "agent_status": "gone"
+          }
+        ]
+      }
+    }
+  },
+  "draft": true,
+  "writer": {"purpose": "", "notes": "", "stage": "middle", "loudness": "quiet"}
+}

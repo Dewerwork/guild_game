@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "cold_harvest",
+  "name": "The Cold Harvest",
+  "start": {
+    "after": "barrow_rising",
+    "gap_days": 14,
+    "requires": [],
+    "excludes": [],
+    "answers_lessons": [],
+    "modifiers": [
+      {"result": "town_broken", "flags": [], "awareness_at_least": 0, "days": -7, "worse_percent": 20},
+      {"result": "", "flags": ["hollin_left_alone"], "awareness_at_least": 0, "days": 3, "worse_percent": 0}
+    ]
+  },
+  "deadline_day": 28,
+  "tracks": [
+    {
+      "id": "blighted_fields",
+      "name": "The blighted fields",
+      "threshold": 6,
+      "routes": [
+        {"id": "rotting_barns", "name": "Rotting barns", "blocked_by": [], "growth": 1, "fallback": true}
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "the_withering",
+      "name": "The withering",
+      "from_pct": 0,
+      "ripple_cap": 1,
+      "world": "The harvest comes in black.",
+      "effects": [],
+      "hall_mood": []
+    }
+  ],
+  "tells": [],
+  "agents": [],
+  "draft": true,
+  "writer": {"purpose": "The plot after the sample, for the chain.", "notes": "", "plan": ""}
+}

@@ -40,10 +40,37 @@ func test_each_blank_record_has_its_kinds_fields() -> void:
 				assert_true(needed.has(field) or others.has(field), "%s.md's %s is a field the game knows" % [kind, field])
 
 
-func test_the_how_to_and_the_threat_page_are_there() -> void:
+func test_each_plot_page_blank_has_its_shapes_fields() -> void:
+	for kind: String in ["villain", "plot", "beat", "ripple", "finale"]:
+		var blank := _template(kind)
+		var fields: Dictionary = PlotContent.SHAPES[kind]
+		for field: String in fields:
+			assert_true(blank.has(field), "%s.md has %s" % [kind, field])
+		for field: Variant in blank:
+			assert_true(fields.has(field) or PlotContent.FILE_EXTRAS.has(field), "%s.md's %s is a field the game knows" % [
+				kind, field])
+
+
+func test_the_plot_pages_blanks_pass_the_shape_checks() -> void:
+	var data := preload("res://tests/helpers.gd").content_data()
+	for kind: String in ["villain", "plot", "beat", "ripple", "finale"]:
+		var blank := _template(kind)
+		var fields: Dictionary = PlotContent.SHAPES[kind]
+		for field: String in fields:
+			if str(blank.get(field)).is_empty() and fields[field] in ["id", "name"]:
+				blank[field] = "a_blank" if fields[field] == "id" else "A Blank"
+		if kind == "ripple":
+			blank["surfaces"]["gossip"] = {"faint": "Faint.", "clear": "Clear.", "plain": "Plain."}
+		var problems: Array[String] = []
+		PlotChecks._shape(kind, blank, kind, data, problems, PlotContent.FILE_EXTRAS)
+		assert_eq(problems, [] as Array[String], "%s.md's blank, with its ids, names and words" % kind)
+
+
+func test_the_how_to_is_there_and_the_threat_page_is_retired() -> void:
 	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("README.md")), "One record per file, named by its id")
-	assert_false(_template("threat").is_empty())
-	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("threat.md")), "not loaded yet")
+	assert_false(FileAccess.file_exists(DIR.path_join("threat.md")), "threats are plots now (NAM-3)")
+	assert_false(_template("quest").has("threat"), "quests no longer carry a threat")
+	assert_true(FileAccess.file_exists(DIR.path_join("writing-a-plot.md")), "the plot how-to")
 
 
 func test_a_blank_quest_and_place_filled_in_pass_the_checks() -> void:

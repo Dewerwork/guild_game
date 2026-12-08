@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "plot": "barrow_rising",
+  "parts": [
+    {
+      "id": "graveyard_host",
+      "name": "The host from the graveyard",
+      "track": "risen_dead",
+      "wave": "first_wave",
+      "place": "temple",
+      "rank": "D",
+      "tags": ["undead", "heavy_combat"],
+      "hazards": [{"tag": "undead", "revealed_by": "from_below"}],
+      "revealed_by": ["bell_before_the_rising"],
+      "removed_by": [],
+      "weakened_by": ["hollin_graves_salted"],
+      "by_route": {"dead_livestock": {"rank_shift": -1, "add_tags": ["beasts"], "remove_tags": []}},
+      "results": {
+        "won": "The dead fall back at the temple steps.",
+        "costly": "The temple holds, at a price.",
+        "lost": "The dead take the temple.",
+        "disaster": "The temple burns with the dead inside it."
+      }
+    },
+    {
+      "id": "bone_circle",
+      "name": "The circle of bones",
+      "track": "binding_power",
+      "wave": "second_wave",
+      "place": "market_square",
+      "rank": "C",
+      "tags": ["undead", "arcane"],
+      "hazards": [],
+      "revealed_by": ["binding_stone"],
+      "removed_by": ["stones_broken"],
+      "weakened_by": [],
+      "by_route": {"old_bones": {"rank_shift": 0, "add_tags": [], "remove_tags": ["arcane"]}},
+      "results": {
+        "won": "The circle is broken before it closes.",
+        "costly": "The circle is broken, and the square is scorched.",
+        "lost": "The circle closes on the market square.",
+        "disaster": "The square is a barrow now."
+      }
+    }
+  ],
+  "waves": [
+    {"id": "first_wave", "name": "The first wave", "text": "At midnight the dead come up the temple lane."},
+    {"id": "second_wave", "name": "The second wave", "text": "Before dawn the stones begin to hum."}
+  ],
+  "helpers": [],
+  "results": [
+    {
+      "id": "town_held",
+      "name": "The town held",
+      "max_places_lost": 0,
+      "text": "Thornwick wakes battered but whole.",
+      "flags": [],
+      "awareness": 0
+    },
+    {
+      "id": "town_scarred",
+      "name": "The town scarred",
+      "max_places_lost": 1,
+      "text": "Thornwick has lost a corner of itself to the barrow.",
+      "flags": [],
+      "awareness": 1
+    },
+    {
+      "id": "town_broken",
+      "name": "The town broken",
+      "max_places_lost": 2,
+      "text": "Thornwick has fallen to the barrow, street by street.",
+      "flags": ["barrow_took_thornwick"],
+      "awareness": 2
+    }
+  ],
+  "draft": true,
+  "writer": {}
+}

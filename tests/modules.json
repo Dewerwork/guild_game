@@ -155,6 +155,14 @@
         "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
     },
+    "plots": {
+      "about": "The villain and the plots: their files in data/villains/ and data/plots/, and the checks",
+      "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "tests/plot_helpers.gd", "tests/fixtures/plot_content/*",
+        "tests/fixtures/plot_formats/*"],
+      "keywords": ["plot", "villain", "beat", "ripple", "finale"],
+      "tests": ["test_plot_content.gd", "test_plot_checks.gd", "test_plot_names.gd", "test_plot_warnings.gd",
+        "test_data.gd", "test_content_templates.gd", "test_no_content_ids.gd"]
+    },
     "ui_smoke": {
       "about": "A week played through the screen with nothing but tags and buttons: runs for any change to ui/",
       "sources": ["ui/main.tscn"],

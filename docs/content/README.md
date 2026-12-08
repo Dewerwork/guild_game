@@ -19,7 +19,14 @@ record and a field list for each kind.
 | A road | [road.md](road.md) | `data/roads/` |
 | Something that follows a party home | [return_trouble.md](return_trouble.md) | `data/return_trouble.json` |
 | A monster remedy | [remedy.md](remedy.md) | `data/remedies/` |
-| A threat | [threat.md](threat.md) | not loaded yet |
+| The villain | [villain.md](villain.md) | `data/villains/` |
+| A plot, and its facts | [plot.md](plot.md) | `data/plots/<id>/plot.json`, `facts.json` |
+| A beat of a plot | [beat.md](beat.md) | `data/plots/<id>/beats/` |
+| A ripple of a plot | [ripple.md](ripple.md) | `data/plots/<id>/ripples/` |
+| A plot's finale | [finale.md](finale.md) | `data/plots/<id>/finale.json` |
+
+How plots fit together, and how to read one exported from the Campaign
+Workbench, is in [writing-a-plot.md](writing-a-plot.md).
 
 ## The rules
 

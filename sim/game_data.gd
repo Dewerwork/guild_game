@@ -188,6 +188,15 @@ var roads: Array[Dictionary] = []
 ## Every monster remedy, from data/remedies/, in file-name order (Q6b). Each
 ## is an item as well (Remedies.item_of). See Remedies.
 var remedies: Array[Dictionary] = []
+## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
+## as PlotContent.read gives them: each plot its plot.json record with its
+## facts, beats, ripples and finale under it. Read-only. Checked by
+## PlotChecks (plot build brief, P1).
+var villains: Array[Dictionary] = []
+var plots: Array[Dictionary] = []
+## What reading them found (a file that is not JSON, a newer format, a file
+## not named by its id), reported by validate().
+var plot_problems: Array[String] = []
 ## The tutorial week's content, from data/onboarding/ (see Onboarding.read):
 ## {"start", "quests": {id: record}, "quest_order", "lessons", "fallbacks",
 ## "quarrel", "targets", "staff": [records], "files"}. Its quests never join
@@ -358,6 +367,12 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
 			data.items[str(remedy.get("id", ""))] = Remedies.item_of(remedy)
+	var plot_doc: Dictionary = {"villains": PlotContent.freeze(extras.get("villains", [])),
+		"plots": PlotContent.freeze(extras.get("plots", [])), "problems": []} \
+		if extras.has("villains") or extras.has("plots") else PlotContent.read()
+	data.villains.assign(plot_doc["villains"])
+	data.plots.assign(plot_doc["plots"])
+	data.plot_problems.assign(plot_doc["problems"])
 	data.onboarding = extras["onboarding"] if extras.has("onboarding") else Onboarding.read(ONBOARDING_DIR)
 	# Staff who are here only for the tutorial week are kept apart, so a
 	# campaign without it has the staff it always had.
@@ -797,6 +812,7 @@ func warnings() -> Array[String]:
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
+	out.append_array(PlotChecks.warnings(self))
 	return out
 
 
@@ -1041,6 +1057,8 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_drills())
 	problems.append_array(_validate_desks())
 	problems.append_array(Onboarding.validate(self))
+	problems.append_array(plot_problems)
+	problems.append_array(PlotChecks.validate(self))
 	for graph_name: String in DIALOG_FILES:
 		if not dialogs.has(graph_name):
 			problems.append("The %s conversation is not loaded." % graph_name)

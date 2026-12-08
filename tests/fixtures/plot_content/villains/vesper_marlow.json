@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "vesper_marlow",
+  "name": "Vesper Marlow",
+  "short_name": "Marlow",
+  "figure": "Elder",
+  "facts": [
+    {
+      "id": "black_candle_stubs",
+      "text": "Stubs of black candles, burned down to nothing, where the dead were raised.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "bell_ropes_cut",
+      "text": "Every bell rope within a mile of the rising cut clean the night before.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    }
+  ],
+  "agents": [
+    {
+      "id": "absalom_grieve",
+      "name": "Absalom Grieve",
+      "short_name": "Grieve",
+      "figure": "Merchant",
+      "facts": [
+        {
+          "id": "grieve_pays_in_old_coin",
+          "text": "Grieve pays in coin struck before the plague year.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {"unlocks": ""}
+        }
+      ],
+      "if_caught": {
+        "facts": ["grieve_pays_in_old_coin"],
+        "scene": [
+          {
+            "id": "cell",
+            "speaker": "visitor",
+            "choices": [],
+            "next": "",
+            "text": "Grieve smiles at the bars as if they were an old joke. \"She'll not miss me.\""
+          }
+        ]
+      },
+      "returns": true,
+      "writer": {"notes": "Placeholder agent for David to replace."}
+    }
+  ],
+  "awareness": {
+    "reactions": [
+      {"level": 2, "text": "Marlow hears the guild's name spoken in Hollin and asks who keeps its desk."},
+      {"level": 4, "text": "Marlow sends Grieve to look the guild over."}
+    ]
+  },
+  "villain_lessons": [
+    {
+      "id": "watch_the_guild",
+      "after_results": ["town_held"],
+      "requires": [],
+      "excludes": [],
+      "sets": ["marlow_watches_the_guild"],
+      "text": "Beaten once, Marlow keeps an eye on the guild's front desk."
+    }
+  ],
+  "hunt": {"needs": [], "plot": ""},
+  "draft": true,
+  "writer": {
+    "purpose": "The sample villain, for tests.",
+    "notes": "Placeholder names for David to replace.",
+    "plan": ""
+  }
+}
