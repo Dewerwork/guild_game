@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "empty_woods",
+  "route": "dragon_alone",
+  "progress": [
+    0,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "morning",
+    "tags": [],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "dragon_turns_them_west",
+  "track_nudge": {},
+  "surfaces": {
+    "notice": {
+      "faint": "The eastern roads are reported clear. The drovers' guild thanks whoever is responsible.",
+      "clear": "The eastern roads are clear of beasts. The thing that flies them by night has not stopped, though it has nothing left to drive.",
+      "plain": "Notice from Kell: the woods are empty and it flies regardless, alone, straight down the toll road toward Thornwick, and turns later each night."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "With the horde gone, the dragon is all that is left, and it is still coming."
+  }
+}

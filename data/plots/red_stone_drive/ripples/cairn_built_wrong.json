@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "cairn_built_wrong",
+  "route": "sloe_laying",
+  "progress": [
+    10,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "quest",
+    "tags": [
+      "wilderness"
+    ],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "stones_under_the_waymarks",
+  "track_nudge": {},
+  "surfaces": {
+    "debrief_line": {
+      "faint": "The cairn at the turning has been rebuilt since spring. Somebody's been tidying the county.",
+      "clear": "The cairn at the turning was pulled down and put up again, and not by a waller. It was built round something.",
+      "plain": "There was fresh clay under the waymark and a thing buried in it, red, the size of an egg. We left it. Half the wood was watching us look."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "Rides on any wilderness job."
+  }
+}

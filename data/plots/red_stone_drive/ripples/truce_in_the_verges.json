@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "truce_in_the_verges",
+  "route": "stones_in_the_ground",
+  "progress": [
+    0,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "quest",
+    "tags": [
+      "wilderness"
+    ],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "beasts_keep_a_truce",
+  "track_nudge": {},
+  "surfaces": {
+    "debrief_line": {
+      "faint": "Plenty of game on the verges and none of it shy. Odd, for the time of year.",
+      "clear": "We passed a boar and two wolves lying up in the same ditch. They watched us go by like people at a window.",
+      "plain": "Every hunting thing east of the river is sitting down together by the roadside, and not one of them is eating another. I'd sooner they fought."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "After Sloe is stopped, the stones still call."
+  }
+}

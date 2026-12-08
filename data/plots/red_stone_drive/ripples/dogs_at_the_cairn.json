@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "dogs_at_the_cairn",
+  "route": "sloe_laying",
+  "progress": [
+    0,
+    70
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "hall",
+    "tags": [],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "red_stone_calls_beasts",
+  "track_nudge": {},
+  "surfaces": {
+    "gossip": {
+      "faint": "A carter says his dog slipped its rope on the barrow road and would not come to the whistle. First time in nine years.",
+      "clear": "A carter found his lost dog two days on, lying by a boundary cairn with four others. None of them his, none of them fighting, none of them fed.",
+      "plain": "A carter dug under the cairn where his dog lay and found a red stone, warm as an egg. He says the dog bit him when he picked it up, and it has never bitten anyone."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "The first sign for a clerk who never took Hilde Vorn's job."
+  }
+}

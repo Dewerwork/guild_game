@@ -1,0 +1,370 @@
+{
+  "format": 1,
+  "id": "hildes_yard",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      8,
+      12
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "dogs_lie_down_not_feed",
+      "text": "The dogs at Hilde Vorn's yard did not feed on the carcass. They lay down beside it and would not be driven off.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "hilde_wolf_from_barrow_road",
+      "text": "The wolf with the dogs round it was killed on the barrow road, east of Newton's Barrow. It came at the party as if it were late for something.",
+      "kind": "thread",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "wolf_swallowed_a_stone",
+      "text": "The wolf had swallowed something hard, the size of a thumbnail, not long before it died.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "vorn_yard_dogs",
+      "client": "hilde_vorn",
+      "title": "The Dogs at Hilde Vorn's Yard",
+      "client_text": "Every stray dog in Thornwick is at my yard gate, and the rats have stopped hiding. Something in this week's stock is drawing them. Find it and get it out of my yard before the tanners complain.",
+      "claimed_rank": "F",
+      "party_asked": 1,
+      "place": "market_square",
+      "place_text": "Hilde Vorn's yard, behind the market",
+      "reward": 90,
+      "deadline_days": 4,
+      "distance_days": 0,
+      "rumours": {
+        "beasts": "Three dogs broke their chains on Anvil Row last night, and all three went the same way."
+      },
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": true,
+        "work_days": 1,
+        "party_min": 1,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": "chip_of_red_stone",
+        "hint": "{name} says the dogs were never after the meat."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "what_stock",
+            "topic": "the stock",
+            "prompt": "What came in this week?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Two boar, a brace of hill wolves, and half a thing from the fen I'd sooner not name. Same as any week. I've had worse in the yard and never a dog at the gate for it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "which_carcass",
+            "topic": "the stock",
+            "prompt": "Which one do they go to?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_stock"
+            ],
+            "after_facts": [],
+            "answer": "The big wolf. They'll not touch the boar hanging next to it. And they don't eat, that's what I can't make out. They lie down by it, like dogs at a hearth.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "dogs_lie_down_not_feed",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_sold",
+            "topic": "the wolf",
+            "prompt": "Who sold you the wolf?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "which_carcass"
+            ],
+            "after_facts": [],
+            "answer": "A pair of your own lot, off the barrow road. Killed it east of Newton's Barrow, they said, and said it came at them like it was late for something.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "hilde_wolf_from_barrow_road",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "seen_before",
+            "topic": "the dogs",
+            "prompt": "Have you seen the like before?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Thirty years buying dead things, and no. A carcass draws flies, and it draws dogs that want feeding. This draws them the way a fire draws cold men.",
+            "warm": "You're the first to ask what I think and not what I'll pay. No. Never. And I don't frighten, so mark that I've come to you.",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 1,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 2
+        },
+        "checks": [
+          {
+            "type": "sample",
+            "fact": "wolf_swallowed_a_stone",
+            "skill": "medicine",
+            "level": 1
+          },
+          {
+            "type": "ask_around",
+            "fact": "hilde_wolf_from_barrow_road",
+            "skill": "persuasion",
+            "level": 0
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "dogs_lie_down_not_feed",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "They weren't hungry. I threw them the offal and not one of them looked at it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "Forty dogs and not a hungry one among them. I threw offal, I threw a whole liver. They looked at me as if I'd interrupted a sermon.",
+          "reserved": ""
+        },
+        {
+          "fact": "wolf_swallowed_a_stone",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the wolf",
+          "line": "There was something hard in its gut, no bigger than a thumbnail. It had swallowed it whole, and not long before it died.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They went through the wolf with Hilde's own knives and found it in the gut: a chip of red stone no bigger than a thumbnail, warm as a hen's egg. The moment it went into a tin with the lid on, the dogs got up, looked about them like men waking in church, and went home.",
+          "return": "",
+          "flags": [
+            "hilde_chip_found"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The chip is on the counter in a snuff tin, and the hall's cat will not leave the counter. Mirabel Lune should see it.",
+          "loot": [
+            {
+              "id": "chip_of_red_stone",
+              "name": "A chip of red stone in a snuff tin",
+              "kind": "plot",
+              "fact": "red_stone_calls_beasts",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They found a chip of red stone in the wolf's gut, but had to reach it through forty dogs that did not want it moved. It is in a tin now, and the dogs have gone home, and somebody wants stitching.",
+          "return": "",
+          "flags": [
+            "hilde_chip_found"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The chip is on the counter in a snuff tin. Mirabel Lune should see it.",
+          "loot": [
+            {
+              "id": "chip_of_red_stone",
+              "name": "A chip of red stone in a snuff tin",
+              "kind": "plot",
+              "fact": "red_stone_calls_beasts",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They drove the dogs off twice, and then did the sensible thing: carted the wolf out to the midden beyond the walls. The dogs followed the cart. Hilde's yard is quiet and she has paid. Whatever was in that wolf is on the midden still.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "For a week the midden beyond the east gate has more dogs on it than gulls.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They got the wolf onto a cart and out to the midden, and were bitten for every yard of it. The dogs went with the cart. Hilde has paid, and added a pot of salve without being asked.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "For a week the midden beyond the east gate has more dogs on it than gulls.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Forty dogs are not a job for one pair of hands. They got as far as the yard gate, were looked at, and came away to say so.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They tried to clear the yard with a torch and set light to Hilde's rendering shed. The dogs are still there. So is half the market, watching.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Hilde Vorn sends the guild a bill for one rendering shed, itemised.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They never got across the market. The watch had closed the lane to the yard on account of the dogs, and would not be argued with.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Hilde Vorn dealt with it herself: she sold the wolf to a tanner on the Row, hide, guts and all, and the dogs went with it. For a week Tanners' Row could not keep a cat.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That something in the week's stock has gone off in a way she has not met before.",
+        "hides": "Nothing. She is frightened, which she would deny."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The first sign, inside the walls and at the lowest rank. A chip of red stone has come into town in a wolf's gut. Found, it gives the clerk the plot's first key fact a week before anything is posted from the country.",
+    "notes": "The wolf swallowed a chip Sloe knapped off a stone to make it fit a hole. Nobody in this beat is lying. Retrieval: the chip has to reach the counter.",
+    "stage": "early",
+    "loudness": "quiet"
+  }
+}

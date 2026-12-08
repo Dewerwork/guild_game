@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "id": "red_stone_drive",
+  "name": "The Drive",
+  "start": {
+    "after": "",
+    "gap_days": 0,
+    "requires": [],
+    "excludes": [],
+    "answers_lessons": [],
+    "modifiers": []
+  },
+  "deadline_day": 0,
+  "tracks": [
+    {
+      "id": "gathered_horde",
+      "name": "The horde gathered",
+      "threshold": 26,
+      "routes": [
+        {
+          "id": "sloe_laying",
+          "name": "Sloe walking the waymarks, laying stones",
+          "blocked_by": [
+            "sloe_stopped"
+          ],
+          "growth": 2,
+          "fallback": false
+        },
+        {
+          "id": "stones_in_the_ground",
+          "name": "The stones already in the ground, still calling",
+          "blocked_by": [
+            "last_stone_lifted"
+          ],
+          "growth": 1,
+          "fallback": false
+        },
+        {
+          "id": "dragon_alone",
+          "name": "No horde: Thrale gives up waiting and goes with the dragon alone",
+          "blocked_by": [],
+          "growth": 4,
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "dragon_bent",
+      "name": "The dragon broken to the whistle",
+      "threshold": 18,
+      "routes": [
+        {
+          "id": "collar_and_perch",
+          "name": "Trained from the perch in the Kestrel mine",
+          "blocked_by": [
+            "kestrel_perch_wrecked"
+          ],
+          "growth": 2,
+          "fallback": false
+        },
+        {
+          "id": "flown_from_the_wastes",
+          "name": "Flown rough from the Charmed Wastes, on the collar alone",
+          "blocked_by": [],
+          "growth": 1,
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "strays",
+      "name": "Strays",
+      "from_pct": 0,
+      "ripple_cap": 1,
+      "world": "Dogs slip their ropes and are found a day's walk east. Hunters bring in more than usual and say the game came to them.",
+      "effects": [],
+      "hall_mood": [
+        "Good hunting east of the river this month. Too good, if you ask the old hands.",
+        "Somebody's dog has gone again. That's four on the one lane."
+      ]
+    },
+    {
+      "id": "the_gathering",
+      "name": "The gathering",
+      "from_pct": 35,
+      "ripple_cap": 2,
+      "world": "Carters on the eastern roads travel by day and in company. Things lie up along the verges and watch them pass, and do not trouble to hide.",
+      "effects": [],
+      "hall_mood": [
+        "Nobody's taking the barrow road alone, and nobody will say it's fear.",
+        "They're not hunting, that's what I can't get past. They're only waiting."
+      ]
+    },
+    {
+      "id": "the_drive_begins",
+      "name": "The drive begins",
+      "from_pct": 70,
+      "ripple_cap": 3,
+      "world": "Stock breaks west every night. The eastern villages bar their doors at dusk, and something passes over the roofs and takes nothing.",
+      "effects": [],
+      "hall_mood": [
+        "Kell's driven its cattle into the church. Into the church.",
+        "When's the dark of the moon? No reason. I only wondered."
+      ]
+    }
+  ],
+  "tells": [
+    "red_stone_calls_beasts",
+    "red_stones_one_cutter"
+  ],
+  "agents": [
+    "merrick_sloe",
+    "avice_thrale"
+  ],
+  "draft": true,
+  "writer": {
+    "purpose": "The first plot: a monster invasion with a hidden hand. It should read as bad luck with beasts until the clerk finds a stone.",
+    "notes": "Two tracks. The horde fills while Sloe lays stones; each of the three great stones (Marshle Conquest, Gallows Hill, the Black Bridge) is an arm of the horde that the finale loses if the stone is lifted. Stopping Sloe halves the growth and opens his chain book, and walking the book lifts every stone left and leaves Thrale with the dragon alone. The dragon cannot be killed or freed before the finale: wrecking the perch and burning the lures slow it and weaken it. There is no deadline, since the fallback here is what Thrale does when the horde is gone, not what she does when time runs out. Played by nobody, the night comes about day 70; played well, about day 100, with one part.",
+    "plan": "Hands on: Thrale alive and at large; the carcasses of the horde carted to the lime pits and gone within the week; the dragon dead in the market or free over the roofs, as the night went. Awareness carries."
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "plot": "red_stone_drive",
+  "parts": [
+    {
+      "id": "marsh_goblins",
+      "name": "The goblins out of Marshle Conquest",
+      "track": "gathered_horde",
+      "wave": "the_runners",
+      "place": "tanners_row",
+      "rank": "D",
+      "tags": [
+        "heavy_combat",
+        "traps"
+      ],
+      "hazards": [
+        {
+          "tag": "traps",
+          "revealed_by": "marshle_causeway_snared"
+        }
+      ],
+      "revealed_by": [
+        "goblins_camped_at_marshle"
+      ],
+      "removed_by": [
+        "marshle_stone_lifted",
+        "last_stone_lifted"
+      ],
+      "weakened_by": [],
+      "by_route": {
+        "stones_in_the_ground": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        },
+        "dragon_alone": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        }
+      },
+      "results": {
+        "won": "They come up Tanners' Row in the dark, too frightened to loot, and are met at the vats. The ones who get past are found in the morning asleep in the drying lofts, and are put out of the town with brooms.",
+        "costly": "The Row is held at the dye works, hand to hand among the vats. It is held. The weavers will be a month getting the colour out of the street.",
+        "lost": "They go to ground in the tanneries and will not be dug out. Tanners' Row has goblins in it now, behind every door.",
+        "disaster": "Somebody fights them with fire in a street full of tallow and bark. Tanners' Row burns from the bridge to the sheds, and what lived in it scatters into the town."
+      }
+    },
+    {
+      "id": "gallows_packs",
+      "name": "The packs off Gallows Hill",
+      "track": "gathered_horde",
+      "wave": "the_runners",
+      "place": "tallow_mill",
+      "rank": "D",
+      "tags": [
+        "beasts",
+        "heavy_combat"
+      ],
+      "hazards": [
+        {
+          "tag": "heavy_combat",
+          "revealed_by": "ogre_among_the_wolves"
+        }
+      ],
+      "revealed_by": [
+        "wolves_massed_on_gallows_hill"
+      ],
+      "removed_by": [
+        "gallows_stone_lifted",
+        "last_stone_lifted"
+      ],
+      "weakened_by": [],
+      "by_route": {
+        "stones_in_the_ground": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        },
+        "dragon_alone": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        }
+      },
+      "results": {
+        "won": "The packs come down Mill Lane at a run and break on the weir. The ogre behind them gets as far as the mill door, looks at who is holding it, and thinks better of the whole night.",
+        "costly": "Mill Lane is kept, but the ogre is not turned: it has to be killed, in the mill yard, and it takes most of the night.",
+        "lost": "The wolves have the lanes above the weir and the ogre has the mill. Amos Weir got his family out by the race.",
+        "disaster": "The ogre puts its shoulder to the mill. The wheel goes into the river, and the wolves hunt Mill Lane from end to end till daylight."
+      }
+    },
+    {
+      "id": "bridge_trolls",
+      "name": "The trolls of the Black Bridge",
+      "track": "gathered_horde",
+      "wave": "the_weight",
+      "place": "lower_quay",
+      "rank": "C",
+      "tags": [
+        "heavy_combat"
+      ],
+      "hazards": [],
+      "revealed_by": [
+        "trolls_at_peace_black_bridge"
+      ],
+      "removed_by": [
+        "black_bridge_stone_lifted",
+        "last_stone_lifted",
+        "sloe_caught_before_the_bridge"
+      ],
+      "weakened_by": [],
+      "by_route": {
+        "stones_in_the_ground": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        },
+        "dragon_alone": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        }
+      },
+      "results": {
+        "won": "They come down the Ash, wading, both clans together. They are stopped at the cranes, and once stopped they remember they hate each other. By dawn the quay is cheering on a troll feud.",
+        "costly": "The quay is held at the fish stalls with boathooks and burning pitch. Two cranes are in the river and the trolls are gone downstream.",
+        "lost": "The trolls have the Lower Quay. They have sat down on it, as they sat at the bridge, and are taking a toll of anything that floats.",
+        "disaster": "The warehouses go. Then the cranes. The trolls pull the Lower Quay into the Ash plank by plank, looking for whatever it was that called them here."
+      }
+    },
+    {
+      "id": "the_kept_dragon",
+      "name": "The dragon",
+      "track": "dragon_bent",
+      "wave": "the_shadow",
+      "place": "market_square",
+      "rank": "C",
+      "tags": [
+        "flying",
+        "heavy_combat",
+        "arcane"
+      ],
+      "hazards": [
+        {
+          "tag": "arcane",
+          "revealed_by": "red_stone_in_dragon_collar"
+        }
+      ],
+      "revealed_by": [
+        "kestrel_dragon_is_kept",
+        "drive_at_dark_of_moon"
+      ],
+      "removed_by": [],
+      "weakened_by": [
+        "kestrel_perch_wrecked",
+        "thrale_lures_burned"
+      ],
+      "by_route": {},
+      "results": {
+        "won": "It comes in over the market cross with the stone at its throat burning like a forge, and they are ready for it. Someone gets a bar under the collar. The stone goes out. The dragon stands in the square a moment, looking about it like a dog that has slipped its chain. Then it is gone over the roofs, east, and it does not look back.",
+        "costly": "They bring it down on the market cross. It is young and it takes a long time to die, and it takes the Exchange steps and three stalls with it. In the morning the collar is still warm.",
+        "lost": "It lands on the Exchange roof, and the roof does not hold. By dawn the market is a place where a dragon lives.",
+        "disaster": "The market burns: stalls, shops, the Exchange and its ledgers. It circles the fire till morning as if waiting to be told what to do next, and nobody tells it."
+      }
+    }
+  ],
+  "waves": [
+    {
+      "id": "the_runners",
+      "name": "The runners",
+      "text": "An hour after dark the first of them come down the barrow road at a run. They are not attacking. They are fleeing, and the town is in the way."
+    },
+    {
+      "id": "the_weight",
+      "name": "The weight of it",
+      "text": "Past midnight the slow things arrive: the ones that do not run from much, and have been walking since yesterday."
+    },
+    {
+      "id": "the_shadow",
+      "name": "The shadow",
+      "text": "In the last dark before dawn something passes over the roofs from the east, low, and the bell of St Bride's rings by itself in the wind of it."
+    }
+  ],
+  "helpers": [],
+  "results": [
+    {
+      "id": "thornwick_held",
+      "name": "Thornwick held",
+      "max_places_lost": 0,
+      "text": "Thornwick wakes to broken shutters and a great many dead animals, and counts itself, and is all there. A falconer was seen riding east before light, alone. The carcasses are carted to the lime pits beyond the east gate. By the week's end the pits are empty, and nobody limed them.",
+      "flags": [
+        "thrale_fled_east",
+        "drive_was_broken",
+        "horde_carcasses_taken"
+      ],
+      "awareness": 6
+    },
+    {
+      "id": "thornwick_mauled",
+      "name": "Thornwick mauled",
+      "max_places_lost": 2,
+      "text": "Thornwick wakes with part of itself missing. The watch has roped off what was lost and nobody argues. There are graves to dig, and more carcasses than graves; those go to the lime pits beyond the east gate. By the week's end the pits are empty, and nobody limed them.",
+      "flags": [
+        "thrale_fled_east",
+        "thornwick_buried_its_dead",
+        "horde_carcasses_taken"
+      ],
+      "awareness": 3
+    },
+    {
+      "id": "thornwick_overrun",
+      "name": "Thornwick overrun",
+      "max_places_lost": 4,
+      "text": "Thornwick does not wake, because it did not sleep. Half the town is behind ropes. The temple is full, and the churchyard will not be big enough. Nobody has the hands to cart the carcasses anywhere. Within the week they are gone all the same, and some of the town's own dead with them.",
+      "flags": [
+        "thrale_fled_east",
+        "thornwick_buried_its_dead",
+        "horde_carcasses_taken",
+        "thornwick_dead_taken"
+      ],
+      "awareness": 1
+    }
+  ],
+  "draft": true,
+  "writer": {
+    "notes": "Three arms of the horde and the dragon. Each arm is removed by its own stone or by walking the book, so the fallback night is the dragon alone. A won dragon part breaks the collar and frees it; a costly one kills it in the square. Every result ends with the carcasses gone from the lime pits: the first thing the clerk is given that points past monsters to someone collecting the dead."
+  }
+}

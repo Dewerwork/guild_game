@@ -1,0 +1,423 @@
+{
+  "format": 1,
+  "id": "quiet_at_the_black_bridge",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      38,
+      46
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 14,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "sloe_caught_before_the_bridge"
+  ],
+  "facts": [
+    {
+      "id": "trolls_at_peace_black_bridge",
+      "text": "The two troll clans at the Black Bridge have stopped quarrelling. They sit on one bank, take no toll, and have cleared the boulders off the road.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "black_bridge_stone_lifted",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "black_bridge_trolls",
+      "client": {
+        "name": "Mistress Varga",
+        "about": "caravan master"
+      },
+      "title": "The Quiet at the Black Bridge",
+      "client_text": "The two troll clans at the Black Bridge have stopped quarrelling. They sit on the same bank and take no toll at all, and my drivers will not cross for any money. I would sooner pay twice than not know why. Find out what they are waiting for.",
+      "claimed_rank": "C",
+      "party_asked": 3,
+      "place": "country_round",
+      "place_text": "The Black Bridge on the toll road, three and a half days north-east",
+      "reward": 820,
+      "deadline_days": 14,
+      "distance_days": 4,
+      "rumours": {
+        "heavy_combat": "A carter swears there are ogres' fires on the hill above the bridge now, and that the trolls carry meat up to them."
+      },
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": "trolls_at_peace_black_bridge"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "stones_under_the_waymarks"
+        ],
+        "tags": [
+          "negotiation"
+        ],
+        "item": "",
+        "hint": "{name} says the old troll kept looking at the east footing while we talked, the way a man looks at a door he has been told not to open."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "what_changed",
+            "topic": "the trolls",
+            "prompt": "When did they stop quarrelling?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Ten days back. One morning the upstream clan were across on the downstream bank, sitting down. No blood, no shouting. I have driven that road nineteen years, and they have never once sat down together.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "trolls_at_peace_black_bridge",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "no_toll",
+            "topic": "the trolls",
+            "prompt": "They take no toll at all?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_changed"
+            ],
+            "after_facts": [],
+            "answer": "You could drive a herd over and they'd not turn their heads. A troll that won't take a toll is a troll with something better coming. That is what frightens my drivers. It frightens me.",
+            "warm": "None. I offered. I stood on that bridge with a purse held out like a fool at a fair, and the old one looked through me at the road behind.",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "not_alone",
+            "topic": "the bridge",
+            "prompt": "Are the trolls alone up there?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_changed"
+            ],
+            "after_facts": [],
+            "answer": "No. Things come down out of the hills at night and stay. I have seen fires above the bridge that no troll lit, and two of my drivers say an ogre walked through the troll camp at noon and was given a place to sit.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "beasts_keep_a_truce",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "no_business",
+            "topic": "strangers",
+            "prompt": "Has anyone been at the bridge who had no business there?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "not_alone"
+            ],
+            "after_facts": [
+              "surveyor_before_the_beasts"
+            ],
+            "answer": "A surveyor. The trolls let him under the east arch for a silver penny, and he was down there an hour with a trowel. He told my lead driver he was checking the footing for the county.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_beasts",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "pay_twice",
+            "topic": "the toll",
+            "prompt": "Would you truly pay twice?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Gladly. A toll is a price. This is a held breath.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 25,
+        "exposed_flags": [],
+        "days": {
+          "scout": 2,
+          "watch": 2,
+          "ask_around": 0,
+          "sample": 3,
+          "follow": 3
+        },
+        "checks": [
+          {
+            "type": "watch",
+            "fact": "trolls_at_peace_black_bridge",
+            "skill": "perception",
+            "level": 0
+          },
+          {
+            "type": "watch",
+            "fact": "dragon_turns_them_west",
+            "skill": "perception",
+            "level": 2
+          },
+          {
+            "type": "ask_around",
+            "fact": "surveyor_before_the_beasts",
+            "skill": "persuasion",
+            "level": 1
+          },
+          {
+            "type": "scout",
+            "fact": "stones_under_the_waymarks",
+            "skill": "stealth",
+            "level": 3
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "trolls_at_peace_black_bridge",
+          "skill": "perception",
+          "level": 0,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "Both clans, one bank, no toll. And they'd dragged the boulders off the road, as if to leave it clear for something.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "red_stone_calls_beasts",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the trolls",
+          "line": "The old one told us straight. There's a warm thing under the east arch that sings, and while it sings nobody is hungry and nobody is angry. He'd have fought us for it, and he hates it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_turns_them_west",
+          "skill": "perception",
+          "level": 2,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "Our last night there, something came over from the east, low. It took nothing. It went along the far ridge, and everything on that ridge got up and came down to the bridge. Like a dog working sheep.",
+          "bold": "",
+          "cautious": "I'll say what I saw and no more. Something flew the far ridge, low, and everything on that ridge came down to the bridge ahead of it. It took nothing.",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "The toll road past Kell was empty of carts and full of tracks, all going one way.",
+          "main": "They sat down with the old troll of the upstream clan for a night and a day. He knew what was under the east arch and he did not want it there: his young ones had stopped eating. For a barrel of salt beef, and a promise that the toll would be his alone, he let them go under with a bar. The red stone was mortared into the footing. When it came out, the downstream clan remembered whose bridge it was, and by dusk the Black Bridge sounded as it always has.",
+          "return": "They came home with the stone slung on a pole between two of them, and changed ends every mile.",
+          "flags": [
+            "black_bridge_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -4
+          },
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The caravans are crossing again and paying twice. Mistress Varga sends the guild a cask and no letter.",
+          "loot": [
+            {
+              "id": "black_bridge_red_stone",
+              "name": "A red stone with mortar still on it",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "The toll road past Kell was empty of carts and full of tracks, all going one way.",
+          "main": "They got under the east arch with a bar while the clans were arguing over the salt beef, and had the stone out before the argument ended. It ended badly, and they were between the two sides when it did. The stone is out. The bridge is a feud again.",
+          "return": "",
+          "flags": [
+            "black_bridge_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -4
+          },
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The caravans are crossing again and paying twice.",
+          "loot": [
+            {
+              "id": "black_bridge_red_stone",
+              "name": "A red stone with mortar still on it",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They talked for two days and came away with what the caravan master asked for: the trolls are waiting, they do not know for what, and they will take no toll until it comes. Mistress Varga has paid, and is holding her wagons at Kell. The trolls are still sitting on the bank.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "There are more fires above the Black Bridge every night.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They learned that the trolls are waiting and do not know for what. They learned it standing in a troll camp with an ogre in it, and one of the things on the hill took exception to them on the way out. Mistress Varga has paid.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "There are more fires above the Black Bridge every night.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "The trolls would not talk and would not fight. They only stood up, all of them, both clans, and looked. The party says it was the looking that turned them round.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "Somebody drew steel at a troll parley. Both clans rose as one, which they have never done, and the party went into the Ash off the bridge and were lucky in the current. The toll road is shut at the Black Bridge.",
+          "return": "",
+          "flags": [
+            "toll_road_shut_at_black_bridge"
+          ],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Carrow's post comes round by the hills now, a week late.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "A day short of the bridge the toll road was full of things going the same way they were, and none of it carters. They slept one night in a ditch with their hands over the horses' noses, and came home by Kell.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [
+            "black_bridge_left_waiting"
+          ],
+          "tracks": {
+            "gathered_horde": 2
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. The caravans stop at Kell and go no further. At the Black Bridge, they say, there are more fires every night and still no toll.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "The clans have made peace because something bigger than either is coming, and they mean to share in it.",
+        "hides": "Nothing. She has told all she knows and is paying to know more."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The third and heaviest stone. The two troll clans of the ordinary bridge dispute (q034) have stopped quarrelling, which is worse.",
+    "notes": "The stone is mortared into the east footing. It cannot be taken by force at this rank: the disruption needs a party that can talk and a clerk who knows where the stones go. The old troll wants it gone and will say so to anyone who asks the right question. First plain sight of the dragon at work.",
+    "stage": "middle",
+    "loudness": "loud"
+  }
+}

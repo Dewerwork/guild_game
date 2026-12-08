@@ -1,0 +1,425 @@
+{
+  "format": 1,
+  "id": "fires_in_the_ruins",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      16,
+      22
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 10,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "goblins_camped_at_marshle",
+      "text": "Goblins out of the Dark Forest are camped in the ruins at Marshle Conquest, and there are more fires every night.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "marshle_stone_lifted",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "marshle_causeway_snared",
+      "text": "The goblins have snared the one dry causeway into Marshle Conquest, at the ankle and at the throat.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "marshle_ruins_fires",
+      "client": {
+        "name": "Jem Tarrant",
+        "about": "an eel-catcher from the edge of Suftham Marsh"
+      },
+      "title": "Fires in the Old Ruins",
+      "client_text": "There are fires in the ruins at Marshle Conquest every night, and goblin voices. They have had my eel traps and two of my neighbour's geese. Somebody should move them on before they take a fancy to the farms.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "place_text": "The ruins at Marshle Conquest, in Suftham Marsh, two days south-east",
+      "reward": 400,
+      "deadline_days": 10,
+      "distance_days": 2,
+      "rumours": {
+        "traps": "The eel-catchers say the goblins have strung the causeway with cord, and not for eels."
+      },
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "heavy_combat",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": "marshle_causeway_snared"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "red_stone_calls_beasts"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says they were back at their fires before we were out of sight, as if they had left something there."
+      },
+      "interview": {
+        "patience": 5,
+        "questions": [
+          {
+            "id": "how_many",
+            "topic": "the goblins",
+            "prompt": "How many are there?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I counted eleven fires Tuesday. There were four the week before. I'd say they were breeding, if I thought goblins could do it in a week.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "goblins_camped_at_marshle",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_there",
+            "topic": "the goblins",
+            "prompt": "Why the ruins?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_many"
+            ],
+            "after_facts": [],
+            "answer": "That's what I'd ask them. There's nothing there. No game, bad water, and the Dark Forest a day off with everything a goblin wants in it. They've walked away from a full larder to sit in a wet cellar.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "anyone_else",
+            "topic": "strangers",
+            "prompt": "Has anyone else been out there?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A surveyor, a fortnight back. Pleasant young man with a chain and a staff. Gave me a penny for the ferrying and asked which stone was the old boundary. I thought the marsh had been sold.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_beasts",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "way_in",
+            "topic": "the ruins",
+            "prompt": "How does a body get in?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "One dry causeway from the north, and I'd not walk it now. I've seen them out on it at dusk with cord.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "marshle_causeway_snared",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else",
+            "topic": "the marsh",
+            "prompt": "Is there anything out there besides goblins?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_many"
+            ],
+            "after_facts": [],
+            "answer": "Goblins. I said goblins.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": true,
+            "truth": "He went out to the ruins himself to get his traps back, and saw wolves lying up on the far bank in plain sight of the goblins' fires, neither minding the other. He has not said so because he thinks it sounds like drink.",
+            "truth_fact": "beasts_keep_a_truce",
+            "gives_pressing": true,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 20,
+        "exposed_flags": [],
+        "days": {
+          "scout": 1,
+          "watch": 2,
+          "ask_around": 0,
+          "sample": 2,
+          "follow": 2
+        },
+        "checks": [
+          {
+            "type": "scout",
+            "fact": "goblins_camped_at_marshle",
+            "skill": "stealth",
+            "level": 0
+          },
+          {
+            "type": "scout",
+            "fact": "marshle_causeway_snared",
+            "skill": "perception",
+            "level": 1
+          },
+          {
+            "type": "watch",
+            "fact": "beasts_keep_a_truce",
+            "skill": "survival",
+            "level": 2
+          },
+          {
+            "type": "ask_around",
+            "fact": "surveyor_before_the_beasts",
+            "skill": "persuasion",
+            "level": 1
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "stones_under_the_waymarks",
+          "skill": "perception",
+          "level": 2,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "The old boundary stone in the middle of the camp had been lifted and set back. Fresh earth, and not goblin work: someone had tamped it flat with a spade.",
+          "bold": "Somebody dug under that boundary stone, and it wasn't a goblin. I'd have had it up if there had been time.",
+          "cautious": "I'd not swear to it, but the boundary stone had been lifted and set back. Neat work. A spade, not claws.",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "beasts_keep_a_truce",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what else was out there",
+          "line": "Wolves on the far bank. A boar in the reeds. None of it hunting, and none of it running from the fires. I've never seen a marsh sit so still.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "surveyor_before_the_beasts",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the eel-catcher",
+          "line": "The eel-catcher says a surveyor was out at the ruins a fortnight before the first fire, asking which stone was the old boundary. He thought the marsh had been sold.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "The causeway was strung with cord at the ankle and at the throat. They went in by the reeds instead, and were wet to the chest for it.",
+          "main": "They did not fight for the camp. They went straight to the old boundary stone in the middle of it, lifted it, and took out what was underneath: a red stone the size of a hen's egg, warm, humming like a wasp in a jar. They sewed it into a wet hide and walked out. Behind them the goblins stood about their fires for a while, and then, by ones and twos, went home to the forest.",
+          "return": "Every dog on the low road followed them to the gate.",
+          "flags": [
+            "marshle_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -4
+          },
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The ruins are empty within the week. Jem Tarrant gets his eel traps back, chewed.",
+          "loot": [
+            {
+              "id": "marshle_red_stone",
+              "name": "A red stone sewn into a wet hide",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "The causeway was strung with cord at the ankle and at the throat, and they found some of it the hard way.",
+          "main": "They went for the old boundary stone and had the red stone out from under it, but lifting it woke the whole camp, and they came out of Marshle Conquest fighting backwards along the causeway with the thing in a sack. By morning the goblins had lost interest in them, and in the ruins.",
+          "return": "",
+          "flags": [
+            "marshle_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -4
+          },
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The ruins are empty within the week.",
+          "loot": [
+            {
+              "id": "marshle_red_stone",
+              "name": "A red stone in a bloodied sack",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They broke the camp: fired the shelters, killed a dozen, ran the rest into the marsh. It was good work, and the eel-catcher has paid. But the goblins did not run for the forest. They ran in a ring, and by the time the party reached the causeway there were fires in the ruins again.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Jem Tarrant counts nine fires the next Tuesday, and does not come back to the guild.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They broke the camp and paid for it on the causeway, in the cord. A dozen goblins dead, the rest in the marsh, and fires in the ruins again before the party was out of sight.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Jem Tarrant counts nine fires the next Tuesday.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Eleven fires was a fortnight ago. They counted thirty from the head of the causeway, turned round, and are not ashamed to say so.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They walked into the cord on the causeway at dusk, and the camp was on them before they were cut free. They left kit, blood and a good deal of noise in Suftham Marsh, and the goblins have new spears.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The eel-catchers have left the marsh edge.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "The low road was under a foot of water where it skirts Suftham Marsh, and something had been at the marker posts. They lost a day finding the way and turned back with the food half gone.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [
+            "marshle_left_to_the_goblins"
+          ],
+          "tracks": {
+            "gathered_horde": 2
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. The eel-catchers have left the marsh edge, and travellers on the low road count the fires at Marshle Conquest and walk faster.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "Goblins have moved out of the Dark Forest because something pushed them.",
+        "hides": "He saw wolves and goblins lying up together, and has told nobody because it sounds like drink."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The first great stone. It reads as a plain goblin clearance, and a party sent to fight goblins wins and changes nothing.",
+    "notes": "The stone is under the old boundary stone in the middle of the camp. The disruption needs the clerk to know what a red stone does, so the party goes for the stone. The hollow result is the lesson: they ran in a ring and came back.",
+    "stage": "early",
+    "loudness": "quiet"
+  }
+}

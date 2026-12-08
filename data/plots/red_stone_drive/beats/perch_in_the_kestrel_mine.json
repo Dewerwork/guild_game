@@ -1,0 +1,412 @@
+{
+  "format": 1,
+  "id": "perch_in_the_kestrel_mine",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      0,
+      4
+    ],
+    "after_flag": "",
+    "at_progress_pct": 40
+  },
+  "window_days": 16,
+  "route": "collar_and_perch",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "foreman_was_paid_to_leave",
+      "text": "The Kestrel foreman was paid to clear the mine and rig the lower galleries behind him. A woman paid him.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "bones_carted_from_the_mine",
+      "text": "Someone carts meat up to the Kestrel dragon, and carts most of the bones away again after.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": "Why would anyone want the bones? Answered two plots on."
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "kestrel_upper_gallery",
+      "client": "mistress_kestrel",
+      "title": "The Dragon in the Kestrel Mine",
+      "client_text": "The young dragon in my mine has not left, and it has grown. My foreman will not go back and will not say why. I want it out, and I want to know what my men saw that they are not telling me.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "place_text": "The Kestrel mine, up the old mine track from Kell, better than five days out",
+      "reward": 850,
+      "deadline_days": 0,
+      "distance_days": 5,
+      "rumours": {
+        "traps": "The foreman rigged the lower galleries on his way out, and was paid to. Nobody says by whom.",
+        "flying": "Kell shepherds say the dragon leaves the mine at dusk and is back before light, regular as the mail."
+      },
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "traps",
+          "arcane",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "old_mine_track",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "return",
+            "revealed_by": "kestrel_dragon_is_kept"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "kestrel_dragon_is_kept"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says a nest that tidy has a keeper, and we never once looked for her."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "grown",
+            "topic": "the dragon",
+            "prompt": "How much has it grown?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It was the size of a horse at midsummer. The shepherds say a hay wain now. That is not natural, even for a dragon. Something is feeding it better than my mine can.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "foreman",
+            "topic": "the foreman",
+            "prompt": "What did the foreman see?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "grown"
+            ],
+            "after_facts": [],
+            "answer": "He says nothing. He drinks at Kell, and has money he did not get from me.",
+            "warm": "",
+            "pressing": "He was paid. I do not know by whom, and I am ashamed not to. A woman, he let slip once, who asked very civilly for the use of the upper gallery.",
+            "reveals": "foreman_was_paid_to_leave",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "comes_and_goes",
+            "topic": "the dragon",
+            "prompt": "Does it leave the mine?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Every dusk, east or south, and back before light. It takes no stock near the mine. Not one sheep. My shepherds thank God for it, and I think it strange. Where does a dragon that size eat?",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "kept",
+            "topic": "the dragon",
+            "prompt": "Could someone be keeping it?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [
+              "foreman"
+            ],
+            "after_facts": [],
+            "answer": "Keeping a dragon. No. There was a perch, though. My foreman said that before he stopped saying anything. A perch cut in the rock of the upper gallery, with iron rings, and he did not cut it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "kestrel_dragon_is_kept",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 20,
+        "exposed_flags": [],
+        "days": {
+          "scout": 2,
+          "watch": 3,
+          "ask_around": 0,
+          "sample": 3,
+          "follow": 4
+        },
+        "checks": [
+          {
+            "type": "scout",
+            "fact": "kestrel_dragon_is_kept",
+            "skill": "stealth",
+            "level": 2
+          },
+          {
+            "type": "watch",
+            "fact": "red_stone_in_dragon_collar",
+            "skill": "perception",
+            "level": 2
+          },
+          {
+            "type": "ask_around",
+            "fact": "foreman_was_paid_to_leave",
+            "skill": "persuasion",
+            "level": 1
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "kestrel_dragon_is_kept",
+          "skill": "perception",
+          "level": 1,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "It isn't a lair. There's a perch cut in the rock, a lure on a chain as long as a wagon, and jesses, for a thing that size, hung up neat on a peg.",
+          "bold": "That's no lair, it's a mews. Perch, lure, jesses. Somebody flies that dragon like a goshawk, and I want to meet them.",
+          "cautious": "",
+          "chatty": "",
+          "reserved": "There was a perch. A lure. Jesses on a peg. It is kept."
+        },
+        {
+          "fact": "red_stone_in_dragon_collar",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the dragon",
+          "line": "We saw it come in at dawn. Black iron round its neck, and a red light at the throat. It landed on the perch and stood there like a hooded hawk. It never once looked at us. I don't think it was let.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "bones_carted_from_the_mine",
+          "skill": "medicine",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what it eats",
+          "line": "Butcher's bones in a heap, split and boiled clean. Somebody carts meat up to it. And somebody takes the bones away again after, most of them. There were wheel ruts, going out loaded.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "The lower galleries were rigged: deadfalls, a flooded sump, and a powder charge on a slow match that had gone out in the damp.",
+          "main": "They went in at midday, when a flown bird is out or asleep, and it was out. They did not wait for it. They broke the perch out of the rock, burned the lure and the jesses, and found the keeper's stores behind a canvas: a cask of red stone ground fine as flour, a spare whistle cut from bone, a ledger of weights and flights. They tipped the cask down the sump.",
+          "return": "At dusk, a mile down the track, it went over them, low. It circled the mine three times, and could not seem to think where to land.",
+          "flags": [
+            "kestrel_perch_wrecked"
+          ],
+          "tracks": {
+            "dragon_bent": -4
+          },
+          "awareness": 3,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The dragon has not gone back to the Kestrel mine. It is seen over the Charmed Wastes now, flying badly.",
+          "loot": [
+            {
+              "id": "thrale_flight_ledger",
+              "name": "A ledger of weights and flights",
+              "kind": "plot",
+              "fact": "dragon_turns_them_west",
+              "value": 0
+            },
+            {
+              "id": "kestrel_silver_ore",
+              "name": "A sack of silver ore from the upper seam",
+              "kind": "normal",
+              "fact": "",
+              "value": 240
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "The lower galleries were rigged: deadfalls, a flooded sump, a powder charge on a slow match.",
+          "main": "They broke the perch and burned the lure, and were tipping a cask of red dust down the sump when it came home early. They got out through the lower galleries, which were rigged, with a dragon behind them that seemed as frightened as they were.",
+          "return": "",
+          "flags": [
+            "kestrel_perch_wrecked"
+          ],
+          "tracks": {
+            "dragon_bent": -4
+          },
+          "awareness": 3,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The dragon has not gone back to the Kestrel mine. It is seen over the Charmed Wastes now, flying badly.",
+          "loot": [
+            {
+              "id": "thrale_flight_ledger",
+              "name": "A scorched ledger of weights and flights",
+              "kind": "plot",
+              "fact": "dragon_turns_them_west",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "The lower galleries were rigged, and they took them slowly.",
+          "main": "They went up the galleries expecting a dragon and found a nest: swept, empty, and warm. They waited two nights. It did not come while they watched. Mistress Kestrel has her mine back for the present, and has paid, and has asked who swept it.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The miners go back for nine days. On the tenth the dragon is on its perch again, and so is everything that was burned.",
+          "loot": [
+            {
+              "id": "kestrel_silver_ore",
+              "name": "A sack of silver ore from the upper seam",
+              "kind": "normal",
+              "fact": "",
+              "value": 240
+            }
+          ]
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "The lower galleries cost them a deadfall and a soaking. Above, there was a nest, swept and empty and warm, and no dragon in two nights of waiting. Mistress Kestrel has paid.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The miners go back for nine days. On the tenth the dragon is on its perch again.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "The lower galleries were rigged, and they took them slowly.",
+          "main": "It was at home. It did not attack them. It only turned its head on the perch and looked, with a red light under its jaw, and they found that they were walking backwards.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "The powder charge in the lower gallery was not as damp as it looked. The Kestrel mine's lower workings are gone. Two days of digging got the party out, and the dragon watched them leave from the hill above, with something small and upright standing beside it.",
+          "return": "",
+          "flags": [
+            "kestrel_lower_workings_lost"
+          ],
+          "tracks": {},
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Mistress Kestrel is suing somebody. She has not yet decided whom.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "The old mine track is five days of loose slate, and somebody had been improving it: a footbridge cut, a cairn moved to point down a blind gully. They spent two days in the gully, and came home.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [
+            "kestrel_mine_left_to_the_dragon"
+          ],
+          "tracks": {
+            "dragon_bent": 2
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Mistress Kestrel has paid off her miners and boarded the adit. The shepherds at Kell say the dragon flies a little further west each night.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "A dragon has nested in her mine and is growing on her stock.",
+        "hides": "She suspects her foreman was bought, and it shames her that she does not know by whom."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The dragon's home. It is not there to be fought: it is out being flown. What the party can do is wreck the perch and the keeper's stores.",
+    "notes": "Takes the place of the ordinary job q044, The Wyrmling's Lair, which should come out of the pool when this plot goes in. The dragon cannot be killed here: it is away by day and comes home at dawn, which is the hidden danger on the way out. The split bones carted away are the one thing in this plot that points straight at the villain's trade, and nobody in the mine understands them.",
+    "stage": "middle",
+    "loudness": "quiet"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "dark_moon_almanac",
+  "route": "collar_and_perch",
+  "progress": [
+    70,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 2,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "hall",
+    "tags": [],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "drive_at_dark_of_moon",
+  "track_nudge": {},
+  "surfaces": {
+    "gossip": {
+      "faint": "Somebody was asking for an almanac at the bar. Wanted the moon, not the tides.",
+      "clear": "A Kell man says the shadow turns a mile nearer town each night, and he has worked out what night it reaches the gate. He would not say which, but he has sent his wife to her sister.",
+      "plain": "They say the thing over Kell is practising a road, a mile nearer each night, and saving the last of it for the dark of the moon. That's three nights off, by the almanac."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "The warning, for a clerk who never sent anyone to Kell."
+  }
+}
