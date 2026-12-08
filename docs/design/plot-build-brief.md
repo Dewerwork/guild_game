@@ -8,6 +8,8 @@ Requirement IDs in brackets, such as (RUN-8), point at `plot-content-requirement
 
 **One change since the requirements were written (David, 8 December):** drawn art is cut. The villain and the agents get a code-drawn figure from `ui/art/figures.gd` and a stand-in portrait made from it, as the staff have, in place of VIS-2's portrait and sprite and WB-7's ids (PB30).
 
+**David's answers (8 December):** he approved the brief. Awareness is a percentage (N1; PB18 is rewritten); a fallen place stays fallen for now (N2; PB25 stands); and the slow fixture is recorded again first, in a pull request of its own (S1; section 20).
+
 ---
 
 ## 1. What this delivers
@@ -68,7 +70,7 @@ Section 1.1 of `full-build-plan.md` holds, in full. In particular:
 | R10 | Places can fall (FIN-10), as Place state owned by the town | Places are content only (`Places`); nothing records a place's state | Place state is a new table, `fallen_places`, written only through `Places.fall` (11.5) |
 | R11 | Facts land on the map "at place" (FCT-4) | `data/places/` holds the town and `country_round`; there is no regional map | A fact's `place` is a place id from `data/places/` (PB31). A country fact lands at `country_round` until the map exists |
 | R12 | An F3 "inspector" with pages (EVT-2) | F3 shows one scrolling label of sections (`DebugText.overlay_text`) | F3 gains a second page for the plot (13.4) |
-| R13 | Awareness keeps "its percentage" into the next plot (VIL-3) | Nothing | Awareness is a whole number from 0; the villain record's `awareness.carry_percent` says how much of it carries into the next plot (PB18; question N1) |
+| R13 | Awareness keeps "its percentage" into the next plot (VIL-3) | Nothing | Awareness is a percentage, a whole number from 0 to 100, and carries into the next plot as it is (PB18; David, 8 December) |
 | R14 | Results' track changes (RUN-11) | The workbench page's outcome bands list travel, main, ret, flags, world, awareness, standing, aftermath and loot: no track changes | Bands gain `tracks`, `{track id: change}` (PB5); the export writes it (19) |
 | R15 | Visits and their scenes (section 10) | The Beat Workbench page shows no visit fields | This brief defines the visit's JSON (6.8); the export maps the workbench's visits onto it |
 | R16 | The `Lessons` class means the tutorial (NAM-4) | `sim/lessons.gd` and `docs/content/lesson.md` are the tutorial's | Villain lessons are `villain_lessons` in records; no class or template is named `Lessons` |
@@ -167,7 +169,7 @@ One file in `data/villains/` (DES-2; PB3).
       "writer": {}
     }
   ],
-  "awareness": {"carry_percent": 100, "reactions": [{"level": 3, "text": ""}]},
+  "awareness": {"reactions": [{"level": 30, "text": ""}]},
   "villain_lessons": [
     {"id": "", "after_results": [], "requires": [], "excludes": [], "sets": [], "text": ""}
   ],
@@ -183,8 +185,7 @@ One file in `data/villains/` (DES-2; PB3).
 | `figure` | P6 | A code-drawn figure (a key of `GRIDS` in `ui/art/figures.gd`), for the visitor and the stand-in portrait |
 | `facts` | P3 on | Villain-scope facts: calling cards and the dossier (6.5) |
 | `agents` | P6, P8 | Each with its own facts, `if_caught` (facts given when caught, and the questioning scene, lines as 6.8) and `returns` (whether the villain lets it appear in a later plot, VIL-3) |
-| `awareness.carry_percent` | P2 | How much awareness carries into the next plot, 0 to 100 (PB18) |
-| `awareness.reactions` | P2 (inspector only, RUN-12) | Each fires once when awareness first reaches `level` |
+| `awareness.reactions` | P2 (inspector only, RUN-12) | Each fires once when awareness, a percentage, first reaches `level` (1 to 100) |
 | `villain_lessons` | P8 | VIL-2: triggered at a plot's end when its finale result is in `after_results` and the flags hold; `sets` flags |
 | `hunt` | P8 | VIL-4: the fact ids the clerk must know, and the plot that is the hunt. Empty for none |
 | `writer` | never by rules | EXP-5: any fields the workbench keeps for the writer; the inspector may show them |
@@ -232,7 +233,7 @@ One file in `data/villains/` (DES-2; PB3).
 | `start.gap_days` | P2 | Days between the previous plot's end and this start (RUN-3) |
 | `start.requires`, `excludes` | P2 | World flags that must all be set, and none of which may be, for this plot to be chosen |
 | `start.answers_lessons` | P8 | Villain lesson ids this plot answers (VIL-2) |
-| `start.modifiers` | P2 | Each: conditions (`result` of the plot just ended, `flags` all set, `awareness_at_least`), all of which must hold, then `days` added to the gap (may be negative) and `worse_percent` (RUN-3) |
+| `start.modifiers` | P2 | Each: conditions (`result` of the plot just ended, `flags` all set, `awareness_at_least`), all of which must hold, then `days` added to the gap (may be negative) and `worse_percent` (RUN-3). `awareness_at_least` is a percentage, 0 to 100 |
 | `deadline_day` | P2 | The plot day after which each track's fallback is active (RUN-5); 0 for none (PB32) |
 | `tracks` | P2 | What the villain needs. `threshold` is a whole number from 1. `routes` in order; exactly one is the `fallback`, last, blocked by nothing (PB6). `growth` is added each week while the route is active (RUN-6) |
 | `stages` | P2 | In order, the first from 0; `from_pct` rising. `ripple_cap` for P5. `world` is the writer's prose (shown by the inspector); `effects` and `hall_mood` wait for P10 (EFF, WB-6) |
@@ -364,7 +365,7 @@ Each band:
 | `travel`, `main`, `return` | P3 | The debrief's text for each layer reached (DEB-1; section 21) |
 | `flags` | P2 | World flags set, with the day |
 | `tracks` | P2 | `{track id: change}`, whole numbers, may be negative (PB5) |
-| `awareness` | P2 | Added to the villain's awareness; may be negative; awareness never falls below 0 |
+| `awareness` | P2 | Percentage points added to the villain's awareness; may be negative; awareness is held between 0 and 100 |
 | `standing` | P10 | EFF-4 entries `{"group", "by"}`; `[]` until WB-6 |
 | `world` | inspector | The writer's prose for world effects |
 | `effects` | P10 | Structured world effects (WB-6); `[]` until then |
@@ -519,7 +520,7 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 | S14 | Slips: `visible_tags`, if given, are true tags that aren't hazards; party range 1 to the most a party may be, min no more than max | `Plot barrow_rising, beat hollin_graves, slip graves: undead is both a visible tag and a hazard.` |
 | S15 | The chain: exactly one first plot (no `start.after`, not the hunt), with no `requires` (PB8); no plot follows itself, directly or round a loop; the hunt follows nothing | `Plots barrow_rising and cold_harvest both start the game (no start.after); only one may.` / `Plots barrow_rising and cold_harvest follow each other round a loop.` |
 | S16 | Start modifiers each have a condition | `Plot cold_harvest: a start modifier has no result, flags or awareness to wait for; put its days in gap_days.` |
-| S17 | Awareness reaction levels are whole numbers from 1, each once | `Villain vesper_marlow: two awareness reactions are at level 3.` |
+| S17 | Awareness reaction levels are whole numbers from 1 to 100, each once; awareness changes and `awareness_at_least` are within -100 to 100 and 0 to 100 | `Villain vesper_marlow: two awareness reactions are at level 30.` |
 | S18 | A fact that lands on the map has a place | `Plot barrow_rising, beat hollin_graves: the fact cold_marks lands on the map but has no place.` |
 
 ## 8. P1: warnings (LOD-3) and drafts
@@ -603,7 +604,7 @@ Section 6 of the requirements, held in one object, `PlotWorld` (`Simulation.plot
 
 ### 11.4 Villain state
 
-`awareness: int` (from 0), `reactions_fired: Array[int]` (levels), `lessons: Array[String]` (P8), `agents: Dictionary` (agent id to `unseen`, `active`, `caught`, `dead` or `gone`; all `unseen` at first; P6 and P8 change them), `hunt: String` (`closed` until P8), and `next: Dictionary` (between plots: `{"plot", "day", "worse_percent"}`, or `{}` when none follows). Hidden.
+`awareness: int` (a percentage, 0 to 100, kept from plot to plot), `reactions_fired: Array[int]` (levels), `lessons: Array[String]` (P8), `agents: Dictionary` (agent id to `unseen`, `active`, `caught`, `dead` or `gone`; all `unseen` at first; P6 and P8 change them), `hunt: String` (`closed` until P8), and `next: Dictionary` (between plots: `{"plot", "day", "worse_percent"}`, or `{}` when none follows). Hidden.
 
 ### 11.5 Place state
 
@@ -659,7 +660,7 @@ A slip's `ignored` band is applied on the morning its window closes:
 
 - its flags are set, with the day, and added to `flags_set`;
 - its track changes go to the beat's route when that route belongs to the track, otherwise to the track's active route, in the value and the route's amount; neither falls below 0;
-- its awareness is added (not below 0), and any reaction whose level is newly reached fires: recorded in `reactions_fired` and shown by the inspector (RUN-12);
+- its awareness is added, held between 0 and 100, and any reaction whose level is newly reached fires: recorded in `reactions_fired` and shown by the inspector (RUN-12);
 - standing, effects and aftermath wait for P10; the inspector shows the prose (PB12).
 
 One `beat_resolved` event per slip carries the band, the flags, the track changes and the awareness.
@@ -678,10 +679,9 @@ One `beat_resolved` event per slip carries the band, the flags, the track change
 On the finale's night, after the stand-in:
 
 1. Every slip of an appeared beat still in its window resolves as ignored, its flags and awareness applied, its track changes dropped, since the tracks are done with (PB16).
-2. `history` gains the plot's entry.
-3. Awareness becomes `awareness × carry_percent ÷ 100`, rounded down (PB18).
-4. The next plot is the first, in id order, whose `start.after` names this plot and whose `requires` and `excludes` hold now (PB21). Its day is the next day plus `start.gap_days` plus the `days` of every modifier whose conditions hold (this plot's result, the flags, the awareness after step 3), never before the next day (PB20). Its worse percent is the matching modifiers' `worse_percent` summed, held at `plots.most_worse_percent` (PB19). If none follows, `next` is `{}` and no plot runs (RUN-4).
-5. `running` is cleared and `plot_ended` written.
+2. `history` gains the plot's entry. Awareness stays as it is (PB18).
+3. The next plot is the first, in id order, whose `start.after` names this plot and whose `requires` and `excludes` hold now (PB21). Its day is the next day plus `start.gap_days` plus the `days` of every modifier whose conditions hold (this plot's result, the flags, the awareness), never before the next day (PB20). Its worse percent is the matching modifiers' `worse_percent` summed, held at `plots.most_worse_percent` (PB19). If none follows, `next` is `{}` and no plot runs (RUN-4).
+4. `running` is cleared and `plot_ended` written.
 
 ## 13. P2: the stream, saving, events and the inspector
 
@@ -725,7 +725,7 @@ Eight records in `data/events/`:
 
 **Names (NAM-2).** The sample agent "Edda Quill" becomes **Absalom Grieve** (`absalom_grieve`); the villain is **Vesper Marlow** (`vesper_marlow`); the Hollin sexton is **Osric Pye**, passing through. None is anyone in the game's content (checked by the names test, 15.2). These are placeholders for David to replace.
 
-**The villain.** Two calling-card facts, one agent, reactions at awareness 2 and 4, one lesson, no hunt.
+**The villain.** Two calling-card facts, one agent, reactions at awareness 2 and 4 (percent), one lesson, no hunt.
 
 **`barrow_rising`**, the first plot, `deadline_day` 56:
 
@@ -791,7 +791,7 @@ All new scripts go in a `plots` module in `tests/modules.json`: sources `sim/plo
 - **Visits** never appear; a ripple-entry beat appears with nothing to post.
 - **The finale:** set the morning every track is full; no beat appears after; the stand-in takes the places of parts not removed; a removing flag spares its place; the result follows the limits; flags and awareness apply.
 - **The gap and its modifiers:** the next plot starts on the day the gap and the matching modifiers give, never before the next day; a modifier whose condition fails does nothing; worse percents sum and are held at the cap; the worse start fills each track to that share on its first route; with no plot to follow, none runs.
-- **Plot end:** open slips resolve as ignored without track changes; history is written; awareness carries at its percent.
+- **Plot end:** open slips resolve as ignored without track changes; history is written; awareness carries over as it is, and is held between 0 and 100 throughout.
 - **The switch:** with `plots.enabled` off, nothing happens and `plot_world` stays null.
 - **Read-only content:** the loaded plots are the same after a whole plot is played.
 
@@ -850,14 +850,14 @@ Each takes the requirements' [P] default unless it says otherwise.
 15. **PB15. A stand-in finale night in P2:** as if the clerk sent nobody. Without it no plot could end, and the gap and the next plot (which the brief asks of P2) could not run. P7 replaces it.
 16. **PB16. At a plot's end, open slips resolve as ignored,** their flags and awareness applying and their track changes dropped. P3 decides what becomes of such a quest on the board.
 17. **PB17. A game with no plot state starts the first plot at its next morning,** so content added to a running campaign plays.
-18. **PB18. Awareness is a whole number from 0;** at a plot's end it keeps `awareness.carry_percent` of itself (default 100). This reads VIL-3's "keeps its percentage" as a percentage of itself (question N1).
+18. **PB18. Awareness is a percentage, a whole number from 0 to 100, and carries into the next plot as it is** (David, 8 December: VIL-3's "keeps its percentage" means awareness is a percentage). Changes are percentage points, held at 0 and 100; reaction levels and modifiers' `awareness_at_least` are percentages.
 19. **PB19. Worse percents sum, held at `plots.most_worse_percent` (90),** so a plot never starts with its finale already due.
 20. **PB20. A plot's start day is the next day plus the gap plus its modifiers, never sooner than the next day.**
 21. **PB21. The next plot is chosen when the last ends,** by id order among those whose prerequisites hold then, and starts on its day whatever is set in the gap.
 22. **PB22. Visit beats never appear in P2.** A visit with no visitor at the door would only take its group from a quest beat.
 23. **PB23. A ripple-entry beat appears and takes its group,** with nothing to post, as QST-4 says it never becomes a quest.
 24. **PB24. An observed beat appears and its window runs from then;** it becomes posted in P3 when the clerk learns one of its facts.
-25. **PB25. Place state is a table of its own, `fallen_places`, written only by `Places.fall`,** saved like the plot's state. A place stays fallen until something clears it (question N2).
+25. **PB25. Place state is a table of its own, `fallen_places`, written only by `Places.fall`,** saved like the plot's state. A place stays fallen until something clears it (David, 8 December: keep it fallen for now; N2).
 26. **PB26. The World tables live in one holder, saved only once a plot has started.** The snapshot of a game with no plots is unchanged, so neither golden master moves (LOD-4).
 27. **PB27. The save version goes up once, in P2,** with a step that changes nothing, after recording `save_v15.save`.
 28. **PB28. Eight event types, with no people and no file; a flag or awareness change rides in the facts of the event that made it** (WLD-2).
@@ -884,9 +884,9 @@ Each takes the requirements' [P] default unless it says otherwise.
 
 **New questions.**
 
-- **N1. What does "awareness keeps its percentage" mean (VIL-3)?** This brief reads it as the villain keeping a set percentage of awareness between plots, `carry_percent`, default 100 (PB18). If it means awareness is itself a percentage, 0 to 100, the field becomes a cap and the default is unchanged.
-- **N2. When does a fallen place come back (FIN-10, FIN-11)?** FIN-10 says a place stays fallen "until the plot is over"; FIN-11 says a later plot may offer to reclaim one, which suggests it stays fallen after. P2 keeps it fallen (PB25), and nothing reads it until P7; P7 needs the answer.
-- **S1. The stale slow fixture** (section 2). Should the year at scale be recorded again first, in a pull request of its own, so both golden masters can be shown unchanged through P1 and P2?
+- **N1. What does "awareness keeps its percentage" mean (VIL-3)?** Answered (David, 8 December): awareness is a percentage, 0 to 100, and carries over as it is (PB18).
+- **N2. When does a fallen place come back (FIN-10, FIN-11)?** FIN-10 says a place stays fallen "until the plot is over"; FIN-11 says a later plot may offer to reclaim one, which suggests it stays fallen after. Answered for now (David, 8 December): keep it fallen (PB25). P7, which first reads it, should ask again.
+- **S1. The stale slow fixture** (section 2). Answered (David, 8 December): record the year at scale again first, in a pull request of its own (section 20).
 
 ## 19. The workbench export
 
@@ -906,7 +906,7 @@ Don't wait on it: P1 and P2 are built and tested against the hand-written fixtur
 - **WB-5.** Recon days as whole days.
 - **WB-8.** The workbench warns of a beat day inside the tutorial week; the game slides it anyway (PB10), and the writer should see the real days.
 - **WB-9.** The sample agent renamed (14 uses Absalom Grieve; any name will do that clashes with nobody), and names checked against the game's people when a game path is set (9.1).
-- **Also needed, from this brief:** bands' `tracks` (PB5); `ret` written as `return`; `hint` kept as the unfinished-business line; slip fields flattened as in 6.7 (the workbench's `slip.description` as `client_text`, `slip.rank` as `claimed_rank`, `slip.party` as `party_asked`, `client.who` as `client`, `client.patience` as `interview.patience`); facts' `place`, `stale_after` and `warns_days`; beats' `kind`, `appear` (the workbench's "day 6-10" as `"days": [6, 10]`, and its flag or progress anchors), `window_days` as a number; visits in the shape of 6.8; villain and agents' `figure`; `awareness.carry_percent`; finale results' `max_places_lost`.
+- **Also needed, from this brief:** bands' `tracks` (PB5); `ret` written as `return`; `hint` kept as the unfinished-business line; slip fields flattened as in 6.7 (the workbench's `slip.description` as `client_text`, `slip.rank` as `claimed_rank`, `slip.party` as `party_asked`, `client.who` as `client`, `client.patience` as `interview.patience`); facts' `place`, `stale_after` and `warns_days`; beats' `kind`, `appear` (the workbench's "day 6-10" as `"days": [6, 10]`, and its flag or progress anchors), `window_days` as a number; visits in the shape of 6.8; villain and agents' `figure`; awareness as percentages (reaction levels, band changes, `awareness_at_least`); finale results' `max_places_lost`.
 - **Not yet:** WB-6 (structured effects; the export writes `[]`) and WB-7 (replaced by `figure`).
 
 ## 20. Pull requests
@@ -928,7 +928,7 @@ Two, into `claude/pensive-gauss-91me3q`, each leaving the game playable, every t
    - Tests of 15.3 to 15.8; the full run with `--all --slow`.
    - README: status table row ("Plot stage P2"), the rules PB9 to PB29 and PB40, the tuning table, and "Saving" (version 16).
 
-If David wants the slow fixture recorded first (S1), that is a third, small pull request ahead of P1, touching nothing else.
+Ahead of both (S1; David, 8 December): **the slow fixture recorded again,** a small pull request touching nothing else, so `--slow` passes on the base before P1 and P2 are checked with it. P1's branch takes it in by a merge until it lands.
 
 ## 21. For P3: where the debrief text goes
 
