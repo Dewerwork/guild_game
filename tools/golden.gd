@@ -68,7 +68,7 @@ const SETTINGS := {
 const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99},
 	{"sim_seed": 7, "player_seed": 3},
-	{"sim_seed": 2026, "player_seed": 12},
+	{"sim_seed": 2026, "player_seed": 21},
 ]
 
 ## The full year at scale.

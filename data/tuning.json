@@ -179,7 +179,8 @@
     "discover_max": 95,
     "undiscovered_covered": [-5, -3, -1],
     "undiscovered_uncovered": -10,
-    "pushed_on": -5
+    "pushed_on": -5,
+    "base_shift": 3
   },
   "pool": {
     "min": -3,
@@ -323,7 +324,7 @@
     "long_job_days": 3,
     "empathy_norm": 50,
     "honest_at": 50,
-    "discipline_weight": 0.25,
+    "discipline_weight": 0.1,
     "heroic_bonus": 20,
     "heroic_courage": 75,
     "heroic_empathy": 75

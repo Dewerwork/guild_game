@@ -67,9 +67,11 @@ func _hazard(result: Dictionary, layer_name: String) -> Dictionary:
 # --- Lean and the heroic (TMP-3, TMP-4) ------------------------------------------------------
 
 
-func test_a_lean_is_the_average_of_courage_and_ambition_less_a_quarter_of_discipline() -> void:
-	assert_eq(Hazards.lean(_member("a1", _temper(80, 60, 40)), _data.tuning), 60)
-	assert_eq(Hazards.lean(_member("a1"), _data.tuning), 38, "50, less 12.5, rounded")
+func test_a_lean_is_the_average_of_courage_and_ambition_less_a_tenth_of_discipline() -> void:
+	assert_eq(Hazards.lean(_member("a1", _temper(80, 60, 40)), _data.tuning), 66)
+	assert_eq(Hazards.lean(_member("a1"), _data.tuning), 45, "50, less 5")
+	var quarter := _data.tuning.with_overrides({"temperament.discipline_weight": 0.25})
+	assert_eq(Hazards.lean(_member("a1"), quarter), 38, "the brief's quarter: 50, less 12.5, rounded")
 	assert_eq(Hazards.lean(_member("a1", _temper(10, 0, 100)), _data.tuning), 0, "never below 0")
 	assert_eq(Hazards.lean(_member("a1", _temper(100, 100, 0)), _data.tuning), 100)
 
@@ -86,9 +88,9 @@ func test_the_partys_lean_is_the_mean_plus_twenty_for_each_heroic_member() -> vo
 	var tuning := _data.tuning
 	var keen := _member("a1", _temper(80, 60, 40))
 	var plain := _member("a2")
-	assert_eq(Hazards.party_lean([keen, plain] as Array[Adventurer], tuning), 49, "60 and 38")
+	assert_eq(Hazards.party_lean([keen, plain] as Array[Adventurer], tuning), 56, "66 and 45, rounded")
 	var hero := _member("a1", _heroic(_temper(80, 60, 40)))
-	assert_eq(Hazards.party_lean([hero, plain] as Array[Adventurer], tuning), 69)
+	assert_eq(Hazards.party_lean([hero, plain] as Array[Adventurer], tuning), 76)
 	var bold := _member("a1", _heroic(_temper(100, 100, 0)))
 	assert_eq(Hazards.party_lean([bold, bold] as Array[Adventurer], tuning), 100, "held at 100")
 	assert_eq(Hazards.party_lean([] as Array[Adventurer], tuning), 0)

@@ -123,6 +123,12 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 		# (Q3's balance): field skills and attributes decide who is better or
 		# worse than that.
 		base += tuning.get_float("pool.base_shift")
+	if Hazards.on(tuning):
+		# A party that turns back from a hazard it has seen completes
+		# nothing, safe as it comes home; every layer's base gives this back
+		# so that a strong party still completes as often as before hidden
+		# hazards (Q4's balance, 6.4).
+		base += tuning.get_float("hazard.base_shift")
 
 	var out := terms.duplicate()
 	out["layer"] = layer

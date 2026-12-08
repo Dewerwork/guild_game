@@ -181,6 +181,17 @@ func test_a_layers_fit_counts_the_hazard_terms_in_place_of_the_old_surprise() ->
 	assert_eq(float(LayerFit.breakdown(LayerFit.MAIN, ctx, road, _state(ctx))["surprise"]), -20.0, "hazards off: as before")
 
 
+func test_with_hazards_on_every_layer_gets_hazard_base_shift_back() -> void:
+	_data.tuning = _data.tuning.with_overrides({"hazard.base_shift": 3})
+	var ctx := _ctx({"visible_tags": ["heavy_combat"], "distance_days": 2}, [_member("a1", "Fighter")])
+	var road := Roads.for_quest(ctx["quest"], _data)
+	var on_main := float(LayerFit.breakdown(LayerFit.MAIN, ctx, road, _state(ctx))["base"])
+	var on_road := float(LayerFit.breakdown(LayerFit.TRAVEL, ctx, road, _state(ctx))["base"])
+	_data.tuning = _data.tuning.with_overrides({"resolution.hazards": false})
+	assert_eq(on_main, float(LayerFit.breakdown(LayerFit.MAIN, ctx, road, _state(ctx))["base"]) + 3.0)
+	assert_eq(on_road, float(LayerFit.breakdown(LayerFit.TRAVEL, ctx, road, _state(ctx))["base"]) + 3.0, "the road too")
+
+
 func test_with_hazards_on_no_relief_is_built() -> void:
 	_data.tuning = _data.tuning.with_overrides({"attributes.hazard_relief_per_wisdom": 5})
 	var ctx := _ctx({"hidden_hazards": ["undead"]}, [_member("a1", "Cleric", {"attributes": {"wisdom": 18}})])

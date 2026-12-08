@@ -374,7 +374,9 @@ static func kit_for(quest: Quest, size: int, choice: String, data: GameData) -> 
 ## "roster": int, "rows": {key: stats}, "checks": {key: stats}}, where a
 ## row's key is "rules|kit|cohesion|kind|band" and band is "all" or a fit
 ## band's floor, and a check's is "rules|check|setting" (SKILL_CHECKS' index;
-## "none" or "set"), with "rules|check|parties" the parties it played.
+## "none" or "set"), with "rules|check|parties" the parties it played and
+## "rules|check|skipped" for a check its rule set cannot play (one that needs
+## hidden hazards, in a rule set without them).
 static func run(options: Dictionary, data: GameData) -> Dictionary:
 	var base_tuning := data.tuning
 	var roster := make_roster(data, bool(options["ranks"]))
@@ -405,6 +407,7 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 		if Pooling.on(data.tuning):
 			for index: int in range(SKILL_CHECKS.size()):
 				if str(SKILL_CHECKS[index].get("needs", "")) == "hazards" and not Hazards.on(data.tuning):
+					checks["%s|%d|skipped" % [rules, index]] = true
 					continue
 				for party: Dictionary in parties:
 					if str(party["kind"]) == str(SKILL_CHECKS[index]["kind"]) and check_applies(SKILL_CHECKS[index], party, data):
@@ -817,6 +820,8 @@ static func _checks_table(results: Dictionary, rule: String) -> Array[String]:
 	out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 	for index: int in range(SKILL_CHECKS.size()):
 		var check: Dictionary = SKILL_CHECKS[index]
+		if results["checks"].has("%s|%d|skipped" % [rule, index]):
+			continue
 		var parties := int(results["checks"].get("%s|%d|parties" % [rule, index], 0))
 		if parties == 0:
 			out.append("| %s | %s | 0 | | | | | | | | | |" % [check["label"], check["kind"]])

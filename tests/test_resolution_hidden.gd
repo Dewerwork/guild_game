@@ -57,7 +57,8 @@ func _unshown_names(party: Party) -> Array[String]:
 
 
 ## What the screen shows of a party: its tracking row, its debrief, and the
-## history its members keep of it.
+## history its members keep of it (the entry for this trip, by its day: a
+## quest back on the board can go out again with the same people).
 func _party_views(sim: Simulation, party: Party, screen: Dictionary) -> Array:
 	var out: Array = [sim.conversation_view(Simulation.debrief_key(party.id)), party.report]
 	for row: Dictionary in screen["tracking"]:
@@ -67,7 +68,8 @@ func _party_views(sim: Simulation, party: Party, screen: Dictionary) -> Array:
 	for member_id: String in party.member_ids:
 		var file := sim.file_view(member_id)
 		for entry: Variant in file.get("history", []):
-			if entry is Dictionary and str((entry as Dictionary).get("quest", "")) == title:
+			if entry is Dictionary and str((entry as Dictionary).get("quest", "")) == title \
+					and int((entry as Dictionary).get("day", -1)) == party.return_day:
 				out.append(entry)
 	return out
 
