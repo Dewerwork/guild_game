@@ -7,6 +7,7 @@ extends GutTest
 ## declared in SAVE_OBJECTS, or this test fails.
 
 const H := preload("res://tests/helpers.gd")
+const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const Golden := preload("res://tools/golden.gd")
 const DIALOG_FIXTURE := "res://tests/fixtures/dialog_test.json"
 
@@ -21,8 +22,16 @@ func _cases() -> Dictionary:
 		"TestRun": TestRun.new(), "Bargain": Bargain.new(), "WeekStats": WeekStats.new(1),
 		"Conversation": Conversation.new(DialogScript.from_file(DIALOG_FIXTURE), "test", "test"),
 		"Relations": sim.relations, "EventLog": sim.events, "ClerkKnowledge": sim.knowledge,
-		"Beliefs": sim.beliefs,
+		"Beliefs": sim.beliefs, "PlotWorld": _plot_world(),
 	}
+
+
+## The plots' World tables, mid-plot on the sample plot: a window has closed
+## and a flag is set.
+func _plot_world() -> PlotWorld:
+	var sim := PlotHelpers.plot_sim(1234)
+	PlotHelpers.play_to(sim, 25)
+	return sim.plot_world
 
 
 func test_every_variable_is_saved_or_excused_with_a_reason() -> void:

@@ -119,7 +119,8 @@ static func of(sim: Simulation) -> Dictionary:
 		"draft_lines": sim.line_bank.draft_count(), "bargains": bargain_rows,
 		"pairs": sim.relations.pairs.duplicate(true), "hall_exchanges": sim.hall_exchanges.duplicate(true),
 		"wards": {"state": sim.ward_state, "warden_purse": sim.warden_purse, "share": sim.ward_share, "accident_percent": sim._accident_percent(),
-			"enabled": bool(sim.tuning.value("magic.enabled"))}}
+			"enabled": bool(sim.tuning.value("magic.enabled"))},
+		"plot": Plots.debug(sim)}
 
 
 static func _seniority(sim: Simulation) -> Dictionary:

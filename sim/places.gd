@@ -72,6 +72,16 @@ static func lies_in(data: GameData, place: String, town: String) -> bool:
 	return false
 
 
+## A place falls to a plot's finale (FIN-9; plot build brief, 11.5): it is
+## marked fallen, with the plot and the day, in the town's table of fallen
+## places (Simulation.fallen_places), which nothing but this writes. A place
+## falls once; it stays fallen until something clears it, and nothing does
+## yet (PB25).
+static func fall(fallen_places: Dictionary, place: String, plot: String, day: int) -> void:
+	if not fallen_places.has(place):
+		fallen_places[place] = {"plot": plot, "day": day}
+
+
 ## The place it lies in must be a place, and following "in" must never lead
 ## back to it.
 static func _inside_problems(data: GameData, place: Dictionary, label: String) -> Array[String]:

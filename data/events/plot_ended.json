@@ -1,0 +1,16 @@
+{
+  "id": "plot_ended",
+  "about": "A plot ends after its finale night, with its result and the places lost (FIN-12): the plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "result",
+    "places_lost"
+  ]
+}

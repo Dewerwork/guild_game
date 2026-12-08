@@ -6,6 +6,10 @@ const UiKit := preload("res://ui/ui_kit.gd")
 const DebugText := preload("res://ui/debug_text.gd")
 
 var _text: Label
+## Which page is up (F3 turns them): hidden, today's, or the plot page
+## (plot build brief, 13.4).
+enum Page { HIDDEN, TODAY, PLOT }
+var page := Page.HIDDEN
 
 
 func _init() -> void:
@@ -32,4 +36,17 @@ func _init() -> void:
 ## focus_id: the person whose file is open, whose memories and chosen
 ## lines are shown first, or "".
 func show_debug(debug: Dictionary, focus_id: String = "") -> void:
-	_text.text = DebugText.overlay_text(debug, focus_id)
+	_text.text = DebugText.plot_text(debug) if page == Page.PLOT else DebugText.overlay_text(debug, focus_id)
+
+
+## The next page: today's after hidden, then the plot page when there is
+## one, then hidden again.
+func turn_page(has_plot_page: bool) -> void:
+	match page:
+		Page.HIDDEN:
+			page = Page.TODAY
+		Page.TODAY:
+			page = Page.PLOT if has_plot_page else Page.HIDDEN
+		Page.PLOT:
+			page = Page.HIDDEN
+	visible = page != Page.HIDDEN

@@ -1,0 +1,16 @@
+{
+  "id": "stage_changed",
+  "about": "A plot reaches its next stage (RUN-7): the plot runner's, unseen. progress is the plot's progress that morning, a whole percent. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "stage",
+    "progress"
+  ]
+}

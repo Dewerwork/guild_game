@@ -34,13 +34,13 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 ## registers first. end_day() runs the night and, after a week's last day,
 ## the week's end; then the calendar turns and the morning runs.
 const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_close_desk", &"_close_debriefs",
-	&"_traders_pack_up", &"_evening"]
+	&"_traders_pack_up", &"_evening", &"_plot_night"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
-	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
+	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_plot_week", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
 	&"_deliver_test_reports", &"_arrive_parties", &"_word_from_clients", &"_heal_injuries", &"_spoil_herbs", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
-	&"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
+	&"_plot_morning", &"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
@@ -69,6 +69,7 @@ const FIELD_KINDS := {
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
 	"road_notes": "clerk", "road_raises": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
+	"plot_world": "meta", "fallen_places": "meta",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -100,6 +101,8 @@ const SAVE_SKIP := {
 	"step_times": "measurement only, for tools/bench.gd",
 	"telling": "made each morning before the hall; what the evening reads of it is saved by TownTalk.saved",
 	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
+	"plot_world": "the plots' World tables: saved under its own name once a plot has started (Plots.saved)",
+	"fallen_places": "saved under its own name once a place has fallen (Plots.saved)",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -201,6 +204,12 @@ var notices: Array[Dictionary] = []
 var campaign_over: bool = false
 ## The tutorial week (Onboarding), or null in a campaign without one.
 var onboarding: Variant = null
+## The villain's plots, running unseen (PlotWorld, written by Plots), or null
+## until the first plot starts.
+var plot_world: Variant = null
+## Places fallen to a plot's finale: place id -> {"plot", "day"}. Written
+## only by Places.fall.
+var fallen_places: Dictionary = {}
 ## Conversation key -> Conversation: "intake:<quest id>" for each client at the
 ## front desk, "sign_up:<id>" for each applicant, "request:<id>" for each
 ## adventurer asking for work, "story:<id>" for a story beat waiting for an
@@ -2850,14 +2859,16 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## The tutorial week and the day's telling, each saved only where it is used.
+## The tutorial week, the day's telling and the plots, each saved only where
+## it is used.
 func save_extra() -> Dictionary:
-	return Onboarding.saved(onboarding).merged(TownTalk.saved(self))
+	return Onboarding.saved(onboarding).merged(TownTalk.saved(self)).merged(Plots.saved(self))
 
 
 func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
 	TownTalk.loaded(self, saved)
+	Plots.loaded(self, saved)
 
 
 func _run_snapshots() -> Array[Dictionary]:
@@ -2924,6 +2935,20 @@ func _owed_back_week() -> void:
 
 func _staff_stories() -> void:
 	StaffStory.check(self)
+
+
+## The villain's plot, unseen: each morning before the desk opens, each
+## week's end and each night (Plots).
+func _plot_morning() -> void:
+	Plots.morning(self)
+
+
+func _plot_week() -> void:
+	Plots.week(self)
+
+
+func _plot_night() -> void:
+	Plots.night(self)
 
 
 func _queue_week_summary() -> void:

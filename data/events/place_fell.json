@@ -1,0 +1,16 @@
+{
+  "id": "place_fell",
+  "about": "A place falls to a plot's finale (FIN-9; Places.fall): the plot runner's, unseen. part is the finale part that took it. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "place",
+    "part"
+  ]
+}

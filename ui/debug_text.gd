@@ -101,7 +101,9 @@ static func client_line(client: Dictionary) -> String:
 static func overlay_text(debug: Dictionary, focus_id: String = "") -> String:
 	var names := {}
 	var lines: Array[String] = []
-	lines.append("DEBUG   F3 to hide   seed %d   %d draft lines" % [debug["seed"], int(debug.get("draft_lines", 0))])
+	var plots := not (debug.get("plot", {}) as Dictionary).is_empty()
+	lines.append("DEBUG%s   F3 %s   seed %d   %d draft lines" % [": today" if plots else "",
+		"for the plot page" if plots else "to hide", debug["seed"], int(debug.get("draft_lines", 0))])
 	lines.append("")
 	var all_names := {}
 	for adventurer: Dictionary in debug["adventurers"]:
@@ -366,3 +368,108 @@ static func exam_lines(debug: Dictionary, names: Dictionary) -> Array[String]:
 		lines.append("Petitions for S: " + ", ".join(PackedStringArray(petitions.map(
 			func(id: Variant) -> String: return str(names.get(str(id), id))))))
 	return lines
+
+
+## The plot page (plot build brief, 13.4): the villain's plot as it runs,
+## unseen, from DebugView's "plot".
+static func plot_text(debug: Dictionary) -> String:
+	var page: Dictionary = debug.get("plot", {})
+	var lines: Array[String] = ["DEBUG: the plot page   F3 to hide   day %d" % int(page.get("day", 0)), ""]
+	if page.is_empty():
+		lines.append("No plots in the data.")
+		return "\n".join(lines)
+	lines.append("PLOTS %s" % ("on" if page["enabled"] else "off (plots.enabled): nothing moves"))
+	var plot: Dictionary = page["plot"]
+	if plot.is_empty():
+		lines.append("No plot running.")
+	else:
+		lines.append_array(_running_plot_lines(plot))
+	lines.append("")
+	var flags: Array[String] = []
+	for flag: String in page["flags"]:
+		flags.append("%s (day %d)" % [flag, page["flags"][flag]])
+	lines.append("FLAGS %s" % (", ".join(flags) if not flags.is_empty() else "none"))
+	var reactions: Array[String] = []
+	for reaction: Dictionary in page["reactions"]:
+		reactions.append("%d%% %s: %s" % [reaction["level"], "fired" if reaction["fired"] else "not yet", reaction["text"]])
+	lines.append("VILLAIN %s: awareness %d%%, hunt %s" % [page["villain"], page["awareness"], page["hunt"]])
+	for line: String in reactions:
+		lines.append("  " + line)
+	var agents: Array[String] = []
+	for agent: String in page["agents"]:
+		agents.append("%s %s" % [agent, page["agents"][agent]])
+	lines.append("AGENTS %s" % (", ".join(agents) if not agents.is_empty() else "none"))
+	var next: Dictionary = page["next"]
+	lines.append("NEXT %s" % ("%s on day %d, %d%% worse" % [next["plot"], next["day"], next["worse_percent"]]
+		if not next.is_empty() else "none"))
+	if not (page["history"] as Array).is_empty():
+		lines.append("HISTORY")
+		for ended: Dictionary in page["history"]:
+			lines.append("  %s: days %d to %d, %s; lost %s; flags %s" % [ended["plot"], ended["start_day"], ended["end_day"],
+				ended["result"], _list(ended["places_lost"]), _list(ended["flags"])])
+	var fallen: Array[String] = []
+	for place: String in page["fallen_places"]:
+		fallen.append("%s (%s, day %d)" % [place, page["fallen_places"][place]["plot"], page["fallen_places"][place]["day"]])
+	lines.append("FALLEN PLACES %s" % (", ".join(fallen) if not fallen.is_empty() else "none"))
+	lines.append("Facts the clerk knows: none until P3.")
+	return "\n".join(lines)
+
+
+static func _running_plot_lines(plot: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	var deadline := int(plot["deadline_day"])
+	lines.append("%s \"%s\": plot day %d (began day %d, %d%% worse), %s" % [plot["id"], plot["name"], plot["plot_day"],
+		plot["start_day"], plot["worse_percent"], "deadline plot day %d" % deadline if deadline > 0 else "no deadline"])
+	lines.append("Progress %d%% (best %d%%), stage %s \"%s\" since day %d" % [plot["progress"], plot["best_progress"],
+		plot["stage"], plot["stage_name"], plot["stage_day"]])
+	if not str(plot["stage_world"]).is_empty():
+		lines.append("  The world: %s" % plot["stage_world"])
+	lines.append("Tells: %s" % _list(plot["tells"]))
+	var finale: Dictionary = plot["finale"]
+	if not finale.is_empty():
+		lines.append("FINALE set on day %d for the night of day %d" % [finale["set_day"], finale["night"]])
+	lines.append("TRACKS")
+	for track: Dictionary in plot["tracks"]:
+		var amounts: Array[String] = []
+		for pair: Array in track["by_route"]:
+			amounts.append("%s %d" % [pair[0], pair[1]])
+		lines.append("  %s: %d of %d, on %s since day %d; by route %s" % [track["id"], track["value"], track["threshold"],
+			track["route"], track["route_day"], ", ".join(amounts)])
+	lines.append("BEATS")
+	for beat: Dictionary in plot["beats"]:
+		lines.append("  " + _beat_line(beat))
+		for slip: Dictionary in beat["slips"]:
+			var said := "%s: %s" % [slip["id"], "%s on day %d" % [slip["band"], slip["day"]]
+				if not str(slip["band"]).is_empty() else "open"]
+			for key: String in ["aftermath", "world"]:
+				if not str(slip[key]).is_empty():
+					said += "; %s: %s" % [key, slip[key]]
+			lines.append("    " + said)
+	var groups: Array[String] = []
+	for group: String in plot["groups"]:
+		groups.append("%s to %s" % [group, plot["groups"][group]])
+	lines.append("GROUPS %s" % (", ".join(groups) if not groups.is_empty() else "none used"))
+	return lines
+
+
+static func _beat_line(beat: Dictionary) -> String:
+	var kind := str(beat["kind"]) + (", " + str(beat["entry"]) if not str(beat["entry"]).is_empty() else "")
+	var line := "%s (%s): " % [beat["id"], kind]
+	if int(beat["day"]) >= 0:
+		line += "day %d (from %d to %d)" % [beat["day"], beat["range"][0], beat["range"][1]]
+	else:
+		line += "no day yet"
+	if int(beat["appeared"]) >= 0:
+		line += ", out since day %d" % beat["appeared"]
+		if int(beat["window_closes"]) >= 0:
+			line += ", window closes day %d" % beat["window_closes"]
+	elif not str(beat["waiting"]).is_empty():
+		line += ", waiting: %s" % beat["waiting"]
+	return line
+
+
+static func _list(values: Variant) -> String:
+	var words: Array[String] = []
+	for value: Variant in values:
+		words.append(str(value))
+	return ", ".join(words) if not words.is_empty() else "none"

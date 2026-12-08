@@ -73,13 +73,15 @@ paperwork on the desk below.
 | 54. Quest resolution stage Q8: misfiled growth (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the yard log's words in draft. With `resolution.misfiled`, someone filed in a class that does not suit them no longer costs a party fit; they grow at half instead. They rise only half the ranks from where they started to their potential, rounded down (Bram, an E with potential C, stops at D while he is filed a Barbarian); their growth speed is a step slower (fast to steady, steady to slow, slow to half of slow); and their attributes grow at half their chance, at a rank-up and in the yard. Experience earned past where they stop waits for them. Refiling them in the class that suits them, or retraining them into the class on file, gives all of it back at once. Jory's and Mirabel's yard logs say they have stopped coming on, beside the test readings and the Font, which already told. The F3 overlay shows where each person stops. The balance tool's `misfiled` rule set adds it to Q6's and still meets every target in the brief's 6.4: with three of the cast misfiled and no longer costing fit, a fair party completes 81.5% against medicine's 81.0% (`docs/balance/q8-misfiled.md`). With it off, every trace is as it was |
 | 55. Quest resolution stage Q9: three-part debriefs (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/reports/debrief_layers.json`). With `resolution.layers`, a debrief tells the trip in parts after the gist, one for each layer the party reached, each under its heading: "The way there", "The work" and "The way home". The lead tells each in words: the road by how it went; each hazard met, as noticing (and by whom) or as a surprise with its line; what the party chose before one it could not deal with, and whoever went on or held back says so in their own voice; the skill that made the difference, only when without it the layer would have gone otherwise, by whoever did most (and whose Athletics slowed the party); herbs found; who patched up whom; the kit that earned its keep, armour that took a blow and, at the end, what was never needed; and what followed them home, with how the fight went. The lead speaks of themselves as "I". A lead who would lie about the job leaves its hidden hazards out; one who tells them has told the clerk. The hub asks two new questions, once each: "How was the road?", which the lead answers stretch by stretch (or, lying about a job that failed, blames the road), and "Did anyone see it coming?", which whoever saw it answers, coloured by their honesty when it was the job's. No part names a fit, a roll, a rank or a road tier. That completes quest resolution: the balance tool's `all` rule set, every switch on, meets every target in the brief's 6.4 (`docs/balance/q9-all.md`). With the layers off, every trace is as it was |
 | 56. Plot stage P1: the villain and the plots, read and checked (`docs/design/plot-build-brief.md`) | **Done.** Nothing in the game changes: `data/` has no villain and no plots yet. The villain (`data/villains/`) and each plot (a folder in `data/plots/`: `plot.json`, `facts.json`, `beats/`, `ripples/`, `finale.json`) are read in the Campaign Workbench's exported shape, format 1, and checked when the game starts: every field, every id a record names, how the plot holds together (one fallback route per track, last and able to fill; stages rising; key facts with two ways to be found; all eight bands with their text; the chain of plots), and the villain's and agents' names against everyone in the game. `GameData.warnings()` lists what waits for later stages and the drafts. The quest field `threat` is retired. The templates are in `docs/content/` (`villain.md`, `plot.md`, `beat.md`, `ripple.md`, `finale.md`) with the how-to, `writing-a-plot.md`; the sample plot the tests use, in draft, is in `tests/fixtures/plot_content/`. |
+| 57. Plot stage P2: the plot runs unseen (`docs/design/plot-build-brief.md`) | **Done.** Nothing in play changes yet: `data/` has no plots, and nothing of a plot reaches the desk until stage P3. With `plots.enabled` (on) and plots in the data, the villain's first plot starts on day 1, or the next morning in a game saved before there were plots, and runs underneath the job. Each morning, before the desk opens, the windows of beats nobody answered close and their slips resolve as ignored (their flags set, their track changes and awareness applied); each track takes the first route no flag blocks, or its fallback once the plot's deadline has passed; progress and the stage follow the tracks, and the stage never goes back; beat days are drawn once from their ranges, slid past the first week, and beats appear on their days when their flags, route and variant group allow. Each week's end, the routes in use grow their tracks. When every track is full the finale is set for that night, and a stand-in plays it as if the clerk sent nobody: every part no flag removed takes its place, which falls (`Simulation.fallen_places`, written only by `Places.fall`), and the result follows the places lost. The next plot starts after its gap and its modifiers, worse by theirs. Everything is in one hidden holder (`PlotWorld`), saved only once a plot has started (save format 16), written up in eight events about no one, and shown only on F3's new plot page (F3 turns from hidden to today's page to the plot page). Played with nobody at the desk, the sample `barrow_rising` is lost with both its places on day 57, and `cold_harvest` starts 20% worse on day 68 |
 
 2187 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
 (`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
 "How quests are decided", at the end of section 3, says how it plays. The
 plots have begun (`docs/design/plot-build-brief.md`): stage P1 reads and
-checks the villain and the plots, of which `data/` has none yet.
+checks the villain and the plots, and stage P2 runs them unseen. `data/`
+has none yet.
 
 ## What you need
 
@@ -1117,6 +1119,7 @@ unless a test reads them (`test_cast_data.gd` reads `docs/cast/`).
 | `infirmary` | Conditions, injuries, the infirmary, fatigue |
 | `rooms` | Training, drills, exams, tests, the magic room, wards, fixtures |
 | `onboarding` | Wenna's last week, and its screens |
+| `plots` | The villain and the plots: reading and checks, the runner, its events, its save and its inspector page |
 | `ui_smoke` | A week played through the screen, for any change to `ui/` |
 | `ui_core`, `ui_paper`, `ui_desk`, `ui_talk`, `ui_hall`, `ui_rooms` | The screen, by the part of `ui/` each covers |
 | `test_runner` | The map itself: `test_modules.gd` |
@@ -1244,7 +1247,7 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 12. The step from version 1 drops four copies of history that
+  is at version 16. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
@@ -1260,7 +1263,12 @@ says why not, so a new variable is saved the day it is added.
   every quest no greeting from its client. The step from 11 gives everyone
   no thirds of training or rest put by, no tended kit and no debts; an
   adventurer keeps the downtime tastes on their sheet, as in a new campaign.
-  `tests/fixtures/save_v1.save` to `save_v11.save` are real
+  The steps from 12, 13 and 14 are in "Rules the brief left open" (advice,
+  the desk, the guild's standing). The step from 15 changes nothing: a
+  version 15 save has no plot state, which is what "no plot has started"
+  means, and a game that has plots starts the first one the next morning.
+  An older game refuses a save that holds a plot rather than dropping it.
+  `tests/fixtures/save_v1.save` to `save_v15.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
   (`Golden.old_save_settings()`, which also keeps the examiner's visit,
@@ -1508,6 +1516,7 @@ script again. No code needs changing.
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
 | `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
+| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days` |
 | `kit` | With `resolution.medicine`, how many healing items a party uses at the end of each layer, after field treatment (`uses_per_layer`, 1) |
 | `medicine` | With `resolution.medicine`, the chance in 100 that a party at Medicine 3 brings home badly hurt, once a quest, someone who would die (`save_life_percent`, 25) |
 | `herbs` | With `resolution.medicine`, the pooled Survival a party needs to find a bundle of herbs on a road layer whose tags Survival supports (`survival_needed`, 2), and how many days herbs carried home keep before they spoil (`spoil_days`, 7) |
@@ -1843,6 +1852,10 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    in the workbench's exported shape, each record's fields, and lookups
   plot_checks.gd   The checks on the villain and the plots, their names against
                    everyone in the game, and what waits for later stages
+  plot_world.gd    The plots' World tables, in one hidden holder: world flags, the
+                   running plot, the next, the history, and the villain's awareness
+  plots.gd         The plot runner: each morning, week's end and finale night, the
+                   stand-in finale, the plot's save, and the inspector's plot page
   road_notes.gd    What the desk knows of the roads: the note on each road from
                    debriefs, clients and tradespeople, the Roads page, and what raises
                    a road's danger
@@ -1961,7 +1974,7 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    ledger; ui/desk/loot_bill.gd is the bill of materials
                    beside a debrief
   stamp_mark.gd    The stamp that lands on stamped paperwork
-  debug_overlay.gd, debug_text.gd         The F3 overlay
+  debug_overlay.gd, debug_text.gd         The F3 overlay: today's page, and the plot page
   ui_kit.gd        Colours, fonts, the theme, and small builders
   art/             Pixel art painted in code at start-up; there are no image files
     pixel.gd         Painting helpers: rectangles, dithering, outlines, scaling
@@ -2020,7 +2033,12 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  questions (test_debrief_layers.gd), the villain and the plots
                  read and checked (test_plot_content.gd, test_plot_checks.gd,
                  test_plot_names.gd, test_plot_warnings.gd, with plot_helpers.gd
-                 and the sample plot in tests/fixtures/plot_content/),
+                 and the sample plot in tests/fixtures/plot_content/), the
+                 plot runner (test_plot_runner.gd), its events and plot page
+                 (test_plot_events.gd), its save (test_plot_save.gd), the
+                 guard that keeps the plot off the screen
+                 (test_plot_scramble.gd), a golden campaign with plots on and
+                 none in the data (test_plots_absent.gd),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -5763,7 +5781,7 @@ Stage Q9, three-part debriefs:
 ### Plots
 
 `docs/design/plot-build-brief.md` takes its decisions as PB1 to PB40. Those
-of stage P1, in short:
+of stages P1 and P2, in short:
 
 - **PB1.** Plot content is read and checked whatever the switch; a broken
   hand edit is caught before anyone turns plots on.
@@ -5806,6 +5824,73 @@ of stage P1, in short:
 - A flag read anywhere must be set somewhere in the content: by a band, a
   visit choice, a let-go, a chase or a chase result, a recon's exposed
   flags, a finale result or a villain lesson.
+
+Stage P2, the runner (`sim/plots.gd`):
+
+- **PB9.** Plot day 1 is the day the plot starts: a beat's days from the
+  start are `start_day + d - 1`. A beat anchored on a flag or on progress
+  counts its days after the anchor's day: `anchor_day + d`.
+- **PB10.** Beats slide past the first week (`onboarding.days`) whether or
+  not the tutorial is played, keeping the width of their range: the sample's
+  days 6 to 10 come out as days 8 to 12. The same content gives the same days
+  in every game.
+- **PB11.** A beat's window runs from the day it appears, for every entry,
+  and each slip resolves on its own: one not dispatched when the window
+  closes is ignored, whether or not another slip of the beat was sent. In
+  P2 nothing is dispatched.
+- **PB12.** An ignored band's flags, track changes and awareness apply; its
+  standing, effects, aftermath and world prose wait for stage P10, and the
+  inspector shows the prose.
+- **PB13.** The stage is the last whose `from_pct` the highest progress so
+  far has reached, so it never goes back.
+- **PB14.** Each beat's day is one keyed draw (`"<seed>|plot:<plot>:<start
+  day>:beat:<beat>:day"`), made once and never saved.
+- **PB15.** Until stage P7 a finale night is played by a stand-in, as if the
+  clerk sent nobody: every part none of whose `removed_by` flags is set takes
+  its place, and the result is the first whose `max_places_lost` covers the
+  places lost. The finale is set the morning every track is full, for that
+  night (no fact can warn of it before P3).
+- **PB16.** At a plot's end its open slips resolve as ignored, their flags
+  and awareness applying and their track changes dropped.
+- **PB17.** A game with plots and no plot state starts the first plot the
+  next morning, so content added to a running campaign plays.
+- **PB18.** Awareness is a percentage, 0 to 100, carried from plot to plot as
+  it is (David, 8 December). Each reaction fires once, the first time its
+  level is reached.
+- **PB19.** The start modifiers' worse percents add up, held at
+  `plots.most_worse_percent` (90). A plot started worse fills each track to
+  that share, rounded down, on its first route.
+- **PB20.** The next plot starts on the day after the finale plus its gap
+  plus every matching modifier's days, never before the day after.
+- **PB21.** The next plot is chosen the night the last one ends: the first,
+  by id, whose `start.after` names it and whose flags hold then.
+- **PB22.** Visit beats never appear in P2.
+- **PB23.** A ripple-entry beat appears and takes its variant group, with
+  nothing to post.
+- **PB24.** An observed beat appears, and its window runs from then.
+- **PB25.** A fallen place stays fallen (David, 8 December: keep it fallen
+  for now). `Simulation.fallen_places` is written only by `Places.fall`.
+- **PB26.** The plots' World tables are one holder, `PlotWorld`, saved only
+  once a plot has started, so a game without plots saves and plays exactly
+  as before and neither golden master moves. Its fields are hidden
+  (`Visibility.HIDDEN`), all but the history of plots ended. Both new
+  `Simulation` variables are of kind `meta` (the brief had `holds` and
+  `now`), since a variable a save leaves out to save under its own name must
+  be, as `onboarding` is.
+- **PB27.** Save format 16, a step that changes nothing, after recording
+  `tests/fixtures/save_v15.save`.
+- **PB28.** Eight event types (`plot_started`, `route_changed`,
+  `stage_changed`, `beat_appeared`, `beat_resolved`, `finale_set`,
+  `place_fell`, `plot_ended`), about no one, with every fact hidden and no
+  file, so nobody remembers them, the hall hears nothing and the clerk is
+  never told. A flag or awareness change rides in the facts of the event
+  that made it.
+- **PB29.** F3 turns from hidden to today's page, then to the plot page
+  when the data has plots, then back to hidden.
+- **PB40.** A plot's history keeps an empty `lessons` until stage P8; P2
+  triggers no villain lesson.
+- Turning `plots.enabled` off in a game whose plot has started pauses it:
+  its state is kept and saved, and nothing moves until it is on again.
 
 ## Writing conversations
 

@@ -108,8 +108,8 @@ Every draw the runner makes comes from a generator of its own, seeded with `("%d
 
 | What | Where | Stage |
 | --- | --- | --- |
-| `var plot_world: Variant = null` | declarations, `FIELD_KINDS` ("holds"), `SAVE_SKIP` (saved by `save_extra` once a plot has started) | P2 |
-| `var fallen_places: Dictionary = {}` | declarations, `FIELD_KINDS` ("now"), `SAVE_SKIP` (saved by `save_extra` once a place has fallen) | P2 |
+| `var plot_world: Variant = null` | declarations, `FIELD_KINDS` ("meta"), `SAVE_SKIP` (saved by `save_extra` once a plot has started) | P2 |
+| `var fallen_places: Dictionary = {}` | declarations, `FIELD_KINDS` ("meta"), `SAVE_SKIP` (saved by `save_extra` once a place has fallen) | P2 |
 | `_plot_morning` | `MORNING_STEPS`, just before `_open_desk`, so P3's plot quests can join the day's intake | P2 |
 | `_plot_night` | the end of `NIGHT_STEPS` | P2 |
 | `_plot_week` | `WEEK_END_STEPS`, just before `_queue_week_summary` | P2 |
@@ -608,12 +608,13 @@ Section 6 of the requirements, held in one object, `PlotWorld` (`Simulation.plot
 
 ### 11.5 Place state
 
-`Simulation.fallen_places: Dictionary`, place id to `{"plot", "day"}`. Written only by `Places.fall(sim, place, plot, day)`, the town's function (architecture §2.1's one owner). Public; read by nothing in P2 but the inspector, and by P7 for what a fallen place loses. A place stays fallen until something clears it; nothing does in P2 (PB25; question N2).
+`Simulation.fallen_places: Dictionary`, place id to `{"plot", "day"}`. Written only by `Places.fall(fallen_places, place, plot, day)`, the town's function, which takes the table rather than the simulation so that `Places` names no `Simulation` (architecture §2.1's one owner). Public; read by nothing in P2 but the inspector, and by P7 for what a fallen place loses. A place stays fallen until something clears it; nothing does in P2 (PB25; question N2).
 
 ### 11.6 Field kinds, hiding and saving
 
 - `PlotWorld.FIELD_KINDS`: `flags`, `running`, `next`, `awareness`, `agents`, `hunt` are "now"; `history`, `reactions_fired`, `lessons` are "then".
-- `Visibility.HIDDEN` gains every `PlotWorld` field but `history`.
+- `Simulation.FIELD_KINDS` gives both new variables the kind "meta", as it gives `onboarding`: `test_field_kinds` allows a variable the generic save leaves out only to be content, derived, meta or temporary, and these two are saved under their own names instead.
+- `Visibility.HIDDEN` gains every `PlotWorld` field but `history`, as "table", "list", "percent" or "word"; the scramble test learns to change a table and a list.
 - Saving follows the tutorial's pattern, so a game with no plots saves exactly as today (LOD-4): both new `Simulation` variables are in `SAVE_SKIP`; `Plots.saved(sim)` returns `{}` while `plot_world` is null and `fallen_places` empty, otherwise `{"plot_world": ..., "fallen_places": ...}` by the generic serializer; `Plots.loaded` restores them.
 - `SaveFile.VERSION` goes from 15 to 16 in P2, once for the plot work (CON-5; PB27): the step `_from_15` changes nothing, since a version 15 save has no plot state, which is what "no plot has started" means. First, `tests/fixtures/save_v15.save` is recorded from the code before the bump, as `save_v14` was. An older game then refuses a save that holds a plot rather than dropping it.
 - `test_field_kinds` and `test_snapshot_complete` gain a `PlotWorld` case, made mid-plot from the fixture.
@@ -816,7 +817,7 @@ In `tests/plot_helpers.gd` (`PlotHelpers`), since `tests/helpers.gd` is in the m
 
 ### 15.8 With no plots, nothing changes (TST-2, LOD-4)
 
-`test_plots_absent.gd` plays golden campaign 0 with `Golden.SETTINGS` plus `plots.enabled` on, on today's content (no plots), and asserts its day trace and per-key digests equal the recorded fixture's. The golden campaigns and the year at scale themselves run unchanged, as every other test does.
+`test_plots_absent.gd` plays golden campaign 0 with `Golden.SETTINGS` plus `plots.enabled` on, on today's content (no plots), and asserts its day trace and per-key digests equal the recorded fixture's. `Golden.trace` takes the data to replay on, for this. The golden campaigns and the year at scale themselves run unchanged, as every other test does.
 
 ### 15.9 Running them
 

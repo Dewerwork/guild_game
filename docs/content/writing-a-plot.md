@@ -24,7 +24,7 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | Stage | What it adds |
 | --- | --- |
 | P1 (built) | The files are read and checked. Nothing plays |
-| P2 | The plot runs unseen: tracks fill, routes change, beats appear, windows close, the finale is set and a stand-in night ends it, and the next plot starts. Only the F3 inspector shows it |
+| P2 (built) | The plot runs unseen: tracks fill, routes change, beats appear, windows close, the finale is set and a stand-in night ends it, and the next plot starts. Only the F3 inspector shows it |
 | P3 | Plot quests at the desk: slips posted, sent, and debriefed with their band's text |
 | P4 | The written interview |
 | P5 | Ripples |
@@ -32,6 +32,24 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | P7 | The finale's strike, waves and night |
 | P8 | The villain across plots: lessons and the hunt |
 | P9, P10 | Recon; world effects |
+
+## How the runner reads a plot
+
+The runner (`sim/plots.gd`) works on the plot each morning before the desk opens, at each week's end, and on the finale's night. With `plots.enabled` off in `data/tuning.json` it does nothing, and a plot already running waits where it is.
+
+- **The start.** The plot with no `start.after` starts on day 1 (or, in a game saved before it was added, the next morning). Each track starts at 0, or at its share of the threshold when the plot starts worse, on its first route.
+- **Routes.** Each morning a track takes the first of its routes that no set flag blocks. Once the plot is past its `deadline_day` (counted from its start, plot day 1 being the day it starts), every track takes its fallback; with `deadline_day` 0 a track reaches its fallback only when every other route is blocked.
+- **Growth.** At each week's end, the route a track is on adds its `growth`.
+- **Progress and stages.** Progress is the average, over the tracks, of how full each is (no more than full), as a whole percent rounded down. The stage is the last one whose `from_pct` the highest progress so far has reached, so it never goes back.
+- **Beat days.** `appear.days` is a range of plot days: days 6 to 10 of a plot starting on day 1 are days 6 to 10 of the game. With `after_flag` the range counts days after the day that flag was set; with `at_progress_pct`, days after the morning progress reached it. A range that would begin in the first week (the tutorial's) slides to begin on day 8, keeping its width, so days 6 to 10 come out as 8 to 12. The day is drawn once, from the range, and is the same every time for the same seed.
+- **Appearing.** A beat appears on its day, or later, once its `requires` are set, none of its `excludes` are, its `route` (if it has one) is the route its track is on, and no beat of its `variant_group` has appeared. If two of a group are ready the same morning, the lower `priority` appears. A beat appears once. Visits wait for P6; a ripple entry appears with nothing to post.
+- **Windows.** A beat's window runs `window_days` from the day it appears. When it closes, each slip nobody took resolves as `ignored`: its flags are set, its track changes are made (to the beat's own route when it is on that track, otherwise to the route the track is on; never below 0), and its awareness is added. A reaction fires the first time awareness reaches its level.
+- **The finale.** The morning every track is full, the finale is set for that night and no more beats appear. Until P7, a stand-in plays the night as if the clerk sent nobody: each part none of whose `removed_by` flags is set takes its place, which falls (and stays fallen); the result is the first whose `max_places_lost` covers the places lost, and its flags and awareness apply. Open slips then resolve as ignored without their track changes.
+- **The next plot.** The first plot, by id, whose `start.after` names the one that ended and whose flags hold, starts the day after the finale plus its `gap_days` plus the `days` of every modifier that holds (never sooner than that next day), worse by the matching modifiers' `worse_percent` added up, at most 90.
+
+## Watching a plot in F3
+
+Copy a plot into `data/plots/` (the sample in `tests/fixtures/plot_content/` will do: its villain into `data/villains/`, its plot folders into `data/plots/`) and play. F3 shows the hidden values of today; F3 again shows the plot page: the plot and its day, each track with its route and what each route has added, progress and the stage with its world prose, every beat with its day and range and whether it is out, waiting (and why) or resolved (with its band's aftermath), the groups used, the flags with the days they were set, the villain's awareness and reactions, the agents, the next plot and its day, the plots that have ended and the places fallen. F3 a third time hides it. Nothing of a plot shows anywhere else until P3.
 
 ## Linking beats: flags
 

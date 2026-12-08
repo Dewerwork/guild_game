@@ -1,0 +1,16 @@
+{
+  "id": "plot_started",
+  "about": "The villain's plot begins (plot build brief, 12.2): the plot runner's, unseen. routes is each track's first active route; worse_percent how far along its tracks start. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "worse_percent",
+    "routes"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "beat_resolved",
+  "about": "One of a plot beat's slips resolves, with the band it took (RUN-11): the plot runner's, unseen. Carries the flags it set, the track changes it made and the awareness it added, since those change nothing else that is logged. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "slip",
+    "band",
+    "flags",
+    "tracks",
+    "awareness"
+  ]
+}

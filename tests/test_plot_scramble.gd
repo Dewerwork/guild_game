@@ -1,0 +1,127 @@
+extends GutTest
+## The plot runs unseen (plot build brief, 15.4; TST-5): played to mid-plot
+## (a route changed by a block, a window open, a stage turned) and to the
+## morning its finale is set, every hidden field of the plots' World tables
+## is changed in turn and nothing the screen can read changes. No view's text
+## holds a fact's words, a flag, a track's or a route's name, or the
+## villain's or an agent's name.
+
+const PlotHelpers := preload("res://tests/plot_helpers.gd")
+
+## Seed 1's days: day 28 has stolen_stones just blocked, the stage just
+## turned and the drowned bell's window open; day 57 has the finale set.
+const STOPS: Array[int] = [28, 57]
+
+var _rng := RandomNumberGenerator.new()
+
+
+## Everything the screen can read, as text by where it comes from (as
+## tests/test_scramble.gd reads it).
+func _screen(sim: Simulation) -> Dictionary:
+	var out := {"view": JSON.stringify(sim._build_view()), "files_view": JSON.stringify(sim.files_view()),
+		"staff_view": JSON.stringify(sim.staff_view())}
+	for adventurer: Adventurer in sim.adventurers:
+		var id := adventurer.id
+		out["file_view %s" % id] = JSON.stringify(sim.file_view(id))
+		out["tests_for %s" % id] = JSON.stringify(sim.tests_for(id))
+		out["training_options %s" % id] = JSON.stringify(sim.training_options(id))
+		out["training_rooms %s" % id] = JSON.stringify(sim.training_rooms(id))
+		out["reading_options %s" % id] = JSON.stringify(sim.reading_options(id))
+	for key: Variant in sim.conversations:
+		out["conversation_view %s" % key] = JSON.stringify(sim.conversation_view(str(key)))
+	return out
+
+
+func _other(how: String, was: Variant) -> Variant:
+	match how:
+		"percent":
+			return (int(was) + _rng.randi_range(20, 80)) % 101
+		"word":
+			return "%s_x" % was
+		"table", "list":
+			return PlotHelpers.scrambled(was, _rng)
+	fail_test("no way to change a %s" % how)
+	return was
+
+
+func _differences(before: Dictionary, after: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for key: String in before:
+		if str(after.get(key, "")) != str(before[key]):
+			out.append(key)
+	return out
+
+
+## Every word of the plots the screen must never show.
+func _secret_words(sim: Simulation) -> Array[String]:
+	var words: Array[String] = []
+	var the_villain := PlotContent.villain(sim.data)
+	var people: Array = [the_villain]
+	people.append_array(the_villain["agents"])
+	for person: Dictionary in people:
+		words.append_array([str(person["name"]), str(person["short_name"])])
+	for plot: Dictionary in sim.data.plots:
+		for fact: Dictionary in PlotContent.facts_in_scope(sim.data, plot).values():
+			words.append(str(fact["text"]))
+		for track: Dictionary in plot["tracks"]:
+			words.append_array([str(track["id"]), str(track["name"])])
+			for route: Dictionary in track["routes"]:
+				words.append_array([str(route["id"]), str(route["name"])])
+	words.append_array((sim.plot_world as PlotWorld).flags.keys())
+	return words
+
+
+func test_no_hidden_plot_field_reaches_the_screen() -> void:
+	_rng.seed = 20261208
+	var sim := PlotHelpers.plot_sim(1)
+	var leaks: Array[String] = []
+	var changed := 0
+	for stop: int in STOPS:
+		PlotHelpers.play_to(sim, stop)
+		var world: PlotWorld = sim.plot_world
+		var before := _screen(sim)
+		assert_eq(_differences(before, _screen(sim)), [] as Array[String], "building the screen twice gives the same")
+		for field: String in Visibility.HIDDEN["PlotWorld"]:
+			var was: Variant = world.get(field)
+			var kept: Variant = was.duplicate(true) if was is Dictionary or was is Array else was
+			world.set(field, _other(str(Visibility.HIDDEN["PlotWorld"][field]), was))
+			changed += 1
+			for where: String in _differences(before, _screen(sim)):
+				leaks.append("day %d: PlotWorld.%s shows in %s" % [stop, field, where])
+			world.set(field, kept)
+		var stolen := sim.fallen_places.duplicate(true)
+		sim.fallen_places["guildhall_x"] = {"plot": "scrambled", "day": 1}
+		for where: String in _differences(before, _screen(sim)):
+			leaks.append("day %d: the fallen places show in %s" % [stop, where])
+		sim.fallen_places = stolen
+		assert_eq(_differences(before, _screen(sim)), [] as Array[String], "everything was put back on day %d" % stop)
+	assert_eq(changed, STOPS.size() * Visibility.HIDDEN["PlotWorld"].size())
+	assert_eq(leaks, [] as Array[String], "the screen can tell a hidden truth of the plots")
+
+
+func test_no_view_holds_a_word_of_the_plots() -> void:
+	var sim := PlotHelpers.plot_sim(1)
+	var found: Array[String] = []
+	for stop: int in STOPS:
+		PlotHelpers.play_to(sim, stop)
+		var screen := _screen(sim)
+		var words := _secret_words(sim)
+		assert_gt(words.size(), 20)
+		for where: String in screen:
+			for word: String in words:
+				if str(screen[where]).contains(word):
+					found.append("day %d: %s holds \"%s\"" % [stop, where, word])
+	assert_eq(found, [] as Array[String])
+
+
+func test_the_runs_mid_plot_reach_what_the_stops_say() -> void:
+	var sim := PlotHelpers.plot_sim(1)
+	PlotHelpers.play_to(sim, STOPS[0])
+	var running := PlotHelpers.running(sim)
+	assert_eq([running["tracks"]["binding_power"]["route"], running["tracks"]["binding_power"]["route_day"]],
+		["old_bones", STOPS[0]], "a route changed")
+	assert_eq([running["stage"], running["stage_day"]], ["the_dead_walk", STOPS[0]], "a stage turned")
+	assert_ne(running["beats"]["drowned_bell"]["appeared"], -1)
+	assert_eq(running["beats"]["drowned_bell"]["slips"], {}, "a window open")
+	PlotHelpers.play_to(sim, STOPS[1])
+	assert_eq(PlotHelpers.running(sim)["finale"]["night"], STOPS[1], "the finale set")

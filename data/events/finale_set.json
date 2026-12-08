@@ -1,0 +1,15 @@
+{
+  "id": "finale_set",
+  "about": "A plot's finale is set for a night (FIN-1): the plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "night"
+  ]
+}
