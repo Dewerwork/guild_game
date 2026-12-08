@@ -175,7 +175,7 @@ func test_without_layers_there_are_no_parts_and_no_questions() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a1"], 20)
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	assert_true(sim.debrief(party_id)["ok"])
-	assert_eq(sim.find_party(party_id).report["parts"], [])
+	assert_false(sim.find_party(party_id).report.has("parts"), "the report is as it always was")
 	assert_false(H.said(sim, party_id).contains("The way there"))
 	var offered: Array = sim.conversation_view(Simulation.debrief_key(party_id))["choices"].map(
 		func(choice: Dictionary) -> String: return str(choice["id"]))

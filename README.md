@@ -5731,7 +5731,9 @@ Stage Q9, three-part debriefs:
   way home that something followed tells what it was, who saw it, and how
   the fight went by the road home's tier (`fought`), in place of the road's
   line. Field dressings' line now reads "We bound {on} up" so that it reads
-  well of the teller.
+  well of the teller. A debrief's report holds `parts` only when there are
+  some, so a trip without layers, and a save from before, keep the report
+  they always had.
 - QR70. The parts are drawn from a generator of the debrief's own
   (`"%d|debrief_parts:<party>"`), and never repeat a line in one debrief
   while its bank has another.
