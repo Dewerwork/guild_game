@@ -40,10 +40,10 @@ func test_each_blank_record_has_its_kinds_fields() -> void:
 				assert_true(needed.has(field) or others.has(field), "%s.md's %s is a field the game knows" % [kind, field])
 
 
-func test_the_how_to_and_the_threat_page_are_there() -> void:
+func test_the_how_to_is_there_and_the_threat_page_is_retired() -> void:
 	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("README.md")), "One record per file, named by its id")
-	assert_false(_template("threat").is_empty())
-	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("threat.md")), "not loaded yet")
+	assert_false(FileAccess.file_exists(DIR.path_join("threat.md")), "threats are plots now (NAM-3)")
+	assert_false(_template("quest").has("threat"), "quests no longer carry a threat")
 
 
 func test_a_blank_quest_and_place_filled_in_pass_the_checks() -> void:

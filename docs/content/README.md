@@ -19,7 +19,6 @@ record and a field list for each kind.
 | A road | [road.md](road.md) | `data/roads/` |
 | Something that follows a party home | [return_trouble.md](return_trouble.md) | `data/return_trouble.json` |
 | A monster remedy | [remedy.md](remedy.md) | `data/remedies/` |
-| A threat | [threat.md](threat.md) | not loaded yet |
 
 ## The rules
 

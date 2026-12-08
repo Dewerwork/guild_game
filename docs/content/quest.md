@@ -26,8 +26,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
   "rumours": {},
   "place": "",
   "cause": "",
-  "season": "",
-  "threat": ""
+  "season": ""
 }
 ```
 
@@ -58,9 +57,9 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | `place` | no | A place id from `data/places/`, or `""`. Nothing reads it yet |
 | `cause` | no | Leave `""`: there are no causes yet |
 | `season` | no | `spring`, `summer`, `autumn`, `winter`, or `""` for any. Nothing reads it yet |
-| `threat` | no | Leave `""`: there are no threats yet |
 
 ## What checks it
 
 - `Quest.validate` (`sim/quest.gd`), for example: `Quest q049 has season monsoon; a season is one of spring, summer, autumn, winter, or "" for any.`
+- `Quest.validate` also refuses the retired field `threat`, and `plot`, `beat` and `slip`, which the game sets on quests made from plots (see [writing-a-plot.md](writing-a-plot.md)): `Quest q001 has a threat field, which is retired; take it out.`
 - `GameData.validate`: the file is named by its id.
