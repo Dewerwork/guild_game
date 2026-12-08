@@ -4,7 +4,9 @@ extends "res://ui/paper/paper.gd"
 ## has been called over to the counter, up to a party's most, with the
 ## armoury's kit printed under each, one piece ringed at most. Someone who cannot go is greyed with the reason; someone
 ## Sister Thole has kept back shows her note, and a fitness slip beside
-## them takes the seal, "against advice" (L3-3).
+## them takes the seal, "against advice" (L3-3). Under the road's name is
+## the desk's last word on that road, in the clerk's hand, with the day it
+## was heard (quest resolution Q7).
 ##
 ## "Offer the job", in black ink, asks them: each answer comes back as a tick
 ## or a cross by the name (and in a bubble at the counter). Changing who
@@ -100,6 +102,12 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	add_block(rated)
 	for line: String in UiKit.slip_facts(slip, int(view["day"])):
 		add_block(UiKit.wrapped(line.replace("  ·  ", ", "), UiKit.INK_FAINT, SMALL_PRINT))
+		if line == str(slip.get("road", "")) and not str(slip.get("road_note", "")).is_empty():
+			# The desk's last word on the road, under its name (Q7).
+			var note := UiKit.hand(str(slip["road_note"]))
+			note.name = "RoadNote"
+			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			add_block(note)
 	for line: String in UiKit.note_lines(slip["notes"]):
 		add_block(UiKit.wrapped(line, UiKit.INK, SMALL_PRINT))
 	var truth := UiKit.known_truth(slip)

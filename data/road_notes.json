@@ -1,0 +1,48 @@
+{
+  "about": "What the desk hears said of a road (quest resolution Q7, RD-5, DEB-5), as the few words the clerk writes on the tracking book's Roads page. debrief: what a party back from the road says of it, by the last stretch they walked: travel, by the road out's tier when the road turned them back; home, by the road home's tier; followed, by the tag of whatever followed them home; carrying, for bandits after what they carried. Q9 gives the party its own words. heard: what a client or a tradesperson has heard of a road, by the tag of one thing met on it; worse, for a road a threat has made worse. client and trader: what each says, with {road} for the road's name and {words} for the words. Every line is a draft.",
+  "draft": true,
+  "debrief": {
+    "travel": {
+      "swift": "quiet",
+      "smooth": "quiet enough",
+      "hard_going": "hard going",
+      "turned_back": "bad enough to turn a party back",
+      "turned_back_hurt": "turned a party back, hurt",
+      "ambushed": "ambushes on it",
+      "road_disaster": "a party came to grief on it"
+    },
+    "home": {
+      "triumph": "quiet",
+      "clean_success": "quiet enough",
+      "costly_success": "hard going",
+      "retreat": "bad enough to send a party the long way round",
+      "bad_failure": "a party came home hurt from it",
+      "disaster": "a party came to grief on it",
+      "wipe_out": "a party came to grief on it"
+    },
+    "followed": {
+      "beasts": "wolves in daylight",
+      "undead": "the dead walking near it",
+      "heavy_combat": "armed men on it",
+      "negotiation": "stopped and made to pay a toll",
+      "arcane": "something wrong on it",
+      "traps": "snares laid across it",
+      "wilderness": "half washed out",
+      "flying": "something hunting it from the sky"
+    },
+    "carrying": "bandits watching for what parties carry"
+  },
+  "heard": {
+    "beasts": "talk of wolves",
+    "undead": "folk keep off it after dark",
+    "heavy_combat": "talk of armed men",
+    "negotiation": "talk of a toll",
+    "arcane": "talk of odd lights",
+    "traps": "talk of snares",
+    "wilderness": "rough going, they say",
+    "flying": "talk of something in the sky"
+  },
+  "worse": "worse than it was",
+  "client": "I came in by {road}. {words}.",
+  "trader": "Came by {road} on my way here. {words}."
+}

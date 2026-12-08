@@ -15,6 +15,11 @@ extends "res://ui/paper/paper.gd"
 ## the day they left, and the day they are expected, then any news. Anyone
 ## sitting an exam with the visiting examiner is entered too, at the quarry,
 ## with the day they are back.
+##
+## With the road layers on, a Roads page follows (quest resolution Q7): each
+## road the desk has heard of, with the last words on it in the clerk's hand
+## and the day they were heard. Never its danger; a road nobody has spoken of
+## is not written in.
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
@@ -84,7 +89,30 @@ func show_view(view: Dictionary) -> void:
 		body.add_child(holder)
 	for candidate: Dictionary in away:
 		body.add_child(_quarry_entry(candidate))
+	if view.has("roads"):
+		_roads_page(view["roads"])
 	_settle()
+
+
+## The Roads page: what the desk last heard of each road, and when.
+func _roads_page(roads: Array) -> void:
+	start_page()
+	add_section("Roads")
+	if roads.is_empty():
+		add_block(UiKit.wrapped("Nothing heard of the roads yet.", UiKit.INK_FAINT, SMALL_PRINT))
+		return
+	for road: Dictionary in roads:
+		var entry := UiKit.vbox(1)
+		entry.name = "Road_%s" % road["id"]
+		var said := UiKit.hand("%s: %s" % [road["name"], road["words"]])
+		said.name = "RoadWords_%s" % road["id"]
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		entry.add_child(said)
+		var from := str(road.get("from", ""))
+		entry.add_child(UiKit.wrapped("Heard day %d%s" % [int(road["heard_day"]), ", from %s" % from if not from.is_empty() else ""],
+			UiKit.INK_FAINT, SMALL_PRINT))
+		entry.add_child(rule())
+		add_block(entry)
 
 
 ## Written again while it lies open, the page takes a frame or two to find

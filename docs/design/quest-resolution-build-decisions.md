@@ -86,6 +86,8 @@ Q5's values were chosen the same way (`docs/balance/q5-return.md`). Trouble on t
 
 Q6's values are the brief's (`docs/balance/q6-medicine.md`): with medicine on every target in 6.4 holds (a fair party completes 81.0% against today's 77.2%, with 1.0 deaths per 100 against 1.3; a strong party 90.3% against 88.9%; a weak party loses 1.3 per 100 against 6.3), so nothing was tuned. Medicine leaves completions as Q5 had them and is felt in who comes home hurt: a fair party comes home with someone hurt on 24% of dispatches against 32% with Q5's rules, a weak party on 19% against 39%, chiefly from field treatment by the cast's own Medicine. The done when (11.6) holds by a wide margin: with a Medicine 2 member and two members carrying draughts, a fair party brings home 0.01 members badly hurt from a bad job (the work ending worse than a Retreat) against 0.18 with nobody's Medicine and no kit, and a weak party 0.01 against 0.42; the draughts are seldom needed (0.01 and 0.02 used a dispatch), since field treatment comes first (0.28 and 0.39 a dispatch).
 
+Q7 adds no rule that moves a dispatch, so it has no balance report: the road the resolver reads is the one it read before unless something has raised it, and nothing raises a road yet. The client's road question costs a question's patience, and the draws for what a client or tradesperson has heard come from generators of their own.
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
@@ -101,7 +103,7 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Return trouble table and lines | Q5 | Drafted in `data/return_trouble.json`, marked `"draft": true`: an entry for each of the eight tags, a line for each tag a road can bring, and bandits for a party carrying something. No threat entries yet (RET-5) |
 | Eight healing items, where they are sold | Q6 | Drafted in `data/items.json` and `data/traders.json`: names, descriptions and the debrief's `used_line` for each. There is no general store or temple trader, so the apothecary sells the dressings, splints, tea and antidote, and the enchanter the temple blessing; all only with `resolution.medicine`. The armoury starts with two dressings, splints and a tea |
 | Two monster remedies | Q6b | Drafted in `data/remedies/`, marked `"draft": true`: troll-blood salve (made by the apothecary from troll blood, a new beasts loot item; grows back lost fingers and leaves a mark, `troll_mark`, a new lasting condition) and wyvern-gall tonic (made by the hedge mage from wyvern gall, a new flying loot item; heals a badly hurt member, with a 25% chance of `shaken`) |
-| Road notes words | Q7 | |
+| Road notes words | Q7 | Drafted in `data/road_notes.json`, marked `"draft": true`: what a party says of a road by the road out's tier and the road home's ("quiet", "hard going", "bad enough to turn a party back"), by the tag of what followed it home ("wolves in daylight", "snares laid across it") and for bandits after what it carried; what a client or tradesperson has heard, by the tag of one thing met on the road ("talk of wolves") or "worse than it was"; and the client's and tradesperson's line around them. Q9 replaces the debrief's with the party's own words |
 | Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
 
 Q4's proposals. Nobody in the cast reaches Courage and Empathy 75 together, so without `heroic` on a sheet nobody in the cast is heroic; generated adventurers can be.

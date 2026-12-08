@@ -4,7 +4,8 @@ extends RefCounted
 ## Each road is a record in data/roads/: its name, how dangerous it is (a rank
 ## letter), its tags, what can be met on it, and what can raise its danger.
 ## for_quest is the road source: when the regional map lands, its body
-## changes to read the cells a route crosses, and nothing else does.
+## changes to read the cells a route crosses, and nothing else does. What
+## raises a road's danger (RD-4) is added there; the clerk never sees it.
 
 ## What a road record must have.
 const FIELDS: Array[String] = ["id", "name", "danger_rank", "tags", "encounters", "raised_by"]
@@ -12,33 +13,72 @@ const FIELDS: Array[String] = ["id", "name", "danger_rank", "tags", "encounters"
 const OTHER_FIELDS: Array[String] = ["draft", "about"]
 
 
-## The road a quest's party takes: {"id", "name", "danger_rank" (a rank's
-## number), "tags_out", "tags_back", "encounters"}, or {} for a quest with no
-## distance, which needs none. A quest that names no road takes the default
-## for its distance. state is for what can raise a road's danger (section 12),
-## which nothing does yet.
-static func for_quest(quest: Quest, data: GameData, _state: Variant = null) -> Dictionary:
+## The road a quest's party takes, as road() gives it, or {} for a quest with
+## no distance, which needs none. A quest that names no road takes the
+## default for its distance. state is what can raise a road's danger in the
+## campaign (RoadNotes.state; see raised_by).
+static func for_quest(quest: Quest, data: GameData, state: Variant = null) -> Dictionary:
 	if quest.distance_days <= 0:
 		return {}
 	var road_id := quest.road
 	if road_id.is_empty():
 		road_id = default_for(quest.distance_days, data.tuning)
-	var def := data.road_def(road_id)
-	var tags: Array[String] = []
-	tags.assign(def.get("tags", []))
-	var out := {
-		"id": road_id,
-		"name": str(def.get("name", road_id)),
-		"danger_rank": data.rank_value(str(def.get("danger_rank", "F"))) if not def.is_empty() else 1,
-		"tags_out": tags,
-		"tags_back": tags,
-		"encounters": (def.get("encounters", []) as Array).duplicate(true),
-	}
+	var out := road(road_id, data.road_def(road_id), data, state)
 	if quest.road_tag_overrides.has("road_tags"):
 		out["tags_out"] = quest.road_tag_overrides["road_tags"]
 	if quest.road_tag_overrides.has("return_tags"):
 		out["tags_back"] = quest.road_tag_overrides["return_tags"]
 	return out
+
+
+## A road from its record: {"id", "name", "danger_rank" (a rank's number,
+## with what has raised it), "raised" (the ranks it has been raised by),
+## "threats" (the sources raising it, for RET-5's table), "tags_out",
+## "tags_back", "encounters"}. None of it is for the screen (RD-5).
+static func road(road_id: String, def: Dictionary, data: GameData, state: Variant = null) -> Dictionary:
+	var tags: Array[String] = []
+	tags.assign(def.get("tags", []))
+	var raised := raised_by(road_id, def, state)
+	var base := data.rank_value(str(def.get("danger_rank", "F"))) if not def.is_empty() else 1
+	return {
+		"id": road_id,
+		"name": str(def.get("name", road_id)),
+		"danger_rank": clampi(base + int(raised["by"]), 1, maxi(1, data.ranks.size())),
+		"raised": int(raised["by"]),
+		"threats": raised["sources"],
+		"tags_out": tags,
+		"tags_back": tags,
+		"encounters": (def.get("encounters", []) as Array).duplicate(true),
+	}
+
+
+## RD-4: what has raised a road's danger, {"by": ranks in all, "sources":
+## each source whose entries raise it}. The entries are the road's own
+## raised_by and those the campaign has pushed (state's "raised_by": road id
+## -> entries, RoadNotes.raise), each {"source", "by": ranks (less than 0
+## brings it down), "from_day"}, counting from their day (state's "day").
+## Without a state every entry in the road's own record counts, as there is
+## no day to hold one back.
+static func raised_by(road_id: String, def: Dictionary, state: Variant = null) -> Dictionary:
+	var entries: Array = (def.get("raised_by", []) as Array).duplicate()
+	var day := -1
+	if state is Dictionary:
+		day = int((state as Dictionary).get("day", -1))
+		entries.append_array(((state as Dictionary).get("raised_by", {}) as Dictionary).get(road_id, []))
+	var by := 0
+	var by_source := {}
+	for entry: Dictionary in entries:
+		if day >= 0 and int(entry.get("from_day", 0)) > day:
+			continue
+		by += int(entry.get("by", 0))
+		var source := str(entry.get("source", ""))
+		by_source[source] = int(by_source.get(source, 0)) + int(entry.get("by", 0))
+	var sources: Array[String] = []
+	for source: String in by_source:
+		if int(by_source[source]) > 0:
+			sources.append(source)
+	sources.sort()
+	return {"by": by, "sources": sources}
 
 
 ## The road a quest of this many days out takes when its file names none:
@@ -101,8 +141,15 @@ static func validate(data: GameData) -> Array[String]:
 					problems.append("Road %s has an encounter with no known tag." % label)
 				elif int(entry.get("weight", 0)) <= 0:
 					problems.append("Road %s's %s encounter needs a weight above 0." % [label, entry["tag"]])
-		if not road.get("raised_by", []) is Array:
+		var raised: Variant = road.get("raised_by", [])
+		if not raised is Array:
 			problems.append("Road %s: raised_by must be a list." % label)
+		else:
+			for entry: Variant in raised:
+				if not entry is Dictionary or str((entry as Dictionary).get("source", "")).is_empty() \
+						or not ((entry as Dictionary).get("by") is int or (entry as Dictionary).get("by") is float) \
+						or int((entry as Dictionary).get("from_day", -1)) < 0:
+					problems.append("Road %s: each raised_by entry needs a source, by (ranks) and from_day." % label)
 		if road.has("draft") and not road["draft"] is bool:
 			problems.append("Road %s: draft must be true or false." % label)
 	problems.append_array(_validate_travel_tiers(data.tuning))

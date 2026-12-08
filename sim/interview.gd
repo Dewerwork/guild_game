@@ -17,15 +17,18 @@ extends RefCounted
 ## price by (1 + rank_price_percent / 100), up to max_rank_steps_above_claim;
 ## each rank below divides it. Haggling moves offer_percent toward the client's
 ## hidden ceiling_percent.
+##
+## Asked about the road, the client says what they heard of it on the way in
+## (RoadNotes.client_talk), and the desk notes it (Q7).
 
 const SPEC := {
-	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded"],
+	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded", "has_road"],
 	"private": ["party_hint", "difficulty", "has_rumour", "haggle_result"],
-	"effects": ["open_form", "open_fee", "haggle", "accept_fee"],
+	"effects": ["open_form", "open_fee", "haggle", "accept_fee", "hear_road"],
 	"lookups": [
 		"client_name", "client_about", "client_text", "greeting", "title", "distance_text", "work_text", "deadline_text",
 		"claimed", "claimed_a", "rating", "rating_a", "offer", "agreed", "ask", "ask_small", "ask_big", "rumour",
-		"guarded_line",
+		"guarded_line", "road_talk",
 	],
 	"public_lookups": ["client_name", "offer", "agreed", "ask_small", "ask_big"],
 	"speakers": ["clerk", "client", "narrator"],
@@ -44,13 +47,20 @@ var data: GameData
 var tuning: Tuning
 var quest: Quest
 var conversation: Conversation
+## What the client would say of the road, if asked: {"road_id", "words",
+## "line"} (RoadNotes.client_talk), or {} for none.
+var road_talk: Dictionary = {}
+## What they said of it this step, for the Simulation to note: road_talk once
+## said, until RoadNotes.from_client takes it.
+var heard_road: Dictionary = {}
 
 
-func _init(game_data: GameData, quest_value: Quest, talk: Conversation) -> void:
+func _init(game_data: GameData, quest_value: Quest, talk: Conversation, road_value: Dictionary = {}) -> void:
 	data = game_data
 	tuning = game_data.tuning
 	quest = quest_value
 	conversation = talk
+	road_talk = road_value
 
 
 ## Draws the client's hidden temper, purse and beliefs when their slip arrives.
@@ -261,6 +271,11 @@ func pred_haggle_result(arg: Variant) -> bool:
 	return quest.haggle_result == str(arg)
 
 
+## {"has_road": bool}: whether the work is down a road the client can speak of.
+func pred_has_road(arg: Variant) -> bool:
+	return (not road_talk.is_empty()) == bool(arg)
+
+
 # --- Effects -------------------------------------------------------------------
 
 
@@ -281,11 +296,20 @@ func eff_accept_fee(_arg: Variant) -> void:
 	quest.agreed_reward = offer()
 
 
+## The client has said what they heard of the road: the desk notes it.
+func eff_hear_road(_arg: Variant) -> void:
+	heard_road = road_talk
+
+
 # --- Values ------------------------------------------------------------------------
 
 
 func lookup_client_name() -> String:
 	return quest.client_name
+
+
+func lookup_road_talk() -> String:
+	return str(road_talk.get("line", ""))
 
 
 func lookup_client_about() -> String:
