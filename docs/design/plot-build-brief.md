@@ -81,7 +81,7 @@ Section 1.1 of `full-build-plan.md` holds, in full. In particular:
 
 | File | Class | Built in | Holds |
 | --- | --- | --- | --- |
-| `sim/plot_content.gd` | `PlotContent` | P1 | Reading `data/villains/` and `data/plots/`; formats; each record's `FIELDS` and `OTHER_FIELDS`; lookups (a plot's beat, a fact in scope, a track's routes) |
+| `sim/plot_content.gd` | `PlotContent` | P1 | Reading `data/villains/` and `data/plots/`; formats; each record's fields (`SHAPES`); lookups (a plot's beat, a fact in scope, a track's routes) |
 | `sim/plot_checks.gd` | `PlotChecks` | P1 | `validate(data)`, the checks of section 7 and 9; `warnings(data)`, section 8 |
 | `sim/plot_world.gd` | `PlotWorld` | P2 | The World tables of section 11, one holder, with `FIELD_KINDS`, `SAVE_SKIP` and `SAVE_OBJECTS`. Names no `Simulation` in its declarations |
 | `sim/plots.gd` | `Plots` | P2 | The runner (section 12): static functions taking `sim: Simulation`, called only from `Simulation`'s step bodies, so no declaration loop forms (CON-7) |
