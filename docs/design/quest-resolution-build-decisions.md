@@ -75,6 +75,8 @@ Q2's values were chosen with the balance tool against the targets in the brief's
 
 Q3's values were chosen the same way (`docs/balance/q3-pooling.md`). Pooling adds three terms to every layer: field skills raise a covered tag's strength and soften gaps at the work, Survival adds on the road, and attributes add on both. With nothing taken off, a fair party completed 87% of the time against today's 77%, outside the 5 points 6.4 allows, so `pool.base_shift` takes 7 off every layer's fit while pooling is on. From −7 to −9 every target is met; −7 leaves the most room on both a fair party's completion and its deaths, and a strong party still completes more often than today. Weighting harm by Constitution moves deaths by less than the runs' own spread (fair deaths 1.7 per 100 at a weight of 0, 5 and 10 a point at −8), so it stays at 10, where a member at +3 is hurt about half as often as one at −3.
 
+The report's field skill checks (8.5) play the same parties with the same rolls with a skill and without. On roads that ask for Wilderness, a Survival expert and a helper cut fair parties turned back from 8.3% to 1.5% and lift completed from 76% to 89%. A Locks and devices expert in a thin party with Traps uncovered, with nothing else softening it, lifts completed from 67% to 72% and cuts deaths from 5.6 to 3.0 per 100. Someone at Athletics −2 beside members at 0 pools to −1, which adds a day each way only on a road of four days or more: their party is home later there, and by 0.1 days on average. That is pooling working as written (the others carry them); if a slow member should hold the party back more, the speed rule is the place to change, not the pool.
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
