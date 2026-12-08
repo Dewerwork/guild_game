@@ -60,7 +60,7 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | `hazard.*` | requirements section 17 | same | Q4 |
 | `temperament.discipline_weight`, `.heroic_bonus`, `.heroic_courage`, `.heroic_empathy` | 0.25, 20, 75, 75; Q4 chose 0.1 for the weight | same | Q4 |
 | `hazard.base_shift`, added by Q4: what every layer's fit gets back with hidden hazards on, since a party that turns back completes nothing | Q4 chose 3 | same | Q4 |
-| `return.*` | requirements section 17 | same | Q5 |
+| `return.*` | requirements section 17; Q5 chose 20 for `return.encounter_carrying` and −5 for `return.encounter_per_stealth` | same | Q5 |
 | `return.notable_loot_value` | 60 | same | Q5 |
 | `kit.uses_per_layer` | 1 | same | Q6 |
 | `armour.max_soak_per_member` | 2 | same | Q2 |
@@ -82,6 +82,8 @@ Q4's values were chosen the same way (`docs/balance/q4-hazards.md`). Hidden haza
 
 The report's hazard checks (9.5) play the same parties with the same rolls. Nessa's eyes (Perception 2 and Lore 3 on one member) on quests with an Undead hazard cut the share of fair dispatches that come home hurt from 29% to 19% and deaths from 3.6 to 2.2 per 100, chiefly by turning back (32% of dispatches, 95% of them safe); completion falls from 69% to 50%, since every turn back is a job not done. A cautious party (Courage and Ambition 30, Discipline 70: a lean of 23) with one member at Perception 3, on quests with a hazard nobody in it covers, turns back from it on 59% of dispatches, 86% of them safe, against none when it sees nothing. Lent a silvered blade on quests with an Undead hazard, that party turns back from none of them and completes 82%, against 28% without it. No quest is `at_risk` yet and nobody in the cast is heroic, so no party split in the report; `tests/test_push_on.gd` plays the split.
 
+Q5's values were chosen the same way (`docs/balance/q5-return.md`). Trouble on the way home takes little from completions or lives: what follows is a hidden hazard of the road home like any other, most parties cover its tag or see it coming, and a party that turns back from it takes the long way round with nothing lost. Every target in 6.4 still holds with the brief's values. Its own target (10.4) did not: a party coming home with loot from a C job was followed home less often than a party coming home from an F job. The cast who take C jobs pool more Stealth (1.7 against 1.0 on average), worth 7 points at −10 a point against the 4 their longer roads add; a party carrying loot has mostly done well (a Triumph takes 10 off), while an F job's parties include those chased home from a Retreat (20 on); and F jobs more often take a road above their rank. Doubling what carrying adds, or halving what Stealth takes off, was not enough alone. Q5 chose a little of each: carrying adds 20 (`return.encounter_carrying`), and each pooled point of Stealth takes 5 off (`return.encounter_per_stealth`). Then a party coming home with loot from a C job is followed more often than one coming home from an F job, and the Stealth check (a Stealth expert and a helper, 3 and 1, in fair parties on any road) still shows a stealthy party followed home far less.
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
@@ -94,7 +96,7 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Talent text that says "once per quest" (Tamsin's Shoulder to the Door, Edda's Last Rites) | Q2 | Harm talents now work once in each layer (B37); reword to match |
 | Sheets for the starting six: field skills, attributes, kit with armour | Q3 | They have none today; proposed by class (B36). The cast's own ratings are not changed (B35) |
 | `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees: the two tables below |
-| Return trouble table and lines | Q5 | From RET-3 |
+| Return trouble table and lines | Q5 | Drafted in `data/return_trouble.json`, marked `"draft": true`: an entry for each of the eight tags, a line for each tag a road can bring, and bandits for a party carrying something. No threat entries yet (RET-5) |
 | Eight healing items, where they are sold | Q6 | |
 | Two monster remedies | Q6b | |
 | Road notes words | Q7 | |

@@ -176,12 +176,13 @@ static func entry(tag: String, layer: String, standing: Array[Adventurer], pools
 
 
 ## The layer's hazards as the party would meet them unseen: what F3's preview,
-## and any fit worked out before the layer is reached, counts.
+## and any fit worked out before the layer is reached, counts. so_far: what
+## earlier layers did (whatever followed the party home, LayerFit.hazards_of).
 static func unseen(layer: String, ctx: Dictionary, standing: Array[Adventurer], pools: Dictionary,
-		carried: Dictionary, fates: Dictionary, spent: Dictionary) -> Array[Dictionary]:
+		carried: Dictionary, fates: Dictionary, spent: Dictionary, so_far: Dictionary = {}) -> Array[Dictionary]:
 	var data: GameData = ctx["data"]
 	var out: Array[Dictionary] = []
-	for tag: String in LayerFit.hazards_of(layer, ctx["quest"]):
+	for tag: String in LayerFit.hazards_of(layer, ctx["quest"], so_far):
 		out.append(entry(tag, layer, standing, pools, carried, fates, spent, 0, data))
 	return out
 
@@ -196,7 +197,7 @@ static func meet(layer: String, ctx: Dictionary, state: Dictionary) -> String:
 	var data: GameData = ctx["data"]
 	var entries: Array[Dictionary] = []
 	state["hazards"] = entries
-	var tags := LayerFit.hazards_of(layer, ctx["quest"])
+	var tags := LayerFit.hazards_of(layer, ctx["quest"], state)
 	if tags.is_empty():
 		return ""
 	var standing := Resolver._with_a_say(ctx, state)

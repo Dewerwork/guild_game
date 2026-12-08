@@ -29,7 +29,7 @@ const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
 		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work"],
 	"private": ["outcome", "result", "pressed_on", "hazard_choice", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
-		"never_got_there", "lost_on_return", "hard_way_home",
+		"never_got_there", "lost_on_return", "hard_way_home", "followed_home",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
 		"walked_off"],
@@ -39,7 +39,7 @@ const SPEC := {
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
 		"answerer_first", "subject_first", "get_on_report", "kit_report", "loot_report", "rumour",
-		"rumour_title", "goodbyes", "road_name"],
+		"rumour_title", "goodbyes", "road_name", "encounter_line"],
 	"public_lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words"],
 	"speakers": ["clerk", "lead", "answerer", "seller", "voice", "narrator"],
 	"end_reasons": ["filed", "day_over"],
@@ -370,6 +370,11 @@ func pred_hard_way_home(arg: Variant) -> bool:
 		if str(layer["layer"]) == LayerFit.RETURN:
 			home = layer["tier"]
 	return (not home.is_empty() and not bool(home.get("completed", true))) == bool(arg)
+
+
+## Something followed the party home (ReturnTrouble).
+func pred_followed_home(arg: Variant) -> bool:
+	return (not _encounter().is_empty()) == bool(arg)
 
 
 ## {"outcome": tier id}
@@ -820,6 +825,11 @@ func lookup_hazard_report() -> String:
 	return " ".join(PackedStringArray(Debrief.hazard_lines(quest, data)))
 
 
+## What followed the party home, in the party's words.
+func lookup_encounter_line() -> String:
+	return str(_encounter().get("line", ""))
+
+
 func lookup_answerer_first() -> String:
 	return _first_name(_answerer_or_lead())
 
@@ -978,3 +988,11 @@ static func _first_name(who: Adventurer) -> String:
 	if words.size() >= 2 and TITLES.has(words[0]):
 		return "%s %s" % [words[0], words[1]]
 	return words[0] if not words.is_empty() else who.name
+
+
+## What followed the party home: the road home's encounter, or {}.
+func _encounter() -> Dictionary:
+	for layer: Dictionary in party.layers:
+		if str(layer["layer"]) == LayerFit.RETURN:
+			return layer.get("encounter", {})
+	return {}

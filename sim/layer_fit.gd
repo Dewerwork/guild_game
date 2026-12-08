@@ -24,7 +24,8 @@ const RETURN := "return"
 ## "spent": {id: true} (consumables used up: read and written), "main_bonus":
 ## what the road out's tier adds at the work (Swift's), "held_back": {id:
 ## layer} (who turned back while the rest went on), "hazards": the layer's
-## hazards as met (Hazards.meet; without it, as if unseen)}.
+## hazards as met (Hazards.meet; without it, as if unseen), "encounter": what
+## followed the party home (ReturnTrouble), one more hazard of the road home}.
 ## Returns Fit.breakdown's keys, with "armoury" the gear's bonus, plus "layer",
 ## "base", "gear", "carried", "swift", "gear_used", "field" (Survival's fit on
 ## the road), "pools" ({field skill: pooled rating}, {} with pooling off),
@@ -59,7 +60,7 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 		members.append(member)
 
 	var tags := tags_of(layer, quest, road)
-	var hazards := hazards_of(layer, quest)
+	var hazards := hazards_of(layer, quest, so_far)
 	var extras: Dictionary = (ctx.get("extras", {}) as Dictionary).duplicate()
 	extras["armoury"] = []
 	if layer != MAIN:
@@ -90,7 +91,7 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 	var spent: Dictionary = so_far.get("spent", {})
 	if Hazards.on(tuning):
 		var met: Array = so_far["hazards"] if so_far.has("hazards") \
-			else Hazards.unseen(layer, ctx, standing, pools, carried, fates, spent)
+			else Hazards.unseen(layer, ctx, standing, pools, carried, fates, spent, so_far)
 		extras["surprise"] = Hazards.surprise(met)
 		if bool(tuning.value("gear.covers_visible_tags")):
 			var gear_cover: Array[String] = []
@@ -169,8 +170,10 @@ static func tags_of(layer: String, quest: Quest, road: Dictionary) -> Array[Stri
 
 
 ## The hidden hazards waiting in a layer: the road's own on the way out or
-## home, the quest's hidden hazards at the work (B9).
-static func hazards_of(layer: String, quest: Quest) -> Array[String]:
+## home, the quest's hidden hazards at the work (B9), and on the way home
+## whatever followed the party (so_far's "encounter", ReturnTrouble), last,
+## even when the road already has a hazard with its tag.
+static func hazards_of(layer: String, quest: Quest, so_far: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	if layer == MAIN:
 		out.assign(quest.hidden_hazards)
@@ -178,4 +181,7 @@ static func hazards_of(layer: String, quest: Quest) -> Array[String]:
 	for entry: Dictionary in quest.road_hazards:
 		if str(entry["layer"]) == layer and not out.has(str(entry["tag"])):
 			out.append(str(entry["tag"]))
+	var encounter: Dictionary = so_far.get("encounter", {})
+	if layer == RETURN and not encounter.is_empty():
+		out.append(str(encounter["tag"]))
 	return out

@@ -10,12 +10,14 @@ const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true, "resolution.pooling": true,
-	"resolution.hazards": true, "sheet.field_min": -3, "tiers.4.death_chance_percent": 0, "harm.stacked_death_percent": 0}
+	"resolution.hazards": true, "resolution.return": true, "sheet.field_min": -3, "tiers.4.death_chance_percent": 0,
+	"harm.stacked_death_percent": 0}
 ## Keys no view may hold, at any depth.
 const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "layers", "danger_rank", "reached_work",
 	"loot_lost", "word_day", "harm_tags", "road_fatigue", "gear_used", "road_hazards", "tags_out", "tags_back",
 	"encounters", "pools", "skill_notes", "lore_morale", "field_bonus", "softened", "discovered", "pushed_by",
-	"held_back", "hazard_turned_back"]
+	"held_back", "hazard_turned_back", "encounter", "encounter_chance",
+	"encounter_carrying"]
 const DAYS := 28
 
 

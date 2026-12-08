@@ -15,7 +15,9 @@ extends RefCounted
 ##   friction               less dislike between members (Persuasion, SKL-5)
 ##   loot                   the chance of one more piece of loot (Deception, SKL-6)
 ##   morale_per_road_layer  morale for each road layer done (Lore, SKL-7)
-## and three are read by later stages: herbs, medicine and encounters.
+##   encounters             the chance that something follows the party home
+##                          (Stealth, SKL-8: ReturnTrouble)
+## and two are read by later stages: herbs and medicine.
 ##
 ## With pooling off, the rules before it stand: someone rated
 ## field_skills.expert_at or more prepares the party for hidden hazards on the
@@ -40,9 +42,10 @@ const ALL: Array[String] = [
 	"perception", "persuasion", "stealth", "lore", "deception",
 ]
 ## Effects whose value names the tuning number for a pooled point.
-const AMOUNTS: Array[String] = ["road_fit_per_point", "speed", "friction", "loot", "morale_per_road_layer"]
+const AMOUNTS: Array[String] = ["road_fit_per_point", "speed", "friction", "loot", "morale_per_road_layer",
+	"encounters"]
 ## Effects that are on or off, for later stages.
-const FLAGS: Array[String] = ["herbs", "medicine", "encounters"]
+const FLAGS: Array[String] = ["herbs", "medicine"]
 ## A softening skill pooled this high cuts a gap by fit.gap_softened_percent;
 ## pooled at SOFTEN_MORE_AT, by fit.gap_softened_percent_at_3.
 const SOFTEN_FROM := 2

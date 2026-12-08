@@ -21,6 +21,9 @@
           {"when": [{"lost_on_return": false}, {"hard_way_home": true}], "text": ["And the way home was worse than the job.", "Getting home was the hard part."]}
         ]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"followed_home": true}], "text": "{encounter_line}"}
+        ]},
+        {"speaker": "lead", "one_of": [
           {"when": [{"pressed_on": true}], "text": "We'd have turned back, but {pressed_on_name} wouldn't hear of it."}
         ]},
         {"speaker": "lead", "one_of": [
