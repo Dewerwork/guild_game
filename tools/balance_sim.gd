@@ -12,7 +12,7 @@ extends RefCounted
 ## The rule switches the stages add, in order (resolution.layers and the roll
 ## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
 const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
-	"resolution.return"]
+	"resolution.return", "resolution.medicine"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule this brief adds turned off. Each stage adds its own name here.
 const RULE_SETS := {
@@ -21,6 +21,8 @@ const RULE_SETS := {
 	"pooling": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling"],
 	"hazards": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards"],
 	"return": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return"],
+	"medicine": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
+		"resolution.medicine"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
@@ -69,7 +71,13 @@ const SKILL_CHECKS: Array[Dictionary] = [
 		"needs": "hazards"},
 	{"label": "A Stealth expert and a helper, on any road", "kind": "fair", "skill": "stealth", "with": [3, 1],
 		"where": "road", "needs": "return"},
+	{"label": "A Medicine 2 member, and two members carrying draughts, on any job", "kind": "fair", "skill": "medicine",
+		"with": [2], "where": "any", "vary": "both", "kit": ["healing_draught", "healing_draught"], "needs": "medicine"},
+	{"label": "The same, in a weak party", "kind": "weak", "skill": "medicine", "with": [2], "where": "any", "vary": "both",
+		"kit": ["healing_draught", "healing_draught"], "needs": "medicine"},
 ]
+## The main tiers a bad job ends in, for the medicine check (11.6).
+const BAD_WORK: Array[String] = ["bad_failure", "disaster", "wipe_out"]
 const TIER_LABELS := {
 	"triumph": "Triumph", "clean_success": "Clean", "costly_success": "Costly", "retreat": "Retreat",
 	"bad_failure": "Bad failure", "disaster": "Disaster", "wipe_out": "Wipe-out",
@@ -435,6 +443,8 @@ static func check_playable(check: Dictionary, tuning: Tuning) -> bool:
 			return Hazards.on(tuning)
 		"return":
 			return ReturnTrouble.on(tuning)
+		"medicine":
+			return Medicine.on(tuning)
 	return true
 
 
@@ -490,6 +500,8 @@ static func check_applies(check: Dictionary, party: Dictionary, data: GameData) 
 	var quest: Quest = party["quest"]
 	var def := FieldSkills.def_of(str(check["skill"]), data)
 	match str(check["where"]):
+		"any":
+			return true
 		"road":
 			return quest.distance_days > 0
 		"road_asks":
@@ -525,8 +537,10 @@ static func check_applies(check: Dictionary, party: Dictionary, data: GameData) 
 
 
 ## Plays a party for a check twice, the skill at 0 for everyone and then set,
-## with the options' first kit and chemistry. Each member's sheet and training
-## are put back as they were.
+## with the options' first kit and chemistry; a check that varies the kit
+## keeps the skill set and lends its kit only the second time, and one that
+## varies both does both. Each member's sheet and training are put back as
+## they were.
 static func _run_check(party: Dictionary, index: int, rules: String, options: Dictionary, data: GameData,
 		checks: Dictionary) -> void:
 	var check: Dictionary = SKILL_CHECKS[index]
@@ -540,6 +554,7 @@ static func _run_check(party: Dictionary, index: int, rules: String, options: Di
 	setting_skills.merge(check.get("also", {}))
 	var quiet := _quieted(check, data)
 	var by_kit := str(check.get("vary", "")) == "kit"
+	var by_both := str(check.get("vary", "")) == "both"
 	for setting: String in ["none", "set"]:
 		for i: int in range(members.size()):
 			var scores: Dictionary = (sheets[i].get("field_skills", {}) as Dictionary).duplicate()
@@ -556,7 +571,7 @@ static func _run_check(party: Dictionary, index: int, rules: String, options: Di
 				members[i].sheet["temperament"] = temper
 			members[i].trained_skills = {}
 		var kit: Variant = null
-		if by_kit:
+		if by_kit or by_both:
 			kit = check["kit"] if setting == "set" else []
 		_run_party(party, rules, str(options["kits"][0]), float(options["cohesion"][0]), options, data, checks,
 			"%s|%d|%s" % [rules, index, setting], kit)
@@ -602,7 +617,8 @@ static func easy_road(quest: Quest, members: Array[Adventurer], data: GameData) 
 static func empty_row() -> Dictionary:
 	return {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0, "days": 0, "home": 0,
 		"turned_back": 0, "work_failed": 0, "lost_home": 0, "easy": 0, "easy_turned": 0, "met": 0, "seen": 0,
-		"pushed": 0, "hazard_back": 0, "hazard_back_safe": 0, "split": 0, "walked": 0, "followed": 0, "chance": 0}
+		"pushed": 0, "hazard_back": 0, "hazard_back_safe": 0, "split": 0, "walked": 0, "followed": 0, "chance": 0,
+		"badly_members": 0, "bad_work": 0, "bad_work_badly": 0, "healing_used": 0, "field_treated": 0}
 
 
 ## A trouble row with nothing counted yet: roads home walked, those something
@@ -656,6 +672,17 @@ static func _count(rows: Dictionary, key: String, result: Dictionary, easy: bool
 		row["deaths"] += 1 if fate == Outcome.FATE_DEAD else 0
 	row["hurt"] += 1 if hurt else 0
 	row["badly"] += 1 if badly else 0
+	var badly_members := (result["fates"] as Dictionary).values().filter(
+		func(fate: Variant) -> bool: return fate == Outcome.FATE_BADLY_HURT).size()
+	row["badly_members"] += badly_members
+	for layer: Dictionary in result.get("layers", []):
+		if str(layer["layer"]) == LayerFit.MAIN and BAD_WORK.has(str(layer["tier"]["id"])):
+			row["bad_work"] += 1
+			row["bad_work_badly"] += badly_members
+	var medicine: Dictionary = result.get("medicine", {})
+	row["healing_used"] += (medicine.get("used", []) as Array).size()
+	for entry: Dictionary in medicine.get("treated", []):
+		row["field_treated"] += 1 if str(entry["item"]) == Medicine.FIELD else 0
 	for layer: Dictionary in result.get("layers", []):
 		for seen: Dictionary in layer.get("hazards", []):
 			row["met"] += 1
@@ -766,6 +793,15 @@ static func report(results: Dictionary) -> String:
 		out.append("")
 		out.append_array(_checks_table(results, str(rule)))
 		out.append("")
+	for rule: Variant in rules:
+		if not (RULE_SETS[str(rule)] as Array).has("resolution.medicine") or not _any_check(results, str(rule)):
+			continue
+		out.append("## Medicine and the kit: %s" % rule)
+		out.append("")
+		out.append("The brief's done when (11.6): the medicine checks' parties, played with nobody's Medicine and no kit, and then with the first member at Medicine 2 and the first two carrying draughts. A bad job is one whose work ends worse than a Retreat; Badly hurt counts the members who come home badly hurt, per dispatch. Items used and Field treatment are per dispatch.")
+		out.append("")
+		out.append_array(_medicine_table(results, str(rule)))
+		out.append("")
 	if kits.size() > 1:
 		out.append("## Kit")
 		out.append("")
@@ -849,7 +885,7 @@ static func _band_table(results: Dictionary, prefix: String) -> Array[String]:
 static func _add(into: Dictionary, row: Dictionary) -> void:
 	for field: String in ["n", "completed", "hurt", "badly", "deaths", "days", "home", "turned_back", "work_failed",
 			"lost_home", "easy", "easy_turned", "met", "seen", "pushed", "hazard_back", "hazard_back_safe", "split",
-			"walked", "followed", "chance"]:
+			"walked", "followed", "chance", "badly_members", "bad_work", "bad_work_badly", "healing_used", "field_treated"]:
 		into[field] += int(row.get(field, 0))
 	for tier: String in row["tiers"]:
 		into["tiers"][tier] = int(into["tiers"].get(tier, 0)) + int(row["tiers"][tier])
@@ -915,14 +951,50 @@ static func _checks_table(results: Dictionary, rule: String) -> Array[String]:
 	return out
 
 
+## The medicine checks (SKILL_CHECKS whose skill is Medicine), each setting
+## side by side: bad jobs, and members badly hurt after them and overall.
+static func _medicine_table(results: Dictionary, rule: String) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Check | Kind | Setting | Dispatches | Bad jobs | Badly hurt after a bad job | Badly hurt | Deaths per 100 | Items used | Field treatment |")
+	out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+	for index: int in range(SKILL_CHECKS.size()):
+		var check: Dictionary = SKILL_CHECKS[index]
+		if str(check["skill"]) != "medicine" or not results["checks"].has("%s|%d|none" % [rule, index]):
+			continue
+		for setting: String in ["none", "set"]:
+			var row: Dictionary = results["checks"]["%s|%d|%s" % [rule, index, setting]]
+			var n := maxi(1, int(row["n"]))
+			var bad := int(row["bad_work"])
+			out.append("| %s | %s | %s | %d | %s | %s | %.2f | %.1f | %.2f | %.2f |" % [
+				check["label"] if setting == "none" else "", check["kind"] if setting == "none" else "",
+				_check_words(check, setting), int(row["n"]), _percent(bad, n),
+				"%.2f" % (float(row["bad_work_badly"]) / float(bad)) if bad > 0 else "n/a",
+				float(row["badly_members"]) / float(n), 100.0 * float(row["deaths"]) / float(n),
+				float(row["healing_used"]) / float(n), float(row["field_treated"]) / float(n)])
+	return out
+
+
+## Mean members badly hurt after a bad job for one medicine check's setting,
+## or -1 with no bad job played.
+static func badly_after_bad_work(results: Dictionary, rule: String, index: int, setting: String) -> float:
+	var row: Dictionary = results.get("checks", {}).get("%s|%d|%s" % [rule, index, setting], {})
+	if int(row.get("bad_work", 0)) == 0:
+		return -1.0
+	return float(row["bad_work_badly"]) / float(row["bad_work"])
+
+
 ## What a check's setting gives, in a few words: "0 for all", "3 and 1", or
 ## with more skills or a kit, each named.
 static func _check_words(check: Dictionary, setting: String) -> String:
 	var by_kit := str(check.get("vary", "")) == "kit"
+	if setting == "none" and str(check.get("vary", "")) == "both":
+		return "0 for all, no kit"
 	if setting == "none" and not by_kit:
 		return "0 for all"
 	var given: Array = check["with"]
 	var words := " and ".join(given.map(func(v: Variant) -> String: return str(v)))
+	if str(check.get("vary", "")) == "both":
+		return "%s %s, %s" % [str(check["skill"]), words, ", ".join(check["kit"]).replace("_", " ")]
 	if check.has("also") or by_kit:
 		var parts: Array[String] = ["%s %s" % [check["skill"], words]]
 		for skill_name: String in check.get("also", {}):

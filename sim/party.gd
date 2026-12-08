@@ -62,6 +62,11 @@ var loot_lost: bool = false
 var harm_tags: Dictionary = {}
 ## Member id -> fatigue gained on a hard road, added when they are home.
 var road_fatigue: Dictionary = {}
+## With medicine on (Q6), what the party did for its own: Medicine.result's
+## {"treated", "dressed", "herbs", "used", "on_arrival"}, with the work of
+## what waited for arrival (an antidote, a remedy) added then. The dispatch record of what was used (MED-9). Empty
+## with medicine off.
+var medicine: Dictionary = {}
 ## The day word comes from the client that the job is done, for a party that
 ## did it and never came home (LAY-9), or 0.
 var word_day: int = 0
@@ -196,6 +201,7 @@ const FIELD_KINDS := {
 	"overruled_ids": "clerk", "overrule_fit": "then", "cleared_ids": "clerk", "above_file_by": "then",
 	"layers": "then", "road_id": "now", "carried": "now", "reached_work": "then", "loot_lost": "then",
 	"harm_tags": "then", "road_fatigue": "then", "word_day": "now", "word_paid": "now",
+	"medicine": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

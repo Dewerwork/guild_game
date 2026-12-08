@@ -227,9 +227,9 @@ func test_harm_stacks_from_layer_to_layer() -> void:
 	for percent: int in [100, 0]:
 		var data := H.content_data({"harm.stacked_death_percent": percent})
 		var state := {"fates": {"a": "hurt", "b": "badly_hurt", "c": "none", "d": "badly_hurt"}, "harm_layer": {},
-			"stack": RandomNumberGenerator.new()}
+			"stack": RandomNumberGenerator.new(), "dressed": {}, "carried": {}, "spent": {}, "used": []}
 		Resolver._stack(state, {"a": "hurt", "b": "hurt", "c": "hurt", "d": "dead"}, {"data": data, "onboarding": null},
-			"return", ["undead"])
+			{"layer": "return", "tier": {"returns": true}, "treated": []}, ["undead"])
 		assert_eq(state["fates"]["a"], "badly_hurt", "hurt again is badly hurt")
 		assert_eq(state["fates"]["b"], "dead" if percent == 100 else "badly_hurt", "badly hurt again may die (%d%%)" % percent)
 		assert_eq(state["fates"]["c"], "hurt")

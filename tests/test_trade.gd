@@ -220,7 +220,7 @@ func test_a_tradesperson_comes_in_with_goods_and_prices_set_by_standing() -> voi
 	assert_eq(PackedStringArray(items), PackedStringArray(["silvered_blade", "healing_draught"]), "the longbow needs more standing")
 	# At standing 50 they charge 130% and pay 70% of value, times what they pay for the category.
 	assert_eq(int(trader["stock"][0]["price"]), 156)
-	assert_eq(int(trader["stock"][1]["price"]), 33)
+	assert_eq(int(trader["stock"][1]["price"]), 33, "with medicine off the draught is worth 25, as before")
 	var wants := {}
 	for want: Dictionary in trader["wants"]:
 		wants[want["item"]] = int(want["offer"])

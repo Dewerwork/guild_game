@@ -434,7 +434,7 @@ func _kit_pickers(id: String) -> Array[Choices]:
 			picker = Choices.new("Kit_%s_%d" % [id, out.size() + 1])
 			out.append(picker)
 		var uid := int(entry["uid"])
-		picker.add_item("%s (%s)" % [entry["name"], "lent" if entry["kind"] == "gear" or bool(entry.get("lendable", false)) else "used up"])
+		picker.add_item("%s (%s)" % [entry["name"], _kit_word(entry)])
 		var index := picker.item_count - 1
 		picker.set_item_metadata(index, uid)
 		if uid == chosen:
@@ -447,6 +447,16 @@ func _kit_pickers(id: String) -> Array[Choices]:
 					other.select(-1)
 			set_kit(id, int(part.get_item_metadata(index))))
 	return out
+
+
+## What happens to a thing carried, in the kit list: gear and magic come back,
+## healing comes back if nobody needed it, anything else is used up.
+static func _kit_word(entry: Dictionary) -> String:
+	if entry["kind"] == "gear" or bool(entry.get("lendable", false)):
+		return "lent"
+	if entry["kind"] == "healing":
+		return "if needed"
+	return "used up"
 
 
 ## The index of an armoury uid (or -1 for none) in a kit list.

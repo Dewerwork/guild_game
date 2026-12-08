@@ -1,7 +1,7 @@
 extends "res://ui/paper/paper.gd"
 ## The stock ledger: everything the guild owns, what it is for, and where
 ## it is: the room it lies in, or the party it is out with. Gear goes out on the dispatch form and comes back with its party;
-## consumables are used up; loot waits for the right tradesperson.
+## consumables are used up; healing comes back if nobody needed it; loot waits for the right tradesperson.
 
 const UiArt := preload("res://ui/art/ui_art.gd")
 
@@ -53,6 +53,6 @@ func open_for(view: Dictionary) -> void:
 		row.add_child(rule())
 		list.add_child(row)
 
-	body.add_child(UiKit.wrapped("Tick gear and consumables on the dispatch form to send them with a party, one each. Sell anything to a tradesperson who deals in it.",
+	body.add_child(UiKit.wrapped("Tick gear, consumables and healing on the dispatch form to send them with a party, one each. Sell anything to a tradesperson who deals in it.",
 		UiKit.INK_FAINT, SMALL_PRINT))
 	open()

@@ -23,7 +23,8 @@ static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData,
 	var pool: Array[String] = []
 	for tag: String in quest.visible_tags + quest.hidden_hazards:
 		for item_id: String in data.loot_tables.get(tag, []):
-			pool.append(item_id)
+			if found_now(data.item_def(item_id), data.tuning):
+				pool.append(item_id)
 	if pool.is_empty():
 		return out
 	var rng := RandomNumberGenerator.new()
@@ -34,6 +35,12 @@ static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData,
 		out.append(pool[rng.randi_range(0, pool.size() - 1)])
 	out.sort()
 	return out
+
+
+## True unless the piece is loot only with a resolution switch that is off
+## ("needs": the monster parts the remedies are made from, Q6b).
+static func found_now(item: Dictionary, tuning: Tuning) -> bool:
+	return not item.has("needs") or bool(tuning.value(str(item["needs"])))
 
 
 ## The state of each piece a party brought back, in the order of roll()'s

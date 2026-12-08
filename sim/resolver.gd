@@ -34,7 +34,10 @@ extends RefCounted
 ## hazards on also "held_back": {id: the layer where they turned back while
 ## the rest went on} (Hazards). With return trouble on, the road home's layer
 ## also holds "encounter" (what followed the party home, or {}),
-## "encounter_chance" and "encounter_carrying" (ReturnTrouble).
+## "encounter_chance" and "encounter_carrying" (ReturnTrouble). With medicine
+## on also "medicine" (Medicine.result: what was treated and used, who was
+## dressed, herbs carried home and what waits for arrival), and each layer's
+## "treated" and "found" are filled.
 
 
 ## True when a quest with a distance resolves in three layers (Q2's switch).
@@ -138,11 +141,15 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		"spent": {},
 		"main_bonus": 0,
 		"soak": Gear.wearer_soak(members, carried, data),
-		"party_soak": _party_soak_by_carrier(carried, data),
+		# Healing leaves soak with medicine on (B16).
+		"party_soak": {} if Medicine.on(tuning) else _party_soak_by_carrier(carried, data),
 		"soaked": 0,
 		"harm_layer": {},
 		"stack": _generator(ctx, "stack"),
 		"held_back": {},
+		"dressed": {},
+		"herbs": 0,
+		"used": [],
 	}
 	var out := {
 		"spared": spared,
@@ -297,6 +304,9 @@ static func _road_layer(layer_name: String, ctx: Dictionary, road: Dictionary, s
 		tier["returns"] = true
 	var layer := _layer_entry(layer_name, fit_terms, roll, margin, tier)
 	layer["hazards"] = state.get("hazards", [])
+	if Medicine.on(tuning):
+		# Herbs by the road, to use at the end of the layer or carry home (MED-5).
+		Medicine.gather(layer, LayerFit.tags_of(layer_name, quest, road), ctx["data"], state)
 	_harm(layer, ctx, state, rng, LayerFit.tags_of(layer_name, quest, road) + LayerFit.hazards_of(layer_name, quest, state))
 	return layer
 
@@ -323,8 +333,9 @@ static func _layer_entry(layer_name: String, fit_terms: Dictionary, roll: int, m
 
 ## One layer's harm (5.5): drawn from its tier, softened by the week-one rail,
 ## then talents, then each member's armour and shield, then the party's own
-## kit; then added to what each member already carries. Writes the layer's
-## "harm" and "spared", and updates state.
+## kit; then added to what each member already carries. With medicine on, the
+## party then treats its own (Medicine.treat). Writes the layer's "harm",
+## "spared" and "treated", and updates state.
 static func _harm(layer: Dictionary, ctx: Dictionary, state: Dictionary, rng: RandomNumberGenerator, met: Array) -> void:
 	var data: GameData = ctx["data"]
 	var quest: Quest = ctx["quest"]
@@ -350,17 +361,24 @@ static func _harm(layer: Dictionary, ctx: Dictionary, state: Dictionary, rng: Ra
 	state["soaked"] = int(state["soaked"]) + steps.size() + used
 	layer["harm"] = harm.duplicate()
 	layer["spared"] = spared
-	_stack(state, harm, ctx, str(layer["layer"]), met)
+	_stack(state, harm, ctx, layer, met)
+	if Medicine.on(data.tuning):
+		Medicine.treat(layer, ctx, state)
 
 
 ## Adds a layer's harm to what each member already carries (B8): hurt again
 ## is badly hurt; badly hurt again may be death (harm.stacked_death_percent,
-## from the party's own generator); dead is out of later layers. The week-one
-## rail turns any death into badly hurt.
-static func _stack(state: Dictionary, harm: Dictionary, ctx: Dictionary, layer_name: String, met: Array) -> void:
+## from the party's own generator); dead is out of later layers. With medicine
+## on, in a layer whose tier brings the party home, a death may be saved
+## (Medicine.save), and new harm undoes a dressing. The week-one rail turns
+## any death into badly hurt.
+static func _stack(state: Dictionary, harm: Dictionary, ctx: Dictionary, layer: Dictionary, met: Array) -> void:
 	var tuning := (ctx["data"] as GameData).tuning
 	var fates: Dictionary = state["fates"]
 	var stack_rng: RandomNumberGenerator = state["stack"]
+	var layer_name := str(layer["layer"])
+	var medicine := Medicine.on(tuning) and bool((layer["tier"] as Dictionary).get("returns", false))
+	var rating := Medicine.level(ctx, state) if medicine else 0
 	for member_id: Variant in harm:
 		var new_fate := str(harm[member_id])
 		if new_fate == Outcome.FATE_NONE:
@@ -374,9 +392,15 @@ static func _stack(state: Dictionary, harm: Dictionary, ctx: Dictionary, layer_n
 		elif old_fate == Outcome.FATE_BADLY_HURT:
 			var dies := stack_rng.randi_range(1, 100) <= tuning.get_int("harm.stacked_death_percent")
 			result = Outcome.FATE_DEAD if dies else Outcome.FATE_BADLY_HURT
+		if result == Outcome.FATE_DEAD and medicine:
+			var saved := Medicine.save(ctx, state, str(member_id), rating, layer_name)
+			if not saved.is_empty():
+				result = Outcome.FATE_BADLY_HURT
+				(layer["treated"] as Array).append(saved)
 		if result != old_fate:
 			fates[member_id] = result
 			(state["harm_layer"] as Dictionary)[member_id] = met.duplicate()
+			(state["dressed"] as Dictionary).erase(member_id)
 	if Onboarding.no_deaths_now(ctx.get("onboarding")):
 		Onboarding.tell(ctx.get("onboarding"), &"soften", [fates])
 
@@ -394,6 +418,8 @@ static func _finish(out: Dictionary, ctx: Dictionary, state: Dictionary, members
 	out["harm_tags"] = state["harm_layer"]
 	out["fatigue"] = state["fatigue"]
 	out["held_back"] = _held(state)
+	if Medicine.on((ctx["data"] as GameData).tuning):
+		out["medicine"] = Medicine.result(ctx, state, out["layers"])
 	var spared: Array[Dictionary] = out["spared"]
 	for layer: Dictionary in out["layers"]:
 		spared.append_array(layer.get("spared", []))

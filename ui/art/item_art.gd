@@ -10,8 +10,10 @@ const P := preload("res://ui/art/palette.gd")
 
 const SIZE := 16
 ## Each thing's shape and two colours come from its record's "picture":
-## [shape, main, second], the colours by their names in the palette.
+## [shape, main, second], the colours by their names in the palette. A
+## monster remedy is an item too, with a file of its own (Remedies).
 const FILES := {"res://data/items.json": "items", "res://data/furnishings.json": "furnishings"}
+const REMEDIES := "res://data/remedies"
 
 static var _pictures: Dictionary = {}
 static var _cache: Dictionary = {}
@@ -22,19 +24,25 @@ static func has_picture(item_id: String) -> bool:
 
 
 ## Every picture by item id: [shape, main colour, second colour], read once
-## from the item and furnishing records.
+## from the item, furnishing and remedy records.
 static func pictures() -> Dictionary:
 	if not _pictures.is_empty():
 		return _pictures
-	var colours := (P as Script).get_script_constant_map()
+	var records: Array = []
 	for path: String in FILES:
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if not doc is Dictionary:
-			continue
-		for record: Variant in (doc as Dictionary).get(FILES[path], []):
-			var spec: Variant = (record as Dictionary).get("picture")
-			if spec is Array and (spec as Array).size() == 3 and colours.has(str(spec[1])) and colours.has(str(spec[2])):
-				_pictures[str(record["id"])] = [str(spec[0]), colours[str(spec[1])], colours[str(spec[2])]]
+		if doc is Dictionary:
+			records.append_array((doc as Dictionary).get(FILES[path], []))
+	for file: String in DirAccess.get_files_at(REMEDIES):
+		if file.get_extension() == "json":
+			var remedy: Variant = JSON.parse_string(FileAccess.get_file_as_string(REMEDIES.path_join(file)))
+			if remedy is Dictionary:
+				records.append(remedy)
+	var colours := (P as Script).get_script_constant_map()
+	for record: Variant in records:
+		var spec: Variant = (record as Dictionary).get("picture")
+		if spec is Array and (spec as Array).size() == 3 and colours.has(str(spec[1])) and colours.has(str(spec[2])):
+			_pictures[str(record["id"])] = [str(spec[0]), colours[str(spec[1])], colours[str(spec[2])]]
 	return _pictures
 
 

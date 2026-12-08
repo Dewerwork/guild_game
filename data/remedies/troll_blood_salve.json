@@ -1,0 +1,16 @@
+{
+  "id": "troll_blood_salve",
+  "draft": true,
+  "name": "Troll-blood salve",
+  "picture": ["jar", "STONE_2", "GREEN_2"],
+  "category": "healing",
+  "part": "troll_blood",
+  "maker": "t_apothecary",
+  "cost": 90,
+  "effect": "regrow",
+  "with_medicine": "regrow",
+  "restores": ["lost_fingers"],
+  "side_effect": {"mark": "troll_mark", "percent": 100},
+  "description": "Troll blood worked into goose fat by someone brave. Rubbed into a stump, it grows back what was lost, and a little of what was not.",
+  "used_line": "We rubbed the troll-blood salve into {on}'s hand {where}. The fingers are coming back. So is something else."
+}

@@ -38,7 +38,7 @@ const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", 
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
 	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_queue_week_summary"]
 const MORNING_STEPS: Array[StringName] = [&"_update_resting", &"_free_the_busy", &"_examiner_morning",
-	&"_deliver_test_reports", &"_arrive_parties", &"_word_from_clients", &"_heal_injuries", &"_run_out_promises", &"_settle_spirits",
+	&"_deliver_test_reports", &"_arrive_parties", &"_word_from_clients", &"_heal_injuries", &"_spoil_herbs", &"_run_out_promises", &"_settle_spirits",
 	&"_run_infirmary", &"_open_bookings", &"_choose_rooms", &"_hall_life", &"_gossip_at_posts", &"_romance_day",
 	&"_open_desk", &"_check_stories", &"_staff_stories", &"_trader_visit", &"_refill_patience"]
 
@@ -384,7 +384,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: boo
 	_refill_quest_pool()
 	_ensure_week()
 	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
-	for item_id: String in data.starting_armoury:
+	for item_id: String in data.starting_armoury + Medicine.starting_stock(data):
 		_store(item_id, "sound", "cellar" if str(data.item_def(item_id).get("kind", "")) == "loot" else "armoury")
 	for def: Dictionary in data.traders:
 		var trader := Market.Trader.new()
@@ -2432,7 +2432,9 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 		"uid": int(entry["uid"]),
 		"item": str(entry["item"]),
 		"name": str(item.get("name", "")),
-		"kind": str(item.get("kind", "")),
+		# With medicine off, a healing item is used up at dispatch, as before (Q6).
+		"kind": "consumable" if str(item.get("kind", "")) == Medicine.KIND and not Medicine.lent(item, tuning) \
+			else str(item.get("kind", "")),
 		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
 		"description": str(item.get("description", "")),
 		"wear": str(entry.get("wear", "sound")),
@@ -2950,7 +2952,8 @@ func _arrive_parties() -> void:
 		var home: Array[Adventurer] = []
 		for member_id: String in survivors:
 			home.append(find_adventurer(member_id))
-		var medic := FieldSkills.has_medic(home, tuning)
+		# With medicine on, field treatment on the road takes the medic's day off (MED-2).
+		var medic := FieldSkills.has_medic(home, tuning) and not Medicine.on(tuning)
 		var trip: Quest = quests[party.quest_id]
 		var days_out := calendar.day - party.depart_day
 		for member_id: String in survivors:
@@ -2962,11 +2965,14 @@ func _arrive_parties() -> void:
 			adventurer.morale = clampi(adventurer.morale + Journeys.lore_morale(party), 0, 100)
 			# A hardy constitution, and a medic in the party, each take a day off healing.
 			var sooner := (1 if Attributes.is_hardy(adventurer, tuning) else 0) + (1 if medic else 0)
-			for cond: Dictionary in _conditions_from_fate(adventurer, party.fates[member_id], trip, party):
+			var gained := _conditions_from_fate(adventurer, party.fates[member_id], trip, party)
+			Medicine.after_trip(self, party, adventurer, gained)
+			for cond: Dictionary in gained:
 				if Conditions.heals(cond):
 					cond["heal_left"] = maxi(1, int(cond["heal_left"]) - sooner)
 			_form_pending(adventurer)
 		_minds_after(party)
+		Medicine.settle_kit(self, party)
 		var names := _join_names(_names_of(survivors))
 		for entry: Dictionary in armoury:
 			if int(entry["lent"]) == party.id:
@@ -3013,6 +3019,11 @@ func _arrive_parties() -> void:
 ## Word from clients on jobs done by parties that never came back (LAY-9).
 func _word_from_clients() -> void:
 	Journeys.word_from_clients(self)
+
+
+## Each morning: herbs carried home spoil after herbs.spoil_days (MED-5).
+func _spoil_herbs() -> void:
+	Medicine.spoil(self)
 
 
 ## Each morning in town, except the day they come back: conditions heal and
@@ -5201,13 +5212,15 @@ func _spirits_after_quest(party: Party, survivors: Array[Adventurer]) -> void:
 			_react(adventurer, "rescued")
 
 
-## Hands the kit out: gear is marked as lent to the party, consumables leave the armoury.
+## Hands the kit out: gear is marked as lent to the party, consumables leave
+## the armoury. With medicine on, healing items are lent as gear is, and what
+## was used is taken off at arrival (Medicine.settle_kit).
 func _hand_out_kit(party: Party, uids: Array[int]) -> void:
 	for uid: int in uids:
 		var index := _stored_index(uid)
 		var entry: Dictionary = armoury[index]
 		var item := data.item_def(str(entry["item"]))
-		if str(item["kind"]) == "gear" or bool(item.get("magical", false)):
+		if str(item["kind"]) == "gear" or bool(item.get("magical", false)) or Medicine.lent(item, tuning):
 			entry["lent"] = party.id
 			party.gear_uids.append(uid)
 		else:

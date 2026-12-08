@@ -16,6 +16,7 @@ const PLACES_DIR := "res://data/places"
 const TOWNSFOLK_DIR := "res://data/townsfolk"
 ## One road per file: the ways out of town a quest's party takes (see Roads).
 const ROADS_DIR := "res://data/roads"
+const REMEDIES_DIR := "res://data/remedies"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -100,6 +101,8 @@ var item_categories: Dictionary = {}
 var loot_tables: Dictionary = {}
 ## Item ids the guild's armoury holds on day 1.
 var starting_armoury: Array[String] = []
+## Healing items the armoury holds on day 1 as well, with medicine on (Q6).
+var starting_armoury_medicine: Array[String] = []
 ## How people feel about what happens to them: "base", each part's feeling by
 ## event type, and "tastes"' "events", from the event types (data/events/);
 ## the rest from data/memory/appraisal.json. See Memory.
@@ -176,13 +179,16 @@ var places: Array[Dictionary] = []
 var townsfolk: Array[Dictionary] = []
 ## Every road, from data/roads/, in file-name order. See Roads.
 var roads: Array[Dictionary] = []
+## Every monster remedy, from data/remedies/, in file-name order (Q6b). Each
+## is an item as well (Remedies.item_of). See Remedies.
+var remedies: Array[Dictionary] = []
 ## The tutorial week's content, from data/onboarding/ (see Onboarding.read):
 ## {"start", "quests": {id: record}, "quest_order", "lessons", "fallbacks",
 ## "quarrel", "targets", "staff": [records], "files"}. Its quests never join
 ## the quest pool, and its staff are on the staff only while it runs.
 var onboarding: Dictionary = {}
 ## For each one-record-per-file folder read from disk ("quests", "cast",
-## "staff", "places", "townsfolk", "roads"): [file name, the id inside] for each file,
+## "staff", "places", "townsfolk", "roads", "remedies"): [file name, the id inside] for each file,
 ## so validate() can check every file is named by its id.
 var record_files: Dictionary = {}
 
@@ -330,13 +336,18 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
 	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
-			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads]]:
+			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads],
+			["remedies", REMEDIES_DIR, data.remedies]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
 			(folder[2] as Array).append(record)
 		if not extras.has(folder[0]):
 			data.record_files[folder[0]] = files
+	for remedy: Dictionary in data.remedies:
+		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
+		if not data.items.has(str(remedy.get("id", ""))):
+			data.items[str(remedy.get("id", ""))] = Remedies.item_of(remedy)
 	data.onboarding = extras["onboarding"] if extras.has("onboarding") else Onboarding.read(ONBOARDING_DIR)
 	# Staff who are here only for the tutorial week are kept apart, so a
 	# campaign without it has the staff it always had.
@@ -444,6 +455,7 @@ func _load_items(doc: Variant) -> void:
 			ids.assign(tables[tag])
 			loot_tables[str(tag)] = ids
 	starting_armoury.assign((doc as Dictionary).get("starting_armoury", []))
+	starting_armoury_medicine.assign((doc as Dictionary).get("starting_armoury_medicine", []))
 ## Fills in what a short sheet leaves out. A starting-roster entry gives only a
 ## class: that is both what they claim and what suits them, and they rate 1
 ## in each of the class's tags.
@@ -528,7 +540,7 @@ func _validate_items() -> Array[String]:
 		for field: String in item_fields:
 			if not item.has(field):
 				problems.append("Item %s is missing %s." % [id, field])
-		if not ["gear", "consumable", "loot", "limb"].has(str(item.get("kind", ""))):
+		if not ["gear", "consumable", "loot", "limb", Medicine.KIND].has(str(item.get("kind", ""))):
 			problems.append("Item %s has an unknown kind." % id)
 		if str(item.get("kind", "")) == "limb":
 			var restores: Variant = item.get("restores")
@@ -540,8 +552,21 @@ func _validate_items() -> Array[String]:
 						problems.append("Limb %s restores %s, which is not a loss." % [id, cond_id])
 		if not item_categories.has(str(item.get("category", ""))):
 			problems.append("Item %s has an unknown category." % id)
-		if int(item.get("value", 0)) <= 0:
+		if int(item.get("value", 0)) <= 0 and not Medicine.found_only(item):
 			problems.append("Item %s needs a value above 0." % id)
+		# Q6: loot found only with a switch on, and a value from before a switch.
+		if item.has("needs") and not _is_switch(item["needs"]):
+			problems.append("Item %s is loot only with %s, which is not a resolution switch." % [id, item["needs"]])
+		if item.has("needs") and str(item.get("kind", "")) != "loot":
+			problems.append("Item %s needs a switch, but only loot may." % id)
+		var without: Variant = item.get("value_without", {})
+		if not without is Dictionary:
+			problems.append("Item %s's value_without must be {switch: value}." % id)
+		else:
+			for switch: Variant in without:
+				var before: Variant = (without as Dictionary)[switch]
+				if not _is_switch(switch) or not (before is int or before is float) or int(before) <= 0:
+					problems.append("Item %s's value_without needs a resolution switch and a value above 0." % id)
 		for tag: Variant in item.get("helps", []):
 			if not tags.has(str(tag)):
 				problems.append("Item %s helps with unknown tag %s." % [id, tag])
@@ -554,9 +579,17 @@ func _validate_items() -> Array[String]:
 			if str(item_def(item_id).get("kind", "")) != "loot":
 				problems.append("Loot for %s lists %s, which is not a loot item." % [tag, item_id])
 	for item_id: String in starting_armoury:
-		if not items.has(item_id) or not ["gear", "consumable"].has(str(item_def(item_id)["kind"])):
-			problems.append("The starting armoury lists %s, which is not gear or a consumable." % item_id)
+		if not items.has(item_id) or not ["gear", "consumable", Medicine.KIND].has(str(item_def(item_id)["kind"])):
+			problems.append("The starting armoury lists %s, which is not gear, a consumable or a healing item." % item_id)
+	for item_id: String in starting_armoury_medicine:
+		if not items.has(item_id) or str(item_def(item_id)["kind"]) != Medicine.KIND or Medicine.found_only(item_def(item_id)):
+			problems.append("The starting armoury's medicine lists %s, which is not a healing item to be had." % item_id)
 	return problems
+
+
+## True for the name of one of quest resolution's switches (Q6's "needs").
+func _is_switch(name: Variant) -> bool:
+	return str(name).begins_with("resolution.") and tuning.has(str(name)) and tuning.value(str(name)) is bool
 
 
 func _validate_traders() -> Array[String]:
@@ -573,8 +606,11 @@ func _validate_traders() -> Array[String]:
 				problems.append("Trader %s buys unknown category %s." % [label, category])
 		for entry: Variant in trader.get("sells", []):
 			var item_id := str((entry as Dictionary).get("item", ""))
-			if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot":
-				problems.append("Trader %s sells %s, which is not gear, a consumable or a limb." % [label, item_id])
+			if not items.has(item_id) or str(item_def(item_id)["kind"]) == "loot" or Medicine.found_only(item_def(item_id)):
+				problems.append("Trader %s sells %s, which is not gear, a consumable, a healing item or a limb." % [label, item_id])
+			var needs: Variant = (entry as Dictionary).get("needs")
+			if needs != null and not _is_switch(needs):
+				problems.append("Trader %s sells %s only with %s, which is not a resolution switch." % [label, item_id, needs])
 		for attitude: String in Market.ATTITUDES:
 			if ((trader.get("greetings", {}) as Dictionary).get(attitude, []) as Array).is_empty():
 				problems.append("Trader %s has no %s greetings." % [label, attitude])
@@ -977,6 +1013,8 @@ func validate() -> Array[String]:
 	problems.append_array(Roads.validate(self))
 	problems.append_array(FieldSkills.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
+	problems.append_array(Medicine.validate(self))
+	problems.append_array(Remedies.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

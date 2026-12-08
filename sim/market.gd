@@ -75,10 +75,21 @@ static func attitude(standing: int, tuning: Tuning) -> String:
 	return "wary"
 
 
+## An item's value in copper: its own, or, while a resolution switch it
+## names in "value_without" is off, what it was worth before that switch
+## (the healing draught, worth more with medicine on: MED-4).
+static func value_of(item: Dictionary, tuning: Tuning) -> float:
+	var without: Dictionary = item.get("value_without", {})
+	for switch: Variant in without:
+		if not bool(tuning.value(str(switch))):
+			return float(without[switch])
+	return float(item["value"])
+
+
 ## What a tradesperson charges for an item, in copper.
 static func charge(item: Dictionary, standing: int, tuning: Tuning) -> int:
 	var percent := _between(tuning.get_float("trade.charge_percent_at_0"), tuning.get_float("trade.charge_percent_at_100"), standing)
-	return maxi(1, SimMath.round_half_up(float(item["value"]) * percent / 100.0))
+	return maxi(1, SimMath.round_half_up(value_of(item, tuning) * percent / 100.0))
 
 
 ## What a tradesperson pays for an item, in copper, or 0 if they do not buy its category.
@@ -88,7 +99,7 @@ static func pays(item: Dictionary, trader_def: Dictionary, standing: int, tuning
 	if category_percent <= 0.0:
 		return 0
 	var percent := _between(tuning.get_float("trade.pay_percent_at_0"), tuning.get_float("trade.pay_percent_at_100"), standing)
-	return maxi(1, SimMath.round_half_up(float(item["value"]) * wear_percent / 100.0 * percent / 100.0 * category_percent / 100.0))
+	return maxi(1, SimMath.round_half_up(value_of(item, tuning) * wear_percent / 100.0 * percent / 100.0 * category_percent / 100.0))
 
 
 ## What an adventurer asks the guild for an item they brought back. wear_percent
@@ -96,7 +107,7 @@ static func pays(item: Dictionary, trader_def: Dictionary, standing: int, tuning
 ## added to the asking percentage (a grasping seller asks more).
 static func asking_price(item: Dictionary, tuning: Tuning, wear_percent: float = 100.0, extra_percent: float = 0.0) -> int:
 	var percent := maxf(1.0, tuning.get_float("loot.asking_percent") + extra_percent)
-	return maxi(1, SimMath.round_half_up(float(item["value"]) * wear_percent / 100.0 * percent / 100.0))
+	return maxi(1, SimMath.round_half_up(value_of(item, tuning) * wear_percent / 100.0 * percent / 100.0))
 
 
 ## What a piece in this state (worn, sound, fine) is worth against a sound one, in percent.

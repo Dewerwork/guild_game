@@ -565,6 +565,9 @@ static func open_trader_visit(sim: Simulation, trader: Market.Trader, draw: Rand
 	for entry: Dictionary in def["sells"]:
 		if trader.standing < int(entry.get("min_standing", 0)):
 			continue
+		# Goods that only a resolution switch brings in (Q6's healing items).
+		if entry.has("needs") and not bool(sim.tuning.value(str(entry["needs"]))):
+			continue
 		for i: int in range(draw.randi_range(1, sim.tuning.get_int("trade.stock_most_of_each"))):
 			trader.stock.append({"uid": sim._new_uid(), "item": str(entry["item"])})
 	sim._stock_furnishings(trader)
@@ -580,3 +583,5 @@ static func open_trader_visit(sim: Simulation, trader: Market.Trader, draw: Rand
 	sim.conversations[key] = terms_talk
 	terms_talk.start(sim._trade_context(trader, terms_talk))
 	sim._log("%s, the %s, came in to trade." % [trader.name, trader.trade])
+	# MED-8: with medicine on, what they can make from a part the guild holds.
+	Remedies.offer(sim, trader)

@@ -72,6 +72,7 @@ static func copy_result(sim: Simulation, party: Party, quest: Quest, result: Dic
 	party.loot_lost = bool(result.get("loot_lost", false))
 	party.harm_tags = result.get("harm_tags", {})
 	party.road_fatigue = result.get("fatigue", {})
+	party.medicine = result.get("medicine", {})
 	if not party.returns and party.reached_work and bool(party.tier.get("completed", false)) and not quest.retrieve \
 			and not party.layers.is_empty():
 		party.word_day = party.expected_return_day + sim.tuning.get_int("overdue.job_done_word_days")

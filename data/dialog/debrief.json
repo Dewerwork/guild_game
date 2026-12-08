@@ -37,6 +37,9 @@
         {"speaker": "lead", "one_of": [
           {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}
         ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"used_kit": true}], "text": "{kit_used_line}"}
+        ]},
         {"speaker": "lead", "text": "{hurt_report}"},
         {"speaker": "lead", "one_of": [
           {"when": [{"result": "completed"}], "text": "The client paid {payment} copper. The guild's fee is {guild_fee}."},

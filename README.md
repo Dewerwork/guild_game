@@ -68,11 +68,12 @@ paperwork on the desk below.
 | 49. Quest resolution stage Q3: pooling, field skills and attributes (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the starting six's attributes, field skills and kit in draft. With `resolution.pooling` (and the layers), a party's field skills and attributes are pooled, the best member's rating plus half of everyone else's, held at plus or minus 3, from the members still on their feet, each member's rating lowered by their conditions. Ten field skills (`data/field_skills.json`) add to the strength of a tag the party covers, soften the cost of one it does not (never Arcane or Flying), and each has its own effect: Survival on the road, Athletics the pace each way (someone at -2 brings the party home later), Persuasion easing dislike and low spirits, Deception one more piece of loot and better wear on a Triumph, and Lore morale for each road done. Attributes count in every layer, Constitution and Wisdom on the road and each tag's own at the work (a caster's own for Arcane), held at 4 a term and 8 a layer, and a low Constitution is likelier to be the one hurt. The old expert relief and Intelligence and Dexterity bonus retire with pooling on. Field skills may be rated from -3, but the twelve cast are as written. The balance tool's `pooling` rule set, with `pool.base_shift` -7, meets every target in the brief's 6.4, and its field skill checks show a Survival expert and a helper turned back less, a party with someone at Athletics -2 home later on long roads (the others carry them), and a Locks and devices expert saving thin parties on an uncovered Traps tag (`docs/balance/q3-pooling.md`). With it off the rules are as they were, though the starting six's new scores and kit count either way |
 | 50. Quest resolution stage Q4: hidden hazards and pushing on (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the `pushed_on` event's lines in draft, and `heroic` for the cast and `at_risk` for the quests proposed for David, not set. With `resolution.hazards` (and pooling), at the start of each layer the party may see each hidden hazard waiting in it coming: covering its tag helps, and Perception, Lore, Animal handling and Locks and devices notice what their records in `data/field_skills.json` say they do, a pool below 0 taking points off. Each hazard then costs the layer a term by whether it was seen and whether the party covers it, by skill or, when nobody has the skill, by an item someone carries that helps it. One seen and not covered, the party's temperament decides: it pushes on at a smaller cost, or turns back, and the layer ends safely: Turned back on the road out, a safe Retreat at the work with the quest back on the board, the long way round on the road home. On a job with lives at stake (`at_risk`), a heroic member goes on whatever the rest decide, the others follow or hold back each by their own lean, and those who held back come home safe; a heroic member also always presses on from a Retreat there. Who went on and who held back is a new event, `pushed_on`, remembered and told, and the debrief has a line for it. The old relief for hidden hazards retires. The balance tool's `hazards` rule set, with Discipline taking a tenth off the lean and 3 given back to every layer's fit, meets every target in the brief's 6.4, and its three hazard checks show Nessa (Perception 2, Lore 3) bringing a party home hurt far less often from an Undead hazard, a cautious party that sees one it cannot cover turning back safe most of the time, and the same party lent a silvered blade going on and finishing (`docs/balance/q4-hazards.md`). With it off, every trace is as it was |
 | 51. Quest resolution stage Q5: trouble on the way home (`docs/design/quest-resolution-build-brief.md`) | **Done**, with what can follow a party home and the lines it tells of it in draft (`data/return_trouble.json`). With `resolution.return` (and hidden hazards), something may follow a party home from the work. The chance comes from the length of the road, how far the road's danger is above the job's true rank, how the work went (a party that triumphed slips away, one that retreated is chased), whether the party carries what it went to fetch or loot worth 60 copper or more, and the pooled Stealth of those with a say. What follows is drawn from the job's own tags (beasts after the blood, the losing side of a negotiation sending men or someone to argue), the road's own encounters when the road outranks the job, and bandits when the party carries something worth taking. It becomes one more hidden hazard of the road home: seen coming or not, covered or not, pushed past or turned back from, like any other. The lead tells of it at the debrief. The balance tool's `return` rule set still meets every target in the brief's 6.4; with carrying worth 20 and each pooled point of Stealth 5 (the brief had 10 and 10), a party coming home with loot from a C job meets trouble more often than one coming home from an F job, and its Stealth check shows a stealthy party followed home far less (`docs/balance/q5-return.md`). With it off, every trace is as it was |
+| 52. Quest resolution stage Q6: medicine and the kit (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the healing items' words, where they are sold and the two monster remedies in draft. With `resolution.medicine` (and pooling), a party treats its own at the end of each layer, after harm and talents. First field treatment by its pooled Medicine: at 1 it dresses one hurt member (they heal in half the time at home), at 2 it eases one badly hurt member to hurt or heals one hurt member, and at 3 it does that for two, and once a quest a member who would die has a 25% chance to come home badly hurt instead. Then it uses one healing item (`kit.uses_per_layer`), chosen by its best at Medicine, or the most hurt if nobody has any, on the worst hurt first. The armoury lends healing items as it lends gear, one thing to a member: field dressings, splints and salve, the healing draught, a temple blessing (which saves the first life by itself), restorative tea and an antidote, each stronger with Medicine 1 or more in the party; what was used is gone from the armoury at arrival, and the rest comes back. A party pooling Survival 2 finds herbs on a wilderness road, to use or bring home, where they spoil after a week. The antidote works at arrival on a sickness the trip brought home. Healing no longer soaks: the surgeon's kit adds 1 to the party's Medicine instead, and field treatment replaces the medic's day off at home. Monster remedies (`data/remedies/`): once the guild holds a troll's blood or a wyvern's gall, the apothecary or the hedge mage offers to make a troll-blood salve (it grows back lost fingers, and leaves a mark) or a wyvern-gall tonic (it heals a badly hurt member, and may leave them shaken); a party reaches for one only when nothing ordinary would help. The debrief says what was used, on whom and where ("We used the last draught on Tamsin at the job"), and the dispatch record keeps it. The balance tool's `medicine` rule set still meets every target in the brief's 6.4 with the brief's values, and a fair party with a Medicine 2 member and two draughts brings home 0.01 members badly hurt from a bad job against 0.18 without (`docs/balance/q6-medicine.md`). With it off, every trace is as it was |
 
-1998 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+2050 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 to Q5 are done, and Q6 (medicine and the kit) is next.
+stage: Q1 to Q6 are done, and Q7 (road notes) is next.
 
 ## What you need
 
@@ -1425,7 +1426,7 @@ script again. No code needs changing.
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
-| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture) |
+| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
 | `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
 | `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
@@ -1434,6 +1435,9 @@ script again. No code needs changing.
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
 | `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
+| `kit` | With `resolution.medicine`, how many healing items a party uses at the end of each layer, after field treatment (`uses_per_layer`, 1) |
+| `medicine` | With `resolution.medicine`, the chance in 100 that a party at Medicine 3 brings home badly hurt, once a quest, someone who would die (`save_life_percent`, 25) |
+| `herbs` | With `resolution.medicine`, the pooled Survival a party needs to find a bundle of herbs on a road layer whose tags Survival supports (`survival_needed`, 2), and how many days herbs carried home keep before they spoil (`spoil_days`, 7) |
 | `gear` | Whether, with hidden hazards, an item someone carries that helps a visible tag nobody covers stands in for it at strength 1 (`covers_visible_tags`, off: B32 gives gear cover against hidden hazards only; the balance tool can try it) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1453,6 +1457,7 @@ The other data files hold content:
 | `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet). Checked by `ReturnTrouble.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
 | `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
+| `data/remedies/` | Monster remedies (stage Q6b), in draft, one file each named by its id: its `name` and `picture`, its shelf (`category`), the monster `part` it is made from (a loot item), the tradesperson who makes it (`maker`) and its `cost`, what it does without Medicine and with it (`effect`, `with_medicine`: `regrow` grows back one of the losses in `restores`), its `side_effect` (`{"condition" or "mark", "percent"}`, a mark being a lasting condition), `description` and `used_line`. Each is an item as well, a healing item worth its cost. A tradesperson offers to make one, beside their goods, when they visit with `resolution.medicine` and the guild holds the part. Checked by `Remedies.validate` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
 | `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
@@ -1476,8 +1481,8 @@ The other data files hold content:
 | `data/events/` | The 71 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (43 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. A type may also have a `repute`, how it counts toward a townsperson's view of the guild (10 of them). Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
-| `data/items.json` | The item categories, every piece of gear, consumable, and loot (its value, what it helps against and by how much, and any wounds it soaks, for the party or, with `"soak_for": "wearer"` (the shields), only for whoever carries it; from R7, whether it is magical, what it does and whether it is cursed), which loot each tag gives, and the armoury at the start of the month |
-| `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends), and their greetings by how they feel about the guild |
+| `data/items.json` | The item categories, every piece of gear, consumable, healing item and loot (its value, what it helps against and by how much, and any wounds it soaks, for the party or, with `"soak_for": "wearer"` (the shields), only for whoever carries it; from R7, whether it is magical, what it does and whether it is cursed; from stage Q6, for a healing item, what it does without Medicine and with it (`heals` and `heals_with_medicine`, effects `Medicine` knows), the debrief's line when it is used (`used_line`, with `{on}`, `{where}` and `{last}`), and `found` for the herbs a party finds on the road; for the surgeon's kit, what it adds to a party's pooled Medicine, `medicine_bonus`; for the healing draught, what it was worth before, while `resolution.medicine` is off, `value_without`; and for the monster parts the remedies are made from, `needs`, the switch without which they are never found), which loot each tag gives, the armoury at the start of the month, and the healing items it holds as well with `resolution.medicine` (`starting_armoury_medicine`). Checked by `GameData` and `Medicine.validate` |
+| `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends, and some, the new healing items, only with the resolution switch they name in `needs`), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `docs/staff/*.md` | The five staff as design documents, from the Guild Staff doc (R8). A test checks each against its record: at a glance, temperament, attributes, field skills, regard, what moves them, and the arc's beats |
 | `data/exams.json` | Every rank's exam: its venue (the guild or away), days, the moves allowed, and its parts and rounds, each testing a skill, attributes, a temperament or talents |
@@ -1528,7 +1533,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, and one with trouble on the way home the Stealth check and a "Trouble on the way home" section |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home, and `medicine` (stage Q6) the party treating its own. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, one with trouble on the way home the Stealth check and a "Trouble on the way home" section, and one with medicine the medicine checks and a "Medicine and the kit" section |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1585,17 +1590,25 @@ where what followed came from (the job, the road or the loot). The brief's
 check reads it: a party coming home with loot from a C job against every
 party coming home from an F job.
 
+A rule set with medicine adds the brief's done when for stage Q6: fair and
+weak parties on any job, played once with nobody's Medicine and no kit,
+and once with the first member at Medicine 2 and the first two carrying
+healing draughts. Its "Medicine and the kit" section gives, for each, the
+share of bad jobs (the work ending worse than a Retreat), how many members
+come home badly hurt from a bad job and from any, deaths, and the items
+used and field treatments given per dispatch.
+
 ## Project layout
 
 ```
 addons/gut/      GUT test framework (third-party, MIT license, do not edit)
 data/            JSON content and tuning numbers, including conditions.json and
                  treatments.json, quests/ (one quest per file), roads/ (one
-                 road per file), staff/ (one
-                 record per member of staff), places/ and townsfolk/ (one place
-                 and one townsperson per file), town/ (the households and names
-                 the town is filled with) and reports/ (report templates, by kind
-                 and by who writes them)
+                 road per file), remedies/ (one monster remedy per file),
+                 staff/ (one record per member of staff), places/ and
+                 townsfolk/ (one place and one townsperson per file), town/
+                 (the households and names the town is filled with) and
+                 reports/ (report templates, by kind and by who writes them)
 sim/             The simulation: plain GDScript, no nodes or UI, testable headless
   simulation.gd    The whole game state and every player action. The screen reads only view()
                    and conversation_view().
@@ -1739,6 +1752,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    costs the layer, and whether the party pushes on, turns back or splits
   return_trouble.gd  Trouble on the way home: the chance something follows a party home,
                    what follows, and the hidden hazard of the road home it becomes
+  medicine.gd      Medicine and the kit: the party treating its own at the end of each
+                   layer, the healing items it uses, herbs, the blessing, and what
+                   waits for arrival; the debrief's lines for what was used
+  remedies.gd      Monster remedies: each an item, offered by its maker once the guild
+                   holds its part
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1904,6 +1922,8 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  test_field_skill_effects.gd, test_layer_attributes.gd), hidden
                  hazards and pushing on (test_discovery.gd, test_push_on.gd),
                  trouble on the way home (test_return_trouble.gd),
+                 medicine and the kit (test_medicine.gd), monster remedies
+                 (test_remedies.gd),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -1992,7 +2012,8 @@ behaviour. Each choice is listed here.
 - Since rooms stage 1, each named condition heals on its own count, and
   someone's healing time is that of the slowest. Lasting harm and losses never
   heal. A hardy Constitution and a medic in the party each take a day off
-  every condition gained on the trip, as before.
+  every condition gained on the trip, as before; with `resolution.medicine`
+  the medic's day off gives way to treatment on the road (MED-2).
 
 **Conditions and the infirmary (rooms stage 1)**
 
@@ -5402,6 +5423,71 @@ Stage Q5, trouble on the way home:
   (`return.encounter_carrying`), and each pooled point of Stealth takes 5
   off, not 10 (`return.encounter_per_stealth`). Every target in 6.4 still
   holds.
+
+Stage Q6, medicine and the kit:
+
+- QR46. With `resolution.medicine`, the armoury lends a healing item as it
+  lends gear: it goes out with one member, as their one thing (B17), and
+  comes back to the counter with the party unless it was used. What was
+  used is taken out of the armoury at arrival, and is on the dispatch
+  record (`Party.medicine`). The brief had it leave at dispatch, as a
+  consumable does; lending it means an unused draught is not lost. With
+  the switch off the draught leaves at dispatch and soaks 1 for the party,
+  as before.
+- QR47. A layer's harm, then its talents, then the party's treatment: field
+  treatment by pooled Medicine first, then `kit.uses_per_layer` items, each
+  on the worst hurt (badly hurt, then hurt and not dressed, then hurt and
+  dressed, in party order), with the item that does most for them and the
+  cheapest of those; herbs cost nothing. Tea is used only when nothing helps
+  anyone hurt, on whoever the road tired most. Nobody on their feet means
+  no field treatment, but the most hurt still use what they carry.
+- QR48. The healing draught without Medicine eases a badly hurt member to
+  hurt and does nothing for someone merely hurt. Herbs are field dressings:
+  "doubled" with Medicine is read as the dressings' own stronger work, a
+  hurt member healed, since a dressing does not stack.
+- QR49. Saving a life happens only in a layer whose tier brings the party
+  home. At Medicine 3 the save is one draw, once a quest, on the first
+  member who would die there (`"%d|medicine:%d"`); failing that, a temple
+  blessing carried by anyone with the party, the one dying included, works
+  by itself and is spent. Either brings them home badly hurt.
+- QR50. What waits for arrival (an antidote, and a remedy that grows a
+  loss back) works on the first survivor it can, in party order, each one
+  on a different condition: an antidote on a sickness the trip gave them,
+  halving it or, with Medicine, taking it away (B19); a regrowing remedy on
+  one of the losses it names, old or new. One that finds nothing comes home
+  unused.
+- QR51. Where to buy them (11.3): there is no general store or temple
+  trader. The apothecary sells field dressings, splints and salve and
+  restorative tea, and from standing 10 the antidote; the enchanter sells
+  the temple blessing from standing 20; the draught stays where it was. The
+  new goods are on sale only with `resolution.medicine` (a trader's goods
+  may name the switch they need), and only then does the armoury start
+  with two field dressings, splints and salve and a tea. The Infirmary does
+  not sell. The draught is worth 40 (MED-4) with the switch on and 25, as
+  before, with it off (an item's `value_without`), and the two monster
+  parts come home as loot only with it on (`needs`), so that with the
+  switch off the game plays as it did. The draught sits on the new healing
+  shelf either way.
+- QR52. A monster remedy (Q6b) is made to order: a maker visiting with the
+  switch on offers one of each remedy whose part the guild holds in its
+  stores, not lent or lost, and making it does not use the part up. A
+  party reaches for a remedy only when nothing ordinary would help that
+  member. A side effect is drawn when the remedy is used, from a generator
+  of the party's own for each draw (`"%d|remedy<n>:%d"`), and given at
+  arrival to whoever it was used on. A regrowing remedy's is drawn as the
+  trip is decided, at dispatch, and given at arrival only if the remedy
+  finds a loss, on the loss's own place. The troll-blood mark is a lasting
+  condition that costs nothing.
+- QR53. Brief 11.5 names `tests/test_kit.gd` for soak moving off healing
+  items; soak's tests are in `tests/test_gear.gd`, so the new test is
+  there.
+- QR54. The brief's values meet every target in 6.4 with medicine on, so
+  none was changed. Medicine takes nothing from completions; it is felt in
+  who comes home hurt: a fair party comes home with someone hurt 24% of
+  the time against 32% with Q5's rules, a weak party 19% against 39%. The
+  done when (11.6): a fair party with a Medicine 2 member and two draughts
+  brings home 0.01 members badly hurt from a bad job against 0.18 without,
+  a weak one 0.01 against 0.42.
 
 ## Writing conversations
 
