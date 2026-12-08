@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "whispers_at_the_mill",
+  "kind": "quest",
+  "entry": "ripple",
+  "appear": {"days": [12, 14], "after_flag": "", "at_progress_pct": 0},
+  "window_days": 0,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [],
+  "visit": {},
+  "draft": true,
+  "writer": {"purpose": "", "notes": "", "stage": "early", "loudness": "quiet"}
+}

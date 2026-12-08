@@ -1,0 +1,183 @@
+{
+  "format": 1,
+  "id": "drowned_bell",
+  "kind": "quest",
+  "entry": "observed",
+  "appear": {"days": [2, 4], "after_flag": "hollin_left_alone", "at_progress_pct": 0},
+  "window_days": 7,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "drowned_bell",
+      "client": {"name": "Tib Arkwright", "about": "a miller's boy"},
+      "title": "A Bell in the Millpond",
+      "client_text": "A bell rings under the millpond at Hollin every night since the graves were left open.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "place_text": "The Hollin millpond",
+      "reward": 90,
+      "deadline_days": 8,
+      "distance_days": 1,
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": ["undead", "wilderness"],
+        "visible_tags": [],
+        "road": "fenn_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "pond_cold",
+            "topic": "the pond",
+            "prompt": "What is the water like?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Cold as winter, and there's frost on the reeds round it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "cold_marks",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 10,
+        "exposed_flags": [],
+        "days": {"scout": 0, "watch": 1, "ask_around": 0, "sample": 1, "follow": 2},
+        "checks": []
+      },
+      "observations": [],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They found the work behind the millpond and undid it before it was finished.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They undid the millpond, and paid for it in blood on the way.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They put down what they met at the millpond, but whatever set it going was untouched.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They put down what they met at the millpond, hurt, and none the wiser.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Whatever waited at the millpond drove them off before they learned much.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They went at the millpond loudly and badly, and half the county heard of it.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They never reached the millpond: the road turned them back.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The bell under the pond rang on, and then one night it stopped.",
+          "loot": []
+        }
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {"purpose": "", "notes": "", "stage": "middle", "loudness": "quiet"}
+}

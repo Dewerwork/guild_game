@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "plot": "cold_harvest",
+  "parts": [
+    {
+      "id": "granary_blight",
+      "name": "Blight in the granary",
+      "track": "blighted_fields",
+      "wave": "harvest_night",
+      "place": "tallow_mill",
+      "rank": "D",
+      "tags": ["arcane"],
+      "hazards": [],
+      "revealed_by": [],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "The granary is saved.",
+        "costly": "Half the grain is saved.",
+        "lost": "The granary is lost.",
+        "disaster": "The granary and the mill are lost."
+      }
+    }
+  ],
+  "waves": [{"id": "harvest_night", "name": "Harvest night", "text": "The blight comes in with the dusk."}],
+  "helpers": [],
+  "results": [
+    {
+      "id": "harvest_saved",
+      "name": "The harvest saved",
+      "max_places_lost": 0,
+      "text": "The town eats this winter.",
+      "flags": [],
+      "awareness": 0
+    },
+    {
+      "id": "harvest_lost",
+      "name": "The harvest lost",
+      "max_places_lost": 1,
+      "text": "A hungry winter comes.",
+      "flags": [],
+      "awareness": 1
+    }
+  ],
+  "draft": true,
+  "writer": {}
+}

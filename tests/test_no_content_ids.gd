@@ -16,6 +16,7 @@ const SAME_WORDS := {
 	"mentor": "a kind of relationship; also the talent, which is a listed hook",
 	"paper": "a report's paper; also a test format, which is a listed hook",
 	"rest": "a promise and an order of rest; also the treatment, which is a listed hook",
+	"watch": "a kind of recon a plot slip offers, in its days; also a test format",
 }
 ## Names that are also ordinary words in code.
 const COMMON_NAMES := {
@@ -198,6 +199,88 @@ func test_every_other_content_id_in_code_is_a_listed_hook() -> void:
 				unused.append("%s %s" % [kind, id])
 	assert_eq(unused, [] as Array[String], "listed in sim/content_hooks.gd but no longer used in code: take them off the list")
 	assert_eq(ContentHooks.validate(_data), [] as Array[String])
+
+
+## Every id and name of the villain and the plots, from data/ and from the
+## sample the tests use (plot build brief, 15.2): ids -> what they are, and
+## the names with the first word of each.
+func _plot_words() -> Dictionary:
+	var ids := {}
+	var names := {}
+	var fixture := PlotContent.read("res://tests/fixtures/plot_content/villains", "res://tests/fixtures/plot_content/plots")
+	var villains: Array = _data.villains.duplicate()
+	villains.append_array(fixture["villains"])
+	var plots: Array = _data.plots.duplicate()
+	plots.append_array(fixture["plots"])
+	var note := func(list: Variant, kind: String) -> void:
+		if list is Array:
+			for record: Variant in list:
+				if record is Dictionary and str(record.get("id", "")) != "":
+					ids[str(record["id"])] = kind
+	var note_flags := func(list: Variant) -> void:
+		if list is Array:
+			for flag: Variant in list:
+				ids[str(flag)] = "flag"
+	for villain: Dictionary in villains:
+		ids[str(villain["id"])] = "villain"
+		note.call(villain.get("agents"), "agent")
+		note.call(villain.get("facts"), "fact")
+		note.call(villain.get("villain_lessons"), "lesson")
+		for lesson: Dictionary in villain.get("villain_lessons", []):
+			note_flags.call(lesson.get("sets"))
+		var people: Array = [villain]
+		people.append_array(villain.get("agents", []))
+		for person: Dictionary in people:
+			note.call(person.get("facts"), "fact")
+			for field: String in ["name", "short_name"]:
+				names[str(person.get(field, ""))] = true
+			names[str(person.get("name", "")).get_slice(" ", 0)] = true
+	for plot: Dictionary in plots:
+		ids[str(plot["id"])] = "plot"
+		note.call(plot.get("facts"), "fact")
+		note.call(plot.get("stages"), "stage")
+		note.call(plot.get("tracks"), "track")
+		note.call(plot.get("beats"), "beat")
+		note.call(plot.get("ripples"), "ripple")
+		for track: Dictionary in plot.get("tracks", []):
+			note.call(track.get("routes"), "route")
+			for route: Dictionary in track.get("routes", []):
+				note_flags.call(route.get("blocked_by"))
+		for beat: Dictionary in plot.get("beats", []):
+			note.call(beat.get("facts"), "fact")
+			note.call(beat.get("slips"), "slip")
+			note_flags.call(beat.get("requires"))
+			note_flags.call(beat.get("excludes"))
+			for slip: Dictionary in beat.get("slips", []):
+				for band: Dictionary in (slip.get("bands", {}) as Dictionary).values():
+					note_flags.call(band.get("flags"))
+		var finale: Dictionary = plot.get("finale", {})
+		note.call(finale.get("parts"), "finale part")
+		note.call(finale.get("waves"), "wave")
+		note.call(finale.get("results"), "finale result")
+		for result: Dictionary in finale.get("results", []):
+			note_flags.call(result.get("flags"))
+	names.erase("")
+	return {"ids": ids, "names": names}
+
+
+func test_no_string_is_an_id_or_name_from_a_plot() -> void:
+	var words := _plot_words()
+	var ids: Dictionary = words["ids"]
+	assert_gt(ids.size(), 60, "the sample's ids were read")
+	var word := RegEx.new()
+	var found: Array[String] = []
+	for entry: Array in _strings:
+		var text := str(entry[2])
+		if ids.has(text):
+			found.append("%s names the %s %s" % [_at(entry), ids[text], text])
+		for written: String in words["names"]:
+			if not text.contains(written):
+				continue
+			word.compile("(^|[^A-Za-z])%s($|[^A-Za-z])" % written)
+			if word.search(text) != null:
+				found.append("%s writes \"%s\"" % [_at(entry), written])
+	assert_eq(found, [] as Array[String], "a plot's rules read its content; they never name it")
 
 
 func test_no_identifier_is_named_after_someone() -> void:

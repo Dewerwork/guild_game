@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "plot": "cold_harvest",
+  "draft": true,
+  "facts": [
+    {
+      "id": "grain_smells_of_graves",
+      "text": "The spoiled grain smells of turned earth.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    }
+  ]
+}

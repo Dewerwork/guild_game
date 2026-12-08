@@ -1,0 +1,477 @@
+{
+  "format": 1,
+  "id": "hollin_graves",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {"days": [6, 10], "after_flag": "", "at_progress_pct": 0},
+  "window_days": 12,
+  "route": "hollin_dead",
+  "variant_group": "first_sign",
+  "priority": 1,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "from_below",
+      "text": "The graves were opened from below, not dug from above.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "binding_stone",
+      "text": "A carved stone from the Hollin ring lies in the churchyard, wet with grave earth.",
+      "kind": "key",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "plague_year_only",
+      "text": "Only graves from the plague year were opened.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "nothing_taken",
+      "text": "Nothing was taken from the graves: no rings, no shrouds.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "stranger_paid_masses",
+      "text": "A stranger paid for masses for the plague dead last spring.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "cold_marks",
+      "text": "Frost marks on the grass around each opened grave, in high summer.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "hand_sigil",
+      "text": "A hand drawn in ash on the lychgate, fingers spread.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    }
+  ],
+  "slips": [
+    {
+      "id": "graves",
+      "client": {"name": "Osric Pye", "about": "the sexton at Hollin"},
+      "title": "Disturbed Graves at Hollin",
+      "client_text": "Graves opened in the night at Hollin churchyard. The sexton wants it looked into before the village panics.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "place_text": "Hollin churchyard, past the Fenn mill",
+      "reward": 120,
+      "deadline_days": 8,
+      "distance_days": 1,
+      "rumours": {"undead": "Folk in Hollin swear they heard digging under the ground, not on it."},
+      "truth": {
+        "rank": "D",
+        "tags": ["undead", "heavy_combat"],
+        "visible_tags": [],
+        "road": "fenn_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [{"tag": "undead", "layer": "main", "revealed_by": "from_below"}]
+      },
+      "disruption": {
+        "facts": ["from_below"],
+        "tags": ["undead"],
+        "item": "",
+        "hint": "{name} says the graves were only the start of it."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "what_seen",
+            "topic": "the graves",
+            "prompt": "What did you see?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The earth was heaped outward, sir, as if pushed up from beneath.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "from_below",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "anything_taken",
+            "topic": "the graves",
+            "prompt": "Was anything taken?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": ["what_seen"],
+            "after_facts": [],
+            "answer": "Not a ring, not a button. Whoever did it wanted nothing we'd buried.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "nothing_taken",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 10,
+        "exposed_flags": [],
+        "days": {"scout": 0, "watch": 1, "ask_around": 0, "sample": 1, "follow": 2},
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "cold_marks",
+          "skill": "perception",
+          "level": 2,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "There was frost round every grave, and it's midsummer.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They salted the opened graves and sat up with them till dawn. Nothing rose.",
+          "return": "",
+          "flags": ["hollin_graves_salted"],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "ring_stone",
+              "name": "A carved ring stone",
+              "kind": "evidence",
+              "fact": "binding_stone",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They undid the Hollin graves, and paid for it in blood on the way.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They put down what they met at the Hollin graves, but whatever set it going was untouched.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They put down what they met at the Hollin graves, hurt, and none the wiser.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Whatever waited at the Hollin graves drove them off before they learned much.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They went at the Hollin graves loudly and badly, and half the county heard of it.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They never reached the Hollin graves: the road turned them back.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": ["hollin_left_alone"],
+          "tracks": {"risen_dead": 2},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Three more graves stood open by the week's end, and the sexton left the village.",
+          "loot": []
+        }
+      },
+      "writer": {"believes": "Grave robbers.", "hides": "He took money to look away last spring."}
+    },
+    {
+      "id": "bells",
+      "client": "brother_anselm",
+      "title": "The Bells of St Bride's",
+      "client_text": "The bells ring by themselves after midnight. Brother Anselm asks for someone to sit a night in the tower.",
+      "claimed_rank": "F",
+      "party_asked": 1,
+      "place": "temple",
+      "place_text": "The bell tower of St Bride's",
+      "reward": 60,
+      "deadline_days": 8,
+      "distance_days": 0,
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": ["undead"],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 1,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "who_rings",
+            "topic": "the bells",
+            "prompt": "Who could be ringing them?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No one, I swear it. The door is barred from inside.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "hearsay",
+            "lie": true,
+            "truth": "He found a hand drawn in ash on the lychgate and scrubbed it off.",
+            "truth_fact": "hand_sigil",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 10,
+        "exposed_flags": [],
+        "days": {"scout": 0, "watch": 1, "ask_around": 0, "sample": 1, "follow": 2},
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "from_below",
+          "skill": "lore",
+          "level": 3,
+          "mode": "asked",
+          "topic": "the bells",
+          "line": "Bells used to be rung to keep the dead down, not to call them up.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They found the work behind the bell tower and undid it before it was finished.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They undid the bell tower, and paid for it in blood on the way.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They put down what they met at the bell tower, but whatever set it going was untouched.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They put down what they met at the bell tower, hurt, and none the wiser.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Whatever waited at the bell tower drove them off before they learned much.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They went at the bell tower loudly and badly, and half the county heard of it.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They never reached the bell tower: the road turned them back.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "No one came. The bells rang on through the week, and Brother Anselm stopped sleeping.",
+          "return": "",
+          "flags": ["hollin_left_alone"],
+          "tracks": {"risen_dead": 2},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        }
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {"purpose": "", "notes": "", "stage": "early", "loudness": "quiet"}
+}

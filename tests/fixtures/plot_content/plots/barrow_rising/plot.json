@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "id": "barrow_rising",
+  "name": "The Barrow Rising",
+  "start": {
+    "after": "",
+    "gap_days": 0,
+    "requires": [],
+    "excludes": [],
+    "answers_lessons": [],
+    "modifiers": []
+  },
+  "deadline_day": 56,
+  "tracks": [
+    {
+      "id": "risen_dead",
+      "name": "The risen dead",
+      "threshold": 12,
+      "routes": [
+        {
+          "id": "hollin_dead",
+          "name": "The Hollin graves",
+          "blocked_by": ["hollin_graves_salted"],
+          "growth": 1,
+          "fallback": false
+        },
+        {"id": "dead_livestock", "name": "Dead livestock", "blocked_by": [], "growth": 1, "fallback": true}
+      ]
+    },
+    {
+      "id": "binding_power",
+      "name": "The binding power",
+      "threshold": 8,
+      "routes": [
+        {
+          "id": "stolen_stones",
+          "name": "Stolen standing stones",
+          "blocked_by": ["standing_stones_guarded", "stones_all_taken"],
+          "growth": 0,
+          "fallback": false
+        },
+        {
+          "id": "old_bones",
+          "name": "Old bones from the barrows",
+          "blocked_by": [],
+          "growth": 1,
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "first_signs",
+      "name": "First signs",
+      "from_pct": 0,
+      "ripple_cap": 1,
+      "world": "Odd stories from the villages: a grave dug out, a bell that rang itself.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "the_dead_walk",
+      "name": "The dead walk",
+      "from_pct": 40,
+      "ripple_cap": 2,
+      "world": "Carters will not take the Fenn road after dark.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "the_rising",
+      "name": "The rising",
+      "from_pct": 75,
+      "ripple_cap": 3,
+      "world": "The barrows stand open and the town bars its doors.",
+      "effects": [],
+      "hall_mood": []
+    }
+  ],
+  "tells": ["cold_marks", "black_candle_stubs"],
+  "agents": ["absalom_grieve"],
+  "draft": true,
+  "writer": {"purpose": "The sample plot, for tests.", "notes": "", "plan": ""}
+}

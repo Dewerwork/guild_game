@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "plot": "barrow_rising",
+  "draft": true,
+  "facts": [
+    {
+      "id": "bell_before_the_rising",
+      "text": "The temple bell tolls by itself three nights before the dead come.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 3,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "sour_well_water",
+      "text": "Wells near the dead beasts have gone sour and cold.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    },
+    {
+      "id": "stones_carted_north",
+      "text": "Someone has been carting standing stones up the barrow road.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {"unlocks": ""}
+    }
+  ]
+}
