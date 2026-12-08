@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "survival": {
+      "supports": [{"tag": "wilderness", "layers": ["travel", "main", "return"]}],
+      "softens": ["wilderness"],
+      "discovers": [],
+      "lowered_by": ["wisdom"],
+      "road_fit_per_point": "road.survival_per_point",
+      "herbs": true
+    },
+    "athletics": {
+      "supports": [
+        {"tag": "heavy_combat", "layers": ["travel", "main", "return"]},
+        {"tag": "flying", "layers": ["travel", "main", "return"]}
+      ],
+      "softens": [],
+      "discovers": [],
+      "lowered_by": ["strength", "dexterity"],
+      "speed": "road.speed_per_athletics"
+    },
+    "persuasion": {
+      "supports": [{"tag": "negotiation", "layers": ["travel", "main", "return"]}],
+      "softens": ["negotiation"],
+      "discovers": [],
+      "lowered_by": ["charisma"],
+      "friction": "persuasion.friction_cut_per_point"
+    },
+    "deception": {
+      "supports": [{"tag": "negotiation", "layers": ["travel", "main", "return"]}],
+      "softens": ["heavy_combat"],
+      "discovers": [],
+      "lowered_by": ["charisma"],
+      "loot": "deception.loot_chance_per_point"
+    },
+    "lore": {
+      "supports": [{"tag": "arcane", "layers": ["travel", "main", "return"]}],
+      "softens": ["undead"],
+      "discovers": ["any"],
+      "discover_points": "hazard.lore_per_point",
+      "lowered_by": ["intelligence"],
+      "morale_per_road_layer": "lore.morale_per_point_per_road_layer"
+    },
+    "medicine": {
+      "supports": [{"tag": "undead", "layers": ["travel", "main", "return"]}],
+      "softens": [],
+      "discovers": [],
+      "lowered_by": ["wisdom"],
+      "medicine": true
+    },
+    "animal_handling": {
+      "supports": [{"tag": "beasts", "layers": ["travel", "main", "return"]}],
+      "softens": ["beasts"],
+      "discovers": ["wilderness", "beasts"],
+      "discover_points": "hazard.specialist_per_point",
+      "lowered_by": ["wisdom"]
+    },
+    "locks_and_devices": {
+      "supports": [{"tag": "traps", "layers": ["travel", "main", "return"]}],
+      "softens": ["traps"],
+      "discovers": ["traps", "arcane", "undead"],
+      "discover_points": "hazard.specialist_per_point",
+      "lowered_by": ["dexterity"]
+    },
+    "perception": {
+      "supports": [{"tag": "flying", "layers": ["travel", "main", "return"]}],
+      "softens": ["traps"],
+      "discovers": ["any"],
+      "discover_points": "hazard.perception_discover",
+      "lowered_by": ["wisdom"]
+    },
+    "stealth": {
+      "supports": [
+        {"tag": "traps", "layers": ["travel", "return"]},
+        {"tag": "beasts", "layers": ["travel", "return"]}
+      ],
+      "softens": ["heavy_combat", "beasts"],
+      "discovers": [],
+      "lowered_by": ["dexterity"],
+      "encounters": true
+    }
+  }
+}

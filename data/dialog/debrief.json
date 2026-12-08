@@ -24,6 +24,11 @@
           {"when": [{"pressed_on": true}], "text": "We'd have turned back, but {pressed_on_name} wouldn't hear of it."}
         ]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"hazard_choice": "split"}], "text": "We saw what was waiting. {pushed_on_name} went on, and {held_back_names} turned back."},
+          {"when": [{"hazard_choice": "pushed_on"}], "text": "We saw what was waiting and went on anyway. {pushed_on_name} wouldn't have it otherwise."},
+          {"when": [{"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
+        ]},
+        {"speaker": "lead", "one_of": [
           {"when": [{"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
         ]},
         {"speaker": "lead", "one_of": [

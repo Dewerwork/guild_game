@@ -437,6 +437,57 @@
       ]
     },
     {
+      "id": "generic.answer.quest.incident.pushed_on_led.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "We saw it coming and I went on anyway. Someone had to."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pushed_on_followed.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "We saw what was waiting. {person} went on, and I went after them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pushed_on_held_back.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "I turned back. The others went on without me."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.quest.incident.took_the_blow_shielded.1",
       "kind": "answer",
       "topic": "quest.incident",
@@ -770,6 +821,57 @@
       ]
     },
     {
+      "id": "generic.answer.person.shared.pushed_on_led.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "I went on at \"{quest}\" when we could have turned back. {person} was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pushed_on_followed.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "{person} went on at \"{quest}\", and I followed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pushed_on_held_back.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "{person} went on at \"{quest}\". I didn't."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.person.shared.story_scene.1",
       "kind": "answer",
       "topic": "person.shared",
@@ -972,6 +1074,92 @@
       "text": [
         "We pushed on at \"{quest}\" when we could have turned back. Glad we did."
       ]
+    },
+    {
+      "id": "generic.opener.pushed_on_led.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "We saw what was waiting on \"{quest}\". I went on all the same."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_led.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I took us on at \"{quest}\" when we'd seen the danger. I'm not sure I was right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_followed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "We could have turned back on \"{quest}\". I followed instead."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_followed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I followed someone on at \"{quest}\" when I knew better. I'll not do that again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_held_back.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "I turned back on \"{quest}\" and the others didn't. I keep thinking about that."
+      ],
+      "draft": true
     },
     {
       "id": "generic.opener.took_the_blow_shielded.1",
@@ -4327,6 +4515,79 @@
       "text": [
         "I wouldn't turn back. I'd make the same call again."
       ]
+    },
+    {
+      "id": "generic.rumour.pushed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went on when the party could have turned back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} left half the party behind and went on alone."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} saw the danger and went on anyway. I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We'd seen what was waiting and I went on. I'd make the same call again."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.promise_broken.heard",

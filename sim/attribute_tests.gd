@@ -146,7 +146,7 @@ static func is_raw(adventurer: Adventurer, attribute_name: String, tuning: Tunin
 	var entry: Variant = (adventurer.sheet.get("attributes", {}) as Dictionary).get(attribute_name, {}) \
 		if adventurer.sheet.get("attributes") is Dictionary else {}
 	var growth := int((entry as Dictionary).get("growth", 0)) if entry is Dictionary else 0
-	var score := int(adventurer.attributes.get(attribute_name, tuning.get_int("attributes.baseline")))
+	var score := int(adventurer.attributes.get(attribute_name, tuning.get_int("attributes.default_score")))
 	return growth >= tuning.get_int("tests.raw_growth_at") and score < tuning.get_int("tests.raw_score_under")
 
 

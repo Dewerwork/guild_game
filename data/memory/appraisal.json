@@ -13,6 +13,9 @@
         "pressed_on": [
           "member"
         ],
+        "pushed_on": [
+          "followed"
+        ],
         "took_the_blow": [
           "shielded"
         ],

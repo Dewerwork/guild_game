@@ -283,3 +283,98 @@ func test_the_layers_rule_set_turns_parties_back_on_the_road_and_today_never_doe
 	assert_string_contains(report, "## Where it went wrong")
 	assert_string_contains(report, "### Targets: layers")
 	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func _check_party(kind: String, quest_fields: Dictionary, members: Array) -> Dictionary:
+	var typed: Array[Adventurer] = []
+	for entry: Array in members:
+		typed.append(Adventurer.from_def(GameData._complete_sheet(H.adventurer(entry[0], entry[1], "D", entry[2]),
+			_data.classes), _data))
+	return {"kind": kind, "members": typed, "quest": Quest.from_def(H.quest("q1", quest_fields), _data, 1)}
+
+
+func test_each_field_skill_check_counts_the_quests_it_names() -> void:
+	var survival: Dictionary = Balance.SKILL_CHECKS[0]
+	var athletics: Dictionary = Balance.SKILL_CHECKS[1]
+	var locks: Dictionary = Balance.SKILL_CHECKS[2]
+	var fighter := [["a1", "Fighter", {}]]
+	assert_true(Balance.check_applies(survival, _check_party("fair", {"distance_days": 2, "road": "fenn_road"}, fighter), _data))
+	assert_false(Balance.check_applies(survival, _check_party("fair", {"distance_days": 1, "road": "north_road"}, fighter), _data),
+		"a road that asks for nothing Survival supports")
+	assert_false(Balance.check_applies(survival, _check_party("fair", {"distance_days": 0}, fighter), _data))
+	assert_true(Balance.check_applies(athletics, _check_party("fair", {"distance_days": 1, "road": "north_road"}, fighter), _data))
+	assert_false(Balance.check_applies(athletics, _check_party("fair", {"distance_days": 0}, fighter), _data))
+	assert_true(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["heavy_combat", "traps"]}, fighter), _data))
+	assert_false(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["heavy_combat", "arcane"]}, fighter), _data),
+		"nothing softens Arcane")
+	assert_false(Balance.check_applies(locks, _check_party("thin", {"visible_tags": ["traps"]},
+		[["a1", "Rogue", {"skills": {"traps": 2}}]]), _data), "Traps covered")
+
+
+func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--rules", "layers,pooling,hazards", "--runs", "12"]))
+	var data := GameData.load_default()
+	var before := JSON.stringify(data.adventurers)
+	var results := Balance.run(options, data)
+	assert_eq(JSON.stringify(data.adventurers), before, "every sheet as it was")
+	var checks: Dictionary = results["checks"]
+	for key: String in checks:
+		assert_true(key.begins_with("pooling|") or key.begins_with("hazards|"), key)
+	for index: int in range(Balance.SKILL_CHECKS.size()):
+		var check: Dictionary = Balance.SKILL_CHECKS[index]
+		var rules := "hazards" if str(check.get("needs", "")) == "hazards" else "pooling"
+		assert_false(checks.has("pooling|%d|parties" % index) and rules == "hazards", "%s needs hazards" % check["label"])
+		var parties := int(checks.get("%s|%d|parties" % [rules, index], 0))
+		assert_gt(parties, 0, str(check["label"]))
+		assert_eq(int(checks["%s|%d|none" % [rules, index]]["n"]), parties * 12)
+		assert_eq(int(checks["%s|%d|set" % [rules, index]]["n"]), parties * 12)
+	# Q4's 9.5: Nessa's eyes see the Undead coming, a cautious party that sees
+	# what it cannot cover turns back safe, and a silvered blade lets it go on.
+	assert_lt(int(checks["hazards|3|set"]["hurt"]), int(checks["hazards|3|none"]["hurt"]),
+		"Perception 2 and Lore 3 soften an Undead hazard: fewer come home hurt")
+	assert_gt(int(checks["hazards|3|set"]["hazard_back"]), 0, "some, seeing it, turn back")
+	assert_gt(int(checks["hazards|4|set"]["hazard_back"]), int(checks["hazards|4|none"]["hazard_back"]),
+		"a cautious party that sees more turns back more")
+	assert_gt(int(checks["hazards|4|set"]["hazard_back_safe"]) * 2, int(checks["hazards|4|set"]["hazard_back"]),
+		"and mostly comes home safe")
+	assert_lt(int(checks["hazards|5|set"]["hazard_back"]), int(checks["hazards|5|none"]["hazard_back"]),
+		"lent a silvered blade, it goes on")
+	# The brief's 8.5, with the same rolls both ways.
+	assert_lt(int(checks["pooling|0|set"]["turned_back"]), int(checks["pooling|0|none"]["turned_back"]),
+		"a Survival expert and a helper are turned back less")
+	assert_gt(float(checks["pooling|1|set"]["days"]) / float(checks["pooling|1|set"]["home"]),
+		float(checks["pooling|1|none"]["days"]) / float(checks["pooling|1|none"]["home"]), "someone at Athletics -2 is home later")
+	assert_gt(int(checks["pooling|2|set"]["completed"]), int(checks["pooling|2|none"]["completed"]),
+		"a Locks and devices expert completes more with Traps uncovered")
+	var report := Balance.report(results)
+	assert_string_contains(report, "## Field skills: pooling")
+	assert_false(report.contains("## Field skills: layers"))
+	assert_true(checks.has("pooling|3|skipped"))
+	var pooling_section := report.get_slice("## Field skills: pooling", 1).get_slice("\n## ", 0)
+	assert_false(pooling_section.contains("Nessa's eyes"), "a rule set without hazards leaves the hazard checks out")
+	assert_string_contains(report.get_slice("## Field skills: hazards", 1), "Nessa's eyes")
+	assert_string_contains(report, "## Hidden hazards: hazards")
+	assert_false(report.contains("## Hidden hazards: pooling"))
+	assert_string_contains(report, "perception 2, lore 3")
+	assert_string_contains(report, "perception 3, silvered blade")
+	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func test_the_hazard_checks_count_quests_with_the_hazard_they_name() -> void:
+	var nessa: Dictionary = Balance.SKILL_CHECKS[3]
+	var blade: Dictionary = Balance.SKILL_CHECKS[5]
+	var fighter := [["a1", "Fighter", {}]]
+	assert_true(Balance.check_applies(nessa, _check_party("fair", {"hidden_hazards": ["undead"]}, fighter), _data))
+	assert_true(Balance.check_applies(nessa, _check_party("fair", {"distance_days": 2,
+		"road_hazards": [{"tag": "undead", "layer": "travel"}]}, fighter), _data), "on the road too")
+	assert_false(Balance.check_applies(nessa, _check_party("fair", {"hidden_hazards": ["traps"]}, fighter), _data))
+	assert_true(Balance.check_applies(blade, _check_party("fair", {"hidden_hazards": ["undead"]}, fighter), _data))
+	assert_false(Balance.check_applies(blade, _check_party("fair", {"hidden_hazards": ["undead"]},
+		[["a1", "Cleric", {}]]), _data), "a Cleric covers Undead")
+	assert_eq(Balance._quieted(nessa, _data), ["locks_and_devices", "animal_handling"] as Array[String])
+
+
+func test_a_check_alone_quiets_every_other_skill_that_softens_the_same_tags() -> void:
+	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[2], _data), ["perception"] as Array[String],
+		"Perception softens Traps too")
+	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[0], _data), [] as Array[String], "a check not alone quiets nothing")

@@ -1,9 +1,10 @@
 class_name TripEvents
 extends RefCounted
 ## What happened on the road, and the return, written to the Journal for a
-## party being debriefed: who would not turn back, whom a talent spared, who
-## was hurt, who died, who met a hidden hazard they dread, and the return
-## itself. Built only from what the simulation already decided.
+## party being debriefed: who would not turn back, who went on into a hazard
+## they had seen and who held back, whom a talent spared, who was hurt, who
+## died, who met a hidden hazard they dread, and the return itself. Built
+## only from what the simulation already decided.
 
 
 ## Writes the trip's events. returned holds the facts of the return.
@@ -24,6 +25,7 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 		sim._write_event("pressed_on", 3, pressing, {"went_badly": went_badly}, survivors, quest.id)
 		if went_badly:
 			blame = {"blame": party.pressed_on_by}
+	blame = _pushed_on(sim, party, quest, survivors, returned, blame)
 	for save: Dictionary in party.spared:
 		sim._write_event("took_the_blow", 4 if bool(save["life"]) else 3,
 			{str(save["holder"]): "shielded", str(save["spared"]): "spared"}, {"life": bool(save["life"])},
@@ -78,6 +80,31 @@ static func write(sim: Simulation, party: Party, quest: Quest, returned: Diction
 	sim._write_event("quest_returned", sim.tuning.get_int(size_path) if sim.tuning.has(size_path) else 2, people, facts,
 		survivors, quest.id)
 	sim.relations.clear_cap()
+
+
+## Who went on into a hazard they had seen and could not cover, who followed
+## and who held back (TMP-5), when anyone went on. It went badly when the job
+## was not done or someone who went on came home hurt, or did not come home.
+## Returns the blame for the trip's hurts and deaths: the one who led, when it
+## went badly and nobody pressed on at the work.
+static func _pushed_on(sim: Simulation, party: Party, quest: Quest, survivors: Array[String], returned: Dictionary,
+		blame: Dictionary) -> Dictionary:
+	var happened := Hazards.what_happened(party.layers)
+	if happened.is_empty() or str(happened["choice"]) == Hazards.TURNED_BACK:
+		return blame
+	var led := str(happened["led"])
+	var people := {led: "led"}
+	var went_badly := not bool(returned.get("completed", false))
+	for member_id: Variant in happened["pushed_by"]:
+		if str(member_id) != led:
+			people[str(member_id)] = "followed"
+		went_badly = went_badly or party.fates.get(str(member_id), Outcome.FATE_NONE) != Outcome.FATE_NONE
+	for member_id: Variant in happened["held_back"]:
+		people[str(member_id)] = "held_back"
+	sim._write_event("pushed_on", 3, people, {"went_badly": went_badly}, survivors, quest.id)
+	if went_badly and blame.is_empty():
+		return {"blame": led}
+	return blame
 
 
 ## Whether the job cost a life, for the clerk's name (Reputation): "none",

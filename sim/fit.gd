@@ -20,7 +20,15 @@ extends RefCounted
 ## "attribute_fit": float (Attributes.fit_bonus), "kit": float (what members'
 ## flawed kit costs), "hazard_relief": {tag: percent}, "armoury": Array (item
 ## ids lent from the guild's armoury), "bonus": float (a flat adjustment, such
-## as a rescue party's for only having to get people out)}.
+## as a rescue party's for only having to get people out)}. With pooling on
+## (quest resolution Q3) LayerFit adds "field_bonus": {tag: int} (FIT-7, what
+## the party's field skills add to a covered tag's strength, which never
+## falls below 1), "softened": {tag: percent} (FIT-8, off an uncovered tag's
+## cost) and "low_morale_scale": float (Persuasion's, on the low-morale cost).
+## With hazards on (Q4) it adds "surprise": float, what the hidden hazards
+## cost all told (Hazards.surprise), in place of fit.per_hidden_hazard less
+## relief, and, with gear.covers_visible_tags, "gear_cover": [tag], the
+## visible tags nobody covers that a carried item stands in for at strength 1.
 ## Returns {"fit": int, "raw": float, "rank_gap": float, "coverage": float,
 ## "size": float, "condition": float, "surprise": float, "misfiled": float,
 ## "morale": float, "cohesion": float, "talents": float, "discipline": float,
@@ -49,7 +57,7 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 				"high":
 					morale += tuning.get_float("fit.per_high_morale_member")
 				"low":
-					morale += tuning.get_float("fit.per_low_morale_member")
+					morale += tuning.get_float("fit.per_low_morale_member") * float(extras.get("low_morale_scale", 1.0))
 
 	# The gap is per rank of difference between the party's mean rank and the
 	# quest's true rank. Kept as one division so halves stay exact.
@@ -59,16 +67,23 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 		rank_gap = tuning.get_float("fit.per_rank_gap") * float(difference) / float(count)
 
 	# A tag is covered if anyone in the party rates at least 1 in it. Each
-	# point the best of them rates above 1 adds a little more.
+	# point the best of them rates above 1 adds a little more, and so do the
+	# party's field skills, with pooling on.
 	var coverage := 0.0
+	var field_bonus: Dictionary = extras.get("field_bonus", {})
+	var softened: Dictionary = extras.get("softened", {})
+	var gear_cover: Array = extras.get("gear_cover", [])
 	for tag: String in quest["visible_tags"]:
 		var best := 0
 		for member: Dictionary in members:
 			best = maxi(best, skill_of(member, tag, data))
-		if best >= 1:
-			coverage += tuning.get_float("fit.per_covered_tag") + float(best - 1) * tuning.get_float("fit.per_extra_skill_point")
+		if best < 1 and gear_cover.has(tag):
+			coverage += tuning.get_float("fit.per_covered_tag")
+		elif best >= 1:
+			var strength := maxi(1, best + int(field_bonus.get(tag, 0)))
+			coverage += tuning.get_float("fit.per_covered_tag") + float(strength - 1) * tuning.get_float("fit.per_extra_skill_point")
 		else:
-			coverage += tuning.get_float("fit.per_uncovered_tag")
+			coverage += tuning.get_float("fit.per_uncovered_tag") * (1.0 - float(softened.get(tag, 0)) / 100.0)
 
 	var suggested := int(quest["party_size"])
 	var size := float(maxi(0, suggested - count)) * tuning.get_float("fit.per_member_short") \
@@ -80,6 +95,8 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 	var surprise := 0.0
 	for hazard: Variant in quest["hidden_hazards"]:
 		surprise += tuning.get_float("fit.per_hidden_hazard") * (1.0 - float(relief.get(str(hazard), 0)) / 100.0)
+	if extras.has("surprise"):
+		surprise = float(extras["surprise"])
 	var misfiled := float(misfiled_count) * tuning.get_float("fit.per_misfiled_member")
 
 	var limit := tuning.get_float("fit.cohesion_limit")

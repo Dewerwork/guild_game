@@ -40,21 +40,26 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | `roll.max_drops_tier` | true | false | Q2 |
 | `harm.stacked_death_percent` | 20 | same | Q2 |
 | `harm.carried_hurt`, `harm.carried_badly_hurt` | −5, −10 | same | Q2 |
-| The default attribute score, for a sheet with none | 10 | 12 | Q3 |
+| The default attribute score, for a sheet with none: Q3 names it `attributes.default_score` | 10 | 12 | Q3 |
 | `job_done_word_days` | 3 | same | Q2 |
 | `travel.swift_bonus` | 3; Q2 keeps it as Swift's own `main_bonus` in `tiers_travel` instead | same | Q2 |
 | `fatigue.hard_going` | 20 | same | Q2 |
 | `pool.min`, `pool.max` | −3, 3 | same | Q3 |
+| `pool.base_shift`, added by Q3: what pooling takes off every layer's fit, so the new terms do not lift every party | Q3 chose −7 | same | Q3 |
 | `sheet.field_min` | −3 | 0 | Q3 |
 | `fit.field_bonus_cap` | 3 | same | Q3 |
 | `fit.gap_softened_percent`, `fit.gap_softened_percent_at_3` | 40, 60 | same | Q3 |
-| `attribute.term_cap`, `attribute.layer_cap` | 4, 8 | same | Q3 |
+| `attribute.term_cap`, `attribute.layer_cap`: Q3 keeps them in the existing `attributes` section, as `attributes.term_cap` and `attributes.layer_cap` | 4, 8 | same | Q3 |
+| `harm.weight_per_con_point`, added by Q3: what each point of Constitution modifier takes off the weight of being the one hurt (ATR-6) | 10 | same | Q3 |
 | `road.survival_per_point`, `road.speed_per_athletics` | 3, 0.15 | same | Q3 |
 | `persuasion.friction_cut_per_point` | 0.333 | same | Q3 |
+| `persuasion.steadies_morale_at`, added by Q3: the pooled Persuasion that halves the low-morale penalty | 2 | same | Q3 |
 | `deception.loot_chance_per_point` | 10 | same | Q3 |
+| `deception.better_loot_at`, added by Q3: the pooled Deception from which a Triumph's loot is a step better | 3 | same | Q3 |
 | `lore.morale_per_point_per_road_layer` | 1 | same | Q3 |
 | `hazard.*` | requirements section 17 | same | Q4 |
-| `temperament.discipline_weight`, `.heroic_bonus`, `.heroic_courage`, `.heroic_empathy` | 0.25, 20, 75, 75 | same | Q4 |
+| `temperament.discipline_weight`, `.heroic_bonus`, `.heroic_courage`, `.heroic_empathy` | 0.25, 20, 75, 75; Q4 chose 0.1 for the weight | same | Q4 |
+| `hazard.base_shift`, added by Q4: what every layer's fit gets back with hidden hazards on, since a party that turns back completes nothing | Q4 chose 3 | same | Q4 |
 | `return.*` | requirements section 17 | same | Q5 |
 | `return.notable_loot_value` | 60 | same | Q5 |
 | `kit.uses_per_layer` | 1 | same | Q6 |
@@ -69,6 +74,14 @@ Only the switches, `roll.max_drops_tier`, `sheet.field_min` and the misfiled pen
 
 Q2's values were chosen with the balance tool against the targets in the brief's 6.4 (`docs/balance/q2-layers.md`). With the draft's `road.base` of 95 a fair party was turned back on an easy road one time in nine, and the roll of 100 alone added 0.7 deaths per 100 fair dispatches, mostly a Retreat dropped to a Bad failure. A base of 105 keeps the road a real risk for a party short of its rank; a Swift road out, reached more often and worth more at the work, gives back what the roll of 100 takes.
 
+Q3's values were chosen the same way (`docs/balance/q3-pooling.md`). Pooling adds three terms to every layer: field skills raise a covered tag's strength and soften gaps at the work, Survival adds on the road, and attributes add on both. With nothing taken off, a fair party completed 87% of the time against today's 77%, outside the 5 points 6.4 allows, so `pool.base_shift` takes 7 off every layer's fit while pooling is on. From −7 to −9 every target is met; −7 leaves the most room on both a fair party's completion and its deaths, and a strong party still completes more often than today. Weighting harm by Constitution moves deaths by less than the runs' own spread (fair deaths 1.7 per 100 at a weight of 0, 5 and 10 a point at −8), so it stays at 10, where a member at +3 is hurt about half as often as one at −3.
+
+The report's field skill checks (8.5) play the same parties with the same rolls with a skill and without. On roads that ask for Wilderness, a Survival expert and a helper cut fair parties turned back from 8.3% to 1.5% and lift completed from 76% to 89%. A Locks and devices expert in a thin party with Traps uncovered, with nothing else softening it, lifts completed from 67% to 72% and cuts deaths from 5.6 to 3.0 per 100. Someone at Athletics −2 beside members at 0 pools to −1, which adds a day each way only on a road of four days or more: their party is home later there, and by 0.1 days on average. That is pooling working as written (the others carry them); if a slow member should hold the party back more, the speed rule is the place to change, not the pool.
+
+Q4's values were chosen the same way (`docs/balance/q4-hazards.md`). Hidden hazards take nothing away from a party's fit on average: a hazard the party covers now costs less than the old flat −10, and one it sees and handles costs nothing. What they take is completions. A party that sees a hazard it cannot cover and turns back comes home safe, with the quest back on the board, and completes nothing; a strong party sees most of what is waiting (89%), so it meets the choice most often. With the brief's values (Discipline taking a quarter off the lean, nothing given back) a strong party completed 87.7% of the time against today's 88.9%, short of 6.4. Giving fit back alone was a poor lever: it lifts every party and only nudges the strong, so 4 points were needed to scrape past. Easing Discipline's hold on the lean works on the choice itself. Q4 chose both, a little of each: Discipline takes a tenth off the lean (`temperament.discipline_weight` 0.1; a member at 50 in everything now leans 45, not 38), and every layer's fit gets 3 back with hazards on (`hazard.base_shift`), so pooling's −7 nets −4. Then a strong party completes 90.3%, a fair one 81.0% (today 77.2%) with 1.0 deaths per 100 (today 1.3), and every target is met. About one fair dispatch in twelve meets a hazard it saw and could not cover; it goes on a little less than half the time, and 82% of those that turn back come home with nobody hurt.
+
+The report's hazard checks (9.5) play the same parties with the same rolls. Nessa's eyes (Perception 2 and Lore 3 on one member) on quests with an Undead hazard cut the share of fair dispatches that come home hurt from 29% to 19% and deaths from 3.6 to 2.2 per 100, chiefly by turning back (32% of dispatches, 95% of them safe); completion falls from 69% to 50%, since every turn back is a job not done. A cautious party (Courage and Ambition 30, Discipline 70: a lean of 23) with one member at Perception 3, on quests with a hazard nobody in it covers, turns back from it on 59% of dispatches, 86% of them safe, against none when it sees nothing. Lent a silvered blade on quests with an Undead hazard, that party turns back from none of them and completes 82%, against 28% without it. No quest is `at_risk` yet and nobody in the cast is heroic, so no party split in the report; `tests/test_push_on.gd` plays the split.
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
@@ -80,12 +93,29 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Soak on the two armoury shields, and on the armour and shields on the cast's sheets | Q2 | Proposed: shield 1, good armour 1, basic armour 1 against badly hurt only. The values are David's to approve |
 | Talent text that says "once per quest" (Tamsin's Shoulder to the Door, Edda's Last Rites) | Q2 | Harm talents now work once in each layer (B37); reword to match |
 | Sheets for the starting six: field skills, attributes, kit with armour | Q3 | They have none today; proposed by class (B36). The cast's own ratings are not changed (B35) |
-| `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees |
+| `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees: the two tables below |
 | Return trouble table and lines | Q5 | From RET-3 |
 | Eight healing items, where they are sold | Q6 | |
 | Two monster remedies | Q6b | |
 | Road notes words | Q7 | |
 | Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
+
+Q4's proposals. Nobody in the cast reaches Courage and Empathy 75 together, so without `heroic` on a sheet nobody in the cast is heroic; generated adventurers can be.
+
+| Who | Courage, Empathy | Why heroic | Proposed |
+| --- | --- | --- | --- |
+| Tamsin Ferrow | 65, 85 | She held the mill's sluice gate for two hours the night of the flood | Yes |
+| Maren Voss | 85, 60 | She held the causeway at Gull Point against the barrow-dead | Yes |
+| Hob Garrity | 60, 75 | He carried his wounded corporal to the surgeon the night they held the north gate at Harrow Fort | Perhaps: it reads as loyalty to his own more than to strangers |
+| Bram Oxley | 50, 95 | He found the lost Hennet boy on the tops | Perhaps: the kindest of the cast, but not the bravest |
+
+| Quest | Who is at risk | Proposed |
+| --- | --- | --- |
+| q028 Escort to the Glass Monastery | The client's daughter, on a pass said to be hunted | Yes |
+| q031 Raiders at Highmoor | Farmers whose farms are burning one by one | Yes |
+| q038 The Masquerade Letters | The master the party guards | Yes |
+| q046 The Siege Golem | The town the golem is walking towards | Yes |
+| q048 The Pale Mother's Choir | People who walk out to the abbey and do not come home | Yes |
 
 ## 17. Decisions this brief takes
 

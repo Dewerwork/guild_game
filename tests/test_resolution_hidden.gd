@@ -9,12 +9,13 @@ extends GutTest
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
-const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true, "tiers.4.death_chance_percent": 0,
-	"harm.stacked_death_percent": 0}
+const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true, "resolution.pooling": true,
+	"resolution.hazards": true, "sheet.field_min": -3, "tiers.4.death_chance_percent": 0, "harm.stacked_death_percent": 0}
 ## Keys no view may hold, at any depth.
 const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "layers", "danger_rank", "reached_work",
 	"loot_lost", "word_day", "harm_tags", "road_fatigue", "gear_used", "road_hazards", "tags_out", "tags_back",
-	"encounters"]
+	"encounters", "pools", "skill_notes", "lore_morale", "field_bonus", "softened", "discovered", "pushed_by",
+	"held_back", "hazard_turned_back"]
 const DAYS := 28
 
 
@@ -56,7 +57,8 @@ func _unshown_names(party: Party) -> Array[String]:
 
 
 ## What the screen shows of a party: its tracking row, its debrief, and the
-## history its members keep of it.
+## history its members keep of it (the entry for this trip, by its day: a
+## quest back on the board can go out again with the same people).
 func _party_views(sim: Simulation, party: Party, screen: Dictionary) -> Array:
 	var out: Array = [sim.conversation_view(Simulation.debrief_key(party.id)), party.report]
 	for row: Dictionary in screen["tracking"]:
@@ -66,7 +68,8 @@ func _party_views(sim: Simulation, party: Party, screen: Dictionary) -> Array:
 	for member_id: String in party.member_ids:
 		var file := sim.file_view(member_id)
 		for entry: Variant in file.get("history", []):
-			if entry is Dictionary and str((entry as Dictionary).get("quest", "")) == title:
+			if entry is Dictionary and str((entry as Dictionary).get("quest", "")) == title \
+					and int((entry as Dictionary).get("day", -1)) == party.return_day:
 				out.append(entry)
 	return out
 

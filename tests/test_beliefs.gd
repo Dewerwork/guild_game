@@ -255,3 +255,18 @@ func test_worn_loot_called_sound_is_the_clerks_belief_once_told() -> void:
 	assert_eq(lies[0]["told"]["facts"]["loot_wear"], party.loot_said)
 	assert_eq(lies[0]["truth"]["loot_wear"], party.loot_wear)
 	assert_eq(lies[0]["from"], party.seller_id)
+
+
+func test_a_chain_follows_what_each_teller_held_when_they_told_it_not_what_came_back_later() -> void:
+	var beliefs := Beliefs.new()
+	var made := beliefs.add_unreal(29, "left_guild", {"a1": "left"}, {"reason": "pay"})
+	var id := int(made["id"])
+	assert_true(beliefs.tell(EventLog.CLERK, "a2", made, 29))
+	assert_true(beliefs.tell("a2", "a3", made, 29))
+	assert_true(beliefs.tell("a3", EventLog.CLERK, made, 29), "the clerk's own story, back the same day")
+	assert_true(beliefs.tell("a2", "a4", made, 30))
+	assert_eq(beliefs.chain("a3", id), ["a2", EventLog.CLERK] as Array[String], "back to the clerk, who made it up")
+	assert_eq(beliefs.chain("a4", id), ["a2", EventLog.CLERK] as Array[String])
+	assert_eq(beliefs.chain(EventLog.CLERK, id), ["a3", "a2", EventLog.CLERK] as Array[String],
+		"the clerk heard it back from someone who had it from the clerk")
+	assert_eq(beliefs.chain("a3", id, 1), ["a2"] as Array[String], "at most one teller back")

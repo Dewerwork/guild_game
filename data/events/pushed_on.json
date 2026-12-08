@@ -1,0 +1,27 @@
+{
+  "id": "pushed_on",
+  "tellable": true,
+  "juice": 4,
+  "gist": "{people} went on at \"{quest}\" when the party could have turned back",
+  "parts": ["led", "followed", "held_back"],
+  "witness_subject": "led",
+  "incident": true,
+  "reported": true,
+  "soft_facts": ["went_badly"],
+  "file": {
+    "subject": "led",
+    "wording": "{people} went on at \"{quest}\" when the party could have turned back."
+  },
+  "appraisal": {
+    "led": {"by": "went_badly", "true": {"valence": -10, "strength": 50}, "default": {"valence": 20, "strength": 50}},
+    "followed": {"by": "went_badly", "true": {"valence": -20, "strength": 50}, "default": {"valence": 10, "strength": 40}},
+    "held_back": {"valence": -25, "strength": 55},
+    "heard_of": {"by": "went_badly", "true": {"valence": -15, "strength": 40, "half_life_percent": 50}, "default": {"valence": 10, "strength": 30, "half_life_percent": 50}}
+  },
+  "relations": [
+    {"about": "Followed them on, and it went badly", "fact": {"went_badly": true}, "from": "followed", "to": "led", "liking": -8, "trust": -15},
+    {"about": "Followed them on, and it came off", "fact": {"went_badly": false}, "from": "followed", "to": "led", "respect": 5},
+    {"about": "Held back when they went on", "from": "led", "to": "held_back", "liking": -5},
+    {"about": "Went on when they would not", "from": "held_back", "to": "led", "respect": 5}
+  ]
+}

@@ -167,6 +167,11 @@ func _old_save_data() -> GameData:
 	var warden := data.staff_def("mirabel_lune")
 	data.staff_defs.erase(warden)
 	data.staff_defs.push_front(warden)
+	# The starting six had no sheets then: no attributes, field skills or kit
+	# (quest resolution B36).
+	for id: String in ["a01", "a02", "a03", "a04", "a05", "a06"]:
+		for field: String in ["attributes", "field_skills", "inventory", "draft_fields"]:
+			data.adventurer_def(id).erase(field)
 	return data
 
 

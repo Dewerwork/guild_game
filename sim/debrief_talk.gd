@@ -28,7 +28,7 @@ const LOOT_ARGUMENTS: Array[String] = ["worn", "guild", "pressure", "work", "hal
 const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
 		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work"],
-	"private": ["outcome", "result", "pressed_on", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
+	"private": ["outcome", "result", "pressed_on", "hazard_choice", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
 		"never_got_there", "lost_on_return", "hard_way_home",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
@@ -36,7 +36,7 @@ const SPEC := {
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
 		"accept_price", "decline_price"],
 	"lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words",
-		"pressed_on_name", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
+		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
 		"answerer_first", "subject_first", "get_on_report", "kit_report", "loot_report", "rumour",
 		"rumour_title", "goodbyes", "road_name"],
@@ -386,6 +386,12 @@ func pred_pressed_on(arg: Variant) -> bool:
 	return (not party.pressed_on_by.is_empty()) == bool(arg)
 
 
+## {"hazard_choice": "split" | "turned_back" | "pushed_on" | ""}: what the
+## party chose when it saw a hazard it could not deal with (Hazards).
+func pred_hazard_choice(arg: Variant) -> bool:
+	return str(Hazards.what_happened(party.layers).get("choice", "")) == str(arg)
+
+
 func pred_anyone_dead(arg: Variant) -> bool:
 	return (party.survivor_ids().size() < party.member_ids.size()) == bool(arg)
 
@@ -731,6 +737,22 @@ func lookup_road_name() -> String:
 func lookup_pressed_on_name() -> String:
 	var who := _member(party.pressed_on_by)
 	return who.name if who != null else ""
+
+
+## Who went on first into a hazard the party had seen.
+func lookup_pushed_on_name() -> String:
+	var who := _member(str(Hazards.what_happened(party.layers).get("led", "")))
+	return who.name if who != null else ""
+
+
+## Who held back when the rest went on.
+func lookup_held_back_names() -> String:
+	var names: Array = []
+	for member_id: Variant in Hazards.what_happened(party.layers).get("held_back", []):
+		var who := _member(str(member_id))
+		if who != null:
+			names.append(who.name)
+	return Debrief._join_names(names)
 
 
 func lookup_dead_names() -> String:

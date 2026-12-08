@@ -1064,9 +1064,11 @@ func debrief(party_id: int) -> Dictionary:
 	var seller := DebriefTalk.most(survivors, "ambition", tuning)
 	party.lead_id = lead.id if lead != null else ""
 	party.seller_id = seller.id if seller != null else ""
+	var deception := Journeys.deception(party, data)
 	if not party.quest_settled and not party.loot_lost:
-		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id])
-	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id])
+		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id],
+			int(deception["chance"]))
+	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id], bool(deception["better"]))
 	party.loot_said = DebriefTalk.claimed_wear(party.loot_wear, seller, tuning)
 	party.loot_picks.assign(range(party.loot.size()))
 	party.loot_price = DebriefTalk.asking(party, party.loot_picks, seller, data)
@@ -2957,6 +2959,7 @@ func _arrive_parties() -> void:
 			adventurer.returned_day = calendar.day
 			adventurer.fatigue = mini(100, adventurer.fatigue + days_out * tuning.get_int("fatigue.per_quest_day")
 				+ int(party.road_fatigue.get(member_id, 0)))
+			adventurer.morale = clampi(adventurer.morale + Journeys.lore_morale(party), 0, 100)
 			# A hardy constitution, and a medic in the party, each take a day off healing.
 			var sooner := (1 if Attributes.is_hardy(adventurer, tuning) else 0) + (1 if medic else 0)
 			for cond: Dictionary in _conditions_from_fate(adventurer, party.fates[member_id], trip, party):
@@ -8337,7 +8340,7 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 	var skill := int(teacher["skill"])
 	match kind:
 		"attribute":
-			var score := int(adventurer.attributes.get(id, tuning.get_int("attributes.baseline")))
+			var score := int(adventurer.attributes.get(id, tuning.get_int("attributes.default_score")))
 			if score >= 20:
 				out["result"] = "capped"
 			else:

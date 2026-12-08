@@ -258,6 +258,13 @@
       "class": "Fighter",
       "true_rank": "D",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 15, "growth": 20}, "dexterity": {"score": 12, "growth": 15}, "constitution": {"score": 14, "growth": 20}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 11, "growth": 10}, "charisma": {"score": 11, "growth": 10}},
+      "field_skills": {"athletics": 2, "animal_handling": 1, "locks_and_devices": 0, "survival": 1, "medicine": 1, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Longsword", "type": "Weapon, good", "effect": "None", "value": 30},
+        {"item": "Mail shirt", "type": "Armour, good", "effect": "None", "value": 60, "soak": 1}
+      ],
       "greetings": [
         "Clerk. Got anything that needs hitting?",
         "Morning. Board looks thin today.",
@@ -314,6 +321,14 @@
       "class": "Cleric",
       "true_rank": "E",
       "claimed_rank": "E",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 10, "growth": 10}, "dexterity": {"score": 10, "growth": 10}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 15, "growth": 25}, "charisma": {"score": 13, "growth": 15}},
+      "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 0, "survival": 0, "medicine": 3, "perception": 1, "persuasion": 2, "stealth": 0, "lore": 2, "deception": 0},
+      "inventory": [
+        {"item": "Mace", "type": "Weapon, basic", "effect": "None", "value": 8},
+        {"item": "Padded robe", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"},
+        {"item": "Temple symbol", "type": "Keepsake", "effect": "Worn smooth at the edges", "value": 0}
+      ],
       "greetings": [
         "Blessings on the desk.",
         "Good morning. I have been praying over the board.",
@@ -370,6 +385,14 @@
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 11, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 13, "growth": 15}, "charisma": {"score": 10, "growth": 10}},
+      "field_skills": {"athletics": 1, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 1, "lore": 0, "deception": 1},
+      "inventory": [
+        {"item": "Longbow", "type": "Weapon, good", "effect": "None", "value": 25},
+        {"item": "Quiver of arrows", "type": "Ammunition", "effect": "None", "value": 5},
+        {"item": "Leather jerkin", "type": "Armour, basic", "effect": "None", "value": 10, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
         "Clerk! Kit Reed, best bow north of the river.",
         "Anything with wings? I'm your woman.",
@@ -427,6 +450,13 @@
       "class": "Wizard",
       "true_rank": "E",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 8, "growth": 5}, "dexterity": {"score": 11, "growth": 10}, "constitution": {"score": 10, "growth": 10}, "intelligence": {"score": 16, "growth": 20}, "wisdom": {"score": 12, "growth": 15}, "charisma": {"score": 11, "growth": 10}},
+      "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 1, "perception": 0, "persuasion": 1, "stealth": 0, "lore": 3, "deception": 0},
+      "inventory": [
+        {"item": "Oak staff", "type": "Focus, basic", "effect": "None", "value": 4},
+        {"item": "Collegium spellbook", "type": "Spellbook", "effect": "Half the margins are his own corrections", "value": 30}
+      ],
       "greetings": [
         "Ah, the clerk. I trust the board has something worthy of a trained mind.",
         "Odo Pell, of the Collegium. Second year. Well, fourth.",
@@ -483,6 +513,14 @@
       "class": "Rogue",
       "true_rank": "F",
       "claimed_rank": "F",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 9, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 11, "growth": 10}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 10, "growth": 15}, "charisma": {"score": 10, "growth": 15}},
+      "field_skills": {"athletics": 1, "animal_handling": 0, "locks_and_devices": 2, "survival": 0, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 2, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Pair of knives", "type": "Weapon, basic", "effect": "None", "value": 6},
+        {"item": "Lockpicks", "type": "Tools", "effect": "None", "value": 10},
+        {"item": "Dark leathers", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
         "Oh. Hello. Is now a bad time?",
         "I'm still on the board, right? Wren?",
@@ -539,6 +577,13 @@
       "class": "Barbarian",
       "true_rank": "D",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 17, "growth": 25}, "dexterity": {"score": 12, "growth": 10}, "constitution": {"score": 16, "growth": 25}, "intelligence": {"score": 8, "growth": 5}, "wisdom": {"score": 10, "growth": 10}, "charisma": {"score": 9, "growth": 5}},
+      "field_skills": {"athletics": 3, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Greataxe", "type": "Weapon, heavy", "effect": "None", "value": 30},
+        {"item": "Hide coat", "type": "Armour, basic", "effect": "None", "value": 10, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
         "Ha. Clerk. Work.",
         "Garrick is here. Garrick is bored.",

@@ -19,8 +19,9 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## override the road's own tags one way), road_hazards ([{"tag", "layer":
 ## "travel" | "return"}]), retrieve (true when the job is to bring something
 ## back, LAY-8) and road_draft (true while the road chosen awaits David).
+## Last, at_risk: true when someone's life hangs on the job (TMP-4).
 const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "threat", "road", "road_tags",
-	"return_tags", "road_hazards", "retrieve", "road_draft"]
+	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk"]
 ## Where a road hazard can wait.
 const ROAD_LAYERS: Array[String] = ["travel", "return"]
 
@@ -48,6 +49,9 @@ var road_tag_overrides: Dictionary = {}
 var road_hazards: Array[Dictionary] = []
 ## The job is to bring something back: it is done only if the way home goes well (LAY-8).
 var retrieve: bool = false
+## Someone's life hangs on the job: a missing child, a besieged farm, a party
+## trapped (TMP-4). A heroic member will not turn back from it.
+var at_risk: bool = false
 ## What the client means to pay at their own estimate of the rank: their opening offer.
 var reward: int = 0
 ## Days from arrival to the deadline, or -1 for no deadline.
@@ -141,6 +145,7 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 		if entry is Dictionary:
 			quest.road_hazards.append({"tag": str(entry.get("tag", "")), "layer": str(entry.get("layer", "travel"))})
 	quest.retrieve = bool(def.get("retrieve", false))
+	quest.at_risk = bool(def.get("at_risk", false))
 	# With one roll for the whole trip, a hazard on the road is met like any
 	# other hidden one, as it was before roads.
 	if not Resolver.layers_on(data.tuning):
@@ -201,6 +206,7 @@ const FIELD_KINDS := {
 	"true_rank": "content", "visible_tags": "content", "hidden_hazards": "content", "party_size": "content",
 	"distance_days": "content", "work_days": "content", "reward": "content", "deadline_days": "content",
 	"road": "content", "road_tag_overrides": "content", "road_hazards": "content", "retrieve": "content",
+	"at_risk": "content",
 	"arrived_day": "then", "status": "now", "player_rating": "clerk", "debriefed": "clerk", "debriefed_day": "then",
 	"hazards_reported": "clerk", "told": "clerk", "attempts": "derived", "client_name": "content",
 	"client_id": "content", "client_about": "content", "rumour_lines": "content", "form_open": "temporary", "recommended_party_size": "clerk",
@@ -232,6 +238,7 @@ const SAVE_SKIP := {
 	"road_tag_overrides": SaveState.FROM_DATA,
 	"road_hazards": SaveState.FROM_DATA,
 	"retrieve": SaveState.FROM_DATA,
+	"at_risk": SaveState.FROM_DATA,
 	"client_id": SaveState.FROM_DATA,
 	"client_name": SaveState.FROM_DATA,
 	"client_about": SaveState.FROM_DATA,
@@ -329,7 +336,7 @@ static func _validate_road(quest: Dictionary, label: String, data: GameData) -> 
 			problems.append("Quest %s has a road hazard with unknown tag %s." % [label, entry.get("tag", "")])
 		if not ROAD_LAYERS.has(str(entry.get("layer", ""))):
 			problems.append("Quest %s has a road hazard on layer %s; it must be travel or return." % [label, entry.get("layer", "")])
-	for field: String in ["retrieve", "road_draft"]:
+	for field: String in ["retrieve", "road_draft", "at_risk"]:
 		if quest.has(field) and not quest[field] is bool:
 			problems.append("Quest %s: %s must be true or false." % [label, field])
 	return problems

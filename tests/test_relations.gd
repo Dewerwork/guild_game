@@ -331,7 +331,7 @@ func test_story_beats_can_read_and_move_feelings() -> void:
 
 
 func test_an_event_types_relations_rules_are_checked() -> void:
-	assert_eq(H.content_data().relations_rules.size(), 13)
+	assert_eq(H.content_data().relations_rules.size(), 17)
 	var problems := Relations.validate_rules([{"from": "member", "to": "nobody", "liking": 1},
 		{"event": "hurt", "from": "member", "to": "member", "liking": 1}, {"from": "saw", "to": "member"}],
 		"quest_returned", ["member", "debriefed"])
