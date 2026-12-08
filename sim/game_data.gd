@@ -70,6 +70,9 @@ var classes: Dictionary = {}
 ## Field skill id -> what it does on a quest, from field_skills.json (see
 ## FieldSkills).
 var field_skills: Dictionary = {}
+## What can follow a party home, from return_trouble.json (quest resolution
+## Q5: see ReturnTrouble): {"quest_tags", "road", "carrying", "threats"}.
+var return_trouble: Dictionary = {}
 var quests: Array[Dictionary] = []
 ## Every adventurer's sheet: the starting roster from adventurers.json, then
 ## the cast from data/cast/. Each has class_claimed, class_best, skills and
@@ -321,6 +324,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var skills_doc: Variant = extras.get("field_skills", read_json(DATA_DIR.path_join("field_skills.json")))
 	if skills_doc is Dictionary and (skills_doc as Dictionary).get("skills") is Dictionary:
 		data.field_skills = skills_doc["skills"]
+	var trouble_doc: Variant = extras.get("return_trouble", read_json(DATA_DIR.path_join("return_trouble.json")))
+	data.return_trouble = trouble_doc if trouble_doc is Dictionary else {}
 	var treatments_doc: Variant = extras.get("treatments", read_json(DATA_DIR.path_join("treatments.json")))
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
@@ -971,6 +976,7 @@ func validate() -> Array[String]:
 	problems.append_array(Places.validate(self))
 	problems.append_array(Roads.validate(self))
 	problems.append_array(FieldSkills.validate(self))
+	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

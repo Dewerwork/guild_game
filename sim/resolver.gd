@@ -32,7 +32,9 @@ extends RefCounted
 ## the road}, "road_id": String. The fit, roll and margin are the main
 ## layer's, or the road's for a party that never reached the work. With
 ## hazards on also "held_back": {id: the layer where they turned back while
-## the rest went on} (Hazards).
+## the rest went on} (Hazards). With return trouble on, the road home's layer
+## also holds "encounter" (what followed the party home, or {}),
+## "encounter_chance" and "encounter_carrying" (ReturnTrouble).
 
 
 ## True when a quest with a distance resolves in three layers (Q2's switch).
@@ -190,7 +192,15 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 	# The road home.
 	if on_road and returns and _anyone_going(state):
 		var held_before := _held(state).size()
+		var followed := {}
+		if ReturnTrouble.on(tuning):
+			# Whatever follows the party home is one more hazard of the road home (RET).
+			followed = ReturnTrouble.follow(ctx, road, state, main_tier)
 		var home := _road_layer(LayerFit.RETURN, ctx, road, state, _generator(ctx, "return"), tuning.tiers())
+		if not followed.is_empty():
+			home["encounter"] = followed["encounter"]
+			home["encounter_chance"] = followed["chance"]
+			home["encounter_carrying"] = followed["carrying"]
 		layers.append(home)
 		var home_tier: Dictionary = home["tier"]
 		home["days"] = road_days(quest.distance_days, home, data) + int(home_tier["late_days"])
@@ -287,7 +297,7 @@ static func _road_layer(layer_name: String, ctx: Dictionary, road: Dictionary, s
 		tier["returns"] = true
 	var layer := _layer_entry(layer_name, fit_terms, roll, margin, tier)
 	layer["hazards"] = state.get("hazards", [])
-	_harm(layer, ctx, state, rng, LayerFit.tags_of(layer_name, quest, road) + LayerFit.hazards_of(layer_name, quest))
+	_harm(layer, ctx, state, rng, LayerFit.tags_of(layer_name, quest, road) + LayerFit.hazards_of(layer_name, quest, state))
 	return layer
 
 

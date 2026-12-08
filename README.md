@@ -67,11 +67,12 @@ paperwork on the desk below.
 | 48. Quest resolution stage Q2: three layers and roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the roads, the road each quest takes and the soak of the cast's armour in draft. With `resolution.layers`, a quest with a distance resolves at dispatch in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm, and what each layer did carried into the next. Eight roads (`data/roads/`) each have a danger rank of their own, which costs a party short of it and is never shown; the slip and the dispatch form name the road and nothing more. A party turned back on the road never reaches the work: it comes home named by its road tier ("Turned back"), tells nothing of the job and brings nothing back, and the quest goes back on the board. A bad way home never undoes a job done, but loses the loot, and undoes a retrieval. Harm stacks from layer to layer, earlier harm costs a later layer's fit, and someone badly hurt is carried: no help, no say, but still counted. Fit has no ceiling, and a roll of 100 drops a tier in every table. Whatever a member carries from the armoury counts wherever its tag comes up, with no cap, a consumable where it first helps; armour and shields soak for their wearer once a trip. A party that did the job and was never seen again is reported done by the client three days after it was due, and the guild is paid. The tracking book says whether a party is on the road out, at the work or on the way home, from the expected dates. The balance tool's `layers` rule set, with `road.base` 105 and a Swift road out from a margin of 30 adding 10 at the work, meets every target in the brief's 6.4 (`docs/balance/q2-layers.md`). With it off, every trace is as it was |
 | 49. Quest resolution stage Q3: pooling, field skills and attributes (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the starting six's attributes, field skills and kit in draft. With `resolution.pooling` (and the layers), a party's field skills and attributes are pooled, the best member's rating plus half of everyone else's, held at plus or minus 3, from the members still on their feet, each member's rating lowered by their conditions. Ten field skills (`data/field_skills.json`) add to the strength of a tag the party covers, soften the cost of one it does not (never Arcane or Flying), and each has its own effect: Survival on the road, Athletics the pace each way (someone at -2 brings the party home later), Persuasion easing dislike and low spirits, Deception one more piece of loot and better wear on a Triumph, and Lore morale for each road done. Attributes count in every layer, Constitution and Wisdom on the road and each tag's own at the work (a caster's own for Arcane), held at 4 a term and 8 a layer, and a low Constitution is likelier to be the one hurt. The old expert relief and Intelligence and Dexterity bonus retire with pooling on. Field skills may be rated from -3, but the twelve cast are as written. The balance tool's `pooling` rule set, with `pool.base_shift` -7, meets every target in the brief's 6.4, and its field skill checks show a Survival expert and a helper turned back less, a party with someone at Athletics -2 home later on long roads (the others carry them), and a Locks and devices expert saving thin parties on an uncovered Traps tag (`docs/balance/q3-pooling.md`). With it off the rules are as they were, though the starting six's new scores and kit count either way |
 | 50. Quest resolution stage Q4: hidden hazards and pushing on (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the `pushed_on` event's lines in draft, and `heroic` for the cast and `at_risk` for the quests proposed for David, not set. With `resolution.hazards` (and pooling), at the start of each layer the party may see each hidden hazard waiting in it coming: covering its tag helps, and Perception, Lore, Animal handling and Locks and devices notice what their records in `data/field_skills.json` say they do, a pool below 0 taking points off. Each hazard then costs the layer a term by whether it was seen and whether the party covers it, by skill or, when nobody has the skill, by an item someone carries that helps it. One seen and not covered, the party's temperament decides: it pushes on at a smaller cost, or turns back, and the layer ends safely: Turned back on the road out, a safe Retreat at the work with the quest back on the board, the long way round on the road home. On a job with lives at stake (`at_risk`), a heroic member goes on whatever the rest decide, the others follow or hold back each by their own lean, and those who held back come home safe; a heroic member also always presses on from a Retreat there. Who went on and who held back is a new event, `pushed_on`, remembered and told, and the debrief has a line for it. The old relief for hidden hazards retires. The balance tool's `hazards` rule set, with Discipline taking a tenth off the lean and 3 given back to every layer's fit, meets every target in the brief's 6.4, and its three hazard checks show Nessa (Perception 2, Lore 3) bringing a party home hurt far less often from an Undead hazard, a cautious party that sees one it cannot cover turning back safe most of the time, and the same party lent a silvered blade going on and finishing (`docs/balance/q4-hazards.md`). With it off, every trace is as it was |
+| 51. Quest resolution stage Q5: trouble on the way home (`docs/design/quest-resolution-build-brief.md`) | **Done**, with what can follow a party home and the lines it tells of it in draft (`data/return_trouble.json`). With `resolution.return` (and hidden hazards), something may follow a party home from the work. The chance comes from the length of the road, how far the road's danger is above the job's true rank, how the work went (a party that triumphed slips away, one that retreated is chased), whether the party carries what it went to fetch or loot worth 60 copper or more, and the pooled Stealth of those with a say. What follows is drawn from the job's own tags (beasts after the blood, the losing side of a negotiation sending men or someone to argue), the road's own encounters when the road outranks the job, and bandits when the party carries something worth taking. It becomes one more hidden hazard of the road home: seen coming or not, covered or not, pushed past or turned back from, like any other. The lead tells of it at the debrief. The balance tool's `return` rule set still meets every target in the brief's 6.4; with carrying worth 20 and each pooled point of Stealth 5 (the brief had 10 and 10), a party coming home with loot from a C job meets trouble more often than one coming home from an F job, and its Stealth check shows a stealthy party followed home far less (`docs/balance/q5-return.md`). With it off, every trace is as it was |
 
-1976 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+1998 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 to Q4 are done, and Q5 (trouble on the way home) is next.
+stage: Q1 to Q5 are done, and Q6 (medicine and the kit) is next.
 
 ## What you need
 
@@ -1424,7 +1425,7 @@ script again. No code needs changing.
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
-| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture) |
+| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
 | `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
 | `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
@@ -1432,6 +1433,7 @@ script again. No code needs changing.
 | `harm` | Harm across layers: the chance that someone badly hurt and harmed again dies (`stacked_death_percent`, 20), and what each member hurt (`carried_hurt`, -5) or badly hurt (`carried_badly_hurt`, -10) so far costs a later layer's fit. With pooling, what each point of Constitution modifier takes off the weight of 100 of being the one a tier hurts, or adds below 0 (`weight_per_con_point`, 10) |
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
+| `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
 | `gear` | Whether, with hidden hazards, an item someone carries that helps a visible tag nobody covers stands in for it at strength 1 (`covers_visible_tags`, off: B32 gives gear cover against hidden hazards only; the balance tool can try it) |
 
 `fit.max_armoury_bonus` caps what kit from the armoury adds, and each row of
@@ -1447,9 +1449,10 @@ The other data files hold content:
 | File | Holds |
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
-| `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`) or is `true` (`herbs`, `medicine`, `encounters`, for later stages). Checked by `FieldSkills.validate` |
+| `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`, `encounters`) or is `true` (`herbs`, `medicine`, for a later stage). Checked by `FieldSkills.validate` |
+| `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet). Checked by `ReturnTrouble.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
-| `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, kept for trouble on the road in a later stage), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
+| `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
 | `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
@@ -1525,7 +1528,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, and `hazards` (stage Q4) hidden hazards a party may see coming. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), and one with hidden hazards the hazard checks and a "Hidden hazards" section |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, and one with trouble on the way home the Stealth check and a "Trouble on the way home" section |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1542,7 +1545,9 @@ the work), written with `--rules today,layers --kit none,best,full
 pooling, with the value stage Q3 chose (`pool.base_shift` -7), written the
 same way with `--rules today,layers,pooling --name q3-pooling`, and
 `docs/balance/q4-hazards.md` hidden hazards against pooling and today,
-with `--rules today,pooling,hazards --name q4-hazards`.
+with `--rules today,pooling,hazards --name q4-hazards`, and
+`docs/balance/q5-return.md` trouble on the way home against hidden hazards
+and today, with `--rules today,hazards,return --name q5-return`.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -1569,6 +1574,16 @@ once with no kit and once with a silvered blade. Its "Hidden hazards"
 section gives, for each kind, how many hazards a dispatch met, how many
 were seen, and how often the party pushed on, turned back (and came home
 safe) or split.
+
+A rule set with trouble on the way home adds the brief's check for stage
+Q5: a Stealth expert and a helper (3 and 1) in fair parties on any road,
+counting the share of the roads home walked that something followed. Its
+"Trouble on the way home" section gives, for each kind, the roads home
+walked, the share something followed and the mean chance it would; then the
+same by the job's true rank and whether the party carried something, with
+where what followed came from (the job, the road or the loot). The brief's
+check reads it: a party coming home with loot from a C job against every
+party coming home from an F job.
 
 ## Project layout
 
@@ -1722,6 +1737,8 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    plus half of everyone else's, held between a floor and a ceiling
   hazards.gd       Hidden hazards a party may see coming at the start of a layer, what each
                    costs the layer, and whether the party pushes on, turns back or splits
+  return_trouble.gd  Trouble on the way home: the chance something follows a party home,
+                   what follows, and the hidden hazard of the road home it becomes
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1886,6 +1903,7 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  attributes on quests (test_pooling.gd,
                  test_field_skill_effects.gd, test_layer_attributes.gd), hidden
                  hazards and pushing on (test_discovery.gd, test_push_on.gd),
+                 trouble on the way home (test_return_trouble.gd),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -5342,6 +5360,48 @@ Stage Q4, hidden hazards and pushing on:
   chose two values to meet it: Discipline takes a tenth off the lean, not a
   quarter (`temperament.discipline_weight`), and every layer's fit gets 3
   back with hazards on (`hazard.base_shift`), on top of pooling's -7.
+
+Stage Q5, trouble on the way home:
+
+- QR40. Whether something follows a party home is decided just before the
+  road home's fit, from the party's own generator (`"%d|encounter:%d"`): one
+  draw for whether, from 1 to 100, and one for what, both always drawn, so
+  a change to the chance moves no other draw. It is decided only when the
+  road home is walked: never for a party that never reached the work, whose
+  work ended in a tier nobody comes home from, or that has nobody going
+  home.
+- QR41. The work's tier counts as `return.encounter_by_tier` names it; a
+  tier it does not name counts as the nearest tier above it that it does,
+  so Bad failure and Disaster are chased as a Retreat is. A party that
+  turned back safe from a hazard at the work took a Retreat, and is chased
+  as one.
+- QR42. Notable loot (B21) is the loot the work's tier brings, rolled as the
+  debrief rolls it (`Loot.roll`, with the debrief's own seed), without
+  Deception's extra piece, worth `return.notable_loot_value` or more at full
+  value. Carrying is notable loot, or what a retrieval job went to fetch
+  when the work was done; either adds `return.encounter_carrying` once, and
+  bandits may follow either.
+- QR43. What follows is drawn by weight from every candidate at once: each
+  of the job's tags (visible and hidden, each once) brings its entries in
+  `data/return_trouble.json`, a road whose danger is above the job's true
+  rank brings its own `encounters` with the road's line for each, and
+  carrying brings bandits. It is added to the road home's hidden hazards
+  after the road's own, even when the road already has one with its tag,
+  and goes through discovery, cover, gear and pushing on or turning back
+  like any other (RET-4); its harm counts its tag as the road's do.
+- QR44. Stealth's `encounters` effect names a tuning number, as Survival's
+  and the others' do, and the pool is of the members with a say. The lead
+  tells what followed at the debrief, whether or not the party saw it
+  coming.
+- QR45. With the brief's values, a C job's party coming home with loot was
+  followed less often than an F job's party: the cast who take C jobs pool
+  more Stealth (1.7 against 1.0 on average), worth more than their longer
+  roads, and a party carrying loot has mostly done well, where an F job's
+  parties include those chased home from a Retreat. The balance tool chose
+  two values to meet the brief's 10.4: carrying adds 20, not 10
+  (`return.encounter_carrying`), and each pooled point of Stealth takes 5
+  off, not 10 (`return.encounter_per_stealth`). Every target in 6.4 still
+  holds.
 
 ## Writing conversations
 

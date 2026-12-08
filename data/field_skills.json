@@ -76,7 +76,7 @@
       "softens": ["heavy_combat", "beasts"],
       "discovers": [],
       "lowered_by": ["dexterity"],
-      "encounters": true
+      "encounters": "return.encounter_per_stealth"
     }
   }
 }

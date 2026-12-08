@@ -11,7 +11,8 @@ extends RefCounted
 
 ## The rule switches the stages add, in order (resolution.layers and the roll
 ## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
-const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards"]
+const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
+	"resolution.return"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule this brief adds turned off. Each stage adds its own name here.
 const RULE_SETS := {
@@ -19,6 +20,7 @@ const RULE_SETS := {
 	"layers": ["resolution.layers", "roll.max_drops_tier"],
 	"pooling": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling"],
 	"hazards": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards"],
+	"return": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
@@ -45,7 +47,9 @@ const BAND_WIDTH := 10
 ## "hazard" (the quest has a hidden hazard, of "tag" if given) or
 ## "hazard_uncovered" (one nobody in the party covers); "temperament" (set on
 ## every member, both times); and "vary": "kit", where the skills are set
-## both times and what changes is the "kit" lent, nothing and then it.
+## both times and what changes is the "kit" lent, nothing and then it. With
+## trouble on the way home (Q5), "needs": "return" plays a check only with
+## return trouble on.
 const CAUTIOUS := {"courage": 30, "ambition": 30, "discipline": 70}
 const SKILL_CHECKS: Array[Dictionary] = [
 	{"label": "A Survival expert and a helper, on roads that ask for Wilderness", "kind": "fair", "skill": "survival",
@@ -63,6 +67,8 @@ const SKILL_CHECKS: Array[Dictionary] = [
 		"skill": "perception", "with": [3], "where": "hazard_uncovered", "tag": "undead", "temperament": CAUTIOUS,
 		"quiet": ["lore", "locks_and_devices", "animal_handling"], "vary": "kit", "kit": ["silvered_blade"],
 		"needs": "hazards"},
+	{"label": "A Stealth expert and a helper, on any road", "kind": "fair", "skill": "stealth", "with": [3, 1],
+		"where": "road", "needs": "return"},
 ]
 const TIER_LABELS := {
 	"triumph": "Triumph", "clean_success": "Clean", "costly_success": "Costly", "retreat": "Retreat",
@@ -376,7 +382,10 @@ static func kit_for(quest: Quest, size: int, choice: String, data: GameData) -> 
 ## band's floor, and a check's is "rules|check|setting" (SKILL_CHECKS' index;
 ## "none" or "set"), with "rules|check|parties" the parties it played and
 ## "rules|check|skipped" for a check its rule set cannot play (one that needs
-## hidden hazards, in a rule set without them).
+## hidden hazards, in a rule set without them). "trouble" counts the roads
+## home walked with return trouble on, by the job's true rank and whether
+## the party carried something: "rules|kit|cohesion|rank letter|carrying"
+## ("loot" or "none"), each a row of trouble_row's.
 static func run(options: Dictionary, data: GameData) -> Dictionary:
 	var base_tuning := data.tuning
 	var roster := make_roster(data, bool(options["ranks"]))
@@ -398,15 +407,16 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 			made[kind]["exact"] += 1 if bool(party["exact"]) else 0
 	var rows := {}
 	var checks := {}
+	var trouble := {}
 	for rules: String in options["rules"]:
 		data.tuning = base_tuning.with_overrides(rule_overrides(rules))
 		for kit_choice: String in options["kits"]:
 			for cohesion: float in options["cohesion"]:
 				for party: Dictionary in parties:
-					_run_party(party, rules, kit_choice, cohesion, options, data, rows)
+					_run_party(party, rules, kit_choice, cohesion, options, data, rows, "", null, trouble)
 		if Pooling.on(data.tuning):
 			for index: int in range(SKILL_CHECKS.size()):
-				if str(SKILL_CHECKS[index].get("needs", "")) == "hazards" and not Hazards.on(data.tuning):
+				if not check_playable(SKILL_CHECKS[index], data.tuning):
 					checks["%s|%d|skipped" % [rules, index]] = true
 					continue
 				for party: Dictionary in parties:
@@ -414,7 +424,18 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 						_run_check(party, index, rules, options, data, checks)
 	data.tuning = base_tuning
 	return {"options": options, "parties": made, "quests": quest_list.size(), "roster": roster.size(), "rows": rows,
-		"checks": checks}
+		"checks": checks, "trouble": trouble}
+
+
+## Whether a rule set with this tuning can play a check: one that needs hidden
+## hazards or return trouble only with them on.
+static func check_playable(check: Dictionary, tuning: Tuning) -> bool:
+	match str(check.get("needs", "")):
+		"hazards":
+			return Hazards.on(tuning)
+		"return":
+			return ReturnTrouble.on(tuning)
+	return true
 
 
 ## The tuning a rule set plays with: every switch off, then its own on.
@@ -429,9 +450,11 @@ static func rule_overrides(rules: String) -> Dictionary:
 
 ## Plays one party the options' number of runs. With check_key, every run
 ## counts in that one row and nowhere else. kit, if given, is lent in place of
-## kit_choice's.
+## kit_choice's. Without check_key, each road home walked with return trouble
+## on also counts in trouble (run's "trouble").
 static func _run_party(party: Dictionary, rules: String, kit_choice: String, cohesion: float, options: Dictionary,
-		data: GameData, rows: Dictionary, check_key: String = "", kit_given: Variant = null) -> void:
+		data: GameData, rows: Dictionary, check_key: String = "", kit_given: Variant = null,
+		trouble: Dictionary = {}) -> void:
 	var quest: Quest = party["quest"]
 	var members: Array[Adventurer] = party["members"]
 	var talents := Talents.combine(members, data)
@@ -458,6 +481,8 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 		var band := floori(float(result["fit"]["fit"]) / BAND_WIDTH) * BAND_WIDTH
 		_count(rows, prefix + "all", result, easy)
 		_count(rows, prefix + str(band), result, easy)
+		_count_trouble(trouble, "%s|%s|%s|%s|" % [rules, kit_choice, _number(cohesion), data.rank_letter(quest.true_rank)],
+			result)
 
 
 ## Whether a check counts this party's quest (SKILL_CHECKS' "where").
@@ -571,11 +596,40 @@ static func easy_road(quest: Quest, members: Array[Adventurer], data: GameData) 
 	return int(road.get("danger_rank", 1)) * members.size() <= total
 
 
-## A row with nothing counted yet.
+## A row with nothing counted yet. walked: roads home walked with return
+## trouble on; followed: those something followed home; chance: their
+## chances added up.
 static func empty_row() -> Dictionary:
 	return {"n": 0, "completed": 0, "tiers": {}, "hurt": 0, "badly": 0, "deaths": 0, "days": 0, "home": 0,
 		"turned_back": 0, "work_failed": 0, "lost_home": 0, "easy": 0, "easy_turned": 0, "met": 0, "seen": 0,
-		"pushed": 0, "hazard_back": 0, "hazard_back_safe": 0, "split": 0}
+		"pushed": 0, "hazard_back": 0, "hazard_back_safe": 0, "split": 0, "walked": 0, "followed": 0, "chance": 0}
+
+
+## A trouble row with nothing counted yet: roads home walked, those something
+## followed home, their chances added up, what followed by where it came
+## from (ReturnTrouble's FROM_QUEST, FROM_ROAD and FROM_LOOT), and how many
+## of those followed came home hurt or turned back from it.
+static func trouble_row() -> Dictionary:
+	return {"walked": 0, "followed": 0, "chance": 0, ReturnTrouble.FROM_QUEST: 0, ReturnTrouble.FROM_ROAD: 0,
+		ReturnTrouble.FROM_LOOT: 0}
+
+
+## Counts a run's road home, if it was walked with return trouble on, in
+## trouble's row for prefix and whether the party carried something.
+static func _count_trouble(trouble: Dictionary, prefix: String, result: Dictionary) -> void:
+	for layer: Dictionary in result.get("layers", []):
+		if str(layer["layer"]) != LayerFit.RETURN or not layer.has("encounter_chance"):
+			continue
+		var key := prefix + ("loot" if bool(layer.get("encounter_carrying", false)) else "none")
+		if not trouble.has(key):
+			trouble[key] = trouble_row()
+		var row: Dictionary = trouble[key]
+		var encounter: Dictionary = layer["encounter"]
+		row["walked"] += 1
+		row["chance"] += int(layer["encounter_chance"])
+		if not encounter.is_empty():
+			row["followed"] += 1
+			row[str(encounter["from"])] += 1
 
 
 static func _count(rows: Dictionary, key: String, result: Dictionary, easy: bool = false) -> void:
@@ -606,6 +660,11 @@ static func _count(rows: Dictionary, key: String, result: Dictionary, easy: bool
 		for seen: Dictionary in layer.get("hazards", []):
 			row["met"] += 1
 			row["seen"] += 1 if bool(seen["discovered"]) else 0
+	for layer: Dictionary in result.get("layers", []):
+		if str(layer["layer"]) == LayerFit.RETURN and layer.has("encounter_chance"):
+			row["walked"] += 1
+			row["chance"] += int(layer["encounter_chance"])
+			row["followed"] += 0 if (layer["encounter"] as Dictionary).is_empty() else 1
 	match str(Hazards.what_happened(result.get("layers", [])).get("choice", "")):
 		Hazards.PUSHED_ON:
 			row["pushed"] += 1
@@ -682,6 +741,20 @@ static func report(results: Dictionary) -> String:
 			kits[0], _number(float(cohesion[0]))])
 		out.append("")
 		out.append_array(_hazards_table(results, str(rule), kits[0], cohesion[0]))
+		out.append("")
+	for rule: Variant in rules:
+		if not (RULE_SETS[str(rule)] as Array).has("resolution.return"):
+			continue
+		out.append("## Trouble on the way home: %s" % rule)
+		out.append("")
+		out.append("Of the roads home walked: the share something followed home, and the mean chance it would (RET-2). Kit %s, chemistry %s." % [
+			kits[0], _number(float(cohesion[0]))])
+		out.append("")
+		out.append_array(_trouble_kinds(results, str(rule), kits[0], cohesion[0]))
+		out.append("")
+		out.append("By the job's true rank, and whether the party carried what it went for or notable loot. From the job, the road and the loot share out what followed.")
+		out.append("")
+		out.append_array(_trouble_ranks(results, str(rule), kits[0], cohesion[0]))
 		out.append("")
 	for rule: Variant in rules:
 		if not _any_check(results, str(rule)):
@@ -775,7 +848,8 @@ static func _band_table(results: Dictionary, prefix: String) -> Array[String]:
 
 static func _add(into: Dictionary, row: Dictionary) -> void:
 	for field: String in ["n", "completed", "hurt", "badly", "deaths", "days", "home", "turned_back", "work_failed",
-			"lost_home", "easy", "easy_turned", "met", "seen", "pushed", "hazard_back", "hazard_back_safe", "split"]:
+			"lost_home", "easy", "easy_turned", "met", "seen", "pushed", "hazard_back", "hazard_back_safe", "split",
+			"walked", "followed", "chance"]:
 		into[field] += int(row.get(field, 0))
 	for tier: String in row["tiers"]:
 		into["tiers"][tier] = int(into["tiers"].get(tier, 0)) + int(row["tiers"][tier])
@@ -816,25 +890,26 @@ static func _any_check(results: Dictionary, rule: String) -> bool:
 ## saw, in any layer, and "safe" the share of those with nobody hurt.
 static func _checks_table(results: Dictionary, rule: String) -> Array[String]:
 	var out: Array[String] = []
-	out.append("| Check | Kind | Parties | Skill | Dispatches | Completed | Turned back | From a hazard | Safe | Hurt | Deaths per 100 | Days away |")
-	out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+	out.append("| Check | Kind | Parties | Skill | Dispatches | Completed | Turned back | From a hazard | Safe | Followed home | Hurt | Deaths per 100 | Days away |")
+	out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 	for index: int in range(SKILL_CHECKS.size()):
 		var check: Dictionary = SKILL_CHECKS[index]
 		if results["checks"].has("%s|%d|skipped" % [rule, index]):
 			continue
 		var parties := int(results["checks"].get("%s|%d|parties" % [rule, index], 0))
 		if parties == 0:
-			out.append("| %s | %s | 0 | | | | | | | | | |" % [check["label"], check["kind"]])
+			out.append("| %s | %s | 0 | | | | | | | | | | |" % [check["label"], check["kind"]])
 			continue
 		for setting: String in ["none", "set"]:
 			var row: Dictionary = results["checks"]["%s|%d|%s" % [rule, index, setting]]
 			var n := maxi(1, int(row["n"]))
-			out.append("| %s | %s | %s | %s | %d | %s | %s | %s | %s | %s | %.1f | %s |" % [
+			out.append("| %s | %s | %s | %s | %d | %s | %s | %s | %s | %s | %s | %.1f | %s |" % [
 				check["label"] if setting == "none" else "", check["kind"] if setting == "none" else "",
 				str(parties) if setting == "none" else "", _check_words(check, setting), int(row["n"]),
 				_percent(int(row["completed"]), n), _percent(int(row["turned_back"]), n),
 				_percent(int(row.get("hazard_back", 0)), n),
 				_percent(int(row.get("hazard_back_safe", 0)), maxi(1, int(row.get("hazard_back", 0)))),
+				_percent(int(row.get("followed", 0)), maxi(1, int(row.get("walked", 0)))) if int(row.get("walked", 0)) > 0 else "n/a",
 				_percent(int(row["hurt"]), n), 100.0 * float(row["deaths"]) / float(n),
 				"%.1f" % (float(row["days"]) / float(row["home"])) if int(row["home"]) > 0 else "n/a"])
 	return out
@@ -876,6 +951,73 @@ static func _hazards_table(results: Dictionary, rule: String, kit: Variant, cohe
 			_percent(int(row["hazard_back"]), n), _percent(int(row["hazard_back_safe"]), maxi(1, int(row["hazard_back"]))),
 			_percent(int(row["split"]), n)])
 	return out
+
+
+## Return trouble by party kind: roads home walked, the share followed and
+## the mean chance.
+static func _trouble_kinds(results: Dictionary, rule: String, kit: Variant, cohesion: Variant) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| Kind | Dispatches | Roads home walked | Followed home | Mean chance |")
+	out.append("| --- | --- | --- | --- | --- |")
+	for kind: String in KINDS:
+		var row: Dictionary = results["rows"].get("%s|%s|%s|%s|all" % [rule, kit, _number(float(cohesion)), kind], {})
+		if row.is_empty():
+			continue
+		var walked := maxi(1, int(row["walked"]))
+		out.append("| %s | %d | %d | %s | %.1f |" % [kind, int(row["n"]), int(row["walked"]),
+			_percent(int(row["followed"]), walked), float(row["chance"]) / float(walked)])
+	return out
+
+
+## Return trouble by the job's true rank and whether the party carried
+## something, every kind together: the brief's check that loot from a C job
+## draws more trouble than an F job's.
+static func _trouble_ranks(results: Dictionary, rule: String, kit: Variant, cohesion: Variant) -> Array[String]:
+	var out: Array[String] = []
+	out.append("| True rank | Carrying | Roads home walked | Followed home | Mean chance | From the job | From the road | From the loot |")
+	out.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+	var trouble: Dictionary = results.get("trouble", {})
+	var prefix := "%s|%s|%s|" % [rule, kit, _number(float(cohesion))]
+	var ranks: Array[String] = []
+	for key: String in trouble:
+		if key.begins_with(prefix) and not ranks.has(key.get_slice("|", 3)):
+			ranks.append(key.get_slice("|", 3))
+	ranks.sort_custom(func(a: String, b: String) -> bool: return _rank_order(a) < _rank_order(b))
+	for rank: String in ranks:
+		for carrying: String in ["loot", "none"]:
+			var row: Dictionary = trouble.get(prefix + rank + "|" + carrying, {})
+			if row.is_empty():
+				continue
+			var walked := maxi(1, int(row["walked"]))
+			var followed := maxi(1, int(row["followed"]))
+			out.append("| %s | %s | %d | %s | %.1f | %s | %s | %s |" % [rank, "yes" if carrying == "loot" else "no",
+				int(row["walked"]), _percent(int(row["followed"]), walked), float(row["chance"]) / float(walked),
+				_percent(int(row[ReturnTrouble.FROM_QUEST]), followed), _percent(int(row[ReturnTrouble.FROM_ROAD]), followed),
+				_percent(int(row[ReturnTrouble.FROM_LOOT]), followed)])
+	return out
+
+
+## A rank letter's place, F lowest.
+static func _rank_order(letter: String) -> int:
+	return "FEDCBAS".find(letter)
+
+
+## For one rank letter and carrying ("loot", "none" or "any" for both),
+## every kind together: the share of the roads home walked that something
+## followed (field "followed"), or their mean chance ("chance"); null with
+## none walked.
+static func trouble_rate(results: Dictionary, rule: String, kit: Variant, cohesion: Variant, rank: String,
+		carrying: String, field: String = "followed") -> Variant:
+	var walked := 0
+	var count := 0
+	for each: String in (["loot", "none"] if carrying == "any" else [carrying]):
+		var row: Dictionary = (results.get("trouble", {}) as Dictionary).get(
+			"%s|%s|%s|%s|%s" % [rule, kit, _number(float(cohesion)), rank, each], {})
+		walked += int(row.get("walked", 0))
+		count += int(row.get(field, 0))
+	if walked == 0:
+		return null
+	return (100.0 if field == "followed" else 1.0) * float(count) / float(walked)
 
 
 ## Completed, deaths, hurt and days by kind for each rule set, against today.
@@ -1011,7 +1153,7 @@ static func csv(results: Dictionary) -> String:
 	for tier: String in TIER_LABELS:
 		header.append(tier)
 	header.append_array(["hurt", "badly_hurt", "deaths_per_100", "days_away", "turned_back", "work_failed", "loot_lost_home",
-		"easy_road_dispatches", "easy_road_turned_back"])
+		"easy_road_dispatches", "easy_road_turned_back", "roads_home_walked", "followed_home"])
 	var out: Array[String] = [",".join(header)]
 	var keys: Array = results["rows"].keys()
 	keys.sort()
@@ -1033,5 +1175,7 @@ static func csv(results: Dictionary) -> String:
 		fields.append("%.4f" % (float(row["lost_home"]) / n))
 		fields.append(str(int(row["easy"])))
 		fields.append(str(int(row["easy_turned"])))
+		fields.append(str(int(row["walked"])))
+		fields.append(str(int(row["followed"])))
 		out.append(",".join(fields))
 	return "\n".join(out) + "\n"

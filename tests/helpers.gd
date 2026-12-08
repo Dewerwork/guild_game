@@ -187,6 +187,13 @@ static func force_push_on(sim: Simulation, layers: Dictionary, follow: Dictionar
 	rolls["follow"] = follow.duplicate()
 
 
+## Fixes whether something follows the next party sent home (ReturnTrouble),
+## with return trouble on; what follows is still drawn. As force_discovery,
+## it joins the rolls queued last.
+static func force_encounter(sim: Simulation, follows: bool) -> void:
+	_last_layer_rolls(sim)["encounter"] = follows
+
+
 static func _last_layer_rolls(sim: Simulation) -> Dictionary:
 	if sim.forced_layer_rolls.is_empty():
 		sim.forced_layer_rolls.append({})

@@ -167,7 +167,8 @@
   "resolution": {
     "layers": true,
     "pooling": true,
-    "hazards": true
+    "hazards": true,
+    "return": true
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {
@@ -181,6 +182,16 @@
     "undiscovered_uncovered": -10,
     "pushed_on": -5,
     "base_shift": 3
+  },
+  "return": {
+    "encounter_base": 25,
+    "encounter_per_day": 5,
+    "encounter_per_road_rank_above": 5,
+    "encounter_by_tier": {"triumph": -10, "clean_success": 0, "costly_success": 10, "retreat": 20},
+    "encounter_carrying": 20,
+    "encounter_per_stealth": -5,
+    "encounter_max": 90,
+    "notable_loot_value": 60
   },
   "pool": {
     "min": -3,
