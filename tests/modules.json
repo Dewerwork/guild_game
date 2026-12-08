@@ -50,9 +50,9 @@
         "sim/loot.gd", "sim/market.gd", "sim/money.gd", "sim/search.gd", "sim/trip_events.gd", "sim/career.gd",
         "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd", "sim/resolver.gd",
         "sim/roads.gd", "sim/gear.gd", "sim/layer_fit.gd", "sim/journeys.gd", "sim/pooling.gd",
-        "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "sim/road_notes.gd", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
+        "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "sim/road_notes.gd", "sim/debrief_layers.gd", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
         "data/items.json", "data/traders.json", "data/talents.json", "data/field_skills.json", "data/return_trouble.json",
-        "data/road_notes.json"],
+        "data/road_notes.json", "data/reports/debrief_layers.json"],
       "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
@@ -67,11 +67,11 @@
         "test_job_done_word.gd", "test_resolution_hidden.gd", "test_pooling.gd", "test_field_skill_effects.gd",
         "test_layer_attributes.gd", "test_discovery.gd", "test_push_on.gd", "test_return_trouble.gd",
         "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd",
-        "test_misfiled_growth.gd"]
+        "test_misfiled_growth.gd", "test_debrief_layers.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
-      "sources": ["sim/conversation.gd", "sim/dialog_script.gd", "sim/hall_talk.gd", "sim/debrief_talk.gd",
+      "sources": ["sim/conversation.gd", "sim/dialog_script.gd", "sim/hall_talk.gd", "sim/debrief_talk.gd", "sim/debrief_layers.gd",
         "sim/interview.gd", "sim/sign_up.gd", "sim/work_request.gd", "sim/finished_talks.gd", "sim/bargain.gd",
         "sim/trade_talk.gd", "sim/exchange_bank.gd", "sim/clerk_knowledge.gd", "sim/journal_lookups.gd",
         "sim/farewell.gd", "sim/line_bank.gd", "data/dialog/*", "data/talk/*", "data/lines/*"],

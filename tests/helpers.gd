@@ -397,6 +397,8 @@ static func _open_menu_for(sim: Simulation, key: String, choice_id: String) -> v
 	for back: String in ["back_job", "back_party", "back_loot"]:
 		if _offered(sim, key, back):
 			sim.choose(key, back)
+	if choice_id in ["ask_road", "ask_seen"]:
+		return  # asked at the hub
 	var menu := "about_loot"
 	if DebriefTalk.JOB_QUESTIONS.has(choice_id):
 		menu = "about_job"

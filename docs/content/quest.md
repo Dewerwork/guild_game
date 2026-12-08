@@ -18,6 +18,8 @@ A job a client brings to the desk. The slip shows what the client says; the trut
   "hidden_hazards": [],
   "party_size": 1,
   "distance_days": 1,
+  "road": "",
+  "road_hazards": [],
   "work_days": 1,
   "reward": 100,
   "deadline_days": null,
@@ -43,6 +45,12 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | `hidden_hazards` | yes | Tags the slip does not show. Never also visible |
 | `party_size` | yes | How many the job really needs. Hidden |
 | `distance_days` | yes | Days each way |
+| `road` | no | The road taken there and back, a road id from `data/roads/` ([road.md](road.md)). Leave `""` for the default for its distance |
+| `road_tags`, `return_tags` | no | Tags to ask of the party on the way out, or home, in place of the road's own |
+| `road_hazards` | no | Hidden hazards on the road: `[{"tag", "layer": "travel" or "return"}]` |
+| `retrieve` | no | `true` when the job is to bring something back: it pays only when the thing reaches the guild |
+| `at_risk` | no | `true` when someone's life hangs on the job: a heroic member always presses on |
+| `road_draft` | no | `true` while the road chosen awaits approval |
 | `work_days` | yes | Days of work there |
 | `reward` | yes | The client's fee in copper |
 | `deadline_days` | yes | Days until it lapses, or `null` for none |

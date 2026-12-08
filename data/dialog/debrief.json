@@ -16,20 +16,26 @@
           {"when": [{"outcome": "bad_failure"}], "text": ["It went badly. We were lucky to get out at all.", "It went wrong from the start. We got out, just."]},
           {"when": [{"outcome": "disaster"}], "text": ["It was a slaughter. We're what's left.", "Don't. Just don't. We're what's left."]},
           {"text": ["None of us should have come back from that."]}
+        ]}
+      ],
+      "effects": [{"parts": true}],
+      "next": "opening_rest"
+    },
+    "opening_rest": {
+      "say": [
+        {"speaker": "lead", "one_of": [
+          {"when": [{"told_in_parts": false}, {"lost_on_return": false}, {"hard_way_home": true}], "text": ["And the way home was worse than the job.", "Getting home was the hard part."]}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"lost_on_return": false}, {"hard_way_home": true}], "text": ["And the way home was worse than the job.", "Getting home was the hard part."]}
-        ]},
-        {"speaker": "lead", "one_of": [
-          {"when": [{"followed_home": true}], "text": "{encounter_line}"}
+          {"when": [{"told_in_parts": false}, {"followed_home": true}], "text": "{encounter_line}"}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"pressed_on": true}], "text": "We'd have turned back, but {pressed_on_name} wouldn't hear of it."}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"hazard_choice": "split"}], "text": "We saw what was waiting. {pushed_on_name} went on, and {held_back_names} turned back."},
-          {"when": [{"hazard_choice": "pushed_on"}], "text": "We saw what was waiting and went on anyway. {pushed_on_name} wouldn't have it otherwise."},
-          {"when": [{"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "split"}], "text": "We saw what was waiting. {pushed_on_name} went on, and {held_back_names} turned back."},
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "pushed_on"}], "text": "We saw what was waiting and went on anyway. {pushed_on_name} wouldn't have it otherwise."},
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
@@ -38,7 +44,7 @@
           {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"used_kit": true}], "text": "{kit_used_line}"}
+          {"when": [{"told_in_parts": false}, {"used_kit": true}], "text": "{kit_used_line}"}
         ]},
         {"speaker": "lead", "text": "{hurt_report}"},
         {"speaker": "lead", "one_of": [
@@ -69,8 +75,20 @@
         {"id": "about_job", "text": "Tell me about the job itself.", "requires": [{"unasked_in": "job"}, {"saw_work": true}], "next": "job"},
         {"id": "about_party", "text": "How did the party do?", "requires": [{"unasked_in": "party"}], "next": "party"},
         {"id": "about_loot", "text": "About what you brought back.", "requires": [{"loot_open": true}], "next": "loot"},
+        {"id": "ask_road", "text": "How was the road?", "once": true, "requires": [{"walked_road": true}],
+          "effects": [{"answer_road": true}], "next": "road_talk"},
+        {"id": "ask_seen", "text": "Did anyone see it coming?", "once": true, "requires": [{"in_layers": true}],
+          "effects": [{"answer_seen": true}], "next": "seen_talk"},
         {"id": "goodbye", "text": "That's all. Get some rest.", "next": "goodbye"}
       ]
+    },
+    "road_talk": {
+      "say": [{"speaker": "answerer", "text": "{answer_text}"}],
+      "next": "hub"
+    },
+    "seen_talk": {
+      "say": [{"speaker": "answerer", "text": "{answer_text}"}],
+      "next": "hub"
     },
 
     "job": {

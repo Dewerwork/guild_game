@@ -4,7 +4,9 @@ extends GutTest
 ## road's danger or a hazard the clerk has not heard of. The main tier's name
 ## shows as it always has; a trip that ended on the road shows its road
 ## tier's name (B47); the road tiers of a trip that reached the work are only
-## ever told in words. Extended at each stage that adds something to hide.
+## ever told in words. Extended at each stage that adds something to hide;
+## at Q9, the debrief's parts and its two new questions: no number, no rank
+## and no hazard of the job the teller kept quiet.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
@@ -19,7 +21,7 @@ const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "lay
 	"loot_lost", "word_day", "harm_tags", "road_fatigue", "gear_used", "road_hazards", "tags_out", "tags_back",
 	"encounters", "pools", "skill_notes", "lore_morale", "field_bonus", "softened", "discovered", "pushed_by",
 	"held_back", "hazard_turned_back", "encounter", "encounter_chance",
-	"encounter_carrying", "dressed", "on_arrival"]
+	"encounter_carrying", "dressed", "on_arrival", "seen_by", "decided"]
 const DAYS := 28
 
 
@@ -98,6 +100,8 @@ func _check(sim: Simulation) -> void:
 		for name: String in unshown:
 			assert_false(words.has(name), "party %d's road tier %s is named on day %d" % [party.id, name, sim.calendar.day])
 	assert_eq(leaks, [] as Array[String], "day %d" % sim.calendar.day)
+	for party: Party in sim.parties:
+		_check_parts(sim, party)
 	for slip: Dictionary in screen["board"] + screen["desk_slips"]:
 		var quest: Quest = sim.quests[str(slip["id"])]
 		assert_true(slip.get("road", "") is String, "the road is a name, nothing more")
@@ -124,6 +128,21 @@ func test_a_campaign_with_every_rule_on_shows_nothing_it_should_not() -> void:
 	assert_gt(layered, 0, "parties went out in layers")
 
 
+## The debrief's parts (Q9) name no number and no rank, and tell a hidden
+## hazard of the job only where the clerk has been told of it.
+func _check_parts(sim: Simulation, party: Party) -> void:
+	var quest: Quest = sim.quests.get(party.quest_id)
+	var number := RegEx.create_from_string("[0-9]|\\b[FEDCBAS]-rank")
+	for part: Variant in party.report.get("parts", []):
+		for line: Dictionary in (part as Dictionary)["lines"]:
+			var text := str(line["text"])
+			assert_null(number.search(text), "party %d's debrief says: %s" % [party.id, text])
+			if quest == null or quest.hazards_reported or quest.told.has("hazards"):
+				continue
+			for tag: String in quest.hidden_hazards:
+				assert_ne(text, str(sim.data.hazard_lines.get(tag, "")), "party %d told %s untold" % [party.id, tag])
+
+
 ## Sends a1 and a2 to q1: claimed D, truly B, with a hidden hazard, for three.
 func _sent(margins: Dictionary) -> Array:
 	var sim := H.quiet_sim({"true_rank": "B", "party_size": 3, "hidden_hazards": ["traps"]},
@@ -143,6 +162,8 @@ func test_a_party_turned_back_on_the_road_tells_nothing_of_the_job() -> void:
 	var party: Party = got[1]
 	assert_true(bool(sim.debrief(party.id)["ok"]))
 	var text := H.ask_everything(sim, party.id)
+	H.ask(sim, party.id, ["ask_road", "ask_seen"])
+	text = H.said(sim, party.id)
 	var quest: Quest = sim.quests["q1"]
 	assert_eq(quest.told, [] as Array[String], "no true rank, hazard or party size from a party that never got there")
 	assert_eq(str(party.report["outcome"]), "Turned back", "the road tier is named: it is the outcome (B47)")
@@ -163,7 +184,10 @@ func test_the_road_tiers_of_a_trip_that_reached_the_work_are_told_only_in_words(
 	_check(sim)
 	assert_true(str(sim.debug_view()).contains("Swift"), "the debug view, read only by F3 and tests, holds the layers")
 	assert_true(bool(sim.debrief(party.id)["ok"]))
-	var text := H.ask_everything(sim, party.id)
+	H.ask_everything(sim, party.id)
+	H.ask(sim, party.id, ["ask_road", "ask_seen"])
+	var text := H.said(sim, party.id)
+	assert_string_contains(text, "The way home", "told in parts")
 	assert_eq(str(party.report["outcome"]), "Clean success")
 	for name: String in ["Swift", "Retreat"]:
 		assert_false(text.contains(name), "%s is never named: %s" % [name, text])

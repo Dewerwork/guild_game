@@ -14,7 +14,9 @@ extends RefCounted
 const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
 	"resolution.return", "resolution.medicine", "resolution.misfiled"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
-## every rule this brief adds turned off. Each stage adds its own name here.
+## every rule this brief adds turned off. Each stage adds its own name here;
+## "all" is every switch, the game as the brief leaves it (Q9 adds words
+## only, so no switch of its own).
 const RULE_SETS := {
 	"today": [],
 	"layers": ["resolution.layers", "roll.max_drops_tier"],
@@ -25,6 +27,7 @@ const RULE_SETS := {
 		"resolution.medicine"],
 	"misfiled": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
 		"resolution.medicine", "resolution.misfiled"],
+	"all": SWITCHES,
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]

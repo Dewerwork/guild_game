@@ -1,0 +1,103 @@
+{
+  "about": "The words of a three-part debrief (quest resolution Q9, DebriefLayers): a heading for each part, the road by each tier each way, how a fight on the way home went by its tier (fought), each tag's words for a hazard, and a bank of lines for each kind of note. {name} is the first name of whoever did it, {skill} a field skill, {what} a tag's words, {road} the road's name, {on} who was treated, {item} an item, {led} and {held} who went on and who held back, {where} where in the trip. Each part starts its line with {road} where it names the road.",
+  "draft": true,
+  "headings": {
+    "travel": "The way there",
+    "main": "The work",
+    "return": "The way home"
+  },
+  "road": {
+    "travel": {
+      "swift": ["{road} was kind to us, and we were there before we knew it.", "{road} gave us no trouble at all. We made good time."],
+      "smooth": ["{road} was quiet enough going out.", "{road} went by without much to say about it."],
+      "hard_going": ["{road} was hard going the whole way out. We got there tired.", "{road} fought us every step going out."],
+      "turned_back": ["{road} was more than we could get through.", "{road} was too much for us, and we knew it."],
+      "turned_back_hurt": ["{road} turned on us, and we came back with hurts to show for it.", "{road} hurt us before we gave it up."],
+      "ambushed": ["{road} had people waiting on it. We walked straight into them.", "{road} was where they jumped us."],
+      "road_disaster": ["{road} was the worst of it. I don't want to talk about that stretch.", "{road} nearly finished us before we'd seen the job."]
+    },
+    "return": {
+      "triumph": ["{road} home was easy. We sang half the way.", "{road} home gave us nothing to complain about."],
+      "clean_success": ["{road} home was quiet enough.", "{road} home went by without much fuss."],
+      "costly_success": ["{road} home was hard going.", "{road} home took more out of us than it should have."],
+      "retreat": ["{road} home was bad enough that we went the long way round.", "{road} home had us backtracking and going round."],
+      "bad_failure": ["{road} home was cruel. We came in hurt.", "{road} home hurt us, and I'd rather not walk it again soon."],
+      "disaster": ["{road} home is where it all went wrong.", "{road} home cost us more than the job did."],
+      "wipe_out": ["{road} home was a slaughter.", "{road} home was the end of too many of us."]
+    }
+  },
+  "fought": {
+    "triumph": ["We came through it without a scratch.", "We made short work of it."],
+    "clean_success": ["We dealt with it and came on home.", "We got past it, and {road} was quiet after that."],
+    "costly_success": ["We got past it, but it cost us.", "We came through it, though not lightly."],
+    "retreat": ["We couldn't get past it, so we went the long way round.", "We had to go round it, and it took us out of our way."],
+    "bad_failure": ["It hurt us before we got clear.", "We got clear of it, but not before it hurt us."],
+    "disaster": ["That's where it all went wrong.", "That cost us more than the job did."],
+    "wipe_out": ["Not all of us came out of that.", "That was the end of too many of us."]
+  },
+  "what": {
+    "heavy_combat": "the armed men",
+    "wilderness": "the bad country",
+    "negotiation": "the folk who wanted a word",
+    "arcane": "the magic in it",
+    "undead": "the dead",
+    "beasts": "the beasts",
+    "traps": "the traps",
+    "flying": "what was coming from the sky"
+  },
+  "seen": [
+    "{name} spotted {what} before we were on top of it.",
+    "{name} saw the signs of {what} and called a halt in good time.",
+    "We'd have walked into {what} if {name} hadn't seen it first."
+  ],
+  "seen_together": ["We saw {what} coming in good time.", "We saw {what} coming, all of us at once."],
+  "turned_back": [
+    "We saw what was waiting, and none of us could have dealt with it, so we turned back.",
+    "It was there in front of us, and none of us was ready to face it, so we turned back."
+  ],
+  "pushed_on": [
+    "We saw what was waiting and went on anyway. {led} wouldn't have it otherwise.",
+    "We saw what was waiting. {led} said we'd go on, and we went on."
+  ],
+  "split": [
+    "We saw what was waiting. {led} went on, and {held} turned back.",
+    "It came to a choice. {led} went on, and {held} turned back."
+  ],
+  "led": ["I wasn't turning back. Not with folk depending on us.", "Someone had to go on. I went.", "I'd do it again. We came for the job."],
+  "held_back": [
+    "I turned back. Call it what you like, I'm here to say it.",
+    "I'd not walk into that. Not for any fee.",
+    "I held back. I'm not proud of it, and I'm not sorry either."
+  ],
+  "covered": [
+    "{name}'s {skill} made the difference with {what}.",
+    "Without {name}'s {skill}, {what} would have gone hard with us.",
+    "{name} knew how to deal with {what}, and it showed."
+  ],
+  "softened": [
+    "None of us was ready for {what}, but {name}'s {skill} took the worst out of it.",
+    "{what} could have been worse. {name}'s {skill} saw to that."
+  ],
+  "road_found": ["{name} found us the better way.", "{name} kept us off the worst of the ground.", "{name} knew the country, and it showed."],
+  "morale": ["{name} kept our spirits up with tales of the road.", "{name} had a story for every mile, and we were glad of it."],
+  "slowed": ["{name} slowed us down. Nobody said anything.", "{name} kept us waiting more than once. It cost us days."],
+  "found": ["{name} found herbs by the road and gathered them.", "{name} spotted good herbs growing by the way."],
+  "treated": {
+    "dress": ["{name} saw to {on}'s wounds.", "{name} dressed {on}'s hurts there and then."],
+    "heal_hurt": ["{name} patched {on} up as good as new.", "{name} saw {on} right before we went on."],
+    "ease_badly": ["{name} kept {on} on their feet when I thought we'd have to carry them.", "{name} did what could be done for {on}, and it was enough to walk on."],
+    "heal_badly": ["{name} brought {on} back from a bad way.", "{name} got {on} through the worst of it."],
+    "save_life": ["{name} wouldn't let {on} die out there.", "{name} pulled {on} back when we thought they were gone."]
+  },
+  "soak": ["{name}'s armour took a blow that would have done worse.", "{name}'s armour earned its keep."],
+  "gear_helped": ["The {item} earned its keep.", "We were glad of the {item}."],
+  "gear_unused": ["We never needed the {item}.", "The {item} came back as it went out."],
+  "answers": {
+    "road_blamed": ["{road} had us beaten before we got there.", "Blame {road}. It took the fight out of us."],
+    "seen_self": ["I did. I saw {what} {where}, before it was on us.", "Me. I spotted {what} {where}."],
+    "seen_other": ["{name} did. Saw {what} {where}, before it was on us.", "{name} spotted {what} {where}."],
+    "seen_none": ["No. It was on us before anyone knew.", "Nobody. We never saw it coming."],
+    "seen_nothing": ["See what? It went the way the slip said.", "There was nothing to see."],
+    "nothing_met": ["There was nothing to see coming. It went as it went.", "Nothing out of the way, no."]
+  }
+}

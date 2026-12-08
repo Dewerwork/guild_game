@@ -77,6 +77,9 @@ var return_trouble: Dictionary = {}
 ## What the desk hears said of a road, from road_notes.json (quest
 ## resolution Q7: see RoadNotes).
 var road_notes: Dictionary = {}
+## The words of a three-part debrief, from reports/debrief_layers.json
+## (quest resolution Q9: see DebriefLayers).
+var debrief_layers: Dictionary = {}
 var quests: Array[Dictionary] = []
 ## Every adventurer's sheet: the starting roster from adventurers.json, then
 ## the cast from data/cast/. Each has class_claimed, class_best, skills and
@@ -337,6 +340,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	data.return_trouble = trouble_doc if trouble_doc is Dictionary else {}
 	var notes_doc: Variant = extras.get("road_notes", read_json(DATA_DIR.path_join("road_notes.json")))
 	data.road_notes = notes_doc if notes_doc is Dictionary else {}
+	var layers_doc: Variant = extras.get("debrief_layers", read_json(DATA_DIR.path_join("reports/debrief_layers.json")))
+	data.debrief_layers = layers_doc if layers_doc is Dictionary else {}
 	var treatments_doc: Variant = extras.get("treatments", read_json(DATA_DIR.path_join("treatments.json")))
 	if treatments_doc is Dictionary and (treatments_doc as Dictionary).get("treatments") is Dictionary:
 		data.treatments = treatments_doc["treatments"]
@@ -1019,6 +1024,7 @@ func validate() -> Array[String]:
 	problems.append_array(FieldSkills.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
+	problems.append_array(DebriefLayers.validate(self))
 	problems.append_array(Medicine.validate(self))
 	problems.append_array(Remedies.validate(self))
 	problems.append_array(Attributes.validate(self))

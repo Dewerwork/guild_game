@@ -71,11 +71,12 @@ paperwork on the desk below.
 | 52. Quest resolution stage Q6: medicine and the kit (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the healing items' words, where they are sold and the two monster remedies in draft. With `resolution.medicine` (and pooling), a party treats its own at the end of each layer, after harm and talents. First field treatment by its pooled Medicine: at 1 it dresses one hurt member (they heal in half the time at home), at 2 it eases one badly hurt member to hurt or heals one hurt member, and at 3 it does that for two, and once a quest a member who would die has a 25% chance to come home badly hurt instead. Then it uses one healing item (`kit.uses_per_layer`), chosen by its best at Medicine, or the most hurt if nobody has any, on the worst hurt first. The armoury lends healing items as it lends gear, one thing to a member: field dressings, splints and salve, the healing draught, a temple blessing (which saves the first life by itself), restorative tea and an antidote, each stronger with Medicine 1 or more in the party; what was used is gone from the armoury at arrival, and the rest comes back. A party pooling Survival 2 finds herbs on a wilderness road, to use or bring home, where they spoil after a week. The antidote works at arrival on a sickness the trip brought home. Healing no longer soaks: the surgeon's kit adds 1 to the party's Medicine instead, and field treatment replaces the medic's day off at home. Monster remedies (`data/remedies/`): once the guild holds a troll's blood or a wyvern's gall, the apothecary or the hedge mage offers to make a troll-blood salve (it grows back lost fingers, and leaves a mark) or a wyvern-gall tonic (it heals a badly hurt member, and may leave them shaken); a party reaches for one only when nothing ordinary would help. The debrief says what was used, on whom and where ("We used the last draught on Tamsin at the job"), and the dispatch record keeps it. The balance tool's `medicine` rule set still meets every target in the brief's 6.4 with the brief's values, and a fair party with a Medicine 2 member and two draughts brings home 0.01 members badly hurt from a bad job against 0.18 without (`docs/balance/q6-medicine.md`). With it off, every trace is as it was |
 | 53. Quest resolution stage Q7: what the desk knows of the roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/road_notes.json`). With `resolution.layers`, the desk keeps a note on each road it has heard of: the last words said of it, the day, and who said them. A debrief writes it from how the last stretch of road the party walked went (by its tier, or by what followed them home: "wolves in daylight"); a client asked "How was the road, coming in?" says what they heard of it on the way, at the cost of a question's patience; and a visiting tradesperson tells of a road they came by after their greeting. The tracking book gains a Roads page, each road heard of with its words in the clerk's hand and the day, and the dispatch form shows the road's last note under its name ("The Fenn road: wolves in daylight, heard day 12"). A road nobody has spoken of shows nothing, and no view holds a road's danger. Threats can raise a road's danger (`Simulation.road_raises`, `RoadNotes.raise`, and a road's own `raised_by`), from a day on; a raised road is met as it is, its last note stays until someone tells otherwise, a client or tradesperson who came by it says it is worse than it was, and a threat's own entries in `data/return_trouble.json` can follow a party home on the roads it raises. No threat raises one yet. With it off, every trace is as it was |
 | 54. Quest resolution stage Q8: misfiled growth (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the yard log's words in draft. With `resolution.misfiled`, someone filed in a class that does not suit them no longer costs a party fit; they grow at half instead. They rise only half the ranks from where they started to their potential, rounded down (Bram, an E with potential C, stops at D while he is filed a Barbarian); their growth speed is a step slower (fast to steady, steady to slow, slow to half of slow); and their attributes grow at half their chance, at a rank-up and in the yard. Experience earned past where they stop waits for them. Refiling them in the class that suits them, or retraining them into the class on file, gives all of it back at once. Jory's and Mirabel's yard logs say they have stopped coming on, beside the test readings and the Font, which already told. The F3 overlay shows where each person stops. The balance tool's `misfiled` rule set adds it to Q6's and still meets every target in the brief's 6.4: with three of the cast misfiled and no longer costing fit, a fair party completes 81.5% against medicine's 81.0% (`docs/balance/q8-misfiled.md`). With it off, every trace is as it was |
+| 55. Quest resolution stage Q9: three-part debriefs (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/reports/debrief_layers.json`). With `resolution.layers`, a debrief tells the trip in parts after the gist, one for each layer the party reached, each under its heading: "The way there", "The work" and "The way home". The lead tells each in words: the road by how it went; each hazard met, as noticing (and by whom) or as a surprise with its line; what the party chose before one it could not deal with, and whoever went on or held back says so in their own voice; the skill that made the difference, only when without it the layer would have gone otherwise, by whoever did most (and whose Athletics slowed the party); herbs found; who patched up whom; the kit that earned its keep, armour that took a blow and, at the end, what was never needed; and what followed them home, with how the fight went. The lead speaks of themselves as "I". A lead who would lie about the job leaves its hidden hazards out; one who tells them has told the clerk. The hub asks two new questions, once each: "How was the road?", which the lead answers stretch by stretch (or, lying about a job that failed, blames the road), and "Did anyone see it coming?", which whoever saw it answers, coloured by their honesty when it was the job's. No part names a fit, a roll, a rank or a road tier. That completes quest resolution: the balance tool's `all` rule set, every switch on, meets every target in the brief's 6.4 (`docs/balance/q9-all.md`). With the layers off, every trace is as it was |
 
-2076 tests pass headless. Every phase of `docs/design/full-build-plan.md`
-is now built. Quest resolution
-(`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 to Q8 are done, and Q9 (three-part debriefs) is next.
+TESTCOUNT tests pass headless. Every phase of `docs/design/full-build-plan.md`
+is now built, and so is quest resolution
+(`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
+"How quests are decided", at the end of section 3, says how it plays.
 
 ## What you need
 
@@ -914,6 +915,73 @@ shows: the beats so far, the scene waiting, the counts their beats read,
 and any rule switched off for some people only. While it is showing, the dispatch form also shows the fit of the party
 and armoury kit you have ticked.
 
+### How quests are decided
+
+Everything is decided the moment you dispatch a party, in secret, and
+learned only at the debrief. The rules are quest resolution's
+(`docs/design/quest-resolution-build-brief.md`), each behind a switch in
+`data/tuning.json`'s `resolution` section; all of them are on in the game
+and off in the tests' fixture, where a quest is one roll as it was before.
+
+**Fit and the roll.** Each stretch of a trip has a fit score: the party's
+rank against the job's, the tags it covers, hidden hazards, the hurt, morale,
+chemistry, talents, discipline, drills, rivals, party size, conditions,
+fatigue and the kit from the armoury. A roll of 1 to 100 is taken from it;
+what is left, the margin, picks the tier, best first. A roll of 100 drops a
+tier. None of these numbers is ever shown outside F3.
+
+**Three layers.** A quest with a distance is walked on a road
+(`data/roads/`), and decided in three layers, each with its own fit, roll,
+tier and harm:
+
+- **The road out.** Scored on the road's own danger rank and the slip's
+  distance. Swift gets the party there fresh (a margin of 30 adds 10 at the
+  work), Hard going tires someone, and Turned back, Ambushed and a disaster
+  on the road stop it short: it never reaches the work, comes home named by
+  the road ("Turned back"), tells nothing of the job and brings nothing
+  back.
+- **The work.** The job itself, with today's tiers, from Triumph to
+  Wipe-out. Pay, loot and whether the job is done follow it alone.
+- **The road home.** A bad one never undoes a job done, but can lose the
+  loot. Something may follow the party home from the work: the more likely
+  the longer the road, the worse the work went, the more it carries and the
+  less Stealth it has.
+
+Harm stacks from layer to layer (hurt twice is badly hurt), and earlier
+harm costs a later layer. Someone badly hurt is carried: no help and no
+say, but still counted. Shields and armour soak a blow for their wearer.
+
+**Pooling.** A party's field skills and attributes are pooled: the best
+rating plus half of everyone else's, from those still on their feet. They
+add to a tag the party covers, soften one it does not, find the road
+(Survival), set the pace (Athletics), and keep spirits up (Lore).
+
+**Hidden hazards.** At the start of each layer the party may see each
+hazard waiting in it coming: covering its tag helps, and so do Perception,
+Lore, Animal handling and Locks and devices. One it sees and covers costs
+nothing. One it sees and cannot cover, it pushes on into or turns back
+from, by its members' courage, ambition and discipline; a heroic member
+with lives at stake goes on alone if need be. One it never saw costs it in
+full.
+
+**Medicine.** At the end of each layer the party treats its own with its
+pooled Medicine and the healing items it was lent, and may gather herbs on
+the road.
+
+**Misfiled growth.** Someone filed in a class that does not suit them costs
+no fit, but grows at half until refiled.
+
+**What the clerk learns.** The debrief tells the trip in parts, one for each
+layer reached (stage Q9): the road in words, each hazard noticed or walked
+into, who chose what, which skill or piece of kit made the difference, and
+who patched up whom. "How was the road?" and "Did anyone see it coming?" ask
+for more. Whether the clerk hears the truth about the job depends on who
+tells it. The desk keeps a note on each road from what it hears (the Roads
+page of the tracking book).
+
+The balance tool (section 6, "Weigh a change with the balance tool") plays
+these rules against today's: `docs/balance/q9-all.md` has every switch on.
+
 ## 4. Run the tests
 
 ### In the editor
@@ -1506,6 +1574,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
+| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -1536,7 +1605,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home, and `medicine` (stage Q6) the party treating its own, and `misfiled` (stage Q8) misfiled growth in place of the fit penalty. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, one with trouble on the way home the Stealth check and a "Trouble on the way home" section, and one with medicine the medicine checks and a "Medicine and the kit" section |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home, and `medicine` (stage Q6) the party treating its own, and `misfiled` (stage Q8) misfiled growth in place of the fit penalty, and `all` (stage Q9, which adds words only) every switch. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, one with trouble on the way home the Stealth check and a "Trouble on the way home" section, and one with medicine the medicine checks and a "Medicine and the kit" section |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1559,7 +1628,9 @@ and today, with `--rules today,hazards,return --name q5-return`.
 `docs/balance/q6-medicine.md` is medicine against today, with `--rules
 today,medicine --name q6-medicine`, and `docs/balance/q8-misfiled.md`
 misfiled growth against medicine and today, with `--rules
-today,medicine,misfiled --name q8-misfiled`.
+today,medicine,misfiled --name q8-misfiled`. `docs/balance/q9-all.md` is
+every rule against today, with `--rules today,all --name q9-all`, the check
+that quest resolution is done.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -1769,6 +1840,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    a road's danger
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
+  debrief_layers.gd  A debrief told in parts, one for each layer reached: who made the
+                   difference on each, the words, and the answers to "How was the road?"
+                   and "Did anyone see it coming?"
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
   overrules.gd     Signing someone fit over the infirmary's advice, as it plays out on a job
   week_stats.gd    One week's figures
@@ -1934,7 +2008,8 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  trouble on the way home (test_return_trouble.gd),
                  medicine and the kit (test_medicine.gd), monster remedies
                  (test_remedies.gd), what the desk knows of the roads
-                 (test_road_notes.gd),
+                 (test_road_notes.gd), debriefs in parts and their two
+                 questions (test_debrief_layers.gd),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -5229,9 +5304,63 @@ have it as written. David can change any of them.
 ### Quest resolution
 
 `docs/design/quest-resolution-build-brief.md` takes its decisions as B1 to
-B49 (`quest-resolution-build-decisions.md`). Where stage Q1 left a rule
-open, it is settled as follows, numbered QR so it is not mistaken for a
-stage.
+B49 (section 17 of `quest-resolution-build-decisions.md`, with David's
+answers). As they stand, in short:
+
+- **Layers.** All three are decided at dispatch, in secret and in order
+  (B2). The main layer keeps today's draw, and every new draw has a
+  generator of its own, the main layer's harm included (B3, B44). Each stage
+  sits behind a switch the tests' fixture leaves off (B4). A quest with no
+  distance, a town job or the tutorial's, has no road layers (B7). Road
+  layers are scored on the slip's distance, not the days walked (B49).
+- **Roads.** Roads are data, one per file (B1). A road's hazards are a list
+  of their own, `road_hazards`; `hidden_hazards` stays the work's (B9).
+  Without the map, the desk's notes on the roads live on a page of the
+  tracking book and a line on the dispatch form (B22).
+- **Fit.** Today's party terms count in every layer (B5). Armoury kit counts
+  in every layer its tag comes up in, with no cap; a consumable is spent in
+  the first (B6, B33). Kit covers a hidden hazard nobody is skilled in, at
+  strength 1, and never a visible tag (B32). With layers, fit has a floor of
+  5 and no ceiling (B29).
+- **Harm.** Hurt twice is badly hurt; badly hurt and harmed again has a 20%
+  chance to die (B8). Earlier harm costs a later layer, hurt 5 and badly
+  hurt 10, and the badly hurt are carried: counted in the mean rank, their
+  item and armour still working, but no help to coverage or pools and no
+  say (B38, B48). Shields and armour soak for their wearer, once a trip for
+  each point, never undoing a death (B16, B34). Harm talents work once in
+  each layer (B37).
+- **Skills and attributes.** Discovery replaces percent relief (B10); the
+  attribute rules replace the old bonus (B11); `data/field_skills.json`
+  replaces the old table (B12). Field skills go from -3 to 3 (B28). The
+  cast is not re-rated, so Perception often pools to 3 (B35); the starting
+  six got full sheets, and the default attribute score is 10 (B36).
+- **Choices.** Pressing on from a Retreat stays, apart from the hazard lean;
+  a heroic member with people at risk always presses on (B13).
+- **Medicine.** Each member carries one thing from the armoury, a healing
+  item among them, and nobody carries their own (B17). Healing items cost
+  as the requirements say (B18); tea and antidotes are built in full (B19);
+  monster remedies were their own pull request (B20).
+- **Results.** Pay follows the work's tier (B27). Notable loot is worth 60
+  copper or more (B21). A retrieval pays only when the item reaches the
+  guild (B25). A job done by a party that never came home is reported by
+  the client three days after it was due, and pays (B26), even with a
+  rescue out (B40). Speed changes real days only, not the expected date
+  (B24), and the tracking book reads the expected dates (B30). A party
+  turned back on the road is away the one-way distance, at least a day,
+  plus its tier's days (B39). Searches and rescues keep their single roll
+  (B23). A trip that ended on the road tells nothing of the job; a road
+  tier is named only when it is the outcome (B47). Each travel tier counts
+  as a main tier for memories and relations (B45).
+- **The cast and the tutorial.** Dunmore's dented round shield is a shield
+  (B41); Hob keeps his trip penalty, his knees and Athletics 1 (B42). Party
+  A and Party B's road layers are written before day 1, and in week one no
+  layer kills (B43). An item lent stays with the person it was handed to
+  (B46).
+- **Misfiled growth** came in Q8, with the fit penalty's end (B14, B15).
+- **Balance.** The targets in the brief's 6.4 gate every stage (B31).
+
+Where a stage left a rule open, it is settled as follows, numbered QR so it
+is not mistaken for a stage.
 
 - QR1. Each of the balance tool's runs rolls from a generator of its own,
   seeded from the tool's seed, the quest, the party's kind and the run's
@@ -5575,6 +5704,48 @@ Stage Q8, misfiled growth:
   accident, nor in a week spent retraining toward the class on file, which
   is the cure (the week that finishes it is no longer misfiled). The test
   readings and the Font told already, and still do with the switch off.
+
+Stage Q9, three-part debriefs:
+
+- QR66. A skill is told only when it made the difference: when, from the
+  same roll, the layer's tier would have been another without that skill's
+  points (the field bonus it added to a covered tag, the cost it softened,
+  Survival's road fit). Athletics is told only when it slowed the party;
+  Lore's tales are told once a debrief, when they kept spirits up. Nothing is told of a layer
+  a hazard turned the party back from. The note names whoever did most: the
+  best rated of those it is owed to, or the worst when the pool is below 0.
+  Resolver writes these as each layer is decided (`DebriefLayers.record`).
+- QR67. Who saw a hazard is whoever covers its tag best, or else whoever
+  rates best in the skills that notice it. When it was nobody's doing (a
+  talent's, or luck), the party saw it together.
+- QR68. A lead who would lie about the job (as "Anything the slip didn't
+  tell you?" would) leaves its hidden hazards out of the parts, seen or not,
+  and the skills that met them. An honest lead who tells one has told the
+  clerk: the quest's slip shows its hidden hazards, as after that question.
+- QR69. The parts come after the gist and before the dead, the pay and the
+  loot. The opening's old lines for the way home, what followed the party,
+  the choice at a hazard and the kit are said only when there are no parts.
+  A part with nothing to tell is passed over. The lead tells every part, as
+  "I" for what they did themselves; whoever went on or held back speaks for
+  themselves. Healing items are told in the part where they were used. A
+  way home that something followed tells what it was, who saw it, and how
+  the fight went by the road home's tier (`fought`), in place of the road's
+  line. Field dressings' line now reads "We bound {on} up" so that it reads
+  well of the teller.
+- QR70. The parts are drawn from a generator of the debrief's own
+  (`"%d|debrief_parts:<party>"`), and never repeat a line in one debrief
+  while its bank has another.
+- QR71. The two questions are asked at the hub, once each, and cost
+  nothing. "How was the road?" is offered for a trip on a road, "Did anyone
+  see it coming?" for any trip in layers. The first is the lead's, the
+  road's line for each stretch walked; a lead who would lie about a job that
+  failed blames the road instead. The second tells the first hazard seen,
+  by whoever saw it if they came home, or else by the most honest; with
+  none seen, the first that took them by surprise, with its line. About a
+  hidden hazard of the job it tells or keeps quiet as "Anything the slip
+  didn't tell you?" does.
+- QR72. B45's counts-as tier still names a trip turned back on the road for
+  memories and relations; the debrief tells that road in its own words.
 
 ## Writing conversations
 
